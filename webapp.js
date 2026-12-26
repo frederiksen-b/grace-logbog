@@ -58,12 +58,86 @@ get('vessel-profile-form').addEventListener('submit', event => {
   }
 });
 
-const offlineStatus = get('offline-ready');
-if ('serviceWorker' in navigator && window.isSecureContext && location.protocol !== 'file:') {
-  navigator.serviceWorker.register('./sw.js')
-    .then(() => navigator.serviceWorker.ready)
-    .then(() => { offlineStatus.textContent = 'Appfilerne er gemt til brug uden internet.'; })
-    .catch(() => { offlineStatus.textContent = 'Offlinefunktionen kunne ikke gøres klar. Prøv at åbne appen igen med internet.'; });
-} else {
-  offlineStatus.textContent = 'Åbn webappen via dens HTTPS-adresse for at gøre offlinefunktionen klar.';
+const checkUpdate = get('app-update-check');
+const applyUpdate = get('app-update-apply');
+const updateStatus = get('app-update-status');
+const serviceWorkers = navigator.serviceWorker;
+const canUpdate = Boolean(serviceWorkers && window.isSecureContext && location.protocol !== 'file:');
+let applyingUpdate = false;
+let activationTimer;
+
+function reportUpdate(message) {
+  updateStatus.hidden = false;
+  updateStatus.textContent = message;
 }
+
+function waitForInstallation(worker) {
+  return new Promise((resolve, reject) => {
+    const timeout = setTimeout(() => {
+      worker.removeEventListener('statechange', examine);
+      reject(Error('Installation timed out'));
+    }, 35000);
+    function examine() {
+      if (!['installed', 'activating', 'activated', 'redundant'].includes(worker.state)) return;
+      clearTimeout(timeout);
+      worker.removeEventListener('statechange', examine);
+      if (worker.state === 'redundant') reject(Error('Installation failed'));
+      else resolve();
+    }
+    worker.addEventListener('statechange', examine);
+    examine();
+  });
+}
+
+let workerRegistration = canUpdate ? serviceWorkers.register('./sw.js', {updateViaCache:'none'}).catch(() => null) : Promise.resolve(null);
+
+checkUpdate.addEventListener('click', async () => {
+  if (!canUpdate) { reportUpdate('Åbn Grace på dens webadresse for at søge efter opdateringer.'); return; }
+  if (!navigator.onLine) { reportUpdate('Opret forbindelse til internettet for at søge efter opdateringer.'); return; }
+  checkUpdate.disabled = true;
+  applyUpdate.hidden = true;
+  reportUpdate('Søger efter en ny version …');
+  try {
+    let registration = await workerRegistration;
+    if (!registration) {
+      workerRegistration = serviceWorkers.register('./sw.js', {updateViaCache:'none'}).catch(() => null);
+      registration = await workerRegistration;
+    }
+    if (!registration) throw Error('Service worker registration failed');
+    await registration.update();
+    if (registration.installing) await waitForInstallation(registration.installing);
+    applyUpdate.hidden = !registration.waiting;
+    reportUpdate(registration.waiting ? 'En ny version er klar. Vælg Opdatér nu.' : 'Du har den nyeste version.');
+  } catch {
+    reportUpdate('Kunne ikke gennemføre opdateringstjekket. Prøv igen, når du har internet.');
+  } finally { checkUpdate.disabled = false; }
+});
+
+applyUpdate.addEventListener('click', async () => {
+  const registration = await workerRegistration;
+  if (!registration?.waiting) {
+    applyUpdate.hidden = true;
+    reportUpdate('Tryk Søg efter opdatering for at kontrollere versionen igen.');
+    return;
+  }
+  if (document.querySelector('dialog[open]')) {
+    reportUpdate('Gem og luk det åbne vindue, før du opdaterer.');
+    return;
+  }
+  applyingUpdate = true;
+  applyUpdate.disabled = checkUpdate.disabled = true;
+  reportUpdate('Opdaterer Grace …');
+  activationTimer = setTimeout(() => {
+    applyingUpdate = false;
+    applyUpdate.disabled = checkUpdate.disabled = false;
+    reportUpdate('Opdateringen blev ikke aktiveret. Luk appen helt og åbn den igen.');
+  }, 15000);
+  registration.waiting.postMessage({type:'GRACE_ACTIVATE_UPDATE'});
+});
+
+if (canUpdate) serviceWorkers.addEventListener('controllerchange', () => {
+  if (!applyingUpdate) return;
+  applyingUpdate = false;
+  clearTimeout(activationTimer);
+  location.reload();
+});
