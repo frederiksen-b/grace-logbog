@@ -2,8 +2,8 @@
 
 const scope = self.registration.scope;
 const cachePrefix = 'grace-logbog:' + scope + ':';
-const cacheName = cachePrefix + '20261226-3';
-const assets = ['index.html', 'webapp.js?v=20261226-3', 'app.webmanifest', 'ikon-192.png', 'ikon-512.png']
+const cacheName = cachePrefix + '20261226-4';
+const assets = ['index.html', 'webapp.js?v=20261226-4', 'trip-sync.mjs?v=20261226-4', 'app.webmanifest', 'ikon-192.png', 'ikon-512.png']
   .map(path => new URL(path, scope).href);
 const index = assets[0];
 

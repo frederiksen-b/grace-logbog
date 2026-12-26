@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data: blob:; worker-src 'self'; manifest-src 'self'; connect-src https://opendataapi.dmi.dk https://marine-api.open-meteo.com https://api.open-meteo.com https://single-runs-api.open-meteo.com; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data: blob:; worker-src 'self'; manifest-src 'self'; connect-src https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://firestore.googleapis.com https://opendataapi.dmi.dk https://marine-api.open-meteo.com https://api.open-meteo.com https://single-runs-api.open-meteo.com; object-src 'none'; base-uri 'none'; form-action 'none'">
 <title>Grace · Logbog</title>
 <link rel="manifest" href="./app.webmanifest">
 <link rel="apple-touch-icon" href="./ikon-192.png">
@@ -825,7 +825,7 @@ dialog{border:none;border-radius:16px;padding:0;width:min(760px,calc(100vw - 24p
     <button type="button" data-view="help"><span class="nav-icon" aria-hidden="true">ⓘ</span> Om appen</button>
     <button type="button" data-view="data"><span class="nav-icon" aria-hidden="true">⇩</span><span id="backup-nav-alert" class="backup-nav-alert" aria-label="Sikkerhedskopi anbefales" title="Sikkerhedskopi anbefales" hidden>!</span><span>Sikkerhedskopiering</span></button>
   </nav>
-  <div class="sidefoot"><strong>Grace Companion</strong><span class="offline">Lokalt gemt · 3.5.46 · iPhone-prøve 2</span><span>Internet kun til vejropslag m.m.</span></div>
+  <div class="sidefoot"><strong>Grace Companion</strong><span class="offline">Grace Logbog · 3.5.47</span><span>Lokal lagring · valgfri synkronisering</span></div>
 </aside>
 <main>
   <div id="storage-warning" class="notice error" role="alert" hidden></div>
@@ -1187,11 +1187,28 @@ dialog{border:none;border-radius:16px;padding:0;width:min(760px,calc(100vw - 24p
     </header>
     <div class="backup-notice screen-only" id="backup-reminder" hidden><span id="backup-reminder-text"></span><button type="button" class="button compact" id="backup-reminder-button">Gem sikkerhedskopi</button></div>
     <div class="data-help"><h2>Hvorfor skal jeg gemme en sikkerhedskopi?</h2><p>Logbogen gemmer dine sejladser automatisk i den browser, hvor du bruger den. Selve HTML-filen indeholder appen, ikke dine registreringer. Hvis browserens data slettes, du skifter computer eller opdaterer logbogens HTML-fil, kan du miste adgangen til registreringerne. Gem derfor en sikkerhedskopi regelmæssigt og inden en opdatering, fx på en USB-nøgle eller i en mappe, du sikkerhedskopierer.</p></div>
+    <div class="panel" style="margin-bottom:14px" id="trip-sync-panel" hidden>
+      <h2>Privat synkronisering af sejladser</h2>
+      <p class="small">Brug samme Grace-login på iPad og iPhone. Når du åbner appen med internet, overføres de gemte sejladser og deres oplysninger til din private logbog i Firestore. Sejladser undervejs, selvstændige notater, stedregister, optankninger og bannere ligger lokalt.</p>
+      <form id="trip-sync-login">
+        <div class="form-grid">
+          <div class="field"><label for="trip-sync-email">E-mail</label><input id="trip-sync-email" type="email" autocomplete="username" required></div>
+          <div class="field"><label for="trip-sync-password">Adgangskode</label><input id="trip-sync-password" type="password" autocomplete="current-password" required></div>
+        </div>
+        <button type="submit" class="button primary">Log ind og synkronisér</button>
+      </form>
+      <div id="trip-sync-actions" hidden>
+        <button type="button" class="button" id="trip-sync-now">Synkronisér nu</button>
+        <button type="button" class="button" id="trip-sync-logout">Log ud</button>
+      </div>
+      <p class="small" id="trip-sync-status" role="status">Log ind for at synkronisere.</p>
+      <div id="trip-sync-conflicts"></div>
+    </div>
     <div class="data-grid">
       <div class="panel"><h2>Gem sikkerhedskopi</h2><p>Gem en komplet kopi af dine sejladser, selvstændige notater, besætningsnavne, dieselregnskab og egne ændringer i stedregistret, i en fil med endelsen <strong>.json</strong>. JSON er blot filtypen, som logbogen bruger til at gemme data. Du behøver ikke åbne eller redigere filen.</p><button class="button primary" id="backup-btn" type="button">⇩ Gem sikkerhedskopi</button><p class="small" id="backup-last"></p><span class="small" id="backup-count"></span><p class="small">Filen gemmes normalt i mappen Overførsler på din computer.</p></div>
       <div class="panel"><h2>Gendan fra sikkerhedskopi</h2><p>Hvis du vil have dine sejladser tilbage i logbogen, åbner du logbogen, klikker på 'Vælg sikkerhedskopi' og vælger den tidligere gemte .json-fil. Nye sejladser, notater, navne og havneændringer tilføjes. Vælg metode nedenfor. Appen viser eventuelle konflikter før importen. Ved fuld gendannelse erstattes alle registreringer.</p><div class="field" style="margin:10px 0"><label for="import-mode">Hvordan skal filen indlæses?</label><select id="import-mode"><option value="merge">Sammenflet – behold eksisterende ved konflikter</option><option value="update">Sammenflet – brug filens version ved konflikter</option><option value="replace">Fuld gendannelse – erstat hele logbogen</option></select></div><input id="import-input" type="file" accept=".json,application/json" hidden><button class="button" id="import-btn" type="button">↑ Vælg sikkerhedskopi</button><div class="small" id="import-result" style="white-space:pre-line" role="status"></div><p class="small">Du skal ikke vælge HTML-filen eller Excel-filen her.</p></div>
       <div class="panel"><h2>Gem sejladser til Excel</h2><p>Her kan du gemme alle dine sejladser i en fil, som du kan åbne i Excel. Du kan fx sortere sejladserne og lave dine egne beregninger. Filen er ikke en sikkerhedskopi og kan derfor ikke bruges til at gendanne logbogen.</p><div class="export-actions"><button class="button" id="csv-btn" type="button">⇩ Gem fil til Excel (.csv)</button><button type="button" class="button" id="refuel-export">⇩ Gem optankninger til Excel (.csv)</button></div></div>
-      <div class="panel"><h2>Automatisk lokal lagring</h2><p id="data-status">Kontrollerer browserens lokale lagring...</p><span class="small">Logbogens sejladser overføres ikke automatisk til ChatGPT eller andre enheder. Ved vejr- og bølgeopslag sendes kun havnens koordinater eller geografiske søgeområde og det relevante tidspunkt til DMI eller Open-Meteo; ingen navne, noter eller øvrige turdata. Gem gerne en kopi et andet sted end på computeren.</span></div>
+      <div class="panel"><h2>Automatisk lokal lagring</h2><p id="data-status">Kontrollerer browserens lokale lagring...</p><span class="small">Logbogen gemmes lokalt. Hvis du slår privat synkronisering til, sendes de gemte sejladser til din Grace-konto i Firestore. Ved vejr- og bølgeopslag sendes kun havnens koordinater eller geografiske søgeområde og det relevante tidspunkt til DMI eller Open-Meteo; ingen navne, noter eller øvrige turdata. Gem gerne en kopi et andet sted end på computeren.</span></div>
     </div>
   </section>
 </main>
@@ -2462,11 +2479,13 @@ function readLocal(){
     const probe=KEY+'.probe';localStorage.setItem(probe,'1');localStorage.removeItem(probe);
   }catch(e){warning('Logbogen kan ikke gemme automatisk i denne browser, eller tidligere data kunne ikke indlæses. Gem en sikkerhedskopi for at bevare nye registreringer. Tidligere data overskrives ikke.');}
 }
-function persist(countChange=true){
+function persist(countChange=true,notifySync=true){
   if(!storageOk)return false;
   try{
     if(localStorage.getItem(KEY)!==lastStored){warning('Logbogens data er ændret i en anden fane. Gem en sikkerhedskopi af denne sessions data, før du genåbner filen. Data fra den anden fane overskrives ikke.');return false;}
-    if(countChange)backupMeta.changes=Math.min(1000000,backupMeta.changes+1);const raw=JSON.stringify(backupPayload());localStorage.setItem(KEY,raw);lastStored=raw;return true;
+    if(countChange)backupMeta.changes=Math.min(1000000,backupMeta.changes+1);const raw=JSON.stringify(backupPayload());localStorage.setItem(KEY,raw);lastStored=raw;
+    if(countChange&&notifySync)window.dispatchEvent(new Event('grace:trip-storage-changed'));
+    return true;
   }catch(e){warning('Browseren kunne ikke gemme ændringen. Gem en sikkerhedskopi nu, så de aktuelle registreringer bevares.');return false;}
 }
 function toast(text,bad=false){
@@ -6121,6 +6140,30 @@ function renderBackupReminder(){
  $('backup-reminder-text').textContent=changes+' ændringer siden sidste eksport. Gem en kopi uden for browseren.';
 }
 $('backup-reminder-button').addEventListener('click',()=>{try{exportBackup();}catch{}});
+window.GraceTripSyncStore={
+  snapshot(){
+    if(!storageOk||localStorage.getItem(KEY)!==lastStored||document.querySelector('dialog[open]'))return null;
+    return {revision:lastStored,trips:entries.filter(e=>!e.quickActive)};
+  },
+  clean(raw){
+    const trip=GraceLog.clean(raw,{imported:true});
+    if(trip.quickActive)throw Error('En igangværende tur kan ikke synkroniseres.');
+    return trip;
+  },
+  apply(revision,changes){
+    if(!storageOk||revision!==lastStored||localStorage.getItem(KEY)!==lastStored||document.querySelector('dialog[open]'))return false;
+    const previous=entries;
+    const next=entries.filter(trip=>trip.quickActive||!changes.has(trip.id));
+    const activeIds=new Set(entries.filter(trip=>trip.quickActive).map(trip=>trip.id));
+    for(const [id,trip] of changes){
+      if(activeIds.has(id))return false;
+      if(trip)next.push(trip);
+    }
+    entries=recalculateWithRefuels(GraceLog.chronological(next)).entries;
+    if(!persist(true,false)){entries=previous;return false;}
+    renderAll();return true;
+  }
+};
 readLocal();renderAll();navigate(activeQuickTrip()?'sailing':'log');retryQuickWeather();scheduleArchiveForecasts();if(typeof window.addEventListener==='function'){window.addEventListener('online',()=>{retryQuickWeather();archiveState.attempts.clear();archiveState.paused=false;scheduleArchiveForecasts();renderBulkDmiStatus();});window.addEventListener('offline',()=>{renderArchiveStatus();renderBulkDmiStatus();});}
 })();
 </script>
@@ -6371,6 +6414,7 @@ GraceTrim.init();
  window.GraceSejlerkalender={show(){if(!refresh)refresh=initialize();else refresh();}};
 })();
 </script>
-<script src="./webapp.js?v=20261226-3" defer></script>
+<script src="./webapp.js?v=20261226-4" defer></script>
+<script type="module" src="./trip-sync.mjs?v=20261226-4"></script>
 </body>
 </html>
