@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data:; worker-src 'self'; manifest-src 'self'; connect-src https://opendataapi.dmi.dk https://marine-api.open-meteo.com https://api.open-meteo.com https://single-runs-api.open-meteo.com; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data: blob:; worker-src 'self'; manifest-src 'self'; connect-src https://opendataapi.dmi.dk https://marine-api.open-meteo.com https://api.open-meteo.com https://single-runs-api.open-meteo.com; object-src 'none'; base-uri 'none'; form-action 'none'">
 <title>Grace · Logbog</title>
 <link rel="manifest" href="./app.webmanifest">
 <link rel="apple-touch-icon" href="./ikon-192.png">
@@ -825,7 +825,7 @@ dialog{border:none;border-radius:16px;padding:0;width:min(760px,calc(100vw - 24p
     <button type="button" data-view="help"><span class="nav-icon" aria-hidden="true">ⓘ</span> Om appen</button>
     <button type="button" data-view="data"><span class="nav-icon" aria-hidden="true">⇩</span><span id="backup-nav-alert" class="backup-nav-alert" aria-label="Sikkerhedskopi anbefales" title="Sikkerhedskopi anbefales" hidden>!</span><span>Sikkerhedskopiering</span></button>
   </nav>
-  <div class="sidefoot"><strong>Grace Companion</strong><span class="offline">Lokalt gemt · 3.5.46 · iPhone-prøve</span><span>Internet kun til vejropslag m.m.</span></div>
+  <div class="sidefoot"><strong>Grace Companion</strong><span class="offline">Lokalt gemt · 3.5.46 · iPhone-prøve 2</span><span>Internet kun til vejropslag m.m.</span></div>
 </aside>
 <main>
   <div id="storage-warning" class="notice error" role="alert" hidden></div>
@@ -1175,6 +1175,13 @@ dialog{border:none;border-radius:16px;padding:0;width:min(760px,calc(100vw - 24p
 
   <section id="view-data" hidden>
     <p class="notice screen-only" id="offline-ready" role="status">Kontrollerer offlinefunktion …</p>
+    <div class="panel screen-only">
+      <h2>Private bannerbilleder</h2>
+      <p class="small">Vælg din Grace-bannerpakke. Billederne gemmes på denne enhed og vises også uden internet.</p>
+      <div class="buttons"><button type="button" class="button" id="pick-banner-pack">Vælg billedpakke</button></div>
+      <input hidden type="file" id="banner-pack-file" accept=".json,application/json">
+      <p class="small" id="banner-pack-status" role="status">Kontrollerer gemte bannere …</p>
+    </div>
     <header class="topline panoramic-topline">
       <div class="section-banner"><div class="section-heading-copy"><h1>Sikkerhedskopiering</h1><p>Behold dine registreringer, også ved flytning til en anden computer.</p></div></div>
     </header>

@@ -2,7 +2,7 @@
 
 const scope = self.registration.scope;
 const cachePrefix = 'grace-logbog:' + scope + ':';
-const cacheName = cachePrefix + '20261226-1';
+const cacheName = cachePrefix + '20261226-2';
 const assets = ['index.html', 'webapp.js', 'app.webmanifest', 'ikon-192.png', 'ikon-512.png']
   .map(path => new URL(path, scope).href);
 const index = assets[0];
