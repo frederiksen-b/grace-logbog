@@ -825,7 +825,7 @@ dialog{border:none;border-radius:16px;padding:0;width:min(760px,calc(100vw - 24p
     <button type="button" data-view="help"><span class="nav-icon" aria-hidden="true">ⓘ</span> Om appen</button>
     <button type="button" data-view="data"><span class="nav-icon" aria-hidden="true">⇩</span><span id="backup-nav-alert" class="backup-nav-alert" aria-label="Sikkerhedskopi anbefales" title="Sikkerhedskopi anbefales" hidden>!</span><span>Sikkerhedskopiering</span></button>
   </nav>
-  <div class="sidefoot"><strong>Grace Companion</strong><span class="offline">Grace Logbog · 3.5.47</span><span>Lokal lagring · valgfri synkronisering</span></div>
+  <div class="sidefoot"><strong>Grace Companion</strong><span class="offline">Grace Logbog · 3.5.48</span><span>Lokal lagring · valgfri synkronisering</span></div>
 </aside>
 <main>
   <div id="storage-warning" class="notice error" role="alert" hidden></div>
@@ -2453,6 +2453,7 @@ const weatherUpdateState={running:false};
 const forecastState={generation:0,key:'',timer:null,controller:null,loadedAt:0,snapshot:null};
 let entries=[],crewNames=[],storageOk=true,lastStored=null,editing=null,detailId=null,view='log',initialForm='',initialWeatherKeys=null,toastTimer,crewEditing=null,fuelStartCarried=false,meterStartCarried=false,fuelStartExact=null,fuelUsedExact=null,fuelRateDefault=false,fuelStartBeforeCheckpoint=null;
 let destinationFollowsDeparture=false,standaloneNotes=[],standaloneEditing=null;
+let pendingTripDeletions=new Map();
 let hiddenRecentDestinations=[],boatSpecs=null,refuels=[],backupMeta={lastExportAt:null,changes:0};
 const fmt=(n,max=1)=>n===null||n===undefined||!Number.isFinite(n)?'–':n.toLocaleString('da-DK',{maximumFractionDigits:max});
 const dformat=s=>s?s.slice(8,10)+'.'+s.slice(5,7)+'.'+s.slice(0,4):'–';
@@ -2472,10 +2473,22 @@ function backupPayload(){return GraceLog.backup(entries,crewNames,GracePorts.get
 function ledgerResult(list=entries,events=refuels){return events.length?GraceLog.refuelLedger(list,events):{entries:list,ledger:list,changed:[]};}
 function fuelLedger(list=entries){return ledgerResult(list).ledger;}
 function recalculateWithRefuels(list,events=refuels){return events.length?GraceLog.refuelLedger(list,events):GraceLog.recalculate(list);}
+function readPendingTripDeletions(value){
+  const valid=new Map();
+  if(!Array.isArray(value))return valid;
+  for(const record of value){
+    if(!record||typeof record.uid!=='string'||!/^[-a-zA-Z0-9_]{1,128}$/.test(record.uid))continue;
+    try{
+      const trip=GraceLog.clean(record.trip,{imported:true});
+      if(!trip.quickActive)valid.set(trip.id,{uid:record.uid,trip});
+    }catch{}
+  }
+  return valid;
+}
 function readLocal(){
   try{
     lastStored=localStorage.getItem(KEY);hiddenRecentDestinations=[];boatSpecs=null;refuels=[];backupMeta={lastExportAt:null,changes:0};
-    if(lastStored!==null){const data=JSON.parse(lastStored);const nextEntries=GraceLog.decode(data),nextNotes=GraceLog.cleanStandaloneNotes(data.standaloneNotes??[]),nextCrew=data.crewNames===undefined?crewNames:GraceLog.cleanRoster(data.crewNames);const nextRefuels=GraceLog.cleanRefuels(data.refuels),nextLedger=ledgerResult(nextEntries,nextRefuels);GracePorts.applyChanges(data.portChanges??[]);entries=nextLedger.entries;refuels=nextRefuels;backupMeta=cleanBackupMeta(data.backupMeta);crewNames=nextCrew;standaloneNotes=nextNotes;hiddenRecentDestinations=cleanHiddenRecent(data.hiddenRecentDestinations);boatSpecs=migrateBoatSpecs(data.boatSpecs,data.boatSpecsRevision);}
+    if(lastStored!==null){const data=JSON.parse(lastStored);pendingTripDeletions=readPendingTripDeletions(data.pendingTripDeletions);const nextEntries=GraceLog.decode(data),nextNotes=GraceLog.cleanStandaloneNotes(data.standaloneNotes??[]),nextCrew=data.crewNames===undefined?crewNames:GraceLog.cleanRoster(data.crewNames);const nextRefuels=GraceLog.cleanRefuels(data.refuels),nextLedger=ledgerResult(nextEntries,nextRefuels);GracePorts.applyChanges(data.portChanges??[]);entries=nextLedger.entries;refuels=nextRefuels;backupMeta=cleanBackupMeta(data.backupMeta);crewNames=nextCrew;standaloneNotes=nextNotes;hiddenRecentDestinations=cleanHiddenRecent(data.hiddenRecentDestinations);boatSpecs=migrateBoatSpecs(data.boatSpecs,data.boatSpecsRevision);}
     const probe=KEY+'.probe';localStorage.setItem(probe,'1');localStorage.removeItem(probe);
   }catch(e){warning('Logbogen kan ikke gemme automatisk i denne browser, eller tidligere data kunne ikke indlæses. Gem en sikkerhedskopi for at bevare nye registreringer. Tidligere data overskrives ikke.');}
 }
@@ -2483,7 +2496,13 @@ function persist(countChange=true,notifySync=true){
   if(!storageOk)return false;
   try{
     if(localStorage.getItem(KEY)!==lastStored){warning('Logbogens data er ændret i en anden fane. Gem en sikkerhedskopi af denne sessions data, før du genåbner filen. Data fra den anden fane overskrives ikke.');return false;}
-    if(countChange)backupMeta.changes=Math.min(1000000,backupMeta.changes+1);const raw=JSON.stringify(backupPayload());localStorage.setItem(KEY,raw);lastStored=raw;
+    if(countChange)backupMeta.changes=Math.min(1000000,backupMeta.changes+1);
+    const data=backupPayload();
+    const savedDeletions=new Map(pendingTripDeletions);
+    for(const trip of entries)savedDeletions.delete(trip.id);
+    // Keep unsent deletions and local trips in one write. Backups exclude this queue.
+    if(savedDeletions.size)data.pendingTripDeletions=[...savedDeletions.values()];
+    const raw=JSON.stringify(data);localStorage.setItem(KEY,raw);lastStored=raw;pendingTripDeletions=savedDeletions;
     if(countChange&&notifySync)window.dispatchEvent(new Event('grace:trip-storage-changed'));
     return true;
   }catch(e){warning('Browseren kunne ikke gemme ændringen. Gem en sikkerhedskopi nu, så de aktuelle registreringer bevares.');return false;}
@@ -5365,12 +5384,20 @@ function renderWeatherAnalysis(){
 }
 function deleteTrip(e){
  if(!e||!entries.some(x=>x.id===e.id))return;
- if(!confirm('Slet sejlturen '+routeText(e)+' ('+dformat(e.depart)+')?\n\nTuren fjernes permanent fra logbogen. Eventuelle tidligere sikkerhedskopier ændres ikke.'))return;
+ const uid=e.quickActive?null:window.GraceTripSyncStore.deletionOwner?.();
+ const effect=uid?'Turen slettes her og på dine andre enheder næste gang, Grace synkroniserer.':'Turen fjernes permanent fra logbogen på denne enhed.';
+ if(!confirm('Slet sejlturen '+routeText(e)+' ('+dformat(e.depart)+')?\n\n'+effect+' Eventuelle tidligere sikkerhedskopier ændres ikke.'))return;
  let result;try{result=recalculateWithRefuels(entries.filter(x=>x.id!==e.id));}catch(err){toast(err.message,true);return;}
+ const previousDeletion=pendingTripDeletions.get(e.id);
  entries=result.entries;
+ if(uid)pendingTripDeletions.set(e.id,{uid,trip:e});
  const saved=persist();
+ if(!saved&&uid){
+   if(previousDeletion)pendingTripDeletions.set(e.id,previousDeletion);
+   else pendingTripDeletions.delete(e.id);
+ }
  if(detailId===e.id){if($('detail-dialog').open)$('detail-dialog').close();detailId=null;}
- renderAll();toast(saved?'Sejlturen er slettet.'+(result.changed.length?' '+result.changed.length+' efterfølgende sejladser genberegnet.':''):'Turen er slettet i denne session. Gem en sikkerhedskopi nu.',!saved);
+ renderAll();toast(saved?(uid?'Sejlturen er slettet her og synkroniseres automatisk.':'Sejlturen er slettet.')+(result.changed.length?' '+result.changed.length+' efterfølgende sejladser genberegnet.':''):'Turen er slettet i denne session. Gem en sikkerhedskopi nu.',!saved);
 }
 function download(name,mime,contents){
  const blob=new Blob([contents],{type:mime}),url=URL.createObjectURL(blob),a=el('a');a.href=url;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1200);
@@ -6143,14 +6170,14 @@ $('backup-reminder-button').addEventListener('click',()=>{try{exportBackup();}ca
 window.GraceTripSyncStore={
   snapshot(){
     if(!storageOk||localStorage.getItem(KEY)!==lastStored||document.querySelector('dialog[open]'))return null;
-    return {revision:lastStored,trips:entries.filter(e=>!e.quickActive)};
+    return {revision:lastStored,trips:entries.filter(e=>!e.quickActive),deletions:new Map(pendingTripDeletions)};
   },
   clean(raw){
     const trip=GraceLog.clean(raw,{imported:true});
     if(trip.quickActive)throw Error('En igangværende tur kan ikke synkroniseres.');
     return trip;
   },
-  apply(revision,changes){
+  apply(revision,changes,acknowledgedDeletions){
     if(!storageOk||revision!==lastStored||localStorage.getItem(KEY)!==lastStored||document.querySelector('dialog[open]'))return false;
     const previous=entries;
     const next=entries.filter(trip=>trip.quickActive||!changes.has(trip.id));
@@ -6159,9 +6186,12 @@ window.GraceTripSyncStore={
       if(activeIds.has(id))return false;
       if(trip)next.push(trip);
     }
-    entries=recalculateWithRefuels(GraceLog.chronological(next)).entries;
-    if(!persist(true,false)){entries=previous;return false;}
-    renderAll();return true;
+    if(changes.size)entries=recalculateWithRefuels(GraceLog.chronological(next)).entries;
+    const previousDeletions=pendingTripDeletions;
+    pendingTripDeletions=new Map(previousDeletions);
+    for(const id of acknowledgedDeletions)pendingTripDeletions.delete(id);
+    if(!persist(changes.size>0,false)){entries=previous;pendingTripDeletions=previousDeletions;return false;}
+    if(changes.size)renderAll();return true;
   }
 };
 readLocal();renderAll();navigate(activeQuickTrip()?'sailing':'log');retryQuickWeather();scheduleArchiveForecasts();if(typeof window.addEventListener==='function'){window.addEventListener('online',()=>{retryQuickWeather();archiveState.attempts.clear();archiveState.paused=false;scheduleArchiveForecasts();renderBulkDmiStatus();});window.addEventListener('offline',()=>{renderArchiveStatus();renderBulkDmiStatus();});}
@@ -6414,7 +6444,7 @@ GraceTrim.init();
  window.GraceSejlerkalender={show(){if(!refresh)refresh=initialize();else refresh();}};
 })();
 </script>
-<script src="./webapp.js?v=20261226-4" defer></script>
-<script type="module" src="./trip-sync.mjs?v=20261226-4"></script>
+<script src="./webapp.js?v=20261226-5" defer></script>
+<script type="module" src="./trip-sync.mjs?v=20261226-5"></script>
 </body>
 </html>

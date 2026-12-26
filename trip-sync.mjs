@@ -3,8 +3,11 @@ const project = 'grace-logbog';
 const sessionKey = 'Grace.Companion.TripSync.Session.v1';
 const tripIdPattern = /^[-a-zA-Z0-9_]{1,100}$/;
 
-export function planTrip(local, remote, baseline) {
+export function planTrip(local, remote, baseline, deletedVersion) {
   if (local === remote) return 'agree';
+  if (local === null && deletedVersion !== undefined) {
+    return remote === undefined || remote === baseline || remote === deletedVersion ? 'push' : 'conflict';
+  }
   if (baseline === undefined) {
     if (remote === undefined) return 'push';
     if (local === null && remote !== null) return 'pull';
@@ -48,6 +51,7 @@ async function request(url, options = {}) {
     if (!result.ok) {
       const error = Error(data.error?.message || 'Firebase kunne ikke gennemføre opslaget.');
       error.status = result.status;
+      error.firestoreStatus = data.error?.status;
       throw error;
     }
     return data;
@@ -121,6 +125,7 @@ function setup(store) {
   const syncButton = get('trip-sync-now');
   const logoutButton = get('trip-sync-logout');
   let session = readStored(sessionKey, null);
+  store.deletionOwner = () => session?.uid ?? null;
   let busy = false;
   let timer;
 
@@ -195,26 +200,31 @@ function setup(store) {
       const baseline = new Map(readStored(key, []));
       const cloud = await listTrips(url, headers, store.clean);
       const local = new Map(before.trips.map(trip => [trip.id, trip]));
+      const deletions = new Map([...before.deletions].filter(([id, record]) => record.uid === auth.uid && !local.has(id)));
+      const acknowledgedDeletions = new Set();
       const updates = new Map();
       const uploads = [];
       const conflicts = [];
-      for (const id of new Set([...local.keys(), ...cloud.keys(), ...baseline.keys()])) {
+      for (const id of new Set([...local.keys(), ...cloud.keys(), ...baseline.keys(), ...deletions.keys()])) {
         const row = cloud.get(id);
         const here = local.get(id) ?? null;
         const there = row?.trip ?? null;
         const hereSig = await tripSignature(here);
         const thereSig = row ? await tripSignature(there) : undefined;
-        if (!here && !row) {
+        const deletion = deletions.get(id);
+        if (!here && !row && !deletion) {
           baseline.delete(id);
           continue;
         }
-        let action = planTrip(hereSig, thereSig, baseline.get(id));
+        const deletedVersion = deletion ? await tripSignature(deletion.trip) : undefined;
+        let action = planTrip(hereSig, thereSig, baseline.get(id), deletedVersion);
         if (action === 'conflict' && choice?.id === id && choice.hereSig === hereSig
             && choice.thereTime === row?.time) action = choice.side === 'local' ? 'push' : 'pull';
         if (action === 'conflict') {
           conflicts.push({id, local:here, remote:there, hereSig, thereTime:row?.time});
           continue;
         }
+        if (deletion) acknowledgedDeletions.add(id);
         if (action === 'pull') updates.set(id, there);
         if (action === 'push') uploads.push({id, trip:here, row});
         baseline.set(id, action === 'pull' ? thereSig : hereSig);
@@ -226,7 +236,7 @@ function setup(store) {
         return;
       }
       for (const {id, trip, row} of uploads) await writeTrip(url, headers, id, trip, row);
-      if (updates.size && !store.apply(before.revision, updates)) {
+      if ((updates.size || acknowledgedDeletions.size) && !store.apply(before.revision, updates, acknowledgedDeletions)) {
         note('Der er lokale ændringer undervejs. Synkroniseringen prøver igen.');
         schedule();
         return;
@@ -244,6 +254,9 @@ function setup(store) {
         note('Log ind igen for at fortsætte synkroniseringen.');
       } else if (error.status === 403) {
         note('Din konto har ikke adgang til den private logbog.');
+      } else if (['FAILED_PRECONDITION', 'ABORTED', 'ALREADY_EXISTS'].includes(error.firestoreStatus)) {
+        note('Onlineversionen blev ændret under synkroniseringen. Grace kontrollerer den igen.');
+        schedule();
       } else {
         note('Synkronisering kunne ikke gennemføres. Lokale sejladser er stadig tilgængelige. Prøv igen.');
       }
