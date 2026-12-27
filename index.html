@@ -1012,6 +1012,14 @@ dialog{border:none;border-radius:16px;padding:0;width:min(760px,calc(100vw - 24p
 .annual-kpi-breakdown li strong{font-variant-numeric:tabular-nums}
 .annual-range canvas[hidden],.annual-range .map-controls[hidden]{display:none}
 .annual-range .map-controls{margin-top:8px}
+.annual-range canvas.is-segmented{cursor:pointer}
+.annual-range-trip-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));gap:6px;list-style:none;padding:0;margin:8px 0}
+.annual-range-trip{display:grid;grid-template-columns:26px minmax(0,1fr) auto;gap:8px;align-items:center;width:100%;height:100%;text-align:left}
+.annual-range-trip[aria-pressed="true"]{border-color:#176780;background:#e6f4f8}
+.annual-range-trip-number{display:grid;place-items:center;min-height:26px;border-radius:20px;color:white;font-size:.8rem}
+.annual-range-trip-body{display:grid;gap:3px;overflow-wrap:anywhere}
+#annual-range-selected:empty{margin:0}
+#annual-range-selected{font-weight:650}
 .stats-year-control{display:flex;justify-content:flex-end;margin-top:8px}
 .stats-year-control .field{flex-direction:row;align-items:center;gap:8px}
 @media screen{
@@ -1052,7 +1060,7 @@ dialog{border:none;border-radius:16px;padding:0;width:min(760px,calc(100vw - 24p
     <button type="button" data-view="data"><span class="nav-icon" aria-hidden="true">⇩</span><span id="backup-nav-alert" class="backup-nav-alert" aria-label="Sikkerhedskopi anbefales" title="Sikkerhedskopi anbefales" hidden>!</span><span>Sikkerhedskopiering</span></button>
     <button type="button" data-view="help"><span class="nav-icon" aria-hidden="true">ⓘ</span> Om appen</button>
   </nav>
-  <button type="button" class="sidefoot" id="sidebar-update" title="Søg efter en opdatering"><strong id="sidebar-companion" data-app-name>Grace Companion</strong><span class="offline"><span>Version <span id="app-version">3.5.78</span></span></span></button>
+  <button type="button" class="sidefoot" id="sidebar-update" title="Søg efter en opdatering"><strong id="sidebar-companion" data-app-name>Grace Companion</strong><span class="offline"><span>Version <span id="app-version">3.5.79</span></span></span></button>
 </aside>
 <main>
   <div id="storage-warning" class="notice error" role="alert" hidden></div>
@@ -1175,7 +1183,13 @@ dialog{border:none;border-radius:16px;padding:0;width:min(760px,calc(100vw - 24p
         <button type="button" class="button compact" id="annual-range-in" aria-label="Zoom ind">＋</button>
       </div>
       <canvas id="annual-range-map" width="1000" height="530" role="img"></canvas>
-      <p class="small" id="annual-range-note">Cirklen viser én vej fra afgangshavnen i alle retninger. Den går også over land. Kystlinje: Natural Earth.</p>
+      <p class="small" id="annual-range-note"></p>
+      <p id="annual-range-selected" aria-live="polite"></p>
+      <details class="info-box" id="annual-range-trips" open hidden>
+        <summary>Sejladser på radiuslinjen</summary>
+        <p class="small">Hvert stykke svarer til en sejlet distance. Stykkerne ligger i afgangsrækkefølge fra midten og ud. Tryk på et stykke eller vælg en sejlads herunder for at fremhæve det.</p>
+        <ol class="annual-range-trip-list" id="annual-range-trip-list"></ol>
+      </details>
     </section>
   </section>
   <section id="view-notes" hidden>
@@ -1545,7 +1559,7 @@ dialog{border:none;border-radius:16px;padding:0;width:min(760px,calc(100vw - 24p
             <li><code>trip-sync.mjs</code> håndterer Firebase-login og synkroniserer afsluttede sejladser mellem enheder.</li>
             <li><code>sw.js</code> er appens service worker. Den gemmer appfilerne, så appen kan åbnes uden internet, og klargør nye versioner til installation.</li>
           </ul>
-          <p>De fire filer indeholder tilsammen <strong id="app-source-line-count">8.944</strong> linjer med indhold, inklusive kommentarer og indlejret CSS. Manifestet og appikonerne bruges også, når appen føjes til hjemmeskærmen.</p>
+          <p>De fire filer indeholder tilsammen <strong id="app-source-line-count">9.040</strong> linjer med indhold, inklusive kommentarer og indlejret CSS. Manifestet og appikonerne bruges også, når appen føjes til hjemmeskærmen.</p>
           <h3 id="about-github-firebase" class="guide-icon-heading"><span class="guide-icon" aria-hidden="true">⌘&#xfe0e;</span>Opsætning af GitHub Pages og Firebase</h3>
           <h4 class="guide-icon-heading"><span class="guide-icon" aria-hidden="true">◉&#xfe0e;</span>Hvis en anden vil bruge appen</h4>
           <p>Del <a href="https://frederiksen-b.github.io/grace-logbog/">https://frederiksen-b.github.io/grace-logbog/</a>. Modtageren kan åbne appen direkte i sin browser og begynde at føre sin egen logbog <strong>uden en GitHub-konto eller et Firebase-login</strong>. Sejladserne gemmes i den browser, hvor de registreres.</p>
@@ -3497,22 +3511,82 @@ window.addEventListener('resize',()=>{
   annualResizeFrame=0;if(view==='stats')renderAnnualRange(...annualRangeInput);
  });
 });
+const annualRangeColors=['#176780','#a04f15','#64538b','#277451','#983e66'];
+let annualRangeSelected=null,annualRangeHit=null,annualRangeListKey='';
+function annualRangeTrips(list){
+ let distance=0;
+ return GraceLog.chronological(list).filter(trip=>Number.isFinite(trip.distance)&&trip.distance>0).map((trip,index)=>{
+  const start=distance;
+  distance+=trip.distance;
+  return {trip,start,end:distance,number:index+1,color:annualRangeColors[index%annualRangeColors.length]};
+ });
+}
+function renderAnnualRangeTrips(segments){
+ const host=$('annual-range-trips'),items=$('annual-range-trip-list');
+ host.hidden=!segments.length;
+ const labels=segments.map(({trip,start,end,number,color})=>({
+  id:trip.id,color,number,label:dformat(trip.depart)+' · '+routeText(trip),
+  distance:unit(trip.distance,'sm',2),cumulative:fmt(start,2)+'–'+unit(end,'sm',2)
+ }));
+ const key=JSON.stringify(labels);
+ if(key!==annualRangeListKey){
+  annualRangeListKey=key;
+  items.replaceChildren(...labels.map(({id,color,number,label,distance,cumulative})=>{
+   const row=el('li'),button=el('button','button annual-range-trip'),index=el('span','annual-range-trip-number',String(number));
+   button.type='button';button.dataset.tripId=id;index.style.backgroundColor=color;
+   const body=el('span','annual-range-trip-body');
+   body.append(el('span','',label),el('span','small','På radiuslinjen: '+cumulative));
+   button.append(index,body,el('strong','',distance));row.append(button);
+   return row;
+  }));
+ }
+ for(const button of items.querySelectorAll('button')){
+  button.setAttribute('aria-pressed',String(button.dataset.tripId===annualRangeSelected));
+ }
+ const selected=labels.find(label=>label.id===annualRangeSelected);
+ $('annual-range-selected').textContent=selected?selected.number+'. '+selected.label+' · '+selected.distance+' · '+selected.cumulative:'';
+}
+function selectAnnualRangeTrip(id){
+ annualRangeSelected=annualRangeSelected===id?null:id;
+ if(annualRangeInput)renderAnnualRange(...annualRangeInput);
+}
+$('annual-range-trip-list').addEventListener('click',event=>{
+ const button=event.target.closest('button[data-trip-id]');
+ if(button)selectAnnualRangeTrip(button.dataset.tripId);
+});
+$('annual-range-map').addEventListener('click',event=>{
+ const hit=annualRangeHit;
+ if(!hit)return;
+ const rect=event.currentTarget.getBoundingClientRect();
+ const x=(event.clientX-rect.left)*hit.width/rect.width-hit.cx;
+ const y=(event.clientY-rect.top)*hit.height/rect.height-hit.cy;
+ const along=x*hit.dx+y*hit.dy,across=Math.abs(x*hit.dy-y*hit.dx);
+ if(across>16||along<0||along>hit.line)return;
+ const distance=along/hit.scale;
+ const segment=hit.segments.find(({end})=>distance<=end+.00001);
+ if(segment)selectAnnualRangeTrip(segment.trip.id);
+});
 function renderAnnualRange(list,totals){
  if(view!=='stats')return;
  annualRangeInput=[list,totals];
  const year=$('stats-year').value;
- if(year!==annualRangeYear){annualRangeYear=year;annualRangeZoom=1;}
+ if(year!==annualRangeYear){annualRangeYear=year;annualRangeZoom=1;annualRangeSelected=null;}
+ annualRangeHit=null;
  const canvas=$('annual-range-map'),summary=$('annual-range-summary'),note=$('annual-range-note');
  const harbour=mostUsedDeparture(list);
  const pos=harbour&&(harbour.position??knownPosition(harbour.name));
  const mapAvailable=!!(pos&&totals.distanceCount);
  canvas.hidden=note.hidden=$('annual-range-tools').hidden=!mapAvailable;
+ const segments=mapAvailable?annualRangeTrips(list):[];
+ if(!segments.some(({trip})=>trip.id===annualRangeSelected))annualRangeSelected=null;
+ renderAnnualRangeTrips(segments);
+ canvas.classList.toggle('is-segmented',segments.length>0);
  if(!totals.distanceCount){summary.textContent='Ingen registreret distance for året.';return;}
  if(!mapAvailable){summary.textContent=(harbour?.name??'Afgangshavnen')+' mangler en position til kortet.';return;}
- const distance=Math.round(totals.distance),radius=Math.min(Math.PI*nauticalEarthRadius,distance);
- const title=fmt(distance,0)+' sm fra '+routeDisplayName(harbour.name)+' · mest anvendte afgangshavn ('+sejladsCount(harbour.count)+')';
+ const distance=segments.at(-1)?.end??0,radius=Math.min(Math.PI*nauticalEarthRadius,distance);
+ const title=fmt(distance,2)+' sm fra '+routeDisplayName(harbour.name)+' · mest anvendte afgangshavn ('+sejladsCount(harbour.count)+')';
  summary.textContent=title;
- canvas.setAttribute('aria-label',title+'. Linjen fra afgangshavnen til cirklen viser radius i sømil.');
+ canvas.setAttribute('aria-label',title+'. Radiuslinjen er opdelt i '+sejladsCount(segments.length)+'.');
  const ctx=canvas.getContext('2d');if(!ctx)return;
  const w=canvas.clientWidth||1000,h=Math.max(300,Math.round(w*.53)),cx=w/2,cy=h/2;
  const density=Math.min(window.devicePixelRatio||1,2);
@@ -3562,11 +3636,33 @@ function renderAnnualRange(list,totals){
  if(radius>0){
   const angle=Math.PI/5,dx=Math.cos(angle),dy=Math.sin(angle);
   const line=Math.min(pixels,(w-cx-8)/dx,(h-cy-8)/dy);
+  annualRangeHit={width:w,height:h,cx,cy,dx,dy,line,scale,segments};
   ctx.beginPath();ctx.moveTo(cx,cy);ctx.lineTo(cx+line*dx,cy+line*dy);
-  ctx.strokeStyle='#fff';ctx.lineWidth=4;ctx.stroke();
-  ctx.strokeStyle='#176780';ctx.lineWidth=2;ctx.stroke();
+  ctx.strokeStyle='#fff';ctx.lineWidth=10;ctx.stroke();
+  const drawnSegments=[];
+  for(const segment of segments){
+   const start=segment.start*scale,end=Math.min(line,segment.end*scale);
+   if(start>=line)break;
+   const selected=segment.trip.id===annualRangeSelected;
+   ctx.beginPath();ctx.moveTo(cx+start*dx,cy+start*dy);ctx.lineTo(cx+end*dx,cy+end*dy);
+   ctx.strokeStyle=segment.color;ctx.lineWidth=selected?9:5;ctx.stroke();
+   drawnSegments.push({...segment,start,end,selected});
+  }
+  ctx.font='700 11px system-ui';ctx.textAlign='center';
+  for(const {start,end,number,color,selected} of drawnSegments){
+   if(end-start>=6&&end<line-1){
+    const x=cx+end*dx,y=cy+end*dy;
+    ctx.beginPath();ctx.moveTo(x-4*dy,y+4*dx);ctx.lineTo(x+4*dy,y-4*dx);
+    ctx.strokeStyle='#fff';ctx.lineWidth=1.5;ctx.stroke();
+   }
+   if(end-start<(selected?12:29))continue;
+   const middle=(start+end)/2,x=cx+middle*dx+12*dy,y=cy+middle*dy-12*dx;
+   ctx.fillStyle=color;ctx.beginPath();ctx.arc(x,y,9,0,Math.PI*2);ctx.fill();
+   ctx.fillStyle='#fff';ctx.fillText(String(number),x,y+4);
+   occupied.push({x:x-10,y:y-10,width:20,height:20});
+  }
   ctx.font='600 12px system-ui';ctx.textAlign='left';
-  const label=fmt(radius,0)+' sm',width=ctx.measureText(label).width+14;
+  const label=fmt(radius,2)+' sm',width=ctx.measureText(label).width+14;
   const x=Math.min(w-width-6,cx+Math.max(12,line*.58)*dx-4),y=Math.min(h-45,cy+Math.max(35,line*.58)*dy+15);
   ctx.fillStyle='#fffffff2';ctx.fillRect(x,y,width,21);
   ctx.fillStyle='#123e50';ctx.fillText(label,x+7,y+15);
@@ -3585,7 +3681,7 @@ function renderAnnualRange(list,totals){
  const span=Math.max(.5,[5000,2000,1000,500,200,100,50,20,10,5,2,1,.5].find(sm=>sm*scale<=w*.21)??.5);
  ctx.fillStyle='#ffffffed';ctx.fillRect(8,h-31,span*scale+18,24);
  ctx.fillStyle='#154c60';ctx.fillRect(13,h-13,span*scale,3);ctx.font='11px system-ui';ctx.fillText(fmt(span,1)+' sm',13,h-16);
- note.textContent='Linjen viser radius i sømil. Cirklen viser afstand i fugleflugtslinje fra afgangshavnen. Kystlinje: Natural Earth.'+
+ note.textContent='Cirklen viser den samlede afstand i fugleflugtslinje fra afgangshavnen. Delstykkerne på radiuslinjen viser sejladsernes længde. Kystlinje: Natural Earth.'+
   (annualRangeZoom>1?' Du ser et udsnit omkring afgangshavnen.':annualRangeZoom<1?' Kortet viser et større område omkring cirklen.':'')+
   (radius<distance?' Den registrerede distance er større end afstanden til Jordens modsatte side.':'');
 
@@ -8457,7 +8553,7 @@ const GraceTrim=(()=>{
  window.GraceSejlerkalender={show(){if(!refresh)refresh=initialize();else refresh();}};
 })();
 </script>
-<script src="./webapp.js?v=20261227-28" defer></script>
-<script type="module" src="./trip-sync.mjs?v=20261227-28"></script>
+<script src="./webapp.js?v=20261227-29" defer></script>
+<script type="module" src="./trip-sync.mjs?v=20261227-29"></script>
 </body>
 </html>
