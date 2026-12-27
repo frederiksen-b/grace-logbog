@@ -137,7 +137,8 @@ dialog{border:none;border-radius:16px;padding:0;width:min(760px,calc(100vw - 24p
 
 .port-tools{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
 .port-hint{min-height:1.2em;font-size:.81rem;color:var(--muted);overflow-wrap:anywhere;white-space:pre-line}
-.port-hint[data-kind="ok"]{color:var(--green)}
+.port-hint[data-kind="ok"]{color:var(--ink)}
+#port-saved{color:var(--green)}
 .port-hint[data-kind="error"]{color:var(--amber)}
 .port-options{display:grid;gap:5px}
 .port-option{text-align:left;display:flex;justify-content:space-between;gap:8px;align-items:center;font-size:.84rem;padding:8px 10px}
@@ -357,7 +358,11 @@ dialog{border:none;border-radius:16px;padding:0;width:min(760px,calc(100vw - 24p
 @media print{.wind-comparison{break-inside:avoid}.wind-compare-fill{print-color-adjust:exact;-webkit-print-color-adjust:exact}}
 .trips .wind-measure{margin:0 0 5px}
 .trips .forecast-heading small{display:block;font-size:.73rem;font-weight:400;margin-top:3px;white-space:normal}
+.trips .route-heading,.trips .route-cell{min-width:11rem}
 .trips .route-cell{font-size:.84rem;line-height:1.4}
+.trips .log-metric{min-width:8rem;font-variant-numeric:tabular-nums}
+.trips .log-metric .small{white-space:normal}
+@media print{.trips .route-heading,.trips .route-cell,.trips .log-metric{min-width:0}}
 .trip-route-line{display:block;font-weight:400;overflow-wrap:anywhere}
 .trips .forecast-quality{min-width:166px;font-size:.8rem;line-height:1.35}
 .forecast-quality-metric{display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 6px;align-items:baseline;margin-bottom:7px;min-width:0}
@@ -870,7 +875,7 @@ dialog{border:none;border-radius:16px;padding:0;width:min(760px,calc(100vw - 24p
     <button type="button" data-view="data"><span class="nav-icon" aria-hidden="true">⇩</span><span id="backup-nav-alert" class="backup-nav-alert" aria-label="Sikkerhedskopi anbefales" title="Sikkerhedskopi anbefales" hidden>!</span><span>Sikkerhedskopiering</span></button>
     <button type="button" data-view="help"><span class="nav-icon" aria-hidden="true">ⓘ</span> Om appen</button>
   </nav>
-  <div class="sidefoot"><strong>Grace Companion</strong><span class="offline">Grace Logbog · 3.5.53</span></div>
+  <div class="sidefoot"><strong>Grace Companion</strong><span class="offline">Grace Logbog · 3.5.54</span></div>
 </aside>
 <main>
   <div id="storage-warning" class="notice error" role="alert" hidden></div>
@@ -920,11 +925,11 @@ dialog{border:none;border-radius:16px;padding:0;width:min(760px,calc(100vw - 24p
       <div class="filters">
         <div class="field search"><label for="search">Søg</label><input id="search" type="search" placeholder="Havn, besætning eller noter..." autocomplete="off"></div>
         <div class="field"><label for="year-filter">År</label><select id="year-filter"><option value="">Alle år</option></select></div>
-        <div class="field"><label for="sort-filter">Sortering</label><select id="sort-filter"><option value="desc">Nyeste først</option><option value="asc">Ældste først</option><optgroup label="Vind – højeste først"><option value="dmi-gust">DMI · Højeste vindstød</option><option value="dmi-peak">DMI · Højeste 10-minutters middelvind</option><option value="dmi-mean">DMI · Højeste timemiddel</option><option value="dmi-mean-average">DMI · Gns. middelvind</option><option value="own-gust">Egne vindstød</option><option value="own-wind">Egen vindaflæsning</option></optgroup><optgroup label="Vejrudsigt – i gns. for høj / lav"><option value="forecast-gust-bias-max">Vindstød · for høj → for lav</option><option value="forecast-gust-bias-min">Vindstød · for lav → for høj</option><option value="forecast-wind-bias-max">Vindhastighed · for høj → for lav</option><option value="forecast-wind-bias-min">Vindhastighed · for lav → for høj</option></optgroup><optgroup label="Vejrudsigt – gns. fejl uanset retning"><option value="forecast-gust-max">Vindstød · størst fejl</option><option value="forecast-gust-min">Vindstød · mindst fejl</option><option value="forecast-wind-max">Vindhastighed · størst fejl</option><option value="forecast-wind-min">Vindhastighed · mindst fejl</option></optgroup><optgroup label="Sejlads – største først"><option value="distance">Længste distance</option><option value="underway">Længste sejltid</option><option value="engineHours">Mest motorsejlads</option><option value="average-speed">Højeste gennemsnitsfart</option><option value="fuelUsed">Største dieselforbrug</option></optgroup></select></div>
+        <div class="field"><label for="sort-filter">Sortering</label><select id="sort-filter"><option value="desc">Nyeste først</option><option value="asc">Ældste først</option><optgroup label="Vind – højeste først"><option value="dmi-gust">DMI · Højeste vindstød</option><option value="dmi-peak">DMI · Højeste 10-minutters middelvind</option><option value="dmi-mean">DMI · Højeste timemiddel</option><option value="dmi-mean-average">DMI · Gns. middelvind</option><option value="own-gust">Egne vindstød</option><option value="own-wind">Egen vindaflæsning</option></optgroup><optgroup label="Vejrudsigt – gns. fejl uanset retning"><option value="forecast-gust-max">Vindstød · størst fejl</option><option value="forecast-gust-min">Vindstød · mindst fejl</option><option value="forecast-wind-max">Vindhastighed · størst fejl</option><option value="forecast-wind-min">Vindhastighed · mindst fejl</option></optgroup><optgroup label="Vejrudsigt – i gns. for høj / lav"><option value="forecast-gust-bias-max">Vindstød · for høj → for lav</option><option value="forecast-gust-bias-min">Vindstød · for lav → for høj</option><option value="forecast-wind-bias-max">Vindhastighed · for høj → for lav</option><option value="forecast-wind-bias-min">Vindhastighed · for lav → for høj</option></optgroup><optgroup label="Sejlads – største først"><option value="distance">Længste distance</option><option value="underway">Længste sejltid</option><option value="engineHours">Mest motorsejlads</option><option value="average-speed">Højeste gennemsnitsfart</option><option value="fuelUsed">Største dieselforbrug</option></optgroup></select></div>
       </div>
       
       <div class="tablewrap" id="tablewrap" hidden>
-      <table class="trips"><thead><tr><th>Afg. / Ank.</th><th>Rute / sted</th><th class="num">Sømil</th><th class="num">Motortimer</th><th class="num" title="Forbrugt diesel i liter">Forbrugt (l)</th><th class="num" title="Påfyldt diesel i liter">Tanket (l)</th><th title="Pilen peger den vej, vinden blæser mod.">Vind</th><th class="forecast-heading" id="forecast-sort-heading" hidden>Vejrudsigtens afvigelse</th><th class="action-heading">Handling</th></tr></thead><tbody id="trip-rows"></tbody></table>
+      <table class="trips"><thead><tr><th id="log-date-heading">Afg. / Ank.</th><th class="route-heading">Rute / sted</th><th class="num" id="log-distance-heading">Sømil</th><th class="num" id="log-engine-heading">Motortimer</th><th class="num" id="log-fuel-heading" title="Forbrugt diesel i liter">Forbrugt (l)</th><th class="num" title="Påfyldt diesel i liter">Tanket (l)</th><th title="Pilen peger den vej, vinden blæser mod.">Vind</th><th class="log-metric-heading" id="log-metric-heading" hidden>Vejrudsigtens afvigelse</th><th class="action-heading">Handling</th></tr></thead><tbody id="trip-rows"></tbody></table>
       </div>
       <div class="empty" id="empty-view">
         <div class="empty-symbol" aria-hidden="true"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="7" y="4" width="18" height="24" rx="3"/><path d="M11 10h10M11 15h10M11 20h6"/></svg></div>
@@ -1151,7 +1156,7 @@ dialog{border:none;border-radius:16px;padding:0;width:min(760px,calc(100vw - 24p
     <p class="small safety-crew-note" id="safety-crew-note" hidden></p>
     <div class="panel safety-overview"><div class="safety-strip"><div><strong id="profile-vessel-display">___</strong><br><span id="profile-type-display">___</span></div><div><strong>Kaldesignal</strong><br><span id="profile-call-display">___</span></div><div><strong>MMSI</strong><br><span id="profile-mmsi-display">___</span></div></div>
     <div class="safety-gps-block"><div class="panel-top"><h2>Aktuel GPS-position</h2><button type="button" class="button" id="safety-locate">Opdatér position</button></div><p id="safety-gps-value" class="safety-gps-position" hidden></p><p id="safety-gps-status" role="status">Positionen hentes automatisk, når siden åbnes. Tillad placering i browseren, hvis du bliver spurgt. Kontrollér altid med bådens GPS.</p>
-    <details class="info-box" id="safety-manual"><summary>Indtast position manuelt</summary><p class="help">Indtast koordinater fra bådens GPS i grader og decimalminutter (fx 55° 43,492′ N og 11° 45,573′ Ø) eller decimalgrader. Kontrollér at positionen er aktuel.</p><div class="form-grid"><div class="field"><label for="safety-manual-lat">Breddegrad</label><input id="safety-manual-lat" autocomplete="off" placeholder="55° 43,492′ N"></div><div class="field"><label for="safety-manual-lon">Længdegrad</label><input id="safety-manual-lon" autocomplete="off" placeholder="11° 45,573′ Ø"></div></div><p id="safety-manual-error" class="form-error" role="alert" hidden></p><button type="button" class="button compact" id="safety-manual-use">Brug position i skabelonerne</button></details>
+    <details class="info-box" id="safety-manual"><summary>Indtast position manuelt</summary><p class="help">Indtast koordinater fra bådens GPS i grader og decimalminutter (fx 55° 43,492′ N  11° 45,573′ Ø) eller decimalgrader. Kontrollér at positionen er aktuel.</p><div class="form-grid"><div class="field"><label for="safety-manual-lat">Breddegrad</label><input id="safety-manual-lat" autocomplete="off" placeholder="55° 43,492′ N"></div><div class="field"><label for="safety-manual-lon">Længdegrad</label><input id="safety-manual-lon" autocomplete="off" placeholder="11° 45,573′ Ø"></div></div><p id="safety-manual-error" class="form-error" role="alert" hidden></p><button type="button" class="button compact" id="safety-manual-use">Brug position i skabelonerne</button></details>
     <details class="info-box" id="safety-map-box"><summary>Kort over positionen</summary><p id="safety-map-status" class="small" role="status">Kortet vises, når en aktuel position er tilgængelig.</p><div class="safety-map-toolbar" id="safety-map-toolbar" hidden><span id="safety-map-scale" class="small" role="status">Kortbredde 64 km</span><div class="safety-map-zoom" role="group" aria-label="Zoom på positionskort"><button type="button" class="button compact" id="safety-map-zoom-out" title="Zoom ud" aria-label="Zoom ud" disabled>−</button><button type="button" class="button compact" id="safety-map-zoom-in" title="Zoom ind" aria-label="Zoom ind" disabled>+</button></div></div><canvas id="safety-map" width="640" height="320" aria-label="Oversigtskort med den aktuelle position" hidden></canvas><div class="safety-map-footer"><span class="small">Oversigtskort · ikke til navigation · Natural Earth</span><a id="safety-map-link" class="small" target="_blank" rel="noopener noreferrer" hidden>Åbn detaljeret kort ↗</a></div></details></div></div>
     <div class="safety-grid">
       <article class="panel safety-card safety-procedure safety-mayday" id="safety-mayday" tabindex="-1"><h2>MAYDAY <span>Nød</span></h2><p>Alvorlig og overhængende fare – øjeblikkelig hjælp nødvendig.</p>
@@ -1493,20 +1498,24 @@ function toDmm(dd){
  const all=Math.round(Math.abs(dd)*60000),deg=Math.floor(all/60000),mm=all%60000;
  return {deg:String(deg),min:String(Math.floor(mm/1000)).padStart(2,'0'),frac:String(mm%1000).padStart(3,'0')};
 }
+const coordinateGap='  ';
+function dmmCoordinateSpacing(text,separator=coordinateGap){
+ return String(text??'').replace(/(\d{1,2}°\s*\d{1,2}[.,]\d+['′’]\s*[NS])(?:\s*·\s*|[  ]+)(?=\d{1,3}°\s*\d{1,2}[.,]\d+['′’]\s*[ØEVW])/gi,'$1'+separator);
+}
 function portCoordinatesText(pos,multiline=false){
  if(!Number.isFinite(pos?.lat)||!Number.isFinite(pos?.lon))return '';
  const coordinate=(value,positive,negative)=>{
   const {deg,min,frac}=toDmm(value);
   return deg+'° '+min+','+frac+'′ '+(value<0?negative:positive);
  };
- return coordinate(pos.lat,'N','S')+(multiline?'\n':' · ')+coordinate(pos.lon,'Ø','V');
+ return coordinate(pos.lat,'N','S')+(multiline?'\n':coordinateGap)+coordinate(pos.lon,'Ø','V');
 }
 function displayPlaceCoordinates(name,knownPosition){
- return String(name??'').replace(/(\d{1,2}[.,]\d+)°\s*([NS])\s*[·,]\s*(\d{1,3}[.,]\d+)°\s*([ØEVW])(?![a-zæøå])/gi,
+ return dmmCoordinateSpacing(String(name??'').replace(/(\d{1,2}[.,]\d+)°\s*([NS])\s*[·,]\s*(\d{1,3}[.,]\d+)°\s*([ØEVW])(?![a-zæøå])/gi,
   (match,lat,ns,lon,ew)=>{
    const position=knownPosition??{lat:Number(lat.replace(',','.'))*(ns.toUpperCase()==='S'?-1:1),lon:Number(lon.replace(',','.'))*('VW'.includes(ew.toUpperCase())?-1:1)};
    return Math.abs(position.lat)<=90&&Math.abs(position.lon)<=180?portCoordinatesText(position):match;
-  });
+  }));
 }
 const GraceLog = (() => {
   const numFields = {distance:50000,underway:10000,engineHours:10000,meterStart:100000,meterEnd:100000,fuelUsed:100000,fuelAdded:100000,fuelRate:100,fuelCapacity:10000,fuelStart:10000,wind:100,gust:150,ownWindSample:200,pressure:1100,pressureArrival:1100};
@@ -1527,7 +1536,7 @@ const GraceLog = (() => {
     if(!Number.isFinite(a.getTime())||!Number.isFinite(b.getTime())||b<a)return null;
     return Math.round((b-a)/3600000*10000)/10000;
   }
-  const nameKey=s=>s.trim().toLocaleLowerCase('da-DK');
+  const nameKey=s=>dmmCoordinateSpacing(s,' · ').trim().toLocaleLowerCase('da-DK');
   function cleanRoster(list){
     if(!Array.isArray(list)||list.length>200)throw Error('Ugyldig besætningsliste.');
     const seen=new Set(),out=[];
@@ -2718,28 +2727,63 @@ function buildForecastQualityCell(e,spec){
  cell.append(line);
  return cell;
 }
-function appendTripDate(host,label,at){const block=el('div','trip-date-line');block.append(el('strong','',label),el('span','small',at?dtformat(at):'–'));host.append(block);}
-function appendRefuelTableRow(host,r,showForecast){
- const row=el('tr','refuel-table-row');row.dataset.refuelId=r.id;const date=el('td','date mono');appendTripDate(date,'Optankning',r.at);row.append(date);
- const place=el('td','route-cell');place.append(el('div','trip-route-line',r.place||'Sted ikke angivet'),el('div','small','Motortæller: '+unit(r.meter,'t',4)));
+function appendTripDate(host,label,at,activeSort=false){
+ const block=el('div','trip-date-line');
+ block.append(el('strong','',label),el(activeSort&&at?'strong':'span','small',at?dtformat(at):'–'));host.append(block);
+}
+const logMetricFields={
+ underway:{label:'Sejltid',format:formatHours},
+ 'average-speed':{label:'Gennemsnitsfart (kn)',format:value=>fmt(value,2)},
+ 'dmi-gust':{label:'DMI · Højeste vindstød (m/s)',series:'gust'},
+ 'dmi-peak':{label:'DMI · Højeste 10-minutters middelvind (m/s)',series:'peak'},
+ 'dmi-mean':{label:'DMI · Højeste timemiddel (m/s)',series:'mean'},
+ 'dmi-mean-average':{label:'DMI · Gns. middelvind (m/s)'},
+ 'own-gust':{label:'Egne vindstød (m/s)'},
+ 'own-wind':{label:'Egen vindaflæsning (m/s)'}
+};
+function sortedNumberCell(value,sortActive,format=fmt,classes='num'){
+ const cell=el('td',classes),text=format(value);
+ if(sortActive&&Number.isFinite(value))cell.append(el('strong','',text));else cell.textContent=text;
+ return cell;
+}
+function buildLogMetricCell(e,sort,metric){
+ const cell=sortedNumberCell(GraceLog.tripSortValue(e,sort),true,metric.format??fixed1,'num log-metric');
+ if(sort==='dmi-mean-average'){
+  const {count,total}=GraceLog.tripMeanWind(e);
+  if(total!==null)cell.append(el('div','small',count+' af '+total+' '+(total===1?'klokketime':'klokketimer')+' med måling'));
+ }else if(metric.series&&e.windHistory){
+  const h=e.windHistory,count=h.points.filter(p=>Number.isFinite(p[metric.series])).length;
+  const total=GraceLog.windHistoryBounds(h.depart,h.arrive)?.count??h.points.length;
+  cell.append(el('div','small',count+' af '+total+' '+(total===1?'klokketime':'klokketimer')+' med data'));
+ }
+ return cell;
+}
+function appendRefuelTableRow(host,r,showMetric,dateSort){
+ const row=el('tr','refuel-table-row');row.dataset.refuelId=r.id;const date=el('td','date mono');appendTripDate(date,'Optankning',r.at,dateSort);row.append(date);
+ const place=el('td','route-cell');place.append(el('div','trip-route-line',displayPlaceCoordinates(r.place)||'Sted ikke angivet'),el('div','small','Motortæller: '+unit(r.meter,'t',4)));
  const diesel=el('td','num fuel-added-cell');diesel.append(el('strong','',fmt(r.litres,2)));if(r.full)diesel.append(el('div','small','Fuld tank'));
  const action=el('td'),wrap=el('div','tr-actions'),edit=el('button','button ghost compact','Redigér');edit.type='button';edit.addEventListener('click',()=>openRefuel(r));wrap.append(edit);action.append(wrap);
  row.append(place,el('td','num','–'),el('td','num','–'),el('td','num fuel-used-cell','–'),diesel,el('td','','–'));
- if(showForecast)row.append(el('td','','–'));
+ if(showMetric)row.append(el('td','num','–'));
  row.append(action);host.append(row);
 }
 function renderLog(){
- renderQuickTrip();renderBackupReminder();const sort=$('sort-filter').value,spec=GraceLog.forecastSortSpec(sort);
- const heading=$('forecast-sort-heading');
- heading.hidden=!spec;
+ renderQuickTrip();renderBackupReminder();
+ const sort=$('sort-filter').value,spec=GraceLog.forecastSortSpec(sort),metric=logMetricFields[sort];
+ const dateSort=sort==='asc'||sort==='desc',heading=$('log-metric-heading');
+ heading.hidden=!spec&&!metric;
  if(spec){
-  const metric=spec.metric==='gust'?'Vindstød':'Vindhastighed';
+  const name=spec.metric==='gust'?'Vindstød':'Vindhastighed';
   const measure=spec.field==='bias'?'I gns. for høj / lav':'Gns. fejl uanset retning';
-  heading.replaceChildren(document.createTextNode('Vejrudsigtens afvigelse'),el('div','small',metric+' · '+measure));
+  heading.replaceChildren(document.createTextNode('Vejrudsigtens afvigelse'),el('div','small',name+' · '+measure));
+ }else if(metric)heading.textContent=metric.label;
+ for(const [id,selected] of [[heading.id,!!(spec||metric)],['log-date-heading',dateSort],['log-distance-heading',sort==='distance'],['log-engine-heading',sort==='engineHours'],['log-fuel-heading',sort==='fuelUsed']]){
+  if(selected)$(id).setAttribute('aria-sort',sort==='asc'||spec?.ascending?'ascending':'descending');
+  else $(id).removeAttribute('aria-sort');
  }
  const year=$('year-filter').value,search=$('search').value,list=GraceLog.filterTrips(entries,{year,search,sort});
  const q=GraceLog.nameKey(search.trim()),fills=refuels.filter(r=>(!year||r.at.slice(0,4)===year)&&(!q||GraceLog.nameKey(['optankning','diesel',r.place,r.at].join(' ')).includes(q)));
- const dateSort=sort==='asc'||sort==='desc',mixed=[...list.map(e=>({at:e.depart,trip:e})),...fills.map(r=>({at:r.at,refuel:r}))];
+ const mixed=[...list.map(e=>({at:e.depart,trip:e})),...fills.map(r=>({at:r.at,refuel:r}))];
  if(dateSort)mixed.sort((a,b)=>(sort==='asc'?1:-1)*a.at.localeCompare(b.at));else mixed.splice(list.length,fills.length,...fills.sort((a,b)=>b.at.localeCompare(a.at)).map(r=>({at:r.at,refuel:r})));
  
  showStats($('log-stats'),GraceLog.aggregate(list));
@@ -2749,15 +2793,13 @@ function renderLog(){
  $('empty-text').textContent=entries.length||refuels.length?'Prøv at ændre søgningen eller årstallet.':'Registrér din første tur for at opbygge Grace’ sejlads- og motorhistorik.';
  $('empty-add').textContent=entries.length||refuels.length?'＋ Ny sejltur':'＋ Opret første tur';
  for(const record of mixed){
-  if(record.refuel){appendRefuelTableRow($('trip-rows'),record.refuel,!!spec);continue;}const e=record.trip;
+  if(record.refuel){appendRefuelTableRow($('trip-rows'),record.refuel,!!(spec||metric),dateSort);continue;}const e=record.trip;
   const row=el('tr');
-  const date=el('td','date mono');appendTripDate(date,'Afg.',e.depart);appendTripDate(date,'Ank.',e.arrive);row.append(date);
+  const date=el('td','date mono');appendTripDate(date,'Afg.',e.depart,dateSort);appendTripDate(date,'Ank.',e.arrive);row.append(date);
   const route=el('td','route-cell'),names=routeNames(e);
   names.forEach((name,i)=>route.append(el('div','trip-route-line',routeDisplayName(name)+(i<names.length-1?' ->':''))));
   if(!e.arrive)route.append(el('span','tag '+(e.quickActive?'':'warn'),e.quickActive?'Sejltur i gang':'Ankomsttid mangler'));
   if(e.crew)route.append(el('div','trip-crew',e.crew));row.append(route);
-  // Own wind values remain in the weather analysis, print and exports.
-  // Show only the observation count here unless the user sorts by an own-wind metric.
   const weatherCell=el('td','wind-combined');
   const ownObs=GraceLog.ownWindObservations(e);
   const ownDirection=e.windDirection;
@@ -2765,21 +2807,14 @@ function renderLog(){
   if(ownObs.length>1)weatherCell.append(el('div','small',ownObs.length+' egne observationer'));
   const dmiWindReadings=[['Afg.',e.departureWeather],['Ank.',e.arrivalWeather]].filter(([,w])=>Number.isFinite(w?.speed)||Number.isFinite(w?.direction));
   for(const [label,w] of dmiWindReadings)weatherCell.append(windMeasurementRow('DMI '+label,w.direction,w));
-  const sortWindLabels={'dmi-gust':'DMI historik · højeste vindstød','dmi-peak':'DMI historik · højeste 10-min. middel','dmi-mean':'DMI historik · højeste timemiddel','dmi-mean-average':'DMI · Gns. middelvind','own-gust':'Egne vindstød','own-wind':'Egen vindaflæsning'};
-  if(sortWindLabels[sort]){
-   const value=GraceLog.tripSortValue(e,sort),prior=[...weatherCell.children];
-   weatherCell.replaceChildren(el('strong','wind-measure',sortWindLabels[sort]+': '+(Number.isFinite(value)?unit1(value,'m/s'):'Ingen måling')));
-   if(sort==='dmi-mean-average'){
-    const {count,total}=GraceLog.tripMeanWind(e);
-    if(total!==null)weatherCell.append(el('div','small','Målinger i '+count+' af '+total+' '+(total===1?'klokketime':'klokketimer')));
-   }else if(sort.startsWith('dmi-')&&e.windHistory){const h=e.windHistory,k={'dmi-gust':'gust','dmi-peak':'peak','dmi-mean':'mean'}[sort],count=h.points.filter(p=>Number.isFinite(p[k])).length,total=GraceLog.windHistoryBounds(h.depart,h.arrive)?.count??h.points.length;weatherCell.append(el('div','small',count+'/'+total+' timer med data'));}
-   weatherCell.append(...prior);
-  }
   if(e.quickWeatherState==='pending'||e.quickWeatherState==='incomplete')weatherCell.append(el('div','small',quickWeatherJobs.has(e.id)?quickWeatherProgressText(e.id):e.quickWeatherState==='pending'?'Vejrdata afventer':'Vejrdata kan suppleres'));
   if(!weatherCell.children.length)weatherCell.textContent='–';
-  const miles=el('td','num',fmt(e.distance));if(sort==='average-speed')miles.append(el('div','small',unit(GraceLog.tripSortValue(e,sort),'kn',1)));if(sort==='underway')date.append(el('div','small',formatHours(e.underway)));
-  row.append(miles,el('td','num',fmt(e.engineHours)),el('td','num fuel-used-cell',fixed1(e.fuelUsed)),el('td','num fuel-added-cell',fmt(e.fuelAdded,2)),weatherCell);
+  row.append(sortedNumberCell(e.distance,sort==='distance',value=>fmt(value,sort==='distance'?2:1)),
+   sortedNumberCell(e.engineHours,sort==='engineHours',value=>fmt(value,sort==='engineHours'?2:1)),
+   sortedNumberCell(e.fuelUsed,sort==='fuelUsed',fixed1,'num fuel-used-cell'),
+   el('td','num fuel-added-cell',fmt(e.fuelAdded,2)),weatherCell);
   if(spec)row.append(buildForecastQualityCell(e,spec));
+  else if(metric)row.append(buildLogMetricCell(e,sort,metric));
   const action=el('td');const wrap=el('div','tr-actions');
    if(e.quickActive&&!e.arrive)wrap.append(buildButton('Vindobservation','quick-wind',e.id,'button compact'),buildButton('Afslut','quick-finish',e.id,'button primary compact'));
   if(['pending','incomplete'].includes(e.quickWeatherState)&&!quickWeatherJobs.has(e.id))wrap.append(buildButton('Hent vejr','quick-weather',e.id,'button ghost compact'));
@@ -4551,7 +4586,7 @@ function updatePortHint(field){
   const known=rememberedPosition(port);
   const equalPos=(p,q)=>p&&q&&Math.abs(p.lat-q.lat)<1e-7&&Math.abs(p.lon-q.lon)<1e-7;
   const source=match?.edited&&equalPos(pos,match)?'Havne og steder':equalPos(pos,known)?'':equalPos(pos,match)?'Havne og steder':'Manuelt angivet';
-  portHint(field,[source,match&&match.label!==port?match.label:'',portCoordinatesText(pos).replace(' · ','  ')].filter(Boolean).join(' · '),'ok');if(field==='via'&&match&&match.label!==port){panel.append(optionButton(match,field));panel.hidden=false;}if(!match&&(field!=='arr'||$('dmi-arr-mode').value==='other')){panel.append(registryOption(field));panel.hidden=false;}return;
+  portHint(field,[source,match&&match.label!==port?match.label:'',portCoordinatesText(pos)].filter(Boolean).join(' · '),'ok');if(field==='via'&&match&&match.label!==port){panel.append(optionButton(match,field));panel.hidden=false;}if(!match&&(field!=='arr'||$('dmi-arr-mode').value==='other')){panel.append(registryOption(field));panel.hidden=false;}return;
  }
  const matches=GracePorts.matches(port),suggestions=placeFieldSuggestions(port);
  if(matches.length>1)portHint(field,'Flere havne matcher – vælg den rigtige.','error');
@@ -4891,8 +4926,12 @@ function selectCrew(name,checked){
 }
 function renderCrewChoices(){
  const list=$('crew-choices');list.replaceChildren();
- if(!crewNames.length)list.append(el('span','small','Ingen gemte navne. Nyt besætningsmedlem nedenfor.'));
- for(const name of crewNames){
+ const choices=new Map(crewNames.map(name=>[GraceLog.nameKey(name),name]));
+ for(const name of crewTokens($('crew').value)){
+  const key=GraceLog.nameKey(name);if(!choices.has(key))choices.set(key,name);
+ }
+ if(!choices.size)list.append(el('span','small','Ingen gemte navne. Nyt besætningsmedlem nedenfor.'));
+ for(const name of choices.values()){
   const l=el('label','crew-check');const input=el('input');input.type='checkbox';input.value=name;
   input.addEventListener('change',()=>selectCrew(name,input.checked));
   l.append(input,el('span','',name));list.append(l);
@@ -5125,7 +5164,7 @@ function updateFuelCalc(){
 }
 function setQuickMode(phase,e=null){
  stopDepartureForecast();forecastState.key='';forecastState.loadedAt=0;forecastState.snapshot=null;$('departure-forecast').hidden=phase!=='start';$('start-safety').hidden=phase!=='start';$('departure-forecast').open=phase==='start';
- quickPhase=phase;quickExpanded=false;form.dataset.quickPhase=phase;form.dataset.quickExpanded='false';$('crew').hidden=phase==='start';
+ quickPhase=phase;quickExpanded=false;form.dataset.quickPhase=phase;form.dataset.quickExpanded='false';$('crew').hidden=phase==='start'||!!e;
  $('arrive-clear').hidden=phase==='finish';$('arrive-same-date').hidden=phase==='finish';
  $('quick-trip-expand').hidden=phase!=='finish';$('quick-trip-expand').textContent='Vis alle felter';
  $('quick-trip-summary').hidden=phase!=='finish';$('quick-trip-summary').textContent=phase==='finish'&&e?'Afgang: '+e.from+' · '+dtformat(e.depart)+(e.crew?' · '+e.crew:''):'';
@@ -6247,7 +6286,7 @@ $('safety-map-zoom-out').addEventListener('click',()=>changeSafetyMapZoom(-1));
 $('safety-manual-use').addEventListener('click',()=>{
  const lat=parseSafetyCoordinate($('safety-manual-lat').value,'lat'),lon=parseSafetyCoordinate($('safety-manual-lon').value,'lon'),error=$('safety-manual-error');
  error.hidden=lat!==null&&lon!==null;
- error.textContent=error.hidden?'':'Kontrollér koordinaterne: fx 55° 43,492′ N og 11° 45,573′ Ø.';
+ error.textContent=error.hidden?'':'Kontrollér koordinaterne: fx 55° 43,492′ N  11° 45,573′ Ø.';
  if(!error.hidden)return;
  ++safetyGpsGeneration;$('safety-locate').disabled=false;
  manualSafetyFix={coords:{latitude:lat,longitude:lon,accuracy:null},timestamp:Date.now()};renderSafetyPosition(manualSafetyFix,true);
@@ -6399,7 +6438,8 @@ function addWaypointRow(p={}){
 function readWaypointRows(){
  return Array.from($('waypoint-rows').children).map(row=>{
   const {at,id,previous,capture}=row.waypoint,location=capture.value();
-  const name=location?.name||(location?.position?'GPS-position · '+portCoordinatesText(location.position):'');
+  const shownName=location?.name||(location?.position?'GPS-position · '+portCoordinatesText(location.position):'');
+  const name=previous.name&&GraceLog.nameKey(shownName)===GraceLog.nameKey(previous.name)?previous.name:shownName;
   const same=name===previous.name&&at.value===previous.at
    &&location?.position?.lat===previous.position?.lat&&location?.position?.lon===previous.position?.lon
    &&location?.positionAt===(previous.positionAt||undefined);
@@ -6426,7 +6466,7 @@ function createPlaceCapture({input,host,button,clear,status,isOpen},previous={})
  function show(){
   const p=gps??registry;
   clear.hidden=!gps;
-  status.textContent=p?portCoordinatesText(p).replace(' · ','  ')+(gps&&Number.isFinite(gps.accuracy)?' · Nøjagtighed ca. '+fmt(gps.accuracy,0)+' m':''):'';
+  status.textContent=p?portCoordinatesText(p)+(gps&&Number.isFinite(gps.accuracy)?' · Nøjagtighed ca. '+fmt(gps.accuracy,0)+' m':''):'';
  }
  const search=setupPlaceSearch(input,host,place=>{
   ++generation;gps=null;button.disabled=false;registry=knownPosition(place.label);show();
@@ -6863,7 +6903,7 @@ GraceTrim.init();
  window.GraceSejlerkalender={show(){if(!refresh)refresh=initialize();else refresh();}};
 })();
 </script>
-<script src="./webapp.js?v=20261227-3" defer></script>
-<script type="module" src="./trip-sync.mjs?v=20261227-3"></script>
+<script src="./webapp.js?v=20261227-4" defer></script>
+<script type="module" src="./trip-sync.mjs?v=20261227-4"></script>
 </body>
 </html>
