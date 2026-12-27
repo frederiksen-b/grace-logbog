@@ -91,6 +91,21 @@ function storePendingUpdate() {
   } catch { return false; }
 }
 
+function openUpdatedLogbook() {
+  const priorRestoration = history.scrollRestoration;
+  history.scrollRestoration = 'manual';
+  document.querySelector('nav [data-view="log"]').click();
+  const scrollToTop = () => window.scrollTo({top:0, left:0, behavior:'instant'});
+  scrollToTop();
+  const settle = () => requestAnimationFrame(() => {
+    scrollToTop();
+    history.scrollRestoration = priorRestoration;
+  });
+  if (document.readyState === 'complete') settle();
+  else window.addEventListener('pageshow', settle, {once:true});
+  get('update-completed').addEventListener('close', scrollToTop, {once:true});
+}
+
 async function showUpdateConfirmation() {
   if (!appVersion) return;
   let update;
@@ -107,6 +122,7 @@ async function showUpdateConfirmation() {
   }
   if (!update || !/^\d+\.\d+\.\d+$/.test(update.from) || update.from === appVersion
       || !Number.isFinite(update.at) || Date.now() - update.at > 5 * 60 * 1000) return;
+  openUpdatedLogbook();
   get('update-previous-version').textContent = update.from;
   get('update-current-version').textContent = appVersion;
   get('update-completed').showModal();
