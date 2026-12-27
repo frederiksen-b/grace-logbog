@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data: blob: https://tile.openstreetmap.org; worker-src 'self'; manifest-src 'self'; connect-src https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://firestore.googleapis.com https://opendataapi.dmi.dk https://marine-api.open-meteo.com https://api.open-meteo.com https://single-runs-api.open-meteo.com; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data: blob: https://tile.openstreetmap.org; worker-src 'self'; manifest-src 'self'; connect-src 'self' https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://firestore.googleapis.com https://opendataapi.dmi.dk https://marine-api.open-meteo.com https://api.open-meteo.com https://single-runs-api.open-meteo.com; object-src 'none'; base-uri 'none'; form-action 'none'">
 <title>Grace Companion</title>
 <link rel="manifest" href="./app.webmanifest">
 <link rel="apple-touch-icon" href="./ikon-192.png">
@@ -598,12 +598,12 @@ dialog{border:none;border-radius:16px;padding:0;width:min(760px,calc(100vw - 24p
 
 
 
-.trim-upper-guidance .trim-reef{margin:9px 0 0;padding:8px 0 0;grid-template-columns:1fr;gap:6px}
-.trim-upper-guidance .trim-reef-marks{grid-template-columns:repeat(auto-fit,minmax(min(100%,85px),1fr))}
-.trim-upper-guidance .trim-reef-marks>div{padding:6px}
-.trim-upper-guidance .trim-reef h4{margin:0 0 2px;font-size:.95rem}
-.trim-upper-guidance .trim-reef-recommendation{font-size:.92rem}
-.trim-upper-guidance .trim-reef+p{margin-top:7px}
+.trim-reef-section .trim-reef{margin:9px 0 0;padding:8px 0 0;grid-template-columns:1fr;gap:6px}
+.trim-reef-section .trim-reef-marks{grid-template-columns:repeat(auto-fit,minmax(min(100%,85px),1fr))}
+.trim-reef-section .trim-reef-marks>div{padding:6px}
+.trim-reef-section .trim-reef h4{margin:0 0 2px;font-size:.95rem}
+.trim-reef-section .trim-reef-recommendation{font-size:.92rem}
+.trim-reef-section .trim-reef+p{margin-top:7px}
 #trim-diagram-heading{margin:0 0 4px;font-size:1rem}
 #trim-workbench h2,#trim-lines h2{margin-bottom:8px}
 #trim-workbench .trim-gust-field{display:grid;grid-template-columns:minmax(0,1fr) minmax(74px,7rem);align-items:center;gap:3px 6px;margin:6px 0}
@@ -1118,9 +1118,10 @@ dialog{border:none;border-radius:16px;padding:0;width:min(760px,calc(100vw - 24p
  .shell{--sidebar-open-width:224px;--sidebar-inline-padding:17px}
  .shell.is-sidebar-collapsed{grid-template-columns:58px minmax(0,1fr)}
  .shell.is-sidebar-collapsed:has(#view-trim:not([hidden]))>main{max-width:none}
- .shell.is-sidebar-collapsed>aside{width:58px}
- .shell.is-sidebar-collapsed.is-sidebar-previewing>aside{z-index:25;overflow-x:hidden;box-shadow:5px 0 16px #102d4033;transition:width .65s ease-in-out}
- .shell.is-sidebar-collapsed.is-sidebar-preview-open>aside{width:var(--sidebar-open-width)}
+ .shell.is-sidebar-collapsed>aside{width:100%;min-width:0}
+ .shell.is-sidebar-collapsed.is-sidebar-previewing{transition:grid-template-columns .65s ease-in-out}
+ .shell.is-sidebar-collapsed.is-sidebar-previewing>aside{overflow-x:hidden}
+ .shell.is-sidebar-collapsed.is-sidebar-preview-open{grid-template-columns:var(--sidebar-open-width) minmax(0,1fr)}
  .shell.is-sidebar-previewing>aside>:is(.sidebar-head,.navigation,.sidefoot){width:calc(var(--sidebar-open-width) - var(--sidebar-inline-padding) - var(--sidebar-inline-padding))}
  .shell.is-sidebar-collapsed:not(.is-sidebar-previewing)>aside{padding:10px 6px;gap:12px}
  .shell.is-sidebar-collapsed:not(.is-sidebar-previewing) :is(.brand,.sidefoot){display:none}
@@ -1133,7 +1134,7 @@ dialog{border:none;border-radius:16px;padding:0;width:min(760px,calc(100vw - 24p
  .shell{--sidebar-open-width:189px;--sidebar-inline-padding:12px}
 }
 @media (prefers-reduced-motion:reduce){
- .shell.is-sidebar-collapsed.is-sidebar-previewing>aside{transition:none}
+ .shell.is-sidebar-collapsed.is-sidebar-previewing{transition:none}
 }
 @media screen and (max-width:760px){
  .shell.is-sidebar-collapsed>aside{position:sticky;top:0;z-index:5;min-height:0;padding:4px 10px}
@@ -1141,6 +1142,8 @@ dialog{border:none;border-radius:16px;padding:0;width:min(760px,calc(100vw - 24p
  .shell.is-sidebar-collapsed #sidebar-toggle .sidebar-mobile-label{display:inline;margin-left:6px}
  .shell.is-sidebar-collapsed>main{padding-top:12px}
 }
+.data-grid .project-backup-panel{grid-column:1/-1}
+#project-backup-status:empty{display:none}
 /* Keep regional search results compact instead of limiting the set of selectable places. */
 .port-options{max-height:270px;overflow-y:auto;overscroll-behavior:contain}
 </style>
@@ -1172,7 +1175,7 @@ dialog{border:none;border-radius:16px;padding:0;width:min(760px,calc(100vw - 24p
     <button type="button" data-view="data"><span class="nav-icon" aria-hidden="true">⇩</span><span id="backup-nav-alert" class="backup-nav-alert" aria-label="Sikkerhedskopi anbefales" title="Sikkerhedskopi anbefales" hidden>!</span><span class="nav-label">Sikkerhedskopiering</span></button>
     <button type="button" data-view="help"><span class="nav-icon" aria-hidden="true">ⓘ</span> <span class="nav-label">Om appen</span></button>
   </nav>
-  <button type="button" class="sidefoot" id="sidebar-update" title="Søg efter en opdatering"><strong id="sidebar-companion" data-app-name>Grace Companion</strong><span class="offline"><span>Version <span id="app-version">3.5.94</span></span></span></button>
+  <button type="button" class="sidefoot" id="sidebar-update" title="Søg efter en opdatering"><strong id="sidebar-companion" data-app-name>Grace Companion</strong><span class="offline"><span>Version <span id="app-version">3.5.95</span></span></span></button>
 </aside>
 <main>
   <div id="storage-warning" class="notice error" role="alert" hidden></div>
@@ -1540,8 +1543,6 @@ dialog{border:none;border-radius:16px;padding:0;width:min(760px,calc(100vw - 24p
    <section class="trim-upper-guidance" aria-labelledby="trim-guidance-title">
      <div class="trim-result-head"><div><h3 id="trim-guidance-title">Anbefalet grundtrim</h3><p class="small" id="trim-selection-summary">6,5 m/s · Bidevind / kryds · Fladt vand</p></div><span id="trim-priority" class="trim-priority">Balance og fremdrift</span></div>
      <div class="trim-callout" id="trim-advice" role="status" aria-live="polite"></div>
-     <div class="trim-reef"><div><h4>Vejledende rebning af storsejlet</h4><strong id="trim-reef-recommendation" class="trim-reef-recommendation" aria-live="polite">Fuldt storsejl</strong><p class="small" id="trim-reef-reason"></p><p class="small">De angivne cm viser indrulning af storsejlet, målt fra bomnokken. Tallene er fra eksemplets Hanse 315. Brug dine egne rebmærker, og følg bådens og sejlmagerens anvisninger.</p></div><div class="trim-reef-marks"><div data-reef-stage="0"><strong>Fuldt</strong><span>0 %</span></div><div data-reef-stage="1"><strong>1. reb</strong><span>47 cm indrulning · ca. 20 %</span></div><div data-reef-stage="2"><strong>2. reb</strong><span>101 cm indrulning · ca. 40 %</span></div><div data-reef-stage="3"><strong>3. reb</strong><span>163 cm indrulning · ca. 60 %</span></div></div></div>
-     <p class="small">Brug grundtrimmet som udgangspunkt, ikke som en sikker grænse for at sejle ud. Reb efter pustene, havets tilstand og besætningens erfaring. Hold øje med ændringer i vejr og sø, og følg Seldéns instruktion om rulning.</p>
    </section>
    <h3 id="trim-diagram-heading">Trimliner</h3>
    <p class="small">Vælg en line på tegningen eller med knapperne for at se trimrådet for dine sejlforhold.</p>
@@ -1564,6 +1565,10 @@ dialog{border:none;border-radius:16px;padding:0;width:min(760px,calc(100vw - 24p
        </div>
      </div>
    </div>
+   <section class="trim-reef-section" aria-label="Vejledende rebning af storsejlet">
+     <div class="trim-reef"><div><h4>Vejledende rebning af storsejlet</h4><strong id="trim-reef-recommendation" class="trim-reef-recommendation" aria-live="polite">Fuldt storsejl</strong><p class="small" id="trim-reef-reason"></p><p class="small">De angivne cm viser indrulning af storsejlet, målt fra bomnokken. Tallene er fra eksemplets Hanse 315. Brug dine egne rebmærker, og følg bådens og sejlmagerens anvisninger.</p></div><div class="trim-reef-marks"><div data-reef-stage="0"><strong>Fuldt</strong><span>0 %</span></div><div data-reef-stage="1"><strong>1. reb</strong><span>47 cm indrulning · ca. 20 %</span></div><div data-reef-stage="2"><strong>2. reb</strong><span>101 cm indrulning · ca. 40 %</span></div><div data-reef-stage="3"><strong>3. reb</strong><span>163 cm indrulning · ca. 60 %</span></div></div></div>
+     <p class="small">Brug grundtrimmet som udgangspunkt, ikke som en sikker grænse for at sejle ud. Reb efter pustene, havets tilstand og besætningens erfaring. Hold øje med ændringer i vejr og sø, og følg Seldéns instruktion om rulning.</p>
+   </section>
  </section>
        <div id="trim-line-result" class="trim-line-result" aria-live="polite" hidden>
          <h3 id="trim-line-name"></h3>
@@ -1711,7 +1716,7 @@ dialog{border:none;border-radius:16px;padding:0;width:min(760px,calc(100vw - 24p
             <li><code>trip-sync.mjs</code> håndterer Firebase-login og synkroniserer afsluttede sejladser mellem enheder.</li>
             <li><code>sw.js</code> er appens service worker. Den gemmer appfilerne, så appen kan åbnes uden internet, og klargør nye versioner til installation.</li>
           </ul>
-          <p>De fire filer indeholder tilsammen <strong id="app-source-line-count">9.342</strong> linjer med indhold, inklusive kommentarer og indlejret CSS. Manifestet og appikonerne bruges også, når appen føjes til hjemmeskærmen.</p>
+          <p>De fire filer indeholder tilsammen <strong id="app-source-line-count">9.528</strong> linjer med indhold, inklusive kommentarer og indlejret CSS. Manifestet og appikonerne bruges også, når appen føjes til hjemmeskærmen.</p>
           <h3 id="about-github-firebase" class="guide-icon-heading"><span class="guide-icon" aria-hidden="true">⌘&#xfe0e;</span>Opsætning af GitHub Pages og Firebase</h3>
           <h4 class="guide-icon-heading"><span class="guide-icon" aria-hidden="true">◉&#xfe0e;</span>Hvis en anden vil bruge appen</h4>
           <p>Del <a href="https://frederiksen-b.github.io/grace-logbog/">https://frederiksen-b.github.io/grace-logbog/</a>. Modtageren kan åbne appen direkte i sin browser og begynde at føre sin egen logbog <strong>uden en GitHub-konto eller et Firebase-login</strong>. Sejladserne gemmes i den browser, hvor de registreres.</p>
@@ -1733,7 +1738,7 @@ dialog{border:none;border-radius:16px;padding:0;width:min(760px,calc(100vw - 24p
                 <li>Opret dit eget Firebase-projekt og registrér en webapp. Slå <strong>Email/Password</strong> til under <strong>Authentication → Sign-in method</strong>. Opret din egen bruger under <strong>Authentication → Users</strong>.</li>
                 <li>Opret Cloud Firestore med database-ID <code>(default)</code>. Udgiv regler, der kun giver brugeren adgang til egne sejladser. Erstat <code>DIT_FIREBASE_BRUGER_ID</code> med brugerens UID fra Authentication. Nedenstående eksempel følger samme adgangsmodel som den nuværende installation.</li>
               </ol>
-              <pre style="overflow:auto"><code>rules_version = '2';
+              <pre style="overflow:auto"><code id="firebase-rule-example">rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
     match /users/{uid}/trips/{tripId} {
@@ -1825,8 +1830,20 @@ service cloud.firestore {
     </div>
     </div>
     <div class="data-grid">
+      <section class="panel project-backup-panel" aria-labelledby="project-backup-title">
+        <h2 id="project-backup-title">Samlet projektbackup</h2>
+        <p>Gem en privat ZIP-fil med logbogen, bådprofilen, menuindstillingen, appfilerne og en vejledning til at genskabe GitHub Pages og Firebase.</p>
+        <button class="button primary" id="project-backup-btn" type="button">⇩ Gem samlet projektbackup (.zip)</button>
+        <a id="project-backup-download" hidden>Hent den klargjorte ZIP-fil igen</a>
+        <p id="project-backup-status" class="small" role="status"></p>
+        <details class="info-box">
+          <summary>Hvad indeholder ZIP-filen?</summary>
+          <p>Brug <strong>Gendan fra sikkerhedskopi</strong> til at indlæse logbogen fra ZIP-filen. Bådprofil og menuvisning kan gendannes særskilt fra samme fil. Hvis appen forsvinder, beskriver <strong>GENDAN.md</strong> i ZIP-filen, hvordan den sættes op igen.</p>
+          <p>Kopien indeholder appversionens filer og en skabelon til adgangsreglerne i Firestore. Git-historik, Firebase-login og private nøgler ligger uden for kopien. Gem ZIP-filen privat. Ved genudgivelse skal kun filerne fra mappen <strong>publicer</strong> på GitHub.</p>
+        </details>
+      </section>
       <div class="panel"><h2>Gem sikkerhedskopi</h2><p>Eksportér en dateret <strong>JSON-fil</strong> med logbogens oplysninger på denne enhed. Oplysningerne i nødkommunikationens bådprofil og dit Firebase-login gemmes særskilt på enheden.</p><button class="button primary" id="backup-btn" type="button">⇩ Gem sikkerhedskopi</button><p class="small" id="backup-last"></p><span class="small" id="backup-count"></span><p class="small">På iPad og iPhone finder du normalt filen i <strong>Arkiver → Overførsler</strong> eller i den mappe, du har valgt til downloads.</p></div>
-      <div class="panel"><h2>Gendan fra sikkerhedskopi</h2><p>Vælg en JSON-sikkerhedskopi og en metode. Sammenfletning tilføjer registreringer, mens fuld gendannelse erstatter den lokale logbog. Vælg Kun besætningsmedlemmer eller Kun teknisk stamkort, hvis du vil tilføje de manglende navne eller oplysninger på denne enhed. <span data-app-name>Grace Companion</span> viser ændringerne før import. Hvis en tidligere synkroniseret tur mangler i filen, kræver sletning af onlinekopien en særskilt bekræftelse.</p><div class="field" style="margin:10px 0"><label for="import-mode">Hvordan skal filen indlæses?</label><select id="import-mode"><option value="merge">Sammenflet – behold eksisterende ved konflikter</option><option value="update">Sammenflet – brug filens version ved konflikter</option><option value="replace">Fuld gendannelse – erstat hele logbogen</option><option value="crew">Kun besætningsmedlemmer</option><option value="specs">Kun teknisk stamkort</option></select></div><input id="import-input" type="file" accept=".json,application/json" hidden><button class="button" id="import-btn" type="button">↑ Vælg sikkerhedskopi</button><div class="small" id="import-result" style="white-space:pre-line" role="status"></div><p class="small">Vælg den daterede JSON-fil, som du tidligere eksporterede fra appen.</p></div>
+      <div class="panel"><h2>Gendan fra sikkerhedskopi</h2><p>Vælg en JSON-sikkerhedskopi eller en samlet projektbackup (ZIP), og vælg derefter en metode. Sammenfletning tilføjer registreringer, mens fuld gendannelse erstatter den lokale logbog. Vælg Kun besætningsmedlemmer eller Kun teknisk stamkort, hvis du vil tilføje de manglende navne eller oplysninger på denne enhed. <span data-app-name>Grace Companion</span> viser ændringerne før import. Hvis en tidligere synkroniseret tur mangler i filen, kræver sletning af onlinekopien en særskilt bekræftelse.</p><div class="field" style="margin:10px 0"><label for="import-mode">Hvordan skal filen indlæses?</label><select id="import-mode"><option value="merge">Sammenflet – behold eksisterende ved konflikter</option><option value="update">Sammenflet – brug filens version ved konflikter</option><option value="replace">Fuld gendannelse – erstat hele logbogen</option><option value="crew">Kun besætningsmedlemmer</option><option value="specs">Kun teknisk stamkort</option><option value="project-settings">Kun bådprofil og menuvisning (projektbackup)</option></select></div><input id="import-input" type="file" accept=".json,application/json,.zip,application/zip" hidden><button class="button" id="import-btn" type="button">↑ Vælg sikkerhedskopi</button><div class="small" id="import-result" style="white-space:pre-line" role="status"></div><p class="small">Vælg den daterede JSON-fil, som du tidligere eksporterede fra appen.</p></div>
       <div class="panel"><h2>Gem sejladser til Excel</h2><p>Gem sejladser eller optankninger som CSV til Excel. Eksporten af optankninger omfatter både selvstændige poster og optankninger knyttet til en sejlads. Brug JSON-eksporten til sikkerhedskopiering og gendannelse.</p><div class="export-actions"><button class="button" id="csv-btn" type="button">⇩ Gem fil til Excel (.csv)</button><button type="button" class="button" id="refuel-export">⇩ Gem optankninger til Excel (.csv)</button></div></div>
     </div>
   </section>
@@ -4629,6 +4646,9 @@ function previewCollapsedSidebar(){
  },sidebarTransitionMs+sidebarPreviewSeconds*1000);
 }
 sidebarMobile.addEventListener('change',stopSidebarPreview);
+appShell.addEventListener('transitionend',event=>{
+ if(event.target===appShell&&event.propertyName==='grid-template-columns')queueAnnualRange();
+});
 function setSidebarCollapsed(collapsed){
  if(!collapsed)stopSidebarPreview();
  appShell.classList.toggle('is-sidebar-collapsed',collapsed);
@@ -7213,11 +7233,182 @@ function importBoatSpecsFromBackup(data,result){
  renderBoatSpecs();renderData();
  result.textContent='Tilføjede '+label+' til det tekniske stamkort.'+differences;toast(result.textContent);
 }
+const GraceProjectZip=(()=>{
+ const encoder=new TextEncoder(),decoder=new TextDecoder();
+ const crcTable=Uint32Array.from({length:256},(_,byte)=>{
+  let crc=byte;
+  for(let bit=0;bit<8;bit++)crc=(crc>>>1)^((crc&1)?0xedb88320:0);
+  return crc;
+ });
+ function crc32(bytes){
+  let crc=0xffffffff;
+  for(const byte of bytes)crc=(crc>>>8)^crcTable[(crc^byte)&255];
+  return (crc^0xffffffff)>>>0;
+ }
+ function create(files){
+  const blocks=[],directory=[];
+  let offset=0,directorySize=0;
+  for(const [path,content] of files){
+   const name=encoder.encode(path),data=typeof content==='string'?encoder.encode(content):content;
+   const crc=crc32(data);
+   const header=new Uint8Array(30+name.length),local=new DataView(header.buffer);
+   local.setUint32(0,0x04034b50,true);local.setUint16(4,20,true);
+   local.setUint16(6,0x800,true);local.setUint16(12,33,true);
+   local.setUint32(14,crc,true);local.setUint32(18,data.length,true);local.setUint32(22,data.length,true);
+   local.setUint16(26,name.length,true);header.set(name,30);
+   const record=new Uint8Array(46+name.length),central=new DataView(record.buffer);
+   central.setUint32(0,0x02014b50,true);central.setUint16(4,20,true);central.setUint16(6,20,true);
+   central.setUint16(8,0x800,true);central.setUint16(14,33,true);
+   central.setUint32(16,crc,true);central.setUint32(20,data.length,true);central.setUint32(24,data.length,true);
+   central.setUint16(28,name.length,true);central.setUint32(42,offset,true);record.set(name,46);
+   blocks.push(header,data);directory.push(record);
+   offset+=header.length+data.length;directorySize+=record.length;
+  }
+  const end=new Uint8Array(22),footer=new DataView(end.buffer);
+  footer.setUint32(0,0x06054b50,true);footer.setUint16(8,directory.length,true);footer.setUint16(10,directory.length,true);
+  footer.setUint32(12,directorySize,true);footer.setUint32(16,offset,true);
+  return new Blob([...blocks,...directory,end],{type:'application/zip'});
+ }
+ async function read(file,path){
+  const bytes=new Uint8Array(await file.arrayBuffer()),view=new DataView(bytes.buffer);
+  let offset=0;
+  while(offset+30<=bytes.length&&view.getUint32(offset,true)===0x04034b50){
+   const flags=view.getUint16(offset+6,true),method=view.getUint16(offset+8,true);
+   const size=view.getUint32(offset+18,true),nameSize=view.getUint16(offset+26,true),extra=view.getUint16(offset+28,true);
+   const dataStart=offset+30+nameSize+extra,dataEnd=dataStart+size;
+   if(method!==0||(flags&~0x800)||dataEnd>bytes.length)break;
+   const name=decoder.decode(bytes.subarray(offset+30,offset+30+nameSize));
+   if(name===path){
+    const data=bytes.subarray(dataStart,dataEnd);
+    if(view.getUint32(offset+22,true)!==size||view.getUint32(offset+14,true)!==crc32(data))throw Error('ZIP-filen er beskadiget.');
+    return decoder.decode(data);
+   }
+   offset=dataEnd;
+  }
+  throw Error('Den valgte fil mangler '+path+'. Brug den originale ZIP-fil fra appen.');
+ }
+ return {create,read};
+})();
+
+const projectProfileFields=['vessel','type','call','mmsi'];
+function projectBackupSettings(){
+ let stored={};
+ try{stored=JSON.parse(localStorage.getItem(GraceVessel.profileKey)||'{}')??{};}catch{}
+ const boatProfile=Object.fromEntries(projectProfileFields.map(key=>[key,typeof stored[key]==='string'?stored[key]:'']));
+ return {type:'grace-project-settings',version:1,boatProfile:boatProfile.vessel?boatProfile:null,sidebarPreviewSeconds};
+}
+function projectRecoveryGuide({version,address}){
+ return `# Gendan Grace Companion
+
+Appversion: ${version}
+Webadresse ved eksport: ${address}
+
+## Appen på GitHub Pages
+
+Opret et repository, og læg indholdet fra mappen publicer i roden. Publicér kun filerne fra publicer.
+Under Settings → Pages skal kilden være Deploy from a branch, main og / (root).
+Åbn den nye adresse for at kontrollere, at appen starter. Alt fra mappen privat skal opbevares uden for repositoryet.
+
+## Logbog og indstillinger
+
+På den nye adresse: Åbn Sikkerhedskopiering → Gendan fra sikkerhedskopi.
+Vælg ZIP-filen eller privat/logbog.json. Start med Sammenflet – behold eksisterende ved konflikter.
+Vælg derefter Kun bådprofil og menuvisning, og indlæs den samme ZIP-fil for at gendanne de to lokale indstillinger.
+Logbogen i ZIP-filen svarer til de registreringer, der var på den enhed, da kopien blev taget.
+
+## Privat synkronisering
+
+Hvis det oprindelige Firebase-projekt stadig eksisterer, behold webkonfigurationen i trip-sync.mjs, og log ind med din eksisterende konto.
+Hvis du skal oprette Firebase igen, aktivér Email/Password og opret din egen bruger. Opret Firestore med database-ID (default).
+Brug firebase/firestore.rules.example som skabelon. Erstat DIT_FIREBASE_BRUGER_ID med brugerens nye UID, og udgiv reglerne i Firebase Console.
+Opdatér project og apiKey i trip-sync.mjs med webkonfigurationen fra det nye projekt.
+Kontrollér reglerne i Rules Simulator. Adgang uden login og adgang til andre brugeres sejladser skal afvises.
+Efter lokal import logger du ind og bruger Synkronisér nu. Kontrollér en sejlads på en anden enhed.
+Begrænsninger på Firebase-webnøglen og eventuelle godkendte domæner skal passe til den nye webadresse.
+
+ZIP-filen indeholder appfilerne for den angivne version og en regelsætsskabelon.
+Git-historik, indstillinger i GitHub og Firebase Console, Firebase-login og private nøgler hører til de respektive tjenester.
+`;
+}
+async function projectAppFiles(){
+ const version=$('app-version').textContent.trim();
+ const tag=new URL(document.querySelector('script[src^="./webapp.js"]').src).searchParams.get('v');
+ const root=new URL('./',location.href);
+ if(root.protocol==='file:')throw Error('Åbn appens webadresse for at hente de sammenhørende appfiler.');
+ const paths=['index.html','webapp.js','trip-sync.mjs','sw.js','app.webmanifest','ikon-192.png','ikon-512.png'];
+ const files=await Promise.all(paths.map(async path=>{
+  const url=new URL(path,root);
+  if(['index.html','webapp.js','trip-sync.mjs','sw.js'].includes(path))url.searchParams.set('v',tag);
+  const response=await fetch(url,{cache:'no-cache'});
+  if(!response.ok)throw Error('Kunne ikke hente '+path+'.');
+  const bytes=new Uint8Array(await response.arrayBuffer());
+  if(!bytes.length)throw Error(path+' er tom.');
+  if(path==='index.html'&&!new TextDecoder().decode(bytes).includes('<span id="app-version">'+version+'</span>')){
+   throw Error('Appfilerne tilhører en nyere version. Opdatér appen, og prøv igen.');
+  }
+  if(path==='sw.js'&&!new TextDecoder().decode(bytes).includes("cachePrefix + '"+tag+"'")){
+   throw Error('Appfilerne tilhører forskellige versioner. Opdatér appen, og prøv igen.');
+  }
+  return ['publicer/'+path,bytes];
+ }));
+ return {files,version,address:root.href};
+}
+async function exportProjectBackup(){
+ const button=$('project-backup-btn'),status=$('project-backup-status');
+ button.disabled=true;status.textContent='Henter appfiler og klargør projektbackup …';
+ try{
+  const {files,version,address}=await projectAppFiles();
+  const now=new Date(),backup=backupPayload(),stamp=now.toISOString(),nextMeta=emptyBackupMeta(stamp);
+  const zip=GraceProjectZip.create([
+   ...files,['publicer/.nojekyll',''],
+   ['privat/logbog.json',JSON.stringify({...backup,backupMeta:nextMeta},null,2)],
+   ['privat/indstillinger.json',JSON.stringify(projectBackupSettings(),null,2)],
+   ['firebase/firestore.rules.example',$('firebase-rule-example').textContent+'\n'],
+   ['GENDAN.md',projectRecoveryGuide({version,address})]
+  ]);
+  const link=$('project-backup-download');
+  if(!link.hidden)URL.revokeObjectURL(link.href);
+  link.href=URL.createObjectURL(zip);
+  link.download=GraceVessel.filename+'-projektbackup-'+csvTimestamp(now)+'.zip';
+  link.hidden=false;link.click();
+  backupMeta=nextMeta;persist(false);renderBackupReminder();
+  status.textContent='Projektbackup klargjort. Kontrollér ZIP-filen i Overførsler, og gem den privat.';
+ }catch(error){status.textContent='Projektbackup kunne ikke klargøres. '+(error.message||'Prøv igen med internetforbindelse.');}
+ finally{button.disabled=false;}
+}
+async function importProjectSettings(file,result){
+ if(!/\.zip$/i.test(file.name))throw Error('Vælg den originale ZIP-fil fra projektbackup.');
+ const settings=JSON.parse(await GraceProjectZip.read(file,'privat/indstillinger.json'));
+ if(settings?.type!=='grace-project-settings'||settings.version!==1)throw Error('Indstillingerne kan ikke læses.');
+ const profile=settings.boatProfile,seconds=settings.sidebarPreviewSeconds;
+ if(!Number.isFinite(seconds)||seconds<.5||seconds>15||!Number.isInteger(seconds*2))throw Error('Menuens visningstid er ugyldig.');
+ if(profile!==null&&(!projectProfileFields.every(key=>typeof profile?.[key]==='string'&&profile[key].length<=$('profile-'+key).maxLength)||
+  !profile.vessel.trim()||profile.call&&!/^[A-Z0-9]{3,12}$/.test(profile.call)||profile.mmsi&&!/^\d{9}$/.test(profile.mmsi))){
+  throw Error('Bådprofilen er ugyldig.');
+ }
+ if(!confirm(profile?'Gendan bådprofilen og menuens visningstid fra projektbackuppen?':'Gendan menuens visningstid fra projektbackuppen?')){result.textContent='Gendannelse annulleret.';return;}
+ const oldSeconds=localStorage.getItem(sidebarPreviewKey);
+ localStorage.setItem(sidebarPreviewKey,String(seconds));
+ try{
+  if(profile) localStorage.setItem(GraceVessel.profileKey,JSON.stringify(Object.fromEntries(projectProfileFields.map(key=>[key,profile[key]]))));
+ }catch(error){
+  if(oldSeconds===null)localStorage.removeItem(sidebarPreviewKey);
+  else localStorage.setItem(sidebarPreviewKey,oldSeconds);
+  throw error;
+ }
+ sidebarPreviewSeconds=seconds;sidebarPreviewInput.value=String(seconds);
+ if(profile)window.dispatchEvent(new Event('grace-vessel-profile-restored'));
+ result.textContent=profile?'Bådprofil og menuvisning er gendannet.':'Menuvisning er gendannet.';
+}
+
 async function importFile(file){
  if(!file)return;const result=$('import-result');result.textContent='';
- if(file.size>35*1024*1024){result.textContent='Filen er for stor til denne logbog.';$('import-input').value='';return;}
+ const isZip=/\.zip$/i.test(file.name),maxSize=(isZip?48:35)*1024*1024;
+ if(file.size>maxSize){result.textContent='Filen er for stor til denne logbog.';$('import-input').value='';return;}
  try{
-  const data=JSON.parse(await file.text()),choice=$('import-mode').value;
+  const choice=$('import-mode').value;
+  if(choice==='project-settings'){await importProjectSettings(file,result);return;}
+  const data=JSON.parse(isZip?await GraceProjectZip.read(file,'privat/logbog.json'):await file.text());
   if(choice==='crew'){importCrewFromBackup(data,result);return;}
   if(choice==='specs'){importBoatSpecsFromBackup(data,result);return;}
   const incoming=GraceLog.decode(data),mode=['merge','update','replace'].includes(choice)?choice:'merge';
@@ -7353,6 +7544,7 @@ $('season-months').addEventListener('click',event=>{
 });
 $('print-btn').addEventListener('click',()=>window.print());
 $('backup-btn').addEventListener('click',()=>{try{exportBackup();}catch{}});
+$('project-backup-btn').addEventListener('click',exportProjectBackup);
 $('csv-btn').addEventListener('click',()=>download(GraceVessel.filename+'-Companion-sejladser-'+csvTimestamp()+'.csv','text/csv;charset=utf-8',GraceLog.csv(GraceLog.filterTrips(entries))));
 $('import-btn').addEventListener('click',()=>$('import-input').click());$('import-input').addEventListener('change',ev=>importFile(ev.target.files[0]));
 const legacyBaseSpecs=[];
@@ -8861,7 +9053,7 @@ const GraceTrim=(()=>{
  window.GraceSejlerkalender={show(){if(!refresh)refresh=initialize();else refresh();}};
 })();
 </script>
-<script src="./webapp.js?v=20261227-44" defer></script>
-<script type="module" src="./trip-sync.mjs?v=20261227-44"></script>
+<script src="./webapp.js?v=20261227-45" defer></script>
+<script type="module" src="./trip-sync.mjs?v=20261227-45"></script>
 </body>
 </html>

@@ -39,14 +39,18 @@ function renderProfile(profile) {
 }
 
 const profileStatus = get('vessel-profile-status');
-try {
-  const stored = JSON.parse(localStorage.getItem(profileKey) || '{}');
-  const profile = Object.fromEntries(fields.map(field => [field, typeof stored?.[field] === 'string' ? stored[field] : '']));
-  for (const field of fields) get('profile-' + field).value = profile[field];
-  renderProfile(profile);
-} catch {
-  profileStatus.textContent = 'De gemte bådoplysninger kunne ikke læses.';
+function loadVesselProfile(){
+  try {
+    const stored = JSON.parse(localStorage.getItem(profileKey) || '{}');
+    const profile = Object.fromEntries(fields.map(field => [field, typeof stored?.[field] === 'string' ? stored[field] : '']));
+    for (const field of fields) get('profile-' + field).value = profile[field];
+    renderProfile(profile);
+  } catch {
+    profileStatus.textContent = 'De gemte bådoplysninger kunne ikke læses.';
+  }
 }
+loadVesselProfile();
+window.addEventListener('grace-vessel-profile-restored',loadVesselProfile);
 
 get('vessel-profile-form').addEventListener('submit', event => {
   event.preventDefault();
