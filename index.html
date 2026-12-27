@@ -579,7 +579,7 @@ dialog{border:none;border-radius:16px;padding:0;width:min(760px,calc(100vw - 24p
 .trim-plan-buttons button[aria-pressed="true"]{background:#176780;border-color:#176780;color:#fff}
 #trim-plan-detail:not(:empty){border-left:3px solid #176780;padding-left:9px}
 #trim-show-plan{margin-top:8px}
-.trim-lines-layout{display:grid;grid-template-columns:minmax(0,1.8fr) minmax(230px,1fr);gap:16px;align-items:start}
+.trim-lines-layout{display:grid;grid-template-columns:minmax(0,700px) minmax(230px,1fr);gap:20px;align-items:start}
 .trim-lines-figure{margin:0;min-width:0}
 .trim-lines-figure canvas{width:100%;height:auto;display:block;border:1px solid #c9dde4;border-radius:10px;background:#edf5f8;cursor:pointer}
 .trim-lines-figure figcaption{margin-top:6px}
@@ -967,7 +967,8 @@ dialog{border:none;border-radius:16px;padding:0;width:min(760px,calc(100vw - 24p
 .season-previous .season-key::before{border-top-style:dashed}
 .season-chart{display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-rows:150px 24px;gap:4px 8px;margin-top:18px;padding-top:5px}
 .season-axis,.season-plot{position:relative}
-.season-axis{min-width:35px}
+.season-axis{grid-area:1 / 1;min-width:35px}
+.season-plot{grid-area:1 / 2;min-width:0}
 .season-axis .month-tick{right:0}
 .season-plot svg{position:absolute;inset:0;width:100%;height:100%;z-index:2;overflow:visible;pointer-events:none}
 .season-plot polyline,.season-marker{fill:none;stroke-width:2.5;stroke:var(--season-color);vector-effect:non-scaling-stroke}
@@ -1051,7 +1052,7 @@ dialog{border:none;border-radius:16px;padding:0;width:min(760px,calc(100vw - 24p
     <button type="button" data-view="data"><span class="nav-icon" aria-hidden="true">⇩</span><span id="backup-nav-alert" class="backup-nav-alert" aria-label="Sikkerhedskopi anbefales" title="Sikkerhedskopi anbefales" hidden>!</span><span>Sikkerhedskopiering</span></button>
     <button type="button" data-view="help"><span class="nav-icon" aria-hidden="true">ⓘ</span> Om appen</button>
   </nav>
-  <button type="button" class="sidefoot" id="sidebar-update" title="Søg efter en opdatering"><strong id="sidebar-companion" data-app-name>Grace Companion</strong><span class="offline"><span>Version <span id="app-version">3.5.77</span></span></span></button>
+  <button type="button" class="sidefoot" id="sidebar-update" title="Søg efter en opdatering"><strong id="sidebar-companion" data-app-name>Grace Companion</strong><span class="offline"><span>Version <span id="app-version">3.5.78</span></span></span></button>
 </aside>
 <main>
   <div id="storage-warning" class="notice error" role="alert" hidden></div>
@@ -1385,12 +1386,6 @@ dialog{border:none;border-radius:16px;padding:0;width:min(760px,calc(100vw - 24p
   </div>
   <div class="trim-diagram"><div class="trim-diagram-head"><div><h3 id="trim-course-title">Bidevind / kryds</h3><span class="small" id="trim-tack">Set ovenfra · bagbord halse</span></div><span class="trim-angle" id="trim-angle">45°</span></div><p class="trim-click-instruction">Tryk på en kurs på vindrosen for at ændre sejlføringen.</p><canvas id="trim-canvas" width="720" height="560" tabindex="0" role="slider" aria-label="Kurs i forhold til sand vind" aria-valuemin="45" aria-valuemax="170" aria-valuenow="45" aria-valuetext="45 grader, bidevind"></canvas><div class="trim-key"><span><i class="trim-swatch main"></i> Storsejl</span><span><i class="trim-swatch jib"></i> Fok</span><span><i class="trim-swatch wind"></i> Sand vind</span></div><p class="small" id="trim-course-note">Retningsillustration – ikke en præcis skødevinkel eller måling af sejlarealet.</p></div>
  </div>
- <div class="panel trim-guidance"><div class="trim-result-head"><div><h2>Anbefalet grundtrim</h2><p class="small" id="trim-selection-summary">6,5 m/s · Bidevind / kryds · Fladt vand</p></div><span id="trim-priority" class="trim-priority">Balance og fremdrift</span></div>
- <div class="trim-callout" id="trim-advice" role="status" aria-live="polite"></div>
- <div class="trim-result-grid" id="trim-results"></div>
- <button type="button" class="button compact" id="trim-show-plan" aria-controls="trim-lines">Vis handlingerne på tegningen ↓</button>
- <div class="trim-reef"><div><h3>Vejledende rebning af storsejlet</h3><strong id="trim-reef-recommendation" class="trim-reef-recommendation" aria-live="polite">Fuldt storsejl</strong><p class="small" id="trim-reef-reason"></p><p class="small">De angivne cm viser indrulning af storsejlet, målt fra bomnokken. Tallene er fra eksemplets Hanse 315. Brug dine egne rebmærker, og følg bådens og sejlmagerens anvisninger.</p></div><div class="trim-reef-marks"><div data-reef-stage="0"><strong>Fuldt</strong><span>0 %</span></div><div data-reef-stage="1"><strong>1. reb</strong><span>47 cm indrulning · ca. 20 %</span></div><div data-reef-stage="2"><strong>2. reb</strong><span>101 cm indrulning · ca. 40 %</span></div><div data-reef-stage="3"><strong>3. reb</strong><span>163 cm indrulning · ca. 60 %</span></div></div></div>
- <p class="small">Brug grundtrimmet som udgangspunkt, ikke som en sikker grænse for at sejle ud. Reb efter pustene, havets tilstand og besætningens erfaring. Hold øje med ændringer i vejr og sø, og følg Seldéns instruktion om rulning.</p></div>
  <section class="panel trim-lines" id="trim-lines" aria-labelledby="trim-lines-title">
    <h2 id="trim-lines-title" tabindex="-1">Trimning af <span data-vessel-name>Grace</span></h2>
    <div class="trim-plan" aria-labelledby="trim-plan-title">
@@ -1402,7 +1397,7 @@ dialog{border:none;border-radius:16px;padding:0;width:min(760px,calc(100vw - 24p
    <p class="small">Vælg en line eller tryk på dens nummer. Brug <strong>Hal ind</strong> og <strong>Slæk</strong> til at se trækkets retning og virkningen på sejlet.</p>
    <div class="trim-lines-layout">
      <figure class="trim-lines-figure">
-       <canvas id="trim-lines-canvas" width="1000" height="510" role="img"></canvas>
+       <canvas id="trim-lines-canvas" width="800" height="690" role="img"></canvas>
        <figcaption class="small">Principskitse set fra siden. Stiplede linjer viser den skematiske føring til betjeningsenden. Kontrollér placeringen af blokke, spil og aflastere ombord.</figcaption>
      </figure>
      <div class="trim-lines-controls">
@@ -1418,6 +1413,12 @@ dialog{border:none;border-radius:16px;padding:0;width:min(760px,calc(100vw - 24p
    </div>
    <p class="small trim-line-sources"><a href="https://support.seldenmast.com/files/1426855955/595-059-E.pdf" target="_blank" rel="noopener noreferrer">Seldén · rullemast</a> · <a href="https://support.seldenmast.com/files/597-132-E.pdf" target="_blank" rel="noopener noreferrer">Seldén · Furlex 204S</a> · <a href="https://support.seldenmast.com/files/595-540-E.pdf#page=59" target="_blank" rel="noopener noreferrer">Seldén · Rodkicker</a></p>
  </section>
+ <div class="panel trim-guidance"><div class="trim-result-head"><div><h2>Anbefalet grundtrim</h2><p class="small" id="trim-selection-summary">6,5 m/s · Bidevind / kryds · Fladt vand</p></div><span id="trim-priority" class="trim-priority">Balance og fremdrift</span></div>
+ <div class="trim-callout" id="trim-advice" role="status" aria-live="polite"></div>
+ <div class="trim-result-grid" id="trim-results"></div>
+ <button type="button" class="button compact" id="trim-show-plan" aria-controls="trim-lines">Vis handlingerne på tegningen ↑</button>
+ <div class="trim-reef"><div><h3>Vejledende rebning af storsejlet</h3><strong id="trim-reef-recommendation" class="trim-reef-recommendation" aria-live="polite">Fuldt storsejl</strong><p class="small" id="trim-reef-reason"></p><p class="small">De angivne cm viser indrulning af storsejlet, målt fra bomnokken. Tallene er fra eksemplets Hanse 315. Brug dine egne rebmærker, og følg bådens og sejlmagerens anvisninger.</p></div><div class="trim-reef-marks"><div data-reef-stage="0"><strong>Fuldt</strong><span>0 %</span></div><div data-reef-stage="1"><strong>1. reb</strong><span>47 cm indrulning · ca. 20 %</span></div><div data-reef-stage="2"><strong>2. reb</strong><span>101 cm indrulning · ca. 40 %</span></div><div data-reef-stage="3"><strong>3. reb</strong><span>163 cm indrulning · ca. 60 %</span></div></div></div>
+ <p class="small">Brug grundtrimmet som udgangspunkt, ikke som en sikker grænse for at sejle ud. Reb efter pustene, havets tilstand og besætningens erfaring. Hold øje med ændringer i vejr og sø, og følg Seldéns instruktion om rulning.</p></div>
  <div class="panel"><h2>Sejlenes feedback</h2><p class="small">Brug ticklers (uldtråde) og rortryk til at kontrollere trimmet.</p><div class="trim-feedback-grid"><article><div class="trim-thread ok"><b>Luv</b><i></i><b>Læ</b><i></i></div><h3>Begge tråde ligger vandret</h3><p>Behold grundtrimmet. Se efter god fremdrift og let rortryk.</p></article><article><div class="trim-thread luv"><b>Luv</b><i></i><b>Læ</b><i></i></div><h3>Tråden i luv løfter sig</h3><p>Fald lidt af, eller hal lidt hjem i fokkeskødet, hvis kursen skal fastholdes.</p></article><article><div class="trim-thread lee"><b>Luv</b><i></i><b>Læ</b><i></i></div><h3>Tråden i læ løfter sig</h3><p>Skød lidt ud, eller skær op på kryds, hvis kursen og forholdene tillader det.</p></article></div><details class="trim-details"><summary>Hvis <span data-vessel-name>Grace</span> bliver luvgirig eller krænger for meget</summary><ol class="trim-action-steps"><li><strong>Slæk storskødet lidt i pustet.</strong> Lad bommen gå kontrolleret mod læ, så krængningen og rortrykket aftager. Undgå ukontrolleret bomning på rum kurs.</li><li><strong>Hal bomudhalet hjem.</strong> Gør storsejlet fladere, især nederst. På bidevind: slæk om nødvendigt kicking strap lidt, så agterliget kan åbne. På rum kurs: hold bomløftet under kontrol med kicking strap; lad ikke bommen slå op.</li><li><strong>Reb, hvis båden fortsat krænger eller er tung på roret.</strong> Brug det foreslåede reb som udgangspunkt og gå til næste mærke ved behov. Find en sikker kurs, aflast storsejlet, og rul det ind med kontrolleret modhold i udhalet efter Seldéns anvisning. Tving aldrig rullesystemet.</li><li><strong>Afbalancér fokken.</strong> Slæk fokkeskødet lidt, så ticklers igen står roligt. Hvis sejlarealet stadig er for stort, reducér fokken efter Furlex-instruktionen og kontrollér balancen igen.</li><li><strong>Kontrollér resultatet.</strong> Båden skal kunne holde kursen med let rortryk og håndterbar krængning. Hvis ikke, reducér sejl yderligere eller afbryd sejladsen, når det kan ske sikkert.</li></ol></details><details class="trim-details"><summary>Trimfunktioner ombord på <span data-vessel-name>Grace</span></summary><p><strong>Rullestorsejl:</strong> Udhalet regulerer især dybden nederst. Skødet styrer sejlets vinkel, og kicking strap (rodvang) styrer bomløft og dermed twist, især når skødet er slækket. Faldet kan kun bruges til fintrim af facon med sejlet helt ude; følg mastens manual. Ingen løjgang.</p><p><strong>Selvslående fok:</strong> Brug skødet og moderat faldtrim. Hvis skødebarmen har flere huller, kan et lavere/forreste hul åbne toppen mere og et højere/agterste hul lukke den; kontrollér det konkrete beslag. Ændr kun placering, når sejlet er aflastet. Ingen justerbar skødevogn. Hækstag justeres kun, hvis det kan reguleres på båden, inden for riggens tilladte belastning.</p><p><strong>Code 0:</strong> Separat rullesejl til egnede kurser i lettere vind. Følg sejlmagerens vind- og kursgrænser for netop dette sejl og dets rullesystem. Guiden fastsætter ikke en grænse.</p></details></div>
  <div class="panel"><h2>Kilder og videre læsning</h2><p class="small">Rådene bygger på nedenstående trimprincipper for tur- og kapsejlads, omsat til rullesejl og udstyr på eksemplets Hanse 315. Tegningen er en principillustration.</p><ul class="trim-source-list"><li><a href="https://learntosail.io/tools/sail-trim" target="_blank" rel="noopener noreferrer">Learn to Sail · interaktiv trimvejledning (på engelsk)</a></li><li><a href="https://www.northsails.com/blogs/north-sails-blog/sa-nemt-trimmes-storsejlet" target="_blank" rel="noopener noreferrer">North Sails · Så nemt trimmes storsejlet</a></li><li><a href="https://www.northsails.com/blogs/north-sails-blog/sa-nemt-trimmes-genua-og-fok" target="_blank" rel="noopener noreferrer">North Sails · Så nemt trimmes genua og fok</a></li><li><a href="https://dansksejlunion.dk/viden-og-vedligeholdelse/rig-og-sejl/trimguide-til-forsejl" target="_blank" rel="noopener noreferrer">Dansk Sejlunion · Trimguide til forsejl</a></li><li><a href="https://dansksejlunion.dk/viden-og-vedligeholdelse/rig-og-sejl/trimguide-til-storsejl" target="_blank" rel="noopener noreferrer">Dansk Sejlunion · Trimguide til storsejl, inkl. rullestorsejl</a></li><li><a href="https://dansksejlunion.dk/kapsejlads/kom-godt-i-gang/trimguide" target="_blank" rel="noopener noreferrer">Dansk Sejlunion · Trimguide til kryds og læns</a></li><li><a href="https://support.seldenmast.com/files/1426855955/595-059-E.pdf" target="_blank" rel="noopener noreferrer">Seldén · Manual for rullemast (595-059-E)</a></li><li><a href="https://www.dmi.dk/vejr-og-atmosfare/temaforside-vind/beaufortskalaen" target="_blank" rel="noopener noreferrer">DMI · Beaufortskalaen</a></li></ul></div>
 </section>
@@ -1544,7 +1545,7 @@ dialog{border:none;border-radius:16px;padding:0;width:min(760px,calc(100vw - 24p
             <li><code>trip-sync.mjs</code> håndterer Firebase-login og synkroniserer afsluttede sejladser mellem enheder.</li>
             <li><code>sw.js</code> er appens service worker. Den gemmer appfilerne, så appen kan åbnes uden internet, og klargør nye versioner til installation.</li>
           </ul>
-          <p>De fire filer indeholder tilsammen <strong id="app-source-line-count">8.928</strong> linjer med indhold, inklusive kommentarer og indlejret CSS. Manifestet og appikonerne bruges også, når appen føjes til hjemmeskærmen.</p>
+          <p>De fire filer indeholder tilsammen <strong id="app-source-line-count">8.944</strong> linjer med indhold, inklusive kommentarer og indlejret CSS. Manifestet og appikonerne bruges også, når appen føjes til hjemmeskærmen.</p>
           <h3 id="about-github-firebase" class="guide-icon-heading"><span class="guide-icon" aria-hidden="true">⌘&#xfe0e;</span>Opsætning af GitHub Pages og Firebase</h3>
           <h4 class="guide-icon-heading"><span class="guide-icon" aria-hidden="true">◉&#xfe0e;</span>Hvis en anden vil bruge appen</h4>
           <p>Del <a href="https://frederiksen-b.github.io/grace-logbog/">https://frederiksen-b.github.io/grace-logbog/</a>. Modtageren kan åbne appen direkte i sin browser og begynde at føre sin egen logbog <strong>uden en GitHub-konto eller et Firebase-login</strong>. Sejladserne gemmes i den browser, hvor de registreres.</p>
@@ -7881,39 +7882,39 @@ const GraceTrim=(()=>{
  if(!root)return;
  const canvas=root.querySelector('canvas'),ctx=canvas.getContext('2d');
  const lines=[
-  {name:'Storskøde',pin:[752,301],route:[[750,259],[758,334],[851,334],[895,355]],
+  {name:'Storskøde',pin:[558,500],route:[[537,449],[542,521],[592,548],[623,549]],
    haul:'Bommen trækkes ind mod midten, og agterliget kan lukke mere.',
    ease:'Bommen kan gå ud i læ, og sejlet åbner. Slæk gradvist, så bommen ikke svinger brat.',
    note:'Skødet styrer især bommens vinkel. På rum kurs tager rodvangen over mere af kontrollen med bomhøjden.'},
-  {name:'Fokkeskøde',pin:[405,301],route:[[406,272],[406,334],[786,334],[830,353]],
+  {name:'Fokkeskøde',pin:[305,508],route:[[302,482],[315,527],[527,546],[563,555]],
    haul:'Fokken skødes til. Justér i små trin, til begge ticklers på forliget strømmer stabilt.',
    ease:'Fokken åbner. Slæk lidt, hvis læ tickler falder eller skødet er for hårdt halet.',
    note:'Den selvslående fok skifter side på skinnen under vendingen.'},
-  {name:'Bomudhal',pin:[664,244],route:[[783,249],[480,260],[478,337],[744,356]],
+  {name:'Bomudhal',pin:[486,431],route:[[535,442],[372,445],[370,529],[539,561]],
    haul:'Skødebarmen trækkes ud langs bommen, så den nederste del af storsejlet bliver fladere.',
    ease:'Storsejlets nederste del får mere dybde. Ved indrulning lader du udhalet løbe kontrolleret med let modhold.',
    note:'For at rulle storsejlet ud haler du i bomudhalet, mens rullelinen kan løbe kontrolleret.'},
-  {name:'Rulleline til storsejl',pin:[545,358],route:[[472,300],[492,346],[627,346],[683,365]],
+  {name:'Rulleline til storsejl',pin:[393,550],route:[[361,477],[373,541],[468,552],[499,562]],
    haul:'Hal i indrulningssiden af den endeløse line. Sejlet rulles ind i masten, mens du holder let igen i bomudhalet.',
    ease:'Frigør rullelinen kontrolleret, så den kan løbe, mens bomudhalet trækker storsejlet ud.',
    note:'Identificér indrulningssiden ombord. Hold agterliget forholdsvis stramt under rulning, og følg Seldéns håndbog ved masten.'},
-  {name:'Rulleline til fok',pin:[165,355],route:[[154,330],[173,368],[691,368],[734,385]],
+  {name:'Rulleline til fok',pin:[154,548],route:[[144,517],[169,550],[477,565],[525,579]],
    haul:'Fokken rulles om forstaget. Slæk fokkeskødet med let, kontrolleret modhold, så sejlet ruller jævnt.',
    ease:'Lad rullelinen løbe kontrolleret med lidt modhold, mens du haler i fokkeskødet for at rulle sejlet ud.',
    note:'Lineføringen ved Furlex-tromlen skal være fri, før du begynder.'},
-  {name:'Rodvang',pin:[578,292],route:[[596,258],[475,323],[653,331],[699,347]],
+  {name:'Rodvang',pin:[431,489],route:[[433,449],[365,500],[455,531],[505,540]],
    haul:'Rodvangen holder bommen nede, så storsejlets top typisk åbner mindre.',
    ease:'Gasfjederen kan løfte bommen. Agterliget åbner typisk mere, især på rum kurs.',
    note:'Justér efter sejlets agterlig. Aflast før rulning, og hold den bomvinkel din rullemast kræver.'},
-  {name:'Storfald',pin:[511,103],route:[[491,58],[473,63],[473,330],[639,330],[679,343]],
+  {name:'Storfald',pin:[391,98],route:[[369,51],[361,56],[362,520],[439,539],[472,541]],
    haul:'Forliget strammes, og vandrette rynker mindskes. Justér i små trin med sejlet helt ude.',
    ease:'Spændingen i forliget bliver mindre. Slæk kun lidt ved trim af rullestorsejlet.',
    note:'Brug faldet til at trimme forliget med sejlet helt ude. Reb med rullelinen og bomudhalet.'},
-  {name:'Fokfald',pin:[351,196],route:[[416,106],[459,100],[463,337],[641,337],[689,352]],
+  {name:'Fokfald',pin:[277,263],route:[[347,104],[359,102],[356,519],[421,530],[457,530]],
    haul:'Forliget strammes. Vandrette rynker mindskes, og sejlets dybde kan flytte sig frem.',
    ease:'Forliget får mindre spænding. Små rynker kan ses i let vind, men undgå store folder.',
    note:'Justér småt med fokken helt ude og aflastet, så fald og Furlex arbejder frit.'},
-  {name:'Code 0-skøde',pin:[287,263],route:[[294,244],[810,357],[880,357],[930,379]],
+  {name:'Code 0-skøde',pin:[222,405],route:[[226,421],[544,554],[604,561],[644,570]],
    haul:'Skødet lukker sejlet. Hal gradvist, til forliget netop holder op med at folde ind.',
    ease:'Sejlet åbner. Lad det folde let ind ved forliget, og hal derefter en anelse ind.',
    note:'Brug sejlets og Bartels-rullens anvisninger ved ind- og udrulning. Vinkler og vindgrænser afhænger af sejlet.'}
@@ -7930,27 +7931,45 @@ const GraceTrim=(()=>{
  }
  function draw(){
   if(!ctx)return;
-  ctx.clearRect(0,0,1000,510);
-  ctx.strokeStyle='#dbe8ed';ctx.lineWidth=1;
-  for(let y=42;y<480;y+=42)line([[35,y],[965,y]]);
+  const {width,height}=canvas,w=width,h=height;
+  ctx.clearRect(0,0,w,h);
+  const background=ctx.createLinearGradient(0,0,0,h);
+  background.addColorStop(0,'#f3f8fa');
+  background.addColorStop(1,'#e4f0f3');
+  ctx.fillStyle=background;ctx.fillRect(0,0,w,h);
+  ctx.strokeStyle='#d9e7ed';ctx.lineWidth=1;
+  for(let y=42;y<650;y+=38)line([[35,y],[w-35,y]]);
   ctx.fillStyle='#15394b';ctx.font='600 17px system-ui';ctx.textAlign='left';
-  ctx.fillText('BOV',48,55);ctx.textAlign='right';ctx.fillText('AGTER',953,55);
+  ctx.fillText('BOV',48,55);ctx.textAlign='right';ctx.fillText('AGTER',w-48,55);
+
   ctx.lineWidth=2;
-  path('M467 69 Q431 137 177 318 L406 272 Q442 194 467 69Z','#f3e4c4','#a98549');
-  path('M489 55 Q541 84 594 136 Q687 198 784 248 L490 260Z','#d4e9ec','#69929d');
-  ctx.lineWidth=1.5;
-  path('M504 78 Q563 155 569 255 M499 124 Q590 174 660 253 M268 271 Q340 233 420 224',null,'#9cb6ba');
-  ctx.lineWidth=4;
-  path('M123 342 L934 342 Q920 371 891 389 Q752 415 520 414 L267 404 Q150 382 123 342Z','#aabdc6','#395d6d');
+  path('M350 104 L153 512 Q234 500 302 482 Q319 399 350 104Z','#f4e7cc','#a37d42');
+  path('M368 52 Q389 111 426 180 Q464 268 493 354 Q509 399 538 446 L372 446Z','#d4e9ec','#69929d');
+  ctx.lineWidth=1.1;
+  path('M212 389 Q274 407 318 397 M177 460 Q244 468 307 444 M374 194 Q417 210 451 235 M375 303 Q442 322 494 357 M376 401 Q456 419 522 423',null,'#8eaaad');
+
+  ctx.lineWidth=1.7;
+  path('M347 588 C367 599 371 616 366 639 Q349 645 348 653 L414 653 L425 593Z','#7898a7','#456a7d');
+  path('M634 580 L660 570 L650 625 L634 633Z','#7898a7','#456a7d');
+  const hull=ctx.createLinearGradient(0,530,0,602);
+  hull.addColorStop(0,'#fafcfc');hull.addColorStop(.28,'#b9ccd4');hull.addColorStop(1,'#7699aa');
+  ctx.lineWidth=3;
+  path('M129 530 Q199 532 279 530 L657 530 Q669 526 676 528 L663 572 Q641 585 603 588 Q397 614 231 583 Q157 567 129 530Z',hull,'#35596c');
+  ctx.lineWidth=2.2;
+  path('M148 549 Q332 567 537 558 Q615 555 667 548',null,'#426f86');
   ctx.lineWidth=2;
-  path('M360 401 L441 405 L429 466 L368 466 Q357 439 360 401Z','#7e9ca7','#527584');
-  path('M811 402 L845 398 L828 453 L810 453Z','#7e9ca7','#527584');
-  path('M231 340 L369 339 L421 302 Q489 293 577 302 L649 337 L917 338 L933 342Z','#f7fcfc','#6c8893');
-  path('M428 314 L489 309 L562 312 L608 329 L419 329Z','#91aeb9','#678793');
-  ctx.lineCap='round';ctx.lineWidth=7;ctx.strokeStyle='#355a6b';
-  line([[479,54],[479,338]]);line([[484,256],[791,254]]);
-  ctx.lineWidth=4;ctx.strokeStyle='#819eaa';line([[478,318],[595,257]]);
-  ctx.lineWidth=2;ctx.strokeStyle='#a5b9c3';line([[36,397],[963,397]]);
+  path('M243 530 Q270 509 303 503 L388 502 Q412 502 451 528 L519 529Z','#fcffff','#6c8893');
+  path('M298 516 L326 510 L382 510 L413 522 L289 523Z','#648b9e','#456877');
+  ctx.lineWidth=1.1;
+  path('M345 510 L343 523 M374 510 L374 523',null,'#e3eff4');
+  path('M135 528 L140 506 Q155 503 166 526 M174 522 Q334 493 533 513 L648 507 M204 529 L203 518 M251 529 L249 514 M490 529 L491 510 M551 529 L551 512 M648 529 L650 504 L665 501 L665 527',null,'#6d8997');
+  path('M559 528 L565 506 L583 506 L588 528 M595 529 L595 509 Q604 499 612 508 L613 528',null,'#537784');
+  ctx.beginPath();ctx.arc(579,504,13,0,Math.PI*2);ctx.strokeStyle='#537784';ctx.stroke();
+
+  ctx.lineCap='round';ctx.lineWidth=5;ctx.strokeStyle='#355a6b';
+  line([[360,49],[363,529]]);line([[365,447],[543,447]]);
+  ctx.lineWidth=2.5;ctx.strokeStyle='#789aa8';line([[363,508],[423,449]]);
+  ctx.lineWidth=1;ctx.strokeStyle='#a5b9c3';line([[36,579],[111,579]]);line([[688,579],[w-36,579]]);
   const current=lines[active],color=mode==='ease'?'#a14b1a':'#075c75';
   lines.forEach(({route},i)=>{
    if(i===active)return;
@@ -7972,7 +7991,7 @@ const GraceTrim=(()=>{
    ctx.fillStyle=i===active?'#fff':'#234555';ctx.fillText(i+1,x,y+.5);
   });
   ctx.textAlign='left';ctx.textBaseline='alphabetic';ctx.font='500 14px system-ui';ctx.fillStyle='#466773';
-  ctx.fillText('HANSE 315 MED RULLESTORSEJL OG SELVSLÅENDE FOK',42,484);
+  ctx.fillText('HANSE 315 MED RULLESTORSEJL OG SELVSLÅENDE FOK',42,h-20);
  }
  function render(){
   const item=lines[active];
@@ -8036,7 +8055,7 @@ const GraceTrim=(()=>{
  canvas.addEventListener('click',event=>{
   const bounds=canvas.getBoundingClientRect();
   if(!bounds.width||!bounds.height)return;
-  const x=(event.clientX-bounds.left)*1000/bounds.width,y=(event.clientY-bounds.top)*510/bounds.height;
+  const x=(event.clientX-bounds.left)*canvas.width/bounds.width,y=(event.clientY-bounds.top)*canvas.height/bounds.height;
   const index=lines.findIndex(({pin:[px,py]})=>Math.hypot(x-px,y-py)<=17);
   if(index>=0)selectLine(index,mode??'haul');
  });
@@ -8438,7 +8457,7 @@ const GraceTrim=(()=>{
  window.GraceSejlerkalender={show(){if(!refresh)refresh=initialize();else refresh();}};
 })();
 </script>
-<script src="./webapp.js?v=20261227-27" defer></script>
-<script type="module" src="./trip-sync.mjs?v=20261227-27"></script>
+<script src="./webapp.js?v=20261227-28" defer></script>
+<script type="module" src="./trip-sync.mjs?v=20261227-28"></script>
 </body>
 </html>
