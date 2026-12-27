@@ -62,6 +62,7 @@ get('vessel-profile-form').addEventListener('submit', event => {
 });
 
 const checkUpdate = get('app-update-check');
+const sidebarUpdate = get('sidebar-update');
 const applyUpdate = get('app-update-apply');
 const updateStatus = get('app-update-status');
 const serviceWorkers = navigator.serviceWorker;
@@ -94,10 +95,19 @@ function waitForInstallation(worker) {
 
 let workerRegistration = canUpdate ? serviceWorkers.register('./sw.js', {updateViaCache:'none'}).catch(() => null) : Promise.resolve(null);
 
-checkUpdate.addEventListener('click', async () => {
+checkUpdate.addEventListener('click', () => void checkForUpdate(false));
+sidebarUpdate.addEventListener('click', () => {
+  if (!window.confirm('Vil du kontrollere, om der er en ny version, og opdatere appen, hvis der er en?')) return;
+  document.querySelector('nav [data-view="help"]').click();
+  checkUpdate.scrollIntoView({block:'center'});
+  void checkForUpdate(true);
+});
+
+async function checkForUpdate(installWhenReady) {
+  if (checkUpdate.disabled || applyingUpdate) return;
   if (!canUpdate) { reportUpdate('Åbn Grace på dens webadresse for at søge efter opdateringer.'); return; }
   if (!navigator.onLine) { reportUpdate('Opret forbindelse til internettet for at søge efter opdateringer.'); return; }
-  checkUpdate.disabled = true;
+  sidebarUpdate.disabled = checkUpdate.disabled = true;
   applyUpdate.hidden = true;
   reportUpdate('Søger efter en ny version …');
   try {
@@ -113,8 +123,9 @@ checkUpdate.addEventListener('click', async () => {
     reportUpdate(registration.waiting ? 'En ny version er klar. Vælg Opdatér nu.' : 'Du har den nyeste version.');
   } catch {
     reportUpdate('Kunne ikke gennemføre opdateringstjekket. Prøv igen, når du har internet.');
-  } finally { checkUpdate.disabled = false; }
-});
+  } finally { sidebarUpdate.disabled = checkUpdate.disabled = false; }
+  if (installWhenReady && !applyUpdate.hidden) applyUpdate.click();
+}
 
 applyUpdate.addEventListener('click', async () => {
   const registration = await workerRegistration;
@@ -128,11 +139,11 @@ applyUpdate.addEventListener('click', async () => {
     return;
   }
   applyingUpdate = true;
-  applyUpdate.disabled = checkUpdate.disabled = true;
+  sidebarUpdate.disabled = applyUpdate.disabled = checkUpdate.disabled = true;
   reportUpdate('Opdaterer Grace …');
   activationTimer = setTimeout(() => {
     applyingUpdate = false;
-    applyUpdate.disabled = checkUpdate.disabled = false;
+    sidebarUpdate.disabled = applyUpdate.disabled = checkUpdate.disabled = false;
     reportUpdate('Opdateringen blev ikke aktiveret. Luk appen helt og åbn den igen.');
   }, 15000);
   registration.waiting.postMessage({type:'GRACE_ACTIVATE_UPDATE'});

@@ -160,8 +160,8 @@ dialog{border:none;border-radius:16px;padding:0;width:min(760px,calc(100vw - 24p
 #port-map-dialog{width:100%;height:100%;height:100dvh;max-width:none;max-height:none;margin:0;border-radius:0;padding:max(12px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left))}
 #port-map-dialog[open]{display:flex;flex-direction:column;gap:8px}
 #port-map-dialog #port-map-close{align-self:flex-end}
-#port-stations-picker[hidden],#port-stations-history-label[hidden],#port-stations-retry[hidden]{display:none}
-#port-stations-picker select{max-width:100%}
+#port-stations-history-label[hidden],#port-stations-retry[hidden],#port-region-field[hidden]{display:none}
+.port-record[data-dmi]{border-inline-start:3px solid #61317d}
 #port-stations-detail{max-height:6rem;overflow:auto}
 #port-stations-detail p,#port-stations-detail ul{margin:.25rem 0}
 #port-stations-detail ul{padding-left:1.4rem}
@@ -470,6 +470,9 @@ dialog{border:none;border-radius:16px;padding:0;width:min(760px,calc(100vw - 24p
 .sync-button-help{margin-top:7px}
 #about-updates{margin:14px 0}
 #app-update-status{margin-top:7px}
+#sidebar-update{border:1px solid transparent;background:transparent;text-align:left;border-radius:8px;cursor:pointer}
+#sidebar-update:hover,#sidebar-update:focus-visible{border-color:#638d9d;background:#1b4052}
+@media(max-width:760px){#sidebar-update{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px 12px;width:100%;margin-top:0;padding:4px 6px}}
 .analysis-summary{margin:12px 0 0;color:var(--muted);font-size:.87rem}
 .archive-controls{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;border-top:1px solid var(--line);margin-top:12px;padding-top:12px}
 .archive-controls .weather-update-status{flex:1 1 270px;min-width:0;display:grid;gap:4px}
@@ -660,8 +663,12 @@ dialog{border:none;border-radius:16px;padding:0;width:min(760px,calc(100vw - 24p
 #grace-world-seasons #gs-map{display:block;width:100%;background:var(--calendar-water)}
 .world-planner{margin:14px 0 9px;padding:12px;border:1px solid var(--line);border-radius:8px}
 .world-planner h3,.world-plan-results{margin-bottom:10px}
-.world-plan-controls{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr) minmax(0,1fr);gap:10px}
-.world-plan-controls input,.world-plan-controls select{width:100%;min-width:0}
+.world-plan-controls{display:flex;flex-wrap:wrap;gap:12px}
+.world-plan-controls>.field{flex:1 1 17rem}
+.world-plan-dates{flex:2 1 24rem;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,11rem),1fr));gap:12px}
+.world-plan-controls>.field,.world-plan-dates,.world-plan-dates>.field{min-width:0}
+.world-plan-controls input,.world-plan-controls select{display:block;width:100%;min-width:0;max-width:100%;box-sizing:border-box}
+.world-plan-controls input[type=month]{appearance:none;-webkit-appearance:none;text-align:start}
 .plan-toggles{display:flex;flex-wrap:wrap;gap:8px 18px;margin:9px 0}
 .plan-toggles label{display:flex;align-items:center;gap:6px;font-size:.86rem}
 #grace-world-seasons .plan-leg{fill:none;stroke-width:3;vector-effect:non-scaling-stroke;cursor:pointer}
@@ -677,7 +684,9 @@ dialog{border:none;border-radius:16px;padding:0;width:min(760px,calc(100vw - 24p
 #grace-world-seasons .plan-table th,#grace-world-seasons .plan-table td{min-width:0;overflow-wrap:anywhere}
 #grace-world-seasons .plan-table td{padding:3px}
 #grace-world-seasons .plan-table .small{line-height:1.25}
-.plan-comparison-actions,.plan-map-switch{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.plan-comparison-actions,.plan-map-switch{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.plan-map-switch{min-width:0;max-width:100%}
+.plan-comparison-actions .button{max-width:100%;white-space:normal}
 .plan-comparison-actions{margin-bottom:6px}
 .plan-map-switch button[aria-pressed=true]{border-color:#176780;background:#e4f0f3;color:#123e50}
 #gs-plan-stats p{margin:2px 0}
@@ -685,7 +694,7 @@ dialog{border:none;border-radius:16px;padding:0;width:min(760px,calc(100vw - 24p
 .plan-season[data-risk="G"]{color:#14563c;background:#e6f4eb}
 .plan-season[data-risk="Y"]{color:#764900;background:#fff2d6}
 .plan-season[data-risk="R"]{color:#873331;background:#fbe9e6}
-@media(max-width:620px){.world-plan-controls{grid-template-columns:repeat(2,minmax(0,1fr))}.world-plan-controls>.field:first-child{grid-column:1/-1}}
+
 #grace-world-seasons .land{fill:var(--calendar-land);stroke:#a8b8ba;stroke-width:.7;vector-effect:non-scaling-stroke}
 #grace-world-seasons .guide{stroke:#bdcfd5;stroke-width:1;stroke-dasharray:3 4;fill:none;vector-effect:non-scaling-stroke}
 #grace-world-seasons .marker-line{stroke:#718991;stroke-width:1;opacity:.63}
@@ -919,7 +928,7 @@ dialog{border:none;border-radius:16px;padding:0;width:min(760px,calc(100vw - 24p
     <button type="button" data-view="data"><span class="nav-icon" aria-hidden="true">⇩</span><span id="backup-nav-alert" class="backup-nav-alert" aria-label="Sikkerhedskopi anbefales" title="Sikkerhedskopi anbefales" hidden>!</span><span>Sikkerhedskopiering</span></button>
     <button type="button" data-view="help"><span class="nav-icon" aria-hidden="true">ⓘ</span> Om appen</button>
   </nav>
-  <div class="sidefoot"><strong id="sidebar-companion">Grace Companion</strong><span class="offline">Grace Logbog · 3.5.58</span></div>
+  <button type="button" class="sidefoot" id="sidebar-update" title="Søg efter en opdatering"><strong id="sidebar-companion">Grace Companion</strong><span class="offline">Grace Logbog · 3.5.59</span></button>
 </aside>
 <main>
   <div id="storage-warning" class="notice error" role="alert" hidden></div>
@@ -1070,11 +1079,11 @@ dialog{border:none;border-radius:16px;padding:0;width:min(760px,calc(100vw - 24p
     </div>
     <div class="ports-layout">
       <div class="panel">
-        <div class="ports-toolbar"><div class="field"><label for="port-search">Søg sted eller område</label><input id="port-search" type="search" autocomplete="off" placeholder="Fx Holbæk, Falster, Sjælland"></div><div class="field"><label for="port-filter">Vis steder</label><select id="port-filter"><option value="">Alle aktive</option><option value="used">Anvendt på registrerede ruter</option><option value="edited">Tilpassede og egne</option><option value="hidden">Skjulte</option></select></div><div class="field"><label for="port-region">Landsdel / ø</label><select id="port-region"><option value="">Hele Danmark</option><option>Jylland</option><option>Fyn</option><option>Sjælland</option><option>Falster</option><option>Lolland</option><option>Møn</option><option>Bornholm</option><option>Langeland</option><option>Ærø</option><option>Samsø</option></select></div></div>
+        <div class="ports-toolbar"><div class="field"><label for="port-search" id="port-search-label">Søg sted eller område</label><input id="port-search" type="search" autocomplete="off" placeholder="Fx Holbæk, Falster, Sjælland"></div><div class="field"><label for="port-filter">Vis steder</label><select id="port-filter"><option value="">Alle aktive</option><option value="used">Anvendt på registrerede ruter</option><option value="edited">Tilpassede og egne</option><option value="hidden">Skjulte</option><option value="dmi">DMI-målestationer</option></select></div><div class="field" id="port-region-field"><label for="port-region">Landsdel / ø</label><select id="port-region"><option value="">Hele Danmark</option><option>Jylland</option><option>Fyn</option><option>Sjælland</option><option>Falster</option><option>Lolland</option><option>Møn</option><option>Bornholm</option><option>Langeland</option><option>Ærø</option><option>Samsø</option></select></div></div>
         <p id="port-list-count" class="result-count"></p><button type="button" id="restore-recent" class="button compact" hidden>Vis skjulte ruteforslag igen</button><div id="port-list" class="ports-list"></div>
       </div>
       <div class="panel"><div id="port-map-home"><div id="port-map-panel"><div class="panel-top"><h2 id="port-map-title">Danmark</h2><span class="small" id="port-map-selected"></span></div>
-        <p class="small" id="port-map-detail" hidden></p><canvas id="port-map" class="port-map" width="840" height="520" aria-label="Oversigtskort over danske havne. Vælg et sted på listen for at se dens position."></canvas>
+        <p class="small" id="port-map-detail" hidden></p><canvas id="port-map" class="port-map" width="840" height="520" aria-label="Danmarkskort med steder og DMI-målestationer. Vælg et resultat på listen for at se positionen."></canvas>
         <div class="map-controls"><button type="button" class="button compact" id="port-zoom-in" aria-label="Zoom ind">＋</button><button type="button" class="button compact" id="port-zoom-out" aria-label="Zoom ud">−</button><button type="button" class="button compact" id="port-map-reset">Hele Danmark</button><button type="button" class="button compact" id="port-map-layer" aria-pressed="false">Detaljekort</button><button type="button" class="button compact" id="port-map-pick">Vælg position på kort</button><button type="button" class="button compact" id="port-map-expand" aria-haspopup="dialog">Fuld skærm</button></div>
         <p class="small" id="port-map-status">Træk med to fingre for at flytte kortet, eller knib for at zoome. Brug søkort til navigation.</p>
         <div class="map-controls">
@@ -1083,10 +1092,6 @@ dialog{border:none;border-radius:16px;padding:0;width:min(760px,calc(100vw - 24p
           <button type="button" class="button compact" id="port-stations-retry" hidden>Hent igen</button>
         </div>
         <p id="port-stations-status" class="small" role="status" hidden></p>
-        <div id="port-stations-picker" class="field" hidden>
-          <label for="port-stations-list">Find DMI-målestation</label>
-          <select id="port-stations-list"></select>
-        </div>
         <div id="port-stations-detail" class="small" aria-live="polite" hidden></div>
         <p class="small" id="port-map-attribution" hidden>© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap-bidragydere</a>. Detaljekortet kræver internet.</p>
         </div></div>
@@ -1135,8 +1140,10 @@ dialog{border:none;border-radius:16px;padding:0;width:min(760px,calc(100vw - 24p
     <h3 id="gs-plan-title">Sammenlign jordomsejlinger</h3>
     <div class="world-plan-controls">
       <div class="field"><label for="gs-plan">Rute og varighed</label><select id="gs-plan"></select></div>
-      <div class="field"><label for="gs-start-a">Afgang A</label><input id="gs-start-a" type="month" min="2000-01"></div>
-      <div class="field"><label for="gs-start-b">Afgang B</label><input id="gs-start-b" type="month" min="2000-01"></div>
+      <div class="world-plan-dates">
+        <div class="field"><label for="gs-start-a">Afgang A</label><input id="gs-start-a" type="month" min="2000-01" aria-describedby="gs-date-a-rule"></div>
+        <div class="field"><label for="gs-start-b">Afgang B</label><input id="gs-start-b" type="month" min="2000-01" aria-describedby="gs-date-rule"></div>
+      </div>
     </div>
     <div class="plan-toggles">
       <label><input type="checkbox" id="gs-show-route" checked> Vis ruten på kortet</label>
@@ -1149,7 +1156,8 @@ dialog{border:none;border-radius:16px;padding:0;width:min(760px,calc(100vw - 24p
       </div>
       <button type="button" class="button compact" id="gs-best-start">Brug grønneste afgang i B</button>
     </div>
-    <p class="small" id="gs-date-rule">A starter i den næste af de måneder, som ruten normalt tager udgangspunkt i. B starter som det grønneste af de 12 afgangsmåneder fra A. Begge kan ændres.</p>
+    <p class="small" id="gs-date-a-rule"></p>
+    <p class="small" id="gs-date-rule">B foreslår den afgangsmåned, der giver flest grønne etaper, blandt A’s måned og de 11 måneder efter. Når du ændrer A, kan du beregne B igen med knappen ovenfor. Du kan vælge begge måneder selv.</p>
     <div id="gs-plan-stats" aria-live="polite">
       <p class="small" id="gs-plan-summary-a"></p>
       <p class="small" id="gs-plan-summary-b"></p>
@@ -1313,7 +1321,7 @@ dialog{border:none;border-radius:16px;padding:0;width:min(760px,calc(100vw - 24p
         <summary><span class="guide-more">Flere detaljer</span><span class="guide-less">Skjul detaljer</span></summary>
         <div class="guide-detail-content">
           <h3>Sådan er appen bygget</h3>
-          <p>Denne version indeholder <strong id="app-source-line-count">7.950</strong> kodelinjer i appens HTML- og JavaScript-filer. Optællingen omfatter linjer med indhold, inklusive kommentarer og indlejret CSS.</p>
+          <p>Denne version indeholder <strong id="app-source-line-count">8.005</strong> kodelinjer i appens HTML- og JavaScript-filer. Optællingen omfatter linjer med indhold, inklusive kommentarer og indlejret CSS.</p>
           <p>HTML beskriver sidernes struktur, CSS styrer layout og udseende, og JavaScript håndterer registreringer, beregninger og opslag. Siden og billederne ligger i HTML-filen. Supplerende JavaScript håndterer blandt andet offlineklargøring og synkronisering. Grafer og kort tegnes i browseren med HTML, Canvas og SVG.</p>
           <p>Appen gemmer logbogen lokalt på enheden. Ved login kan den synkronisere gemte sejladser via Google Firebase Authentication og Cloud Firestore. På en anden enhed kan du hente sejladserne fra databasen ved at logge ind med samme Google Firebase-login. Du kan også flytte en JSON-sikkerhedskopi mellem enheder. CSV-eksport kan åbnes i Excel. Gemte registreringer og indbyggede billeder og kort kan vises offline.</p>
           <h3>API’er til automatiske opslag</h3>
@@ -3278,6 +3286,7 @@ function canDeletePort(place){
 }
 function portFiltered(){
  const q=GracePorts.norm($('port-search').value),f=$('port-filter').value,region=$('port-region').value;
+ if(f==='dmi')return [];
  const exactRegion=regionNames.find(r=>GracePorts.norm(r)===q);
  const usedNames=new Set(),usedIds=new Set();
  if(f==='used'){
@@ -3441,7 +3450,7 @@ function groupPortStations(catalog,includeHistorical){
 function showPortStation(key,center=false){
  const group=portStationGroups.get(key),detail=$('port-stations-detail');
  portStationSelected=group?key:'';
- $('port-stations-list').value=portStationSelected;
+ for(const button of $('port-list').querySelectorAll('[data-dmi]'))button.setAttribute('aria-pressed',String(button.dataset.dmi===portStationSelected));
  detail.hidden=!portStationsVisible||!group;
  detail.replaceChildren();
  if(group&&portStationsVisible){
@@ -3462,20 +3471,12 @@ function renderPortStationControls(){
  const catalog=new Map(Object.entries(portStationSnapshot));
  for(const [source,stations] of portStationCatalog)catalog.set(source,stations);
  portStationGroups=show?groupPortStations(catalog,$('port-stations-history').checked):new Map();
- $('port-stations-picker').hidden=!show||!portStationGroups.size;
- const select=$('port-stations-list');
- const first=el('option','','Vælg en målestation');first.value='';
- select.replaceChildren(first);
- const sorted=[...portStationGroups].sort((a,b)=>a[1].label.localeCompare(b[1].label,'da'));
- for(const [key,group] of sorted){
-  const option=el('option','',group.label+' · '+portCoordinatesText(group)+(group.active?'':' · Historisk'));
-  option.value=key;select.append(option);
- }
  status.textContent=[
   portStationGroups.size+' stationspositioner · ◆ Aktiv · ◇ Historisk',
   portStationsPending?'Opdaterer fra DMI …':'',
   portStationsFailed.length?'Gemte DMI-stationslister fra 27.12.2026 bruges til '+portStationsFailed.map(source=>portStationSources[source].toLowerCase()).join(', ')+'.':''
  ].filter(Boolean).join(' · ');
+ if($('port-filter').value==='dmi')renderPorts();
  showPortStation(portStationSelected);
 }
 async function loadPortStations(){
@@ -3494,12 +3495,40 @@ async function loadPortStations(){
 }
 $('port-stations-toggle').addEventListener('click',()=>{
  portStationsVisible=!portStationsVisible;
+ if(!portStationsVisible&&$('port-filter').value==='dmi'){$('port-filter').value='';renderPortStationControls();applyPortFilter();return;}
  renderPortStationControls();
  if(portStationsVisible)void loadPortStations();
 });
 $('port-stations-retry').addEventListener('click',()=>void loadPortStations());
 $('port-stations-history').addEventListener('change',renderPortStationControls);
-$('port-stations-list').addEventListener('change',event=>showPortStation(event.target.value,true));
+let portStationListLimit=80;
+function matchingPortStations(){
+ const query=GracePorts.norm($('port-search').value);
+ return [...portStationGroups].filter(([,group])=>!query||[...group.entries.values()].some(entry=>
+  GracePorts.norm(entry.name+' '+entry.id+' '+portStationSources[entry.source]).includes(query)
+ ));
+}
+function renderPortStationList(parent){
+ const stations=matchingPortStations().sort((a,b)=>a[1].label.localeCompare(b[1].label,'da'));
+ $('port-list-count').textContent=stations.length+' '+(stations.length===1?'stationsposition':'stationspositioner');
+ if(!stations.length)parent.append(el('p','small','Ingen DMI-målestationer matcher søgningen.'));
+ for(const [key,group] of stations.slice(0,portStationListLimit)){
+  const button=el('button','port-record');button.type='button';button.dataset.dmi=key;
+  button.setAttribute('aria-pressed',String(key===portStationSelected));
+  const sources=[...new Set([...group.entries.values()].map(entry=>portStationSources[entry.source]))];
+  button.append(el('strong','',(group.active?'◆ ':'◇ ')+group.label),el('small','port-record-position',portCoordinatesText(group)),
+   el('small','',sources.join(' · ')));
+  button.addEventListener('click',()=>showPortStation(key,true));parent.append(button);
+ }
+ if(stations.length>portStationListLimit){
+  const more=el('button','button compact','Vis flere målestationer');more.type='button';
+  more.addEventListener('click',()=>{
+   const next=portStationListLimit;
+   portStationListLimit+=80;renderPorts();$('port-list').children[next]?.focus();
+  });
+  parent.append(more);
+ }
+}
 
 let shownPorts=[];
 function drawPortMap(list=shownPorts){
@@ -3525,7 +3554,8 @@ function drawPortMap(list=shownPorts){
  portPins=list.filter(p=>Number.isFinite(p.lat)&&Number.isFinite(p.lon)).map(p=>({p,x:x(p.lon),y:y(p.lat)})).filter(a=>a.x>=0&&a.x<=w&&a.y>=0&&a.y<=h);
  for(const a of portPins){if(String(a.p.id)===portSelected)continue;c.beginPath();c.arc(a.x,a.y,3.8,0,Math.PI*2);c.fillStyle=a.p.deleted?'#8f999b':a.p.edited?'#d18b25':'#176a82';c.fill();c.strokeStyle='#fff';c.lineWidth=.7;c.stroke();}
  const pixelScale=w/Math.max(1,canvas.clientWidth);
- portStationPins=[...portStationGroups].map(([key,group])=>({key,active:group.active,x:x(group.lon),y:y(group.lat)}))
+ const stations=$('port-filter').value==='dmi'?matchingPortStations():[...portStationGroups];
+ portStationPins=stations.map(([key,group])=>({key,active:group.active,x:x(group.lon),y:y(group.lat)}))
   .filter(pin=>pin.x>=0&&pin.x<=w&&pin.y>=0&&pin.y<=h)
   .sort((a,b)=>Number(a.key===portStationSelected)-Number(b.key===portStationSelected)||Number(a.active)-Number(b.active));
  for(const pin of portStationPins){
@@ -3554,7 +3584,12 @@ function renderPorts(list=portFiltered()){
  shownPorts=list;const parent=$('port-list');parent.replaceChildren();
  const selected=GracePorts.allRecords().find(place=>String(place.id)===portSelected);
  $('port-delete').hidden=!canDeletePort(selected);
- $('restore-recent').hidden=!hiddenRecentDestinations.length;
+ const stationMode=$('port-filter').value==='dmi';
+ $('port-region-field').hidden=stationMode;
+ $('port-search-label').textContent=stationMode?'Søg målestation':'Søg sted eller område';
+ $('port-search').placeholder=stationMode?'Fx Holbæk Flyveplads eller 29038':'Fx Holbæk, Falster, Sjælland';
+ $('restore-recent').hidden=stationMode||!hiddenRecentDestinations.length;
+ if(stationMode){renderPortStationList(parent);drawPortMap();return;}
  $('port-list-count').textContent=list.length+' '+(list.length===1?'sted':'steder');
  if(!list.length)parent.append(el('p','small','Ingen steder matcher søgningen.'));
  for(const place of list){
@@ -3610,7 +3645,15 @@ function commitPortChanges(next,selected){
  return saved;
 }
 $('port-new').addEventListener('click',()=>{selectRegistryPort(null);$('port-edit-name').focus();});
-const applyPortFilter=()=>{const list=portFiltered();fitPortMap(list);renderPorts(list);};
+const applyPortFilter=()=>{
+ portStationListLimit=80;
+ if($('port-filter').value==='dmi'){
+  if(!portStationsVisible){portStationsVisible=true;renderPortStationControls();void loadPortStations();}
+  else renderPorts();
+  return;
+ }
+ const list=portFiltered();fitPortMap(list);renderPorts(list);
+};
 $('port-search').addEventListener('input',applyPortFilter);$('port-filter').addEventListener('change',applyPortFilter);$('port-region').addEventListener('change',applyPortFilter);
 $('restore-recent').addEventListener('click',()=>{hiddenRecentDestinations=[];persist();renderPorts();renderRecents();});
 $('port-cancel').addEventListener('click',()=>{selectRegistryPort(null);if(pendingPortField)returnFromRegistry();else{fitPortMap(portFiltered());renderPorts();}});
@@ -7372,9 +7415,12 @@ GraceTrim.init();
       plans.forEach((plan,i)=>planner.append(new Option(plan.name,String(i))));
       function setPlanDates(){
         const plan=currentPlan(),now=new Date();
-        const a=new Date(Date.UTC(now.getUTCFullYear()+Number(plan.start<now.getUTCMonth()),plan.start,1));
+        const a=new Date(Date.UTC(now.getFullYear()+Number(plan.start<now.getMonth()),plan.start,1));
+        const startPort=plannerPlaces[plan.legs[0][1][0]][0];
         dateA.value=monthValue(a);
         dateB.value=monthValue(bestPlanDeparture(plan,a).start);
+        const fullMonth=new Intl.DateTimeFormat('da-DK',{month:'long',year:'numeric',timeZone:'UTC'}).format(a);
+        root.querySelector('#gs-date-a-rule').textContent='A er den afgang, du sammenligner B med. Standardforslaget er '+startPort+' i '+fullMonth+'. Appen bruger første kommende måned, der matcher startmåneden i rutens eksempelplan.';
       }
       function appendSummary(host,choice,plan,result){
         const title=document.createElement('strong');
@@ -7546,7 +7592,7 @@ GraceTrim.init();
  window.GraceSejlerkalender={show(){if(!refresh)refresh=initialize();else refresh();}};
 })();
 </script>
-<script src="./webapp.js?v=20261227-8" defer></script>
-<script type="module" src="./trip-sync.mjs?v=20261227-8"></script>
+<script src="./webapp.js?v=20261227-9" defer></script>
+<script type="module" src="./trip-sync.mjs?v=20261227-9"></script>
 </body>
 </html>
