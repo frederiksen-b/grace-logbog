@@ -672,9 +672,16 @@ dialog{border:none;border-radius:16px;padding:0;width:min(760px,calc(100vw - 24p
 .plan-toggles{display:flex;flex-wrap:wrap;gap:8px 18px;margin:9px 0}
 .plan-toggles label{display:flex;align-items:center;gap:6px;font-size:.86rem}
 #grace-world-seasons .plan-leg{fill:none;stroke-width:3;vector-effect:non-scaling-stroke;cursor:pointer}
-#grace-world-seasons .plan-leg[data-risk="G"]{stroke:#137351}
-#grace-world-seasons .plan-leg[data-risk="Y"]{stroke:#9b6507;stroke-dasharray:6 3}
-#grace-world-seasons .plan-leg[data-risk="R"]{stroke:#ae3d3d;stroke-dasharray:2 3}
+#grace-world-seasons [data-risk="G"]{--route-color:#137351}
+#grace-world-seasons [data-risk="Y"]{--route-color:#9b6507}
+#grace-world-seasons [data-risk="R"]{--route-color:#ae3d3d}
+#grace-world-seasons .plan-leg{stroke:var(--route-color)}
+#grace-world-seasons .plan-leg[data-risk="Y"]{stroke-dasharray:6 3}
+#grace-world-seasons .plan-leg[data-risk="R"]{stroke-dasharray:2 3}
+#grace-world-seasons .plan-direction{fill:var(--route-color);stroke:white;stroke-width:1;stroke-linejoin:round;paint-order:stroke;vector-effect:non-scaling-stroke;pointer-events:none}
+#gs-route-choices{margin:8px 0}
+#gs-route-choices ul{margin:.4rem 0;padding-inline-start:1.25rem}
+#gs-route-choices li+li{margin-block-start:.35rem}
 #grace-world-seasons .plan-leg.active{stroke-width:6}
 .plan-origin{fill:#133749;stroke:white;stroke-width:2}
 #grace-world-seasons .world-plan-results .plan-table{width:min(100%,36rem);min-width:0;table-layout:fixed;border-spacing:3px 4px}
@@ -928,7 +935,7 @@ dialog{border:none;border-radius:16px;padding:0;width:min(760px,calc(100vw - 24p
     <button type="button" data-view="data"><span class="nav-icon" aria-hidden="true">⇩</span><span id="backup-nav-alert" class="backup-nav-alert" aria-label="Sikkerhedskopi anbefales" title="Sikkerhedskopi anbefales" hidden>!</span><span>Sikkerhedskopiering</span></button>
     <button type="button" data-view="help"><span class="nav-icon" aria-hidden="true">ⓘ</span> Om appen</button>
   </nav>
-  <button type="button" class="sidefoot" id="sidebar-update" title="Søg efter en opdatering"><strong id="sidebar-companion">Grace Companion</strong><span class="offline">Grace Logbog · 3.5.59</span></button>
+  <button type="button" class="sidefoot" id="sidebar-update" title="Søg efter en opdatering"><strong id="sidebar-companion">Grace Companion</strong><span class="offline">Grace Logbog · 3.5.60</span></button>
 </aside>
 <main>
   <div id="storage-warning" class="notice error" role="alert" hidden></div>
@@ -1138,6 +1145,16 @@ dialog{border:none;border-radius:16px;padding:0;width:min(760px,calc(100vw - 24p
   <div aria-live="polite" id="gs-count" class="small"></div>
   <section class="world-planner" aria-labelledby="gs-plan-title">
     <h3 id="gs-plan-title">Sammenlign jordomsejlinger</h3>
+    <details id="gs-route-choices" class="small">
+      <summary>Hvorfor netop disse fire ruter?</summary>
+      <p>De fire planer gør det muligt at sammenligne tempo, afgang fra Nordeuropa, et langt ophold og en alternativ passage fra Atlanterhavet til Stillehavet.</p>
+      <ul>
+        <li><strong>15 måneder · World ARC via Galápagos.</strong> Et eksempel med fast rallytempo fra Saint Lucia via Panamakanalen og Galápagos. Det giver et grundlag for at sammenligne de længere planer. <a href="https://worldcruising.com/events/world-arc" target="_blank" rel="noopener noreferrer">World Cruising Club</a></li>
+        <li><strong>24 måneder · Cornell fra Nordeuropa.</strong> Et eksempel for en sejler, der vil starte og slutte i Nordeuropa. Appen bruger Skagen og viser Cornells mulighed for at sejle fra Panama direkte til Marquesas. <a href="https://www.sailingtoday.co.uk/sailing-charter/charter-tips/dreaming-of-sailing-around-the-world-check-out-jimmy-cornells-planning-tips/" target="_blank" rel="noopener noreferrer">Jimmy Cornell i Sailing Today</a></li>
+        <li><strong>27 måneder · World ARC med et år i Australien.</strong> Samme rute som 15-månedersplanen, med fortsættelse fra Darwin året efter. Den viser, hvor meget længere den samme jordomsejling tager med et års ophold, og hvornår etaperne falder i kalenderen. <a href="https://worldcruising.com/events/world-arc" target="_blank" rel="noopener noreferrer">World Cruising Club</a></li>
+        <li><strong>36 måneder · World Odyssey via Magellanstrædet.</strong> En skitse inspireret af World Odysseys treårige rute via det sydlige Sydamerika. Appen tegner passagen gennem Magellanstrædet, så du kan sammenligne de sydlige etaper med turene via Panamakanalen. <a href="https://grandlargeservices.com/en/evenements/rallyes-grand-large-yachting/" target="_blank" rel="noopener noreferrer">Grand Large Yachting</a></li>
+      </ul>
+    </details>
     <div class="world-plan-controls">
       <div class="field"><label for="gs-plan">Rute og varighed</label><select id="gs-plan"></select></div>
       <div class="world-plan-dates">
@@ -1173,6 +1190,7 @@ dialog{border:none;border-radius:16px;padding:0;width:min(760px,calc(100vw - 24p
       <g id="gs-markers" style="display:none"></g>
     </svg>
   </div>
+  <p class="small">Pilene på kortet viser sejlretningen fra startstedet gennem etaperne.</p>
   <div class="table-responsive world-plan-results" role="region" aria-label="Sammenligning af afgangsperioder" tabindex="0">
     <table class="calendar plan-table"><colgroup><col class="plan-etape"><col><col></colgroup><thead><tr><th scope="col">Etape</th><th scope="col">Afgang A</th><th scope="col">Afgang B</th></tr></thead><tbody id="gs-plan-rows"></tbody></table>
   </div>
@@ -1321,7 +1339,7 @@ dialog{border:none;border-radius:16px;padding:0;width:min(760px,calc(100vw - 24p
         <summary><span class="guide-more">Flere detaljer</span><span class="guide-less">Skjul detaljer</span></summary>
         <div class="guide-detail-content">
           <h3>Sådan er appen bygget</h3>
-          <p>Denne version indeholder <strong id="app-source-line-count">8.005</strong> kodelinjer i appens HTML- og JavaScript-filer. Optællingen omfatter linjer med indhold, inklusive kommentarer og indlejret CSS.</p>
+          <p>Denne version indeholder <strong id="app-source-line-count">8.045</strong> kodelinjer i appens HTML- og JavaScript-filer. Optællingen omfatter linjer med indhold, inklusive kommentarer og indlejret CSS.</p>
           <p>HTML beskriver sidernes struktur, CSS styrer layout og udseende, og JavaScript håndterer registreringer, beregninger og opslag. Siden og billederne ligger i HTML-filen. Supplerende JavaScript håndterer blandt andet offlineklargøring og synkronisering. Grafer og kort tegnes i browseren med HTML, Canvas og SVG.</p>
           <p>Appen gemmer logbogen lokalt på enheden. Ved login kan den synkronisere gemte sejladser via Google Firebase Authentication og Cloud Firestore. På en anden enhed kan du hente sejladserne fra databasen ved at logge ind med samme Google Firebase-login. Du kan også flytte en JSON-sikkerhedskopi mellem enheder. CSV-eksport kan åbnes i Excel. Gemte registreringer og indbyggede billeder og kort kan vises offline.</p>
           <h3>API’er til automatiske opslag</h3>
@@ -7342,7 +7360,7 @@ GraceTrim.init();
         {name:'15 måneder · World ARC via Galápagos',start:0,finish:15,legs:tropicalLegs,source:'World ARC · 2025–26',url:'https://worldcruising.com/storage/05-world-arc/warc-2025/documents/ilGOWNFlXQbcuP6JPZGR37oGZ2dpqSweMUEEPeZL.pdf',note:'Fra Saint Lucia tilbage til Saint Lucia. Arrangøren angiver ca. 26.000 sm.'},
         {name:'24 måneder · Cornell via Panama og direkte til Marquesas',start:6,finish:24,legs:cornellLegs,source:'Jimmy Cornell · toårsplan',url:'https://www.sailingtoday.co.uk/sailing-charter/charter-tips/dreaming-of-sailing-around-the-world-check-out-jimmy-cornells-planning-tips/',note:'Fra Skagen og hjem via Sydafrika og Azorerne. Eksempel tilpasset Cornells nord­europæiske toårsplan.'},
         {name:'27 måneder · World ARC med et år i Australien',start:0,finish:27,legs:tropicalLegs.map(([label,points,offset,day,days,zone],i)=>[label,points,offset+(i>=8?12:0),day,days,zone]),source:'World Cruising Club · ophold i Australien',url:'https://worldcruising.com/events/world-arc',note:'Samme rute som 15-månedersplanen, med et ekstra år inden fortsættelsen fra Darwin.'},
-        {name:'36 måneder · World Odyssey via Magellanstrædet',start:10,finish:36,legs:odysseyLegs,source:'Grand Large Services · World Odyssey',url:'https://grandlargeservices.com/en/pre-depart-tour-du-monde-a-la-voile/',note:'Egen skitse inspireret af den sydlige treårsrute, med Lanzarote som start og mål. Magellanstrædet og Patagonien er krævende hele året.'}
+        {name:'36 måneder · World Odyssey via Magellanstrædet',start:10,finish:36,legs:odysseyLegs,source:'Grand Large Services · World Odyssey',url:'https://grandlargeservices.com/en/evenements/rallyes-grand-large-yachting/',note:'Egen skitse inspireret af den sydlige treårsrute, med Lanzarote som start og mål. Magellanstrædet og Patagonien er krævende hele året.'}
       ];
       function planMonth(value){
         const [year,number]=value.split('-').map(Number);
@@ -7368,17 +7386,35 @@ GraceTrim.init();
         return [480+161.7*l*(.8707-.131979*p2+p4*(-.013791+p4*(.003971*p2-.001529*p4))),
           240-161.7*p*(1.007226+p2*(.015085+p4*(-.044475+.028874*p2-.005916*p4)))];
       }
-      function mapRoutePath(points){
-        const command=(type,lon,lat)=>type+routeProjection(lon,lat).map(x=>x.toFixed(2)).join(',');
-        let path=command('M',...points[0]);
+      function projectRoute(points){
+        const paths=[[routeProjection(...points[0])]];
         for(let i=1;i<points.length;i++){
           const [a,y]=points[i-1],[b,z]=points[i],span=b-a;
-          if(Math.abs(span)<=180){path+=command('L',b,z);continue;}
-          const edge=span>0?-180:180,unwrapped=b+360*Math.sign(edge);
-          const seam=y+(z-y)*(edge-a)/(unwrapped-a);
-          path+=command('L',edge,seam)+command('M',-edge,seam)+command('L',b,z);
+          if(Math.abs(span)>180){
+            const edge=span>0?-180:180,unwrapped=b+360*Math.sign(edge);
+            const seam=y+(z-y)*(edge-a)/(unwrapped-a);
+            paths.at(-1).push(routeProjection(edge,seam));
+            paths.push([routeProjection(-edge,seam)]);
+          }
+          paths.at(-1).push(routeProjection(b,z));
         }
-        return path;
+        return paths;
+      }
+      function mapRoutePath(paths){
+        return paths.map(points=>points.map(([x,y],i)=>(i?'L':'M')+x.toFixed(2)+','+y.toFixed(2)).join('')).join('');
+      }
+      function routeDirection(paths){
+        let arrow=null,longest=0;
+        for(const points of paths){
+          for(let i=1;i<points.length;i++){
+            const [x,y]=points[i-1],[tx,ty]=points[i],dx=tx-x,dy=ty-y;
+            const length=Math.hypot(dx,dy);
+            if(length<=longest)continue;
+            longest=length;
+            arrow={x:x+dx/2,y:y+dy/2,angle:Math.atan2(dy,dx)*180/Math.PI};
+          }
+        }
+        return arrow;
       }
       function routeDistance(points){
         const rad=Math.PI/180;
@@ -7442,13 +7478,16 @@ GraceTrim.init();
         mapB.setAttribute('aria-pressed',String(mapChoice==='B'));
         svg.setAttribute('aria-label','Verdenskort med afgang '+mapChoice+' · '+dateLabel.format(shown.start));
         let distance=0;
+        const arrows=[];
         for(const [i,leg] of plan.legs.entries()){
           const left=resultA.legs[i],right=resultB.legs[i],onMap=shown.legs[i];
           distance+=routeDistance(onMap.points);
-          const line=el('path',{d:mapRoutePath(onMap.points),class:'plan-leg'+(markedLeg===i?' active':''),'data-risk':onMap.risk});
+          const paths=projectRoute(onMap.points),arrow=routeDirection(paths);
+          const line=el('path',{d:mapRoutePath(paths),class:'plan-leg'+(markedLeg===i?' active':''),'data-risk':onMap.risk});
           const tooltip=el('title');tooltip.textContent=leg[0]+' · Afgang '+mapChoice+': '+status[onMap.risk];line.append(tooltip);
           line.addEventListener('click',()=>selectLeg(i));
           routeLayer.append(line);
+          if(arrow)arrows.push(el('path',{d:'M9 0 L-7 -5.5 L-3 0 L-7 5.5 Z',transform:'translate('+arrow.x+' '+arrow.y+') rotate('+arrow.angle+')',class:'plan-direction','data-risk':onMap.risk,'aria-hidden':'true'}));
           const row=document.createElement('tr'),heading=document.createElement('th');
           heading.scope='row';row.classList.toggle('active-row',markedLeg===i);
           const button=document.createElement('button');button.type='button';button.className='button compact';
@@ -7464,6 +7503,7 @@ GraceTrim.init();
           }
           planRows.append(row);
         }
+        routeLayer.append(...arrows);
         const start=plan.legs[0][1][0],point=routeProjection(...plannerPlaces[start].slice(1)),pin=el('circle',{cx:point[0],cy:point[1],r:6,class:'plan-origin'});
         const tip=el('title');tip.textContent='Start og mål: '+plannerPlaces[start][0];pin.append(tip);routeLayer.append(pin);
         routeLayer.style.display=showRoute.checked?'':'none';
@@ -7592,7 +7632,7 @@ GraceTrim.init();
  window.GraceSejlerkalender={show(){if(!refresh)refresh=initialize();else refresh();}};
 })();
 </script>
-<script src="./webapp.js?v=20261227-9" defer></script>
-<script type="module" src="./trip-sync.mjs?v=20261227-9"></script>
+<script src="./webapp.js?v=20261227-10" defer></script>
+<script type="module" src="./trip-sync.mjs?v=20261227-10"></script>
 </body>
 </html>
