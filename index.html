@@ -1001,7 +1001,22 @@ dialog{border:none;border-radius:16px;padding:0;width:min(760px,calc(100vw - 24p
 @media(max-width:650px){.cockpit-records{grid-template-columns:1fr}}
 .cockpit-route{display:grid;gap:5px}.cockpit-route .route-steps{margin:0}.cockpit-forecast{min-width:0;overflow:hidden}
 .route-steps{display:grid;gap:6px;margin:10px 0}.route-step{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap;padding:6px 0;border-bottom:1px solid var(--line)}
-.waypoint-editor{grid-column:1/-1;margin-top:14px;min-width:0}.waypoint-editor>.panel-top{margin-bottom:10px}.waypoint-rows{display:grid;gap:8px;margin-top:8px}
+.waypoint-editor{grid-column:1/-1;margin-top:14px;min-width:0}
+#trip-form[data-fold-sections="true"] .form-section{border:1px solid var(--line);border-radius:10px;padding:0 12px 12px;margin:0 0 9px;background:#fff;min-width:0}
+#trip-form[data-fold-sections="true"] .form-section[data-trip-folded="true"]{padding-bottom:0}
+#trip-form[data-fold-sections="true"] .form-section>h3,#trip-form[data-fold-sections="true"] #trip-waypoint-section>.panel-top{margin:0}
+#trip-form[data-fold-sections="true"] .form-section[data-trip-folded="false"]>h3,#trip-form[data-fold-sections="true"] #trip-waypoint-section[data-trip-folded="false"]>.panel-top{margin-bottom:10px}
+#trip-form[data-fold-sections="true"] .trip-fold-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;padding:12px 1px;min-height:44px;background:transparent;border:0;border-radius:6px;color:var(--nav);font:inherit;font-weight:650;text-align:left;cursor:pointer}
+#trip-form[data-fold-sections="true"] .trip-fold-heading::after{content:"";flex:none;width:7px;height:7px;border:solid var(--blue);border-width:0 2px 2px 0;transform:rotate(45deg);margin:0 3px 4px 8px}
+#trip-form[data-fold-sections="true"] .trip-fold-heading[aria-expanded="true"]::after{transform:rotate(225deg);margin:4px 3px 0 8px}
+#trip-form[data-fold-sections="true"] .trip-fold-heading:hover{color:var(--blue)}
+#trip-form[data-fold-sections="true"] .trip-fold-heading:focus-visible{outline:2px solid var(--blue);outline-offset:1px}
+#trip-form[data-fold-sections="true"] .form-section[data-trip-folded="true"]>:not(h3):not(.panel-top){display:none!important}
+#trip-form[data-fold-sections="true"] #trip-waypoint-section>.panel-top>h4{flex:1;min-width:0;margin:0}
+#trip-form[data-fold-sections="true"] #trip-waypoint-section[data-trip-folded="true"] #waypoint-add{display:none!important}
+#trip-form[data-fold-sections="true"] #trip-waypoint-section{margin-top:0}
+#trip-form[data-fold-sections="true"] .form-section>.edit-trip-measurements{margin-top:0}
+.waypoint-editor>.panel-top{margin-bottom:10px}.waypoint-rows{display:grid;gap:8px;margin-top:8px}
 .waypoint-row{border:1px solid var(--line);border-radius:8px;padding:10px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,220px) auto;gap:8px;align-items:start}
 .waypoint-row .waypoint-at-field{min-width:0}.waypoint-at-field input{width:100%;min-width:0}.datetime-parts>.trip-time-buttons{grid-column:1/-1;display:flex;gap:6px;flex-wrap:wrap}.trip-time-buttons .button{margin:0}.waypoint-row>button{justify-self:end;align-self:end}.waypoint-gps{align-self:flex-start}
 .departure-checklist{margin:10px 0 0;padding-top:10px;border-top:1px solid var(--line)}.departure-checklist .checkline{padding:7px 0;align-items:center}
@@ -1298,13 +1313,13 @@ dialog{border:none;border-radius:16px;padding:0;width:min(760px,calc(100vw - 24p
 .speed-dial{position:relative;width:min(100%,126px);aspect-ratio:2/1;border:8px solid #d5e5e9;border-bottom:0;border-radius:100% 100% 0 0 / 200% 200% 0 0}
 .speed-dial::after{content:"";position:absolute;bottom:-3px;left:calc(50% - 4px);width:8px;height:8px;background:#416070;border-radius:50%}
 .speed-needle{position:absolute;left:calc(50% - 2px);bottom:0;width:4px;height:95%;transform-origin:50% 100%;transform:rotate(var(--needle-angle));background:#175e71;border-radius:4px}
-.speed-needle--peak{height:91%;background:#a15b20;clip-path:polygon(0 0,100% 0,100% 29%,0 29%)}
+.speed-needle--peak{background:#a15b20}
 .speed-scale{width:min(100%,133px)}
 .speed-readings{display:flex;justify-content:center;flex-wrap:wrap;gap:3px 12px;font-size:.81rem}
 .speed-readings span{white-space:nowrap}
 .speed-legend::before{content:"";display:inline-block;width:10px;height:3px;margin:0 4px 2px 0;background:#175e71}
 .speed-legend--peak::before{background:#a15b20}
-.speed-needle--log{height:74%;background:#745294;clip-path:polygon(0 0,100% 0,100% 27%,0 27%)}
+.speed-needle--log{background:#745294}
 .speed-legend--log::before{background:#745294}
 .route-plan{margin:0;padding:7px 10px}
 .route-plan summary{font-weight:600}
@@ -1418,7 +1433,7 @@ dialog{border:none;border-radius:16px;padding:0;width:min(760px,calc(100vw - 24p
     <button type="button" data-view="data"><span class="nav-icon" aria-hidden="true">⇩</span><span id="backup-nav-alert" class="backup-nav-alert" aria-label="Sikkerhedskopi anbefales" title="Sikkerhedskopi anbefales" hidden>!</span><span class="nav-label">Sikkerhedskopiering</span></button>
     <button type="button" data-view="help"><span class="nav-icon" aria-hidden="true">ⓘ</span> <span class="nav-label">Om appen</span></button>
   </nav>
-  <button type="button" class="sidefoot" id="sidebar-update" title="Søg efter en opdatering"><strong id="sidebar-companion" data-app-name>Grace Companion</strong><span class="offline"><span>Version <span id="app-version">3.5.113</span></span></span></button>
+  <button type="button" class="sidefoot" id="sidebar-update" title="Søg efter en opdatering"><strong id="sidebar-companion" data-app-name>Grace Companion</strong><span class="offline"><span>Version <span id="app-version">3.5.114</span></span></span></button>
 </aside>
 <main>
   <div id="storage-warning" class="notice error" role="alert" hidden></div>
@@ -2032,7 +2047,7 @@ dialog{border:none;border-radius:16px;padding:0;width:min(760px,calc(100vw - 24p
             <li><code>trip-sync.mjs</code> håndterer Firebase-login og synkroniserer afsluttede sejladser mellem enheder.</li>
             <li><code>sw.js</code> er appens service worker. Den gemmer appfilerne, så appen kan åbnes uden internet, og klargør nye versioner til installation.</li>
           </ul>
-          <p>De fire filer indeholder tilsammen <strong id="app-source-line-count">10.656</strong> linjer med indhold, inklusive kommentarer og indlejret CSS. Manifestet og appikonerne bruges også, når appen føjes til hjemmeskærmen.</p>
+          <p>De fire filer indeholder tilsammen <strong id="app-source-line-count">10.708</strong> linjer med indhold, inklusive kommentarer og indlejret CSS. Manifestet og appikonerne bruges også, når appen føjes til hjemmeskærmen.</p>
           <h3 id="about-github-firebase" class="guide-icon-heading"><span class="guide-icon" aria-hidden="true">⌘&#xfe0e;</span>Opsætning af GitHub Pages og Firebase</h3>
           <h4 class="guide-icon-heading"><span class="guide-icon" aria-hidden="true">◉&#xfe0e;</span>Hvis en anden vil bruge appen</h4>
           <p>Del <a href="https://frederiksen-b.github.io/grace-logbog/">https://frederiksen-b.github.io/grace-logbog/</a>. Modtageren kan åbne appen direkte i sin browser og begynde at føre sin egen logbog <strong>uden en GitHub-konto eller et Firebase-login</strong>. Sejladserne gemmes i den browser, hvor de registreres.</p>
@@ -2209,7 +2224,7 @@ service cloud.firestore {
           </div>
 
         </div>
-      <div class="waypoint-editor"><div class="panel-top"><h4>Steder undervejs</h4><button type="button" class="button compact" id="waypoint-add">＋ Tilføj sted</button></div><div class="waypoint-rows" id="waypoint-rows"></div></div></section>
+      <div class="waypoint-editor" id="trip-waypoint-section"><div class="panel-top"><h4>Steder undervejs</h4><button type="button" class="button compact" id="waypoint-add">＋ Tilføj sted</button></div><div class="waypoint-rows" id="waypoint-rows"></div></div></section>
       <details id="departure-forecast" class="departure-forecast" hidden open>
         <summary>Vejrudsigt · næste 8 timer <span id="forecast-port" class="forecast-port"></span></summary>
         <div class="forecast-body">
@@ -3546,10 +3561,12 @@ function numericFieldError(field){
 }
 document.addEventListener('submit',event=>{
  for(const field of event.target.querySelectorAll('input[data-number-field]')){
-  if(!field.willValidate||!field.getClientRects().length)continue;
+  const foldedEditField=event.target.id==='trip-form'&&event.target.dataset.foldSections==='true'&&field.closest('[data-trip-folded]')&&!field.closest('[hidden],.legacy-wind-measurements');
+  if(!field.willValidate||(!field.getClientRects().length&&!foldedEditField))continue;
   const message=numericFieldError(field);
   if(!message)continue;
   event.preventDefault();event.stopImmediatePropagation();
+  if(foldedEditField)revealFoldedTripSection(field);
   field.setCustomValidity(message);field.reportValidity();field.setCustomValidity('');
   break;
  }
@@ -5345,6 +5362,36 @@ function navigate(next,{fromMenu=false}={}){
  if(fromMenu)window.scrollTo({top:0,left:0,behavior:'instant'});
 }
 const form=$('trip-form');
+const tripFoldIds=['trip-route-section','trip-waypoint-section','trip-motor-section','trip-fuel-section','trip-weather-section','trip-notes-section'];
+function setTripSectionFold(section,folded){
+ section.dataset.tripFolded=String(folded);
+ section.querySelector('.trip-fold-heading')?.setAttribute('aria-expanded',String(!folded));
+}
+function setTripSectionFolding(enabled){
+ const route=$('trip-route-section'),waypoints=$('trip-waypoint-section');
+ form.dataset.foldSections=String(enabled);
+ if(enabled){route.after(waypoints);waypoints.classList.add('form-section');}
+ else{route.append(waypoints);waypoints.classList.remove('form-section');}
+ for(const id of tripFoldIds){
+  const section=$(id),heading=id==='trip-waypoint-section'?section.querySelector('.panel-top h4'):section.querySelector(':scope > h3');
+  if(!heading)continue;
+  const title=heading.textContent;
+  if(enabled){
+   const button=el('button','trip-fold-heading',title);button.type='button';
+   button.addEventListener('click',()=>setTripSectionFold(section,section.dataset.tripFolded!=='true'));
+   heading.replaceChildren(button);setTripSectionFold(section,true);
+  }else{
+   heading.textContent=title;delete section.dataset.tripFolded;
+  }
+ }
+}
+function revealFoldedTripSection(field){
+ if(form.dataset.foldSections!=='true')return;
+ const section=field?.closest?.('[data-trip-folded]');
+ if(section)setTripSectionFold(section,false);
+ for(let parent=field?.parentElement;parent&&parent!==form;parent=parent.parentElement)if(parent.tagName==='DETAILS')parent.open=true;
+}
+form.addEventListener('invalid',event=>revealFoldedTripSection(event.target),true);
 const dmiStates={
  dep:{prefix:'dmi',reading:null,timer:null,controller:null,generation:0,key:'',positionPort:''},
  arr:{prefix:'dmi-arr',reading:null,timer:null,controller:null,generation:0,key:'',positionPort:''}
@@ -6821,6 +6868,7 @@ function revealTripField(field){
 }
 function focusTripField(next){
  if(!next)return false;
+ revealFoldedTripSection(next);
  next.focus({preventScroll:true});
  revealTripField(next);
  // Some browsers finish focus/layout after the key event; correct only if
@@ -7320,12 +7368,13 @@ for(const k of ['quick-wind-close','quick-wind-cancel'])$(k).addEventListener('c
 function openQuickTrip(e=null){if(e?.quickActive&&!e.arrive)openForm(e,'finish');else{const active=activeQuickTrip();if(active)openForm(active,'finish');else openForm(null,'start');}}
 function openForm(e=null,phase='',onlyWeather=false,noteField=''){
  setQuickMode(phase,e);weatherOnly=onlyWeather&&!!e;form.dataset.weatherOnly=String(weatherOnly);
+ const foldedEditor=!!e&&!phase&&!weatherOnly;setTripSectionFolding(foldedEditor);
  $(weatherOnly?'dmi-arr-place-slot':'trip-arrival-place-slot').append($('trip-arrival-place'));
  const unifiedVia=!!e&&phase!=='start'&&!weatherOnly;
  form.dataset.unifiedVia=String(unifiedVia);$('legacy-via-field').hidden=unifiedVia;
  const editMeasurements=phase!=='start'&&!weatherOnly;
  form.dataset.measurementEditor=String(editMeasurements);$('edit-trip-measurements').hidden=!editMeasurements;
- $('edit-trip-measurements').open=editMeasurements&&phase!=='finish';$('trip-planned-destination').open=false;
+ $('edit-trip-measurements').open=editMeasurements&&phase!=='finish'&&!foldedEditor;$('trip-planned-destination').open=false;
  $('delete-edit-trip').hidden=!e||!!phase||weatherOnly;
  if($('detail-dialog').open)$('detail-dialog').close();
  form.reset();loadWaypointRows(e,unifiedVia);loadTripMeasurementEditor(editMeasurements?e:null);$('extra-wind-rows').replaceChildren();for(const o of e?.additionalWindObservations??[])addExtraWindRow(o);$('notes-followup').checked=e?.notesFollowUp===true;$('maintenance-followup').checked=e?.maintenanceFollowUp===true;$('wind').value='';$('gust').value='';$('ownWindOrigin').value='manual';editing=e?.id??null;destinationFollowsDeparture=!e;$('form-title').textContent=phase==='start'?'Start sejlads':phase==='finish'?'Afslut sejlads':e?'Redigér sejlads':'Ny sejlads';setError('');
@@ -7356,7 +7405,7 @@ function openForm(e=null,phase='',onlyWeather=false,noteField=''){
  const cal=GraceLog.fuelCalibration(fuelLedger());if(e)$('fuel-rate-help').textContent='Turens gemte forbrugsrate. Aktuel standard: '+fmt(cal.rate,2)+' l/t.';else syncDefaultRate();
  syncDateParts('depart');syncDateParts('arrive');syncUnderwayParts();renderRecents(true);renderCrewChoices();syncVisualPickers();updateFuelCarry();updateMeterCarry();updateCalc();initDmi(e);initWaves(e);initWindHistory(e);updateWeatherAuto();initialWeatherKeys=weatherFormKeys();initialForm=formSnapshot();
  if(weatherOnly){$('form-title').textContent='Redigér vejrdata';$('trip-form-subtitle').textContent=dtformat(e.depart)+' · '+routeText(e);$('trip-save').textContent='Gem vejrdata';}
- $('trip-dialog').showModal();if(noteField==='notes'||noteField==='maintenance')focusTripField($(noteField));else if(weatherOnly){$('trip-dialog').scrollTop=0;focusTripField($('pressure'));}else if(phase==='start'){$('trip-dialog').scrollTop=0;focusTripField($('from'));}else if(phase==='finish'){$('trip-dialog').scrollTop=0;focusTripField($('dmi-arr-mode'));}else (unifiedVia?$('from'):$('via')).focus();updateOwnWind();Object.values(dmiStates).forEach(scheduleDmi);renderTripWeatherProgress();
+ $('trip-dialog').showModal();if(noteField==='notes'||noteField==='maintenance')focusTripField($(noteField));else if(weatherOnly){$('trip-dialog').scrollTop=0;focusTripField($('pressure'));}else if(phase==='start'){$('trip-dialog').scrollTop=0;focusTripField($('from'));}else if(phase==='finish'){$('trip-dialog').scrollTop=0;focusTripField($('dmi-arr-mode'));}else if(foldedEditor){$('trip-dialog').scrollTop=0;$('trip-route-section').querySelector('.trip-fold-heading').focus({preventScroll:true});}else (unifiedVia?$('from'):$('via')).focus();updateOwnWind();Object.values(dmiStates).forEach(scheduleDmi);renderTripWeatherProgress();
 }
 function cancelForm(){
  if(formSnapshot()!==initialForm&&!confirm('Du har ændringer, der ikke er gemt. Vil du lukke uden at gemme?'))return;
@@ -7391,8 +7440,8 @@ function saveTrip(event){
  if(phase==='start'&&activeQuickTrip()){setError('Der er allerede en igangværende sejlads. Afslut den først.');return;}
  if(phase==='finish'&&(!existing?.quickActive||existing.arrive)){setError('Turen er ikke længere igangværende. Åbn den igen fra oversigten.');return;}
  if(phase==='finish'&&(!$('arrive').value||$('arrive').value<$('depart').value||$('arrive').value>nowLocal())){setError('Angiv et ankomsttidspunkt fra afgang til nu.');return;}
- if(!$('auto-underway').checked&&!manualUnderwayValue().valid){setError('Tid undervejs skal angives i hele timer og 0–59 minutter.');return;}
- if(!$('depart').value||(!$('arrive').value&&['date','hour','minute'].some(part=>$('arrive-'+part).value))){setError('Vælg dato, time og minut for de angivne tidspunkter, eller ryd Ankomst.');return;}
+ if(!$('auto-underway').checked&&!manualUnderwayValue().valid){revealFoldedTripSection($('underway-hours'));setError('Tid undervejs skal angives i hele timer og 0–59 minutter.');return;}
+ if(!$('depart').value||(!$('arrive').value&&['date','hour','minute'].some(part=>$('arrive-'+part).value))){revealFoldedTripSection($('depart-date'));setError('Vælg dato, time og minut for de angivne tidspunkter, eller ryd Ankomst.');return;}
  if(!phase&&tripWeatherProgress().pending.length&&event.submitter?.id!=='trip-save-now'){renderTripWeatherProgress();return;}
  try{
   updateCalc();const raw=getFormRaw(),prev=existing,now=new Date().toISOString();
@@ -7435,7 +7484,10 @@ function saveTrip(event){
   if(phase==='start')navigate('sailing');else if(quickCompleted&&view==='sailing')navigate('log');
   if(quickCompleted)void fetchQuickTripWeather(e.id);
   scheduleArchiveForecasts();
- }catch(e){const msg=e.message||'Kunne ikke gemme turen.',fuelError=/tank|diesel|brændstof/i.test(msg);if(quickPhase==='finish'&&!quickExpanded&&fuelError){quickExpanded=true;form.dataset.quickExpanded='true';$('quick-trip-expand').textContent='Vis færre felter';}setError(msg);if(fuelError&&quickPhase!=='start')$('fuelAdded').scrollIntoView({block:'center',behavior:'auto'});}
+ }catch(e){const msg=e.message||'Kunne ikke gemme turen.',fuelError=/tank|diesel|brændstof/i.test(msg);if(quickPhase==='finish'&&!quickExpanded&&fuelError){quickExpanded=true;form.dataset.quickExpanded='true';$('quick-trip-expand').textContent='Vis færre felter';}if(form.dataset.foldSections==='true'){
+  const field=fuelError?'fuelAdded':/vind|fartmåling|måletidspunkt|bådens fart/i.test(msg)?'edit-trip-measurements':/sted undervejs|steder undervejs/i.test(msg)?'waypoint-rows':/motor|distance|tid undervejs/i.test(msg)?'distance':/afgang|ankomst|destination|besætning/i.test(msg)?'from':null;
+  if(field){revealFoldedTripSection($(field));if(field==='edit-trip-measurements')$(field).open=true;}
+ }setError(msg);if(fuelError&&quickPhase!=='start')$('fuelAdded').scrollIntoView({block:'center',behavior:'auto'});}
 }
 function mergeMissingDmi(old,fresh){
  if(!old)return fresh;
@@ -10201,7 +10253,7 @@ const GraceTrim=(()=>{
  window.GraceSejlerkalender={show(){if(!refresh)refresh=initialize();else refresh();}};
 })();
 </script>
-<script src="./webapp.js?v=20261227-63" defer></script>
-<script type="module" src="./trip-sync.mjs?v=20261227-63"></script>
+<script src="./webapp.js?v=20261227-64" defer></script>
+<script type="module" src="./trip-sync.mjs?v=20261227-64"></script>
 </body>
 </html>
