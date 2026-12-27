@@ -1104,6 +1104,24 @@ dialog{border:none;border-radius:16px;padding:0;width:min(760px,calc(100vw - 24p
 @media(hover:hover){.season-months button:enabled:hover{background:#17678012}.season-months button[aria-pressed="true"]:hover{background:#17678024}}
 @media(max-width:480px){.season-months button{font-size:10px}.season-chart{grid-template-rows:126px 22px}}
 .annual-forecast>p{margin:5px 0 11px}
+.annual-forecast-chart{margin-top:13px;padding-top:12px;border-top:1px solid var(--line);--forecast-gust-bar:#95611f;--forecast-wind-bar:#1b7186;--forecast-plot-height:100px}
+.annual-forecast-chart h3{margin:0 0 3px;font-size:.98rem}
+.annual-forecast-chart-legend{display:flex;flex-wrap:wrap;gap:6px 15px;margin-top:8px;font-size:.81rem}
+.annual-forecast-chart-legend span::before{content:"";display:inline-block;width:10px;height:10px;margin-right:5px;border-radius:2px;background:var(--forecast-gust-bar)}
+.annual-forecast-chart-legend span+span::before{background:var(--forecast-wind-bar)}
+.annual-forecast-chart-shell{display:grid;grid-template-columns:4.15em minmax(0,1fr);gap:7px;align-items:start;margin:8px 0 5px}
+.annual-forecast-chart-scale{height:var(--forecast-plot-height);display:flex;flex-direction:column;justify-content:space-between;align-items:end;color:var(--muted);font-size:.72rem;line-height:1}
+.annual-forecast-chart-scroll{overflow-x:auto;padding:2px 2px 4px;min-width:0}
+.annual-forecast-chart-bars{display:grid;grid-template-columns:repeat(var(--period-count,12),minmax(24px,1fr));min-width:0;gap:2px}
+.annual-forecast-chart-bars[data-by-year]{grid-template-columns:repeat(var(--period-count,1),minmax(42px,1fr))}
+.annual-forecast-chart-bars>button{display:grid;grid-template-rows:var(--forecast-plot-height) 18px;gap:3px;min-width:0;padding:0;border:0;border-radius:4px;background:transparent;color:var(--muted);font:inherit;cursor:pointer;text-align:center}
+.annual-forecast-chart-bars>button:hover,.annual-forecast-chart-bars>button[aria-pressed=true]{background:#e5f1f3}
+.annual-forecast-chart-bars>button:focus-visible{outline:2px solid #175e71;outline-offset:0}
+.annual-forecast-chart-pair{display:flex;align-items:end;justify-content:center;gap:2px;background:linear-gradient(to bottom,#aac3cb 1px,transparent 1px) top/100% 50% repeat-y;border-bottom:1px solid #aac3cb;min-width:0}
+.annual-forecast-chart-pair>span{display:block;width:min(30%,20px);height:var(--error-height);background:var(--forecast-gust-bar);border-radius:3px 3px 0 0}
+.annual-forecast-chart-pair>span+span{background:var(--forecast-wind-bar)}
+.annual-forecast-chart-period{font-size:.7rem;line-height:16px;font-variant-numeric:tabular-nums}
+#annual-forecast-chart-detail{margin:6px 0 0}
 .annual-forecast-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,225px),1fr));align-items:start;gap:10px}
 .annual-forecast-card{padding:12px;border:1px solid var(--line);border-radius:8px;background:#f4f8f9;min-width:0}
 .annual-forecast-card h3{margin:0 0 5px}
@@ -1281,7 +1299,7 @@ dialog{border:none;border-radius:16px;padding:0;width:min(760px,calc(100vw - 24p
     <button type="button" data-view="data"><span class="nav-icon" aria-hidden="true">⇩</span><span id="backup-nav-alert" class="backup-nav-alert" aria-label="Sikkerhedskopi anbefales" title="Sikkerhedskopi anbefales" hidden>!</span><span class="nav-label">Sikkerhedskopiering</span></button>
     <button type="button" data-view="help"><span class="nav-icon" aria-hidden="true">ⓘ</span> <span class="nav-label">Om appen</span></button>
   </nav>
-  <button type="button" class="sidefoot" id="sidebar-update" title="Søg efter en opdatering"><strong id="sidebar-companion" data-app-name>Grace Companion</strong><span class="offline"><span>Version <span id="app-version">3.5.104</span></span></span></button>
+  <button type="button" class="sidefoot" id="sidebar-update" title="Søg efter en opdatering"><strong id="sidebar-companion" data-app-name>Grace Companion</strong><span class="offline"><span>Version <span id="app-version">3.5.105</span></span></span></button>
 </aside>
 <main>
   <div id="storage-warning" class="notice error" role="alert" hidden></div>
@@ -1428,6 +1446,18 @@ dialog{border:none;border-radius:16px;padding:0;width:min(760px,calc(100vw - 24p
       <h2 id="annual-forecast-title">Hvor godt ramte vejrudsigten?</h2>
       <p class="small">Hver sammenlignelig time på sejladserne i det valgte tidsrum tæller lige meget. Timer uden både en DMI-måling og en værdi fra DMI-vejrudsigten udelades.</p>
       <div id="annual-forecast-cards" class="annual-forecast-grid"></div>
+      <section id="annual-forecast-chart" class="annual-forecast-chart" aria-labelledby="annual-forecast-chart-title" hidden>
+        <h3 id="annual-forecast-chart-title"></h3>
+        <p class="small">Søjlerne viser den gennemsnitlige fejl uanset retning. Vælg en periode for at se tallene og antallet af sammenlignede timer.</p>
+        <div class="annual-forecast-chart-legend"><span>Vindstød</span><span>Middelvind</span></div>
+        <div class="annual-forecast-chart-shell">
+          <div id="annual-forecast-chart-scale" class="annual-forecast-chart-scale" aria-hidden="true"></div>
+          <div class="annual-forecast-chart-scroll">
+            <div id="annual-forecast-chart-bars" class="annual-forecast-chart-bars" role="group" aria-labelledby="annual-forecast-chart-title"></div>
+          </div>
+        </div>
+        <p id="annual-forecast-chart-detail" class="small" role="status"></p>
+      </section>
     </section>
     <section class="panel annual-range" aria-labelledby="annual-range-title">
       <div id="annual-range-home">
@@ -1879,7 +1909,7 @@ dialog{border:none;border-radius:16px;padding:0;width:min(760px,calc(100vw - 24p
             <li><code>trip-sync.mjs</code> håndterer Firebase-login og synkroniserer afsluttede sejladser mellem enheder.</li>
             <li><code>sw.js</code> er appens service worker. Den gemmer appfilerne, så appen kan åbnes uden internet, og klargør nye versioner til installation.</li>
           </ul>
-          <p>De fire filer indeholder tilsammen <strong id="app-source-line-count">10.126</strong> linjer med indhold, inklusive kommentarer og indlejret CSS. Manifestet og appikonerne bruges også, når appen føjes til hjemmeskærmen.</p>
+          <p>De fire filer indeholder tilsammen <strong id="app-source-line-count">10.204</strong> linjer med indhold, inklusive kommentarer og indlejret CSS. Manifestet og appikonerne bruges også, når appen føjes til hjemmeskærmen.</p>
           <h3 id="about-github-firebase" class="guide-icon-heading"><span class="guide-icon" aria-hidden="true">⌘&#xfe0e;</span>Opsætning af GitHub Pages og Firebase</h3>
           <h4 class="guide-icon-heading"><span class="guide-icon" aria-hidden="true">◉&#xfe0e;</span>Hvis en anden vil bruge appen</h4>
           <p>Del <a href="https://frederiksen-b.github.io/grace-logbog/">https://frederiksen-b.github.io/grace-logbog/</a>. Modtageren kan åbne appen direkte i sin browser og begynde at føre sin egen logbog <strong>uden en GitHub-konto eller et Firebase-login</strong>. Sejladserne gemmes i den browser, hvor de registreres.</p>
@@ -4232,19 +4262,67 @@ function renderAnnualRange(list,totals){
 
 
 }
+function summarizeAnnualForecast(rows){
+ const count=rows.reduce((total,row)=>total+row.count,0);
+ return {count,mean:count?rows.reduce((total,row)=>total+row.mean*row.count,0)/count:null};
+}
 function annualForecastQuality(list){
  const accuracy=list.filter(trip=>trip.arrive).map(trip=>({trip,accuracy:forecastAccuracy(trip)}));
  return Object.fromEntries(['gust','wind'].map(metric=>{
   const trips=accuracy.map(row=>({trip:row.trip,...row.accuracy[metric]})).filter(row=>row.count);
-  const count=trips.reduce((total,row)=>total+row.count,0);
-  const mean=count?trips.reduce((total,row)=>total+row.mean*row.count,0)/count:null;
   trips.sort((a,b)=>b.mean-a.mean||b.count-a.count||b.trip.depart.localeCompare(a.trip.depart));
-  return [metric,{count,mean,trips}];
+  return [metric,{...summarizeAnnualForecast(trips),trips}];
  }));
 }
-function renderAnnualForecast(list){
+function annualForecastPeriods(list,quality,year){
+ const ids=year?Array.from({length:12},(_,i)=>String(i+1).padStart(2,'0')):[...new Set(list.map(trip=>trip.depart.slice(0,4)))].sort();
+ const periodOf=trip=>year?trip.depart.slice(5,7):trip.depart.slice(0,4);
+ return ids.map(id=>({
+  id,caption:year?String(Number(id)):id,label:year?seasonMonths[Number(id)-1]+' '+year:id,
+  gust:summarizeAnnualForecast(quality.gust.trips.filter(row=>periodOf(row.trip)===id)),
+  wind:summarizeAnnualForecast(quality.wind.trips.filter(row=>periodOf(row.trip)===id))
+ }));
+}
+function renderAnnualForecastChart(list,quality,year){
+ const chart=$('annual-forecast-chart'),bars=$('annual-forecast-chart-bars'),detail=$('annual-forecast-chart-detail');
+ chart.hidden=!quality.gust.count&&!quality.wind.count;
+ if(chart.hidden){bars.replaceChildren();detail.textContent='';return;}
+ $('annual-forecast-chart-title').textContent=year?'Prognosefejl pr. måned i '+year:'Prognosefejl pr. år';
+ const periods=annualForecastPeriods(list,quality,year);
+ const max=Math.max(1,Math.ceil(Math.max(...periods.flatMap(period=>[period.gust.mean??0,period.wind.mean??0]))));
+ $('annual-forecast-chart-scale').replaceChildren(...[max,max/2,0].map((n,i)=>el('span','',fmt(n,1)+(i===0?' m/s':''))));
+ bars.style.setProperty('--period-count',periods.length);
+ bars.toggleAttribute('data-by-year',!year);
+ const withData=periods.filter(period=>period.gust.count||period.wind.count);
+ const keep=bars.dataset.forecastYear===year&&periods.find(period=>period.id===bars.dataset.selectedPeriod);
+ const buttons=[];
+ function describe(name,{mean,count}){
+  return name+' '+(count?unit1(mean,'m/s')+' over '+fmt(count,0)+(count===1?' time':' timer'):'uden sammenlignelige timer');
+ }
+ function select(period){
+  bars.dataset.forecastYear=year;bars.dataset.selectedPeriod=period.id;
+  buttons.forEach(button=>button.setAttribute('aria-pressed',String(button.value===period.id)));
+  detail.textContent=period.label[0].toUpperCase()+period.label.slice(1)+' · '+describe('Vindstød',period.gust)+'. '+describe('Middelvind',period.wind)+'.';
+ }
+ for(const period of periods){
+  const button=el('button'),pair=el('span','annual-forecast-chart-pair');
+  button.type='button';button.value=period.id;
+  button.setAttribute('aria-label',period.label+'. '+describe('Vindstød',period.gust)+'. '+describe('Middelvind',period.wind)+'.');
+  pair.setAttribute('aria-hidden','true');
+  for(const metric of [period.gust,period.wind]){
+   const bar=el('span');
+   bar.style.setProperty('--error-height',metric.count?Math.max(1,(metric.mean??0)/max*100)+'%':'0%');
+   pair.append(bar);
+  }
+  button.append(pair,el('span','annual-forecast-chart-period',period.caption));
+  button.addEventListener('click',()=>select(period));buttons.push(button);
+ }
+ bars.replaceChildren(...buttons);select(keep||withData.at(-1)||periods[0]);
+}
+function renderAnnualForecast(list,year){
  const host=$('annual-forecast-cards'),open=new Set([...host.querySelectorAll('details[open]')].map(e=>e.dataset.metric));
  const quality=annualForecastQuality(list);
+ renderAnnualForecastChart(list,quality,year);
  host.replaceChildren(...[['gust','Vindstød'],['wind','Vindhastighed']].map(([key,title])=>{
   const {count,mean,trips}=quality[key],card=el('section','annual-forecast-card');
   card.append(el('h3','',title));
@@ -4355,7 +4433,7 @@ function renderStats(){
  renderSailingWeekdays(list);
  $('season-comparison').hidden=selected==='all';
  $('annual-month-title').textContent=selected==='all'?'Sejlede sømil og antal sejladser pr. kalendermåned på tværs af årene':'Sejlede sømil og antal sejladser pr. måned';
- if(view==='stats')renderAnnualForecast(list);
+ if(view==='stats')renderAnnualForecast(list,y);
  const months=['Jan','Feb','Mar','Apr','Maj','Jun','Jul','Aug','Sep','Okt','Nov','Dec'];const values=months.map((_,i)=>GraceLog.aggregate(list.filter(e=>Number(e.depart.slice(5,7))===i+1)));
  renderMonthlyChart($('month-chart'),months,values);
  if(view==='stats'&&y)renderSeasonComparison(y,months,values);
@@ -9671,7 +9749,7 @@ const GraceTrim=(()=>{
  window.GraceSejlerkalender={show(){if(!refresh)refresh=initialize();else refresh();}};
 })();
 </script>
-<script src="./webapp.js?v=20261227-54" defer></script>
-<script type="module" src="./trip-sync.mjs?v=20261227-54"></script>
+<script src="./webapp.js?v=20261227-55" defer></script>
+<script type="module" src="./trip-sync.mjs?v=20261227-55"></script>
 </body>
 </html>
