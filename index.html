@@ -935,7 +935,7 @@ dialog{border:none;border-radius:16px;padding:0;width:min(760px,calc(100vw - 24p
     <button type="button" data-view="data"><span class="nav-icon" aria-hidden="true">⇩</span><span id="backup-nav-alert" class="backup-nav-alert" aria-label="Sikkerhedskopi anbefales" title="Sikkerhedskopi anbefales" hidden>!</span><span>Sikkerhedskopiering</span></button>
     <button type="button" data-view="help"><span class="nav-icon" aria-hidden="true">ⓘ</span> Om appen</button>
   </nav>
-  <button type="button" class="sidefoot" id="sidebar-update" title="Søg efter en opdatering"><strong id="sidebar-companion">Grace Companion</strong><span class="offline">Grace Logbog · 3.5.60</span></button>
+  <button type="button" class="sidefoot" id="sidebar-update" title="Søg efter en opdatering"><strong id="sidebar-companion">Grace Companion</strong><span class="offline">Grace Logbog · 3.5.61</span></button>
 </aside>
 <main>
   <div id="storage-warning" class="notice error" role="alert" hidden></div>
@@ -1158,8 +1158,8 @@ dialog{border:none;border-radius:16px;padding:0;width:min(760px,calc(100vw - 24p
     <div class="world-plan-controls">
       <div class="field"><label for="gs-plan">Rute og varighed</label><select id="gs-plan"></select></div>
       <div class="world-plan-dates">
-        <div class="field"><label for="gs-start-a">Afgang A</label><input id="gs-start-a" type="month" min="2000-01" aria-describedby="gs-date-a-rule"></div>
-        <div class="field"><label for="gs-start-b">Afgang B</label><input id="gs-start-b" type="month" min="2000-01" aria-describedby="gs-date-rule"></div>
+        <div class="field"><label for="gs-start-a">Afgang A – prøv en måned</label><input id="gs-start-a" type="month" min="2000-01" aria-describedby="gs-date-a-rule"></div>
+        <div class="field"><label for="gs-start-b">Afgang B – grønneste forslag</label><input id="gs-start-b" type="month" min="2000-01" aria-describedby="gs-date-rule"></div>
       </div>
     </div>
     <div class="plan-toggles">
@@ -1171,10 +1171,10 @@ dialog{border:none;border-radius:16px;padding:0;width:min(760px,calc(100vw - 24p
         <button type="button" class="button compact" id="gs-map-a" aria-pressed="true">Vis A på kortet</button>
         <button type="button" class="button compact" id="gs-map-b" aria-pressed="false">Vis B på kortet</button>
       </div>
-      <button type="button" class="button compact" id="gs-best-start">Brug grønneste afgang i B</button>
+      <button type="button" class="button compact" id="gs-best-start">Find grønneste måned til B</button>
     </div>
     <p class="small" id="gs-date-a-rule"></p>
-    <p class="small" id="gs-date-rule">B foreslår den afgangsmåned, der giver flest grønne etaper, blandt A’s måned og de 11 måneder efter. Når du ændrer A, kan du beregne B igen med knappen ovenfor. Du kan vælge begge måneder selv.</p>
+    <p class="small" id="gs-date-rule">Appen foreslår B ud fra den måned, der giver flest grønne etaper blandt de 12 måneder fra A. Du kan også vælge B selv. Brug knappen, hvis du vil erstatte B med et nyt forslag.</p>
     <div id="gs-plan-stats" aria-live="polite">
       <p class="small" id="gs-plan-summary-a"></p>
       <p class="small" id="gs-plan-summary-b"></p>
@@ -7456,7 +7456,7 @@ GraceTrim.init();
         dateA.value=monthValue(a);
         dateB.value=monthValue(bestPlanDeparture(plan,a).start);
         const fullMonth=new Intl.DateTimeFormat('da-DK',{month:'long',year:'numeric',timeZone:'UTC'}).format(a);
-        root.querySelector('#gs-date-a-rule').textContent='A er den afgang, du sammenligner B med. Standardforslaget er '+startPort+' i '+fullMonth+'. Appen bruger første kommende måned, der matcher startmåneden i rutens eksempelplan.';
+        root.querySelector('#gs-date-a-rule').textContent='Prøv en afgangsmåned i A, og se forskellen på kortet. Udgangspunktet er '+startPort+' i '+fullMonth+'. Måneden følger rutens eksempelplan.';
       }
       function appendSummary(host,choice,plan,result){
         const title=document.createElement('strong');
@@ -7632,7 +7632,7 @@ GraceTrim.init();
  window.GraceSejlerkalender={show(){if(!refresh)refresh=initialize();else refresh();}};
 })();
 </script>
-<script src="./webapp.js?v=20261227-10" defer></script>
-<script type="module" src="./trip-sync.mjs?v=20261227-10"></script>
+<script src="./webapp.js?v=20261227-11" defer></script>
+<script type="module" src="./trip-sync.mjs?v=20261227-11"></script>
 </body>
 </html>
