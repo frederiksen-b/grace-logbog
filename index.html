@@ -586,7 +586,7 @@ dialog{border:none;border-radius:16px;padding:0;width:min(760px,calc(100vw - 24p
 @media(max-width:850px){.trim-lines-layout{grid-template-columns:1fr}}
 #view-trim{container-type:inline-size;--trim-main-fill:#d4e9ec;--trim-main-dark:#175e71;--trim-jib-fill:#f4e7cc;--trim-jib-dark:#795016;--trim-code-fill:#ece5f4;--trim-code-dark:#634583}
 .trim-console{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;align-items:start}
-#view-trim .trim-feedback{margin-block-start:clamp(20px,2.1vw,32px)}
+#view-trim .trim-feedback{margin-block-start:12px}
 #trim-workbench{display:block;min-width:0;margin:0;padding:14px}
 #trim-lines{container-type:inline-size;min-width:0;margin:0;padding:14px}
 .trim-upper-guidance{margin-bottom:12px;padding:10px;border:1px solid #d5e5eb;border-radius:8px;background:#f8fbfc}
@@ -618,7 +618,7 @@ dialog{border:none;border-radius:16px;padding:0;width:min(760px,calc(100vw - 24p
 #trim-workbench .trim-condition-more .info-box{padding:5px 8px;margin:5px 0 0}
 .trim-station{display:grid;min-width:0;gap:8px}
 #view-trim .trim-line-result{grid-column:1/-1;margin:0;padding:14px 18px}
-#view-trim .trim-reef-section{grid-column:1/-1;margin-top:8px;padding:12px 16px}
+#view-trim .trim-reef-section{grid-column:1/-1;margin:8px 0 0;padding:12px 16px}
 #view-trim .trim-line-result .trim-advice-columns{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:8px 18px}
 #view-trim .trim-line-result .trim-advice-columns>div{min-width:0}
 #trim-drawing-reef{margin:5px 0 0;color:#175e71;font-weight:650;font-size:.82rem}
@@ -1199,7 +1199,7 @@ dialog{border:none;border-radius:16px;padding:0;width:min(760px,calc(100vw - 24p
     <button type="button" data-view="data"><span class="nav-icon" aria-hidden="true">⇩</span><span id="backup-nav-alert" class="backup-nav-alert" aria-label="Sikkerhedskopi anbefales" title="Sikkerhedskopi anbefales" hidden>!</span><span class="nav-label">Sikkerhedskopiering</span></button>
     <button type="button" data-view="help"><span class="nav-icon" aria-hidden="true">ⓘ</span> <span class="nav-label">Om appen</span></button>
   </nav>
-  <button type="button" class="sidefoot" id="sidebar-update" title="Søg efter en opdatering"><strong id="sidebar-companion" data-app-name>Grace Companion</strong><span class="offline"><span>Version <span id="app-version">3.5.99</span></span></span></button>
+  <button type="button" class="sidefoot" id="sidebar-update" title="Søg efter en opdatering"><strong id="sidebar-companion" data-app-name>Grace Companion</strong><span class="offline"><span>Version <span id="app-version">3.5.100</span></span></span></button>
 </aside>
 <main>
   <div id="storage-warning" class="notice error" role="alert" hidden></div>
@@ -9193,7 +9193,7 @@ const GraceTrim=(()=>{
  window.GraceSejlerkalender={show(){if(!refresh)refresh=initialize();else refresh();}};
 })();
 </script>
-<script src="./webapp.js?v=20261227-49" defer></script>
-<script type="module" src="./trip-sync.mjs?v=20261227-49"></script>
+<script src="./webapp.js?v=20261227-50" defer></script>
+<script type="module" src="./trip-sync.mjs?v=20261227-50"></script>
 </body>
 </html>
