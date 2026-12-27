@@ -1548,6 +1548,39 @@ dialog{border:none;border-radius:16px;padding:0;width:min(760px,calc(100vw - 24p
  .analysis-endpoint-source-grid{grid-template-columns:1fr}
 }
 
+
+.trim-feedback-heading{font-size:1.04rem;color:var(--nav);margin:14px 0 6px}
+.trim-feedback .trim-feedback-grid{margin:8px 0 15px}
+.trim-feedback-grid article p+p{margin-top:7px}
+.trim-leech-feedback{margin-top:17px;padding-top:12px;border-top:1px solid var(--line)}
+.trim-leech-feedback .trim-feedback-heading{margin-top:0}
+.trim-leech-illustration{display:block;width:100%;height:auto;aspect-ratio:320/128;border-radius:6px;background:linear-gradient(100deg,#e1edf0,#f6fafb);overflow:hidden}
+.trim-leech-illustration .leech-sail{fill:#cadfe6;stroke:#9eb9c4;stroke-width:1.1}
+.trim-leech-illustration .leech-seam{stroke:#aec7cf;stroke-width:1;fill:none}
+.trim-leech-illustration .leech-edge{stroke:#597e8a;stroke-width:2;fill:none}
+.trim-leech-illustration .leech-guide{stroke:#597e8a;stroke-width:1;fill:none}
+.trim-leech-illustration text{font-family:system-ui,sans-serif;font-size:10px;font-weight:600;fill:#3e6071}
+.trim-leech-illustration .leech-wind-label{font-size:9px;font-weight:500;fill:#527381}
+.trim-leech-illustration .leech-wind{fill:none;stroke:#7796a2;stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round}
+.trim-leech-illustration .leech-anchor{fill:#304b59}
+.trim-leech-illustration .leech-tail,.trim-leech-illustration .leech-back{fill:none;stroke:var(--tail-color);stroke-linecap:round;stroke-linejoin:round;stroke-width:3}
+.trim-leech-illustration .leech-back{stroke-dasharray:3 3;stroke-width:2.5}
+.leech-optimal{--tail-color:#20805f}
+.leech-closed{--tail-color:#ae4242}
+.leech-loose{--tail-color:#b17423}
+.leech-optimal-tail{transform-origin:140px 64px;animation:leech-glide 1.8s ease-in-out infinite,leech-streaming 10s linear infinite}
+.leech-occasional{opacity:0;animation:leech-momentary-curl 10s linear infinite}
+.leech-curl-tail{transform-origin:140px 64px;animation:leech-curl 1.55s ease-in-out infinite}
+.leech-loose-tail{transform-origin:140px 64px;animation:leech-flap .83s ease-in-out infinite}
+.leech-behind-label{font-size:9px!important;fill:#854447!important}
+@keyframes leech-glide{0%,100%{transform:rotate(-1deg)}50%{transform:rotate(1.7deg)}}
+@keyframes leech-streaming{0%,84%,100%{opacity:1}85%,99%{opacity:0}}
+@keyframes leech-momentary-curl{0%,84%,100%{opacity:0}85%,99%{opacity:1}}
+@keyframes leech-curl{0%,100%{transform:rotate(-5deg)}50%{transform:rotate(4deg)}}
+@keyframes leech-flap{0%,100%{transform:rotate(-7deg)}35%{transform:rotate(4deg)}70%{transform:rotate(-2deg)}}
+@media(prefers-reduced-motion:reduce){.leech-optimal-tail,.leech-occasional,.leech-curl-tail,.leech-loose-tail{animation:none}.leech-optimal-tail{opacity:1}.leech-occasional{opacity:0}}
+.trim-leech-note{margin-top:5px}
+
 </style>
 </head>
 <body>
@@ -1577,7 +1610,7 @@ dialog{border:none;border-radius:16px;padding:0;width:min(760px,calc(100vw - 24p
     <button type="button" data-view="data"><span class="nav-icon" aria-hidden="true">⇩</span><span id="backup-nav-alert" class="backup-nav-alert" aria-label="Sikkerhedskopi anbefales" title="Sikkerhedskopi anbefales" hidden>!</span><span class="nav-label">Sikkerhedskopiering</span></button>
     <button type="button" data-view="help"><span class="nav-icon" aria-hidden="true">ⓘ</span> <span class="nav-label">Om appen</span></button>
   </nav>
-  <button type="button" class="sidefoot" id="sidebar-update" title="Søg efter en opdatering"><strong id="sidebar-companion" data-app-name>Grace Companion</strong><span class="offline"><span>Version <span id="app-version">3.5.123</span></span></span></button>
+  <button type="button" class="sidefoot" id="sidebar-update" title="Søg efter en opdatering"><strong id="sidebar-companion" data-app-name>Grace Companion</strong><span class="offline"><span>Version <span id="app-version">3.5.124</span></span></span></button>
 </aside>
 <main>
   <div id="storage-warning" class="notice error" role="alert" hidden></div>
@@ -2061,7 +2094,48 @@ dialog{border:none;border-radius:16px;padding:0;width:min(760px,calc(100vw - 24p
      <p class="small">Brug grundtrimmet som udgangspunkt, ikke som en sikker grænse for at sejle ud. Reb efter pustene, havets tilstand og besætningens erfaring. Hold øje med ændringer i vejr og sø, og følg Seldéns instruktion om rulning.</p>
    </section>
  </div>
- <div class="panel trim-feedback"><h2>Sejlenes feedback</h2><p class="small">Brug ticklers (uldtråde) og rortryk til at kontrollere trimmet.</p><div class="trim-feedback-grid"><article><div class="trim-thread ok"><b>Læ</b><i aria-hidden="true"></i><b>Luv</b><i aria-hidden="true"></i></div><h3>Begge tråde ligger vandret</h3><p>Behold grundtrimmet. Se efter god fremdrift og let rortryk.</p></article><article><div class="trim-thread luv"><b>Læ</b><i aria-hidden="true"></i><b>Luv</b><i aria-hidden="true"></i></div><h3>Tråden i luv løfter sig</h3><p>Fald lidt af, eller hal lidt hjem i fokkeskødet, hvis kursen skal fastholdes.</p></article><article><div class="trim-thread lee"><b>Læ</b><i aria-hidden="true"></i><b>Luv</b><i aria-hidden="true"></i></div><h3>Tråden i læ løfter sig</h3><p>Skød lidt ud, eller skær op på kryds, hvis kursen og forholdene tillader det.</p></article></div><details class="trim-details"><summary>Hvis <span data-vessel-name>Grace</span> bliver luvgirig eller krænger for meget</summary><ol class="trim-action-steps"><li><strong>Slæk storskødet lidt i pustet.</strong> Lad bommen gå kontrolleret mod læ, så krængningen og rortrykket aftager. Undgå ukontrolleret bomning på rum kurs.</li><li><strong>Hal bomudhalet hjem.</strong> Gør storsejlet fladere, især nederst. På bidevind: slæk om nødvendigt kicking strap lidt, så agterliget kan åbne. På rum kurs: hold bomløftet under kontrol med kicking strap; lad ikke bommen slå op.</li><li><strong>Reb, hvis båden fortsat krænger eller er tung på roret.</strong> Brug det foreslåede reb som udgangspunkt og gå til næste mærke ved behov. Find en sikker kurs, aflast storsejlet, og rul det ind med kontrolleret modhold i udhalet efter Seldéns anvisning. Tving aldrig rullesystemet.</li><li><strong>Afbalancér fokken.</strong> Slæk fokkeskødet lidt, så ticklers igen står roligt. Hvis sejlarealet stadig er for stort, reducér fokken efter Furlex-instruktionen og kontrollér balancen igen.</li><li><strong>Kontrollér resultatet.</strong> Båden skal kunne holde kursen med let rortryk og håndterbar krængning. Hvis ikke, reducér sejl yderligere eller afbryd sejladsen, når det kan ske sikkert.</li></ol></details><details class="trim-details"><summary>Trimfunktioner ombord på <span data-vessel-name>Grace</span></summary><p><strong>Rullestorsejl:</strong> Udhalet regulerer især dybden nederst. Skødet styrer sejlets vinkel, og kicking strap (rodvang) styrer bomløft og dermed twist, især når skødet er slækket. Faldet kan kun bruges til fintrim af facon med sejlet helt ude; følg mastens manual. Ingen løjgang.</p><p><strong>Selvslående fok:</strong> Brug skødet og moderat faldtrim. Hvis skødebarmen har flere huller, kan et lavere/forreste hul åbne toppen mere og et højere/agterste hul lukke den; kontrollér det konkrete beslag. Ændr kun placering, når sejlet er aflastet. Ingen justerbar skødevogn. Hækstag justeres kun, hvis det kan reguleres på båden, inden for riggens tilladte belastning.</p><p><strong>Code 0:</strong> Separat rullesejl til egnede kurser i lettere vind. Følg sejlmagerens vind- og kursgrænser for netop dette sejl og dets rullesystem. Guiden fastsætter ikke en grænse.</p></details></div>
+ <div class="panel trim-feedback"><h2>Sejlenes feedback</h2><p class="small">Brug ticklers (uldtråde) og rortryk til at kontrollere trimmet.</p><h3 class="trim-feedback-heading">Fokkens ticklers</h3><div class="trim-feedback-grid"><article><div class="trim-thread ok"><b>Læ</b><i aria-hidden="true"></i><b>Luv</b><i aria-hidden="true"></i></div><h3>Begge tråde ligger vandret</h3><p>Behold grundtrimmet. Se efter god fremdrift og let rortryk.</p></article><article><div class="trim-thread luv"><b>Læ</b><i aria-hidden="true"></i><b>Luv</b><i aria-hidden="true"></i></div><h3>Tråden i luv løfter sig</h3><p><strong>Årsag:</strong> Du piner båden, eller fokken er skødet for løst.</p><p><strong>Handling:</strong> Fald lidt af, eller hal lidt hjem i skødet.</p></article><article><div class="trim-thread lee"><b>Læ</b><i aria-hidden="true"></i><b>Luv</b><i aria-hidden="true"></i></div><h3>Tråden i læ løfter sig / falder ned</h3><p><strong>Årsag:</strong> Du sejler ikke højt nok, eller sejlet er skødet for hårdt hjem.</p><p><strong>Handling:</strong> Skær lidt op mod vinden, eller slæk lidt på skødet.</p></article></div><section class="trim-leech-feedback" aria-labelledby="trim-leech-heading">
+ <h3 id="trim-leech-heading" class="trim-feedback-heading">Agterligstråde på storsejlet</h3>
+ <div class="trim-feedback-grid trim-leech-grid">
+  <article><svg class="trim-leech-illustration leech-optimal" viewBox="0 0 320 128" role="img" aria-label="Øverste agterligstråd strømmer glat bagud fra storsejlet. Den kan kortvarigt vippe ind bag sejlet." xmlns="http://www.w3.org/2000/svg">
+  <path class="leech-sail" d="M12 9 H125 Q133 35 140 64 Q147 94 156 119 H12Z"/>
+  <path class="leech-seam" d="M12 44 Q76 51 134 42 M12 92 Q79 102 149 93"/>
+  <path class="leech-edge" d="M125 9 Q133 35 140 64 Q147 94 156 119"/>
+  <text class="leech-label" x="33" y="33">Storsejl</text>
+  <text class="leech-label" x="50" y="72">Agterlig</text>
+  <path class="leech-guide" d="M99 68 L137 64"/>
+  <text class="leech-wind-label" x="201" y="14">Vind</text>
+  <path class="leech-wind" d="M185 24 H278 M269 18 L278 24 L269 30"/>
+  <path class="leech-tail leech-optimal-tail" d="M140 64 Q178 63 210 64 T287 64"/><g class="leech-occasional"><path class="leech-tail" d="M140 64 C167 56 177 72 150 77"/><path class="leech-back" d="M150 77 Q133 84 118 77"/></g>
+  <circle class="leech-anchor" cx="140" cy="64" r="3.6"/>
+ </svg><h3>Tråden strømmer glat bagud (Optimalt trim)</h3><p><strong>Betydning:</strong> Vinden slipper sejlet rent i hele højden. I let til mellemluft må den øverste tråd gerne vippe ind bag sejlet ca. 10–20 % af tiden – det viser, at du udnytter sejlet maksimalt uden at bremse båden.</p></article>
+  <article><svg class="trim-leech-illustration leech-closed" viewBox="0 0 320 128" role="img" aria-label="Agterligstråden krøller tilbage og forsvinder ind bag storsejlet på læsiden." xmlns="http://www.w3.org/2000/svg">
+  <path class="leech-sail" d="M12 9 H125 Q133 35 140 64 Q147 94 156 119 H12Z"/>
+  <path class="leech-seam" d="M12 44 Q76 51 134 42 M12 92 Q79 102 149 93"/>
+  <path class="leech-edge" d="M125 9 Q133 35 140 64 Q147 94 156 119"/>
+  <text class="leech-label" x="33" y="33">Storsejl</text>
+  <text class="leech-label" x="50" y="72">Agterlig</text>
+  <path class="leech-guide" d="M99 68 L137 64"/>
+  <text class="leech-wind-label" x="201" y="14">Vind</text>
+  <path class="leech-wind" d="M185 24 H278 M269 18 L278 24 L269 30"/>
+  <path class="leech-tail leech-curl-tail" d="M140 64 C172 47 184 70 161 82 Q152 87 144 81"/><path class="leech-back leech-curl-tail" d="M144 81 Q128 77 112 85"/><text class="leech-behind-label" x="26" y="105">Bag sejlet (læ)</text>
+  <circle class="leech-anchor" cx="140" cy="64" r="3.6"/>
+ </svg><h3>Tråden krøller ind bag sejlet i læ (For stramt / lukket agterlig)</h3><p><strong>Årsag:</strong> Storskødet, kickstrap eller hækstag er halet for hårdt hjem i forhold til vinden, så toppen af sejlet "lukker" og skaber turbulens og unødig krængning.</p><p><strong>Handling:</strong> Slæk en smule på storskødet eller kickstrap, så toppen af sejlet åbner op (<em>twister</em>), indtil tråden igen strømmer bagud.</p></article>
+  <article><svg class="trim-leech-illustration leech-loose" viewBox="0 0 320 128" role="img" aria-label="Agterligstråden blafrer og hænger uroligt nedad fra agterliget." xmlns="http://www.w3.org/2000/svg">
+  <path class="leech-sail" d="M12 9 H125 Q133 35 140 64 Q147 94 156 119 H12Z"/>
+  <path class="leech-seam" d="M12 44 Q76 51 134 42 M12 92 Q79 102 149 93"/>
+  <path class="leech-edge" d="M125 9 Q133 35 140 64 Q147 94 156 119"/>
+  <text class="leech-label" x="33" y="33">Storsejl</text>
+  <text class="leech-label" x="50" y="72">Agterlig</text>
+  <path class="leech-guide" d="M99 68 L137 64"/>
+  <text class="leech-wind-label" x="201" y="14">Vind</text>
+  <path class="leech-wind" d="M185 24 H278 M269 18 L278 24 L269 30"/>
+  <path class="leech-tail leech-loose-tail" d="M140 64 C168 57 173 80 192 76 C223 70 179 97 205 105 L215 112"/>
+  <circle class="leech-anchor" cx="140" cy="64" r="3.6"/>
+ </svg><h3>Tråden blafrer uroligt eller hænger ned (For meget twist / undertrimmet)</h3><p><strong>Årsag:</strong> Bommen løfter sig for meget (ofte på halvvind og rum skøder), så toppen af storsejlet mister facon og spilder kraft.</p><p><strong>Handling:</strong> Stram kickstrap (eller hal lidt hjem i skødet), så agterliget bliver mere ret og tråden falder til ro.</p></article>
+ </div>
+ <p class="small trim-leech-note">Illustrationerne viser den øverste agterligstråd skematisk. På Grace bruges især storskødet og kickstrap til at styre twist. Hækstagets virkning afhænger af riggen; justér kun inden for riggens tilladte belastning.</p>
+ </section><details class="trim-details"><summary>Hvis <span data-vessel-name>Grace</span> bliver luvgirig eller krænger for meget</summary><ol class="trim-action-steps"><li><strong>Slæk storskødet lidt i pustet.</strong> Lad bommen gå kontrolleret mod læ, så krængningen og rortrykket aftager. Undgå ukontrolleret bomning på rum kurs.</li><li><strong>Hal bomudhalet hjem.</strong> Gør storsejlet fladere, især nederst. På bidevind: slæk om nødvendigt kicking strap lidt, så agterliget kan åbne. På rum kurs: hold bomløftet under kontrol med kicking strap; lad ikke bommen slå op.</li><li><strong>Reb, hvis båden fortsat krænger eller er tung på roret.</strong> Brug det foreslåede reb som udgangspunkt og gå til næste mærke ved behov. Find en sikker kurs, aflast storsejlet, og rul det ind med kontrolleret modhold i udhalet efter Seldéns anvisning. Tving aldrig rullesystemet.</li><li><strong>Afbalancér fokken.</strong> Slæk fokkeskødet lidt, så ticklers igen står roligt. Hvis sejlarealet stadig er for stort, reducér fokken efter Furlex-instruktionen og kontrollér balancen igen.</li><li><strong>Kontrollér resultatet.</strong> Båden skal kunne holde kursen med let rortryk og håndterbar krængning. Hvis ikke, reducér sejl yderligere eller afbryd sejladsen, når det kan ske sikkert.</li></ol></details><details class="trim-details"><summary>Trimfunktioner ombord på <span data-vessel-name>Grace</span></summary><p><strong>Rullestorsejl:</strong> Udhalet regulerer især dybden nederst. Skødet styrer sejlets vinkel, og kicking strap (rodvang) styrer bomløft og dermed twist, især når skødet er slækket. Faldet kan kun bruges til fintrim af facon med sejlet helt ude; følg mastens manual. Ingen løjgang.</p><p><strong>Selvslående fok:</strong> Brug skødet og moderat faldtrim. Hvis skødebarmen har flere huller, kan et lavere/forreste hul åbne toppen mere og et højere/agterste hul lukke den; kontrollér det konkrete beslag. Ændr kun placering, når sejlet er aflastet. Ingen justerbar skødevogn. Hækstag justeres kun, hvis det kan reguleres på båden, inden for riggens tilladte belastning.</p><p><strong>Code 0:</strong> Separat rullesejl til egnede kurser i lettere vind. Følg sejlmagerens vind- og kursgrænser for netop dette sejl og dets rullesystem. Guiden fastsætter ikke en grænse.</p></details></div>
  <div class="panel">
   <h2>Kilder og videre læsning</h2>
   <p class="small">Sejlmagernes vejledninger beskriver trim efter vind, kurs og sø. Brug producentens manual til rulning og betjening. Appens rebmærker og vindgrænser er bådens vejledende udgangspunkter.</p>
@@ -10841,7 +10915,7 @@ const GraceTrim=(()=>{
  window.GraceSejlerkalender={show(){if(!refresh)refresh=initialize();else refresh();}};
 })();
 </script>
-<script src="./webapp.js?v=20261228-73" defer></script>
-<script type="module" src="./trip-sync.mjs?v=20261228-73"></script>
+<script src="./webapp.js?v=20261228-74" defer></script>
+<script type="module" src="./trip-sync.mjs?v=20261228-74"></script>
 </body>
 </html>
