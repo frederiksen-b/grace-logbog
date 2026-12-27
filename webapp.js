@@ -14,7 +14,7 @@ function spoken(value) {
 
 function formatMmsi(value) {
   const d=String(value??'').replace(/\D/g,'').slice(0,9);
-  return [d.slice(0,4),d.slice(4,6),d.slice(6)].filter(Boolean).join(' ');
+  return [d.slice(0,3),d.slice(3)].filter(Boolean).join(' ');
 }
 const mmsiInput=get('profile-mmsi');
 mmsiInput.addEventListener('input',()=>{
@@ -45,7 +45,7 @@ function renderProfile(profile) {
   for (const element of document.querySelectorAll('.profile-vessel-repeat')) {
     element.textContent = Array(3).fill(vessel.toUpperCase()).join(' – ');
   }
-  for (const element of document.querySelectorAll('.profile-vessel-description')) element.textContent = type;
+  for (const element of document.querySelectorAll('.profile-vessel-description')) element.textContent = 'og sejler en '+type.replace(/^en\s+/i,'').replace(/[.\s]+$/,'')+'.';
   for (const field of ['call', 'mmsi']) {
     const value = profile[field];
     get('profile-' + field + '-display').textContent = (field==='mmsi'?formatMmsi(value):value) || '___';
