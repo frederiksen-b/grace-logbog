@@ -935,7 +935,7 @@ dialog{border:none;border-radius:16px;padding:0;width:min(760px,calc(100vw - 24p
     <button type="button" data-view="data"><span class="nav-icon" aria-hidden="true">⇩</span><span id="backup-nav-alert" class="backup-nav-alert" aria-label="Sikkerhedskopi anbefales" title="Sikkerhedskopi anbefales" hidden>!</span><span>Sikkerhedskopiering</span></button>
     <button type="button" data-view="help"><span class="nav-icon" aria-hidden="true">ⓘ</span> Om appen</button>
   </nav>
-  <button type="button" class="sidefoot" id="sidebar-update" title="Søg efter en opdatering"><strong id="sidebar-companion">Grace Companion</strong><span class="offline"><span><span data-vessel-name>Grace</span> Logbog · 3.5.63</span></span></button>
+  <button type="button" class="sidefoot" id="sidebar-update" title="Søg efter en opdatering"><strong id="sidebar-companion">Grace Companion</strong><span class="offline"><span><span data-vessel-name>Grace</span> Logbog · 3.5.64</span></span></button>
 </aside>
 <main>
   <div id="storage-warning" class="notice error" role="alert" hidden></div>
@@ -1174,7 +1174,7 @@ dialog{border:none;border-radius:16px;padding:0;width:min(760px,calc(100vw - 24p
       <button type="button" class="button compact" id="gs-best-start">Find grønneste måned til B</button>
     </div>
     <p class="small" id="gs-date-a-rule"></p>
-    <p class="small" id="gs-date-rule">Appen foreslår B ud fra den måned, der giver flest grønne etaper blandt de 12 måneder fra A. Du kan også vælge B selv. Brug knappen, hvis du vil erstatte B med et nyt forslag.</p>
+    <p class="small" id="gs-date-rule">Til B foreslår appen den måned, der giver flest grønne etaper, blandt A’s måned og de 11 følgende måneder. Du kan også vælge B selv eller bruge knappen til at få et nyt forslag.</p>
     <div id="gs-plan-stats" aria-live="polite">
       <p class="small" id="gs-plan-summary-a"></p>
       <p class="small" id="gs-plan-summary-b"></p>
@@ -1325,9 +1325,13 @@ dialog{border:none;border-radius:16px;padding:0;width:min(760px,calc(100vw - 24p
       <article class="panel guide-card"><h2>Oversigter, notater og besætning</h2><p class="guide-summary">Find tidligere sejladser, sammenlign vejret, følg op på notater og administrér besætningen.</p><details class="info-box guide-detail"><summary><span class="guide-more">Flere detaljer</span><span class="guide-less">Skjul detaljer</span></summary><div class="guide-detail-content"><ul><li>'Logbog': søg og sortér sejladser, og filtrér efter år. Se distance, motortimer, diesel, besætning, vindretning og vejrudsigtens afvigelse for vindstød og vindhastighed. 'Gns. fejl uanset retning' viser, hvor meget vejrudsigten i gennemsnit afveg fra målingerne. 'I gns. for høj / lav' viser, om vejrudsigten typisk lå over eller under DMI-målingerne. Begge bruger alle sammenlignelige timeværdier under sejladsen. 'Detaljer' viser sejlads, motor, brændstof og noter uden redigering. 'Vejranalyse' viser alle meteorologiske oplysninger, herunder egne vind- og søobservationer.</li><li>'Vejranalyse': vælg en sejlads og se gemt vejrudsigt, vindgraf, DMI-målinger og egne observationer. Manglende vejrudsigter hentes automatisk fra DMI-modelarkivet via Open-Meteo for sejladser fra april 2026, når data er tilgængelige. Vejrudsigter og målinger sammenlignes på samme klokketimer. 'Hent manglende vejrdata' supplerer både DMI-målinger og historiske vejrudsigter for alle sejladser, hvor opslag er muligt. Allerede komplette opslag springes over; manuelt fravalgt vindgraf genskabes ikke. 'Redigér vejrdata' bruges til at rette eller genhente målinger for den enkelte sejlads. Gamle sejladser uden gemt vejrudsigt kan ikke sammenlignes med en oprindelig vejrudsigt.</li><li>'Årsoversigt': summer og månedsfordeling.</li><li>'Notater og teknik': søg og filtrér de to typer registreringer. Markér 'Følg op senere' ved et notat, og vælg 'Vis åbne opgaver' for at se udeståender. Afslut opfølgningen direkte i oversigten; notatet bevares. Brug 'Nyt notat' til at gemme et selvstændigt notat uden at oprette en sejlads.</li><li>'Besætning': tilføj, ret og fjern de navne, der vises som afkrydsningsfelter.</li></ul></div></details></article>
       <article class="panel guide-card">
         <h2>Sejlerkalender</h2>
-        <p class="guide-summary">Se sæsonerne i forskellige farvande, og sammenlign to afgangsmåneder for fire ruteskitser til jordomsejling.</p>
+        <p class="guide-summary">Sammenlign fire rejseplaner for jordomsejling ved at afprøve forskellige afgangsmåneder.</p>
         <details class="info-box guide-detail"><summary><span class="guide-more">Flere detaljer</span><span class="guide-less">Skjul detaljer</span></summary>
-          <div class="guide-detail-content"><p>Vælg en rute, og prøv en afgangsmåned i A. Appen foreslår B ud fra flest grønne etaper blandt de 12 måneder fra A. Skift mellem A og B på kortet for at se etaperne og følge sejlretningen med pilene. Sæsonfarverne er en vejledende klimatologisk vurdering til planlægning.</p></div>
+          <div class="guide-detail-content">
+            <p><strong>Afgang A – prøv en måned.</strong> Appen foreslår den næste forekomst af startmåneden i den valgte rejseplan. Begge World ARC-planer bruger januar, hvor rallyet starter fra Saint Lucia. Skagen-ruten bruger juli som eksempel på Cornells anbefaling om sommerafgang fra Nordeuropa. Ruten via Magellanstrædet bruger november som eksempel på afgang fra Lanzarote. Du kan selv ændre A.</p>
+            <p><strong>Afgang B – grønneste forslag.</strong> Appen foreslår den måned, der giver flest grønne etaper, blandt A’s måned og de 11 følgende måneder.</p>
+            <p>Skift mellem A og B på kortet for at se, hvilke etaper der skifter farve. Pilene viser sejlretningen. Farverne bygger på typiske sæsonforhold og er vejledende for planlægningen.</p>
+          </div>
         </details>
       </article>
       <article class="panel guide-card"><h2>Nødkommunikation</h2><p class="guide-summary">MAYDAY, PAN-PAN og DSRS-kontakter er tilgængelige offline. Appen sender ikke nødkald.</p><details class="info-box guide-detail"><summary><span class="guide-more">Flere detaljer</span><span class="guide-less">Skjul detaljer</span></summary><div class="guide-detail-content"><p>Under <strong>Nødkommunikation → Bådens oplysninger til nødskabelonerne</strong> kan du gemme bådens navn, type, kaldesignal og MMSI. Navnet sættes ind i MAYDAY- og PAN-PAN-skabelonerne og vises øverst og nederst i menuen. Bådprofilen gemmes på den enhed, hvor du indtaster den.</p><p>Skabeloner og DSRS-kontakter virker offline. Du kan også udskrive vejledningen fra appen.</p></div></details></article>
@@ -1359,17 +1363,27 @@ dialog{border:none;border-radius:16px;padding:0;width:min(760px,calc(100vw - 24p
         <summary><span class="guide-more">Flere detaljer</span><span class="guide-less">Skjul detaljer</span></summary>
         <div class="guide-detail-content">
           <h3>Sådan er appen bygget</h3>
-          <p>Appen har én HTML-fil, <code>index.html</code>. Den indeholder alle appens visninger, de indbyggede billeder, CSS til layout og det meste af JavaScript-koden til registrering, beregninger, opslag, grafer og kort.</p>
+          <p>Appen består af én HTML-fil og tre supplerende JavaScript-filer. Hovedfilen, <code>index.html</code>, indeholder alle appens visninger, de indbyggede billeder og CSS til layoutet. Her ligger også det meste af koden til registrering, beregninger, opslag, grafer og kort.</p>
+          <p>De tre JavaScript-filer har hver deres opgave.</p>
           <ul>
-            <li><code>webapp.js</code> håndterer blandt andet bådprofilen og tjek for nye appversioner.</li>
-            <li><code>trip-sync.mjs</code> håndterer Firebase-login og synkronisering af afsluttede sejladser.</li>
-            <li><code>sw.js</code> er appens service worker. Den gemmer appfiler til brug offline og klargør nye versioner.</li>
+            <li><code>webapp.js</code> håndterer bådprofilen og tjekker, om der er en ny version af appen.</li>
+            <li><code>trip-sync.mjs</code> håndterer Firebase-login og synkroniserer afsluttede sejladser mellem enheder.</li>
+            <li><code>sw.js</code> er appens service worker. Den gemmer appfilerne, så appen kan åbnes uden internet, og klargør nye versioner til installation.</li>
           </ul>
-          <p>De fire filer indeholder tilsammen <strong id="app-source-line-count">8.123</strong> linjer med indhold, inklusive kommentarer og indlejret CSS. Manifestet og appikonerne bruges også, når appen føjes til hjemmeskærmen.</p>
+          <p>De fire filer indeholder tilsammen <strong id="app-source-line-count">8.137</strong> linjer med indhold, inklusive kommentarer og indlejret CSS. Manifestet og appikonerne bruges også, når appen føjes til hjemmeskærmen.</p>
           <h3 id="about-github-firebase">Opsætning af GitHub Pages og Firebase</h3>
-          <p><strong>Hvis en anden vil bruge appen.</strong> Den offentlige webadresse kan deles, og appen kan bruges med lokal lagring med det samme. Synkronisering på denne installation er låst til logbogsejerens Firebase-bruger. Hvis en anden vil synkronisere sin egen logbog mellem enheder, kan de udgive en kopi af appen med deres eget Firebase-projekt og deres egen adgangskode.</p>
-          <p><strong>GitHub Pages i denne installation.</strong> Det offentlige repository <code>grace-logbog</code> indeholder appfilerne. Under <strong>Settings → Pages</strong> udgiver <strong>Deploy from a branch</strong> fra grenen <code>main</code> og mappen <code>/ (root)</code>. GitHub Pages leverer appen via HTTPS. Logbogsdata og JSON-sikkerhedskopier opbevares uden for repositoryet. <a href="https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site" target="_blank" rel="noopener noreferrer">GitHubs vejledning til Pages</a></p>
-          <p><strong>Firebase i denne installation.</strong> Firebase Authentication godkender login med e-mail og adgangskode. Firebase giver hver bruger et unikt ID (UID), som appen bruger til at finde brugerens sejladser i standarddatabasen i Cloud Firestore under <code>users/{uid}/trips/{tripId}</code>. De aktive Firestore-regler kræver, at det godkendte bruger-ID både matcher dokumentstien og er det ene bruger-ID, der er valgt til denne installation. En ny brugerkonto i Firebase får derfor først adgang, hvis adgangsreglerne giver den det. Reglerne tillader læsning og kontrollerede skrivninger af turdokumenter. En sletning markeres i dokumentet og synkroniseres til de øvrige enheder. Logbogens brugerkonto bruges i appen, mens projektadministration foregår i Firebase Console.</p>
+          <h4>Hvis en anden vil bruge appen</h4>
+          <p>Del <a href="https://frederiksen-b.github.io/grace-logbog/">https://frederiksen-b.github.io/grace-logbog/</a>. Modtageren kan åbne appen direkte i sin browser og begynde at føre sin egen logbog <strong>uden en GitHub-konto eller et Firebase-login</strong>. Sejladserne gemmes i den browser, hvor de registreres.</p>
+          <p>Vil modtageren flytte sin logbog til en anden enhed, kan vedkommende eksportere en JSON-sikkerhedskopi og importere den på den nye enhed. <strong>Automatisk synkronisering</strong> kræver et Firebase-login og er i denne installation forbeholdt logbogsejerens konto. Hvis en anden vil synkronisere sin egen logbog mellem fx telefon og tablet, kan vedkommende udgive en kopi af appen med sit eget Firebase-projekt og sit eget login.</p>
+          <h4>GitHub Pages udgiver appen</h4>
+          <p>Appens filer ligger i det offentlige GitHub-repository <code>grace-logbog</code>. GitHub Pages udgiver appen på <a href="https://frederiksen-b.github.io/grace-logbog/">https://frederiksen-b.github.io/grace-logbog/</a>. Det er den adresse, du åbner i browseren og kan dele med andre. Sejladser og JSON-sikkerhedskopier opbevares uden for det offentlige repository.</p>
+          <p>I GitHub er udgivelsen sat op under <strong>Settings → Pages → Deploy from a branch</strong>. Kilden er hovedgrenen <code>main</code> og den øverste mappe, <code>/ (root)</code>. Når en ny version lægges i den mappe på <code>main</code>, udgiver GitHub Pages den på samme webadresse. <a href="https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site" target="_blank" rel="noopener noreferrer">GitHubs vejledning til Pages</a></p>
+          <h4>Firebase håndterer login og synkronisering</h4>
+          <p><strong>Firebase Authentication</strong> godkender login med e-mail og adgangskode. Du logger ind i selve logbogen under <strong>Sikkerhedskopiering</strong>. <strong>Cloud Firestore</strong> er databasen, hvor appen gemmer en kopi af de synkroniserede sejladser. Bruger du samme login på flere enheder, kan de hente dine sejladser og modtage rettelser og sletninger.</p>
+          <p>Firebase tildeler hver konto et unikt bruger-ID, et <strong>UID</strong>. Appen bruger det til at finde sejladserne i Firestores standarddatabase, <code>(default)</code>. Hver sejlads ligger som ét dokument under <code>users/{uid}/trips/{tripId}</code>.</p>
+          <p>De aktive adgangsregler kontrollerer både, at den indloggede brugers UID matcher UID’et i dokumentstien, og at det er <strong>det ene bruger-ID, der er godkendt til denne installation</strong>. At oprette en ny Firebase-bruger giver derfor i sig selv ingen adgang til synkronisering.</p>
+          <p>Reglerne tillader den godkendte bruger at læse, oprette og opdatere turdokumenter. De kontrollerer også dokumentets format. Når du sletter en sejlads i appen, bliver den markeret som slettet i Firestore, så sletningen kan overføres til dine andre enheder.</p>
+          <p>Brugerkonti, databasen og adgangsreglerne administreres i <strong>Firebase Console</strong>. Den adgang er særskilt fra det login, der bruges til at synkronisere i logbogen.</p>
           <details class="info-box guide-detail">
             <summary>Sådan opsætter du din egen installation</summary>
             <div class="guide-detail-content">
@@ -7430,10 +7444,10 @@ GraceTrim.init();
         ['Kap Verde → Lanzarote',['capeVerde','canaries'],35,5,15,'northReturn']
       ];
       const plans=[
-        {name:'15 måneder · World ARC via Galápagos',start:0,finish:15,legs:tropicalLegs,source:'World ARC · 2025–26',url:'https://worldcruising.com/storage/05-world-arc/warc-2025/documents/ilGOWNFlXQbcuP6JPZGR37oGZ2dpqSweMUEEPeZL.pdf',note:'Fra Saint Lucia tilbage til Saint Lucia. Arrangøren angiver ca. 26.000 sm.'},
-        {name:'24 måneder · Cornell via Panama og direkte til Marquesas',start:6,finish:24,legs:cornellLegs,source:'Jimmy Cornell · toårsplan',url:'https://www.sailingtoday.co.uk/sailing-charter/charter-tips/dreaming-of-sailing-around-the-world-check-out-jimmy-cornells-planning-tips/',note:'Fra Skagen og hjem via Sydafrika og Azorerne. Eksempel tilpasset Cornells nord­europæiske toårsplan.'},
-        {name:'27 måneder · World ARC med et år i Australien',start:0,finish:27,legs:tropicalLegs.map(([label,points,offset,day,days,zone],i)=>[label,points,offset+(i>=8?12:0),day,days,zone]),source:'World Cruising Club · ophold i Australien',url:'https://worldcruising.com/events/world-arc',note:'Samme rute som 15-månedersplanen, med et ekstra år inden fortsættelsen fra Darwin.'},
-        {name:'36 måneder · World Odyssey via Magellanstrædet',start:10,finish:36,legs:odysseyLegs,source:'Grand Large Services · World Odyssey',url:'https://grandlargeservices.com/en/evenements/rallyes-grand-large-yachting/',note:'Egen skitse inspireret af den sydlige treårsrute, med Lanzarote som start og mål. Magellanstrædet og Patagonien er krævende hele året.'}
+        {name:'15 måneder · World ARC via Galápagos',start:0,startReason:'Januar følger World ARC’s startmåned fra Saint Lucia.',finish:15,legs:tropicalLegs,source:'World ARC · 2025–26',url:'https://worldcruising.com/storage/05-world-arc/warc-2025/documents/ilGOWNFlXQbcuP6JPZGR37oGZ2dpqSweMUEEPeZL.pdf',note:'Fra Saint Lucia tilbage til Saint Lucia. Arrangøren angiver ca. 26.000 sm.'},
+        {name:'24 måneder · Cornell via Panama og direkte til Marquesas',start:6,startReason:'Juli er et eksempel på Cornells anbefaling om sommerafgang fra Nordeuropa.',finish:24,legs:cornellLegs,source:'Jimmy Cornell · toårsplan',url:'https://www.sailingtoday.co.uk/sailing-charter/charter-tips/dreaming-of-sailing-around-the-world-check-out-jimmy-cornells-planning-tips/',note:'Fra Skagen og hjem via Sydafrika og Azorerne. Eksempel tilpasset Cornells nord­europæiske toårsplan.'},
+        {name:'27 måneder · World ARC med et år i Australien',start:0,startReason:'Januar følger World ARC’s startmåned fra Saint Lucia.',finish:27,legs:tropicalLegs.map(([label,points,offset,day,days,zone],i)=>[label,points,offset+(i>=8?12:0),day,days,zone]),source:'World Cruising Club · ophold i Australien',url:'https://worldcruising.com/events/world-arc',note:'Samme rute som 15-månedersplanen, med et ekstra år inden fortsættelsen fra Darwin.'},
+        {name:'36 måneder · World Odyssey via Magellanstrædet',start:10,startReason:'November er valgt som eksempel for appens rute via Magellanstrædet.',finish:36,legs:odysseyLegs,source:'Grand Large Services · World Odyssey',url:'https://grandlargeservices.com/en/evenements/rallyes-grand-large-yachting/',note:'Egen skitse inspireret af den sydlige treårsrute, med Lanzarote som start og mål. Magellanstrædet og Patagonien er krævende hele året.'}
       ];
       function planMonth(value){
         const [year,number]=value.split('-').map(Number);
@@ -7529,7 +7543,7 @@ GraceTrim.init();
         dateA.value=monthValue(a);
         dateB.value=monthValue(bestPlanDeparture(plan,a).start);
         const fullMonth=new Intl.DateTimeFormat('da-DK',{month:'long',year:'numeric',timeZone:'UTC'}).format(a);
-        root.querySelector('#gs-date-a-rule').textContent='Prøv en afgangsmåned i A, og se forskellen på kortet. Udgangspunktet er '+startPort+' i '+fullMonth+'. Måneden følger rutens eksempelplan.';
+        root.querySelector('#gs-date-a-rule').textContent='A starter med et forslag om afgang fra '+startPort+' i '+fullMonth+'. '+plan.startReason+' Du kan selv ændre A.';
       }
       function appendSummary(host,choice,plan,result){
         const title=document.createElement('strong');
@@ -7705,7 +7719,7 @@ GraceTrim.init();
  window.GraceSejlerkalender={show(){if(!refresh)refresh=initialize();else refresh();}};
 })();
 </script>
-<script src="./webapp.js?v=20261227-13" defer></script>
-<script type="module" src="./trip-sync.mjs?v=20261227-13"></script>
+<script src="./webapp.js?v=20261227-14" defer></script>
+<script type="module" src="./trip-sync.mjs?v=20261227-14"></script>
 </body>
 </html>
