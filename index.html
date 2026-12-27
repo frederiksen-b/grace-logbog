@@ -928,7 +928,17 @@ dialog{border:none;border-radius:16px;padding:0;width:min(760px,calc(100vw - 24p
   #view-safety .section-banner{background:#071323}
   #view-safety .section-photo{object-position:right 29%}
 }
-.annual-range{margin-top:16px}
+.annual-forecast,.annual-range{margin-top:16px}
+.annual-forecast>p{margin:5px 0 11px}
+.annual-forecast-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,225px),1fr));align-items:start;gap:10px}
+.annual-forecast-card{padding:12px;border:1px solid var(--line);border-radius:8px;background:#f4f8f9;min-width:0}
+.annual-forecast-card h3{margin:0 0 5px}
+.annual-forecast-card .annual-forecast-value{margin:0 0 3px;color:var(--blueDark);font-size:1.04rem}
+.annual-forecast-card .annual-forecast-coverage{margin:0}
+.annual-forecast-card .info-box{margin:9px 0 0}
+.annual-forecast-card ol{margin:7px 0 0;padding-inline-start:1.4rem}
+.annual-forecast-card li+li{margin-top:7px}
+.annual-forecast-card .annual-forecast-trip{display:block;color:var(--blueDark);text-align:left;text-decoration:underline;border:0;background:transparent;padding:0;cursor:pointer;overflow-wrap:anywhere}
 .annual-range h2{margin-bottom:6px}
 .annual-range canvas{display:block;width:100%;height:auto;border-radius:12px;margin:10px 0}
 #stats-year-note{margin:-5px 0 11px}
@@ -988,7 +998,7 @@ dialog{border:none;border-radius:16px;padding:0;width:min(760px,calc(100vw - 24p
     <button type="button" data-view="data"><span class="nav-icon" aria-hidden="true">⇩</span><span id="backup-nav-alert" class="backup-nav-alert" aria-label="Sikkerhedskopi anbefales" title="Sikkerhedskopi anbefales" hidden>!</span><span>Sikkerhedskopiering</span></button>
     <button type="button" data-view="help"><span class="nav-icon" aria-hidden="true">ⓘ</span> Om appen</button>
   </nav>
-  <button type="button" class="sidefoot" id="sidebar-update" title="Søg efter en opdatering"><strong id="sidebar-companion" data-app-name>Grace Companion</strong><span class="offline"><span>Version <span id="app-version">3.5.70</span></span></span></button>
+  <button type="button" class="sidefoot" id="sidebar-update" title="Søg efter en opdatering"><strong id="sidebar-companion" data-app-name>Grace Companion</strong><span class="offline"><span>Version <span id="app-version">3.5.71</span></span></span></button>
 </aside>
 <main>
   <div id="storage-warning" class="notice error" role="alert" hidden></div>
@@ -1080,6 +1090,11 @@ dialog{border:none;border-radius:16px;padding:0;width:min(760px,calc(100vw - 24p
       <div class="panel"><h2>Motor og brændstof</h2><table class="summary-table" id="engine-summary"></table><details class="info-box"><summary>Beregningsgrundlag</summary><p class="help" id="annual-fuel-basis"></p></details></div>
       <div class="panel"><h2>Sejlads</h2><table class="summary-table" id="sailing-summary"></table></div>
     </div>
+    <section class="panel annual-forecast" aria-labelledby="annual-forecast-title">
+      <h2 id="annual-forecast-title">Hvor godt ramte vejrudsigten?</h2>
+      <p class="small">Hver sammenlignelig time på årets sejladser tæller lige meget. Timer uden både en DMI-måling og en værdi fra DMI-vejrudsigten udelades.</p>
+      <div id="annual-forecast-cards" class="annual-forecast-grid"></div>
+    </section>
     <section class="panel annual-range" aria-labelledby="annual-range-title">
       <h2 id="annual-range-title">Årets distance i fugleflugtslinje</h2>
       <p id="annual-range-summary" class="small"></p>
@@ -1427,7 +1442,7 @@ dialog{border:none;border-radius:16px;padding:0;width:min(760px,calc(100vw - 24p
             <li><code>trip-sync.mjs</code> håndterer Firebase-login og synkroniserer afsluttede sejladser mellem enheder.</li>
             <li><code>sw.js</code> er appens service worker. Den gemmer appfilerne, så appen kan åbnes uden internet, og klargør nye versioner til installation.</li>
           </ul>
-          <p>De fire filer indeholder tilsammen <strong id="app-source-line-count">8.412</strong> linjer med indhold, inklusive kommentarer og indlejret CSS. Manifestet og appikonerne bruges også, når appen føjes til hjemmeskærmen.</p>
+          <p>De fire filer indeholder tilsammen <strong id="app-source-line-count">8.467</strong> linjer med indhold, inklusive kommentarer og indlejret CSS. Manifestet og appikonerne bruges også, når appen føjes til hjemmeskærmen.</p>
           <h3 id="about-github-firebase" class="guide-icon-heading"><span class="guide-icon" aria-hidden="true">⌘&#xfe0e;</span>Opsætning af GitHub Pages og Firebase</h3>
           <h4 class="guide-icon-heading"><span class="guide-icon" aria-hidden="true">◉&#xfe0e;</span>Hvis en anden vil bruge appen</h4>
           <p>Del <a href="https://frederiksen-b.github.io/grace-logbog/">https://frederiksen-b.github.io/grace-logbog/</a>. Modtageren kan åbne appen direkte i sin browser og begynde at føre sin egen logbog <strong>uden en GitHub-konto eller et Firebase-login</strong>. Sejladserne gemmes i den browser, hvor de registreres.</p>
@@ -3471,9 +3486,49 @@ function renderAnnualRange(list,totals){
   (radius<distance?' Den registrerede distance er større end afstanden til Jordens modsatte side.':'');
 
 }
+function annualForecastQuality(list){
+ const accuracy=list.filter(trip=>trip.arrive).map(trip=>({trip,accuracy:forecastAccuracy(trip)}));
+ return Object.fromEntries(['gust','wind'].map(metric=>{
+  const trips=accuracy.map(row=>({trip:row.trip,...row.accuracy[metric]})).filter(row=>row.count);
+  const count=trips.reduce((total,row)=>total+row.count,0);
+  const mean=count?trips.reduce((total,row)=>total+row.mean*row.count,0)/count:null;
+  trips.sort((a,b)=>b.mean-a.mean||b.count-a.count||b.trip.depart.localeCompare(a.trip.depart));
+  return [metric,{count,mean,trips}];
+ }));
+}
+function renderAnnualForecast(list){
+ const host=$('annual-forecast-cards'),open=new Set([...host.querySelectorAll('details[open]')].map(e=>e.dataset.metric));
+ const quality=annualForecastQuality(list);
+ host.replaceChildren(...[['gust','Vindstød'],['wind','Vindhastighed']].map(([key,title])=>{
+  const {count,mean,trips}=quality[key],card=el('section','annual-forecast-card');
+  card.append(el('h3','',title));
+  if(!count){card.append(el('p','small annual-forecast-coverage','Ingen timer med både måling og vejrudsigt.'));return card;}
+  const value=el('p','annual-forecast-value');
+  value.append(el('strong','',forecastMeanErrorText(mean)));
+  const hours=fmt(count,0)+' '+(count===1?'sammenlignet time':'sammenlignede timer');
+  card.append(value,el('p','small annual-forecast-coverage',hours+' fordelt på '+sejladsCount(trips.length)));
+  const details=el('details','info-box');
+  details.dataset.metric=key;details.open=open.has(key);
+  details.append(el('summary','','Sejladser med størst gennemsnitlig fejl'));
+  const worst=el('ol','');
+  for(const row of trips.slice(0,5)){
+   const item=el('li',''),label=dformat(row.trip.depart)+' · '+routeText(row.trip);
+   const button=el('button','annual-forecast-trip',label);button.type='button';
+   button.addEventListener('click',()=>{
+    const trip=entries.find(e=>e.id===row.trip.id);
+    if(!trip)return;
+    showAnalysis(trip);$('view-analysis').scrollIntoView({block:'start'});
+   });
+   item.append(button,el('span','small','Gns. fejl '+unit1(row.mean,'m/s')+' · '+row.count+' '+(row.count===1?'time':'timer')));
+   worst.append(item);
+  }
+  details.append(worst);card.append(details);return card;
+ }));
+}
 function renderStats(){
  const y=$('stats-year').value;const list=GraceLog.filterTrips(entries,{year:y}),a=GraceLog.aggregate(list);
  showStats($('year-stats'),a,list);
+ if(view==='stats')renderAnnualForecast(list);
  const months=['Jan','Feb','Mar','Apr','Maj','Jun','Jul','Aug','Sep','Okt','Nov','Dec'];const values=months.map((_,i)=>GraceLog.aggregate(list.filter(e=>Number(e.depart.slice(5,7))===i+1)));
  renderMonthlyChart($('month-chart'),months,values);
  renderAnnualRange(list,a);
@@ -7921,7 +7976,7 @@ GraceTrim.init();
  window.GraceSejlerkalender={show(){if(!refresh)refresh=initialize();else refresh();}};
 })();
 </script>
-<script src="./webapp.js?v=20261227-20" defer></script>
-<script type="module" src="./trip-sync.mjs?v=20261227-20"></script>
+<script src="./webapp.js?v=20261227-21" defer></script>
+<script type="module" src="./trip-sync.mjs?v=20261227-21"></script>
 </body>
 </html>
