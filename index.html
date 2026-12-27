@@ -44,7 +44,7 @@ dialog{border:none;border-radius:16px;padding:0;width:min(760px,calc(100vw - 24p
    overflow remains scrollable on short viewports, without scrolling the log. */
 @media screen and (min-width:761px){
  .shell>aside{position:sticky;top:0;align-self:start;min-height:0;height:100vh;height:100dvh;overflow-y:auto;overscroll-behavior-y:contain;scrollbar-width:thin}
- .shell>aside>.brand,.shell>aside>.navigation,.shell>aside>.sidefoot{flex-shrink:0}
+ .shell>aside>.sidebar-head,.shell>aside>.navigation,.shell>aside>.sidefoot{flex-shrink:0}
 }
 @media(max-width:1050px){main{padding:27px 22px}.shell{grid-template-columns:189px minmax(0,1fr)}aside{padding:22px 12px}.stat-grid{gap:9px}.stat{padding:14px 11px}.stat .value{font-size:1.65rem}}
 @media screen and (min-width:761px) and (max-height:850px){
@@ -1104,28 +1104,30 @@ dialog{border:none;border-radius:16px;padding:0;width:min(760px,calc(100vw - 24p
 .obs-place-field{display:flex;flex-direction:column;gap:7px;margin-top:12px}
 .obs-place-field .small:empty{display:none}
 #save-status[hidden],.backup-nav-alert[hidden]{display:none!important}
-#trim-sidebar-toggle{flex:0 0 auto;align-self:flex-end;align-items:center;justify-content:center;min-width:40px;min-height:40px;padding:4px 8px;color:#eaf3f7;background:#19475b;border:1px solid #6d8d9f;border-radius:8px}
-#trim-sidebar-toggle:hover{background:#245972}
-#trim-sidebar-toggle span[aria-hidden]{line-height:1;font-size:1.15rem}
+.sidebar-head{display:flex;align-items:center;justify-content:space-between;gap:6px;min-width:0}
+.sidebar-head .brand{min-width:0;padding:0}
+.sidebar-head .brand>div:last-child{min-width:0}
+#sidebar-vessel{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#sidebar-toggle{display:inline-flex;flex:0 0 auto;align-items:center;justify-content:center;min-width:38px;min-height:40px;padding:4px 8px;color:#eaf3f7;background:#19475b;border:1px solid #6d8d9f;border-radius:8px}
+#sidebar-toggle:hover{background:#245972}
+#sidebar-toggle-symbol{line-height:1;font-size:1.15rem}
+.sidebar-mobile-label{display:none}
 @media screen and (min-width:761px){
- .shell.is-trim-sidebar-collapsed{grid-template-columns:58px minmax(0,1fr)}
- .shell.is-trim-sidebar-collapsed>main{max-width:none}
- .shell.is-trim-sidebar-collapsed>aside{padding:10px 6px;gap:12px}
- .shell.is-trim-sidebar-collapsed .brand,.shell.is-trim-sidebar-collapsed .sidefoot{display:none}
- .shell.is-trim-sidebar-collapsed #trim-sidebar-toggle{align-self:center}
- .shell.is-trim-sidebar-collapsed .navigation button{justify-content:center;min-height:40px;padding:4px;gap:0}
- .shell.is-trim-sidebar-collapsed .navigation .nav-icon{margin:0}
- .shell.is-trim-sidebar-collapsed .nav-label{position:absolute;width:1px;height:1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
- .shell:has(#trim-sidebar-toggle:not([hidden])):not(.is-trim-sidebar-collapsed)>aside{gap:14px}
+ .shell.is-sidebar-collapsed{grid-template-columns:58px minmax(0,1fr)}
+ .shell.is-sidebar-collapsed:has(#view-trim:not([hidden]))>main{max-width:none}
+ .shell.is-sidebar-collapsed>aside{padding:10px 6px;gap:12px}
+ .shell.is-sidebar-collapsed .brand,.shell.is-sidebar-collapsed .sidefoot{display:none}
+ .shell.is-sidebar-collapsed .sidebar-head{justify-content:center}
+ .shell.is-sidebar-collapsed .navigation button{justify-content:center;min-height:40px;padding:4px;gap:0}
+ .shell.is-sidebar-collapsed .navigation .nav-icon{margin:0}
+ .shell.is-sidebar-collapsed .nav-label{position:absolute;width:1px;height:1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 }
 @media screen and (max-width:760px){
- .shell.is-trim-sidebar-collapsed>aside{position:sticky;top:0;z-index:5;min-height:0;padding:4px 10px}
- .shell.is-trim-sidebar-collapsed>aside>:not(#trim-sidebar-toggle){display:none}
- .shell.is-trim-sidebar-collapsed #trim-sidebar-toggle{align-self:flex-start;display:inline-flex}
- .shell.is-trim-sidebar-collapsed #trim-sidebar-toggle .trim-sidebar-mobile-label{display:inline;margin-left:6px}
- .shell.is-trim-sidebar-collapsed>main{padding-top:12px}
+ .shell.is-sidebar-collapsed>aside{position:sticky;top:0;z-index:5;min-height:0;padding:4px 10px}
+ .shell.is-sidebar-collapsed>aside>.navigation,.shell.is-sidebar-collapsed>aside>.sidefoot,.shell.is-sidebar-collapsed .brand{display:none}
+ .shell.is-sidebar-collapsed #sidebar-toggle .sidebar-mobile-label{display:inline;margin-left:6px}
+ .shell.is-sidebar-collapsed>main{padding-top:12px}
 }
-.trim-sidebar-mobile-label{display:none}
 /* Keep regional search results compact instead of limiting the set of selectable places. */
 .port-options{max-height:270px;overflow-y:auto;overscroll-behavior:contain}
 </style>
@@ -1133,12 +1135,14 @@ dialog{border:none;border-radius:16px;padding:0;width:min(760px,calc(100vw - 24p
 <body>
 <div class="shell" id="app-shell">
 <aside>
-  <button type="button" class="screen-only" id="trim-sidebar-toggle" aria-controls="app-navigation" aria-expanded="true" aria-label="Klap menuen sammen" hidden>
-    <span id="trim-sidebar-symbol" aria-hidden="true">«</span><span class="trim-sidebar-mobile-label" aria-hidden="true">Menu</span>
-  </button>
-  <div class="brand">
-    <div class="brand-mark" aria-hidden="true"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3v19M17 4 6 22h11M19 8l8 14h-8M3 25h26l-4 4H8z"/></svg></div>
-    <div><strong id="sidebar-vessel">GRACE</strong><div class="small">Hanse 315 · 2016</div></div>
+  <div class="sidebar-head">
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3v19M17 4 6 22h11M19 8l8 14h-8M3 25h26l-4 4H8z"/></svg></div>
+      <div><strong id="sidebar-vessel">GRACE</strong><div class="small">Hanse 315 · 2016</div></div>
+    </div>
+    <button type="button" class="screen-only" id="sidebar-toggle" aria-controls="app-navigation" aria-expanded="true" aria-label="Klap menuen sammen">
+      <span id="sidebar-toggle-symbol" aria-hidden="true">«</span><span class="sidebar-mobile-label" aria-hidden="true">Menu</span>
+    </button>
   </div>
   <nav class="navigation" id="app-navigation" aria-label="Hovedmenu">
     <button type="button" data-view="sailing" id="sailing-nav" hidden><span class="nav-icon" aria-hidden="true">▶</span> <span class="nav-label">Sejlads i gang</span></button>
@@ -1155,7 +1159,7 @@ dialog{border:none;border-radius:16px;padding:0;width:min(760px,calc(100vw - 24p
     <button type="button" data-view="data"><span class="nav-icon" aria-hidden="true">⇩</span><span id="backup-nav-alert" class="backup-nav-alert" aria-label="Sikkerhedskopi anbefales" title="Sikkerhedskopi anbefales" hidden>!</span><span class="nav-label">Sikkerhedskopiering</span></button>
     <button type="button" data-view="help"><span class="nav-icon" aria-hidden="true">ⓘ</span> <span class="nav-label">Om appen</span></button>
   </nav>
-  <button type="button" class="sidefoot" id="sidebar-update" title="Søg efter en opdatering"><strong id="sidebar-companion" data-app-name>Grace Companion</strong><span class="offline"><span>Version <span id="app-version">3.5.89</span></span></span></button>
+  <button type="button" class="sidefoot" id="sidebar-update" title="Søg efter en opdatering"><strong id="sidebar-companion" data-app-name>Grace Companion</strong><span class="offline"><span>Version <span id="app-version">3.5.90</span></span></span></button>
 </aside>
 <main>
   <div id="storage-warning" class="notice error" role="alert" hidden></div>
@@ -1692,7 +1696,7 @@ dialog{border:none;border-radius:16px;padding:0;width:min(760px,calc(100vw - 24p
             <li><code>trip-sync.mjs</code> håndterer Firebase-login og synkroniserer afsluttede sejladser mellem enheder.</li>
             <li><code>sw.js</code> er appens service worker. Den gemmer appfilerne, så appen kan åbnes uden internet, og klargør nye versioner til installation.</li>
           </ul>
-          <p>De fire filer indeholder tilsammen <strong id="app-source-line-count">9.334</strong> linjer med indhold, inklusive kommentarer og indlejret CSS. Manifestet og appikonerne bruges også, når appen føjes til hjemmeskærmen.</p>
+          <p>De fire filer indeholder tilsammen <strong id="app-source-line-count">9.341</strong> linjer med indhold, inklusive kommentarer og indlejret CSS. Manifestet og appikonerne bruges også, når appen føjes til hjemmeskærmen.</p>
           <h3 id="about-github-firebase" class="guide-icon-heading"><span class="guide-icon" aria-hidden="true">⌘&#xfe0e;</span>Opsætning af GitHub Pages og Firebase</h3>
           <h4 class="guide-icon-heading"><span class="guide-icon" aria-hidden="true">◉&#xfe0e;</span>Hvis en anden vil bruge appen</h4>
           <p>Del <a href="https://frederiksen-b.github.io/grace-logbog/">https://frederiksen-b.github.io/grace-logbog/</a>. Modtageren kan åbne appen direkte i sin browser og begynde at føre sin egen logbog <strong>uden en GitHub-konto eller et Firebase-login</strong>. Sejladserne gemmes i den browser, hvor de registreres.</p>
@@ -4578,31 +4582,34 @@ function renderLatestFuel(){
  $('latest-fuel').title=$('latest-fuel-date').textContent+' · '+$('latest-fuel-kind').textContent+(messages.length?' · '+messages.join(' · '):'');
 }
 function renderAll(){refreshYears();renderLog();if($('trip-dialog').open||$('cockpit-entry-dialog').open&&cockpitEntryMode==='point')renderRecents();if(view==='sailing'){if(activeQuickTrip())renderCockpit();else navigate('log');}if(view==='safety')renderSafetyCrew();if(view==='analysis')renderWeatherAnalysis();renderStats();renderNotes();renderRoster();renderData();renderLatestFuel();renderBackupReminder();if(storageOk){$('save-status').hidden=true;$('save-status').textContent='';}}
-const trimSidebarToggle=$('trim-sidebar-toggle');
-function setTrimSidebar(collapsed){
- $('app-shell').classList.toggle('is-trim-sidebar-collapsed',collapsed);
- trimSidebarToggle.setAttribute('aria-expanded',String(!collapsed));
+const sidebarToggle=$('sidebar-toggle'),sidebarMobile=window.matchMedia('(max-width:760px)');
+function setSidebarCollapsed(collapsed){
+ $('app-shell').classList.toggle('is-sidebar-collapsed',collapsed);
+ sidebarToggle.setAttribute('aria-expanded',String(!collapsed));
  const label=collapsed?'Vis hovedmenuen':'Klap menuen sammen';
- trimSidebarToggle.setAttribute('aria-label',label);
- trimSidebarToggle.title=label;
- $('trim-sidebar-symbol').textContent=collapsed?'»':'«';
+ sidebarToggle.setAttribute('aria-label',label);
+ sidebarToggle.title=label;
+ $('sidebar-toggle-symbol').textContent=collapsed?'»':'«';
  for(const button of $('app-navigation').querySelectorAll('[data-view]')){
   if(collapsed)button.title=button.querySelector('.nav-label').textContent.trim();
   else button.removeAttribute('title');
  }
- if(collapsed&&window.matchMedia('(max-width:760px)').matches&&$('app-navigation').contains(document.activeElement)){
-  trimSidebarToggle.focus({preventScroll:true});
+ if(collapsed&&sidebarMobile.matches&&$('app-navigation').contains(document.activeElement)){
+  sidebarToggle.focus({preventScroll:true});
  }
 }
-trimSidebarToggle.addEventListener('click',()=>setTrimSidebar(trimSidebarToggle.getAttribute('aria-expanded')==='true'));
-function navigate(next,{resetScroll=false}={}){
+sidebarToggle.addEventListener('click',()=>{
+ const collapse=sidebarToggle.getAttribute('aria-expanded')==='true';
+ setSidebarCollapsed(collapse);
+ if(!collapse&&sidebarMobile.matches)window.scrollTo({top:0,left:0,behavior:'instant'});
+});
+function navigate(next,{fromMenu=false}={}){
  if(pendingPortField&&next!=='ports'){returnFromRegistry();return;}
  if(next==='sailing'&&!activeQuickTrip())next='log';view=next;for(const k of ['sailing','log','analysis','stats','notes','crew','data','ports','calendar','boat','trim','safety','help'])$('view-'+k).hidden=k!==next;
  document.querySelectorAll('nav [data-view]').forEach(n=>{if(n.dataset.view===next)n.setAttribute('aria-current','page');else n.removeAttribute('aria-current');});
  if(next==='log')renderLog();if(next==='sailing')renderCockpit();if(next==='analysis')renderWeatherAnalysis();if(next==='stats')renderStats();if(next==='notes')renderNotes();if(next==='crew')renderRoster();if(next==='data')renderData();if(next==='ports')renderPorts();if(next==='calendar'){window.GraceSejlerkalender?.show();window.scrollTo?.({top:0,behavior:'auto'});}if(next==='boat')renderBoatSpecs();if(next==='safety'){renderSafetyCrew();locateSafety();}
- trimSidebarToggle.hidden=next!=='trim';
- setTrimSidebar(next==='trim');
- if(resetScroll)window.scrollTo({top:0,left:0,behavior:'instant'});
+ if(fromMenu||next==='trim')setSidebarCollapsed(true);
+ if(fromMenu)window.scrollTo({top:0,left:0,behavior:'instant'});
 }
 const form=$('trip-form');
 const dmiStates={
@@ -7188,7 +7195,7 @@ async function importFile(file){
  }catch(e){result.textContent='Sikkerhedskopien kunne ikke indlæses: '+(e.message||'filen kunne ikke læses.');toast('Sikkerhedskopien kunne ikke indlæses. Kontrollér oplysningerne.',true);}
  finally{$('import-input').value='';}
 }
-document.querySelectorAll('nav [data-view]').forEach(n=>n.addEventListener('click',()=>navigate(n.dataset.view,{resetScroll:true})));
+document.querySelectorAll('nav [data-view]').forEach(n=>n.addEventListener('click',()=>navigate(n.dataset.view,{fromMenu:true})));
 for(const link of document.querySelectorAll('[data-guide-view]'))link.addEventListener('click',event=>{
  event.preventDefault();
  navigate(link.dataset.guideView);
@@ -8848,7 +8855,7 @@ const GraceTrim=(()=>{
  window.GraceSejlerkalender={show(){if(!refresh)refresh=initialize();else refresh();}};
 })();
 </script>
-<script src="./webapp.js?v=20261227-39" defer></script>
-<script type="module" src="./trip-sync.mjs?v=20261227-39"></script>
+<script src="./webapp.js?v=20261227-40" defer></script>
+<script type="module" src="./trip-sync.mjs?v=20261227-40"></script>
 </body>
 </html>
