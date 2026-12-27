@@ -588,7 +588,23 @@ dialog{border:none;border-radius:16px;padding:0;width:min(760px,calc(100vw - 24p
 .trim-console{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;align-items:start}
 #trim-workbench{display:block;min-width:0;margin:0;padding:14px}
 #trim-lines{container-type:inline-size;min-width:0;margin:0;padding:14px}
-.trim-console+.trim-guidance{margin-top:12px}
+.trim-upper-guidance{margin-bottom:12px;padding:10px;border:1px solid #d5e5eb;border-radius:8px;background:#f8fbfc}
+.trim-upper-guidance .trim-result-head{gap:6px;margin-bottom:6px}
+.trim-upper-guidance .trim-result-head h3{margin:0 0 2px;font-size:1.04rem}
+.trim-upper-guidance .trim-result-head p{margin:0}
+.trim-upper-guidance .trim-callout{margin:6px 0;padding:7px 9px}
+.trim-upper-reef-label{margin:6px 0}
+.trim-upper-guidance .trim-guide-details{margin:6px 0 0;padding:6px 8px}
+.trim-upper-guidance .trim-result-grid{margin-top:7px;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr))}
+.trim-upper-guidance .trim-result-grid article:last-child{grid-column:auto}
+.trim-upper-guidance .trim-result-grid article h3{padding:7px 8px}
+.trim-upper-guidance .trim-result-grid dl{padding:7px 8px}
+.trim-upper-guidance .trim-result-grid dd{margin-bottom:6px}
+.trim-upper-guidance .trim-reef{margin:9px 0 0;padding:8px 0 0;grid-template-columns:1fr;gap:6px}
+.trim-upper-guidance .trim-reef-marks{grid-template-columns:repeat(auto-fit,minmax(min(100%,85px),1fr))}
+.trim-upper-guidance .trim-reef-marks>div{padding:6px}
+#trim-diagram-heading{margin:0 0 4px;font-size:1rem}
+#trim-diagram-heading:focus{outline:2px solid var(--blue);outline-offset:3px}
 #trim-workbench h2,#trim-lines h2{margin-bottom:8px}
 #trim-workbench .trim-gust-field{display:grid;grid-template-columns:minmax(0,1fr) minmax(74px,7rem);align-items:center;gap:3px 6px;margin:6px 0}
 #trim-workbench .trim-gust-field label{margin:0}
@@ -1110,7 +1126,7 @@ dialog{border:none;border-radius:16px;padding:0;width:min(760px,calc(100vw - 24p
     <button type="button" data-view="data"><span class="nav-icon" aria-hidden="true">⇩</span><span id="backup-nav-alert" class="backup-nav-alert" aria-label="Sikkerhedskopi anbefales" title="Sikkerhedskopi anbefales" hidden>!</span><span>Sikkerhedskopiering</span></button>
     <button type="button" data-view="help"><span class="nav-icon" aria-hidden="true">ⓘ</span> Om appen</button>
   </nav>
-  <button type="button" class="sidefoot" id="sidebar-update" title="Søg efter en opdatering"><strong id="sidebar-companion" data-app-name>Grace Companion</strong><span class="offline"><span>Version <span id="app-version">3.5.86</span></span></span></button>
+  <button type="button" class="sidefoot" id="sidebar-update" title="Søg efter en opdatering"><strong id="sidebar-companion" data-app-name>Grace Companion</strong><span class="offline"><span>Version <span id="app-version">3.5.87</span></span></span></button>
 </aside>
 <main>
   <div id="storage-warning" class="notice error" role="alert" hidden></div>
@@ -1475,8 +1491,21 @@ dialog{border:none;border-radius:16px;padding:0;width:min(760px,calc(100vw - 24p
  <div class="trim-station" id="trim-station">
  <section class="panel trim-lines" id="trim-lines" aria-labelledby="trim-lines-title">
    <h2 id="trim-lines-title" tabindex="-1">Trimning af <span data-vessel-name>Grace</span></h2>
+   <section class="trim-upper-guidance" aria-labelledby="trim-guidance-title">
+     <div class="trim-result-head"><div><h3 id="trim-guidance-title">Anbefalet grundtrim</h3><p class="small" id="trim-selection-summary">6,5 m/s · Bidevind / kryds · Fladt vand</p></div><span id="trim-priority" class="trim-priority">Balance og fremdrift</span></div>
+     <div class="trim-callout" id="trim-advice" role="status" aria-live="polite"></div>
+     <p class="trim-upper-reef-label"><span class="small">Vejledende rebning</span> · <strong id="trim-reef-recommendation" class="trim-reef-recommendation" aria-live="polite">Fuldt storsejl</strong></p>
+     <details class="info-box trim-guide-details">
+       <summary>Vis detaljer om grundtrim og rebmærker</summary>
+       <div class="trim-result-grid" id="trim-results"></div>
+       <div class="trim-reef"><div><h3>Vejledende rebning af storsejlet</h3><p class="small" id="trim-reef-reason"></p><p class="small">De angivne cm viser indrulning af storsejlet, målt fra bomnokken. Tallene er fra eksemplets Hanse 315. Brug dine egne rebmærker, og følg bådens og sejlmagerens anvisninger.</p></div><div class="trim-reef-marks"><div data-reef-stage="0"><strong>Fuldt</strong><span>0 %</span></div><div data-reef-stage="1"><strong>1. reb</strong><span>47 cm indrulning · ca. 20 %</span></div><div data-reef-stage="2"><strong>2. reb</strong><span>101 cm indrulning · ca. 40 %</span></div><div data-reef-stage="3"><strong>3. reb</strong><span>163 cm indrulning · ca. 60 %</span></div></div></div>
+       <p class="small">Brug grundtrimmet som udgangspunkt, ikke som en sikker grænse for at sejle ud. Reb efter pustene, havets tilstand og besætningens erfaring. Hold øje med ændringer i vejr og sø, og følg Seldéns instruktion om rulning.</p>
+     </details>
+     <button type="button" class="button compact" id="trim-show-plan" aria-controls="trim-lines-layout">Vis handlingerne på tegningen ↓</button>
+   </section>
+   <h3 id="trim-diagram-heading" tabindex="-1">Trimliner</h3>
    <p class="small">Vælg en line på tegningen eller med knapperne for at se trimrådet for dine sejlforhold.</p>
-   <div class="trim-lines-layout">
+   <div id="trim-lines-layout" class="trim-lines-layout">
      <figure class="trim-lines-figure">
        <canvas id="trim-lines-canvas" width="800" height="690" role="img"></canvas>
      </figure>
@@ -1508,12 +1537,6 @@ dialog{border:none;border-radius:16px;padding:0;width:min(760px,calc(100vw - 24p
        </div>
  </div>
  </div>
- <div class="panel trim-guidance"><div class="trim-result-head"><div><h2>Anbefalet grundtrim</h2><p class="small" id="trim-selection-summary">6,5 m/s · Bidevind / kryds · Fladt vand</p></div><span id="trim-priority" class="trim-priority">Balance og fremdrift</span></div>
- <div class="trim-callout" id="trim-advice" role="status" aria-live="polite"></div>
- <div class="trim-result-grid" id="trim-results"></div>
- <button type="button" class="button compact" id="trim-show-plan" aria-controls="trim-lines">Vis handlingerne på tegningen ↑</button>
- <div class="trim-reef"><div><h3>Vejledende rebning af storsejlet</h3><strong id="trim-reef-recommendation" class="trim-reef-recommendation" aria-live="polite">Fuldt storsejl</strong><p class="small" id="trim-reef-reason"></p><p class="small">De angivne cm viser indrulning af storsejlet, målt fra bomnokken. Tallene er fra eksemplets Hanse 315. Brug dine egne rebmærker, og følg bådens og sejlmagerens anvisninger.</p></div><div class="trim-reef-marks"><div data-reef-stage="0"><strong>Fuldt</strong><span>0 %</span></div><div data-reef-stage="1"><strong>1. reb</strong><span>47 cm indrulning · ca. 20 %</span></div><div data-reef-stage="2"><strong>2. reb</strong><span>101 cm indrulning · ca. 40 %</span></div><div data-reef-stage="3"><strong>3. reb</strong><span>163 cm indrulning · ca. 60 %</span></div></div></div>
- <p class="small">Brug grundtrimmet som udgangspunkt, ikke som en sikker grænse for at sejle ud. Reb efter pustene, havets tilstand og besætningens erfaring. Hold øje med ændringer i vejr og sø, og følg Seldéns instruktion om rulning.</p></div>
  <div class="panel"><h2>Sejlenes feedback</h2><p class="small">Brug ticklers (uldtråde) og rortryk til at kontrollere trimmet.</p><div class="trim-feedback-grid"><article><div class="trim-thread ok"><b>Luv</b><i></i><b>Læ</b><i></i></div><h3>Begge tråde ligger vandret</h3><p>Behold grundtrimmet. Se efter god fremdrift og let rortryk.</p></article><article><div class="trim-thread luv"><b>Luv</b><i></i><b>Læ</b><i></i></div><h3>Tråden i luv løfter sig</h3><p>Fald lidt af, eller hal lidt hjem i fokkeskødet, hvis kursen skal fastholdes.</p></article><article><div class="trim-thread lee"><b>Luv</b><i></i><b>Læ</b><i></i></div><h3>Tråden i læ løfter sig</h3><p>Skød lidt ud, eller skær op på kryds, hvis kursen og forholdene tillader det.</p></article></div><details class="trim-details"><summary>Hvis <span data-vessel-name>Grace</span> bliver luvgirig eller krænger for meget</summary><ol class="trim-action-steps"><li><strong>Slæk storskødet lidt i pustet.</strong> Lad bommen gå kontrolleret mod læ, så krængningen og rortrykket aftager. Undgå ukontrolleret bomning på rum kurs.</li><li><strong>Hal bomudhalet hjem.</strong> Gør storsejlet fladere, især nederst. På bidevind: slæk om nødvendigt kicking strap lidt, så agterliget kan åbne. På rum kurs: hold bomløftet under kontrol med kicking strap; lad ikke bommen slå op.</li><li><strong>Reb, hvis båden fortsat krænger eller er tung på roret.</strong> Brug det foreslåede reb som udgangspunkt og gå til næste mærke ved behov. Find en sikker kurs, aflast storsejlet, og rul det ind med kontrolleret modhold i udhalet efter Seldéns anvisning. Tving aldrig rullesystemet.</li><li><strong>Afbalancér fokken.</strong> Slæk fokkeskødet lidt, så ticklers igen står roligt. Hvis sejlarealet stadig er for stort, reducér fokken efter Furlex-instruktionen og kontrollér balancen igen.</li><li><strong>Kontrollér resultatet.</strong> Båden skal kunne holde kursen med let rortryk og håndterbar krængning. Hvis ikke, reducér sejl yderligere eller afbryd sejladsen, når det kan ske sikkert.</li></ol></details><details class="trim-details"><summary>Trimfunktioner ombord på <span data-vessel-name>Grace</span></summary><p><strong>Rullestorsejl:</strong> Udhalet regulerer især dybden nederst. Skødet styrer sejlets vinkel, og kicking strap (rodvang) styrer bomløft og dermed twist, især når skødet er slækket. Faldet kan kun bruges til fintrim af facon med sejlet helt ude; følg mastens manual. Ingen løjgang.</p><p><strong>Selvslående fok:</strong> Brug skødet og moderat faldtrim. Hvis skødebarmen har flere huller, kan et lavere/forreste hul åbne toppen mere og et højere/agterste hul lukke den; kontrollér det konkrete beslag. Ændr kun placering, når sejlet er aflastet. Ingen justerbar skødevogn. Hækstag justeres kun, hvis det kan reguleres på båden, inden for riggens tilladte belastning.</p><p><strong>Code 0:</strong> Separat rullesejl til egnede kurser i lettere vind. Følg sejlmagerens vind- og kursgrænser for netop dette sejl og dets rullesystem. Guiden fastsætter ikke en grænse.</p></details></div>
  <div class="panel"><h2>Kilder og videre læsning</h2><p class="small">Rådene bygger på nedenstående trimprincipper for tur- og kapsejlads, omsat til rullesejl og udstyr på eksemplets Hanse 315. Tegningen er en principillustration.</p><ul class="trim-source-list"><li><a href="https://learntosail.io/tools/sail-trim" target="_blank" rel="noopener noreferrer">Learn to Sail · interaktiv trimvejledning (på engelsk)</a></li><li><a href="https://www.northsails.com/blogs/north-sails-blog/sa-nemt-trimmes-storsejlet" target="_blank" rel="noopener noreferrer">North Sails · Så nemt trimmes storsejlet</a></li><li><a href="https://www.northsails.com/blogs/north-sails-blog/sa-nemt-trimmes-genua-og-fok" target="_blank" rel="noopener noreferrer">North Sails · Så nemt trimmes genua og fok</a></li><li><a href="https://dansksejlunion.dk/viden-og-vedligeholdelse/rig-og-sejl/trimguide-til-forsejl" target="_blank" rel="noopener noreferrer">Dansk Sejlunion · Trimguide til forsejl</a></li><li><a href="https://dansksejlunion.dk/viden-og-vedligeholdelse/rig-og-sejl/trimguide-til-storsejl" target="_blank" rel="noopener noreferrer">Dansk Sejlunion · Trimguide til storsejl, inkl. rullestorsejl</a></li><li><a href="https://dansksejlunion.dk/kapsejlads/kom-godt-i-gang/trimguide" target="_blank" rel="noopener noreferrer">Dansk Sejlunion · Trimguide til kryds og læns</a></li><li><a href="#view-boat" data-guide-view="boat">Manualer til rig og udstyr under <span data-vessel-name>Grace</span> · teknik</a></li><li><a href="https://www.dmi.dk/vejr-og-atmosfare/temaforside-vind/beaufortskalaen" target="_blank" rel="noopener noreferrer">DMI · Beaufortskalaen</a></li></ul></div>
 </section>
@@ -1640,7 +1663,7 @@ dialog{border:none;border-radius:16px;padding:0;width:min(760px,calc(100vw - 24p
             <li><code>trip-sync.mjs</code> håndterer Firebase-login og synkroniserer afsluttede sejladser mellem enheder.</li>
             <li><code>sw.js</code> er appens service worker. Den gemmer appfilerne, så appen kan åbnes uden internet, og klargør nye versioner til installation.</li>
           </ul>
-          <p>De fire filer indeholder tilsammen <strong id="app-source-line-count">9.226</strong> linjer med indhold, inklusive kommentarer og indlejret CSS. Manifestet og appikonerne bruges også, når appen føjes til hjemmeskærmen.</p>
+          <p>De fire filer indeholder tilsammen <strong id="app-source-line-count">9.250</strong> linjer med indhold, inklusive kommentarer og indlejret CSS. Manifestet og appikonerne bruges også, når appen føjes til hjemmeskærmen.</p>
           <h3 id="about-github-firebase" class="guide-icon-heading"><span class="guide-icon" aria-hidden="true">⌘&#xfe0e;</span>Opsætning af GitHub Pages og Firebase</h3>
           <h4 class="guide-icon-heading"><span class="guide-icon" aria-hidden="true">◉&#xfe0e;</span>Hvis en anden vil bruge appen</h4>
           <p>Del <a href="https://frederiksen-b.github.io/grace-logbog/">https://frederiksen-b.github.io/grace-logbog/</a>. Modtageren kan åbne appen direkte i sin browser og begynde at føre sin egen logbog <strong>uden en GitHub-konto eller et Firebase-login</strong>. Sejladserne gemmes i den browser, hvor de registreres.</p>
@@ -8061,9 +8084,9 @@ const GraceTrim=(()=>{
   if(waves&&speed>=1.6&&speed<10.8){lead+=' I krap sø kan en lidt rundere profil hjælpe båden gennem bølgerne, hvis det ikke øger krængningen for meget.';if(speed<8)balance+=' Hold fremdrift gennem søen frem for at klemme højden.'}else if(waves&&speed>=10.8){lead+=' Urolig sø øger belastning og krav til kontrol; reb eller vælg beskyttet farvand tidligere.'}
   if(angle>=135&&speed<13.9)code='Code 0 er ikke et standardvalg til dyb slør eller læns; kontrollér sejlmagerens anbefalede kursområde.';
   if(speed>=8&&speed<13.9&&angle>=90)vang+=' Hold bommen fra at slå opad på rum kurs; aflast sikkert i pust.';
-  const recommendation=reefRecommendation(speed,angle,waves,gust);reef=recommendation.label+'. Se rebmærkerne nedenfor.';
+  const recommendation=reefRecommendation(speed,angle,waves,gust);reef=recommendation.label+'. Se vejledningen til rebmærker.';
   if(recommendation.stop){
-   priority='Udsæt afgang';level='danger';lead='De valgte vindforhold er for voldsomme til en almindelig tursejladsanbefaling. Se rebboksen nedenfor.';
+   priority='Udsæt afgang';level='danger';lead='De valgte vindforhold er for voldsomme til en almindelig tursejladsanbefaling. Se vejledningen til rebning.';
    shape='Ingen almindelig sejlfacon anbefales.';outhaul='Aflast før rulning; brug ikke kraft til at tvinge rullesystemet.';
    halyard='Undgå rigjusteringer under hård belastning.';jibHalyard='Undgå rigjusteringer under hård belastning.';
    vang='Hold bommen under kontrol; aflast før ændringer.';twist='Reducér sejlareal frem for at fintrimme.';
@@ -8329,8 +8352,9 @@ const GraceTrim=(()=>{
  document.getElementById('trim-show-plan').addEventListener('click',()=>{
   const step=plan[0];
   if(active===null&&step)selectLine(lines.findIndex(item=>item.id===step.line));
-  by('trim-lines-title').focus({preventScroll:true});
-  root.scrollIntoView({block:'start'});
+   const heading=by('trim-diagram-heading');
+   heading.focus({preventScroll:true});
+   heading.scrollIntoView({block:'start'});
  });
  for(const button of actions)button.addEventListener('click',()=>{
   manualDirection=true;mode=button.dataset.lineAction;
@@ -8740,7 +8764,7 @@ const GraceTrim=(()=>{
  window.GraceSejlerkalender={show(){if(!refresh)refresh=initialize();else refresh();}};
 })();
 </script>
-<script src="./webapp.js?v=20261227-36" defer></script>
-<script type="module" src="./trip-sync.mjs?v=20261227-36"></script>
+<script src="./webapp.js?v=20261227-37" defer></script>
+<script type="module" src="./trip-sync.mjs?v=20261227-37"></script>
 </body>
 </html>
