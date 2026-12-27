@@ -14,6 +14,9 @@ function spoken(value) {
 
 function renderProfile(profile) {
   const vessel = profile.vessel || '___';
+  const displayName = profile.vessel || 'Grace';
+  get('sidebar-vessel').textContent = displayName.toLocaleUpperCase('da-DK');
+  get('sidebar-companion').textContent = displayName + ' Companion';
   const type = profile.type || '___';
   get('profile-vessel-display').textContent = vessel;
   get('profile-type-display').textContent = type;
