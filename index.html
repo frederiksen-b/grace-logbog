@@ -543,7 +543,7 @@ dialog{border:none;border-radius:16px;padding:0;width:min(760px,calc(100vw - 24p
 .analysis-trip-picker summary::marker,.analysis-trip-picker summary::-webkit-details-marker{display:none}
 .analysis-trip-picker summary::after{content:'▾';margin-left:auto;color:var(--blue)}
 #analysis-trip-value,.trip-picker-option{display:flex;align-items:baseline;gap:4px 8px;flex-wrap:wrap}
-.trip-picker-date{font-size:1rem;font-weight:650;white-space:nowrap}
+.trip-picker-date{font-size:1rem;font-weight:650;white-space:normal;overflow-wrap:anywhere;flex:0 0 100%}
 .trip-picker-detail{font-size:.83rem;font-weight:400;color:var(--muted)}
 .analysis-trip-options{position:absolute;z-index:4;width:100%;max-height:min(350px,50vh);overflow:auto;background:var(--white);border:1px solid var(--line);border-radius:8px;box-shadow:0 6px 16px #102d4022}
 .analysis-trip-options .trip-picker-option{border:0;border-radius:0;border-bottom:1px solid var(--line)}
@@ -611,7 +611,7 @@ dialog{border:none;border-radius:16px;padding:0;width:min(760px,calc(100vw - 24p
 .analysis-line-key.forecast{border-top-style:dashed}
 .analysis-hour{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:end}
 .analysis-hour-values{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
-.trip-picker-crew{flex:0 0 100%;font-size:.83rem;color:var(--muted);font-weight:400}
+.trip-picker-crew{font-size:.83rem;color:var(--muted);font-weight:400}
 .note-card-top>.buttons{margin-left:auto}
 .datetime-parts>input[type="date"],.datetime-parts select,.datetime-parts>.button{height:40px;box-sizing:border-box}
 .datetime-parts>input[type="date"]{min-width:0}
@@ -1332,6 +1332,9 @@ dialog{border:none;border-radius:16px;padding:0;width:min(760px,calc(100vw - 24p
 .route-plan>.field{margin-top:7px}
 .edit-trip-measurements{margin:0 0 14px;padding:12px;border:1px solid var(--line);border-radius:8px}
 .edit-trip-measurements[hidden]{display:none}
+#edit-trip-compass-slot{margin-top:12px}
+#trip-legacy-wind-slot:not(:has(> .wind-own-section)){display:none}
+#edit-trip-compass-slot .wind-own-section{box-sizing:border-box}
 .edit-trip-measurements>summary{display:flex;align-items:center;gap:7px;cursor:pointer;list-style:none;color:var(--nav);font-weight:650;font-size:1rem;min-height:26px}
 .edit-trip-measurements>summary::-webkit-details-marker{display:none}
 .edit-trip-measurements>summary::before{content:"";flex-shrink:0;width:7px;height:7px;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(45deg);margin:0 3px 4px 1px}
@@ -1457,7 +1460,7 @@ dialog{border:none;border-radius:16px;padding:0;width:min(760px,calc(100vw - 24p
     <button type="button" data-view="data"><span class="nav-icon" aria-hidden="true">⇩</span><span id="backup-nav-alert" class="backup-nav-alert" aria-label="Sikkerhedskopi anbefales" title="Sikkerhedskopi anbefales" hidden>!</span><span class="nav-label">Sikkerhedskopiering</span></button>
     <button type="button" data-view="help"><span class="nav-icon" aria-hidden="true">ⓘ</span> <span class="nav-label">Om appen</span></button>
   </nav>
-  <button type="button" class="sidefoot" id="sidebar-update" title="Søg efter en opdatering"><strong id="sidebar-companion" data-app-name>Grace Companion</strong><span class="offline"><span>Version <span id="app-version">3.5.115</span></span></span></button>
+  <button type="button" class="sidefoot" id="sidebar-update" title="Søg efter en opdatering"><strong id="sidebar-companion" data-app-name>Grace Companion</strong><span class="offline"><span>Version <span id="app-version">3.5.116</span></span></span></button>
 </aside>
 <main>
   <div id="storage-warning" class="notice error" role="alert" hidden></div>
@@ -1664,7 +1667,6 @@ dialog{border:none;border-radius:16px;padding:0;width:min(760px,calc(100vw - 24p
                 <p id="annual-range-popup-route"></p>
                 <p><strong id="annual-range-popup-distance"></strong></p>
                 <p class="small" id="annual-range-popup-span"></p>
-                <p class="small" id="annual-range-popup-crew" hidden></p>
               </div>
               <div class="annual-range-popup-nav">
                 <button type="button" class="button compact" id="annual-range-previous" aria-label="Forrige sejlads">←</button>
@@ -2096,7 +2098,7 @@ dialog{border:none;border-radius:16px;padding:0;width:min(760px,calc(100vw - 24p
             <li><code>trip-sync.mjs</code> håndterer Firebase-login og synkroniserer afsluttede sejladser mellem enheder.</li>
             <li><code>sw.js</code> er appens service worker. Den gemmer appfilerne, så appen kan åbnes uden internet, og klargør nye versioner til installation.</li>
           </ul>
-          <p>De fire filer indeholder tilsammen <strong id="app-source-line-count">10.863</strong> linjer med indhold, inklusive kommentarer og indlejret CSS. Manifestet og appikonerne bruges også, når appen føjes til hjemmeskærmen.</p>
+          <p>De fire filer indeholder tilsammen <strong id="app-source-line-count">10.874</strong> linjer med indhold, inklusive kommentarer og indlejret CSS. Manifestet og appikonerne bruges også, når appen føjes til hjemmeskærmen.</p>
           <h3 id="about-github-firebase" class="guide-icon-heading"><span class="guide-icon" aria-hidden="true">⌘&#xfe0e;</span>Opsætning af GitHub Pages og Firebase</h3>
           <h4 class="guide-icon-heading"><span class="guide-icon" aria-hidden="true">◉&#xfe0e;</span>Hvis en anden vil bruge appen</h4>
           <p>Del <a href="https://frederiksen-b.github.io/grace-logbog/">https://frederiksen-b.github.io/grace-logbog/</a>. Modtageren kan åbne appen direkte i sin browser og begynde at føre sin egen logbog <strong>uden en GitHub-konto eller et Firebase-login</strong>. Sejladserne gemmes i den browser, hvor de registreres.</p>
@@ -2317,9 +2319,11 @@ service cloud.firestore {
         <summary>Egne målinger af vind og fart <span class="small" id="edit-trip-measurement-count"></span></summary>
         <div id="edit-trip-measurement-rows"></div>
         <button type="button" class="button compact" id="edit-trip-add-measurement">＋ Vind og fart</button>
+        <div id="edit-trip-compass-slot"></div>
       </details>
         <div class="form-grid three">
-          <section class="wind-own-section full" aria-label="Manuel vindregistrering">
+          <div id="trip-legacy-wind-slot" class="full">
+          <section class="wind-own-section full" id="trip-own-wind-section" aria-label="Manuel vindregistrering">
           <div class="wind-source-heading"><h4 class="wind-own-head">Egne vindobservationer</h4><span class="wind-source-chip own">Manuelt indtastet</span></div>
           <div class="wind-layout full">
           <div class="field wind-picker">
@@ -2355,6 +2359,7 @@ service cloud.firestore {
           </section></div>
           </div>
           </section>
+          </div>
           <div class="dmi-grid dmi-compact-grid full">
             <div class="dmi-box">
               <div class="dmi-heading"><div class="wind-source-heading"><strong>Afgang</strong><span class="wind-source-chip station">DMI · Observationer</span></div></div>
@@ -3826,7 +3831,7 @@ function appendDieselThroughputDetails(content,{fills,capacity}){
  const rows=el('ul');rows.tabIndex=0;rows.setAttribute('aria-label','Optankninger bag dieselmåleren');
  for(const fill of fills){
   const name=fill.trip?routeText(fill.trip):(fill.place||'Selvstændig optankning');
-  const item=el('li');item.append(el('small','',dformat(fill.at)),el('div','',name),el('strong','',unit(fill.litres,'l',2)));
+  const item=el('li');item.append(el('small','',tripDateWithCrew(fill.trip,fill.at)),el('div','',name),el('strong','',unit(fill.litres,'l',2)));
   rows.append(item);
  }
  content.append(rows);
@@ -3937,7 +3942,7 @@ function buildAnnualKpiDetails(card,list,[key,field,formatValue,explanation],ope
    const rows=el('ul');rows.tabIndex=0;rows.setAttribute('aria-label','Sejladser i nøgletallet');
    for(const trip of included){
     const item=el('li'),value=formatValue(trip);
-    item.append(el('small','',dformat(trip.depart)),el('div','',routeText(trip)));
+    item.append(el('small','',tripDateWithCrew(trip)),el('div','',routeText(trip)));
     if(value)item.append(el('strong','',value));
     rows.append(item);
    }
@@ -3959,6 +3964,10 @@ function refreshYears(){
 function routeNames(e){const points=(e.routePoints??[]).map(p=>p.name),legacy=e.via&&!points.some(name=>GraceLog.nameKey(name)===GraceLog.nameKey(e.via))?e.via:'';return [e.from,legacy,...points,e.to].filter(Boolean);}
 function routeDisplayName(name){const value=String(name??'');return /^GPS[- ]position(?:\s*·\s*\d[^\n]*)?$/i.test(value.trim())?'GPS position':displayPlaceCoordinates(value);}
 function routeText(e){return routeNames(e).map(routeDisplayName).join(" → ");}
+function tripDateWithCrew(trip,date=trip?.depart,format=dformat){
+ const name=typeof trip?.crew==='string'?trip.crew.trim().replace(/\s+/g,' '):'';
+ return format(date)+(name?' · '+name:'');
+}
 function gpsAccuracyText(accuracy){return Number.isFinite(accuracy)?' · Anslået positionsusikkerhed: ca. '+fmt(accuracy,0)+' m':'';}
 function appendGpsAccuracyInfo(host,points){
  if(!points.some(p=>p.position&&Number.isFinite(p.accuracy)))return;
@@ -4345,13 +4354,10 @@ function renderAnnualRangePopup(hit,segment){
  popup.hidden=!segment;
  if(!segment)return;
  const {trip,start,end,number,color}=segment;
- $('annual-range-popup-title').textContent='Sejlads '+number+' · '+dformat(trip.depart);
+ $('annual-range-popup-title').textContent='Sejlads '+number+' · '+tripDateWithCrew(trip);
  $('annual-range-popup-route').textContent=routeText(trip);
  $('annual-range-popup-distance').textContent=unit(trip.distance,'sm',2)+' sejlet';
  $('annual-range-popup-span').textContent='På radiuslinjen: '+fmt(start,2)+'–'+unit(end,'sm',2);
- const crew=$('annual-range-popup-crew'),names=trip.crew?.trim()??'';
- crew.textContent=names?'Besætning: '+names:'';
- crew.hidden=!names;
  $('annual-range-previous').disabled=number===1;
  $('annual-range-next').disabled=number===hit.segments.length;
  popup.style.setProperty('--segment-color',color);
@@ -4574,7 +4580,7 @@ function renderAnnualForecastChart(list,quality,year,trip=null){
  actions.hidden=!trip;
  $('annual-forecast-back').onclick=()=>{renderAnnualForecastChart(list,quality,year);updateAnnualForecastSelection();};
  $('annual-forecast-analysis').onclick=()=>{if(trip){showAnalysis(trip);$('view-analysis').scrollIntoView({block:'start'});}};
- $('annual-forecast-chart-title').textContent=trip?'Prognosefejl pr. time · '+dformat(trip.depart)+' · '+routeText(trip):year?'Prognosefejl pr. måned i '+year+' (gns. fejl uanset retning)':'Prognosefejl pr. år (gns. fejl uanset retning)';
+ $('annual-forecast-chart-title').textContent=trip?'Prognosefejl pr. time · '+tripDateWithCrew(trip)+' · '+routeText(trip):year?'Prognosefejl pr. måned i '+year+' (gns. fejl uanset retning)':'Prognosefejl pr. år (gns. fejl uanset retning)';
  $('annual-forecast-chart-explanation').textContent=trip?'Søjlerne viser den absolutte forskel mellem vejrudsigt og DMI-måling i hver time. Vælg en time for at se de bagvedliggende værdier. De stiplede linjer viser sejladsens gennemsnit.':'Søjlerne viser den gennemsnitlige absolutte prognosefejl. De stiplede linjer viser gennemsnittene for det valgte tidsrum. Vælg en periode, eller vælg en sejlads nedenfor for at se dens fejl time for time.';
  const periods=trip?annualForecastTripHours(trip):annualForecastPeriods(list,quality,year);
  const averages=trip?forecastAccuracy(trip):quality;
@@ -4643,7 +4649,7 @@ function renderAnnualForecast(list,year){
    const worst=el('ol');
    for(const [index,row] of trips.slice(0,5).entries()){
     const item=el('li'),button=el('button','button compact annual-forecast-trip');button.type='button';
-    const date=dformat(row.trip.depart),route=routeText(row.trip),score=unit1(row.mean,'m/s'),hourText=row.count+' '+(row.count===1?'time':'timer');
+    const date=tripDateWithCrew(row.trip),route=routeText(row.trip),score=unit1(row.mean,'m/s'),hourText=row.count+' '+(row.count===1?'time':'timer');
     const tripLabel=el('span','forecast-trip-route'),values=el('span','forecast-trip-score');
     tripLabel.append(el('span','forecast-trip-date',date),el('span','',route));
     values.append(el('strong','',score),el('small','',hourText));
@@ -4750,7 +4756,7 @@ function annualSpeedMean(rows){return rows.length?rows.reduce((sum,row)=>sum+row
 function renderAnnualSpeed(list,year){
  const rows=annualSpeedRows(list),top=rows[0]?.speed??null,mean=annualSpeedMean(rows),speedText=n=>n===null?'–':fmt(n,2);
  const metrics=$('annual-speed-metrics'),content=$('annual-speed-content');
- metrics.replaceChildren(stat('Højeste registrerede fart',speedText(top),top===null?'':'kn',rows.length?dformat(rows[0].trip.depart):'Ingen målinger'),
+ metrics.replaceChildren(stat('Højeste registrerede fart',speedText(top),top===null?'':'kn',rows.length?tripDateWithCrew(rows[0].trip):'Ingen målinger'),
   stat('Gns. af sejladsernes maksfart',speedText(mean),mean===null?'':'kn','Én højeste fart pr. sejlads'),
   stat('Sejladser med fartmålinger',rows.length+' / '+list.length,'',list.length?fmt(rows.length/list.length*100,0)+' % af sejladserne':'Ingen sejladser'));
  content.hidden=!rows.length;$('annual-speed-empty').hidden=!!rows.length;
@@ -4783,9 +4789,9 @@ function renderAnnualSpeed(list,year){
    for(const [i,row] of subset.slice(0,5).entries()){
     const item=el('li'),button=el('button','button compact annual-forecast-trip');button.type='button';
     const route=el('span','forecast-trip-route'),score=el('span','forecast-trip-score');
-    route.append(el('span','forecast-trip-date',dformat(row.trip.depart)),el('span','',routeText(row.trip)));
+    route.append(el('span','forecast-trip-date',tripDateWithCrew(row.trip)),el('span','',routeText(row.trip)));
     score.append(el('strong','',unit(row.speed,'kn',2)));
-    button.setAttribute('aria-label',dformat(row.trip.depart)+' · '+routeText(row.trip)+' · Maksfart '+unit(row.speed,'kn',2)+' · Vis detaljer');
+    button.setAttribute('aria-label',tripDateWithCrew(row.trip)+' · '+routeText(row.trip)+' · Maksfart '+unit(row.speed,'kn',2)+' · Vis detaljer');
     button.append(el('span','forecast-rank',String(i+1)),route,score);
     button.addEventListener('click',()=>showTrip(row.trip));item.append(button);list.append(item);
    }
@@ -7526,6 +7532,7 @@ function openForm(e=null,phase='',onlyWeather=false,noteField=''){
  form.dataset.unifiedVia=String(unifiedVia);$('legacy-via-field').hidden=unifiedVia;
  const editMeasurements=phase!=='start'&&!weatherOnly;
  form.dataset.measurementEditor=String(editMeasurements);$('edit-trip-measurements').hidden=!editMeasurements;
+ $(editMeasurements?'edit-trip-compass-slot':'trip-legacy-wind-slot').append($('trip-own-wind-section'));
  $('edit-trip-measurements').open=editMeasurements&&phase!=='finish'&&!foldedEditor;$('trip-planned-destination').open=false;
  $('delete-edit-trip').hidden=!e||!!phase||weatherOnly;
  if($('detail-dialog').open)$('detail-dialog').close();
@@ -8110,7 +8117,11 @@ function analysisTripLabel(e){
 }
 function renderAnalysisTripPicker(list,selected){
  const current=$('analysis-trip-value'),options=$('analysis-trip-options');
- const tripText=e=>[el('span','trip-picker-date',dformat(e.depart)),el('span','trip-picker-detail',analysisTripLabel(e).slice(11)),...(e.crew?[el('span','trip-picker-crew',e.crew)]:[])];
+ const tripText=e=>{
+  const date=el('span','trip-picker-date',dformat(e.depart)),crew=typeof e.crew==='string'?e.crew.trim():'';
+  if(crew)date.append(el('span','trip-picker-crew',' · '+crew));
+  return [date,el('span','trip-picker-detail',analysisTripLabel(e).slice(11))];
+ };
  current.replaceChildren(...(selected?tripText(selected):['Ingen sejladser']));
  options.replaceChildren(...list.map(e=>{
    const option=el('button','button trip-picker-option');option.type='button';option.dataset.id=e.id;
@@ -9559,7 +9570,7 @@ $('refuel-export').addEventListener('click',()=>{
   ...records.map(r=>[r.at,r.place,decimal(r.litres),decimal(r.meter),decimal(r.capacity),r.full?'Ja':'Nej',r.kind])];
  download(GraceVessel.filename+'-Companion-optankninger-'+csvTimestamp()+'.csv','text/csv;charset=utf-8','\uFEFF'+rows.map(r=>r.map(cell).join(';')).join('\r\n'));
 });
-function backupTripLabel(trip){return [dtformat(trip.depart),routeText(trip)].filter(Boolean).join(' · ');}
+function backupTripLabel(trip){return [tripDateWithCrew(trip,trip.depart,dtformat),routeText(trip)].filter(Boolean).join(' · ');}
 function renderBackupChanges(){
  const panel=$('backup-change-list');
  if(!$('backup-change-details').open)return;
@@ -10409,7 +10420,7 @@ const GraceTrim=(()=>{
  window.GraceSejlerkalender={show(){if(!refresh)refresh=initialize();else refresh();}};
 })();
 </script>
-<script src="./webapp.js?v=20261227-65" defer></script>
-<script type="module" src="./trip-sync.mjs?v=20261227-65"></script>
+<script src="./webapp.js?v=20261227-66" defer></script>
+<script type="module" src="./trip-sync.mjs?v=20261227-66"></script>
 </body>
 </html>
