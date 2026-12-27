@@ -199,12 +199,6 @@ dialog{border:none;border-radius:16px;padding:0;width:min(760px,calc(100vw - 24p
 .dmi-compact-grid .dmi-result>.small{font-size:.77rem;line-height:1.35;color:#335e72;overflow-wrap:anywhere}
 .dmi-compact-grid .dmi-status{font-size:.78rem;line-height:1.35}
 .dmi-compact-grid .dmi-status:empty{display:none}
-.dmi-compact-grid .own-pressure{padding:7px 9px;margin:0}
-.dmi-compact-grid .own-pressure>.field{display:grid;grid-template-columns:minmax(0,1fr) minmax(82px,110px);align-items:center;gap:4px 7px}
-.dmi-compact-grid .own-pressure>.field>label:first-child{font-size:.82rem;line-height:1.35}
-.dmi-compact-grid .own-pressure input[data-number-field]{padding:6px 8px;min-height:34px;min-width:0;font-variant-numeric:tabular-nums}
-.dmi-compact-grid .own-pressure .checkline,.dmi-compact-grid .own-pressure .help{grid-column:1/-1}
-.dmi-compact-grid .own-pressure .help{font-size:.76rem;line-height:1.35}
 .dmi-settings{border:1px solid #c9dde4;background:#f8fbfc;border-radius:7px;min-width:0}
 .dmi-settings summary{padding:6px 8px;display:flex;align-items:center;gap:6px;cursor:pointer;color:var(--blueDark);font-size:.84rem;font-weight:600;line-height:1.35;list-style:none}
 .dmi-settings summary::-webkit-details-marker{display:none}
@@ -218,7 +212,7 @@ dialog{border:none;border-radius:16px;padding:0;width:min(760px,calc(100vw - 24p
 .dmi-setting-auto .checkline input{width:17px;height:17px;min-height:0;accent-color:var(--blue)}
 /* On wide screens, line up corresponding values without reserving blank rows
    when neither card has data. */
-@media(min-width:851px){@supports(grid-template-rows:subgrid){.dmi-compact-grid:has(.dmi-result:not([hidden])){grid-template-rows:repeat(10,auto);row-gap:5px;align-items:stretch}.dmi-compact-grid:has(.dmi-result:not([hidden])) .dmi-box{grid-row:1/span 10;grid-template-rows:subgrid;row-gap:5px;align-items:start}.dmi-compact-grid:has(.dmi-result:not([hidden])) .dmi-box>.dmi-heading{grid-row:1}.dmi-compact-grid:has(.dmi-result:not([hidden])) .dmi-box>.dmi-harbour-summary{grid-row:2}.dmi-compact-grid:has(.dmi-result:not([hidden])) .dmi-box>.dmi-nearest{grid-row:3}.dmi-compact-grid:has(.dmi-result:not([hidden])) .dmi-box>.dmi-result{grid-row:4/span 4;grid-template-rows:subgrid;row-gap:4px;align-self:stretch}.dmi-compact-grid:has(.dmi-result:not([hidden])) .dmi-result>.dmi-readings{grid-row:1/span 3;grid-template-rows:subgrid;row-gap:4px}.dmi-compact-grid:has(.dmi-result:not([hidden])) .dmi-result>.small{grid-row:4}.dmi-compact-grid:has(.dmi-result:not([hidden])) .dmi-box>.dmi-status{grid-row:8}.dmi-compact-grid:has(.dmi-result:not([hidden])) .dmi-box>.own-pressure{grid-row:9;align-self:stretch}.dmi-compact-grid:has(.dmi-result:not([hidden])) .dmi-box>.dmi-settings{grid-row:10;align-self:start}}}
+@media(min-width:851px){@supports(grid-template-rows:subgrid){.dmi-compact-grid:has(.dmi-result:not([hidden])){grid-template-rows:repeat(9,auto);row-gap:5px;align-items:stretch}.dmi-compact-grid:has(.dmi-result:not([hidden])) .dmi-box{grid-row:1/span 9;grid-template-rows:subgrid;row-gap:5px;align-items:start}.dmi-compact-grid:has(.dmi-result:not([hidden])) .dmi-box>.dmi-heading{grid-row:1}.dmi-compact-grid:has(.dmi-result:not([hidden])) .dmi-box>.dmi-harbour-summary{grid-row:2}.dmi-compact-grid:has(.dmi-result:not([hidden])) .dmi-box>.dmi-nearest{grid-row:3}.dmi-compact-grid:has(.dmi-result:not([hidden])) .dmi-box>.dmi-result{grid-row:4/span 4;grid-template-rows:subgrid;row-gap:4px;align-self:stretch}.dmi-compact-grid:has(.dmi-result:not([hidden])) .dmi-result>.dmi-readings{grid-row:1/span 3;grid-template-rows:subgrid;row-gap:4px}.dmi-compact-grid:has(.dmi-result:not([hidden])) .dmi-result>.small{grid-row:4}.dmi-compact-grid:has(.dmi-result:not([hidden])) .dmi-box>.dmi-status{grid-row:8}.dmi-compact-grid:has(.dmi-result:not([hidden])) .dmi-box>.dmi-settings{grid-row:9;align-self:start}}}
 @media(max-width:420px){.dmi-compact-grid .dmi-box{padding:9px;gap:5px}.dmi-compact-grid .dmi-reading>strong{font-size:.9rem}.dmi-settings summary{padding:7px 8px}}
 @media(max-width:520px){.sea-choices{grid-template-columns:repeat(3,minmax(0,1fr))}.guide-grid{grid-template-columns:1fr}.guide-grid .wide{grid-column:auto}}@media(max-width:380px){.sea-choices{grid-template-columns:repeat(2,minmax(0,1fr))}}
 
@@ -275,7 +269,7 @@ dialog{border:none;border-radius:16px;padding:0;width:min(760px,calc(100vw - 24p
 .wind-source-info dt{font-weight:650;color:var(--deep)}
 .wind-source-info dd{margin:0 0 4px;color:var(--muted)}
 .wind-own-head{margin:4px 0 0;font-size:.95rem;color:var(--nav)}
-.wind-own-section{grid-column:1/-1;border:1px solid #e3d6ba;border-radius:10px;padding:13px;background:#fffcf6;display:grid;gap:10px}
+.wind-own-section{grid-column:1/-1;border:1px solid var(--line);border-radius:8px;padding:11px;background:#f7fafb;display:grid;gap:8px}
 .wind-own-section .wind-layout{width:100%;margin:0}
 #trip-form[data-measurement-editor="true"] .wind-own-section{width:fit-content;max-width:100%;min-width:0;justify-self:start;padding:9px 12px;gap:5px}
 #trip-form[data-measurement-editor="true"] .wind-own-section .wind-layout{grid-template-columns:minmax(0,1fr);gap:0}
@@ -1332,9 +1326,38 @@ dialog{border:none;border-radius:16px;padding:0;width:min(760px,calc(100vw - 24p
 .route-plan>.field{margin-top:7px}
 .edit-trip-measurements{margin:0 0 14px;padding:12px;border:1px solid var(--line);border-radius:8px}
 .edit-trip-measurements[hidden]{display:none}
-#edit-trip-compass-slot{margin-top:12px}
-#trip-legacy-wind-slot:not(:has(> .wind-own-section)){display:none}
-#edit-trip-compass-slot .wind-own-section{box-sizing:border-box}
+.edit-trip-measurements{container-type:inline-size}
+.edit-measurement-layout{display:grid;gap:8px;align-items:start;margin:5px 0 8px;min-width:0}
+#edit-trip-measurement-rows,#edit-trip-compass-slot{min-width:0}
+#trip-legacy-wind-slot{display:grid;gap:10px;min-width:0}
+#trip-legacy-wind-slot:not(:has(> .wind-own-section,> .own-pressure-grid)){display:none}
+#trip-form[data-measurement-editor="true"] #edit-trip-compass-slot .wind-own-section{box-sizing:border-box;width:fit-content;max-width:100%;padding:7px 8px;gap:4px;background:#f7fafb;border-color:var(--line)}
+#trip-form[data-measurement-editor="true"] #edit-trip-compass-slot .wind-source-heading{display:none}
+#trip-form[data-measurement-editor="true"] #edit-trip-compass-slot .wind-picker{gap:4px;min-width:0}
+#trip-form[data-measurement-editor="true"] #edit-trip-compass-slot .compass-controls{gap:7px}
+#trip-form[data-measurement-editor="true"] #edit-trip-compass-slot .compass-rose{width:126px}
+#trip-form[data-measurement-editor="true"] #edit-trip-compass-slot .compass-choice{width:36px;height:36px;font-size:.81rem}
+#trip-form[data-measurement-editor="true"] #edit-trip-compass-slot .compass-star,#edit-trip-compass-slot .compass-needle{width:30px;height:30px}
+#trip-form[data-measurement-editor="true"] #edit-trip-compass-slot .compass-extra .choice-button{font-size:.77rem;min-height:32px;padding:4px 7px}
+.wind-own-section .wind-source-chip.own{background:#e5edf0;color:var(--deep)}
+.own-pressure-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:10px;margin-top:8px;max-width:780px}
+.own-pressure-grid .own-pressure{margin:0;padding:8px 10px;border-color:var(--line);background:#f7fafb;min-width:0}
+.own-pressure-grid .own-pressure>.field{display:grid;grid-template-columns:minmax(0,1fr) minmax(80px,110px);align-items:center;gap:5px 9px}
+.own-pressure-grid .own-pressure label:first-child{font-size:.85rem;line-height:1.35}
+.own-pressure-grid .own-pressure input[data-number-field]{padding:6px 8px;min-height:36px;min-width:0;width:100%;font-variant-numeric:tabular-nums}
+.own-pressure-grid .own-pressure .checkline,.own-pressure-grid .own-pressure .help{grid-column:1/-1}
+.own-pressure-grid .own-pressure .help{font-size:.76rem;line-height:1.35}
+@container (min-width:820px){
+ .edit-measurement-layout{grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(235px,.78fr);gap:8px 14px}
+ #edit-trip-measurement-rows{display:contents}
+ #edit-trip-measurement-rows>.edit-measurement-record:first-child{display:contents}
+ #edit-trip-measurement-rows>.edit-measurement-record:first-child>.place-time-row{grid-column:1/-1;grid-row:1}
+ #edit-trip-measurement-rows>.edit-measurement-record:first-child>.form-grid{grid-column:1/3;grid-row:2;min-width:0;align-items:start}
+ #edit-trip-measurement-rows>.edit-measurement-record:first-child>.button{grid-column:1/3;grid-row:3;justify-self:start}
+ #edit-trip-measurement-rows>.edit-measurement-record:not(:first-child){grid-column:1/-1}
+ #edit-trip-compass-slot{grid-column:3;grid-row:2;align-self:start;margin:0}
+ #edit-trip-measurement-rows:empty+#edit-trip-compass-slot{grid-column:1/-1;grid-row:1}
+}
 .edit-trip-measurements>summary{display:flex;align-items:center;gap:7px;cursor:pointer;list-style:none;color:var(--nav);font-weight:650;font-size:1rem;min-height:26px}
 .edit-trip-measurements>summary::-webkit-details-marker{display:none}
 .edit-trip-measurements>summary::before{content:"";flex-shrink:0;width:7px;height:7px;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(45deg);margin:0 3px 4px 1px}
@@ -1460,7 +1483,7 @@ dialog{border:none;border-radius:16px;padding:0;width:min(760px,calc(100vw - 24p
     <button type="button" data-view="data"><span class="nav-icon" aria-hidden="true">⇩</span><span id="backup-nav-alert" class="backup-nav-alert" aria-label="Sikkerhedskopi anbefales" title="Sikkerhedskopi anbefales" hidden>!</span><span class="nav-label">Sikkerhedskopiering</span></button>
     <button type="button" data-view="help"><span class="nav-icon" aria-hidden="true">ⓘ</span> <span class="nav-label">Om appen</span></button>
   </nav>
-  <button type="button" class="sidefoot" id="sidebar-update" title="Søg efter en opdatering"><strong id="sidebar-companion" data-app-name>Grace Companion</strong><span class="offline"><span>Version <span id="app-version">3.5.116</span></span></span></button>
+  <button type="button" class="sidefoot" id="sidebar-update" title="Søg efter en opdatering"><strong id="sidebar-companion" data-app-name>Grace Companion</strong><span class="offline"><span>Version <span id="app-version">3.5.117</span></span></span></button>
 </aside>
 <main>
   <div id="storage-warning" class="notice error" role="alert" hidden></div>
@@ -2098,7 +2121,7 @@ dialog{border:none;border-radius:16px;padding:0;width:min(760px,calc(100vw - 24p
             <li><code>trip-sync.mjs</code> håndterer Firebase-login og synkroniserer afsluttede sejladser mellem enheder.</li>
             <li><code>sw.js</code> er appens service worker. Den gemmer appfilerne, så appen kan åbnes uden internet, og klargør nye versioner til installation.</li>
           </ul>
-          <p>De fire filer indeholder tilsammen <strong id="app-source-line-count">10.874</strong> linjer med indhold, inklusive kommentarer og indlejret CSS. Manifestet og appikonerne bruges også, når appen føjes til hjemmeskærmen.</p>
+          <p>De fire filer indeholder tilsammen <strong id="app-source-line-count">10.905</strong> linjer med indhold, inklusive kommentarer og indlejret CSS. Manifestet og appikonerne bruges også, når appen føjes til hjemmeskærmen.</p>
           <h3 id="about-github-firebase" class="guide-icon-heading"><span class="guide-icon" aria-hidden="true">⌘&#xfe0e;</span>Opsætning af GitHub Pages og Firebase</h3>
           <h4 class="guide-icon-heading"><span class="guide-icon" aria-hidden="true">◉&#xfe0e;</span>Hvis en anden vil bruge appen</h4>
           <p>Del <a href="https://frederiksen-b.github.io/grace-logbog/">https://frederiksen-b.github.io/grace-logbog/</a>. Modtageren kan åbne appen direkte i sin browser og begynde at føre sin egen logbog <strong>uden en GitHub-konto eller et Firebase-login</strong>. Sejladserne gemmes i den browser, hvor de registreres.</p>
@@ -2316,10 +2339,13 @@ service cloud.firestore {
       </section>
       <section class="form-section" id="trip-weather-section"><h3>Vejr og søforhold</h3>
       <details id="edit-trip-measurements" class="edit-trip-measurements" hidden>
-        <summary>Egne målinger af vind og fart <span class="small" id="edit-trip-measurement-count"></span></summary>
-        <div id="edit-trip-measurement-rows"></div>
+        <summary>Egne målinger af vind, fart og lufttryk <span class="small" id="edit-trip-measurement-count"></span></summary>
+        <div class="edit-measurement-layout">
+          <div id="edit-trip-measurement-rows"></div>
+          <div id="edit-trip-compass-slot"></div>
+        </div>
         <button type="button" class="button compact" id="edit-trip-add-measurement">＋ Vind og fart</button>
-        <div id="edit-trip-compass-slot"></div>
+        <div id="edit-trip-pressure-slot"></div>
       </details>
         <div class="form-grid three">
           <div id="trip-legacy-wind-slot" class="full">
@@ -2327,7 +2353,7 @@ service cloud.firestore {
           <div class="wind-source-heading"><h4 class="wind-own-head">Egne vindobservationer</h4><span class="wind-source-chip own">Manuelt indtastet</span></div>
           <div class="wind-layout full">
           <div class="field wind-picker">
-            <span class="picker-label" id="wind-picker-label">Egen vindretning (vind fra)</span>
+            <span class="picker-label" id="wind-picker-label">Vindretning på turen (vind fra)</span>
             <select hidden id="windDirection" name="windDirection"><option value="">Ikke angivet</option><option>N</option><option>NØ</option><option>Ø</option><option>SØ</option><option>S</option><option>SV</option><option>V</option><option>NV</option><option>Skiftende</option></select>
             <div class="compass-controls" role="group" aria-labelledby="wind-picker-label">
               <div class="compass-rose">
@@ -2359,6 +2385,10 @@ service cloud.firestore {
           </section></div>
           </div>
           </section>
+          <div id="trip-own-pressure-section" class="own-pressure-grid" role="group" aria-label="Egne lufttryksmålinger">
+            <div class="own-pressure"><div class="field"><label for="pressure">Eget lufttryk ved afgang (hPa)</label><input id="pressure" name="pressure" type="text" data-number-field min="800" max="1100" step="any" inputmode="decimal" enterkeyhint="next"></div></div>
+            <div class="own-pressure"><div class="field"><label for="pressureArrival">Eget lufttryk ved ankomst (hPa)</label><input id="pressureArrival" name="pressureArrival" type="text" data-number-field min="800" max="1100" step="any" inputmode="decimal" enterkeyhint="next"><label class="checkline"><input id="auto-pressure" type="checkbox" checked>Samme som afgang</label><span class="help" id="pressure-help">Kopieret fra afgang – ikke målt ved ankomst.</span></div></div>
+          </div>
           </div>
           <div class="dmi-grid dmi-compact-grid full">
             <div class="dmi-box">
@@ -2371,7 +2401,6 @@ service cloud.firestore {
               </div>
               <div id="dmi-status" class="dmi-status" role="status" aria-live="polite"></div>
               
-              <div class="own-pressure"><div class="field"><label for="pressure">Eget lufttryk ved afgang (hPa)</label><input id="pressure" name="pressure" type="text" data-number-field min="800" max="1100" step="any" inputmode="decimal" enterkeyhint="next"></div></div>
               <details id="dmi-settings" class="dmi-settings">
                 <summary><span>Havn og DMI-indstillinger</span><span class="dmi-settings-mode" id="dmi-settings-mode">Automatisk</span></summary>
                 <div class="dmi-settings-content">
@@ -2391,7 +2420,6 @@ service cloud.firestore {
               </div>
               <div id="dmi-arr-status" class="dmi-status" role="status" aria-live="polite"></div>
               
-              <div class="own-pressure"><div class="field"><label for="pressureArrival">Eget lufttryk ved ankomst (hPa)</label><input id="pressureArrival" name="pressureArrival" type="text" data-number-field min="800" max="1100" step="any" inputmode="decimal" enterkeyhint="next"><label class="checkline"><input id="auto-pressure" type="checkbox" checked>Samme som afgang</label><span class="help" id="pressure-help">Kopieret fra afgang – ikke målt ved ankomst.</span></div></div>
               <details id="dmi-arr-settings" class="dmi-settings">
                 <summary><span>Havn og DMI-indstillinger</span><span class="dmi-settings-mode" id="dmi-arr-settings-mode">Automatisk</span></summary>
                 <div class="dmi-settings-content">
@@ -2402,7 +2430,7 @@ service cloud.firestore {
               </details>
             </div>
           </div>
-          <div id="dmi-delta" class="dmi-delta full" hidden></div><p class="help full">Eget lufttryk gemmes særskilt fra DMI.</p>
+          <div id="dmi-delta" class="dmi-delta full" hidden></div>
           <p class="dmi-note full">DMI · Observationer: stationsmålinger fra op til 40 km fra havnen. Vinddata vises samlet nedenfor med kilde og måleperioder. Stationsmålinger kan afvige fra forholdene i havnen.</p>
           <select hidden id="weather" name="weather"><option value="">Ikke angivet</option><option>Sol / klart</option><option>Let skyet</option><option>Delvist skyet</option><option>Overskyet</option><option>Regn</option><option>Byger</option><option>Tåge</option><option>Sne / slud</option><option>Torden</option><option>Skiftende</option></select>
           <input type="checkbox" id="auto-weather" hidden checked>
@@ -3616,11 +3644,12 @@ function numericFieldError(field){
 document.addEventListener('submit',event=>{
  for(const field of event.target.querySelectorAll('input[data-number-field]')){
   const foldedEditField=event.target.id==='trip-form'&&event.target.dataset.foldSections==='true'&&field.closest('[data-trip-folded]')&&!field.closest('[hidden],.legacy-wind-measurements');
-  if(!field.willValidate||(!field.getClientRects().length&&!foldedEditField))continue;
+  const ownMeasurementField=event.target.id==='trip-form'&&field.closest('#edit-trip-measurements')&&!field.closest('[hidden],.legacy-wind-measurements');
+  if(!field.willValidate||(!field.getClientRects().length&&!foldedEditField&&!ownMeasurementField))continue;
   const message=numericFieldError(field);
   if(!message)continue;
   event.preventDefault();event.stopImmediatePropagation();
-  if(foldedEditField)revealFoldedTripSection(field);
+  if(foldedEditField||ownMeasurementField)revealFoldedTripSection(field);
   field.setCustomValidity(message);field.reportValidity();field.setCustomValidity('');
   break;
  }
@@ -5544,9 +5573,8 @@ function setTripSectionFolding(enabled){
  }
 }
 function revealFoldedTripSection(field){
- if(form.dataset.foldSections!=='true')return;
  const section=field?.closest?.('[data-trip-folded]');
- if(section)setTripSectionFold(section,false);
+ if(form.dataset.foldSections==='true'&&section)setTripSectionFold(section,false);
  for(let parent=field?.parentElement;parent&&parent!==form;parent=parent.parentElement)if(parent.tagName==='DETAILS')parent.open=true;
 }
 form.addEventListener('invalid',event=>revealFoldedTripSection(event.target),true);
@@ -7531,9 +7559,12 @@ function openForm(e=null,phase='',onlyWeather=false,noteField=''){
  const unifiedVia=!!e&&phase!=='start'&&!weatherOnly;
  form.dataset.unifiedVia=String(unifiedVia);$('legacy-via-field').hidden=unifiedVia;
  const editMeasurements=phase!=='start'&&!weatherOnly;
- form.dataset.measurementEditor=String(editMeasurements);$('edit-trip-measurements').hidden=!editMeasurements;
- $(editMeasurements?'edit-trip-compass-slot':'trip-legacy-wind-slot').append($('trip-own-wind-section'));
- $('edit-trip-measurements').open=editMeasurements&&phase!=='finish'&&!foldedEditor;$('trip-planned-destination').open=false;
+ const showOwnMeasurements=phase!=='start';
+ form.dataset.measurementEditor=String(editMeasurements);$('edit-trip-measurements').hidden=!showOwnMeasurements;
+ $('edit-trip-add-measurement').hidden=!editMeasurements;
+ $(showOwnMeasurements?'edit-trip-compass-slot':'trip-legacy-wind-slot').append($('trip-own-wind-section'));
+ $(showOwnMeasurements?'edit-trip-pressure-slot':'trip-legacy-wind-slot').append($('trip-own-pressure-section'));
+ $('edit-trip-measurements').open=showOwnMeasurements&&phase!=='finish'&&!foldedEditor;$('trip-planned-destination').open=false;
  $('delete-edit-trip').hidden=!e||!!phase||weatherOnly;
  if($('detail-dialog').open)$('detail-dialog').close();
  form.reset();loadWaypointRows(e,unifiedVia);loadTripMeasurementEditor(editMeasurements?e:null);$('extra-wind-rows').replaceChildren();for(const o of e?.additionalWindObservations??[])addExtraWindRow(o);$('notes-followup').checked=e?.notesFollowUp===true;$('maintenance-followup').checked=e?.maintenanceFollowUp===true;$('wind').value='';$('gust').value='';$('ownWindOrigin').value='manual';editing=e?.id??null;destinationFollowsDeparture=!e;$('form-title').textContent=phase==='start'?'Start sejlads':phase==='finish'?'Afslut sejlads':e?'Redigér sejlads':'Ny sejlads';setError('');
@@ -7644,7 +7675,7 @@ function saveTrip(event){
   if(quickCompleted)void fetchQuickTripWeather(e.id);
   scheduleArchiveForecasts();
  }catch(e){const msg=e.message||'Kunne ikke gemme turen.',fuelError=/tank|diesel|brændstof/i.test(msg);if(quickPhase==='finish'&&!quickExpanded&&fuelError){quickExpanded=true;form.dataset.quickExpanded='true';$('quick-trip-expand').textContent='Vis færre felter';}if(form.dataset.foldSections==='true'){
-  const field=fuelError?'fuelAdded':/vind|fartmåling|måletidspunkt|bådens fart/i.test(msg)?'edit-trip-measurements':/sted undervejs|steder undervejs/i.test(msg)?'waypoint-rows':/motor|distance|tid undervejs/i.test(msg)?'distance':/afgang|ankomst|destination|besætning/i.test(msg)?'from':null;
+  const field=fuelError?'fuelAdded':/vind|fartmåling|måletidspunkt|bådens fart|lufttryk/i.test(msg)?'edit-trip-measurements':/sted undervejs|steder undervejs/i.test(msg)?'waypoint-rows':/motor|distance|tid undervejs/i.test(msg)?'distance':/afgang|ankomst|destination|besætning/i.test(msg)?'from':null;
   if(field){revealFoldedTripSection($(field));if(field==='edit-trip-measurements')$(field).open=true;}
  }setError(msg);if(fuelError&&quickPhase!=='start')$('fuelAdded').scrollIntoView({block:'center',behavior:'auto'});}
 }
@@ -9168,7 +9199,7 @@ function loadTripMeasurementEditor(trip){
 }
 function updateTripMeasurementCount(){
  const count=$('edit-trip-measurement-rows').childElementCount;
- $('edit-trip-measurement-count').textContent=count?'· '+count:'';
+ $('edit-trip-measurement-count').textContent=count?'· '+count+' vind-/fartsmåling'+(count===1?'':'er'):'';
 }
 function addTripMeasurementRow(record={}){
  const row=el('div','edit-measurement-record'),pair=el('div','place-time-row'),place=el('div','field obs-place-field');
@@ -10420,7 +10451,7 @@ const GraceTrim=(()=>{
  window.GraceSejlerkalender={show(){if(!refresh)refresh=initialize();else refresh();}};
 })();
 </script>
-<script src="./webapp.js?v=20261227-66" defer></script>
-<script type="module" src="./trip-sync.mjs?v=20261227-66"></script>
+<script src="./webapp.js?v=20261227-67" defer></script>
+<script type="module" src="./trip-sync.mjs?v=20261227-67"></script>
 </body>
 </html>
