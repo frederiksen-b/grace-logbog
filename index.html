@@ -998,7 +998,7 @@ dialog{border:none;border-radius:16px;padding:0;width:min(760px,calc(100vw - 24p
     <button type="button" data-view="data"><span class="nav-icon" aria-hidden="true">⇩</span><span id="backup-nav-alert" class="backup-nav-alert" aria-label="Sikkerhedskopi anbefales" title="Sikkerhedskopi anbefales" hidden>!</span><span>Sikkerhedskopiering</span></button>
     <button type="button" data-view="help"><span class="nav-icon" aria-hidden="true">ⓘ</span> Om appen</button>
   </nav>
-  <button type="button" class="sidefoot" id="sidebar-update" title="Søg efter en opdatering"><strong id="sidebar-companion" data-app-name>Grace Companion</strong><span class="offline"><span>Version <span id="app-version">3.5.72</span></span></span></button>
+  <button type="button" class="sidefoot" id="sidebar-update" title="Søg efter en opdatering"><strong id="sidebar-companion" data-app-name>Grace Companion</strong><span class="offline"><span>Version <span id="app-version">3.5.73</span></span></span></button>
 </aside>
 <main>
   <div id="storage-warning" class="notice error" role="alert" hidden></div>
@@ -1442,7 +1442,7 @@ dialog{border:none;border-radius:16px;padding:0;width:min(760px,calc(100vw - 24p
             <li><code>trip-sync.mjs</code> håndterer Firebase-login og synkroniserer afsluttede sejladser mellem enheder.</li>
             <li><code>sw.js</code> er appens service worker. Den gemmer appfilerne, så appen kan åbnes uden internet, og klargør nye versioner til installation.</li>
           </ul>
-          <p>De fire filer indeholder tilsammen <strong id="app-source-line-count">8.495</strong> linjer med indhold, inklusive kommentarer og indlejret CSS. Manifestet og appikonerne bruges også, når appen føjes til hjemmeskærmen.</p>
+          <p>De fire filer indeholder tilsammen <strong id="app-source-line-count">8.538</strong> linjer med indhold, inklusive kommentarer og indlejret CSS. Manifestet og appikonerne bruges også, når appen føjes til hjemmeskærmen.</p>
           <h3 id="about-github-firebase" class="guide-icon-heading"><span class="guide-icon" aria-hidden="true">⌘&#xfe0e;</span>Opsætning af GitHub Pages og Firebase</h3>
           <h4 class="guide-icon-heading"><span class="guide-icon" aria-hidden="true">◉&#xfe0e;</span>Hvis en anden vil bruge appen</h4>
           <p>Del <a href="https://frederiksen-b.github.io/grace-logbog/">https://frederiksen-b.github.io/grace-logbog/</a>. Modtageren kan åbne appen direkte i sin browser og begynde at føre sin egen logbog <strong>uden en GitHub-konto eller et Firebase-login</strong>. Sejladserne gemmes i den browser, hvor de registreres.</p>
@@ -1557,7 +1557,7 @@ service cloud.firestore {
     </div>
     <div class="data-grid">
       <div class="panel"><h2>Gem sikkerhedskopi</h2><p>Eksportér en dateret <strong>JSON-fil</strong> med logbogens oplysninger på denne enhed. Oplysningerne i nødkommunikationens bådprofil og dit Firebase-login gemmes særskilt på enheden.</p><button class="button primary" id="backup-btn" type="button">⇩ Gem sikkerhedskopi</button><p class="small" id="backup-last"></p><span class="small" id="backup-count"></span><p class="small">På iPad og iPhone finder du normalt filen i <strong>Arkiver → Overførsler</strong> eller i den mappe, du har valgt til downloads.</p></div>
-      <div class="panel"><h2>Gendan fra sikkerhedskopi</h2><p>Vælg en JSON-sikkerhedskopi og en metode. Sammenfletning tilføjer registreringer, mens fuld gendannelse erstatter den lokale logbog. Vælg Kun besætningsmedlemmer, hvis du vil tilføje manglende navne til besætningsregistret på denne enhed. <span data-app-name>Grace Companion</span> viser ændringerne før import. Hvis en tidligere synkroniseret tur mangler i filen, kræver sletning af onlinekopien en særskilt bekræftelse.</p><div class="field" style="margin:10px 0"><label for="import-mode">Hvordan skal filen indlæses?</label><select id="import-mode"><option value="merge">Sammenflet – behold eksisterende ved konflikter</option><option value="update">Sammenflet – brug filens version ved konflikter</option><option value="replace">Fuld gendannelse – erstat hele logbogen</option><option value="crew">Kun besætningsmedlemmer</option></select></div><input id="import-input" type="file" accept=".json,application/json" hidden><button class="button" id="import-btn" type="button">↑ Vælg sikkerhedskopi</button><div class="small" id="import-result" style="white-space:pre-line" role="status"></div><p class="small">Vælg den daterede JSON-fil, som du tidligere eksporterede fra appen.</p></div>
+      <div class="panel"><h2>Gendan fra sikkerhedskopi</h2><p>Vælg en JSON-sikkerhedskopi og en metode. Sammenfletning tilføjer registreringer, mens fuld gendannelse erstatter den lokale logbog. Vælg Kun besætningsmedlemmer eller Kun teknisk stamkort, hvis du vil tilføje de manglende navne eller oplysninger på denne enhed. <span data-app-name>Grace Companion</span> viser ændringerne før import. Hvis en tidligere synkroniseret tur mangler i filen, kræver sletning af onlinekopien en særskilt bekræftelse.</p><div class="field" style="margin:10px 0"><label for="import-mode">Hvordan skal filen indlæses?</label><select id="import-mode"><option value="merge">Sammenflet – behold eksisterende ved konflikter</option><option value="update">Sammenflet – brug filens version ved konflikter</option><option value="replace">Fuld gendannelse – erstat hele logbogen</option><option value="crew">Kun besætningsmedlemmer</option><option value="specs">Kun teknisk stamkort</option></select></div><input id="import-input" type="file" accept=".json,application/json" hidden><button class="button" id="import-btn" type="button">↑ Vælg sikkerhedskopi</button><div class="small" id="import-result" style="white-space:pre-line" role="status"></div><p class="small">Vælg den daterede JSON-fil, som du tidligere eksporterede fra appen.</p></div>
       <div class="panel"><h2>Gem sejladser til Excel</h2><p>Gem sejladser eller optankninger som CSV til Excel. Eksporten af optankninger omfatter både selvstændige poster og optankninger knyttet til en sejlads. Brug JSON-eksporten til sikkerhedskopiering og gendannelse.</p><div class="export-actions"><button class="button" id="csv-btn" type="button">⇩ Gem fil til Excel (.csv)</button><button type="button" class="button" id="refuel-export">⇩ Gem optankninger til Excel (.csv)</button></div></div>
     </div>
   </section>
@@ -6639,12 +6639,55 @@ function importCrewFromBackup(data,result){
  renderRoster();renderData();
  result.textContent='Tilføjede '+label+' til besætningsregistret.';toast(result.textContent);
 }
+function compareBoatSpecsFromBackup(data,current){
+ if(data?.type!=='grace-logbook'||data.version!==1)throw Error('Filen er ikke en understøttet sikkerhedskopi af logbogen.');
+ const incoming=migrateBoatSpecs(data.boatSpecs,data.boatSpecsRevision)??[];
+ const existing=new Map();
+ for(const row of current){
+  const key=specKey(row);
+  if(!existing.has(key))existing.set(key,[]);
+  existing.get(key).push(row);
+ }
+ const added=[],conflicts=[];
+ for(const row of incoming){
+  const matches=existing.get(specKey(row));
+  if(!matches)added.push(row);
+  else if(!matches.some(saved=>saved.value===row.value&&saved.source===row.source))conflicts.push(row);
+ }
+ return {added,conflicts,available:incoming.length};
+}
+function importBoatSpecsFromBackup(data,result){
+ const current=specRecords(),{added,conflicts,available}=compareBoatSpecsFromBackup(data,current);
+ const differences=conflicts.length?' Lokale oplysninger med afvigende værdier eller kilder er bevaret.':'';
+ if(!added.length){
+  result.textContent=available?'Ingen nye oplysninger til det tekniske stamkort.'+differences:'Sikkerhedskopien indeholder ingen oplysninger til det tekniske stamkort.';
+  return;
+ }
+ const next=[...current,...added];
+ if(next.length>500)throw Error('Stamkortet kan højst indeholde 500 oplysninger.');
+ const label=added.length===1?'én oplysning':added.length+' oplysninger';
+ const groups=[...new Set(added.map(row=>row.group))];
+ const groupPreview=groups.slice(0,8).join(', ')+(groups.length>8?' m.fl.':'');
+ const conflictPreview=conflicts.length?'\nLokale oplysninger beholdes ved '+conflicts.length+(conflicts.length===1?' forskel.':' forskelle.'):'';
+ if(!confirm('Vil du tilføje '+label+' til det tekniske stamkort?\nAfsnit: '+groupPreview+conflictPreview+'\n\nKun det lokale stamkort opdateres.')){
+  result.textContent='Gendannelse annulleret.';return;
+ }
+ const previous=boatSpecs;boatSpecs=next;
+ if(!persist(true,false)){
+  boatSpecs=previous;
+  result.textContent='Det tekniske stamkort kunne ikke gemmes i denne browser.';
+  return;
+ }
+ renderBoatSpecs();renderData();
+ result.textContent='Tilføjede '+label+' til det tekniske stamkort.'+differences;toast(result.textContent);
+}
 async function importFile(file){
  if(!file)return;const result=$('import-result');result.textContent='';
  if(file.size>35*1024*1024){result.textContent='Filen er for stor til denne logbog.';$('import-input').value='';return;}
  try{
   const data=JSON.parse(await file.text()),choice=$('import-mode').value;
   if(choice==='crew'){importCrewFromBackup(data,result);return;}
+  if(choice==='specs'){importBoatSpecsFromBackup(data,result);return;}
   const incoming=GraceLog.decode(data),mode=['merge','update','replace'].includes(choice)?choice:'merge';
   const c={added:0,updated:0,removed:0,conflicts:[]};
   const nextEntries=mergeRecords(entries,incoming,mode,'Sejlads',e=>dtformat(e.depart)+' · '+routeText(e),c);
@@ -8004,7 +8047,7 @@ GraceTrim.init();
  window.GraceSejlerkalender={show(){if(!refresh)refresh=initialize();else refresh();}};
 })();
 </script>
-<script src="./webapp.js?v=20261227-22" defer></script>
-<script type="module" src="./trip-sync.mjs?v=20261227-22"></script>
+<script src="./webapp.js?v=20261227-23" defer></script>
+<script type="module" src="./trip-sync.mjs?v=20261227-23"></script>
 </body>
 </html>
