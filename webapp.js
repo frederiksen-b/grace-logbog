@@ -12,6 +12,21 @@ function spoken(value) {
     : alphabet[character.charCodeAt(0) - 65]).join(' – ');
 }
 
+function formatMmsi(value) {
+  const d=String(value??'').replace(/\D/g,'').slice(0,9);
+  return [d.slice(0,4),d.slice(4,6),d.slice(6)].filter(Boolean).join(' ');
+}
+const mmsiInput=get('profile-mmsi');
+mmsiInput.addEventListener('input',()=>{
+  const digitsBefore=mmsiInput.value.slice(0,mmsiInput.selectionStart??mmsiInput.value.length).replace(/\D/g,'').length;
+  const formatted=formatMmsi(mmsiInput.value);
+  if(mmsiInput.value!==formatted){
+    mmsiInput.value=formatted;
+    let caret=0,count=0;
+    while(caret<formatted.length&&count<digitsBefore){if(/\d/.test(formatted[caret]))count++;caret++;}
+    mmsiInput.setSelectionRange(caret,caret);
+  }
+});
 function renderProfile(profile) {
   const vessel = profile.vessel || '___';
   GraceVessel.setName(profile.vessel);
@@ -25,6 +40,7 @@ function renderProfile(profile) {
   const type = profile.type || '___';
   get('profile-vessel-display').textContent = vessel;
   get('profile-type-display').textContent = type;
+  get('safety-profile-guidance').hidden = fields.every(field => Boolean(profile[field]?.trim()));
   get('profile-vessel-mayday').textContent = vessel.toUpperCase();
   for (const element of document.querySelectorAll('.profile-vessel-repeat')) {
     element.textContent = Array(3).fill(vessel.toUpperCase()).join(' – ');
@@ -32,7 +48,7 @@ function renderProfile(profile) {
   for (const element of document.querySelectorAll('.profile-vessel-description')) element.textContent = type;
   for (const field of ['call', 'mmsi']) {
     const value = profile[field];
-    get('profile-' + field + '-display').textContent = value || '___';
+    get('profile-' + field + '-display').textContent = (field==='mmsi'?formatMmsi(value):value) || '___';
     get('profile-' + field + '-panpan').textContent = value || '___';
     get('profile-spoken-' + field).textContent = value ? spoken(value) : '___';
   }
@@ -43,7 +59,7 @@ function loadVesselProfile(){
 try {
   const stored = JSON.parse(localStorage.getItem(profileKey) || '{}');
   const profile = Object.fromEntries(fields.map(field => [field, typeof stored?.[field] === 'string' ? stored[field] : '']));
-  for (const field of fields) get('profile-' + field).value = profile[field];
+  for (const field of fields) get('profile-' + field).value = field==='mmsi'?formatMmsi(profile[field]):profile[field];
   renderProfile(profile);
 } catch {
   profileStatus.textContent = 'De gemte bådoplysninger kunne ikke læses.';
@@ -57,6 +73,7 @@ get('vessel-profile-form').addEventListener('submit', event => {
   event.preventDefault();
   const profile = Object.fromEntries(fields.map(field => [field, get('profile-' + field).value.trim()]));
   profile.call = profile.call.toUpperCase();
+  profile.mmsi = profile.mmsi.replace(/\s/g,'');
   if (!profile.vessel || (profile.call && !/^[A-Z0-9]{3,12}$/.test(profile.call)) ||
       (profile.mmsi && !/^\d{9}$/.test(profile.mmsi))) {
     profileStatus.textContent = 'Kontrollér bådens navn, kaldesignalet og de ni cifre i MMSI.';
