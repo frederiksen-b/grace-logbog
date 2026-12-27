@@ -1153,8 +1153,8 @@ dialog{border:none;border-radius:16px;padding:0;width:min(760px,calc(100vw - 24p
 #annual-forecast-reference{position:absolute;inset:0 0 auto;height:var(--forecast-plot-height);pointer-events:none}
 #annual-forecast-reference span{position:absolute;left:0;right:0;bottom:var(--annual-error);border-top:1px dashed var(--forecast-gust-bar)}
 #annual-forecast-reference span+span{border-color:var(--forecast-wind-bar)}
-.annual-forecast-detail-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,350px),1fr));align-items:start;gap:10px;margin-top:12px}
-.annual-forecast-detail-list .forecast-ranking{margin:0;min-width:0;border:1px solid var(--line);border-radius:8px;background:#f8fbfc;overflow:hidden}
+.annual-forecast-detail-list{display:flex;flex-wrap:wrap;align-items:flex-start;gap:10px;margin-top:12px}
+.annual-forecast-detail-list .forecast-ranking{flex:1 1 350px;max-width:100%;margin:0;min-width:0;border:1px solid var(--line);border-radius:8px;background:#f8fbfc;overflow:hidden}
 .forecast-ranking>summary{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:6px 12px;min-height:46px;padding:10px 12px;list-style:none;color:var(--nav);cursor:pointer}
 .forecast-ranking>summary::-webkit-details-marker{display:none}
 .forecast-ranking>summary::after{content:"";width:7px;height:7px;border:solid var(--blue);border-width:0 2px 2px 0;transform:rotate(45deg);margin:0 3px 3px 1px;grid-row:1;grid-column:2}
@@ -1163,8 +1163,8 @@ dialog{border:none;border-radius:16px;padding:0;width:min(760px,calc(100vw - 24p
 .forecast-ranking>summary:hover{background:#eff5f7}
 .forecast-ranking-body{padding:0 10px 10px}
 .forecast-ranking-body>p{margin:0 2px 8px;line-height:1.35}
-.forecast-ranking-method{grid-column:1/-1;margin:0;font-size:.79rem;color:var(--muted);line-height:1.4}
-@media(max-width:760px){.annual-forecast-detail-list{grid-template-columns:1fr}}
+.forecast-ranking-method{flex:1 0 100%;margin:0;font-size:.79rem;color:var(--muted);line-height:1.4}
+@media(max-width:760px){.annual-forecast-detail-list .forecast-ranking{flex-basis:100%}}
 .annual-forecast-chart-bars{display:grid;grid-template-columns:repeat(var(--period-count,12),minmax(24px,1fr));min-width:0;gap:2px}
 .annual-forecast-chart-bars[data-by-year]{grid-template-columns:repeat(var(--period-count,1),minmax(42px,1fr))}
 .annual-forecast-chart-bars>button{display:grid;grid-template-rows:var(--forecast-plot-height) 18px;gap:3px;min-width:0;padding:0;border:0;border-radius:4px;background:transparent;color:var(--muted);font:inherit;cursor:pointer;text-align:center}
@@ -1372,7 +1372,7 @@ dialog{border:none;border-radius:16px;padding:0;width:min(760px,calc(100vw - 24p
     <button type="button" data-view="data"><span class="nav-icon" aria-hidden="true">⇩</span><span id="backup-nav-alert" class="backup-nav-alert" aria-label="Sikkerhedskopi anbefales" title="Sikkerhedskopi anbefales" hidden>!</span><span class="nav-label">Sikkerhedskopiering</span></button>
     <button type="button" data-view="help"><span class="nav-icon" aria-hidden="true">ⓘ</span> <span class="nav-label">Om appen</span></button>
   </nav>
-  <button type="button" class="sidefoot" id="sidebar-update" title="Søg efter en opdatering"><strong id="sidebar-companion" data-app-name>Grace Companion</strong><span class="offline"><span>Version <span id="app-version">3.5.109</span></span></span></button>
+  <button type="button" class="sidefoot" id="sidebar-update" title="Søg efter en opdatering"><strong id="sidebar-companion" data-app-name>Grace Companion</strong><span class="offline"><span>Version <span id="app-version">3.5.110</span></span></span></button>
 </aside>
 <main>
   <div id="storage-warning" class="notice error" role="alert" hidden></div>
@@ -10107,7 +10107,7 @@ const GraceTrim=(()=>{
  window.GraceSejlerkalender={show(){if(!refresh)refresh=initialize();else refresh();}};
 })();
 </script>
-<script src="./webapp.js?v=20261227-59" defer></script>
-<script type="module" src="./trip-sync.mjs?v=20261227-59"></script>
+<script src="./webapp.js?v=20261227-60" defer></script>
+<script type="module" src="./trip-sync.mjs?v=20261227-60"></script>
 </body>
 </html>
