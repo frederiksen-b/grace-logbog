@@ -571,13 +571,6 @@ dialog{border:none;border-radius:16px;padding:0;width:min(760px,calc(100vw - 24p
 .trim-lines{position:relative}
 .trim-lines>p{margin:5px 0 11px}
 .trim-lines{scroll-margin-block-start:18px}
-.trim-plan{margin:0 0 16px;padding:12px;background:#f0f7fa;border:1px solid #c9dde4;border-radius:10px}
-.trim-plan h3{margin:0 0 4px}
-.trim-plan p{margin:4px 0}
-.trim-plan-buttons{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 7px}
-.trim-plan-buttons button{text-align:left}
-.trim-plan-buttons button[aria-pressed="true"]{background:#176780;border-color:#176780;color:#fff}
-#trim-plan-detail:not(:empty){border-left:3px solid #176780;padding-left:9px}
 #trim-show-plan{margin-top:8px}
 .trim-lines-layout{display:grid;grid-template-columns:minmax(0,700px) minmax(230px,1fr);gap:20px;align-items:start}
 .trim-lines-figure{margin:0;min-width:0}
@@ -585,7 +578,7 @@ dialog{border:none;border-radius:16px;padding:0;width:min(760px,calc(100vw - 24p
 .trim-lines-figure figcaption{margin-top:6px}
 .trim-line-choices,.trim-line-actions{display:flex;flex-wrap:wrap;gap:6px}
 .trim-line-choices button,.trim-line-actions button{min-height:34px}
-.trim-line-choices button[aria-pressed=true],.trim-line-actions button[aria-pressed=true]{background:#dceef3;border-color:#20718a;color:#173c4b}
+.trim-line-actions button[aria-pressed=true]{background:#e8eff2;border-color:#7893a0;color:#173c4b}
 .trim-line-actions{margin-top:11px}
 .trim-line-result{margin-top:9px;padding:10px 12px;border-radius:8px;background:#edf5f8;border:1px solid #ccdee5}
 .trim-line-result h3,.trim-line-result p{margin:0 0 6px}
@@ -610,17 +603,20 @@ dialog{border:none;border-radius:16px;padding:0;width:min(760px,calc(100vw - 24p
 .trim-lines-layout{grid-template-columns:minmax(0,1fr);gap:10px}
 .trim-lines-figure canvas{max-width:470px;margin-inline:auto}
 .trim-lines-figure figcaption{font-size:.77rem}
-.trim-lines .trim-plan{margin:10px 0 0;padding:8px 10px}
-.trim-lines .trim-plan-buttons{margin:6px 0}
 .trim-lines .trim-line-result{padding:8px 10px}
 .trim-lines .trim-line-result h3{font-size:1rem}
 .trim-line-actions{margin-top:6px}
-.trim-line-choices button,.trim-line-actions button,.trim-plan-buttons button{padding:4px 8px;min-height:34px}
-.trim-line-choices [data-sail],.trim-plan-buttons [data-sail]{background:var(--line-fill);border-color:var(--line-ink);color:var(--line-ink)}
-.trim-line-choices [data-sail][aria-pressed=true],.trim-plan-buttons [data-sail][aria-pressed=true]{background:var(--line-ink);border-color:var(--line-ink);color:white}
-.trim-lines [data-sail="main"]{--line-fill:var(--trim-main-fill);--line-ink:var(--trim-main-dark)}
-.trim-lines [data-sail="jib"]{--line-fill:var(--trim-jib-fill);--line-ink:var(--trim-jib-dark)}
-.trim-lines [data-sail="code"]{--line-fill:var(--trim-code-fill);--line-ink:var(--trim-code-dark)}
+.trim-line-choices button,.trim-line-actions button{padding:4px 8px;min-height:34px}
+.trim-line-choices [data-sail]{background:var(--line-fill);border-color:var(--line-ink);color:var(--line-ink)}
+.trim-line-choices [data-sail][aria-pressed=true]{background:var(--line-selected);box-shadow:inset 0 0 0 1px var(--line-ink)}
+.trim-line-key-group{border:0;margin:0 0 8px;padding:0;min-width:0}
+.trim-line-key-group legend{padding:0;margin-bottom:4px;font-size:.86rem;font-weight:650}
+.trim-line-actions[hidden]{display:none}
+#trim-line-context{margin:0 0 8px;padding:6px 8px;border-left:3px solid #a87c34;background:#fcf5e9}
+#trim-line-recommendation{margin:5px 0 8px;padding-bottom:7px;border-bottom:1px solid #ccdee5}
+.trim-lines [data-sail="main"]{--line-fill:var(--trim-main-fill);--line-ink:var(--trim-main-dark);--line-selected:#b4d7de}
+.trim-lines [data-sail="jib"]{--line-fill:var(--trim-jib-fill);--line-ink:var(--trim-jib-dark);--line-selected:#eddaaf}
+.trim-lines [data-sail="code"]{--line-fill:var(--trim-code-fill);--line-ink:var(--trim-code-dark);--line-selected:#e0d3ed}
 @container (min-width:730px){.trim-console{grid-template-columns:minmax(230px,29%) minmax(0,1fr)}}
 @container (min-width:470px){.trim-lines-layout{grid-template-columns:minmax(0,1fr) minmax(200px,1fr)}}
 .about-offline{display:flex;gap:20px;flex-wrap:wrap;border-top:1px solid var(--line);padding-top:13px;margin-top:16px}.about-offline>div{flex:1;min-width:180px}.about-offline strong{display:block;color:var(--blueDark);font-size:.9rem;margin-bottom:3px}.about-offline p{font-size:.85rem;color:var(--muted);line-height:1.45}.about-manual-heading{margin:24px 0 12px;font-size:1.2rem}.about-caption{font-size:.76rem;color:var(--muted);margin:4px 0 0}
@@ -1103,7 +1099,7 @@ dialog{border:none;border-radius:16px;padding:0;width:min(760px,calc(100vw - 24p
     <button type="button" data-view="data"><span class="nav-icon" aria-hidden="true">⇩</span><span id="backup-nav-alert" class="backup-nav-alert" aria-label="Sikkerhedskopi anbefales" title="Sikkerhedskopi anbefales" hidden>!</span><span>Sikkerhedskopiering</span></button>
     <button type="button" data-view="help"><span class="nav-icon" aria-hidden="true">ⓘ</span> Om appen</button>
   </nav>
-  <button type="button" class="sidefoot" id="sidebar-update" title="Søg efter en opdatering"><strong id="sidebar-companion" data-app-name>Grace Companion</strong><span class="offline"><span>Version <span id="app-version">3.5.83</span></span></span></button>
+  <button type="button" class="sidefoot" id="sidebar-update" title="Søg efter en opdatering"><strong id="sidebar-companion" data-app-name>Grace Companion</strong><span class="offline"><span>Version <span id="app-version">3.5.84</span></span></span></button>
 </aside>
 <main>
   <div id="storage-warning" class="notice error" role="alert" hidden></div>
@@ -1470,28 +1466,36 @@ dialog{border:none;border-radius:16px;padding:0;width:min(760px,calc(100vw - 24p
  </div>
  <section class="panel trim-lines" id="trim-lines" aria-labelledby="trim-lines-title">
    <h2 id="trim-lines-title" tabindex="-1">Trimning af <span data-vessel-name>Grace</span></h2>
-   <p class="small">Vælg en line på tegningen eller med knapperne. Prøv <strong>Hal ind</strong> eller <strong>Slæk</strong>.</p>
+   <p class="small">Vælg en line på tegningen eller med knapperne for at se trimrådet for dine sejlforhold.</p>
    <div class="trim-lines-layout">
      <figure class="trim-lines-figure">
        <canvas id="trim-lines-canvas" width="800" height="690" role="img"></canvas>
        <figcaption class="small">Principskitse set fra siden. Stiplede linjer viser den skematiske føring til betjeningsenden. Kontrollér placeringen af blokke, spil og aflastere ombord.</figcaption>
      </figure>
      <div class="trim-lines-controls">
-       <div id="trim-line-choices" class="trim-line-choices" role="group" aria-label="Vælg trimline"></div>
-       <div class="trim-line-actions" role="group" aria-label="Vælg, hvad der sker med linen">
-         <button type="button" class="button compact" data-line-action="haul" aria-pressed="true">Hal ind</button>
+       <p id="trim-line-context" class="small" hidden></p>
+       <fieldset class="trim-line-key-group">
+         <legend>Storsejl</legend>
+         <div id="trim-line-main" class="trim-line-choices"></div>
+       </fieldset>
+       <fieldset class="trim-line-key-group">
+         <legend>Forsejl</legend>
+         <div id="trim-line-foresail" class="trim-line-choices"></div>
+       </fieldset>
+       <div class="trim-line-actions" id="trim-line-directions" role="group" aria-label="Vælg, hvad der sker med linen" hidden>
+         <button type="button" class="button compact" data-line-action="haul" aria-pressed="false">Hal ind</button>
          <button type="button" class="button compact" data-line-action="ease" aria-pressed="false">Slæk</button>
        </div>
-       <div id="trim-line-result" class="trim-line-result" aria-live="polite">
-         <h3 id="trim-line-name"></h3><p id="trim-line-effect"></p><p id="trim-line-note" class="small"></p>
+       <div id="trim-line-result" class="trim-line-result" aria-live="polite" hidden>
+         <h3 id="trim-line-name"></h3>
+         <div id="trim-line-recommendation" hidden>
+           <strong id="trim-line-recommendation-title"></strong>
+           <p id="trim-line-recommendation-text"></p>
+         </div>
+         <p id="trim-line-effect"></p>
+         <p id="trim-line-note" class="small"></p>
        </div>
      </div>
-   </div>
-   <div class="trim-plan" aria-labelledby="trim-plan-title">
-     <h3 id="trim-plan-title">Handlinger til det valgte grundtrim</h3>
-     <p id="trim-plan-context" class="small"></p>
-     <div id="trim-plan-buttons" class="trim-plan-buttons" role="group" aria-labelledby="trim-plan-title"></div>
-     <p id="trim-plan-detail" aria-live="polite"></p>
    </div>
    <p class="small trim-line-sources"><a href="https://support.seldenmast.com/files/1426855955/595-059-E.pdf" target="_blank" rel="noopener noreferrer">Seldén · rullemast</a> · <a href="https://support.seldenmast.com/files/597-132-E.pdf" target="_blank" rel="noopener noreferrer">Seldén · Furlex 204S</a> · <a href="https://support.seldenmast.com/files/595-540-E.pdf#page=59" target="_blank" rel="noopener noreferrer">Seldén · Rodkicker</a></p>
  </section>
@@ -1628,7 +1632,7 @@ dialog{border:none;border-radius:16px;padding:0;width:min(760px,calc(100vw - 24p
             <li><code>trip-sync.mjs</code> håndterer Firebase-login og synkroniserer afsluttede sejladser mellem enheder.</li>
             <li><code>sw.js</code> er appens service worker. Den gemmer appfilerne, så appen kan åbnes uden internet, og klargør nye versioner til installation.</li>
           </ul>
-          <p>De fire filer indeholder tilsammen <strong id="app-source-line-count">9.159</strong> linjer med indhold, inklusive kommentarer og indlejret CSS. Manifestet og appikonerne bruges også, når appen føjes til hjemmeskærmen.</p>
+          <p>De fire filer indeholder tilsammen <strong id="app-source-line-count">9.157</strong> linjer med indhold, inklusive kommentarer og indlejret CSS. Manifestet og appikonerne bruges også, når appen føjes til hjemmeskærmen.</p>
           <h3 id="about-github-firebase" class="guide-icon-heading"><span class="guide-icon" aria-hidden="true">⌘&#xfe0e;</span>Opsætning af GitHub Pages og Firebase</h3>
           <h4 class="guide-icon-heading"><span class="guide-icon" aria-hidden="true">◉&#xfe0e;</span>Hvis en anden vil bruge appen</h4>
           <p>Del <a href="https://frederiksen-b.github.io/grace-logbog/">https://frederiksen-b.github.io/grace-logbog/</a>. Modtageren kan åbne appen direkte i sin browser og begynde at føre sin egen logbog <strong>uden en GitHub-konto eller et Firebase-login</strong>. Sejladserne gemmes i den browser, hvor de registreres.</p>
@@ -8014,24 +8018,24 @@ const GraceTrim=(()=>{
   const [main,jib]=cards.map(card=>Object.fromEntries(card.items));
   const plan=[];
   if(recommendation.stage>0){
-   plan.push(step(3,'Rul storsejlet ind til '+recommendation.stage+'. reb','haul',
+   plan.push(step('main-furl','Rul storsejlet ind til '+recommendation.stage+'. reb','haul',
     'Aflast storsejlet, og hold den bomvinkel, rullemasten kræver. Hal i rullelinens indrulningsside, mens bomudhalet løber med let modhold. Brug dit eget rebmærke.'));
   }
   if(recommendation.caution)return plan;
   const course=nearestCourse(angle),closeHauled=course===45,downwind=course===170;
   plan.push(
-   step(0,downwind?'Kontrollér bommen på læns':closeHauled?'Hal storskødet gradvist ind':'Slæk storskødet fra krydstrim',downwind?null:closeHauled?'haul':'ease',main['Skøde']),
-   step(1,downwind?'Se om fokken står stabilt':closeHauled?'Hal fokkeskødet gradvist ind':'Slæk fokkeskødet fra krydstrim',downwind?null:closeHauled?'haul':'ease',jib['Skøde'])
+   step('main-sheet',downwind?'Kontrollér bommen på læns':closeHauled?'Hal storskødet gradvist ind':'Slæk storskødet fra krydstrim',downwind?null:closeHauled?'haul':'ease',main['Skøde']),
+   step('jib-sheet',downwind?'Se om fokken står stabilt':closeHauled?'Hal fokkeskødet gradvist ind':'Slæk fokkeskødet fra krydstrim',downwind?null:closeHauled?'haul':'ease',jib['Skøde'])
   );
   const flatten=speed>=8,addDepth=speed<5.5||waves;
-  plan.push(step(2,flatten?'Hal bomudhalet ind':addDepth?'Slæk lidt på bomudhalet':'Kontrollér bomudhalet',
+  plan.push(step('outhaul',flatten?'Hal bomudhalet ind':addDepth?'Slæk lidt på bomudhalet':'Kontrollér bomudhalet',
    flatten?'haul':addDepth?'ease':null,main['Bomudhal / dybde']));
-  plan.push(step(5,'Justér rodvangen efter bomløft og agterlig',null,
+  plan.push(step('vang','Justér rodvangen efter bomløft og agterlig',null,
    main['Kicking strap / twist']+' Hal lidt ind, hvis bommen løfter sig for meget. Slæk kontrolleret, hvis toppen lukker for hårdt.'));
   if(recommendation.stage===0){
    plan.push(
-    step(6,'Kontrollér storsejlets forlig',null,main['Storfald']+' Hal faldet lidt ind ved vandrette rynker. Justér kun med storsejlet helt ude.'),
-    step(7,'Kontrollér fokkens forlig',null,jib['Fokfald']+' Hal faldet lidt ind ved store vandrette rynker. Justér med fokken helt ude og aflastet.')
+    step('main-halyard','Kontrollér storsejlets forlig',null,main['Storfald']+' Hal faldet lidt ind ved vandrette rynker. Justér kun med storsejlet helt ude.'),
+    step('jib-halyard','Kontrollér fokkens forlig',null,jib['Fokfald']+' Hal faldet lidt ind ved store vandrette rynker. Justér med fokken helt ude og aflastet.')
    );
   }
   return plan;
@@ -8097,45 +8101,45 @@ const GraceTrim=(()=>{
   fill:style.getPropertyValue('--trim-'+sail+'-fill').trim(),ink:style.getPropertyValue('--trim-'+sail+'-dark').trim()
  }]));
  const lines=[
-  {name:'Storskøde',sail:'main',pin:[558,500],route:[[537,449],[542,521],[592,548],[623,549]],
+  {id:'main-sheet',name:'Storskøde',sail:'main',pin:[558,500],route:[[537,449],[542,521],[592,548],[623,549]],
    haul:'Bommen trækkes ind mod midten, og agterliget kan lukke mere.',
    ease:'Bommen kan gå ud i læ, og sejlet åbner. Slæk gradvist, så bommen ikke svinger brat.',
    note:'Skødet styrer især bommens vinkel. På rum kurs tager rodvangen over mere af kontrollen med bomhøjden.'},
-  {name:'Fokkeskøde',sail:'jib',pin:[305,508],route:[[302,482],[315,527],[527,546],[563,555]],
-   haul:'Fokken skødes til. Justér i små trin, til begge ticklers på forliget strømmer stabilt.',
-   ease:'Fokken åbner. Slæk lidt, hvis læ tickler falder eller skødet er for hårdt halet.',
-   note:'Den selvslående fok skifter side på skinnen under vendingen.'},
-  {name:'Bomudhal',sail:'main',pin:[486,431],route:[[535,442],[372,445],[370,529],[539,561]],
+  {id:'outhaul',name:'Bomudhal',sail:'main',pin:[486,431],route:[[535,442],[372,445],[370,529],[539,561]],
    haul:'Skødebarmen trækkes ud langs bommen, så den nederste del af storsejlet bliver fladere.',
    ease:'Storsejlets nederste del får mere dybde. Ved indrulning lader du udhalet løbe kontrolleret med let modhold.',
    note:'For at rulle storsejlet ud haler du i bomudhalet, mens rullelinen kan løbe kontrolleret.'},
-  {name:'Rulleline til storsejl',sail:'main',pin:[393,550],route:[[361,477],[373,541],[468,552],[499,562]],
+  {id:'main-furl',name:'Rulleline til storsejl',sail:'main',pin:[393,550],route:[[361,477],[373,541],[468,552],[499,562]],
    haul:'Hal i indrulningssiden af den endeløse line. Sejlet rulles ind i masten, mens du holder let igen i bomudhalet.',
    ease:'Frigør rullelinen kontrolleret, så den kan løbe, mens bomudhalet trækker storsejlet ud.',
    note:'Identificér indrulningssiden ombord. Hold agterliget forholdsvis stramt under rulning, og følg Seldéns håndbog ved masten.'},
-  {name:'Rulleline til fok',sail:'jib',pin:[154,548],route:[[144,517],[169,550],[477,565],[525,579]],
-   haul:'Fokken rulles om forstaget. Slæk fokkeskødet med let, kontrolleret modhold, så sejlet ruller jævnt.',
-   ease:'Lad rullelinen løbe kontrolleret med lidt modhold, mens du haler i fokkeskødet for at rulle sejlet ud.',
-   note:'Lineføringen ved Furlex-tromlen skal være fri, før du begynder.'},
-  {name:'Rodvang',sail:'main',pin:[431,489],route:[[433,449],[365,500],[455,531],[505,540]],
+  {id:'vang',name:'Rodvang',sail:'main',pin:[431,489],route:[[433,449],[365,500],[455,531],[505,540]],
    haul:'Rodvangen holder bommen nede, så storsejlets top typisk åbner mindre.',
    ease:'Gasfjederen kan løfte bommen. Agterliget åbner typisk mere, især på rum kurs.',
    note:'Justér efter sejlets agterlig. Aflast før rulning, og hold den bomvinkel din rullemast kræver.'},
-  {name:'Storfald',sail:'main',pin:[391,98],route:[[369,51],[361,56],[362,520],[439,539],[472,541]],
+  {id:'main-halyard',name:'Storfald',sail:'main',pin:[391,98],route:[[369,51],[361,56],[362,520],[439,539],[472,541]],
    haul:'Forliget strammes, og vandrette rynker mindskes. Justér i små trin med sejlet helt ude.',
    ease:'Spændingen i forliget bliver mindre. Slæk kun lidt ved trim af rullestorsejlet.',
    note:'Brug faldet til at trimme forliget med sejlet helt ude. Reb med rullelinen og bomudhalet.'},
-  {name:'Fokfald',sail:'jib',pin:[277,263],route:[[347,104],[359,102],[356,519],[421,530],[457,530]],
+  {id:'jib-sheet',name:'Fokkeskøde',sail:'jib',pin:[305,508],route:[[302,482],[315,527],[527,546],[563,555]],
+   haul:'Fokken skødes til. Justér i små trin, til begge ticklers på forliget strømmer stabilt.',
+   ease:'Fokken åbner. Slæk lidt, hvis læ tickler falder eller skødet er for hårdt halet.',
+   note:'Den selvslående fok skifter side på skinnen under vendingen.'},
+  {id:'jib-furl',name:'Rulleline til fok',sail:'jib',pin:[154,548],route:[[144,517],[169,550],[477,565],[525,579]],
+   haul:'Fokken rulles om forstaget. Slæk fokkeskødet med let, kontrolleret modhold, så sejlet ruller jævnt.',
+   ease:'Lad rullelinen løbe kontrolleret med lidt modhold, mens du haler i fokkeskødet for at rulle sejlet ud.',
+   note:'Lineføringen ved Furlex-tromlen skal være fri, før du begynder.'},
+  {id:'jib-halyard',name:'Fokfald',sail:'jib',pin:[277,263],route:[[347,104],[359,102],[356,519],[421,530],[457,530]],
    haul:'Forliget strammes. Vandrette rynker mindskes, og sejlets dybde kan flytte sig frem.',
    ease:'Forliget får mindre spænding. Små rynker kan ses i let vind, men undgå store folder.',
    note:'Justér småt med fokken helt ude og aflastet, så fald og Furlex arbejder frit.'},
-  {name:'Code 0-skøde',sail:'code',pin:[222,405],route:[[226,421],[544,554],[604,561],[644,570]],
+  {id:'code-sheet',name:'Code 0-skøde',sail:'code',pin:[222,405],route:[[226,421],[544,554],[604,561],[644,570]],
    haul:'Skødet lukker sejlet. Hal gradvist, til forliget netop holder op med at folde ind.',
    ease:'Sejlet åbner. Lad det folde let ind ved forliget, og hal derefter en anelse ind.',
    note:'Brug sejlets og Bartels-rullens anvisninger ved ind- og udrulning. Vinkler og vindgrænser afhænger af sejlet.'}
  ];
  const by=id=>root.querySelector('#'+id),buttons=[],actions=[...root.querySelectorAll('[data-line-action]')];
- let active=0,mode='haul',plan=[],selectedStep=null;
+ let active=null,mode=null,plan=[],manualDirection=false;
  function path(data,fill,stroke='#607d89'){
   const shape=new Path2D(data);
   if(fill){ctx.fillStyle=fill;ctx.fill(shape);}
@@ -8185,19 +8189,23 @@ const GraceTrim=(()=>{
   line([[360,49],[363,529]]);line([[365,447],[543,447]]);
   ctx.lineWidth=2.5;ctx.strokeStyle='#789aa8';line([[363,508],[423,449]]);
   ctx.lineWidth=1;ctx.strokeStyle='#a5b9c3';line([[36,579],[111,579]]);line([[688,579],[w-36,579]]);
-  const current=lines[active],color=sailColors[current.sail].ink;
+  const current=lines[active];
   lines.forEach(({route},i)=>{
    if(i===active)return;
    ctx.lineWidth=1.25;ctx.strokeStyle='#63859268';ctx.setLineDash([5,6]);line(route);
   });
-  const a=current.route.at(-2),b=current.route.at(-1),start=mode==='haul'?a:b,end=mode==='haul'?b:a;
-  ctx.setLineDash([7,5]);ctx.lineWidth=6;ctx.strokeStyle='#fff';line(current.route);
-  ctx.lineWidth=3.5;ctx.strokeStyle=color;line(current.route);ctx.setLineDash([]);
-  if(mode){
-   const angle=Math.atan2(end[1]-start[1],end[0]-start[0]);
-   ctx.beginPath();ctx.moveTo(end[0],end[1]);
-   for(const offset of [-.5,.5])ctx.lineTo(end[0]-18*Math.cos(angle+offset),end[1]-18*Math.sin(angle+offset));
-   ctx.closePath();ctx.fillStyle=color;ctx.fill();
+  ctx.setLineDash([]);
+  if(current){
+   const color=sailColors[current.sail].ink;
+   const a=current.route.at(-2),b=current.route.at(-1),start=mode==='haul'?a:b,end=mode==='haul'?b:a;
+   ctx.setLineDash([7,5]);ctx.lineWidth=6;ctx.strokeStyle='#fff';line(current.route);
+   ctx.lineWidth=3.5;ctx.strokeStyle=color;line(current.route);ctx.setLineDash([]);
+   if(mode){
+    const angle=Math.atan2(end[1]-start[1],end[0]-start[0]);
+    ctx.beginPath();ctx.moveTo(end[0],end[1]);
+    for(const offset of [-.5,.5])ctx.lineTo(end[0]-18*Math.cos(angle+offset),end[1]-18*Math.sin(angle+offset));
+    ctx.closePath();ctx.fillStyle=color;ctx.fill();
+   }
   }
   lines.forEach(({pin:[x,y],sail},i)=>{
    const {fill,ink}=sailColors[sail];
@@ -8210,72 +8218,62 @@ const GraceTrim=(()=>{
   ctx.fillText('HANSE 315 MED RULLESTORSEJL OG SELVSLÅENDE FOK',42,h-20);
  }
  function render(){
-  const item=lines[active];
-  by('trim-line-name').textContent=(active+1)+'. '+item.name;
-  by('trim-line-effect').textContent=mode?item[mode]:'Vælg Hal ind eller Slæk for at se virkningen.';
-  by('trim-line-note').textContent=item.note;
-  canvas.setAttribute('aria-label','Principskitse af Hanse 315. '+item.name+' er markeret. '+(mode==='haul'?'Pilen viser hal ind.':mode==='ease'?'Pilen viser slæk.':'Vælg en retning for at vise pilen.'));
+  const item=lines[active],step=plan.find(step=>step.line===item?.id);
+  by('trim-line-result').hidden=!item;
+  by('trim-line-directions').hidden=!item;
   buttons.forEach((button,index)=>button.setAttribute('aria-pressed',String(index===active)));
   actions.forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.lineAction===mode)));
+  if(item){
+   by('trim-line-name').textContent=(active+1)+'. '+item.name;
+   by('trim-line-recommendation').hidden=!step;
+   by('trim-line-recommendation-title').textContent=step?.title??'';
+   by('trim-line-recommendation-text').textContent=step?.text??'';
+   by('trim-line-effect').textContent=mode?item[mode]:'Vælg Hal ind eller Slæk for at se virkningen.';
+   by('trim-line-note').textContent=item.note;
+  }
+  canvas.setAttribute('aria-label','Principskitse af Hanse 315. '+(item
+   ? item.name+' er markeret. '+(mode==='haul'?'Pilen viser hal ind.':mode==='ease'?'Pilen viser slæk.':'Vælg en retning for at vise pilen.')
+   : 'Vælg en af de nummererede liner.'));
   draw();
  }
  lines.forEach((item,index)=>{
   const button=document.createElement('button');button.type='button';button.className='button compact';
   button.dataset.sail=item.sail;button.textContent=(index+1)+'. '+item.name;
-   button.addEventListener('click',()=>selectLine(index,mode??'haul'));
-  buttons.push(button);by('trim-line-choices').append(button);
+  button.addEventListener('click',()=>selectLine(index));
+  buttons.push(button);by(item.sail==='main'?'trim-line-main':'trim-line-foresail').append(button);
  });
- function selectLine(index,direction){
-  selectedStep=null;
-  active=index;mode=direction;
-  renderPlanSelection();
-  render();
- }
- function renderPlanSelection(){
-  for(const button of by('trim-plan-buttons').children){
-   button.setAttribute('aria-pressed',String(Number(button.dataset.planLine)===selectedStep));
-  }
-  by('trim-plan-detail').textContent=plan.find(step=>step.line===selectedStep)?.text??'';
- }
- function applyStep(step){
-  selectedStep=step.line;
-  active=step.line;mode=step.mode;
-  renderPlanSelection();
+ function selectLine(index){
+  active=index;manualDirection=false;
+  mode=plan.find(step=>step.line===lines[index].id)?.mode??null;
   render();
  }
  function updatePlan(advice,steps){
   plan=steps;
-  by('trim-plan-context').textContent=advice.recommendation.stop
-   ?'Udsæt afgang. De valgte forhold giver ingen almindelige trimhandlinger.'
-   :advice.recommendation.caution
-    ?'Udsæt normalt afgang. Er du allerede undervejs, vises princippet for rebning, hvis du kan udføre den sikkert.'
-    :'Vælg en handling for at fremhæve den tilhørende line på tegningen.';
-  by('trim-plan-buttons').replaceChildren(...plan.map((step,index)=>{
-   const button=document.createElement('button');
-   button.type='button';button.className='button compact';
-   button.dataset.planLine=step.line;button.dataset.sail=lines[step.line].sail;button.textContent=(index+1)+'. '+step.title;
-   button.addEventListener('click',()=>applyStep(step));
-   return button;
-  }));
-  const current=plan.find(step=>step.line===selectedStep);
-  if(current)applyStep(current);
-  else if(selectedStep!==null){selectLine(active,null);}
-  else renderPlanSelection();
+  const context=by('trim-line-context'),reef=advice.recommendation;
+  context.hidden=!reef.caution&&!(reef.stage>0);
+  context.textContent=reef.stop?'Udsæt afgang. De valgte forhold giver ingen almindelige trimhandlinger.':
+   reef.caution?'Udsæt normalt afgang. Se princippet for rebning under Rulleline til storsejl, hvis du allerede er undervejs.':
+   reef.stage>0?'Start med '+reef.stage+'. reb. Vælg Rulleline til storsejl for at se, hvad du skal gøre.':'';
+  if(!manualDirection)mode=plan.find(step=>step.line===lines[active]?.id)?.mode??null;
+  render();
  }
  document.getElementById('trim-show-plan').addEventListener('click',()=>{
-  if(plan.length)applyStep(plan.find(step=>step.line===selectedStep)??plan[0]);
+  const step=plan[0];
+  if(active===null&&step)selectLine(lines.findIndex(item=>item.id===step.line));
   by('trim-lines-title').focus({preventScroll:true});
   root.scrollIntoView({block:'start'});
  });
- for(const button of actions)button.addEventListener('click',()=>{mode=button.dataset.lineAction;render();});
+ for(const button of actions)button.addEventListener('click',()=>{
+  manualDirection=true;mode=button.dataset.lineAction;
+  render();
+ });
  canvas.addEventListener('click',event=>{
   const bounds=canvas.getBoundingClientRect();
   if(!bounds.width||!bounds.height)return;
   const x=(event.clientX-bounds.left)*canvas.width/bounds.width,y=(event.clientY-bounds.top)*canvas.height/bounds.height;
   const index=lines.findIndex(({pin:[px,py]})=>Math.hypot(x-px,y-py)<=17);
-  if(index>=0)selectLine(index,mode??'haul');
+  if(index>=0)selectLine(index);
  });
- render();
  GraceTrim.init(updatePlan);
 })();
 
@@ -8673,7 +8671,7 @@ const GraceTrim=(()=>{
  window.GraceSejlerkalender={show(){if(!refresh)refresh=initialize();else refresh();}};
 })();
 </script>
-<script src="./webapp.js?v=20261227-33" defer></script>
-<script type="module" src="./trip-sync.mjs?v=20261227-33"></script>
+<script src="./webapp.js?v=20261227-34" defer></script>
+<script type="module" src="./trip-sync.mjs?v=20261227-34"></script>
 </body>
 </html>
