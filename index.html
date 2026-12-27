@@ -11,10 +11,10 @@
 <meta name="theme-color" content="#082e46">
 <style>
 :root{--ink:#172e3c;--nav:#102d40;--nav2:#19475b;--blue:#16637a;--blueDark:#104c60;--deep:#244e60;--muted:#607681;--line:#dbe5e8;--bg:#f4f7f8;--white:#fff;--green:#19734e;--greenbg:#e9f5ee;--amber:#9a5904;--amberbg:#fff5e0;--red:#a22828;--radius:13px;font:15px/1.48 "Segoe UI",system-ui,-apple-system,sans-serif;color:var(--ink);background:var(--bg)}
-*{box-sizing:border-box}body{margin:0}button,input,select,textarea{font:inherit}button{cursor:pointer}button:disabled{cursor:not-allowed;opacity:.5}button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid #6bb6d3;outline-offset:2px}h1,h2,h3,p{margin:0}a{color:var(--blue)}[hidden]{display:none!important}.mono{font-variant-numeric:tabular-nums}.small{font-size:.84rem;color:var(--muted)}.shell{min-height:100vh;display:grid;grid-template-columns:224px minmax(0,1fr)}
+*{box-sizing:border-box}body{margin:0}button,input,select,textarea{font:inherit}button{cursor:pointer}button:disabled{cursor:not-allowed;opacity:.5}button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid #6bb6d3;outline-offset:2px}h1,h2,h3,h4,h5,h6,p{margin:0}h1,h2,h3,h4,h5,h6{color:var(--nav)}a{color:var(--blue)}[hidden]{display:none!important}.mono{font-variant-numeric:tabular-nums}.small{font-size:.84rem;color:var(--muted)}.shell{min-height:100vh;display:grid;grid-template-columns:224px minmax(0,1fr)}
 aside{background:var(--nav);color:#eaf3f7;min-height:100%;padding:28px 17px;display:flex;flex-direction:column;gap:40px}.brand{display:flex;align-items:center;gap:11px;padding:0 6px}.brand-mark{width:44px;height:44px;display:grid;place-items:center;background:#e3f2f0;color:#155b66;border-radius:12px;flex-shrink:0}.brand-mark svg{width:31px;height:31px}.brand strong{font-size:1.55rem;font-weight:650;letter-spacing:1.4px;line-height:1.1}.brand .small{color:#aec6cf;font-size:.83rem;margin-top:3px}.navigation{display:grid;gap:6px}.navigation button{display:flex;align-items:center;gap:11px;width:100%;border:0;background:transparent;color:#c9dbe2;padding:12px 13px;border-radius:8px;text-align:left}.navigation button:hover{background:#1b4052}.navigation button[aria-current="page"]{background:#dcebef;color:#12364a;font-weight:650}.nav-icon{font-size:1.1rem;display:inline-grid;width:22px;place-items:center}.sidefoot{margin-top:auto;padding:10px 6px;color:#b5cdd7;font-size:.83rem;display:grid;gap:8px}.sidefoot strong{color:#f2f8f9}.offline{display:flex;align-items:center;gap:7px}.offline:before{content:"";width:8px;height:8px;background:#78c7a2;border-radius:50%}
-main{width:100%;max-width:1450px;padding:35px 36px 55px;margin:0 auto}.topline{display:flex;align-items:flex-start;justify-content:space-between;gap:15px;margin-bottom:25px}.topline h1{font-size:2rem;font-weight:650;letter-spacing:-.7px;line-height:1.2}.topline p{margin-top:5px;color:var(--muted)}.button{background:var(--white);border:1px solid var(--line);border-radius:8px;padding:9px 14px;min-height:40px;display:inline-flex;align-items:center;justify-content:center;gap:7px;color:var(--ink);font-weight:550;white-space:nowrap;line-height:1.25}.button:hover{background:#eef4f6}.button.primary{background:var(--blue);color:white;border-color:var(--blue)}.button.primary:hover{background:var(--blueDark)}.button.danger{color:var(--red)}.button.compact{font-size:.85rem;padding:7px 10px;min-height:34px}.button.ghost{border-color:transparent;background:transparent}.button.ghost:hover{background:#e8eff2}.top-actions{display:flex;gap:8px;flex-wrap:wrap}
-.notice{padding:10px 13px;border-radius:9px;margin-bottom:16px;background:var(--amberbg);color:#653b0b;border:1px solid #f1dfb8;font-size:.92rem}.notice.error{background:#fff0f0;border-color:#efcccc;color:var(--red)}.stat-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:13px;margin:0 0 25px}.stat{background:var(--white);border:1px solid var(--line);border-radius:var(--radius);padding:17px 18px;min-width:0}.stat .label{color:var(--muted);font-size:.9rem}.stat .value{font-size:1.95rem;font-weight:650;letter-spacing:-.65px;margin:5px 0 2px;white-space:normal;word-break:normal;overflow-wrap:anywhere;line-height:1.2}.stat .unit{font-size:.86rem;color:var(--muted);font-weight:500;letter-spacing:0}.stat .description{font-size:.79rem;color:var(--muted);overflow-wrap:anywhere}.panel{background:var(--white);border:1px solid var(--line);border-radius:var(--radius);padding:19px;margin-bottom:16px;min-width:0}.panel h2{font-size:1.12rem;font-weight:650}.panel-top{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:16px;flex-wrap:wrap}.filters{display:flex;align-items:end;gap:11px;flex-wrap:wrap;margin-bottom:13px}.filters .search{flex:1;min-width:200px}.field{display:flex;flex-direction:column;gap:5px;min-width:0}.field label{font-size:.84rem;font-weight:550;color:var(--deep)}.field input,.field select,.field textarea{min-width:0;width:100%;border:1px solid #c9d9df;background:#fff;color:var(--ink);border-radius:7px;min-height:40px;padding:8px 10px}.field input:read-only{background:#f2f6f7}.speed-result{display:flex;align-items:center;min-height:40px;padding:8px 10px;border:1px solid #c9d9df;background:#f0f2f3;color:var(--ink);border-radius:7px;font-variant-numeric:tabular-nums}@media(min-width:421px) and (max-width:760px){.distance-motor-grid>.trip-distance{grid-column:1/-1}}.field textarea{min-height:90px;resize:vertical}.field .help{font-size:.76rem;color:var(--muted);line-height:1.35}.filters .field:not(.search){min-width:135px}.result-count{color:var(--muted);font-size:.82rem;margin-bottom:7px}.tablewrap{width:100%;overflow-x:auto}.trips{width:100%;border-collapse:collapse;min-width:680px}.trips th{color:var(--muted);font-size:.78rem;text-align:left;font-weight:600;background:#f3f7f8;padding:11px 9px;white-space:nowrap}.trips td{border-bottom:1px solid #e8eef0;padding:13px 9px;vertical-align:top}.trips tr:last-child td{border-bottom:0}.trips .route{font-weight:600;max-width:290px;overflow-wrap:anywhere}.trips .date{font-size:.88rem;white-space:nowrap}.trips .num{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}.trips .tr-actions{display:flex;flex-wrap:wrap;gap:4px;justify-content:flex-end;white-space:nowrap}.trips .note{font-size:.79rem;color:var(--muted);max-width:290px;overflow-wrap:anywhere;white-space:nowrap;text-overflow:ellipsis;overflow:hidden}.route-arrow{color:#7d99a4;padding:0 4px}.empty{padding:48px 15px;text-align:center;border-top:1px solid var(--line)}.empty-symbol{display:grid;place-items:center;margin:auto auto 15px;width:58px;height:58px;background:#e4f1f3;border-radius:14px;color:var(--blue)}.empty-symbol svg{width:30px;height:30px}.empty h3{font-size:1.12rem;font-weight:650}.empty p{color:var(--muted);font-size:.9rem;margin:5px auto 16px;max-width:330px}.tag{display:inline-flex;padding:3px 8px;border-radius:5px;font-size:.77rem;line-height:1.2;background:#e8f1f4;color:#235365}.tag.warn{background:var(--amberbg);color:var(--amber)}.status{font-size:.82rem;display:flex;align-items:center;gap:5px;white-space:nowrap}.status.ok{color:var(--green)}.status.warn{color:var(--amber)}.status:before{content:"";width:7px;height:7px;background:currentColor;border-radius:50%}
+main{width:100%;max-width:1450px;padding:35px 36px 55px;margin:0 auto}.topline{display:flex;align-items:flex-start;justify-content:space-between;gap:15px;margin-bottom:25px}.topline h1{font-size:2rem;font-weight:650;letter-spacing:-.7px;line-height:1.2}.topline p{margin-top:5px;color:var(--muted)}.button{background:var(--white);border:1px solid var(--line);border-radius:8px;padding:9px 14px;min-height:40px;display:inline-flex;align-items:center;justify-content:center;gap:7px;color:var(--ink);font-weight:550;white-space:nowrap;line-height:1.25}.button:hover{background:#eef4f6}.button.primary{background:var(--blue);color:white;border-color:var(--blue)}.button.primary:hover{background:var(--blueDark)}.button.danger{color:var(--red)}.button.compact{font-size:.85rem;padding:7px 10px;min-height:34px}.button.ghost{border-color:var(--line);background:var(--white)}.button.ghost:hover{background:#eef4f6}.button.ghost.close{border-color:transparent;background:transparent}.button.ghost.close:hover{background:#e8eff2}.top-actions{display:flex;gap:8px;flex-wrap:wrap}
+.notice{padding:10px 13px;border-radius:9px;margin-bottom:16px;background:var(--amberbg);color:#653b0b;border:1px solid #f1dfb8;font-size:.92rem}.notice.error{background:#fff0f0;border-color:#efcccc;color:var(--red)}.stat-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:13px;margin:0 0 25px}.stat{background:var(--white);border:1px solid var(--line);border-radius:var(--radius);padding:17px 18px;min-width:0}.stat .label{color:var(--muted);font-size:.9rem}.stat .value{font-size:1.95rem;font-weight:650;letter-spacing:-.65px;margin:5px 0 2px;white-space:normal;word-break:normal;overflow-wrap:anywhere;line-height:1.2}.stat .unit{font-size:.86rem;color:var(--muted);font-weight:500;letter-spacing:0}.stat .description{font-size:.79rem;color:var(--muted);overflow-wrap:anywhere}.panel{background:var(--white);border:1px solid var(--line);border-radius:var(--radius);padding:19px;margin-bottom:16px;min-width:0}.panel h2{font-size:1.12rem;font-weight:650}.panel-top{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:16px;flex-wrap:wrap}.filters{display:flex;align-items:end;gap:11px;flex-wrap:wrap;margin-bottom:13px}.filters .search{flex:1;min-width:200px}.field{display:flex;flex-direction:column;gap:5px;min-width:0}.field label,label.field>span:first-child,.point-place-field>span:first-child,.waypoint-at-field>span:first-child{font-size:.84rem;font-weight:550;color:var(--deep)}.field input,.field select,.field textarea{min-width:0;width:100%;border:1px solid #c9d9df;background:#fff;color:var(--ink);border-radius:7px;min-height:40px;padding:8px 10px}.field input:read-only{background:#f2f6f7}.speed-result{display:flex;align-items:center;min-height:40px;padding:8px 10px;border:1px solid #c9d9df;background:#f0f2f3;color:var(--ink);border-radius:7px;font-variant-numeric:tabular-nums}@media(min-width:421px) and (max-width:760px){.distance-motor-grid>.trip-distance{grid-column:1/-1}}.field textarea{min-height:90px;resize:vertical}.field .help{font-size:.76rem;color:var(--muted);line-height:1.35}.filters .field:not(.search){min-width:135px}.result-count{color:var(--muted);font-size:.82rem;margin-bottom:7px}.tablewrap{width:100%;overflow-x:auto}.trips{width:100%;border-collapse:collapse;min-width:680px}.trips th{color:var(--muted);font-size:.78rem;text-align:left;font-weight:600;background:#f3f7f8;padding:11px 9px;white-space:nowrap}.trips td{border-bottom:1px solid #e8eef0;padding:13px 9px;vertical-align:top}.trips tr:last-child td{border-bottom:0}.trips .route{font-weight:600;max-width:290px;overflow-wrap:anywhere}.trips .date{font-size:.88rem;white-space:nowrap}.trips .num{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}.trips .tr-actions{display:flex;flex-wrap:wrap;gap:4px;justify-content:flex-end;white-space:nowrap}.trips .note{font-size:.79rem;color:var(--muted);max-width:290px;overflow-wrap:anywhere;white-space:nowrap;text-overflow:ellipsis;overflow:hidden}.route-arrow{color:#7d99a4;padding:0 4px}.empty{padding:48px 15px;text-align:center;border-top:1px solid var(--line)}.empty-symbol{display:grid;place-items:center;margin:auto auto 15px;width:58px;height:58px;background:#e4f1f3;border-radius:14px;color:var(--blue)}.empty-symbol svg{width:30px;height:30px}.empty h3{font-size:1.12rem;font-weight:650}.empty p{color:var(--muted);font-size:.9rem;margin:5px auto 16px;max-width:330px}.tag{display:inline-flex;padding:3px 8px;border-radius:5px;font-size:.77rem;line-height:1.2;background:#e8f1f4;color:#235365}.tag.warn{background:var(--amberbg);color:var(--amber)}.status{font-size:.82rem;display:flex;align-items:center;gap:5px;white-space:nowrap}.status.ok{color:var(--green)}.status.warn{color:var(--amber)}.status:before{content:"";width:7px;height:7px;background:currentColor;border-radius:50%}
 #view-stats .panel{padding:21px}.bar-grid{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));height:220px;gap:8px;align-items:end;margin:16px 0 0;padding-top:20px}
 .month-combo-chart{--month-bar:#28829a;--month-line:#ae7624;margin-top:12px}
 .month-legend{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:8px 26px;color:var(--muted);font-size:.78rem;margin-bottom:10px}
@@ -39,7 +39,7 @@ main{width:100%;max-width:1450px;padding:35px 36px 55px;margin:0 auto}.topline{d
 @media(max-width:600px){.month-chart-grid{grid-template-columns:25px minmax(0,1fr) 25px;grid-template-rows:19px 19px 150px 21px;column-gap:3px;font-size:.62rem}.month-legend{font-size:.7rem;gap:5px 13px}.month-axis-title{font-size:.63rem}.month-count-dot{width:7px;height:7px}.month-distance-bar{width:60%}}
 @media print{.month-chart-grid{grid-template-rows:20px 21px 150px 24px}.month-combo-chart{break-inside:avoid;-webkit-print-color-adjust:exact;print-color-adjust:exact}}.bar-col{text-align:center;min-width:0;display:grid;grid-template-rows:20px 150px 20px;align-items:end;gap:5px}.bar-value{font-size:.72rem;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.bar-area{height:150px;display:flex;align-items:flex-end;justify-content:center;border-bottom:1px solid var(--line)}.bar{width:70%;max-width:39px;background:#28829a;border-radius:5px 5px 0 0;min-height:0}.bar-label{font-size:.78rem;color:var(--muted)}.stats-duo{display:grid;grid-template-columns:1fr 1fr;gap:15px}.summary-table{width:100%;border-collapse:collapse;margin-top:9px;font-size:.91rem}.summary-table td,.summary-table th{border-bottom:1px solid #e8eef0;padding:8px 3px;text-align:left}.summary-table tr:last-child td,.summary-table tr:last-child th{border-bottom:0}.summary-table td:last-child,.summary-table th:last-child{text-align:right;font-variant-numeric:tabular-nums}
 .data-grid{display:grid;grid-template-columns:1fr 1fr;gap:15px}.data-grid .panel{display:grid;gap:10px;align-content:start}.data-grid .panel p{font-size:.91rem;color:var(--muted)}.data-grid .panel .button{justify-self:start}.data-help{background:#e9f3f5;border:1px solid #cfe2e7;border-radius:11px;padding:16px 18px;margin-bottom:18px}.data-help h2{font-size:1.02rem;margin-bottom:5px}.data-help p{font-size:.91rem;line-height:1.55}
-dialog{border:none;border-radius:16px;padding:0;width:min(760px,calc(100vw - 24px));max-height:92dvh;background:#fff;color:var(--ink);box-shadow:0 22px 80px #102d4050;overflow:auto}dialog::backdrop{background:#102d4473}.modal-head{padding:19px 24px 16px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:14px;background:white;position:sticky;top:0;z-index:2}.modal-head h2{font-size:1.35rem;font-weight:650}.close{font-size:1.4rem;line-height:1;padding:8px 12px;color:var(--muted)}.modal-body{padding:20px 24px 2px}.form-section{padding:0 0 18px;margin-bottom:18px;border-bottom:1px solid var(--line)}.form-section:last-child{border-bottom:0;margin-bottom:0}.form-section h3{font-weight:650;font-size:1rem;margin-bottom:11px;color:var(--blueDark)}.form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px 14px}.form-grid.three{grid-template-columns:repeat(3,minmax(0,1fr))}.full{grid-column:1/-1}.inline-calc{display:flex;gap:9px;align-items:center;flex-wrap:wrap;background:#eef5f7;padding:9px 10px;border-radius:7px;font-size:.83rem;color:var(--deep)}.modal-foot{background:white;border-top:1px solid var(--line);position:sticky;bottom:0;padding:13px 24px;display:flex;align-items:center;gap:8px;justify-content:flex-end;z-index:2;flex-wrap:wrap}.form-error{color:var(--red);font-size:.86rem;margin:8px 0}.detail-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:12px 0 20px}.detail-item{padding:10px;background:#f3f7f8;border-radius:8px;min-width:0;overflow-wrap:anywhere}.detail-item span{display:block;color:var(--muted);font-size:.8rem;margin-bottom:3px}.detail-item strong{font-weight:550;white-space:pre-wrap}.detail-item .fuel-missing-detail{margin:7px 0 0;color:#815619;line-height:1.42}.detail-divider{grid-column:1/-1;width:100%;margin:1px 0;border:0;border-top:1px solid #cbd9dc}.detail-notes{margin:14px 0;padding:11px;border-left:3px solid #9bbdc8;white-space:pre-wrap;overflow-wrap:anywhere}.detail-notes h3{font-size:.9rem;margin-bottom:5px}.toast{position:fixed;right:20px;bottom:20px;z-index:8;max-width:min(385px,calc(100vw - 40px));border-radius:10px;background:var(--nav);color:#fff;padding:12px 16px;box-shadow:0 7px 26px #142b4530;font-size:.88rem}.toast.bad{background:#923737}.print-only{display:none}
+dialog{border:none;border-radius:16px;padding:0;width:min(760px,calc(100vw - 24px));max-height:92dvh;background:#fff;color:var(--ink);box-shadow:0 22px 80px #102d4050;overflow:auto}dialog::backdrop{background:#102d4473}.modal-head{padding:19px 24px 16px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:14px;background:white;position:sticky;top:0;z-index:2}.modal-head h2{font-size:1.35rem;font-weight:650}.close{font-size:1.4rem;line-height:1;padding:8px 12px;color:var(--muted)}.modal-body{padding:20px 24px 2px}.form-section{padding:0 0 18px;margin-bottom:18px;border-bottom:1px solid var(--line)}.form-section:last-child{border-bottom:0;margin-bottom:0}.form-section h3,.waypoint-editor h4{font-weight:650;font-size:1rem;color:var(--nav)}.form-section h3{margin-bottom:11px}.form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px 14px}.form-grid.three{grid-template-columns:repeat(3,minmax(0,1fr))}.full{grid-column:1/-1}.inline-calc{display:flex;gap:9px;align-items:center;flex-wrap:wrap;background:#eef5f7;padding:9px 10px;border-radius:7px;font-size:.83rem;color:var(--deep)}.modal-foot{background:white;border-top:1px solid var(--line);position:sticky;bottom:0;padding:13px 24px;display:flex;align-items:center;gap:8px;justify-content:flex-end;z-index:2;flex-wrap:wrap}.form-error{color:var(--red);font-size:.86rem;margin:8px 0}.detail-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:12px 0 20px}.detail-item{padding:10px;background:#f3f7f8;border-radius:8px;min-width:0;overflow-wrap:anywhere}.detail-item span{display:block;color:var(--muted);font-size:.8rem;margin-bottom:3px}.detail-item strong{font-weight:550;white-space:pre-wrap}.detail-item .fuel-missing-detail{margin:7px 0 0;color:#815619;line-height:1.42}.detail-divider{grid-column:1/-1;width:100%;margin:1px 0;border:0;border-top:1px solid #cbd9dc}.detail-notes{margin:14px 0;padding:11px;border-left:3px solid #9bbdc8;white-space:pre-wrap;overflow-wrap:anywhere}.detail-notes h3{font-size:.9rem;margin-bottom:5px}.toast{position:fixed;right:20px;bottom:20px;z-index:8;max-width:min(385px,calc(100vw - 40px));border-radius:10px;background:var(--nav);color:#fff;padding:12px 16px;box-shadow:0 7px 26px #142b4530;font-size:.88rem}.toast.bad{background:#923737}.print-only{display:none}
 /* Keep the desktop navigation visible while the document scrolls. Its own
    overflow remains scrollable on short viewports, without scrolling the log. */
 @media screen and (min-width:761px){
@@ -155,12 +155,12 @@ dialog{border:none;border-radius:16px;padding:0;width:min(760px,calc(100vw - 24p
 .port-gps-status:not(:empty){font-size:.8rem;color:var(--muted);margin:2px 0}
 
 .info-box{border:1px solid var(--line);border-radius:8px;padding:7px 10px;background:#f8fbfc}
-.info-box summary{cursor:pointer;color:var(--blue);font-weight:600;font-size:.84rem;list-style:none}
+.info-box summary{cursor:pointer;color:var(--blueDark);font-weight:600;font-size:.84rem;list-style:none}
 .info-box summary::-webkit-details-marker{display:none}
 .info-box summary:before{content:"ⓘ ";font-size:1.04rem}
 .info-box p{margin:8px 0 2px}
 .stat .value{overflow-wrap:anywhere}.trips th.action-heading{text-align:center}.tr-actions{justify-content:center}.notes-list{display:grid;gap:12px}.note-card{border:1px solid var(--line);border-radius:11px;padding:13px 15px;display:grid;gap:7px;background:#fff}.note-card.tech{border-left:4px solid #cf982e}.note-card.lognote{border-left:4px solid var(--blue)}.note-card-top{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;flex-wrap:wrap}.note-card h3{font-size:.96rem;color:var(--nav);margin:2px 0}.note-body{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.55}.note-card .buttons{justify-content:flex-end;flex-wrap:wrap}.note-kind{font-size:.76rem;font-weight:650;color:var(--blue)}.note-card.tech .note-kind{color:var(--amber)}.note-indicators{display:flex;gap:5px;flex-wrap:wrap;margin-top:5px}.duration-parts{display:grid;grid-template-columns:1fr 1fr;gap:8px}.duration-field{display:flex;flex-direction:column;gap:3px;min-width:0}.duration-field label{font-size:.75rem;color:var(--muted)}.duration-field input{min-width:0;width:100%;font-variant-numeric:tabular-nums}.port-coords{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 14px;padding:10px;border:1px solid var(--line);border-radius:8px;background:#f8fbfc}.port-coords .help{margin:0}.port-coords .form-grid{grid-template-columns:1fr 1fr;gap:6px}.port-coords .field input{min-width:0;width:100%}.port-coords .full{grid-column:1/-1}.own-pressure{border:1px solid #c9dde4;background:white;border-radius:8px;padding:10px;margin-top:3px}.weather-choices{grid-template-columns:repeat(5,minmax(0,1fr));gap:5px}.weather-choice,.sea-choice{padding:5px 4px;min-height:48px;gap:2px;font-size:.75rem}.weather-icon{font-size:1.15rem}.sea-choice svg{width:32px;height:20px}.sea-choices{gap:5px}@media(max-width:520px){.weather-choices{grid-template-columns:repeat(3,minmax(0,1fr))}.sea-choices{grid-template-columns:repeat(4,minmax(0,1fr))}.port-coords{grid-template-columns:1fr}.port-coords .full{grid-column:auto}}@media(max-width:380px){.sea-choices{grid-template-columns:repeat(2,minmax(0,1fr))}}
-.datetime-parts{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.datetime-parts>input{flex:1;min-width:145px}.time-parts{display:flex;align-items:center;gap:4px;flex-shrink:0}.time-parts select{width:auto;min-width:64px;padding:8px}.time-actions{display:flex;flex-wrap:wrap;gap:6px;margin-top:3px}.meter-status{padding:7px 9px;border-radius:6px;background:#edf5f5;color:#24545c}.meter-status[data-kind="warn"]{background:#fff2dc;color:#825412}.wave-box{margin-top:5px;background:#f1f7f8;border:1px solid #d5e5e9;padding:10px;border-radius:9px;display:grid;gap:6px}.wave-summary{font-size:.84rem;white-space:pre-line}.dmi-nearest{font-size:.84rem;font-weight:600;color:var(--blueDark);padding:8px 10px;border:1px solid #c9dde4;background:white;border-radius:8px}
+.datetime-parts{display:grid;grid-template-columns:minmax(0,1fr) max-content;gap:8px;align-items:center}.datetime-parts>input{width:100%;min-width:0}.datetime-parts>.button{grid-column:1/-1;justify-self:start}.time-parts{display:flex;align-items:center;gap:4px;flex-shrink:0}.time-parts select{width:auto;min-width:64px;padding:8px}.time-actions{display:flex;flex-wrap:wrap;gap:6px;margin-top:3px}.meter-status{padding:7px 9px;border-radius:6px;background:#edf5f5;color:#24545c}.meter-status[data-kind="warn"]{background:#fff2dc;color:#825412}.wave-box{margin-top:5px;background:#f1f7f8;border:1px solid #d5e5e9;padding:10px;border-radius:9px;display:grid;gap:6px}.wave-summary{font-size:.84rem;white-space:pre-line}.dmi-nearest{font-size:.84rem;font-weight:600;color:var(--blueDark);padding:8px 10px;border:1px solid #c9dde4;background:white;border-radius:8px}
 .note-filter{border:1px solid var(--line);border-radius:8px;display:flex;flex-wrap:wrap;gap:6px;padding:7px;min-width:0;margin:0}.note-filter legend{font-weight:600;font-size:.85rem;color:var(--deep);padding:0 4px}.note-filter .crew-check{font-size:.82rem;padding:6px 8px;min-height:34px}.note-filter select[hidden]{display:none}
 .note-followup-check{align-items:center!important;margin-top:3px}.note-followup-filter{display:flex;justify-content:flex-start;margin:5px 0 8px}.note-followup-filter .crew-check{min-height:34px}.note-followup-filter #notes-followup-count{color:var(--muted);font-size:.82rem}.note-card.followup{background:#fffcf4}.note-followup-status{color:var(--amber);font-size:.78rem;font-weight:650;margin-top:3px}.note-card .button.followup-action{border-color:#d8b877;color:#71501c;background:#fff9e9}
 .duration-field{position:relative;display:block}.duration-field input{padding-right:36px}.duration-field span{position:absolute;right:11px;top:50%;transform:translateY(-50%);pointer-events:none;color:var(--muted);font-size:.81rem}.duration-field input::-webkit-inner-spin-button{appearance:none}.duration-field input{appearance:textfield}.form-grid.three{align-items:start}#time-help:empty{display:none}
@@ -434,8 +434,8 @@ dialog{border:none;border-radius:16px;padding:0;width:min(760px,calc(100vw - 24p
 .start-wind-history{margin:6px 0 10px;padding:8px 10px;border:1px solid #c9dde4;border-radius:8px;background:#edf5f8}
 .start-wind-history p{margin:3px 0 0}
 .start-wind-distribution{margin:10px 0 3px}
-.start-wind-axis-title{display:flex;justify-content:space-between;gap:8px;font-size:.76rem;color:var(--muted);margin:0 3px 8px}
-.start-wind-axis-grid{display:grid;grid-template-columns:2em minmax(0,1fr);grid-template-rows:108px 23px;column-gap:5px;margin-right:8px;font-size:.8rem}
+.start-wind-axis-title{font-size:.76rem;color:var(--muted);margin:0 3px 8px}.start-wind-x-title{grid-row:3;grid-column:2;text-align:right;font-size:.76rem;color:var(--muted);line-height:1.2}
+.start-wind-axis-grid{display:grid;grid-template-columns:2em minmax(0,1fr);grid-template-rows:108px 23px auto;column-gap:5px;margin-right:8px;font-size:.8rem}
 .start-wind-y-axis{position:relative;grid-row:1;grid-column:1;color:var(--muted);font-variant-numeric:tabular-nums}
 .start-wind-y-axis span{position:absolute;right:3px;transform:translateY(50%);line-height:1}
 .start-wind-plot{display:grid;grid-template-columns:repeat(var(--wind-bins),minmax(0,1fr));align-items:end;gap:3px;position:relative;grid-row:1;grid-column:2;min-height:0;border-bottom:1px solid #8eacb4;isolation:isolate}
@@ -445,7 +445,7 @@ dialog{border:none;border-radius:16px;padding:0;width:min(760px,calc(100vw - 24p
 .start-wind-scale{position:relative;grid-row:2;grid-column:2;color:var(--muted);font-variant-numeric:tabular-nums}
 .start-wind-scale span{position:absolute;top:5px;transform:translateX(-50%);white-space:nowrap;line-height:1}
 .start-wind-scale span::before{content:"";position:absolute;left:50%;top:-5px;height:4px;border-left:1px solid #8eacb4}
-@media(max-width:520px){.start-wind-scale .tick-minor{visibility:hidden}.start-wind-axis-grid{grid-template-rows:96px 23px}}
+@media(max-width:520px){.start-wind-scale .tick-minor{visibility:hidden}.start-wind-axis-grid{grid-template-rows:96px 23px auto}}
 .start-wind-comparison-key,.start-wind-counts{display:flex;justify-content:space-between;gap:4px 10px;flex-wrap:wrap;font-size:.81rem}
 .start-wind-comparison-key{justify-content:flex-start;margin:5px 0}
 .start-wind-comparison-key span::before{content:"";display:inline-block;width:10px;height:7px;margin:0 5px 1px 0;border-radius:2px;background:#237084}
@@ -510,8 +510,7 @@ dialog{border:none;border-radius:16px;padding:0;width:min(760px,calc(100vw - 24p
 #analysis-summary-panel{width:100%;max-width:1100px}
 .weather-summary-group{border-top:1px solid var(--line);padding-top:10px;margin-top:12px}
 .weather-summary-group h3{margin:0;font-size:1rem}
-.weather-summary-group.gust h3{color:#a53636}
-.weather-summary-group.wind h3{color:#156d87}
+.weather-summary-group.gust h3,.weather-summary-group.wind h3{color:var(--nav)}
 .weather-summary-group.other .weather-summary-cards{grid-template-columns:repeat(auto-fit,minmax(155px,1fr))}
 .sync-button-help{margin-top:7px}
 #about-updates{margin:14px 0}
@@ -574,8 +573,8 @@ dialog{border:none;border-radius:16px;padding:0;width:min(760px,calc(100vw - 24p
 .trip-picker-crew{flex:0 0 100%;font-size:.83rem;color:var(--muted);font-weight:400}
 .note-card-top>.buttons{margin-left:auto}
 .datetime-parts>input[type="date"],.datetime-parts select,.datetime-parts>.button{height:40px;box-sizing:border-box}
-.datetime-parts>input[type="date"]{min-width:120px}
-.datetime-parts .time-parts select{min-width:3.1rem}
+.datetime-parts>input[type="date"]{min-width:0}
+.datetime-parts .time-parts select{min-width:3.1rem}@media(max-width:370px){.datetime-parts{grid-template-columns:1fr}.datetime-parts>.time-parts{justify-self:start}}
 .cockpit-point-fields{width:100%}
 .cockpit-point-fields[hidden]{display:none}
 .cockpit-point-fields .obs-place-field{margin:0}
@@ -961,7 +960,7 @@ dialog{border:none;border-radius:16px;padding:0;width:min(760px,calc(100vw - 24p
 @media(max-width:650px){.cockpit-records{grid-template-columns:1fr}}
 .cockpit-route{display:grid;gap:5px}.cockpit-route .route-steps{margin:0}.cockpit-forecast{min-width:0;overflow:hidden}
 .route-steps{display:grid;gap:6px;margin:10px 0}.route-step{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap;padding:6px 0;border-bottom:1px solid var(--line)}
-.waypoint-editor{grid-column:1/-1;margin-top:8px;min-width:0}.waypoint-rows{display:grid;gap:8px;margin-top:8px}
+.waypoint-editor{grid-column:1/-1;margin-top:14px;min-width:0}.waypoint-editor>.panel-top{margin-bottom:10px}.waypoint-rows{display:grid;gap:8px;margin-top:8px}
 .waypoint-row{border:1px solid var(--line);border-radius:8px;padding:10px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,220px) auto;gap:8px;align-items:start}
 .waypoint-row .waypoint-at-field{min-width:0}.waypoint-at-field input{width:100%;min-width:0}.waypoint-row>button{justify-self:end;align-self:end}.waypoint-gps{align-self:flex-start}
 .departure-checklist{margin:10px 0 0;padding-top:10px;border-top:1px solid var(--line)}.departure-checklist .checkline{padding:7px 0;align-items:center}
@@ -1154,8 +1153,18 @@ dialog{border:none;border-radius:16px;padding:0;width:min(760px,calc(100vw - 24p
 #annual-forecast-reference{position:absolute;inset:0 0 auto;height:var(--forecast-plot-height);pointer-events:none}
 #annual-forecast-reference span{position:absolute;left:0;right:0;bottom:var(--annual-error);border-top:1px dashed var(--forecast-gust-bar)}
 #annual-forecast-reference span+span{border-color:var(--forecast-wind-bar)}
-.annual-forecast-detail-list{display:grid;gap:5px;margin-top:8px}
-.annual-forecast-detail-list .info-box{margin:0}
+.annual-forecast-detail-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,350px),1fr));align-items:start;gap:10px;margin-top:12px}
+.annual-forecast-detail-list .forecast-ranking{margin:0;min-width:0;border:1px solid var(--line);border-radius:8px;background:#f8fbfc;overflow:hidden}
+.forecast-ranking>summary{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:6px 12px;min-height:46px;padding:10px 12px;list-style:none;color:var(--nav);cursor:pointer}
+.forecast-ranking>summary::-webkit-details-marker{display:none}
+.forecast-ranking>summary::after{content:"";width:7px;height:7px;border:solid var(--blue);border-width:0 2px 2px 0;transform:rotate(45deg);margin:0 3px 3px 1px;grid-row:1;grid-column:2}
+.forecast-ranking[open]>summary::after{transform:rotate(225deg);margin-top:4px}
+.forecast-ranking>summary strong{font-size:.88rem;font-weight:650}
+.forecast-ranking>summary:hover{background:#eff5f7}
+.forecast-ranking-body{padding:0 10px 10px}
+.forecast-ranking-body>p{margin:0 2px 8px;line-height:1.35}
+.forecast-ranking-method{grid-column:1/-1;margin:0;font-size:.79rem;color:var(--muted);line-height:1.4}
+@media(max-width:760px){.annual-forecast-detail-list{grid-template-columns:1fr}}
 .annual-forecast-chart-bars{display:grid;grid-template-columns:repeat(var(--period-count,12),minmax(24px,1fr));min-width:0;gap:2px}
 .annual-forecast-chart-bars[data-by-year]{grid-template-columns:repeat(var(--period-count,1),minmax(42px,1fr))}
 .annual-forecast-chart-bars>button{display:grid;grid-template-rows:var(--forecast-plot-height) 18px;gap:3px;min-width:0;padding:0;border:0;border-radius:4px;background:transparent;color:var(--muted);font:inherit;cursor:pointer;text-align:center}
@@ -1166,9 +1175,16 @@ dialog{border:none;border-radius:16px;padding:0;width:min(760px,calc(100vw - 24p
 .annual-forecast-chart-pair>span+span{background:var(--forecast-wind-bar)}
 .annual-forecast-chart-period{font-size:.7rem;line-height:16px;font-variant-numeric:tabular-nums}
 #annual-forecast-chart-detail{margin:6px 0 0}
-.annual-forecast-detail-list ol{margin:7px 0 0;padding-inline-start:1.4rem}
-.annual-forecast-detail-list li+li{margin-top:7px}
-.annual-forecast-detail-list .annual-forecast-trip{display:block;color:var(--blueDark);text-align:left;text-decoration:underline;border:0;background:transparent;padding:0;cursor:pointer;overflow-wrap:anywhere}
+.annual-forecast-detail-list ol{margin:0;padding:0;list-style:none;display:grid;gap:5px}
+.annual-forecast-detail-list li{min-width:0}
+.annual-forecast-detail-list .annual-forecast-trip{display:grid;grid-template-columns:1.25em minmax(0,1fr) auto;align-items:center;gap:8px;width:100%;padding:8px 9px;white-space:normal;text-align:left;overflow-wrap:anywhere}
+.annual-forecast-trip .forecast-rank{color:var(--muted);font-size:.8rem;font-variant-numeric:tabular-nums}
+.annual-forecast-trip .forecast-trip-route{display:grid;gap:2px;min-width:0;font-size:.86rem;line-height:1.32}
+.annual-forecast-trip .forecast-trip-date{color:var(--muted);font-size:.74rem;font-weight:500}
+.annual-forecast-trip .forecast-trip-score{text-align:right;white-space:nowrap;display:grid;gap:2px}
+.forecast-trip-score strong{font-size:.93rem;font-variant-numeric:tabular-nums;color:var(--nav)}
+.forecast-trip-score small{font-size:.72rem;color:var(--muted);font-weight:500}
+@media(max-width:400px){.annual-forecast-detail-list .annual-forecast-trip{gap:5px;padding:7px 6px;grid-template-columns:1em minmax(0,1fr) auto}}
 .annual-range h2{margin-bottom:6px}
 .annual-range canvas{display:block;width:100%;height:auto;border-radius:12px;margin:10px 0}
 #stats-year-note{margin:-5px 0 11px}
@@ -1249,6 +1265,11 @@ dialog{border:none;border-radius:16px;padding:0;width:min(760px,calc(100vw - 24p
 .route-plan>.field{margin-top:7px}
 .edit-trip-measurements{margin:0 0 14px;padding:12px;border:1px solid var(--line);border-radius:8px}
 .edit-trip-measurements[hidden]{display:none}
+.edit-trip-measurements>summary{display:flex;align-items:center;gap:7px;cursor:pointer;list-style:none;color:var(--nav);font-weight:650;font-size:1rem;min-height:26px}
+.edit-trip-measurements>summary::-webkit-details-marker{display:none}
+.edit-trip-measurements>summary::before{content:"";flex-shrink:0;width:7px;height:7px;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(45deg);margin:0 3px 4px 1px}
+.edit-trip-measurements[open]>summary::before{transform:rotate(225deg);margin-top:5px}
+.edit-trip-measurements>summary .small{font-weight:500}
 .edit-measurement-record{display:grid;gap:8px;padding:10px 0;border-top:1px solid var(--line)}
 .edit-measurement-record:first-child{border-top:0}
 .edit-measurement-record .form-grid{margin:0}
@@ -1351,7 +1372,7 @@ dialog{border:none;border-radius:16px;padding:0;width:min(760px,calc(100vw - 24p
     <button type="button" data-view="data"><span class="nav-icon" aria-hidden="true">⇩</span><span id="backup-nav-alert" class="backup-nav-alert" aria-label="Sikkerhedskopi anbefales" title="Sikkerhedskopi anbefales" hidden>!</span><span class="nav-label">Sikkerhedskopiering</span></button>
     <button type="button" data-view="help"><span class="nav-icon" aria-hidden="true">ⓘ</span> <span class="nav-label">Om appen</span></button>
   </nav>
-  <button type="button" class="sidefoot" id="sidebar-update" title="Søg efter en opdatering"><strong id="sidebar-companion" data-app-name>Grace Companion</strong><span class="offline"><span>Version <span id="app-version">3.5.108</span></span></span></button>
+  <button type="button" class="sidefoot" id="sidebar-update" title="Søg efter en opdatering"><strong id="sidebar-companion" data-app-name>Grace Companion</strong><span class="offline"><span>Version <span id="app-version">3.5.109</span></span></span></button>
 </aside>
 <main>
   <div id="storage-warning" class="notice error" role="alert" hidden></div>
@@ -1965,7 +1986,7 @@ dialog{border:none;border-radius:16px;padding:0;width:min(760px,calc(100vw - 24p
             <li><code>trip-sync.mjs</code> håndterer Firebase-login og synkroniserer afsluttede sejladser mellem enheder.</li>
             <li><code>sw.js</code> er appens service worker. Den gemmer appfilerne, så appen kan åbnes uden internet, og klargør nye versioner til installation.</li>
           </ul>
-          <p>De fire filer indeholder tilsammen <strong id="app-source-line-count">10.513</strong> linjer med indhold, inklusive kommentarer og indlejret CSS. Manifestet og appikonerne bruges også, når appen føjes til hjemmeskærmen.</p>
+          <p>De fire filer indeholder tilsammen <strong id="app-source-line-count">10.562</strong> linjer med indhold, inklusive kommentarer og indlejret CSS. Manifestet og appikonerne bruges også, når appen føjes til hjemmeskærmen.</p>
           <h3 id="about-github-firebase" class="guide-icon-heading"><span class="guide-icon" aria-hidden="true">⌘&#xfe0e;</span>Opsætning af GitHub Pages og Firebase</h3>
           <h4 class="guide-icon-heading"><span class="guide-icon" aria-hidden="true">◉&#xfe0e;</span>Hvis en anden vil bruge appen</h4>
           <p>Del <a href="https://frederiksen-b.github.io/grace-logbog/">https://frederiksen-b.github.io/grace-logbog/</a>. Modtageren kan åbne appen direkte i sin browser og begynde at føre sin egen logbog <strong>uden en GitHub-konto eller et Firebase-login</strong>. Sejladserne gemmes i den browser, hvor de registreres.</p>
@@ -2129,7 +2150,7 @@ service cloud.firestore {
             </div>
             <div class="place-time-row route-arrival">
               <div id="trip-arrival-place-slot"><div class="field" id="trip-arrival-place"><label for="dmi-arr-mode">Ankomsthavn</label><select id="dmi-arr-mode"><option id="arrival-choice-from" value="from">Samme som afgangshavnen</option><option id="arrival-choice-to" value="to" selected>Valgt destination</option><option value="other">Anden havn</option></select><input id="dmi-arr-port" maxlength="160" placeholder="Navn på ankomsthavn" aria-label="Anden ankomsthavn" autocomplete="off" hidden enterkeyhint="next"><span id="dmi-arr-label" class="help"></span><div id="port-hint-arr" class="port-hint" role="status"></div><div id="port-options-arr" class="port-options" hidden></div><div class="port-tools"><button type="button" class="button compact" id="port-gps-arr">Brug min position</button></div><div id="port-gps-status-arr" class="port-gps-status" role="status"></div><div id="port-gps-options-arr" class="port-options" hidden></div></div></div>
-              <div class="field"><label for="arrive-date">Ankomsttid</label><input id="arrive" name="arrive" type="hidden"><div class="datetime-parts"><input type="date" id="arrive-date" aria-label="Ankomst dato" enterkeyhint="next"><div class="time-parts"><select id="arrive-hour" aria-label="Ankomst time"><option value="">Time</option><option value="00">00</option><option value="01">01</option><option value="02">02</option><option value="03">03</option><option value="04">04</option><option value="05">05</option><option value="06">06</option><option value="07">07</option><option value="08">08</option><option value="09">09</option><option value="10">10</option><option value="11">11</option><option value="12">12</option><option value="13">13</option><option value="14">14</option><option value="15">15</option><option value="16">16</option><option value="17">17</option><option value="18">18</option><option value="19">19</option><option value="20">20</option><option value="21">21</option><option value="22">22</option><option value="23">23</option></select><span aria-hidden="true">:</span><select id="arrive-minute" aria-label="Ankomst minut"><option value="">Minut</option><option value="00">00</option><option value="01">01</option><option value="02">02</option><option value="03">03</option><option value="04">04</option><option value="05">05</option><option value="06">06</option><option value="07">07</option><option value="08">08</option><option value="09">09</option><option value="10">10</option><option value="11">11</option><option value="12">12</option><option value="13">13</option><option value="14">14</option><option value="15">15</option><option value="16">16</option><option value="17">17</option><option value="18">18</option><option value="19">19</option><option value="20">20</option><option value="21">21</option><option value="22">22</option><option value="23">23</option><option value="24">24</option><option value="25">25</option><option value="26">26</option><option value="27">27</option><option value="28">28</option><option value="29">29</option><option value="30">30</option><option value="31">31</option><option value="32">32</option><option value="33">33</option><option value="34">34</option><option value="35">35</option><option value="36">36</option><option value="37">37</option><option value="38">38</option><option value="39">39</option><option value="40">40</option><option value="41">41</option><option value="42">42</option><option value="43">43</option><option value="44">44</option><option value="45">45</option><option value="46">46</option><option value="47">47</option><option value="48">48</option><option value="49">49</option><option value="50">50</option><option value="51">51</option><option value="52">52</option><option value="53">53</option><option value="54">54</option><option value="55">55</option><option value="56">56</option><option value="57">57</option><option value="58">58</option><option value="59">59</option></select></div><button type="button" class="button compact" id="arrive-now">Nu</button></div><div class="time-actions"><button type="button" class="button compact" id="arrive-clear">Ryd</button><button type="button" class="button compact" id="arrive-same-date" title="Kopiér dato og klokkeslæt fra Afgang">Samme dato og tid</button></div></div>
+              <div class="field"><label for="arrive-date">Ankomsttid</label><input id="arrive" name="arrive" type="hidden"><div class="datetime-parts"><input type="date" id="arrive-date" aria-label="Ankomst dato" enterkeyhint="next"><div class="time-parts"><select id="arrive-hour" aria-label="Ankomst time"><option value="">Time</option><option value="00">00</option><option value="01">01</option><option value="02">02</option><option value="03">03</option><option value="04">04</option><option value="05">05</option><option value="06">06</option><option value="07">07</option><option value="08">08</option><option value="09">09</option><option value="10">10</option><option value="11">11</option><option value="12">12</option><option value="13">13</option><option value="14">14</option><option value="15">15</option><option value="16">16</option><option value="17">17</option><option value="18">18</option><option value="19">19</option><option value="20">20</option><option value="21">21</option><option value="22">22</option><option value="23">23</option></select><span aria-hidden="true">:</span><select id="arrive-minute" aria-label="Ankomst minut"><option value="">Minut</option><option value="00">00</option><option value="01">01</option><option value="02">02</option><option value="03">03</option><option value="04">04</option><option value="05">05</option><option value="06">06</option><option value="07">07</option><option value="08">08</option><option value="09">09</option><option value="10">10</option><option value="11">11</option><option value="12">12</option><option value="13">13</option><option value="14">14</option><option value="15">15</option><option value="16">16</option><option value="17">17</option><option value="18">18</option><option value="19">19</option><option value="20">20</option><option value="21">21</option><option value="22">22</option><option value="23">23</option><option value="24">24</option><option value="25">25</option><option value="26">26</option><option value="27">27</option><option value="28">28</option><option value="29">29</option><option value="30">30</option><option value="31">31</option><option value="32">32</option><option value="33">33</option><option value="34">34</option><option value="35">35</option><option value="36">36</option><option value="37">37</option><option value="38">38</option><option value="39">39</option><option value="40">40</option><option value="41">41</option><option value="42">42</option><option value="43">43</option><option value="44">44</option><option value="45">45</option><option value="46">46</option><option value="47">47</option><option value="48">48</option><option value="49">49</option><option value="50">50</option><option value="51">51</option><option value="52">52</option><option value="53">53</option><option value="54">54</option><option value="55">55</option><option value="56">56</option><option value="57">57</option><option value="58">58</option><option value="59">59</option></select></div></div><div class="time-actions"><button type="button" class="button compact" id="arrive-now">Nu</button><button type="button" class="button compact" id="arrive-clear">Ryd</button><button type="button" class="button compact" id="arrive-same-date" title="Kopiér dato og klokkeslæt fra Afgang">Samme dato og tid</button></div></div>
             </div>
           </div>
           <div hidden id="dmi-position"><input id="dmi-lat" type="hidden"><input id="dmi-lon" type="hidden"></div><div hidden id="dmi-arr-position"><input id="dmi-arr-lat" type="hidden"><input id="dmi-arr-lon" type="hidden"></div>
@@ -2322,7 +2343,7 @@ service cloud.firestore {
   <form id="quick-wind-form"><div class="modal-head"><div><h2 id="quick-wind-title">Registrér vind eller fart</h2><p class="small" id="quick-wind-subtitle"></p></div><button type="button" class="button ghost close" id="quick-wind-close" aria-label="Luk">×</button></div>
   <div class="modal-body"><div class="form-grid">
     <div class="place-time-row full">
-      <div class="field obs-place-field"><label for="quick-wind-place">Sted (valgfrit)</label><input id="quick-wind-place" maxlength="160" autocomplete="off" placeholder="Søg sted eller indtast navn"><div id="quick-wind-place-options" class="port-options" hidden></div><div class="buttons"><button type="button" class="button compact" id="quick-wind-use-gps">Brug aktuel position</button><button type="button" class="button compact" id="quick-wind-clear-gps" hidden>Fjern GPS-position</button></div><p class="small" id="quick-wind-position-status" role="status"></p></div>
+      <div class="field obs-place-field"><label for="quick-wind-place">Sted (valgfrit)</label><input id="quick-wind-place" maxlength="160" autocomplete="off" placeholder="Søg sted eller indtast navn"><div id="quick-wind-place-options" class="port-options" hidden></div><div class="buttons"><button type="button" class="button compact" id="quick-wind-use-gps">Brug aktuel position</button><button type="button" class="button compact" id="quick-wind-clear-gps" hidden>Fjern GPS-position</button></div><p class="small" id="quick-wind-position-status" role="status"></p><details class="recent-places" id="quick-wind-recent-place" hidden><summary>Senest anvendte steder</summary><div class="recent-list"></div></details></div>
       <div class="field"><label for="quick-wind-at">Måletidspunkt</label><div class="own-wind-time"><input id="quick-wind-at" type="datetime-local" required><button type="button" class="button compact" id="quick-wind-now">Nu</button><button type="button" class="button compact" id="quick-wind-copy" title="Kopiér dato og tid fra forrige måling" disabled>Kopiér forrige</button></div></div>
     </div>
     <div class="field"><label for="quick-wind-speed">Sand vindhastighed (TWS)</label><input id="quick-wind-speed" type="text" data-number-field min="0" max="200" step="any" inputmode="decimal"></div>
@@ -4450,26 +4471,35 @@ function renderAnnualForecast(list,year){
  const quality=annualForecastQuality(list);
  renderAnnualForecastChart(list,quality,year);
  host.replaceChildren(...['gust','wind'].map(key=>{
-  const {count,trips}=quality[key],details=el('details','info-box');
+  const {count,trips}=quality[key],details=el('details','forecast-ranking');
   details.dataset.metric=key;details.open=open.has(key);
-  details.append(el('summary','',key==='gust'?'Sejladser med størst gennemsnitlig fejl i vindstødene':'Sejladser med størst gennemsnitlig fejl i middelvinden'));
+  const title=el('summary'),label=key==='gust'?'Vindstød':'Middelvind';
+  title.append(el('strong','','Størst prognosefejl · '+label));details.append(title);
+  const body=el('div','forecast-ranking-body');
   const hours=fmt(count,0)+' '+(count===1?'sammenlignet time':'sammenlignede timer');
-  details.append(el('p','small',count?hours+' fordelt på '+sejladsCount(trips.length)+'. En prognosefejl er forskellen i m/s mellem vejrudsigten og DMI’s måling. Både for høje og for lave prognoser tæller positivt.':'Ingen timer med både måling og vejrudsigt.'));
-  if(!count)return details;
-  const worst=el('ol','');
-  for(const row of trips.slice(0,5)){
-   const item=el('li',''),label=dformat(row.trip.depart)+' · '+routeText(row.trip);
-   const button=el('button','annual-forecast-trip',label);button.type='button';
-   button.addEventListener('click',()=>{
-    const trip=entries.find(e=>e.id===row.trip.id);
-    if(!trip)return;
-    showAnalysis(trip);$('view-analysis').scrollIntoView({block:'start'});
-   });
-   item.append(button,el('span','small','Gns. fejl '+unit1(row.mean,'m/s')+' · '+row.count+' '+(row.count===1?'time':'timer')));
-   worst.append(item);
+  body.append(el('p','small',count?hours+' fordelt på '+sejladsCount(trips.length)+'.':'Ingen timer med både måling og vejrudsigt.'));
+  if(count){
+   const worst=el('ol');
+   for(const [index,row] of trips.slice(0,5).entries()){
+    const item=el('li'),button=el('button','button compact annual-forecast-trip');button.type='button';
+    const date=dformat(row.trip.depart),route=routeText(row.trip),score=unit1(row.mean,'m/s'),hourText=row.count+' '+(row.count===1?'time':'timer');
+    const tripLabel=el('span','forecast-trip-route'),values=el('span','forecast-trip-score');
+    tripLabel.append(el('span','forecast-trip-date',date),el('span','',route));
+    values.append(el('strong','',score),el('small','',hourText));
+    button.setAttribute('aria-label',(index+1)+'. '+date+' · '+route+' · Gennemsnitlig fejl '+score+' · '+hourText+' · Åbn vejranalyse');
+    button.append(el('span','forecast-rank',String(index+1)),tripLabel,values);
+    button.addEventListener('click',()=>{
+     const trip=entries.find(e=>e.id===row.trip.id);
+     if(!trip)return;
+     showAnalysis(trip);$('view-analysis').scrollIntoView({block:'start'});
+    });
+    item.append(button);worst.append(item);
+   }
+   body.append(worst);
   }
-  details.append(worst);return details;
+  details.append(body);return details;
  }));
+ host.append(el('p','forecast-ranking-method','Prognosefejl er den gennemsnitlige forskel i m/s mellem vejrudsigten og DMI’s måling, uanset om prognosen var for høj eller for lav.'));
 }
 const seasonMonths=['januar','februar','marts','april','maj','juni','juli','august','september','oktober','november','december'];
 function seasonDistance(monthly){
@@ -5151,7 +5181,7 @@ function renderLatestFuel(){
  const alert=$('latest-fuel-warning');alert.hidden=!(stale||tankWarning);alert.textContent=stale?' · Ikke opdateret':tankWarning?' · Kontrollér':'';
  $('latest-fuel').title=$('latest-fuel-date').textContent+' · '+$('latest-fuel-kind').textContent+(messages.length?' · '+messages.join(' · '):'');
 }
-function renderAll(){refreshYears();renderLog();if($('trip-dialog').open||$('cockpit-entry-dialog').open&&cockpitEntryMode==='point')renderRecents();if(view==='sailing'){if(activeQuickTrip())renderCockpit();else navigate('log');}if(view==='safety')renderSafetyCrew();if(view==='analysis')renderWeatherAnalysis();renderStats();renderNotes();renderRoster();renderData();renderLatestFuel();renderBackupReminder();if(storageOk){$('save-status').hidden=true;$('save-status').textContent='';}}
+function renderAll(){refreshYears();renderLog();if($('trip-dialog').open||$('quick-wind-dialog').open||$('cockpit-entry-dialog').open&&cockpitEntryMode==='point')renderRecents();if(view==='sailing'){if(activeQuickTrip())renderCockpit();else navigate('log');}if(view==='safety')renderSafetyCrew();if(view==='analysis')renderWeatherAnalysis();renderStats();renderNotes();renderRoster();renderData();renderLatestFuel();renderBackupReminder();if(storageOk){$('save-status').hidden=true;$('save-status').textContent='';}}
 const sidebarToggle=$('sidebar-toggle'),sidebarMobile=window.matchMedia('(max-width:760px)');
 const appShell=$('app-shell'),sidebarPreviewInput=$('sidebar-preview-seconds');
 const sidebarPreviewKey='grace-companion-sidebar-preview-seconds',sidebarTransitionMs=650;
@@ -5407,7 +5437,7 @@ function renderHistoricWindComparison(rows){
  for(const value of history)frequencies[Math.min(frequencies.length-1,Math.floor(value/step))]++;
  const chart=el('figure','start-wind-distribution'),axisTitle=el('div','start-wind-axis-title'),axes=el('div','start-wind-axis-grid'),vertical=el('div','start-wind-y-axis'),plot=el('div','start-wind-plot'),scale=el('div','start-wind-scale'),marker=el('span','start-wind-marker');
  chart.setAttribute('aria-label',lower+' sejladser med lavere vind, '+similar+' med samme og '+higher+' med højere vind.');
- axisTitle.append(el('span','','Antal sejladser'),el('span','','Vind (m/s)'));
+ axisTitle.append(el('span','','Antal sejladser'));
  plot.style.setProperty('--wind-bins',frequencies.length);
  const largest=Math.max(1,...frequencies),rawStep=largest/5,mag=Math.pow(10,Math.floor(Math.log10(Math.max(1,rawStep))));
  const yStep=largest<=5?1:([1,2,5,10].find(n=>n*mag>=rawStep)||10)*mag,yMax=Math.ceil(largest/yStep)*yStep;
@@ -5428,7 +5458,7 @@ function renderHistoricWindComparison(rows){
   const tick=el('span',minor?'tick-minor':'',fmt(index*step,0));
   tick.style.left=(index/frequencies.length*100)+'%';scale.append(tick);
  }
- axes.append(vertical,plot,scale);chart.append(axisTitle,axes);host.append(chart);
+ axes.append(vertical,plot,scale,el('div','start-wind-x-title','Vind (m/s)'));chart.append(axisTitle,axes);host.append(chart);
  const legends=el('div','start-wind-comparison-key');
  legends.append(el('span','','Tidligere sejladser'),el('span','','Vejrudsigten'));
  const counts=el('div','start-wind-counts');
@@ -6821,6 +6851,7 @@ function recentValues(field){
  const candidates=entries.flatMap(trip=>{
   if(field==='from')return [{name:trip.from,at:trip.depart}];
   if(field==='to')return [{name:trip.to,at:trip.arrive||trip.depart}];
+  if(field==='measurement')return [...GraceLog.ownWindObservations(trip),...(trip.speedObservations??[])].filter(o=>o.location?.name).map(o=>({name:o.location.name,at:o.at||trip.depart}));
   return [{name:trip.via,at:trip.depart},...(trip.routePoints??[]).map(point=>({name:point.name,at:point.at||trip.depart}))];
  });
  const seen=new Set(),places=[];
@@ -6832,6 +6863,20 @@ function recentValues(field){
   seen.add(key);places.push(place);if(places.length===5)break;
  }
  return places;
+}
+function recentMeasurementPlaces(){
+ const places=[],seen=new Set();
+ for(const field of ['measurement','via','from','to']){
+  for(const place of recentValues(field)){
+   const key=GracePorts.norm(place.label);
+   if(seen.has(key))continue;
+   seen.add(key);places.push(place);if(places.length===5)return places;
+  }
+ }
+ return places;
+}
+function makeRecentMeasurementDisclosure(){
+ const recent=el('details','recent-places');recent.hidden=true;recent.append(el('summary','','Senest anvendte steder'),el('div','recent-list'));return recent;
 }
 function cleanHiddenRecent(v){return Array.isArray(v)?[...new Set(v.filter(x=>typeof x==='string'&&x.length<=160).map(GraceLog.nameKey))].slice(0,2000):[];}
 function hideRecent(button,name){
@@ -6871,6 +6916,9 @@ function renderRecents(reset=false){
  renderRecentPlaces($('recent-via-wrap'),points,place=>selectTripPlace('via',place));
  renderRecentPlaces($('cockpit-recent-point'),points,cockpitPlaceCapture.select);
  for(const row of $('waypoint-rows').children)row.waypoint.renderRecents(points);
+ const observations=recentMeasurementPlaces();
+ renderRecentPlaces($('quick-wind-recent-place'),observations,quickWindPlaceCapture.select);
+ for(const row of $('edit-trip-measurement-rows').children)row.measurement.renderRecents(observations);
 }
 function crewTokens(value){
  return value.split(/[,;\n]+/).flatMap(part=>{
@@ -7150,7 +7198,7 @@ function previousSavedWindTime(e){
 }
 function openQuickWind(e=activeQuickTrip()){
  if(!e||!e.quickActive||e.arrive)return;
- quickWindTripId=e.id;quickWindPlaceCapture.reset();$('quick-wind-subtitle').textContent=routeText(e);
+ quickWindTripId=e.id;quickWindPlaceCapture.reset();renderRecentPlaces($('quick-wind-recent-place'),recentMeasurementPlaces(),quickWindPlaceCapture.select);$('quick-wind-subtitle').textContent=routeText(e);
  $('quick-wind-at').value=nowLocal();$('quick-wind-copy').disabled=!previousSavedWindTime(e);$('quick-wind-speed').value='';$('quick-wind-gust').value='';$('quick-wind-unit').value=e.ownWindUnit||'ms';
  $('quick-boat-speed').value='';
  $('quick-wind-error').hidden=true;$('quick-wind-dialog').showModal();$('quick-wind-speed').focus();quickWindPlaceCapture.locate(true);
@@ -8818,10 +8866,10 @@ function addTripMeasurementRow(record={}){
  const locate=el('button','button compact','Brug aktuel position'),clear=el('button','button compact','Fjern GPS-position');
  input.maxLength=160;input.autocomplete='off';input.placeholder='Søg sted eller indtast navn';
  locate.type=clear.type='button';status.setAttribute('role','status');
- tools.append(locate,clear);place.append(extraWindField('Sted (valgfrit)',input),options,tools,status);
+ const recent=makeRecentMeasurementDisclosure();tools.append(locate,clear);place.append(extraWindField('Sted (valgfrit)',input),options,tools,status,recent);
  const {field,at}=makeTripTime('Måletidspunkt',record.at??($('arrive').value||nowLocal()));
  const wind=record.wind,speed=record.speed,previous=wind?.location??speed?.location??{};
- const location=createPlaceCapture({input,host:options,button:locate,clear,status,isOpen:()=>row.isConnected&&$('trip-dialog').open},previous);
+ const location=createPlaceCapture({input,host:options,button:locate,clear,status,isOpen:()=>row.isConnected&&$('trip-dialog').open,onPlaceChange:(_filled,reset)=>syncRecentDisclosure(recent,!!input.value.trim(),reset)},previous);
  const values=el('div','form-grid');
  function numeric(label,value,max){
   const n=el('input');n.type='text';n.inputMode='decimal';n.dataset.numberField='';n.setAttribute('min','0');n.setAttribute('max',max);n.setAttribute('step','any');n.value=value??'';
@@ -8834,7 +8882,8 @@ function addTripMeasurementRow(record={}){
  const remove=el('button','button compact','Fjern observation');remove.type='button';
  remove.addEventListener('click',()=>{row.remove();updateTripMeasurementCount();updateCalc();updateOwnWind();});
  pair.append(place,field);values.append(sampleField,extraWindField('Enhed på instrumentet',unit),gustField,boatField);
- row.append(pair,values,remove);row.measurement={at,sample,unit,gust,boat,location,record,id:wind?.observationId??speed?.observationId??id()};
+ row.append(pair,values,remove);row.measurement={at,sample,unit,gust,boat,location,record,id:wind?.observationId??speed?.observationId??id(),renderRecents:places=>renderRecentPlaces(recent,places,location.select)};
+ row.measurement.renderRecents(recentMeasurementPlaces());
  row.addEventListener('input',()=>{updateCalc();updateOwnWind();});
  row.addEventListener('change',()=>{updateCalc();updateOwnWind();});
  $('edit-trip-measurement-rows').append(row);updateTripMeasurementCount();return input;
@@ -9057,7 +9106,7 @@ function createPlaceCapture({input,host,button,clear,status,isOpen,onPlaceChange
  }};
 }
 const cockpitPlaceCapture=createPlaceCapture({input:$('cockpit-entry-place'),host:$('cockpit-place-options'),button:$('cockpit-use-gps'),clear:$('cockpit-clear-gps'),status:$('cockpit-position-status'),isOpen:()=>$('cockpit-entry-dialog').open,onPlaceChange:(filled,reset)=>syncRecentDisclosure($('cockpit-recent-point'),filled,reset)});
-const quickWindPlaceCapture=createPlaceCapture({input:$('quick-wind-place'),host:$('quick-wind-place-options'),button:$('quick-wind-use-gps'),clear:$('quick-wind-clear-gps'),status:$('quick-wind-position-status'),isOpen:()=>$('quick-wind-dialog').open});
+const quickWindPlaceCapture=createPlaceCapture({input:$('quick-wind-place'),host:$('quick-wind-place-options'),button:$('quick-wind-use-gps'),clear:$('quick-wind-clear-gps'),status:$('quick-wind-position-status'),isOpen:()=>$('quick-wind-dialog').open,onPlaceChange:(_filled,reset)=>syncRecentDisclosure($('quick-wind-recent-place'),!!$('quick-wind-place').value.trim(),reset)});
 const {clear:clearRefuelPlaceSearch}=setupPlaceSearch($('refuel-place'),$('refuel-place-options'));
 function openCockpitEntry(mode){
  const e=activeQuickTrip();if(!e)return;cockpitEntryMode=mode;cockpitEntryTrip=e.id;cockpitPlaceCapture.reset();
@@ -10058,7 +10107,7 @@ const GraceTrim=(()=>{
  window.GraceSejlerkalender={show(){if(!refresh)refresh=initialize();else refresh();}};
 })();
 </script>
-<script src="./webapp.js?v=20261227-58" defer></script>
-<script type="module" src="./trip-sync.mjs?v=20261227-58"></script>
+<script src="./webapp.js?v=20261227-59" defer></script>
+<script type="module" src="./trip-sync.mjs?v=20261227-59"></script>
 </body>
 </html>
