@@ -14,7 +14,7 @@ function spoken(value) {
 
 function formatMmsi(value) {
   const d=String(value??'').replace(/\D/g,'').slice(0,9);
-  return [d.slice(0,3),d.slice(3)].filter(Boolean).join(' ');
+  return [d.slice(0,3),d.slice(3,6),d.slice(6,9)].filter(Boolean).join(' ');
 }
 const mmsiInput=get('profile-mmsi');
 mmsiInput.addEventListener('input',()=>{
@@ -49,7 +49,7 @@ function renderProfile(profile) {
   for (const field of ['call', 'mmsi']) {
     const value = profile[field];
     get('profile-' + field + '-display').textContent = (field==='mmsi'?formatMmsi(value):value) || '___';
-    get('profile-' + field + '-panpan').textContent = value || '___';
+    get('profile-' + field + '-panpan').textContent = (field==='mmsi'?formatMmsi(value):value) || '___';
     get('profile-spoken-' + field).textContent = value ? spoken(value) : '___';
   }
 }
