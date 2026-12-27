@@ -358,6 +358,12 @@ dialog{border:none;border-radius:16px;padding:0;width:min(760px,calc(100vw - 24p
 @media print{.wind-comparison{break-inside:avoid}.wind-compare-fill{print-color-adjust:exact;-webkit-print-color-adjust:exact}}
 .trips .wind-measure{margin:0 0 5px}
 .trips .forecast-heading small{display:block;font-size:.73rem;font-weight:400;margin-top:3px;white-space:normal}
+@media screen{
+ #view-log #tablewrap{max-height:min(65vh,44rem);overflow:auto}
+ #view-log #tablewrap:focus-visible{outline:2px solid var(--blue);outline-offset:3px}
+ #view-log .trips{border-collapse:separate;border-spacing:0}
+ #view-log .trips thead th{position:sticky;top:0;z-index:2;box-shadow:0 1px 0 var(--line)}
+}
 .trips .route-heading,.trips .route-cell{min-width:11rem}
 .trips .route-cell{font-size:.84rem;line-height:1.4}
 .trips .log-metric{min-width:8rem;font-variant-numeric:tabular-nums}
@@ -897,7 +903,7 @@ dialog{border:none;border-radius:16px;padding:0;width:min(760px,calc(100vw - 24p
     <button type="button" data-view="data"><span class="nav-icon" aria-hidden="true">⇩</span><span id="backup-nav-alert" class="backup-nav-alert" aria-label="Sikkerhedskopi anbefales" title="Sikkerhedskopi anbefales" hidden>!</span><span>Sikkerhedskopiering</span></button>
     <button type="button" data-view="help"><span class="nav-icon" aria-hidden="true">ⓘ</span> Om appen</button>
   </nav>
-  <div class="sidefoot"><strong id="sidebar-companion">Grace Companion</strong><span class="offline">Grace Logbog · 3.5.56</span></div>
+  <div class="sidefoot"><strong id="sidebar-companion">Grace Companion</strong><span class="offline">Grace Logbog · 3.5.57</span></div>
 </aside>
 <main>
   <div id="storage-warning" class="notice error" role="alert" hidden></div>
@@ -950,7 +956,7 @@ dialog{border:none;border-radius:16px;padding:0;width:min(760px,calc(100vw - 24p
         <div class="field"><label for="sort-filter">Sortering</label><select id="sort-filter"><option value="desc">Nyeste først</option><option value="asc">Ældste først</option><optgroup label="Vind – højeste først"><option value="dmi-gust">DMI · Højeste vindstød</option><option value="dmi-peak">DMI · Højeste 10-minutters middelvind</option><option value="dmi-mean">DMI · Højeste timemiddel</option><option value="dmi-mean-average">DMI · Gns. middelvind</option><option value="own-gust">Egne vindstød</option><option value="own-wind">Egen vindaflæsning</option></optgroup><optgroup label="Vejrudsigt – gns. fejl uanset retning"><option value="forecast-gust-max">Vindstød · størst fejl</option><option value="forecast-gust-min">Vindstød · mindst fejl</option><option value="forecast-wind-max">Vindhastighed · størst fejl</option><option value="forecast-wind-min">Vindhastighed · mindst fejl</option></optgroup><optgroup label="Vejrudsigt – i gns. for høj / lav"><option value="forecast-gust-bias-max">Vindstød · for høj → for lav</option><option value="forecast-gust-bias-min">Vindstød · for lav → for høj</option><option value="forecast-wind-bias-max">Vindhastighed · for høj → for lav</option><option value="forecast-wind-bias-min">Vindhastighed · for lav → for høj</option></optgroup><optgroup label="Sejlads – største først"><option value="distance">Længste distance</option><option value="underway">Længste sejltid</option><option value="engineHours">Mest motorsejlads</option><option value="average-speed">Højeste gennemsnitsfart</option><option value="fuelUsed">Største dieselforbrug</option></optgroup></select></div>
       </div>
       
-      <div class="tablewrap" id="tablewrap" hidden>
+      <div class="tablewrap" id="tablewrap" role="region" aria-label="Sejladser og optankninger" tabindex="0" hidden>
       <table class="trips"><thead><tr><th id="log-date-heading">Afg. / Ank.</th><th class="route-heading">Rute / sted</th><th class="num" id="log-distance-heading">Sømil</th><th class="num" id="log-engine-heading">Motortimer</th><th class="num" id="log-fuel-heading" title="Forbrugt diesel i liter">Forbrugt (l)</th><th class="num" title="Påfyldt diesel i liter">Tanket (l)</th><th title="Pilen peger den vej, vinden blæser mod.">Vind</th><th class="log-metric-heading" id="log-metric-heading" hidden>Vejrudsigtens afvigelse</th><th class="action-heading">Handling</th></tr></thead><tbody id="trip-rows"></tbody></table>
       </div>
       <div class="empty" id="empty-view">
@@ -1263,7 +1269,7 @@ dialog{border:none;border-radius:16px;padding:0;width:min(760px,calc(100vw - 24p
         <summary><span class="guide-more">Flere detaljer</span><span class="guide-less">Skjul detaljer</span></summary>
         <div class="guide-detail-content">
           <h3>Sådan er appen bygget</h3>
-          <p>Denne version indeholder <strong id="app-source-line-count">7.683</strong> kodelinjer i appens HTML- og JavaScript-filer. Optællingen omfatter linjer med indhold, inklusive kommentarer og indlejret CSS.</p>
+          <p>Denne version indeholder <strong id="app-source-line-count">7.689</strong> kodelinjer i appens HTML- og JavaScript-filer. Optællingen omfatter linjer med indhold, inklusive kommentarer og indlejret CSS.</p>
           <p>HTML beskriver sidernes struktur, CSS styrer layout og udseende, og JavaScript håndterer registreringer, beregninger og opslag. Siden og billederne ligger i HTML-filen. Supplerende JavaScript håndterer blandt andet offlineklargøring og synkronisering. Grafer og kort tegnes i browseren med HTML, Canvas og SVG.</p>
           <p>Appen gemmer logbogen lokalt på enheden. Ved login kan den synkronisere gemte sejladser via Google Firebase Authentication og Cloud Firestore. På en anden enhed kan du hente sejladserne fra databasen ved at logge ind med samme Google Firebase-login. Du kan også flytte en JSON-sikkerhedskopi mellem enheder. CSV-eksport kan åbnes i Excel. Gemte registreringer og indbyggede billeder og kort kan vises offline.</p>
           <h3>API’er til automatiske opslag</h3>
@@ -7277,7 +7283,7 @@ GraceTrim.init();
  window.GraceSejlerkalender={show(){if(!refresh)refresh=initialize();else refresh();}};
 })();
 </script>
-<script src="./webapp.js?v=20261227-6" defer></script>
-<script type="module" src="./trip-sync.mjs?v=20261227-6"></script>
+<script src="./webapp.js?v=20261227-7" defer></script>
+<script type="module" src="./trip-sync.mjs?v=20261227-7"></script>
 </body>
 </html>
