@@ -591,7 +591,18 @@ dialog{border:none;border-radius:16px;padding:0;width:min(760px,calc(100vw - 24p
 #trim-lines{container-type:inline-size;min-width:0;margin:0;padding:14px}
 .trim-console+.trim-guidance{margin-top:12px}
 #trim-workbench h2,#trim-lines h2{margin-bottom:8px}
-#trim-workbench .trim-gust-field{margin:8px 0}
+#trim-workbench .trim-gust-field{display:grid;grid-template-columns:minmax(0,1fr) minmax(74px,7rem);align-items:center;gap:3px 6px;margin:6px 0}
+#trim-workbench .trim-gust-field label{margin:0}
+#trim-workbench #trim-gust-hint{grid-column:1/-1;margin:0}
+#trim-workbench .trim-speed-head output{font-size:1.2rem}
+#trim-workbench .trim-sea-list{gap:4px}
+#trim-workbench .trim-sea-list label{gap:5px;padding:4px 6px;font-size:.86rem}
+#trim-workbench .trim-field{margin-bottom:5px}
+#trim-workbench .trim-condition-more{margin-top:7px;padding:5px 8px}
+#trim-workbench .trim-condition-more .info-box{padding:5px 8px;margin:5px 0 0}
+#trim-workbench .trim-condition-more .trim-course-fallback{margin:5px 0 2px}
+.trim-station{display:grid;min-width:0;gap:8px}
+.trim-station .trim-line-result{margin:0}
 #trim-workbench .trim-gust-field input{min-height:34px;padding:5px 8px}
 #trim-workbench .trim-wind-presets{margin:4px 0;gap:4px}
 #trim-workbench .trim-wind-presets button{min-height:32px;padding:4px 7px}
@@ -602,9 +613,8 @@ dialog{border:none;border-radius:16px;padding:0;width:min(760px,calc(100vw - 24p
 .trim-instrument-details p{margin:6px 0 0}
 .trim-lines-layout{grid-template-columns:minmax(0,1fr);gap:10px}
 .trim-lines-figure canvas{max-width:470px;margin-inline:auto}
-.trim-lines-figure figcaption{font-size:.77rem}
-.trim-lines .trim-line-result{padding:8px 10px}
-.trim-lines .trim-line-result h3{font-size:1rem}
+.trim-station .trim-line-result{padding:10px 14px}
+.trim-station .trim-line-result h3{font-size:1rem}
 .trim-line-actions{margin-top:6px}
 .trim-line-choices button,.trim-line-actions button{padding:4px 8px;min-height:34px}
 .trim-line-choices [data-sail]{background:var(--line-fill);border-color:var(--line-ink);color:var(--line-ink)}
@@ -1099,7 +1109,7 @@ dialog{border:none;border-radius:16px;padding:0;width:min(760px,calc(100vw - 24p
     <button type="button" data-view="data"><span class="nav-icon" aria-hidden="true">⇩</span><span id="backup-nav-alert" class="backup-nav-alert" aria-label="Sikkerhedskopi anbefales" title="Sikkerhedskopi anbefales" hidden>!</span><span>Sikkerhedskopiering</span></button>
     <button type="button" data-view="help"><span class="nav-icon" aria-hidden="true">ⓘ</span> Om appen</button>
   </nav>
-  <button type="button" class="sidefoot" id="sidebar-update" title="Søg efter en opdatering"><strong id="sidebar-companion" data-app-name>Grace Companion</strong><span class="offline"><span>Version <span id="app-version">3.5.84</span></span></span></button>
+  <button type="button" class="sidefoot" id="sidebar-update" title="Søg efter en opdatering"><strong id="sidebar-companion" data-app-name>Grace Companion</strong><span class="offline"><span>Version <span id="app-version">3.5.85</span></span></span></button>
 </aside>
 <main>
   <div id="storage-warning" class="notice error" role="alert" hidden></div>
@@ -1444,10 +1454,15 @@ dialog{border:none;border-radius:16px;padding:0;width:min(760px,calc(100vw - 24p
    <div class="trim-scale"><span>0</span><span>10</span><span>20</span><span>30</span><span>34 m/s</span></div>
    <div class="trim-wind-presets" aria-label="Vælg hurtigt vindstyrke"><button type="button" data-trim-wind="3">3 m/s</button><button type="button" data-trim-wind="6.5">6,5 m/s</button><button type="button" data-trim-wind="9">9 m/s</button><button type="button" data-trim-wind="12">12 m/s</button><button type="button" data-trim-wind="16">16 m/s</button></div>
    <p id="trim-bft" class="trim-beaufort">Jævn vind · 4 Bft</p>
-   <div class="field trim-gust-field"><label for="trim-gust">Forventede vindstød (m/s) · valgfrit</label><input id="trim-gust" type="text" data-number-field min="0" max="60" step="0.5" inputmode="decimal" placeholder="Ikke angivet"><p class="small" id="trim-gust-hint">Reb efter pustene, ikke kun middelvinden.</p></div><div class="trim-speed-head trim-twa-head"><label for="trim-twa">Kurs i forhold til sand vind (TWA)</label><output id="trim-twa-value" for="trim-twa">45°</output></div>
+   <div class="field trim-gust-field"><label for="trim-gust">Vindstød (m/s)</label><input id="trim-gust" type="text" data-number-field min="0" max="60" step="0.5" inputmode="decimal" placeholder="Valgfrit" aria-describedby="trim-gust-hint"><p class="small" id="trim-gust-hint" hidden></p></div>
+   <div class="trim-speed-head trim-twa-head"><label for="trim-twa">Kurs i forhold til sand vind (TWA)</label><output id="trim-twa-value" for="trim-twa">45°</output></div>
    <input type="range" id="trim-twa" min="45" max="170" step="5" value="45">
    <div class="trim-scale" aria-hidden="true"><span>45°</span><span>90°</span><span>135°</span><span>170°</span></div>
    <div class="trim-wind-presets" aria-label="Vælg hurtigt kurs"><button type="button" data-trim-angle="45">Kryds</button><button type="button" data-trim-angle="90">Halvvind</button><button type="button" data-trim-angle="135">Slør</button><button type="button" data-trim-angle="170">Læns</button></div>
+   <fieldset class="trim-field"><legend>Søforhold</legend><div class="trim-sea-list"><label><input type="radio" name="grace-trim-sea" value="flat" checked> Fladt vand</label><label><input type="radio" name="grace-trim-sea" value="waves"> Krap / urolig sø</label></div></fieldset>
+  </div>
+  <details class="info-box trim-condition-more">
+   <summary>Vindrose og flere indstillinger</summary>
    <details class="trim-course-fallback"><summary>Vælg kurs med radioknapper</summary><fieldset class="trim-field"><legend class="trim-fallback-legend">Kurs i forhold til sand vind (TWA)</legend><div class="trim-course-list">
     <label><input type="radio" name="grace-trim-course" value="45" checked><span>Bidevind / kryds<small>45°</small></span></label>
     <label><input type="radio" name="grace-trim-course" value="65"><span>Foran for tværs<small>65°</small></span></label>
@@ -1455,22 +1470,21 @@ dialog{border:none;border-radius:16px;padding:0;width:min(760px,calc(100vw - 24p
     <label><input type="radio" name="grace-trim-course" value="135"><span>Slør<small>135°</small></span></label>
     <label><input type="radio" name="grace-trim-course" value="170"><span>Læns<small>170°</small></span></label>
    </div></fieldset></details>
-   <fieldset class="trim-field"><legend>Søforhold</legend><div class="trim-sea-list"><label><input type="radio" name="grace-trim-sea" value="flat" checked> Fladt vand</label><label><input type="radio" name="grace-trim-sea" value="waves"> Krap / urolig sø</label></div></fieldset>
-  </div>
   <details class="info-box trim-rose"><summary>Vindrose og sejlvinkler</summary>
    <div class="trim-diagram"><div class="trim-diagram-head"><div><h3 id="trim-course-title">Bidevind / kryds</h3><span class="small" id="trim-tack">Set ovenfra · bagbord halse</span></div><span class="trim-angle" id="trim-angle">45°</span></div><p class="trim-click-instruction">Tryk på en kurs på vindrosen for at ændre sejlføringen.</p><canvas id="trim-canvas" width="720" height="560" tabindex="0" role="slider" aria-label="Kurs i forhold til sand vind" aria-valuemin="45" aria-valuemax="170" aria-valuenow="45" aria-valuetext="45 grader, bidevind"></canvas><div class="trim-key"><span><i class="trim-swatch main"></i> Storsejl</span><span><i class="trim-swatch jib"></i> Fok</span><span><i class="trim-swatch wind"></i> Sand vind</span></div><p class="small" id="trim-course-note">Retningsillustration – ikke en præcis skødevinkel eller måling af sejlarealet.</p></div>
   </details>
   <details class="info-box trim-instrument-details"><summary>Om vindværdierne</summary>
    <p class="small">Vælg sand vind (TWS/TWA) fra B&amp;G. Den vind sejlet oplever er tilsyneladende vind (AWS/AWA). Skød efter den faktiske luftstrøm.</p>
   </details>
+  </details>
  </div>
+ <div class="trim-station" id="trim-station">
  <section class="panel trim-lines" id="trim-lines" aria-labelledby="trim-lines-title">
    <h2 id="trim-lines-title" tabindex="-1">Trimning af <span data-vessel-name>Grace</span></h2>
    <p class="small">Vælg en line på tegningen eller med knapperne for at se trimrådet for dine sejlforhold.</p>
    <div class="trim-lines-layout">
      <figure class="trim-lines-figure">
        <canvas id="trim-lines-canvas" width="800" height="690" role="img"></canvas>
-       <figcaption class="small">Principskitse set fra siden. Stiplede linjer viser den skematiske føring til betjeningsenden. Kontrollér placeringen af blokke, spil og aflastere ombord.</figcaption>
      </figure>
      <div class="trim-lines-controls">
        <p id="trim-line-context" class="small" hidden></p>
@@ -1486,6 +1500,10 @@ dialog{border:none;border-radius:16px;padding:0;width:min(760px,calc(100vw - 24p
          <button type="button" class="button compact" data-line-action="haul" aria-pressed="false">Hal ind</button>
          <button type="button" class="button compact" data-line-action="ease" aria-pressed="false">Slæk</button>
        </div>
+     </div>
+   </div>
+   <p class="small trim-line-sources"><a href="https://support.seldenmast.com/files/1426855955/595-059-E.pdf" target="_blank" rel="noopener noreferrer">Seldén · rullemast</a> · <a href="https://support.seldenmast.com/files/597-132-E.pdf" target="_blank" rel="noopener noreferrer">Seldén · Furlex 204S</a> · <a href="https://support.seldenmast.com/files/595-540-E.pdf#page=59" target="_blank" rel="noopener noreferrer">Seldén · Rodkicker</a></p>
+ </section>
        <div id="trim-line-result" class="trim-line-result" aria-live="polite" hidden>
          <h3 id="trim-line-name"></h3>
          <div id="trim-line-recommendation" hidden>
@@ -1495,10 +1513,7 @@ dialog{border:none;border-radius:16px;padding:0;width:min(760px,calc(100vw - 24p
          <p id="trim-line-effect"></p>
          <p id="trim-line-note" class="small"></p>
        </div>
-     </div>
-   </div>
-   <p class="small trim-line-sources"><a href="https://support.seldenmast.com/files/1426855955/595-059-E.pdf" target="_blank" rel="noopener noreferrer">Seldén · rullemast</a> · <a href="https://support.seldenmast.com/files/597-132-E.pdf" target="_blank" rel="noopener noreferrer">Seldén · Furlex 204S</a> · <a href="https://support.seldenmast.com/files/595-540-E.pdf#page=59" target="_blank" rel="noopener noreferrer">Seldén · Rodkicker</a></p>
- </section>
+ </div>
  </div>
  <div class="panel trim-guidance"><div class="trim-result-head"><div><h2>Anbefalet grundtrim</h2><p class="small" id="trim-selection-summary">6,5 m/s · Bidevind / kryds · Fladt vand</p></div><span id="trim-priority" class="trim-priority">Balance og fremdrift</span></div>
  <div class="trim-callout" id="trim-advice" role="status" aria-live="polite"></div>
@@ -1632,7 +1647,7 @@ dialog{border:none;border-radius:16px;padding:0;width:min(760px,calc(100vw - 24p
             <li><code>trip-sync.mjs</code> håndterer Firebase-login og synkroniserer afsluttede sejladser mellem enheder.</li>
             <li><code>sw.js</code> er appens service worker. Den gemmer appfilerne, så appen kan åbnes uden internet, og klargør nye versioner til installation.</li>
           </ul>
-          <p>De fire filer indeholder tilsammen <strong id="app-source-line-count">9.157</strong> linjer med indhold, inklusive kommentarer og indlejret CSS. Manifestet og appikonerne bruges også, når appen føjes til hjemmeskærmen.</p>
+          <p>De fire filer indeholder tilsammen <strong id="app-source-line-count">9.174</strong> linjer med indhold, inklusive kommentarer og indlejret CSS. Manifestet og appikonerne bruges også, når appen føjes til hjemmeskærmen.</p>
           <h3 id="about-github-firebase" class="guide-icon-heading"><span class="guide-icon" aria-hidden="true">⌘&#xfe0e;</span>Opsætning af GitHub Pages og Firebase</h3>
           <h4 class="guide-icon-heading"><span class="guide-icon" aria-hidden="true">◉&#xfe0e;</span>Hvis en anden vil bruge appen</h4>
           <p>Del <a href="https://frederiksen-b.github.io/grace-logbog/">https://frederiksen-b.github.io/grace-logbog/</a>. Modtageren kan åbne appen direkte i sin browser og begynde at føre sin egen logbog <strong>uden en GitHub-konto eller et Firebase-login</strong>. Sejladserne gemmes i den browser, hvor de registreres.</p>
@@ -8072,7 +8087,9 @@ const GraceTrim=(()=>{
    $('trim-tack').textContent='Set ovenfra · '+(tack>0?'bagbord':'styrbord')+' halse';
    $('trim-reef-recommendation').textContent=a.recommendation.label;$('trim-reef-reason').textContent=a.recommendation.reason;
    $('trim-reef-recommendation').dataset.level=a.recommendation.caution?'danger':'normal';document.querySelectorAll('[data-reef-stage]').forEach(n=>{const on=Number(n.dataset.reefStage)===a.recommendation.stage;n.classList.toggle('recommended',on);n.setAttribute('aria-current',on?'true':'false');});
-   $('trim-gust-hint').textContent=gust.value!==''&&Number(gust.value.replace(',','.'))<a.speed?'Vindstød er angivet lavere end middelvinden; beregningen bruger middelvinden.':'Reb efter pustene, ikke kun middelvinden.';
+   const gustHint=$('trim-gust-hint'),gustBelowMean=gust.value.trim()!==''&&Number(gust.value.replace(',','.'))<a.speed;
+   gustHint.hidden=!gustBelowMean;
+   gustHint.textContent=gustBelowMean?'Vindstødet er lavere end middelvinden. Beregningen bruger middelvinden.':'';
    $('trim-wind-value').textContent=ms(a.speed)+' m/s';wind.setAttribute('aria-valuetext',ms(a.speed)+' meter per sekund');const b=GraceLog.windClass(a.speed);$('trim-bft').textContent=b.label+' · '+b.force+' Bft';
    $('trim-twa-value').textContent=a.angle+'°';
    twa.setAttribute('aria-valuetext',a.angle+' grader · '+a.course);
@@ -8094,7 +8111,7 @@ const GraceTrim=(()=>{
  return {advise,reefRecommendation,courseAtPoint,draw,init,trimActions};
 })();
 (()=>{
- const root=document.getElementById('trim-lines');
+ const root=document.getElementById('trim-station');
  if(!root)return;
  const canvas=root.querySelector('canvas'),ctx=canvas.getContext('2d'),style=getComputedStyle(root);
  const sailColors=Object.fromEntries(['main','jib','code'].map(sail=>[sail,{
@@ -8671,7 +8688,7 @@ const GraceTrim=(()=>{
  window.GraceSejlerkalender={show(){if(!refresh)refresh=initialize();else refresh();}};
 })();
 </script>
-<script src="./webapp.js?v=20261227-34" defer></script>
-<script type="module" src="./trip-sync.mjs?v=20261227-34"></script>
+<script src="./webapp.js?v=20261227-35" defer></script>
+<script type="module" src="./trip-sync.mjs?v=20261227-35"></script>
 </body>
 </html>
