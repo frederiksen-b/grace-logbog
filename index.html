@@ -277,6 +277,16 @@ dialog{border:none;border-radius:16px;padding:0;width:min(760px,calc(100vw - 24p
 .wind-own-head{margin:4px 0 0;font-size:.95rem;color:var(--nav)}
 .wind-own-section{grid-column:1/-1;border:1px solid #e3d6ba;border-radius:10px;padding:13px;background:#fffcf6;display:grid;gap:10px}
 .wind-own-section .wind-layout{width:100%;margin:0}
+#trip-form[data-measurement-editor="true"] .wind-own-section{width:fit-content;max-width:100%;min-width:0;justify-self:start;padding:9px 12px;gap:5px}
+#trip-form[data-measurement-editor="true"] .wind-own-section .wind-layout{grid-template-columns:minmax(0,1fr);gap:0}
+.wind-own-section .compass-controls{display:flex;align-items:center;justify-content:flex-start;gap:10px;flex-wrap:wrap}
+.wind-own-section .compass-rose{width:146px;max-width:100%;padding:1px;gap:1px}
+.wind-own-section .compass-choice{width:40px;height:40px;font-size:.87rem}
+.wind-own-section .compass-star{width:34px;height:34px}
+.wind-own-section .compass-needle{width:34px;height:34px}
+.wind-own-section .compass-extra{flex-direction:column;align-items:stretch;gap:5px}
+.wind-own-section .compass-extra .choice-button{font-size:.78rem;min-height:34px;padding:5px 9px}
+@media(max-width:350px){.wind-own-section .compass-controls{gap:5px}.wind-own-section .compass-extra{flex-direction:row;flex-wrap:wrap}}
 .dmi-reading .dmi-period{font-size:.77rem;line-height:1.45;color:var(--muted)}
 .dmi-reading .dmi-provenance{color:#335e72;font-size:.77rem;line-height:1.45;overflow-wrap:anywhere}
 .history-source-line{font-size:.82rem;line-height:1.4;color:#355b46;margin:0}
@@ -338,7 +348,12 @@ dialog{border:none;border-radius:16px;padding:0;width:min(760px,calc(100vw - 24p
 .wind-unified-bar:focus-visible{outline:2px solid var(--nav);outline-offset:2px}
 .wind-unified-number{position:absolute;bottom:100%;left:50%;transform:translateX(-50%);white-space:nowrap;font-size:.72rem;font-weight:650;font-variant-numeric:tabular-nums;padding-bottom:2px}
 .wind-unified-no-value{color:var(--muted);font-size:.75rem}
-.wind-unified-label{text-align:center;font-size:.78rem;padding:5px 2px;word-break:normal;line-height:1.3}
+.wind-unified-caption{display:grid;justify-items:center;gap:2px;text-align:center;padding:5px 3px 1px}
+.wind-unified-label{font-size:.78rem;word-break:normal;line-height:1.3}
+.wind-unified-source{color:var(--muted);font-size:.72rem;line-height:1.3}
+.wind-unified-forecast .wind-unified-source{font-weight:650;color:var(--nav)}
+.wind-unified-forecast .wind-unified-bar{background:repeating-linear-gradient(135deg,var(--wind-series) 0,var(--wind-series) 4px,#fff 4px,#fff 6px);outline:1px solid var(--wind-series);outline-offset:-1px}
+.wind-unified-forecast .wind-unified-bar:hover,.wind-unified-forecast .wind-unified-bar[aria-pressed=true]{outline:2px solid var(--nav);outline-offset:1px}
 .wind-unified-selected{margin:3px 0 5px;min-height:1.3em}
 .wind-unified-info{margin:0}
 .wind-unified-info-body{display:grid;gap:8px;padding:8px}
@@ -1196,7 +1211,7 @@ dialog{border:none;border-radius:16px;padding:0;width:min(760px,calc(100vw - 24p
 .forecast-ranking-body>p{margin:0 2px 8px;line-height:1.35}
 .forecast-ranking-method{flex:1 0 100%;margin:0;font-size:.79rem;color:var(--muted);line-height:1.4}
 @media(max-width:760px){.annual-forecast-detail-list .forecast-ranking{flex-basis:100%}}
-.annual-forecast-chart-bars{display:grid;grid-template-columns:repeat(var(--period-count,12),minmax(24px,1fr));min-width:0;gap:2px}
+.annual-forecast-chart-bars{display:grid;grid-template-columns:repeat(var(--period-count,12),minmax(32px,1fr));min-width:0;gap:2px}
 .annual-forecast-chart-bars[data-by-year]{grid-template-columns:repeat(var(--period-count,1),minmax(42px,1fr))}
 .annual-forecast-chart-bars>button{display:grid;grid-template-rows:var(--forecast-plot-height) 18px;gap:3px;min-width:0;padding:0;border:0;border-radius:4px;background:transparent;color:var(--muted);font:inherit;cursor:pointer;text-align:center}
 .annual-forecast-chart-bars>button:hover,.annual-forecast-chart-bars>button[aria-pressed=true]{background:#e5f1f3}
@@ -1403,7 +1418,7 @@ dialog{border:none;border-radius:16px;padding:0;width:min(760px,calc(100vw - 24p
     <button type="button" data-view="data"><span class="nav-icon" aria-hidden="true">⇩</span><span id="backup-nav-alert" class="backup-nav-alert" aria-label="Sikkerhedskopi anbefales" title="Sikkerhedskopi anbefales" hidden>!</span><span class="nav-label">Sikkerhedskopiering</span></button>
     <button type="button" data-view="help"><span class="nav-icon" aria-hidden="true">ⓘ</span> <span class="nav-label">Om appen</span></button>
   </nav>
-  <button type="button" class="sidefoot" id="sidebar-update" title="Søg efter en opdatering"><strong id="sidebar-companion" data-app-name>Grace Companion</strong><span class="offline"><span>Version <span id="app-version">3.5.112</span></span></span></button>
+  <button type="button" class="sidefoot" id="sidebar-update" title="Søg efter en opdatering"><strong id="sidebar-companion" data-app-name>Grace Companion</strong><span class="offline"><span>Version <span id="app-version">3.5.113</span></span></span></button>
 </aside>
 <main>
   <div id="storage-warning" class="notice error" role="alert" hidden></div>
@@ -1476,7 +1491,7 @@ dialog{border:none;border-radius:16px;padding:0;width:min(760px,calc(100vw - 24p
     <div class="panel log-trip-panel">
       <div class="panel-top log-trip-top"><div class="log-list-title"><h2>Sejladser</h2><div class="log-list-meta"><p class="result-count" id="result-count"></p><details class="log-wind-guide"><summary>Vindpile</summary><p class="wind-arrow-guide small">Pilen viser, hvilken vej vinden blæser mod. ○ Vindstille · ↻ Skiftende.</p></details></div></div><div class="buttons"><button type="button" class="button compact" id="refuel-add">＋ Registrér optankning</button><button type="button" class="button compact" id="add-btn">Efterregistrér tur</button><span class="status warn" id="save-status" hidden></span></div></div>
       <div class="filters">
-        <div class="field search"><label for="search">Søg</label><input id="search" type="search" placeholder="Havn, besætning eller noter..." autocomplete="off"></div>
+        <div class="field search"><label for="search">Søg</label><input id="search" type="search" placeholder="Dato, havn, besætning eller noter..." autocomplete="off"></div>
         <div class="field"><label for="year-filter">År</label><select id="year-filter"><option value="">Alle år</option></select></div>
         <div class="field log-sort-field"><span id="sort-filter-label">Sortering</span><select id="sort-filter" aria-labelledby="sort-filter-label"><option value="desc">Nyeste først</option><option value="asc">Ældste først</option><optgroup label="Vind – højeste først"><option value="dmi-gust">DMI · Højeste vindstød</option><option value="dmi-peak">DMI · Højeste 10-min. middelvind</option><option value="dmi-mean">DMI · Højeste timemiddel</option><option value="dmi-mean-average">DMI · Gns. middelvind</option><option value="own-gust">Egne vindstød</option><option value="own-wind">Egen vindaflæsning</option></optgroup><optgroup label="Vejrudsigt – gns. fejl uanset retning"><option value="forecast-gust-max">Vindstød · størst fejl</option><option value="forecast-gust-min">Vindstød · mindst fejl</option><option value="forecast-wind-max">Middelvind · størst fejl</option><option value="forecast-wind-min">Middelvind · mindst fejl</option></optgroup><optgroup label="Vejrudsigt – i gns. for høj / lav"><option value="forecast-gust-bias-max">Vindstød · for høj → for lav</option><option value="forecast-gust-bias-min">Vindstød · for lav → for høj</option><option value="forecast-wind-bias-max">Middelvind · for høj → for lav</option><option value="forecast-wind-bias-min">Middelvind · for lav → for høj</option></optgroup><optgroup label="Sejlads – største først"><option value="distance">Længste distance</option><option value="underway">Længste sejltid</option><option value="engineHours">Mest motorsejlads</option><option value="average-speed">Højeste gennemsnitsfart</option><option value="top-speed">Bådens fart · højeste registrerede</option><option value="fuelUsed">Største dieselforbrug</option></optgroup></select>
           <details id="log-sort-picker" class="log-sort-picker" hidden>
@@ -2017,7 +2032,7 @@ dialog{border:none;border-radius:16px;padding:0;width:min(760px,calc(100vw - 24p
             <li><code>trip-sync.mjs</code> håndterer Firebase-login og synkroniserer afsluttede sejladser mellem enheder.</li>
             <li><code>sw.js</code> er appens service worker. Den gemmer appfilerne, så appen kan åbnes uden internet, og klargør nye versioner til installation.</li>
           </ul>
-          <p>De fire filer indeholder tilsammen <strong id="app-source-line-count">10.606</strong> linjer med indhold, inklusive kommentarer og indlejret CSS. Manifestet og appikonerne bruges også, når appen føjes til hjemmeskærmen.</p>
+          <p>De fire filer indeholder tilsammen <strong id="app-source-line-count">10.656</strong> linjer med indhold, inklusive kommentarer og indlejret CSS. Manifestet og appikonerne bruges også, når appen føjes til hjemmeskærmen.</p>
           <h3 id="about-github-firebase" class="guide-icon-heading"><span class="guide-icon" aria-hidden="true">⌘&#xfe0e;</span>Opsætning af GitHub Pages og Firebase</h3>
           <h4 class="guide-icon-heading"><span class="guide-icon" aria-hidden="true">◉&#xfe0e;</span>Hvis en anden vil bruge appen</h4>
           <p>Del <a href="https://frederiksen-b.github.io/grace-logbog/">https://frederiksen-b.github.io/grace-logbog/</a>. Modtageren kan åbne appen direkte i sin browser og begynde at føre sin egen logbog <strong>uden en GitHub-konto eller et Firebase-login</strong>. Sejladserne gemmes i den browser, hvor de registreres.</p>
@@ -2240,6 +2255,42 @@ service cloud.firestore {
         <button type="button" class="button compact" id="edit-trip-add-measurement">＋ Vind og fart</button>
       </details>
         <div class="form-grid three">
+          <section class="wind-own-section full" aria-label="Manuel vindregistrering">
+          <div class="wind-source-heading"><h4 class="wind-own-head">Egne vindobservationer</h4><span class="wind-source-chip own">Manuelt indtastet</span></div>
+          <div class="wind-layout full">
+          <div class="field wind-picker">
+            <span class="picker-label" id="wind-picker-label">Egen vindretning (vind fra)</span>
+            <select hidden id="windDirection" name="windDirection"><option value="">Ikke angivet</option><option>N</option><option>NØ</option><option>Ø</option><option>SØ</option><option>S</option><option>SV</option><option>V</option><option>NV</option><option>Skiftende</option></select>
+            <div class="compass-controls" role="group" aria-labelledby="wind-picker-label">
+              <div class="compass-rose">
+                <button type="button" class="compass-choice" id="dir-nv" aria-label="Nordvest (NV)" aria-pressed="false">NV</button>
+<button type="button" class="compass-choice" id="dir-n" aria-label="Nord (N)" aria-pressed="false">N</button>
+<button type="button" class="compass-choice" id="dir-no" aria-label="Nordøst (NØ)" aria-pressed="false">NØ</button>
+<button type="button" class="compass-choice" id="dir-v" aria-label="Vest (V)" aria-pressed="false">V</button>
+<div class="compass-center" aria-hidden="true"><div class="compass-star"></div><div class="compass-needle" id="compass-needle" hidden></div></div>
+<button type="button" class="compass-choice" id="dir-o" aria-label="Øst (Ø)" aria-pressed="false">Ø</button>
+<button type="button" class="compass-choice" id="dir-sv" aria-label="Sydvest (SV)" aria-pressed="false">SV</button>
+<button type="button" class="compass-choice" id="dir-s" aria-label="Syd (S)" aria-pressed="false">S</button>
+<button type="button" class="compass-choice" id="dir-so" aria-label="Sydøst (SØ)" aria-pressed="false">SØ</button>
+              </div>
+              <div class="compass-extra">
+                <button type="button" id="dir-shift" class="choice-button" aria-pressed="false">Skiftende</button>
+                <button type="button" id="dir-none" class="choice-button" aria-pressed="true">Ikke angivet</button>
+              </div>
+            </div>
+          </div>
+          <input type="hidden" id="wind" name="wind" value="">
+          <div class="legacy-wind-measurements"><input type="hidden" id="ownWindOrigin" name="ownWindOrigin" value="manual"><p class="small" id="own-wind-location" hidden></p>
+          <section class="own-wind"><div class="wind-source-heading"><h4>Instrumentaflæsning · B&amp;G (TWS)</h4></div><div class="form-grid three">
+            <div class="field"><label for="ownWindSample">Sand vindhastighed</label><input id="ownWindSample" name="ownWindSample" type="text" data-number-field min="0" max="200" step="any" inputmode="decimal" placeholder="Fx 8,5"></div>
+            <div class="field"><label for="ownWindUnit">Enhed på instrumentet</label><select id="ownWindUnit" name="ownWindUnit"><option value="ms" selected>m/s</option><option value="kn">knob</option></select><output id="own-wind-conversion" class="help">–</output></div>
+            <div class="field full"><label for="gust">Højeste vindstød (m/s)</label><input id="gust" name="gust" type="text" data-number-field min="0" max="150" step="any" inputmode="decimal" placeholder="Fx 12,5"></div>
+            <div class="field"><label for="ownWindAt">Måletidspunkt (valgfrit)</label><div class="own-wind-time"><input id="ownWindAt" name="ownWindAt" type="datetime-local"><button type="button" class="button compact" id="own-wind-now" aria-label="Sæt måletidspunkt til nu">Nu</button></div></div>
+          </div><span id="own-wind-origin-note" class="help" hidden></span><p class="help">Måletidspunktet gælder både sand vind og vindstød. Indtast TWS (sand vind), ikke AWS (tilsyneladende vind).</p>
+            <div class="extra-wind-head"><strong>Flere vindobservationer</strong><button type="button" class="button compact" id="extra-wind-add">＋ Tilføj observation</button></div><div id="extra-wind-rows" class="extra-wind-rows"></div>
+          </section></div>
+          </div>
+          </section>
           <div class="dmi-grid dmi-compact-grid full">
             <div class="dmi-box">
               <div class="dmi-heading"><div class="wind-source-heading"><strong>Afgang</strong><span class="wind-source-chip station">DMI · Observationer</span></div></div>
@@ -2298,47 +2349,11 @@ service cloud.firestore {
             <section class="wind-comparison" id="wind-comparison" aria-label="Grafisk sammenligning af vindstyrker" hidden></section>
             <div id="history-extras" class="history-extras" hidden></div>
           </section>
-          <section class="wind-own-section full" aria-label="Manuel vindregistrering">
-          <div class="wind-source-heading"><h4 class="wind-own-head">Egne vindobservationer</h4><span class="wind-source-chip own">Manuelt indtastet</span></div>
-          <div class="wind-layout full">
-          <div class="field wind-picker">
-            <span class="picker-label" id="wind-picker-label">Egen vindretning (vind fra)</span>
-            <select hidden id="windDirection" name="windDirection"><option value="">Ikke angivet</option><option>N</option><option>NØ</option><option>Ø</option><option>SØ</option><option>S</option><option>SV</option><option>V</option><option>NV</option><option>Skiftende</option></select>
-            <div class="compass-controls" role="group" aria-labelledby="wind-picker-label">
-              <div class="compass-rose">
-                <button type="button" class="compass-choice" id="dir-nv" aria-label="Nordvest (NV)" aria-pressed="false">NV</button>
-<button type="button" class="compass-choice" id="dir-n" aria-label="Nord (N)" aria-pressed="false">N</button>
-<button type="button" class="compass-choice" id="dir-no" aria-label="Nordøst (NØ)" aria-pressed="false">NØ</button>
-<button type="button" class="compass-choice" id="dir-v" aria-label="Vest (V)" aria-pressed="false">V</button>
-<div class="compass-center" aria-hidden="true"><div class="compass-star"></div><div class="compass-needle" id="compass-needle" hidden></div></div>
-<button type="button" class="compass-choice" id="dir-o" aria-label="Øst (Ø)" aria-pressed="false">Ø</button>
-<button type="button" class="compass-choice" id="dir-sv" aria-label="Sydvest (SV)" aria-pressed="false">SV</button>
-<button type="button" class="compass-choice" id="dir-s" aria-label="Syd (S)" aria-pressed="false">S</button>
-<button type="button" class="compass-choice" id="dir-so" aria-label="Sydøst (SØ)" aria-pressed="false">SØ</button>
-              </div>
-              <div class="compass-extra">
-                <button type="button" id="dir-shift" class="choice-button" aria-pressed="false">Skiftende</button>
-                <button type="button" id="dir-none" class="choice-button" aria-pressed="true">Ikke angivet</button>
-              </div>
-            </div>
-          </div>
-          <input type="hidden" id="wind" name="wind" value="">
-          <div class="legacy-wind-measurements"><input type="hidden" id="ownWindOrigin" name="ownWindOrigin" value="manual"><p class="small" id="own-wind-location" hidden></p>
-          <section class="own-wind"><div class="wind-source-heading"><h4>Instrumentaflæsning · B&amp;G (TWS)</h4></div><div class="form-grid three">
-            <div class="field"><label for="ownWindSample">Sand vindhastighed</label><input id="ownWindSample" name="ownWindSample" type="text" data-number-field min="0" max="200" step="any" inputmode="decimal" placeholder="Fx 8,5"></div>
-            <div class="field"><label for="ownWindUnit">Enhed på instrumentet</label><select id="ownWindUnit" name="ownWindUnit"><option value="ms" selected>m/s</option><option value="kn">knob</option></select><output id="own-wind-conversion" class="help">–</output></div>
-            <div class="field full"><label for="gust">Højeste vindstød (m/s)</label><input id="gust" name="gust" type="text" data-number-field min="0" max="150" step="any" inputmode="decimal" placeholder="Fx 12,5"></div>
-            <div class="field"><label for="ownWindAt">Måletidspunkt (valgfrit)</label><div class="own-wind-time"><input id="ownWindAt" name="ownWindAt" type="datetime-local"><button type="button" class="button compact" id="own-wind-now" aria-label="Sæt måletidspunkt til nu">Nu</button></div></div>
-          </div><span id="own-wind-origin-note" class="help" hidden></span><p class="help">Måletidspunktet gælder både sand vind og vindstød. Indtast TWS (sand vind), ikke AWS (tilsyneladende vind).</p>
-            <div class="extra-wind-head"><strong>Flere vindobservationer</strong><button type="button" class="button compact" id="extra-wind-add">＋ Tilføj observation</button></div><div id="extra-wind-rows" class="extra-wind-rows"></div>
-          </section></div>
-          </div>
-          </section>
           <details class="info-box full wind-source-info"><summary>Kilder til vinddata</summary><dl>
             <dt>DMI · Observationer · afgang/ankomst</dt><dd>Middelvind: seneste tilgængelige 10-minutters middel. Højeste 10-minutters middel: appen finder maksimum blandt målinger med sluttid i de sidste 60 minutter før turens afgang eller ankomst. Vindstød: DMI's maksimum for den seneste målte time. Under hvert vindtal vises det tilhørende tidsinterval. Vindretningen hører til middelvindens måletid.</dd>
             <dt>DMI · Vindmålinger · historisk vindgraf</dt><dd>DMI's historiske værdier for hele klokketimer. Et punkt ved kl. 21 viser perioden kl. 20–21. Timemidlet er ikke det samme som middelvinden i de sidste 10 minutter. Maksimum for vind og vindstød kan først sammenlignes retvisende, når station, måleperiode og måletype er ens. Historiske værdier kan desuden være kvalitetssikrede eller senere korrigerede.</dd>
             <dt>Egne observationer og B&amp;G TWS</dt><dd>Indtastet af besætningen. Kan være meget mere lokale eller kortvarige end DMI's stationsmålinger. Højeste egne vindstød registreres i m/s, uanset TWS-enheden.</dd>
-          </dl><p>Vinddata er ikke hentet fra en vejrmodel som DMI HARMONIE. Bølgemodellen anvendes kun til søforhold.</p></details>
+          </dl><p>DMI’s observationer og egne målinger er ikke vejrmodeldata. Når en gemt DMI-vejrudsigt vises, er den tydeligt markeret som prognose. Bølgemodellen anvendes kun til søforhold.</p></details>
           <div class="field full">
             <div class="picker-heading"><span class="picker-label" id="sea-picker-label">Søforhold</span><label class="checkline"><input id="auto-sea" type="checkbox" checked>Foreslå automatisk fra bølgedata</label></div>
             <select hidden id="sea" name="sea"><option value="">Ikke angivet</option><option>Roligt</option><option>Let sø</option><option>Moderat sø</option><option>Grov sø</option><option>Meget grov sø</option><option>Skiftende</option></select>
@@ -3114,8 +3129,26 @@ const GraceLog = (() => {
     if(sort==='top-speed')return topBoatSpeed(e);
     return ['distance','underway','engineHours','fuelUsed'].includes(sort)?e[sort]:null;
   }
+  function logDateSearch(start,end,query){
+    const q=String(query??'').trim().toLocaleLowerCase('da-DK');
+    if(!q||!start)return false;
+    const iso=/^(\d{4})[-./](\d{1,2})[-./](\d{1,2})$/.exec(q);
+    const dk=/^(\d{1,2})[-./](\d{1,2})[-./](\d{2}|\d{4})$/.exec(q);
+    if(iso||dk){
+      const parts=iso?[iso[1],iso[2],iso[3]]:[dk[3].length===2?'20'+dk[3]:dk[3],dk[2],dk[1]];
+      const date=parts.map((v,i)=>i===0?v:v.padStart(2,'0')).join('-');
+      if(!localDateValid(date+'T00:00'))return false;
+      return start.slice(0,10)<=date&&date<=(end||start).slice(0,10);
+    }
+    const monthNames=['januar','februar','marts','april','maj','juni','juli','august','september','oktober','november','december'];
+    return [start,end].filter(Boolean).some(value=>{
+      const [y,m,d]=value.slice(0,10).split('-'),month=monthNames[Number(m)-1]??'';
+      const dates=[value.slice(0,10),d+'.'+m+'.'+y,d+'-'+m+'-'+y,d+'/'+m+'/'+y,Number(d)+'/'+Number(m)+'/'+y,Number(d)+'.'+Number(m)+'.'+y,Number(d)+'-'+Number(m)+'-'+y,d+'. '+month+' '+y,Number(d)+'. '+month+' '+y,month+' '+y,month.slice(0,3)+' '+y];
+      return dates.some(date=>date.includes(q));
+    });
+  }
   function filterTrips(entries,{year='',search='',sort='desc'}={}){
-    const q=search.trim().toLocaleLowerCase('da-DK');return entries.filter(e=>(!year||e.depart.slice(0,4)===String(year))&&(!q||[e.from,e.via,e.to,...(e.routePoints??[]).map(p=>p.name),e.crew,e.notes,e.maintenance,e.weather,e.sea].join(' ').toLocaleLowerCase('da-DK').includes(q))).sort((a,b)=>{
+    const q=search.trim().toLocaleLowerCase('da-DK');return entries.filter(e=>(!year||e.depart.slice(0,4)===String(year))&&(!q||logDateSearch(e.depart,e.arrive,q)||[e.from,e.via,e.to,...(e.routePoints??[]).map(p=>p.name),e.crew,e.notes,e.maintenance,e.weather,e.sea].join(' ').toLocaleLowerCase('da-DK').includes(q))).sort((a,b)=>{
       const n=a.depart.localeCompare(b.depart)||a.id.localeCompare(b.id);if(sort==='asc'||sort==='desc')return sort==='asc'?n:-n;
       const av=tripSortValue(a,sort),bv=tripSortValue(b,sort),hasA=Number.isFinite(av),hasB=Number.isFinite(bv);
       const least=forecastSortSpec(sort)?.ascending===true;
@@ -3167,7 +3200,7 @@ const GraceLog = (() => {
   }
   csvColumns.push(['Steder undervejs','routePointsText'],['Højeste loggede bådfart (kn)','topBoatSpeed']);
   function csv(list){return '\uFEFF'+[csvColumns.map(c=>csvCell(c[0])).join(';'),...list.map(e=>csvColumns.map(c=>csvCell(csvValue(e,c[1]))).join(';'))].join('\r\n');}
-  return {fields,textFields,numFields,clean,topBoatSpeed,measurementRecords,withoutMeasurement,cleanRoutePoints,cleanDepartureChecks,departureCheckKeys,cleanRefuels,refuelLedger,cleanDepartureForecast,forecastComparison,comparableForecast,forecastAccuracy,forecastSortMetric,forecastSortSpec,archiveRunAt,archiveForecastCutoff,archiveForecastCycle,cleanWindHistory,windHistoryBounds,windHistoryMax,tripMeanWind,ownWindMs,observationMs,ownWindObservations,maximumObservation,cleanWindObservation,plottedObservations,danishUtc,fullEndBalance,tripFuelBalance,fuelCalibration,tripQuality,decode,backup,merge,aggregate,filterTrips,tripSortValue,csv,localDateValid,elapsedHours,cleanRoster,cleanStandaloneNotes,cleanHarbourPosition,nameKey,calculatedFuel,tankBalance,windClass,latestMeterTrip,latestFuelTrip,latestSavedTrip,chronological,previousTrip,fuelCarry,inferCarry,recalculate};
+  return {fields,textFields,numFields,clean,topBoatSpeed,measurementRecords,withoutMeasurement,cleanRoutePoints,cleanDepartureChecks,departureCheckKeys,cleanRefuels,refuelLedger,cleanDepartureForecast,forecastComparison,comparableForecast,forecastAccuracy,forecastSortMetric,forecastSortSpec,archiveRunAt,archiveForecastCutoff,archiveForecastCycle,cleanWindHistory,windHistoryBounds,windHistoryMax,tripMeanWind,ownWindMs,observationMs,ownWindObservations,maximumObservation,cleanWindObservation,plottedObservations,danishUtc,fullEndBalance,tripFuelBalance,fuelCalibration,tripQuality,decode,backup,merge,aggregate,filterTrips,logDateSearch,tripSortValue,csv,localDateValid,elapsedHours,cleanRoster,cleanStandaloneNotes,cleanHarbourPosition,nameKey,calculatedFuel,tankBalance,windClass,latestMeterTrip,latestFuelTrip,latestSavedTrip,chronological,previousTrip,fuelCarry,inferCarry,recalculate};
 })();
 </script>
 <script id="grace-dmi">
@@ -4020,7 +4053,7 @@ function renderLog(){
  }
  const year=$('year-filter').value,search=$('search').value,list=GraceLog.filterTrips(entries,{year,search,sort});
  firstLogTripId=list[0]?.id??null;
- const q=GraceLog.nameKey(search.trim()),fills=refuels.filter(r=>(!year||r.at.slice(0,4)===year)&&(!q||GraceLog.nameKey(['optankning','diesel',r.place,r.at].join(' ')).includes(q)));
+ const q=GraceLog.nameKey(search.trim()),fills=refuels.filter(r=>(!year||r.at.slice(0,4)===year)&&(!q||GraceLog.logDateSearch(r.at,r.at,q)||GraceLog.nameKey(['optankning','diesel',r.place,r.at].join(' ')).includes(q)));
  const mixed=[...list.map(e=>({at:e.depart,trip:e})),...fills.map(r=>({at:r.at,refuel:r}))];
  if(dateSort)mixed.sort((a,b)=>(sort==='asc'?1:-1)*a.at.localeCompare(b.at));else mixed.splice(list.length,fills.length,...fills.sort((a,b)=>b.at.localeCompare(a.at)).map(r=>({at:r.at,refuel:r})));
  
@@ -4456,7 +4489,7 @@ function annualForecastPeriods(list,quality,year){
  const ids=year?Array.from({length:12},(_,i)=>String(i+1).padStart(2,'0')):[...new Set(list.map(trip=>trip.depart.slice(0,4)))].sort();
  const periodOf=trip=>year?trip.depart.slice(5,7):trip.depart.slice(0,4);
  return ids.map(id=>({
-  id,caption:year?String(Number(id)):id,label:year?seasonMonths[Number(id)-1]+' '+year:id,
+  id,caption:year?seasonMonths[Number(id)-1].slice(0,3):id,label:year?seasonMonths[Number(id)-1]+' '+year:id,
   gust:summarizeAnnualForecast(quality.gust.trips.filter(row=>periodOf(row.trip)===id)),
   wind:summarizeAnnualForecast(quality.wind.trips.filter(row=>periodOf(row.trip)===id))
  }));
@@ -5858,7 +5891,7 @@ function rawWindBarDetail(w,m,kind,sharedStation){
  if(!sharedStation&&windBarStation(m))details.push(windBarStation(m));
  return details.join(' · ');
 }
-function windBarData(dep,arr,history,own,selected=''){
+function windBarData(dep,arr,history,own,selected='',forecastRows=[]){
  const groups=[];
  const row=(label,value,kind,detail='',tooltip='')=>({label,value:validWindBar(value)?value:null,kind,detail,tooltip});
  for(const [role,w] of [['Afgang',dep],['Ankomst',arr]]){
@@ -5870,7 +5903,7 @@ function windBarData(dep,arr,history,own,selected=''){
    row('Højeste 10-minutters middelvind',w.peakWind?.value,'peak',rawWindBarDetail(w,measures[1],'peak',sharedStation),measures[1]?dmiProvenance(w.peakWind)+' · '+dmiWindPeriod(w,'peak'):''),
    row('Højeste 3-sek. vindstød',w.gust?.value,'gust',rawWindBarDetail(w,measures[2],'gust',sharedStation),measures[2]?dmiProvenance(w.gust)+' · '+dmiWindPeriod(w,'gust'):'')
   ];
-  if(rawRows.some(r=>r.value!==null))groups.push({role,title:role+' · DMI · Observationer',subtitle:[sharedStation?stations[0]:stations.length>1?'Flere målestationer (vist under målingerne)':'',dtformat(w.depart)].filter(Boolean).join(' · '),rows:rawRows});
+  if(rawRows.some(r=>r.value!==null))groups.push({role,source:'DMI-målinger',title:role+' · DMI · Observationer',subtitle:[sharedStation?stations[0]:stations.length>1?'Flere målestationer (vist under målingerne)':'',dtformat(w.depart)].filter(Boolean).join(' · '),rows:rawRows});
  }
  const p=history?.points.find(p=>p.from===selected)??null;
  const maxes=history?['mean','peak','gust'].map(key=>GraceLog.windHistoryMax(history,key)):[];
@@ -5878,7 +5911,7 @@ function windBarData(dep,arr,history,own,selected=''){
   const historicalRow=(key,label)=>{const value=p?p[key]:GraceLog.windHistoryMax(history,key);return row(label,value,key,validWindBar(value)?(p?'Data for valgt time':'Højeste registrerede værdi i turens timer'):'Ingen måling');};
   const distance=historySourceText(history,dep,arr);
   const title=history.stationName+' · '+(p?windTimeRange(Date.parse(p.from),Date.parse(p.to)):'Hele turen · højeste værdier');
-  groups.push({short:p?'Valgt time':'Hele turen (maks.)',title:'Historik · DMI · Vindmålinger',subtitle:title+(distance?' · '+distance:''),rows:[
+  groups.push({short:p?'Valgt time':'Hele turen (maks.)',source:'DMI-målinger',title:'Historik · DMI · Vindmålinger',subtitle:title+(distance?' · '+distance:''),rows:[
    historicalRow('mean','Timemiddel'),
    historicalRow('peak','Højeste 10-minutters middelvind'),
    historicalRow('gust','Højeste 3-sek. vindstød')
@@ -5892,19 +5925,31 @@ function windBarData(dep,arr,history,own,selected=''){
   const rows=[],detail=o=>'Egen registrering'+(o?.at?' · Målt '+dtformat(o.at):'');
   if(ownMs!==null)rows.push(row(obs.length>1?'Højeste egen vindhastighed':'Sand vindhastighed',ownMs,'mean',detail(speed)));
   if(ownGust!==null)rows.push(row('Højeste egne vindstød',ownGust,'gust',detail(gust)));
-  groups.push({short:'Egne målinger',title:obs.length>1||speed?.origin==='legacy'||ownMs===null?GraceVessel.name+' · egne vindobservationer':GraceVessel.name+' · B&G TWS',subtitle:obs.length>1?obs.length+' observationer · højeste værdier':ownMs!==null&&speed?.unit==='kn'?unit(speed.sample,'kn',1):'',rows});
+  groups.push({short:'Egne målinger',source:'Målt ombord',title:obs.length>1||speed?.origin==='legacy'||ownMs===null?GraceVessel.name+' · egne vindobservationer':GraceVessel.name+' · B&G TWS',subtitle:obs.length>1?obs.length+' observationer · højeste værdier':ownMs!==null&&speed?.unit==='kn'?unit(speed.sample,'kn',1):'',rows});
+ }
+ const forecast=selected?(p?forecastRows.filter(r=>r.at===Date.parse(p.to)):[]):forecastRows;
+ const forecastMax=key=>{const values=forecast.map(r=>r[key]).filter(validWindBar);return values.length?Math.max(...values):null;};
+ const windForecast=forecastMax('wind'),gustForecast=forecastMax('gust');
+ if(windForecast!==null||gustForecast!==null){
+  const count=forecast.filter(r=>validWindBar(r.wind)||validWindBar(r.gust)).length;
+  const coverage=p?windTimeRange(Date.parse(p.from),Date.parse(p.to)):count+' '+(count===1?'prognosetime':'prognosetimer')+' med vinddata inden for turens tidsrum. Maksimum for de tilgængelige timer.';
+  groups.push({short:p?'Valgt time':'Turens prognose (maks.)',source:'DMI-vejrudsigt',forecast:true,title:'DMI-vejrudsigt · '+(p?'valgt time':'maksimum i tilgængelige prognosetimer'),subtitle:coverage,rows:[
+   row('Forventet vindhastighed',windForecast,'mean',p?'Prognoseværdi ved periodens sluttidspunkt':'Højeste forventede vindhastighed i de gemte prognosetimer'),
+   row('Forventet vindstød',gustForecast,'gust',p?'Forventet maksimum i den foregående time':'Højeste forventede vindstød i de gemte prognosetimer')
+  ]});
  }
  const max=windBarScale([...groups.flatMap(g=>g.rows.map(r=>r.value)),...maxes]);
  return {groups,max};
 }
 function drawWindComparisonPlot(view){
- const {dep,arr,history,own}=view.data;
- const {groups,max}=windBarData(dep,arr,history,own,view.select.value);
+ const {dep,arr,history,own,forecastRows}=view.data;
+ const {groups,max}=windBarData(dep,arr,history,own,view.select.value,forecastRows);
  view.container.hidden=!groups.length&&!(history?.points.length&&!view.periodHost);
  const plot=view.plot;plot.replaceChildren();
  if(view.scaleNote){view.scaleNote.hidden=!groups.length;view.scaleNote.textContent=groups.length?'Fælles skala · m/s':'';}
+ if(view.title)view.title.textContent=groups.some(g=>g.forecast)?'Vindmålinger og vejrudsigt · samlet sammenligning':'Vindmålinger · samlet sammenligning';
  if(!groups.length)return;
- const types=[['mean','Middelvind / sand vind'],['peak','Højeste 10-min. middelvind'],['gust','Højeste 3-sek. vindstød / egne stød']];
+ const types=[['mean','Middelvind / vindhastighed'],['peak','Højeste 10-min. middelvind'],['gust','Vindstød']];
  const legend=el('div','wind-unified-legend');
  for(const [kind,label] of types){if(groups.some(g=>g.rows.some(r=>r.kind===kind)))legend.append(el('span','wind-key '+kind,label));}
  const figure=el('div','wind-unified-chart'),axis=el('div','wind-unified-axis'),scroller=el('div','wind-unified-scroll'),columns=el('div','wind-unified-columns');
@@ -5915,22 +5960,24 @@ function drawWindComparisonPlot(view){
  const buttons=[];
  function choose(group,row,button){
   for(const b of buttons)b.setAttribute('aria-pressed',String(b===button));
-  detail.textContent=(group.role??group.short??group.title)+' · '+row.label+': '+unit1(row.value,'m/s')+(row.detail?' · '+row.detail:'')+(group.subtitle?' · '+group.subtitle:'');
+  detail.textContent=(group.role??group.short??group.title)+' · '+group.source+' · '+row.label+': '+unit1(row.value,'m/s')+(row.detail?' · '+row.detail:'')+(group.subtitle?' · '+group.subtitle:'');
  }
  for(const group of groups){
   const column=el('div','wind-unified-column'),bars=el('div','wind-unified-bars'),label=group.role??group.short??group.title;
+  if(group.forecast)column.classList.add('wind-unified-forecast');
   for(const [kind] of types){
    const row=group.rows.find(r=>r.kind===kind);
    const slot=el('div','wind-unified-slot');
    if(row&&row.value!==null){
     const button=el('button','wind-unified-bar '+kind);button.type='button';button.style.setProperty('--height',Math.max(1,row.value/max*100)+'%');
-    const desc=label+' · '+row.label+' · '+unit1(row.value,'m/s')+(row.detail?' · '+row.detail:'');
+    const desc=label+' · '+group.source+' · '+row.label+' · '+unit1(row.value,'m/s')+(row.detail?' · '+row.detail:'');
     button.setAttribute('aria-label',desc);button.title=row.tooltip?desc+' · '+row.tooltip:desc;button.setAttribute('aria-pressed','false');
     button.append(el('span','wind-unified-number',fmt(row.value,1)));button.addEventListener('click',()=>choose(group,row,button));buttons.push(button);slot.append(button);
    }else if(row){slot.append(el('span','wind-unified-no-value','–'));}
    bars.append(slot);
   }
-  column.append(bars,el('strong','wind-unified-label',label));columns.append(column);
+  const caption=el('div','wind-unified-caption');caption.append(el('strong','wind-unified-label',label),el('span','wind-unified-source',group.source));
+  column.append(bars,caption);columns.append(column);
  }
  scroller.append(columns);figure.append(axis,scroller);
  const info=el('details','info-box wind-unified-info'),body=el('div','wind-unified-info-body');info.append(el('summary','','Målinger, tidspunkter og kilder'),body);
@@ -5946,24 +5993,24 @@ function drawWindComparisonPlot(view){
   body.append(section);
  }
  const first=groups.flatMap(g=>g.rows).find(r=>r.value!==null);
- detail.textContent=first?'Vælg en søjle for at se målingens detaljer.':'';
+ detail.textContent=first?(groups.some(g=>g.forecast)?'Skraverede søjler er vejrudsigt. Øvrige søjler er målinger. Vælg en søjle for detaljer.':'Søjlerne viser målinger – ingen vejrudsigt i den valgte periode. Vælg en søjle for detaljer.'):'';
  plot.append(legend,figure,detail,info);
 }
-function renderWindComparison(container,dep,arr,history,own,periodHost=null,historyCanvas=null,pairedEndpoints=false){
+function renderWindComparison(container,dep,arr,history,own,periodHost=null,historyCanvas=null,pairedEndpoints=false,forecastRows=[]){
  let view=container.windComparisonView;
  if(!view){
   const heading=el('div','wind-comparison-heading'),time=el('label','wind-comparison-time'),select=el('select'),plot=el('div','wind-comparison-plot'),scaleNote=el('span','wind-shared-scale');scaleNote.hidden=true;
   select.setAttribute('aria-label','Vælg periode');
   time.append(el('span','','Periode'),select);
-  heading.append(el('h4','','Vindmålinger · samlet sammenligning'),scaleNote);
+  const title=el('h4','','Vindmålinger · samlet sammenligning');heading.append(title,scaleNote);
   if(periodHost){
    periodHost.append(time,el('p','help','Vælg en time for at fremhæve den på kurvegrafen og sammenligne dens vindmålinger i den samlede graf.'));
   }else heading.append(time);
   container.append(heading,plot);
-  view=container.windComparisonView={container,time,select,plot,scaleNote,data:null,historyKey:null,historyCanvas:null,periodHost};
+  view=container.windComparisonView={container,time,select,plot,scaleNote,title,data:null,historyKey:null,historyCanvas:null,periodHost};
   select.addEventListener('change',()=>{drawWindComparisonPlot(view);syncWindCurveSelection(view);});
  }
- view.data={dep,arr,history,own};view.historyCanvas=historyCanvas;view.pairedEndpoints=pairedEndpoints;
+ view.data={dep,arr,history,own,forecastRows};view.historyCanvas=historyCanvas;view.pairedEndpoints=pairedEndpoints;
  const key=history?JSON.stringify([history.stationId,history.depart,history.arrive,history.points.map(p=>p.from)]):'';
  if(view.historyKey!==key){
   view.historyKey=key;
@@ -5976,7 +6023,10 @@ function renderWindComparison(container,dep,arr,history,own,periodHost=null,hist
  drawWindComparisonPlot(view);syncWindCurveSelection(view);
 }
 function renderFormWindComparison(){
- renderWindComparison($('wind-comparison'),dmiStates.dep.reading,dmiStates.arr.reading,historyState.reading,{sample:formNumber('ownWindSample'),unit:$('ownWindUnit').value,at:$('ownWindAt').value,gust:formNumber('gust'),origin:$('ownWindOrigin').value,observations:readExtraWindRows()},$('wind-period-controls'),$('history-result').historyCanvas??null);
+ const draft=formOwnWindEntry(),saved=entries.find(e=>e.id===editing);
+ const candidate=saved?{...saved,depart:draft.depart,arrive:draft.arrive,from:$('from').value,harbourPosition:dmiPosition(dmiStates.dep),windHistory:historyState.reading}:null;
+ const forecastRows=candidate&&candidate.depart&&candidate.arrive?GraceLog.comparableForecast(candidate).rows:[];
+ renderWindComparison($('wind-comparison'),dmiStates.dep.reading,dmiStates.arr.reading,historyState.reading,{sample:draft.ownWindSample,unit:draft.ownWindUnit,at:draft.ownWindAt,gust:draft.gust,origin:draft.ownWindOrigin,observations:draft.additionalWindObservations},$('wind-period-controls'),$('history-result').historyCanvas??null,false,forecastRows);
 }
 function windHistoryStations(){
  const choices=new Map();
@@ -7593,8 +7643,8 @@ function appendTripWeather(body,e,supplementalInfo=null){
  if(supplementalInfo)pressureGroup.append(supplementalInfo);
  body.append(pressureGroup,grid);
  const windBars=el('section','wind-comparison');
- renderWindComparison(windBars,e.departureWeather,e.arrivalWeather,null,{sample:e.ownWindSample,unit:e.ownWindUnit,at:e.ownWindAt,gust:e.gust,origin:e.ownWindOrigin,observations:e.additionalWindObservations??[]},null,null,true);
- if(!windBars.hidden){const more=el('details','info-box');more.append(el('summary','','Vindmålinger ved afgang, ankomst og fra '+GraceVessel.name),windBars);body.append(more);}
+ renderWindComparison(windBars,e.departureWeather,e.arrivalWeather,e.windHistory,{sample:e.ownWindSample,unit:e.ownWindUnit,at:e.ownWindAt,gust:e.gust,origin:e.ownWindOrigin,observations:e.additionalWindObservations??[]},null,null,true,GraceLog.comparableForecast(e).rows);
+ if(!windBars.hidden){const more=el('details','info-box');more.append(el('summary','','Samlet vindgraf · målinger og vejrudsigt'),windBars);body.append(more);}
  if(e.departureWave||e.arrivalWave){
   const info=el('details','info-box'),sources=new Set([e.departureWave?.source,e.arrivalWave?.source].filter(Boolean));
   let explanation='Bølgehøjden er modelberegnet, ikke målt ombord. Modelpunktet er den position, beregningen gælder for; afstanden er i luftlinje fra havnen.';
@@ -10151,7 +10201,7 @@ const GraceTrim=(()=>{
  window.GraceSejlerkalender={show(){if(!refresh)refresh=initialize();else refresh();}};
 })();
 </script>
-<script src="./webapp.js?v=20261227-62" defer></script>
-<script type="module" src="./trip-sync.mjs?v=20261227-62"></script>
+<script src="./webapp.js?v=20261227-63" defer></script>
+<script type="module" src="./trip-sync.mjs?v=20261227-63"></script>
 </body>
 </html>
