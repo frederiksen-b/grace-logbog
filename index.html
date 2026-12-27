@@ -1117,13 +1117,21 @@ dialog{border:none;border-radius:16px;padding:0;width:min(760px,calc(100vw - 24p
 .annual-range canvas{display:block;width:100%;height:auto;border-radius:12px;margin:10px 0}
 #stats-year-note{margin:-5px 0 11px}
 #year-stats{align-items:start}
+#year-stats:not(:has(.annual-kpi-details[open])){grid-auto-rows:1fr;align-items:stretch}
 #year-stats .stat{position:relative;min-width:0}
 #year-stats .stat .label{margin-inline-end:25px}
-.annual-stat-chart{margin:8px 0 0;padding-top:7px;border-top:1px solid var(--line)}
-.annual-stat-bars{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));align-items:end;gap:3px;height:36px;border-bottom:1px solid #aac3cb}
-.annual-stat-bars>span{display:block;height:var(--bar-height);background:#207389;border-radius:3px 3px 0 0}
-.annual-stat-bars>span[data-empty]{background:#e2ecef}
-.annual-stat-chart figcaption{display:flex;justify-content:space-between;margin-top:3px;color:var(--muted);font-size:.7rem}
+.annual-stat-chart{margin:8px 0 0;padding-top:7px;border-top:1px solid var(--line);min-width:0}
+.annual-stat-bars{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:2px;min-width:0}
+.annual-stat-bars>button{display:grid;grid-template-rows:36px 15px;gap:3px;min-width:0;padding:0;border:0;border-radius:4px;background:transparent;color:var(--muted);font:inherit;cursor:pointer;text-align:center}
+.annual-stat-bars>button:hover,.annual-stat-bars>button[aria-pressed="true"]{background:#e5f1f3}
+.annual-stat-bars>button:focus-visible,.annual-diesel-meter button:focus-visible{outline:2px solid #175e71;outline-offset:1px;z-index:1}
+.annual-stat-bar-plot{display:flex;align-items:end;min-width:0;border-bottom:1px solid #aac3cb}
+.annual-stat-bar-plot>span{display:block;width:100%;height:var(--bar-height);background:#207389;border-radius:3px 3px 0 0}
+.annual-stat-bar-plot>span[data-empty]{background:#e2ecef}
+.annual-stat-month{font-size:.67rem;font-variant-numeric:tabular-nums;line-height:15px}
+.annual-kpi-period{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;margin-bottom:6px}
+.annual-diesel-meter button{border:0;background:transparent;padding:0;color:inherit;text-align:start;cursor:pointer;border-radius:4px}
+.annual-diesel-meter button:hover .instrument-track{box-shadow:inset 0 0 0 1px #237084}
 .annual-kpi-details summary{position:absolute;inset:6px 6px auto auto;display:grid;place-items:center;width:26px;height:26px;border-radius:5px;color:var(--blueDark);cursor:pointer;list-style:none}
 .annual-kpi-details summary::-webkit-details-marker{display:none}
 .annual-kpi-details summary::after{content:"";width:6px;height:6px;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(45deg);margin-top:-3px}
@@ -1273,7 +1281,7 @@ dialog{border:none;border-radius:16px;padding:0;width:min(760px,calc(100vw - 24p
     <button type="button" data-view="data"><span class="nav-icon" aria-hidden="true">⇩</span><span id="backup-nav-alert" class="backup-nav-alert" aria-label="Sikkerhedskopi anbefales" title="Sikkerhedskopi anbefales" hidden>!</span><span class="nav-label">Sikkerhedskopiering</span></button>
     <button type="button" data-view="help"><span class="nav-icon" aria-hidden="true">ⓘ</span> <span class="nav-label">Om appen</span></button>
   </nav>
-  <button type="button" class="sidefoot" id="sidebar-update" title="Søg efter en opdatering"><strong id="sidebar-companion" data-app-name>Grace Companion</strong><span class="offline"><span>Version <span id="app-version">3.5.103</span></span></span></button>
+  <button type="button" class="sidefoot" id="sidebar-update" title="Søg efter en opdatering"><strong id="sidebar-companion" data-app-name>Grace Companion</strong><span class="offline"><span>Version <span id="app-version">3.5.104</span></span></span></button>
 </aside>
 <main>
   <div id="storage-warning" class="notice error" role="alert" hidden></div>
@@ -1871,7 +1879,7 @@ dialog{border:none;border-radius:16px;padding:0;width:min(760px,calc(100vw - 24p
             <li><code>trip-sync.mjs</code> håndterer Firebase-login og synkroniserer afsluttede sejladser mellem enheder.</li>
             <li><code>sw.js</code> er appens service worker. Den gemmer appfilerne, så appen kan åbnes uden internet, og klargør nye versioner til installation.</li>
           </ul>
-          <p>De fire filer indeholder tilsammen <strong id="app-source-line-count">10.077</strong> linjer med indhold, inklusive kommentarer og indlejret CSS. Manifestet og appikonerne bruges også, når appen føjes til hjemmeskærmen.</p>
+          <p>De fire filer indeholder tilsammen <strong id="app-source-line-count">10.126</strong> linjer med indhold, inklusive kommentarer og indlejret CSS. Manifestet og appikonerne bruges også, når appen føjes til hjemmeskærmen.</p>
           <h3 id="about-github-firebase" class="guide-icon-heading"><span class="guide-icon" aria-hidden="true">⌘&#xfe0e;</span>Opsætning af GitHub Pages og Firebase</h3>
           <h4 class="guide-icon-heading"><span class="guide-icon" aria-hidden="true">◉&#xfe0e;</span>Hvis en anden vil bruge appen</h4>
           <p>Del <a href="https://frederiksen-b.github.io/grace-logbog/">https://frederiksen-b.github.io/grace-logbog/</a>. Modtageren kan åbne appen direkte i sin browser og begynde at føre sin egen logbog <strong>uden en GitHub-konto eller et Firebase-login</strong>. Sejladserne gemmes i den browser, hvor de registreres.</p>
@@ -2042,7 +2050,6 @@ service cloud.firestore {
             <label id="crew-label" for="crew">Besætning</label>
             <div class="crew-checks" id="crew-choices" role="group" aria-labelledby="crew-label"></div>
             <div class="name-quick"><input id="quick-name" maxlength="80" aria-label="Tilføj nyt besætningsnavn" placeholder="Nyt besætningsmedlem"><button type="button" class="button compact" id="quick-add">＋ Tilføj og vælg</button></div>
-            <span class="name-help">Vælg flere navne med flueben. Du kan også administrere listen under 'Besætning' i hovedmenuen.</span>
             <input id="crew" name="crew" maxlength="300" aria-label="Registreret besætning" placeholder="Navne eller antal personer, evt. fri tekst" enterkeyhint="next">
           </div>
 
@@ -3504,24 +3511,39 @@ function renderSpeedGauge(host,average,top){
 function tripAverageSpeed(e){return Number.isFinite(e?.distance)&&e.underway>0?e.distance/e.underway:null;}
 function dieselThroughput(trips,standalone,year){
  const fills=trips.filter(e=>e.fuelAdded>0&&(e.fuelFillTiming==='before'||e.arrive)).map(e=>({
-  at:e.fuelFillTiming==='before'?e.depart:e.arrive,litres:e.fuelAdded
+  at:e.fuelFillTiming==='before'?e.depart:e.arrive,litres:e.fuelAdded,trip:e
  })).concat(standalone);
  const capacities=trips.filter(e=>e.fuelCapacity>0).map(e=>({at:e.depart,capacity:e.fuelCapacity})).concat(standalone)
   .filter(e=>!year||e.at.slice(0,4)<=year).sort((a,b)=>a.at.localeCompare(b.at));
- const inPeriod=fills.filter(e=>!year||e.at.slice(0,4)===year);
- return {litres:inPeriod.reduce((total,row)=>total+row.litres,0),count:inPeriod.length,capacity:capacities.at(-1)?.capacity??null};
+ const inPeriod=fills.filter(e=>!year||e.at.slice(0,4)===year).sort((a,b)=>b.at.localeCompare(a.at));
+ return {litres:inPeriod.reduce((total,row)=>total+row.litres,0),fills:inPeriod,capacity:capacities.at(-1)?.capacity??null};
 }
-function appendDieselThroughput(card,year){
- const {litres,count,capacity}=dieselThroughput(entries,refuels,year);
+function appendDieselThroughput(card,{litres,fills,capacity},openDetails){
  const box=el('div','annual-diesel-meter');
- box.append(el('h3','','Dieseludskiftning'),el('p','',count?fixed1(litres)+' l påfyldt i alt':'Ingen påfyldninger registreret i perioden.'));
- if(count&&capacity){
-  const equivalents=litres/capacity,max=Math.max(1,Math.ceil(equivalents));
-  box.append(el('strong','throughput-value',fmt(equivalents*100,1)+' % af en tankfuld'),
-   instrumentMeter(equivalents,max,fmt(max,0)+' × fuld tank','Påfyldt i forhold til tankens kapacitet'),
-   el('p','','Påfyldninger på og uden for sejladser regnet mod senest registrerede tankkapacitet ('+fmt(capacity,1)+' l). Måleren viser den tilførte mængde. Den kan ikke afgøre, hvor meget gammel diesel der er tilbage.'));
- }else if(count)box.append(el('p','','Tankkapacitet mangler til beregningen.'));
+ box.append(el('h3','','Dieseludskiftning'),el('p','',fills.length?fixed1(litres)+' l påfyldt i alt':'Ingen påfyldninger registreret i perioden.'));
+ if(fills.length&&capacity){
+  const equivalents=litres/capacity,max=Math.max(1,Math.ceil(equivalents)),meter=el('button');
+  meter.type='button';meter.setAttribute('aria-label','Vis påfyldninger bag dieselmåleren, '+fmt(equivalents*100,1)+' procent af en tankfuld');
+  meter.setAttribute('aria-controls','annual-kpi-fuelAdded');
+  meter.append(el('strong','throughput-value',fmt(equivalents*100,1)+' % af en tankfuld'),
+   instrumentMeter(equivalents,max,fmt(max,0)+' × fuld tank','Påfyldt i forhold til tankens kapacitet'));
+  meter.addEventListener('click',()=>openDetails(null));
+  box.append(meter);
+ }else if(fills.length)box.append(el('p','','Tankkapacitet mangler til beregningen.'));
  card.append(box);
+}
+function appendDieselThroughputDetails(content,{fills,capacity}){
+ const basis=capacity?'Påfyldninger på og uden for sejladser regnet mod senest registrerede tankkapacitet ('+fmt(capacity,1)+' l).':'Tankkapacitet mangler til sammenligning.';
+ content.append(el('h4','','Bag dieselmåleren'),el('p','',basis+' Måleren viser den tilførte mængde. Den kan ikke afgøre, hvor meget gammel diesel der er tilbage.'));
+ if(!fills.length){content.append(el('p','','Ingen påfyldninger registreret i perioden.'));return;}
+ content.append(el('p','','Listen følger datoen for optankning.'));
+ const rows=el('ul');rows.tabIndex=0;rows.setAttribute('aria-label','Optankninger bag dieselmåleren');
+ for(const fill of fills){
+  const name=fill.trip?routeText(fill.trip):(fill.place||'Selvstændig optankning');
+  const item=el('li');item.append(el('small','',dformat(fill.at)),el('div','',name),el('strong','',unit(fill.litres,'l',2)));
+  rows.append(item);
+ }
+ content.append(rows);
 }
 const weekdayNames=['Mandag','Tirsdag','Onsdag','Torsdag','Fredag','Lørdag','Søndag'];
 function tripWeekday(date){return (new Date(date.slice(0,10)+'T12:00:00Z').getUTCDay()+6)%7;}
@@ -3544,25 +3566,23 @@ const annualKpiChartMetrics=[
  ['underway','',formatHours],
  ['engineHours','timer',value=>fmt(value,1)]
 ];
-function appendAnnualKpiCharts(cards,list){
- const short=['Jan','Feb','Mar','Apr','Maj','Jun','Jul','Aug','Sep','Okt','Nov','Dec'];
- const monthly=short.map((_,month)=>GraceLog.aggregate(list.filter(e=>Number(e.depart.slice(5,7))===month+1)));
- annualKpiChartMetrics.forEach(([key,unitText,format],index)=>{
-  const values=monthly.map(m=>key==='count'||m[key+'Count']?m[key]:null);
-  if(!values.some(Number.isFinite))return;
-  const max=Math.max(1,...values),figure=el('figure','annual-stat-chart'),bars=el('div','annual-stat-bars');
-  const labels=values.map((value,i)=>short[i]+': '+(value===null?'ingen registreringer':[format(value),unitText].filter(Boolean).join(' ')));
-  bars.setAttribute('role','img');bars.setAttribute('aria-label','Pr. måned. '+labels.join('. '));
-  values.forEach((value,i)=>{
-   const bar=el('span');bar.title=labels[i];
-   bar.style.setProperty('--bar-height',Math.max(4,(value??0)/max*100)+'%');
-   if(!value)bar.dataset.empty='';
-   bars.append(bar);
-  });
-  const caption=el('figcaption');
-  caption.append(el('span','','Jan'),el('span','','Pr. måned'),el('span','','Dec'));
-  figure.append(bars,caption);cards[index].append(figure);
+function appendAnnualKpiChart(card,metric,monthly,openDetails){
+ const [key,unitText,format]=metric;
+ const values=monthly.map(m=>key==='count'||m[key+'Count']?m[key]:null);
+ const max=Math.max(1,...values),figure=el('figure','annual-stat-chart'),bars=el('div','annual-stat-bars');
+ bars.setAttribute('role','group');bars.setAttribute('aria-label',card.querySelector('.label').textContent+' fordelt på måneder');
+ values.forEach((value,i)=>{
+  const label=seasonMonths[i]+': '+(value===null?'ingen registreringer':[format(value),unitText].filter(Boolean).join(' '));
+  const button=el('button'),plot=el('span','annual-stat-bar-plot'),bar=el('span');
+  button.type='button';button.title=label;button.dataset.kpiMonth=i;
+  button.setAttribute('aria-label',label);button.setAttribute('aria-controls','annual-kpi-'+key);
+  plot.setAttribute('aria-hidden','true');
+  bar.style.setProperty('--bar-height',Math.max(4,(value??0)/max*100)+'%');
+  if(!value)bar.dataset.empty='';
+  plot.append(bar);button.append(plot,el('span','annual-stat-month',String(i+1)));
+  button.addEventListener('click',()=>openDetails(i));bars.append(button);
  });
+ figure.append(bars);card.append(figure);
 }
 function showStats(container,a,list=null,year=''){
  const cards=[
@@ -3573,45 +3593,74 @@ function showStats(container,a,list=null,year=''){
   stat('Diesel tanket',a.fuelAddedCount?fixed1(a.fuelAdded):'–','l',sejladsCount(a.fuelAddedCount)+' med tankoplysninger')
  ];
  if(list){
-  const open=new Set([...container.querySelectorAll('details[open]')].map(details=>details.dataset.metric));
+  const open=container.dataset.kpiYear===year
+   ?new Map([...container.querySelectorAll('details[open]')].map(details=>[details.dataset.metric,details.dataset.month]))
+   :new Map();
+  container.dataset.kpiYear=year;
+  const monthly=Array.from({length:12},(_,month)=>GraceLog.aggregate(list.filter(e=>Number(e.depart.slice(5,7))===month+1)));
+  const diesel=dieselThroughput(entries,refuels,year);
   const breakdowns=[
    ['count',null,trip=>trip.crew,'Sejladser i det valgte tidsrum.'],
    ['distance','distance',trip=>unit(trip.distance,'sm',2),'De registrerede distancer, der indgår i summen for det valgte tidsrum.'],
    ['underway','underway',trip=>formatHours(trip.underway),'Tid undervejs kan omfatte ophold.'],
    ['engineHours','engineHours',trip=>unit(trip.engineHours,'t',2),'Sejladser med registreret motortid over 0 timer.'],
-   ['fuelAdded','fuelAdded',trip=>unit(trip.fuelAdded,'l',2),'Sejladser med mere end 0 liter tanket. Selvstændige optankninger vises særskilt under Motor og brændstof.']
+   ['fuelAdded','fuelAdded',trip=>unit(trip.fuelAdded,'l',2),'Sejladser med mere end 0 liter tanket, grupperet efter afgangsåret.']
   ];
-  appendAnnualKpiCharts(cards,list);
-  appendDieselThroughput(cards[4],year);
-  cards.forEach((card,i)=>appendAnnualKpi(card,list,breakdowns[i],open));
+  cards.forEach((card,i)=>{
+   const {details,selectMonth,render}=buildAnnualKpiDetails(card,list,breakdowns[i],open,year,i===4?diesel:null);
+   if(i===4)appendDieselThroughput(card,diesel,selectMonth);
+   else appendAnnualKpiChart(card,annualKpiChartMetrics[i],monthly,selectMonth);
+   card.append(details);render();
+  });
  }
  container.replaceChildren(...cards);
 }
-function appendAnnualKpi(card,list,[key,field,formatValue,explanation],open){
- const details=el('details','annual-kpi-details');
- const summary=el('summary','');
+function buildAnnualKpiDetails(card,list,[key,field,formatValue,explanation],open,year,diesel){
+ const details=el('details','annual-kpi-details'),summary=el('summary'),content=el('div','annual-kpi-breakdown');
  summary.setAttribute('aria-label','Vis detaljer for '+card.querySelector('.label').textContent.toLowerCase());
  details.dataset.metric=key;details.open=open.has(key);
- const content=el('div','annual-kpi-breakdown');
- details.append(summary,content);card.append(details);
- const render=()=>{
-  if(!details.open||content.childElementCount)return;
+ content.id='annual-kpi-'+key;details.append(summary,content);
+ const savedMonth=open.get(key);
+ let month=savedMonth==null?null:Number(savedMonth);
+ function selectMonth(value){
+  month=value;details.open=true;render();
+ }
+ function render(){
+  if(!details.open)month=null;
+  if(month===null)delete details.dataset.month;
+  else details.dataset.month=String(month);
+  for(const button of card.querySelectorAll('[data-kpi-month]')){
+   button.setAttribute('aria-pressed',String(month!==null&&Number(button.dataset.kpiMonth)===month));
+  }
+  content.replaceChildren();
+  if(!details.open)return;
+  if(month!==null){
+   const period=el('div','annual-kpi-period'),title=seasonMonths[month];
+   const reset=el('button','button compact','Vis alle måneder');
+   reset.type='button';reset.addEventListener('click',()=>{selectMonth(null);summary.focus();});
+   period.append(el('strong','',title[0].toUpperCase()+title.slice(1)+(year?' '+year:' · alle år')),reset);
+   content.append(period);
+  }
   content.append(el('p','',explanation));
   const positiveOnly=key==='engineHours'||key==='fuelAdded';
-  const included=GraceLog.chronological(list.filter(trip=>!field||(Number.isFinite(trip[field])&&(!positiveOnly||trip[field]>0)))).reverse();
-  if(!included.length){content.append(el('p','','Ingen registreringer til dette tal.'));return;}
-  const rows=el('ul','');rows.tabIndex=0;
-  rows.setAttribute('aria-label','Sejladser i nøgletallet');
-  for(const trip of included){
-   const item=el('li',''),value=formatValue(trip);
-   item.append(el('small','',dformat(trip.depart)),el('div','',routeText(trip)));
-   if(value)item.append(el('strong','',value));
-   rows.append(item);
-  }
-  content.append(rows);
- };
+  const included=GraceLog.chronological(list.filter(trip=>
+   (month===null||Number(trip.depart.slice(5,7))===month+1)&&
+   (!field||(Number.isFinite(trip[field])&&(!positiveOnly||trip[field]>0)))
+  )).reverse();
+  if(included.length){
+   const rows=el('ul');rows.tabIndex=0;rows.setAttribute('aria-label','Sejladser i nøgletallet');
+   for(const trip of included){
+    const item=el('li'),value=formatValue(trip);
+    item.append(el('small','',dformat(trip.depart)),el('div','',routeText(trip)));
+    if(value)item.append(el('strong','',value));
+    rows.append(item);
+   }
+   content.append(rows);
+  }else content.append(el('p','','Ingen registreringer til dette tal.'));
+  if(diesel)appendDieselThroughputDetails(content,diesel);
+ }
  details.addEventListener('toggle',render);
- render();
+ return {details,selectMonth,render};
 }
 function refreshYears(){
  const now=String(new Date().getFullYear());const years=[...new Set(entries.map(e=>e.depart.slice(0,4)).concat(refuels.map(r=>r.at.slice(0,4))))].sort().reverse();
@@ -9622,7 +9671,7 @@ const GraceTrim=(()=>{
  window.GraceSejlerkalender={show(){if(!refresh)refresh=initialize();else refresh();}};
 })();
 </script>
-<script src="./webapp.js?v=20261227-53" defer></script>
-<script type="module" src="./trip-sync.mjs?v=20261227-53"></script>
+<script src="./webapp.js?v=20261227-54" defer></script>
+<script type="module" src="./trip-sync.mjs?v=20261227-54"></script>
 </body>
 </html>
