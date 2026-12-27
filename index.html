@@ -1113,24 +1113,26 @@ dialog{border:none;border-radius:16px;padding:0;width:min(760px,calc(100vw - 24p
 #sidebar-toggle:hover{background:#245972}
 #sidebar-toggle-symbol{line-height:1;font-size:1.15rem}
 .sidebar-mobile-label{display:none}
+#about-menu-settings .field{display:grid;grid-template-columns:fit-content(100%) 6rem;align-items:center;gap:6px 12px;margin:9px 0 0}
+#about-menu-settings .field label{margin:0}
+#sidebar-preview-seconds{width:100%}
 @media screen and (min-width:761px){
+ .shell{--sidebar-open-width:224px;--sidebar-inline-padding:17px}
  .shell.is-sidebar-collapsed{grid-template-columns:58px minmax(0,1fr)}
  .shell.is-sidebar-collapsed:has(#view-trim:not([hidden]))>main{max-width:none}
- .shell.is-sidebar-collapsed>aside{width:58px;padding:10px 6px;gap:12px}
+ .shell.is-sidebar-collapsed>aside{width:58px}
  .shell.is-sidebar-collapsed.is-sidebar-previewing>aside{z-index:25;overflow-x:hidden;box-shadow:5px 0 16px #102d4033;transition:width .65s ease-in-out}
- .shell.is-sidebar-collapsed.is-sidebar-preview-open>aside{width:224px}
- .shell.is-sidebar-previewing .sidebar-head{justify-content:flex-start;padding-inline-start:4px}
- .shell.is-sidebar-previewing .navigation button{justify-content:flex-start;gap:9px;padding-inline:11px;overflow:hidden;white-space:nowrap}
- .shell.is-sidebar-previewing .navigation .nav-icon{flex-shrink:0}
- .shell.is-sidebar-previewing .navigation .nav-label{position:static;width:auto;height:auto;overflow:visible;clip-path:none}
- .shell.is-sidebar-collapsed .brand,.shell.is-sidebar-collapsed .sidefoot{display:none}
- .shell.is-sidebar-collapsed .sidebar-head{justify-content:center}
- .shell.is-sidebar-collapsed .navigation button{justify-content:center;min-height:40px;padding:4px;gap:0}
- .shell.is-sidebar-collapsed .navigation .nav-icon{margin:0}
- .shell.is-sidebar-collapsed .nav-label{position:absolute;width:1px;height:1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+ .shell.is-sidebar-collapsed.is-sidebar-preview-open>aside{width:var(--sidebar-open-width)}
+ .shell.is-sidebar-previewing>aside>:is(.sidebar-head,.navigation,.sidefoot){width:calc(var(--sidebar-open-width) - var(--sidebar-inline-padding) - var(--sidebar-inline-padding))}
+ .shell.is-sidebar-collapsed:not(.is-sidebar-previewing)>aside{padding:10px 6px;gap:12px}
+ .shell.is-sidebar-collapsed:not(.is-sidebar-previewing) :is(.brand,.sidefoot){display:none}
+ .shell.is-sidebar-collapsed:not(.is-sidebar-previewing) .sidebar-head{justify-content:center}
+ .shell.is-sidebar-collapsed:not(.is-sidebar-previewing) .navigation button{justify-content:center;min-height:40px;padding:4px;gap:0}
+ .shell.is-sidebar-collapsed:not(.is-sidebar-previewing) .navigation .nav-icon{margin:0}
+ .shell.is-sidebar-collapsed:not(.is-sidebar-previewing) .nav-label{position:absolute;width:1px;height:1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 }
 @media screen and (min-width:761px) and (max-width:1050px){
- .shell.is-sidebar-collapsed.is-sidebar-preview-open>aside{width:189px}
+ .shell{--sidebar-open-width:189px;--sidebar-inline-padding:12px}
 }
 @media (prefers-reduced-motion:reduce){
  .shell.is-sidebar-collapsed.is-sidebar-previewing>aside{transition:none}
@@ -1172,7 +1174,7 @@ dialog{border:none;border-radius:16px;padding:0;width:min(760px,calc(100vw - 24p
     <button type="button" data-view="data"><span class="nav-icon" aria-hidden="true">⇩</span><span id="backup-nav-alert" class="backup-nav-alert" aria-label="Sikkerhedskopi anbefales" title="Sikkerhedskopi anbefales" hidden>!</span><span class="nav-label">Sikkerhedskopiering</span></button>
     <button type="button" data-view="help"><span class="nav-icon" aria-hidden="true">ⓘ</span> <span class="nav-label">Om appen</span></button>
   </nav>
-  <button type="button" class="sidefoot" id="sidebar-update" title="Søg efter en opdatering"><strong id="sidebar-companion" data-app-name>Grace Companion</strong><span class="offline"><span>Version <span id="app-version">3.5.92</span></span></span></button>
+  <button type="button" class="sidefoot" id="sidebar-update" title="Søg efter en opdatering"><strong id="sidebar-companion" data-app-name>Grace Companion</strong><span class="offline"><span>Version <span id="app-version">3.5.93</span></span></span></button>
 </aside>
 <main>
   <div id="storage-warning" class="notice error" role="alert" hidden></div>
@@ -1695,6 +1697,14 @@ dialog{border:none;border-radius:16px;padding:0;width:min(760px,calc(100vw - 24p
       <button type="button" class="button primary" id="app-update-apply" hidden>Opdatér nu</button>
       <p class="small" id="app-update-status" role="status" hidden></p>
     </article>
+    <article class="panel guide-card" id="about-menu-settings">
+      <h2 class="guide-icon-heading">Menuvisning</h2>
+      <div class="field">
+        <label for="sidebar-preview-seconds">Tid menuen står åben (sek.)</label>
+        <input type="number" id="sidebar-preview-seconds" min="0.5" max="15" step="0.5" value="3" inputmode="decimal" aria-describedby="sidebar-preview-help">
+      </div>
+      <p class="small" id="sidebar-preview-help">Gælder, når du vælger en side via den sammenklappede ikonmenu. Indstillingen gemmes i denne browser.</p>
+    </article>
     <article class="panel guide-card" id="about-technical">
       <h2 class="guide-icon-heading"><span class="guide-icon" aria-hidden="true">⚙&#xfe0e;</span>Teknisk udførelse og integrationer</h2>
       <p class="guide-summary"><span data-app-name>Grace Companion</span> er bygget i HTML, CSS og JavaScript og kører direkte i browseren. Registreringerne gemmes lokalt. Vejrdata hentes fra DMI og Open-Meteo.</p>
@@ -1709,7 +1719,7 @@ dialog{border:none;border-radius:16px;padding:0;width:min(760px,calc(100vw - 24p
             <li><code>trip-sync.mjs</code> håndterer Firebase-login og synkroniserer afsluttede sejladser mellem enheder.</li>
             <li><code>sw.js</code> er appens service worker. Den gemmer appfilerne, så appen kan åbnes uden internet, og klargør nye versioner til installation.</li>
           </ul>
-          <p>De fire filer indeholder tilsammen <strong id="app-source-line-count">9.374</strong> linjer med indhold, inklusive kommentarer og indlejret CSS. Manifestet og appikonerne bruges også, når appen føjes til hjemmeskærmen.</p>
+          <p>De fire filer indeholder tilsammen <strong id="app-source-line-count">9.400</strong> linjer med indhold, inklusive kommentarer og indlejret CSS. Manifestet og appikonerne bruges også, når appen føjes til hjemmeskærmen.</p>
           <h3 id="about-github-firebase" class="guide-icon-heading"><span class="guide-icon" aria-hidden="true">⌘&#xfe0e;</span>Opsætning af GitHub Pages og Firebase</h3>
           <h4 class="guide-icon-heading"><span class="guide-icon" aria-hidden="true">◉&#xfe0e;</span>Hvis en anden vil bruge appen</h4>
           <p>Del <a href="https://frederiksen-b.github.io/grace-logbog/">https://frederiksen-b.github.io/grace-logbog/</a>. Modtageren kan åbne appen direkte i sin browser og begynde at føre sin egen logbog <strong>uden en GitHub-konto eller et Firebase-login</strong>. Sejladserne gemmes i den browser, hvor de registreres.</p>
@@ -4596,8 +4606,24 @@ function renderLatestFuel(){
 }
 function renderAll(){refreshYears();renderLog();if($('trip-dialog').open||$('cockpit-entry-dialog').open&&cockpitEntryMode==='point')renderRecents();if(view==='sailing'){if(activeQuickTrip())renderCockpit();else navigate('log');}if(view==='safety')renderSafetyCrew();if(view==='analysis')renderWeatherAnalysis();renderStats();renderNotes();renderRoster();renderData();renderLatestFuel();renderBackupReminder();if(storageOk){$('save-status').hidden=true;$('save-status').textContent='';}}
 const sidebarToggle=$('sidebar-toggle'),sidebarMobile=window.matchMedia('(max-width:760px)');
-const appShell=$('app-shell');
-let sidebarPreviewTimer=0;
+const appShell=$('app-shell'),sidebarPreviewInput=$('sidebar-preview-seconds');
+const sidebarPreviewKey='grace-companion-sidebar-preview-seconds',sidebarTransitionMs=650;
+let sidebarPreviewTimer=0,sidebarPreviewSeconds=Number(sidebarPreviewInput.value);
+try{
+ const stored=localStorage.getItem(sidebarPreviewKey);
+ if(stored!==null){
+  sidebarPreviewInput.value=stored;
+  if(sidebarPreviewInput.value!==''&&sidebarPreviewInput.checkValidity())sidebarPreviewSeconds=sidebarPreviewInput.valueAsNumber;
+ }
+}catch{}
+sidebarPreviewInput.value=String(sidebarPreviewSeconds);
+sidebarPreviewInput.addEventListener('change',()=>{
+ if(sidebarPreviewInput.value!==''&&sidebarPreviewInput.checkValidity()){
+  sidebarPreviewSeconds=sidebarPreviewInput.valueAsNumber;
+  try{localStorage.setItem(sidebarPreviewKey,String(sidebarPreviewSeconds));}catch{}
+ }
+ sidebarPreviewInput.value=String(sidebarPreviewSeconds);
+});
 function stopSidebarPreview(){
  window.clearTimeout(sidebarPreviewTimer);
  appShell.classList.remove('is-sidebar-preview-open','is-sidebar-previewing');
@@ -4607,8 +4633,8 @@ function previewCollapsedSidebar(){
  appShell.classList.add('is-sidebar-previewing','is-sidebar-preview-open');
  sidebarPreviewTimer=window.setTimeout(()=>{
   appShell.classList.remove('is-sidebar-preview-open');
-  sidebarPreviewTimer=window.setTimeout(stopSidebarPreview,650);
- },1450);
+  sidebarPreviewTimer=window.setTimeout(stopSidebarPreview,sidebarTransitionMs);
+ },sidebarTransitionMs+sidebarPreviewSeconds*1000);
 }
 sidebarMobile.addEventListener('change',stopSidebarPreview);
 function setSidebarCollapsed(collapsed){
@@ -8888,7 +8914,7 @@ const GraceTrim=(()=>{
  window.GraceSejlerkalender={show(){if(!refresh)refresh=initialize();else refresh();}};
 })();
 </script>
-<script src="./webapp.js?v=20261227-42" defer></script>
-<script type="module" src="./trip-sync.mjs?v=20261227-42"></script>
+<script src="./webapp.js?v=20261227-43" defer></script>
+<script type="module" src="./trip-sync.mjs?v=20261227-43"></script>
 </body>
 </html>
