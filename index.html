@@ -649,6 +649,23 @@ dialog{border:none;border-radius:16px;padding:0;width:min(760px,calc(100vw - 24p
 .trim-lines [data-sail="code"]{--line-fill:var(--trim-code-fill);--line-ink:var(--trim-code-dark);--line-selected:#e0d3ed}
 @container (min-width:730px){.trim-console{grid-template-columns:minmax(230px,29%) minmax(0,1fr)}}
 @container (min-width:470px){.trim-lines-layout{grid-template-columns:minmax(0,1fr) minmax(200px,1fr)}}
+.trim-lines-layout>.trim-upper-guidance,.trim-lines-intro{grid-column:1/-1}
+.trim-lines-layout>.trim-upper-guidance{margin:0}
+.trim-lines-intro p{margin:0}
+.trim-jib-reef{margin-top:12px;padding-top:10px;border-top:1px solid var(--line)}
+.trim-jib-reef h4{margin:0 0 4px;font-size:.95rem}
+.trim-jib-reef p{margin:4px 0 0}
+#trim-jib-recommendation{color:var(--trim-jib-dark)}
+@media(hover:hover) and (pointer:fine){
+ @container (min-width:880px){
+  .trim-lines-layout{grid-template-columns:minmax(0,1fr) minmax(0,1.08fr);grid-template-rows:auto auto 1fr;column-gap:16px}
+  .trim-lines-layout>.trim-upper-guidance{grid-area:1/2}
+  .trim-lines-intro{grid-area:2/2}
+  .trim-lines-figure{grid-area:1/1/4/2}
+  .trim-lines-controls{grid-area:3/2}
+  .trim-lines-figure canvas{max-width:none}
+ }
+}
 .about-offline{display:flex;gap:20px;flex-wrap:wrap;border-top:1px solid var(--line);padding-top:13px;margin-top:16px}.about-offline>div{flex:1;min-width:180px}.about-offline strong{display:block;color:var(--blueDark);font-size:.9rem;margin-bottom:3px}.about-offline p{font-size:.85rem;color:var(--muted);line-height:1.45}.about-manual-heading{margin:24px 0 12px;font-size:1.2rem}.about-caption{font-size:.76rem;color:var(--muted);margin:4px 0 0}
 @media(max-width:1150px){.trim-workbench{gap:16px}.trim-course-list{grid-template-columns:1fr 1fr}}@media(max-width:850px){.trim-workbench{grid-template-columns:1fr}.trim-intro{grid-template-columns:1fr 38%}.trim-reef{grid-template-columns:1fr}.trim-source-list{columns:1}.trim-feedback-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.trim-diagram canvas{max-height:320px}}@media(max-width:540px){.trim-intro{grid-template-columns:1fr;gap:0}.trim-intro>div{padding:18px}.trim-photo{max-height:170px;min-height:0}.trim-course-list{grid-template-columns:1fr}.trim-feedback-grid{grid-template-columns:1fr}.trim-result-head{align-items:flex-start}.trim-speed-head output{font-size:1.3rem}.about-hero{min-height:238px}.about-hero-copy{padding:20px}.about-hero::before{background:linear-gradient(0deg,#08212de6,#08212d30)}.user-story .story-flow{grid-template-columns:1fr 1fr;gap:8px}.story-card-copy{padding:9px}.trim-diagram{padding:10px}.trim-guidance{padding:14px}}
 
@@ -1182,7 +1199,7 @@ dialog{border:none;border-radius:16px;padding:0;width:min(760px,calc(100vw - 24p
     <button type="button" data-view="data"><span class="nav-icon" aria-hidden="true">⇩</span><span id="backup-nav-alert" class="backup-nav-alert" aria-label="Sikkerhedskopi anbefales" title="Sikkerhedskopi anbefales" hidden>!</span><span class="nav-label">Sikkerhedskopiering</span></button>
     <button type="button" data-view="help"><span class="nav-icon" aria-hidden="true">ⓘ</span> <span class="nav-label">Om appen</span></button>
   </nav>
-  <button type="button" class="sidefoot" id="sidebar-update" title="Søg efter en opdatering"><strong id="sidebar-companion" data-app-name>Grace Companion</strong><span class="offline"><span>Version <span id="app-version">3.5.97</span></span></span></button>
+  <button type="button" class="sidefoot" id="sidebar-update" title="Søg efter en opdatering"><strong id="sidebar-companion" data-app-name>Grace Companion</strong><span class="offline"><span>Version <span id="app-version">3.5.98</span></span></span></button>
 </aside>
 <main>
   <div id="storage-warning" class="notice error" role="alert" hidden></div>
@@ -1547,13 +1564,15 @@ dialog{border:none;border-radius:16px;padding:0;width:min(760px,calc(100vw - 24p
  <div class="trim-station" id="trim-station">
  <section class="panel trim-lines" id="trim-lines" aria-labelledby="trim-lines-title">
    <h2 id="trim-lines-title" tabindex="-1">Trimning af <span data-vessel-name>Grace</span></h2>
+   <div id="trim-lines-layout" class="trim-lines-layout">
    <section class="trim-upper-guidance" aria-labelledby="trim-guidance-title">
      <div class="trim-result-head"><div><h3 id="trim-guidance-title">Anbefalet grundtrim</h3><p class="small" id="trim-selection-summary">6,5 m/s · Bidevind / kryds · Fladt vand</p></div><span id="trim-priority" class="trim-priority">Balance og fremdrift</span></div>
      <div class="trim-callout" id="trim-advice" role="status" aria-live="polite"></div>
    </section>
-   <h3 id="trim-diagram-heading">Trimliner</h3>
-   <p class="small">Vælg en line på tegningen eller med knapperne for at se trimrådet for dine sejlforhold.</p>
-   <div id="trim-lines-layout" class="trim-lines-layout">
+   <div class="trim-lines-intro">
+     <h3 id="trim-diagram-heading">Trimliner</h3>
+     <p class="small">Vælg en line på tegningen eller med knapperne for at se trimrådet for dine sejlforhold.</p>
+   </div>
      <figure class="trim-lines-figure">
        <canvas id="trim-lines-canvas" width="800" height="690" role="img"></canvas>
        <p id="trim-drawing-reef" class="small" hidden></p>
@@ -1585,8 +1604,13 @@ dialog{border:none;border-radius:16px;padding:0;width:min(760px,calc(100vw - 24p
          <p id="trim-line-effect"></p>
          <p id="trim-line-note" class="small"></p>
        </div>
-   <section class="panel trim-reef-section" aria-label="Vejledende rebning af storsejlet">
+   <section class="panel trim-reef-section" aria-label="Vejledende rebning af storsejl og fok">
      <div class="trim-reef"><div><h4>Vejledende rebning af storsejlet</h4><strong id="trim-reef-recommendation" class="trim-reef-recommendation" aria-live="polite">Fuldt storsejl</strong><p class="small" id="trim-reef-reason"></p><p class="small">De angivne cm viser indrulning af storsejlet, målt fra bomnokken. Tallene er fra eksemplets Hanse 315. Brug dine egne rebmærker, og følg bådens og sejlmagerens anvisninger.</p></div><div class="trim-reef-marks"><div data-reef-stage="0"><strong>Fuldt</strong><span>0 %</span></div><div data-reef-stage="1"><strong>1. reb</strong><span>47 cm indrulning · ca. 20 %</span></div><div data-reef-stage="2"><strong>2. reb</strong><span>101 cm indrulning · ca. 40 %</span></div><div data-reef-stage="3"><strong>3. reb</strong><span>163 cm indrulning · ca. 60 %</span></div></div></div>
+     <div class="trim-jib-reef">
+       <h4>Vejledende rebning af fokken</h4>
+       <strong id="trim-jib-recommendation" aria-live="polite"></strong>
+       <p id="trim-jib-reason" class="small"></p>
+     </div>
      <p class="small">Brug grundtrimmet som udgangspunkt, ikke som en sikker grænse for at sejle ud. Reb efter pustene, havets tilstand og besætningens erfaring. Hold øje med ændringer i vejr og sø, og følg Seldéns instruktion om rulning.</p>
    </section>
  </div>
@@ -1595,6 +1619,9 @@ dialog{border:none;border-radius:16px;padding:0;width:min(760px,calc(100vw - 24p
   <h2>Kilder og videre læsning</h2>
   <p class="small">Sejlmagernes vejledninger beskriver trim efter vind, kurs og sø. Brug producentens manual til rulning og betjening. Appens rebmærker og vindgrænser er bådens vejledende udgangspunkter.</p>
   <ul class="trim-source-list">
+   <li><a href="https://www.quantumsails.com/en/resources-and-expertise/articles/series-the-ultimate-cruising-trim-guide" target="_blank" rel="noopener noreferrer">Quantum Sails · Cruising Sail Trim Guide</a><p class="small">Trim af tursejl efter kurs og tilsyneladende vind. Serien forklarer, hvad de enkelte liner gør.</p></li>
+   <li><a href="https://www.quantumsails.com/en/resources-and-expertise/white-papers/mainsail-trim-guide" target="_blank" rel="noopener noreferrer">Quantum Sails · Mainsail Trim Guide</a><p class="small">Illustreret vejledning til sejldybde, twist og sejltrim.</p></li>
+   <li><a href="https://www.quantumsails.com/QuantumSails/media/Whitepapers/Quantum_TrimGuide_Headsail_March10.pdf#page=4" target="_blank" rel="noopener noreferrer">Quantum Sails · Headsail Trim Guide</a><p class="small">Brug ticklers til at vurdere facon og skødevinkel. På en selvslående fok ændres skødevinklen ved skødebarmen.</p></li>
    <li><a href="https://www.northsails.com/fr-fr/blogs/north-sails-blog/sa-nemt-trimmes-storsejlet" target="_blank" rel="noopener noreferrer">North Sails · Så nemt trimmes storsejlet</a><p class="small">Rullestorsejl, skøde, fald, bomudhal og rodvang. Dansk.</p></li>
    <li><a href="https://www.northsails.com/blogs/north-sails-blog/sa-nemt-trimmes-genua-og-fok" target="_blank" rel="noopener noreferrer">North Sails · Så nemt trimmes genua og fok</a><p class="small">Skødning, ticklers og facon på forskellige kurser. Dansk.</p></li>
    <li><a href="https://www.northsails.com/en-nl/blogs/north-sails-blog/cruising-sail-trim-north-sails-3di-nordac" target="_blank" rel="noopener noreferrer">North Sails · Cruising Sail Trim</a><p class="small">Trim i let og frisk vind, på fladt vand og i krap sø.</p></li>
@@ -1736,7 +1763,7 @@ dialog{border:none;border-radius:16px;padding:0;width:min(760px,calc(100vw - 24p
             <li><code>trip-sync.mjs</code> håndterer Firebase-login og synkroniserer afsluttede sejladser mellem enheder.</li>
             <li><code>sw.js</code> er appens service worker. Den gemmer appfilerne, så appen kan åbnes uden internet, og klargør nye versioner til installation.</li>
           </ul>
-          <p>De fire filer indeholder tilsammen <strong id="app-source-line-count">9.577</strong> linjer med indhold, inklusive kommentarer og indlejret CSS. Manifestet og appikonerne bruges også, når appen føjes til hjemmeskærmen.</p>
+          <p>De fire filer indeholder tilsammen <strong id="app-source-line-count">9.649</strong> linjer med indhold, inklusive kommentarer og indlejret CSS. Manifestet og appikonerne bruges også, når appen føjes til hjemmeskærmen.</p>
           <h3 id="about-github-firebase" class="guide-icon-heading"><span class="guide-icon" aria-hidden="true">⌘&#xfe0e;</span>Opsætning af GitHub Pages og Firebase</h3>
           <h4 class="guide-icon-heading"><span class="guide-icon" aria-hidden="true">◉&#xfe0e;</span>Hvis en anden vil bruge appen</h4>
           <p>Del <a href="https://frederiksen-b.github.io/grace-logbog/">https://frederiksen-b.github.io/grace-logbog/</a>. Modtageren kan åbne appen direkte i sin browser og begynde at føre sin egen logbog <strong>uden en GitHub-konto eller et Firebase-login</strong>. Sejladserne gemmes i den browser, hvor de registreres.</p>
@@ -8408,6 +8435,21 @@ const GraceTrim=(()=>{
   }
   return {stage,label,reason,wind,caution,stop,known};
  }
+ function jibReefAdvice(main){
+  if(main.stop)return {
+   state:'none',label:'Ingen standardsejlføring for fokken',
+   reason:'Vurder en sikker løsning ud fra farvand, sø og besætning. Tegningen viser kun fokkens fulde kontur som reference.'
+  };
+  if(main.stage>=2)return {
+   state:'partial',label:'Overvej at rebe fokken',
+   reason:'Hvis båden stadig krænger for meget eller er svær at styre efter rebning af storsejlet, kan du rulle fokken delvist ind, hvis sejlet er beregnet til det. Kontrollér facon, krængning og rortryk bagefter. Tegningen viser en mulig reduktion. Brug egne mærker, hvis fokken har dem.'
+  };
+  return {
+   state:'full',label:'Fuld fok, hvis båden er i balance',
+   reason:'Behold fuld fok, så længe båden er let at styre. Vurder behovet for at mindske fokken, hvis krængning eller rortryk fortsætter efter trim og eventuel rebning af storsejlet.'
+  };
+ }
+ function jibSailFraction(state){return state==='none'?0:state==='partial'?.7:1;}
  function nearestCourse(angle){return Object.keys(courses).map(Number).reduce((a,b)=>Math.abs(b-angle)<Math.abs(a-angle)?b:a);}
  function advise(speed,angle,sea,gust=null){
   speed=Math.min(34,Math.max(0,Number(speed)||0));angle=Number(angle);angle=angle>=45&&angle<=170?angle:45;const c=courses[nearestCourse(angle)],waves=sea==='waves';
@@ -8439,9 +8481,14 @@ const GraceTrim=(()=>{
    sailJib='Tilpas fokken til det reducerede storsejl og kontrollér balancen.';
    code='Sæt ikke Code 0.';balance='Vurder, om der er let rortryk og håndterbar krængning; søg sikker løsning, hvis kontrollen forringes.';
   }else if(recommendation.stage>0&&level==='normal'){priority='Reb i god tid';level='caution';lead='Brug det foreslåede reb som udgangspunkt på grund af kurs, sø og vindstød. '+lead;}
-  return {speed,angle,course:c.name,waves,priority,level,lead,recommendation,cards:[{title:'Storsejl · rullesejl',items:[['Skøde',sailMain],['Bomudhal / dybde',outhaul],['Kicking strap / twist',vang],['Storfald',halyard],['Sejlfacon',shape]]},{title:'Selvslående fok',items:[['Skøde',sailJib],['Fokfald',jibHalyard],['Agterlig / twist',twist],['Skødepunkt','Fast selvslående skinne. Hvis skødebarmen har flere huller, kan placeringen ændres, når sejlet er aflastet.']]},{title:'Sejlføring og balance',items:[['Rebning',reef],['Rortryk og krængning',balance],['Kurs',recommendation.caution?'Vælg kurs efter sikker manøvrering, farvand og sø; undgå utilsigtet bomning.':c.steer],['Code 0',code]]}]};
+  const jibReef=jibReefAdvice(recommendation);
+  let jibLead='Start i det kendte hul, der giver jævn luftstrøm over fokken.';
+  if(recommendation.caution)jibLead='Behold det kendte skødepunkt under hård belastning. Vurder faconen, når det er forsvarligt.';
+  else if(jibReef.state==='partial')jibLead='Vurdér skødevinklen igen, hvis fokken er rullet delvist ind. Aflast sejlet helt, før du eventuelt flytter fæstet.';
+  else if(recommendation.wind>=8)jibLead='Prøv et fæste, hvor skødet trækker mere langs underliget, hvis toppen lukker i pustene.';
+  return {speed,angle,course:c.name,waves,priority,level,lead,recommendation,jibReef,cards:[{title:'Storsejl · rullesejl',items:[['Skøde',sailMain],['Bomudhal / dybde',outhaul],['Kicking strap / twist',vang],['Storfald',halyard],['Sejlfacon',shape]]},{title:'Selvslående fok',items:[['Skøde',sailJib],['Fokfald',jibHalyard],['Agterlig / twist',twist],['Skødepunkt',jibLead]]},{title:'Sejlføring og balance',items:[['Rebning',reef],['Rortryk og krængning',balance],['Kurs',recommendation.caution?'Vælg kurs efter sikker manøvrering, farvand og sø; undgå utilsigtet bomning.':c.steer],['Code 0',code]]}]};
  }
- function trimActions({speed,angle,waves,recommendation,cards}){
+ function trimActions({speed,angle,waves,recommendation,jibReef,cards}){
   const [main,jib,balance]=cards.map(card=>Object.fromEntries(card.items));
   const step=(line,mode,text,details=[])=>({line,mode,text,details});
   const routine=!recommendation.caution;
@@ -8455,22 +8502,22 @@ const GraceTrim=(()=>{
    ?' På halvvind og slør holder rodvangen bommen nede, når skødet trækker mere sidelæns. Hal gradvist, hvis bommen løfter sig; slæk lidt, hvis toppen lukker og mister luftstrømmen.':'');
   const mainHalyard=main.Storfald+(routine&&reef===0
    ?' Justér med sejlet helt ude. Hal lidt mere, hvis vinden frisker og sejlets dybde flytter sig agterud.':'');
-  const jibHalyard=jib.Fokfald+(routine&&reef===0
+  const jibHalyard=jib.Fokfald+(routine&&jibReef.state==='full'
    ?' Med fokken helt ude og aflastet kan du i let vind lade små vandrette rynker stå. Tot lidt, når vinden frisker, og kontrollér faconen igen.':'');
   return [
    step('main-sheet',sheetMode,main['Skøde'],[['Sejlets top','På kryds og halvvind kan du bruge den øverste tickler ved agterliget. Hvis den gentagne gange forsvinder bag sejlet, så prøv at slække lidt og se, om luftstrømmen vender tilbage.'],['Kurs og balance',balance.Kurs+' '+balance['Rortryk og krængning']]]),
    step('outhaul',routine?(flatten?'haul':addDepth?'ease':null):null,main['Bomudhal / dybde'],[['Tilpas til søen',waves&&routine?'I krap sø kan lidt mere dybde give trækkraft gennem bølgerne. Hvis båden krænger for meget, skal du prioritere balance og overveje mindre sejlføring.':'I fladt vand kan en fladere facon fungere fint, så længe båden holder farten. Justér i små trin.'],['Sejlfacon',main.Sejlfacon]]),
    step('main-furl',reef>0?'haul':null,mainFurl,[['Kontrollér under rulning','Dugen skal rulle jævnt ind i masten. Stop og find årsagen, hvis linen eller sejlet pludselig binder.']]),
    step('vang',null,vang,[['I pust','Hvis krængningen eller rortrykket bliver ved, så se på sejlføringen som helhed. Mere spænding i rodvangen løser ikke et for stort sejlareal.']]),
-   step('main-halyard',null,mainHalyard,[['Ved rebning','Brug rullelinen og bomudhalet til at ændre arealet. Lad normalt storfaldet stå, mens sejlet er delvist rullet ind.']]),
-   step('jib-sheet',sheetMode,jib['Skøde'],[['Ticklers og agterlig',jib['Agterlig / twist']+' Ved stabil kurs kan du slække lidt, hvis tråden i læ falder, eller hale lidt, hvis tråden i luv løfter sig.'],['Skødepunkt',jib.Skødepunkt]]),
-   step('jib-furl',null,'Når fokken skal rulles ind, slæk skødet og hold let igen, mens du haler rullelinen. Lås linen igen, når sejlet er rullet til det ønskede mærke.',[['Hvis fokken skal rebes','Seldén beskriver rebning fra foran for tværs til halvvind, så sejlet kan stå let fyldt. Vælg kun den kurs, hvis der er plads og kontrol, og reb kun en fok, der er beregnet til det.']]),
-   step('jib-halyard',null,jibHalyard,[['Se på forliget','Faldet ændrer sejlets facon. Brug skødet og ticklers til at finjustere vinklen efter ændringen.']]),
+   step('main-halyard',null,mainHalyard,[['Læs rynkerne i forliget','Med et helt udrullet sejl kan tydelige vandrette rynker pege på for lidt spænding. En lodret fold langs forliget kan pege på for meget. Aflast skødet og rodvangen før du ændrer faldspændingen.'],['Ved rebning','Brug rullelinen og bomudhalet til at ændre arealet. Lad normalt storfaldet stå, mens sejlet er delvist rullet ind.']]),
+   step('jib-sheet',sheetMode,jib['Skøde'],[['Ticklers og agterlig',jib['Agterlig / twist']+' Ved stabil kurs kan du slække lidt, hvis tråden i læ falder, eller hale lidt, hvis tråden i luv løfter sig.'],['Fæstet i skødebarmen',jib.Skødepunkt+' På den selvslående fok flytter du skødets eller skødeblokkens fæste mellem hullerne i skødebarmen. Et træk mere nedad strammer agterliget. Et træk mere langs underliget åbner toppen. Aflast fokken helt før flytning.'],['Kontrollér skødevinklen','På stabil kryds kan du luffe langsomt op. Løfter den øverste luv tickler klart før den nederste, er toppen typisk for åben. Løfter den nederste først, er toppen typisk for lukket. Se efter, om de løfter omtrent samtidig.']]),
+   step('jib-furl',jibReef.state==='partial'?'haul':null,jibReef.reason,[['Sådan ruller du delvist ind','Hvis kursen er forsvarlig, beskriver Seldén rebning fra slæk bidevind til halvvind, så fokken står let fyldt. Slæk fokkeskødet med kontrolleret modhold, mens du haler rullelinen. Gør rullelinen fast, og skød til igen.'],['Kontrollér efter rebning','Hvis fokken blafrer eller står dårligt, så kontrollér skødevinklen. Sejlet skal være helt aflastet, før skødets fæste flyttes i skødebarmen.']]),
+   step('jib-halyard',null,jibHalyard,[['Se på forliget','Fokfaldet spænder forliget og påvirker, hvor sejlets dybde ligger. Skødets vinkel justeres separat ved skødebarmen. Ved delvis indrulning bruges Furlex-rullelinen til at ændre arealet.']]),
    step('code-sheet',null,balance['Code 0'],[['Sæt og rul ind',routine?'På en kurs og i en vindstyrke, dit Code 0 er godkendt til, kan du slække kontrolleret, til forliget lige begynder at folde, og så hale lidt ind. Følg instruktionen til dit sejl og Bartels-system, når du ruller ind.':'Hvis Code 0 allerede er sat, så prioritér sikker bjærgning efter sejlets og rullesystemets instruktion.']])
   ];
  }
  function reefSailFraction(stage){return [1,.8,.6,.4][stage]??0;}
- function draw(canvas,angle,speed,tack=1,reefStage=0){
+ function draw(canvas,angle,speed,tack=1,reefStage=0,jibState='full'){
   const ctx=canvas.getContext('2d');if(!ctx)return;const w=720,h=560;ctx.clearRect(0,0,w,h);ctx.save();ctx.translate(w/2,310);const c=courses[nearestCourse(angle)];
   // Wind and bearing diagram. Boat heading rotates clockwise from head to wind (wind from north).
   const R=207;ctx.beginPath();ctx.arc(0,0,R,0,Math.PI*2);ctx.strokeStyle='#c1d5dc';ctx.lineWidth=2;ctx.stroke();
@@ -8488,7 +8535,8 @@ const GraceTrim=(()=>{
   // Sail angle and fullness are illustrative, not computed apparent wind angles.
   const fuller=speed<5.5?1.12:speed<8?1:.75;
   function sail(baseY,length,a,bend,color,edge){let r=a*Math.PI/180;let x=Math.sin(r)*length,y=baseY+Math.cos(r)*length;ctx.beginPath();ctx.moveTo(0,baseY);ctx.quadraticCurveTo(x*.38+bend*fuller,baseY+(y-baseY)*.45,x,y);ctx.quadraticCurveTo(x*.56,baseY+(y-baseY)*.54,0,baseY);ctx.closePath();ctx.fillStyle=color;ctx.fill();ctx.strokeStyle=edge;ctx.lineWidth=2.2;ctx.stroke();return [x,y]}
-  sail(-100,81,c.jib,12,'#e5af55','#b47a2c');
+  const jibFraction=jibSailFraction(jibState);
+  if(jibFraction)sail(-100,81*jibFraction,c.jib,12*jibFraction,'#e5af55','#b47a2c');
   const fraction=reefSailFraction(reefStage),boomAngle=c.main*Math.PI/180;
   if(fraction)sail(-24,100*fraction,c.main,15*fraction,'#2a8599','#135b6b');
   const end=[100*Math.sin(boomAngle),-24+100*Math.cos(boomAngle)];
@@ -8503,6 +8551,8 @@ const GraceTrim=(()=>{
   function selectCourse(angle,side=tack){twa.value=angle;tack=side;render();}
   function render(){let a=advise(wind.value,twa.value,selected('grace-trim-sea'),gust.value.trim()===''?null:gust.value.trim().replace(',','.'));
    $('trim-tack').textContent='Set ovenfra · '+(tack>0?'bagbord':'styrbord')+' halse';
+   $('trim-jib-recommendation').textContent=a.jibReef.label;
+   $('trim-jib-reason').textContent=a.jibReef.reason;
    $('trim-reef-recommendation').textContent=a.recommendation.label;$('trim-reef-reason').textContent=a.recommendation.reason;
    $('trim-reef-recommendation').dataset.level=a.recommendation.caution?'danger':'normal';document.querySelectorAll('[data-reef-stage]').forEach(n=>{const on=Number(n.dataset.reefStage)===a.recommendation.stage;n.classList.toggle('recommended',on);n.setAttribute('aria-current',on?'true':'false');});
    const gustHint=$('trim-gust-hint'),gustBelowMean=gust.value.trim()!==''&&Number(gust.value.replace(',','.'))<a.speed;
@@ -8514,8 +8564,8 @@ const GraceTrim=(()=>{
    root.querySelectorAll('[data-trim-angle]').forEach(button=>button.setAttribute('aria-pressed',String(Number(button.dataset.trimAngle)===a.angle)));
    $('trim-course-title').textContent=a.course;$('trim-angle').textContent=a.angle+'°';$('trim-selection-summary').textContent=ms(a.speed)+' m/s · '+a.course+' · '+(a.waves?'Krap / urolig sø':'Fladt vand');
    const priority=$('trim-priority'),callout=$('trim-advice');priority.textContent=a.priority;priority.dataset.level=a.level;callout.textContent=a.lead;callout.dataset.level=a.level;
-   showPlan?.(trimActions(a),a.recommendation);
-   buttons.forEach(b=>b.setAttribute('aria-pressed',String(Number(b.dataset.trimWind)===a.speed)));draw(canvas,a.angle,a.speed,tack,a.recommendation.stage);
+   showPlan?.(trimActions(a),a.recommendation,a.jibReef);
+   buttons.forEach(b=>b.setAttribute('aria-pressed',String(Number(b.dataset.trimWind)===a.speed)));draw(canvas,a.angle,a.speed,tack,a.recommendation.stage,a.jibReef.state);
   }
   wind.addEventListener('input',render);gust.addEventListener('input',render);twa.addEventListener('input',()=>selectCourse(Number(twa.value)));
   root.addEventListener('change',event=>{if(event.target.name==='grace-trim-sea')render();});
@@ -8523,7 +8573,7 @@ const GraceTrim=(()=>{
   canvas.addEventListener('click',event=>{const r=canvas.getBoundingClientRect();if(!r.width||!r.height)return;const choice=courseAtPoint((event.clientX-r.left)*720/r.width,(event.clientY-r.top)*560/r.height);if(choice)selectCourse(choice.angle,choice.tack);});
   canvas.addEventListener('keydown',event=>{const current=courseValues.indexOf(nearestCourse(Number(twa.value))),key=event.key;let next=current;if(key==='ArrowRight'||key==='ArrowDown')next=Math.min(courseValues.length-1,current+1);else if(key==='ArrowLeft'||key==='ArrowUp')next=Math.max(0,current-1);else if(key==='Home')next=0;else if(key==='End')next=courseValues.length-1;else return;event.preventDefault();selectCourse(courseValues[next]);});buttons.forEach(b=>b.addEventListener('click',()=>{wind.value=b.dataset.trimWind;render()}));render();
  }
- return {advise,reefRecommendation,reefSailFraction,courseAtPoint,draw,init,trimActions};
+ return {advise,reefRecommendation,reefSailFraction,jibSailFraction,courseAtPoint,draw,init,trimActions};
 })();
 (()=>{
  const root=document.getElementById('view-trim');
@@ -8571,7 +8621,7 @@ const GraceTrim=(()=>{
    note:'Brug sejlets og Bartels-rullens anvisninger ved ind- og udrulning. Vinkler og vindgrænser afhænger af sejlet.'}
  ];
  const by=id=>root.querySelector('#'+id),buttons=[],actions=[...root.querySelectorAll('[data-line-action]')];
- let active=null,mode=null,plan=[],manualDirection=false,reefStage=0;
+ let active=null,mode=null,plan=[],manualDirection=false,reefStage=0,jibState='full';
  function path(data,fill,stroke='#607d89'){
   const shape=new Path2D(data);
   if(fill){ctx.fillStyle=fill;ctx.fill(shape);}
@@ -8581,6 +8631,8 @@ const GraceTrim=(()=>{
   ctx.beginPath();points.forEach(([x,y],i)=>i?ctx.lineTo(x,y):ctx.moveTo(x,y));ctx.stroke();
  }
  const clewX=()=>368+170*GraceTrim.reefSailFraction(reefStage);
+ const jibTackX=y=>350+(153-350)*(y-104)/(512-104);
+ const jibX=(x,y)=>jibTackX(y)+(x-jibTackX(y))*GraceTrim.jibSailFraction(jibState);
  const linePin=item=>item.id==='outhaul'?[Math.max(382,clewX()-38),431]:item.pin;
  function draw(){
   if(!ctx)return;
@@ -8596,7 +8648,22 @@ const GraceTrim=(()=>{
   ctx.fillText('BOV',48,55);ctx.textAlign='right';ctx.fillText('AGTER',w-48,55);
 
   ctx.lineWidth=2;
-  path('M350 104 L153 512 Q234 500 302 482 Q319 399 350 104Z',sailColors.jib.fill,'#a37d42');
+  const fullJib='M350 104 L153 512 Q234 500 302 482 Q319 399 350 104Z';
+  const jibFraction=GraceTrim.jibSailFraction(jibState);
+  if(jibFraction<1){
+   ctx.setLineDash([6,5]);
+   path(fullJib,null,'#a98c5c');
+   ctx.setLineDash([]);
+  }
+  if(jibFraction){
+   const skew=(153-350)/(512-104)*(1-jibFraction);
+   ctx.save();
+   ctx.transform(jibFraction,0,skew,1,350*(1-jibFraction)-104*skew,0);
+   path(fullJib,sailColors.jib.fill,'#a37d42');
+   ctx.lineWidth=1.1;
+   path('M212 389 Q274 407 318 397 M177 460 Q244 468 307 444',null,'#8eaaad');
+   ctx.restore();
+  }
   const fullMain='M368 52 Q389 111 426 180 Q464 268 493 354 Q509 399 538 446 L372 446Z';
   const fraction=GraceTrim.reefSailFraction(reefStage);
   if(fraction<1){
@@ -8604,8 +8671,6 @@ const GraceTrim=(()=>{
    path(fullMain,null,'#8ba5b2');
    ctx.setLineDash([]);
   }
-  ctx.lineWidth=1.1;
-  path('M212 389 Q274 407 318 397 M177 460 Q244 468 307 444',null,'#8eaaad');
   if(fraction){
    // Roll the profile toward the mast. The luff height and boom stay fixed.
    ctx.save();ctx.translate(368,0);ctx.scale(fraction,1);ctx.translate(-368,0);
@@ -8639,7 +8704,11 @@ const GraceTrim=(()=>{
   ctx.lineWidth=2.5;ctx.strokeStyle='#789aa8';line([[363,508],[423,449]]);
   ctx.lineWidth=1;ctx.strokeStyle='#a5b9c3';line([[36,579],[111,579]]);line([[688,579],[w-36,579]]);
   const current=lines[active];
-  const lineRoute=item=>item.id==='outhaul'?[[Math.max(clewX(),373),442],...item.route.slice(1)]:item.route;
+  const lineRoute=item=>{
+   if(item.id==='outhaul')return [[Math.max(clewX(),373),442],...item.route.slice(1)];
+   if(item.id==='jib-sheet'&&jibFraction)return [[jibX(302,482),482],...item.route.slice(1)];
+   return item.route;
+  };
   lines.forEach((item,i)=>{
    if(i===active)return;
    ctx.lineWidth=1.25;ctx.strokeStyle='#63859268';ctx.setLineDash([5,6]);line(lineRoute(item));
@@ -8690,9 +8759,12 @@ const GraceTrim=(()=>{
   }
   const drawingLabel=reefStage===null?'Ingen standardsejlføring. Den stiplede kontur viser fuldt storsejl.':
    reefStage?'Storsejlet vises med '+reefStage+'. reb. Stiplede linjer viser sejlets fulde kontur.':'Fuldt storsejl.';
-  by('trim-drawing-reef').hidden=reefStage===0;
-  by('trim-drawing-reef').textContent=drawingLabel;
-  canvas.setAttribute('aria-label','Principskitse af Hanse 315. '+drawingLabel+' '+(item
+  const jibLabel=jibState==='partial'?'Fokken vises delvist indrullet som en mulighed. Den stiplede kontur viser fuld fok.':
+   jibState==='none'?'Fokkens stiplede kontur viser fuldt sejl som reference.':'Fuld fok.';
+  const sailPlanLabel=drawingLabel+' '+jibLabel;
+  by('trim-drawing-reef').hidden=reefStage===0&&jibState==='full';
+  by('trim-drawing-reef').textContent=sailPlanLabel;
+  canvas.setAttribute('aria-label','Principskitse af Hanse 315. '+sailPlanLabel+' '+(item
    ? item.name+' er markeret. '+(mode==='haul'?'Pilen viser hal ind.':mode==='ease'?'Pilen viser slæk.':'Vælg en retning for at vise pilen.')
    : 'Vælg en af de nummererede liner.'));
   draw();
@@ -8708,8 +8780,8 @@ const GraceTrim=(()=>{
   mode=plan.find(step=>step.line===lines[index].id)?.mode??null;
   render();
  }
- function updatePlan(steps,recommendation){
-  plan=steps;reefStage=recommendation.stage;
+ function updatePlan(steps,recommendation,jibReef){
+  plan=steps;reefStage=recommendation.stage;jibState=jibReef.state;
   if(!manualDirection)mode=plan.find(step=>step.line===lines[active]?.id)?.mode??null;
   render();
  }
@@ -9121,7 +9193,7 @@ const GraceTrim=(()=>{
  window.GraceSejlerkalender={show(){if(!refresh)refresh=initialize();else refresh();}};
 })();
 </script>
-<script src="./webapp.js?v=20261227-47" defer></script>
-<script type="module" src="./trip-sync.mjs?v=20261227-47"></script>
+<script src="./webapp.js?v=20261227-48" defer></script>
+<script type="module" src="./trip-sync.mjs?v=20261227-48"></script>
 </body>
 </html>
