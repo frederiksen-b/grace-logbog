@@ -16,12 +16,12 @@ function renderProfile(profile) {
   const vessel = profile.vessel || '___';
   GraceVessel.setName(profile.vessel);
   const displayName = GraceVessel.name;
-  document.title = displayName + ' · Logbog';
+  document.title = GraceVessel.companion;
   for (const element of document.querySelectorAll('[data-vessel-name]')) {
     element.textContent = element.dataset.vesselName === 'upper' ? displayName.toLocaleUpperCase('da-DK') : displayName;
   }
   get('sidebar-vessel').textContent = displayName.toLocaleUpperCase('da-DK');
-  get('sidebar-companion').textContent = displayName + ' Companion';
+  for (const element of document.querySelectorAll('[data-app-name]')) element.textContent = GraceVessel.companion;
   const type = profile.type || '___';
   get('profile-vessel-display').textContent = vessel;
   get('profile-type-display').textContent = type;
