@@ -1092,7 +1092,7 @@ dialog{border:none;border-radius:16px;padding:0;width:min(760px,calc(100vw - 24p
     <button type="button" data-view="data"><span class="nav-icon" aria-hidden="true">⇩</span><span id="backup-nav-alert" class="backup-nav-alert" aria-label="Sikkerhedskopi anbefales" title="Sikkerhedskopi anbefales" hidden>!</span><span>Sikkerhedskopiering</span></button>
     <button type="button" data-view="help"><span class="nav-icon" aria-hidden="true">ⓘ</span> Om appen</button>
   </nav>
-  <button type="button" class="sidefoot" id="sidebar-update" title="Søg efter en opdatering"><strong id="sidebar-companion" data-app-name>Grace Companion</strong><span class="offline"><span>Version <span id="app-version">3.5.81</span></span></span></button>
+  <button type="button" class="sidefoot" id="sidebar-update" title="Søg efter en opdatering"><strong id="sidebar-companion" data-app-name>Grace Companion</strong><span class="offline"><span>Version <span id="app-version">3.5.82</span></span></span></button>
 </aside>
 <main>
   <div id="storage-warning" class="notice error" role="alert" hidden></div>
@@ -1226,6 +1226,7 @@ dialog{border:none;border-radius:16px;padding:0;width:min(760px,calc(100vw - 24p
             <p id="annual-range-popup-route"></p>
             <p><strong id="annual-range-popup-distance"></strong></p>
             <p class="small" id="annual-range-popup-span"></p>
+            <p class="small" id="annual-range-popup-crew" hidden></p>
           </div>
           <div class="annual-range-popup-nav">
             <button type="button" class="button compact" id="annual-range-previous" aria-label="Forrige sejlads">←</button>
@@ -1609,7 +1610,7 @@ dialog{border:none;border-radius:16px;padding:0;width:min(760px,calc(100vw - 24p
             <li><code>trip-sync.mjs</code> håndterer Firebase-login og synkroniserer afsluttede sejladser mellem enheder.</li>
             <li><code>sw.js</code> er appens service worker. Den gemmer appfilerne, så appen kan åbnes uden internet, og klargør nye versioner til installation.</li>
           </ul>
-          <p>De fire filer indeholder tilsammen <strong id="app-source-line-count">9.122</strong> linjer med indhold, inklusive kommentarer og indlejret CSS. Manifestet og appikonerne bruges også, når appen føjes til hjemmeskærmen.</p>
+          <p>De fire filer indeholder tilsammen <strong id="app-source-line-count">9.126</strong> linjer med indhold, inklusive kommentarer og indlejret CSS. Manifestet og appikonerne bruges også, når appen føjes til hjemmeskærmen.</p>
           <h3 id="about-github-firebase" class="guide-icon-heading"><span class="guide-icon" aria-hidden="true">⌘&#xfe0e;</span>Opsætning af GitHub Pages og Firebase</h3>
           <h4 class="guide-icon-heading"><span class="guide-icon" aria-hidden="true">◉&#xfe0e;</span>Hvis en anden vil bruge appen</h4>
           <p>Del <a href="https://frederiksen-b.github.io/grace-logbog/">https://frederiksen-b.github.io/grace-logbog/</a>. Modtageren kan åbne appen direkte i sin browser og begynde at føre sin egen logbog <strong>uden en GitHub-konto eller et Firebase-login</strong>. Sejladserne gemmes i den browser, hvor de registreres.</p>
@@ -3580,6 +3581,9 @@ function renderAnnualRangePopup(hit,segment){
  $('annual-range-popup-route').textContent=routeText(trip);
  $('annual-range-popup-distance').textContent=unit(trip.distance,'sm',2)+' sejlet';
  $('annual-range-popup-span').textContent='På radiuslinjen: '+fmt(start,2)+'–'+unit(end,'sm',2);
+ const crew=$('annual-range-popup-crew'),names=trip.crew?.trim()??'';
+ crew.textContent=names?'Besætning: '+names:'';
+ crew.hidden=!names;
  $('annual-range-previous').disabled=number===1;
  $('annual-range-next').disabled=number===hit.segments.length;
  popup.style.setProperty('--segment-color',color);
@@ -8635,7 +8639,7 @@ const GraceTrim=(()=>{
  window.GraceSejlerkalender={show(){if(!refresh)refresh=initialize();else refresh();}};
 })();
 </script>
-<script src="./webapp.js?v=20261227-31" defer></script>
-<script type="module" src="./trip-sync.mjs?v=20261227-31"></script>
+<script src="./webapp.js?v=20261227-32" defer></script>
+<script type="module" src="./trip-sync.mjs?v=20261227-32"></script>
 </body>
 </html>
