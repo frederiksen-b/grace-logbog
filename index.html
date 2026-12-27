@@ -457,7 +457,9 @@ dialog{border:none;border-radius:16px;padding:0;width:min(760px,calc(100vw - 24p
 #trip-form[data-quick-phase="start"] .route-entry-grid .port-hint[data-kind="ok"],#trip-form[data-quick-phase="finish"] .route-entry-grid .port-hint[data-kind="ok"]{font-size:.76rem;white-space:normal;overflow-wrap:normal}
 #trip-form[data-quick-phase="start"] .crew-check:focus-within{outline:2px solid #176378;outline-offset:2px}
 #trip-form[data-quick-phase="start"] #trip-motor-section,#trip-form[data-quick-phase="start"] #trip-fuel-section,#trip-form[data-quick-phase="start"] #trip-weather-section,#trip-form[data-quick-phase="start"] #trip-notes-section,#trip-form[data-quick-phase="start"] .field:has(> #via),#trip-form[data-quick-phase="start"] .field:has(> #to),#trip-form[data-quick-phase="start"] .field:has(> #arrive){display:none}
-#trip-form[data-quick-phase="finish"]:not([data-quick-expanded="true"]) #trip-fuel-section,#trip-form[data-quick-phase="finish"]:not([data-quick-expanded="true"]) #trip-weather-section,#trip-form[data-quick-phase="finish"]:not([data-quick-expanded="true"]) .field:has(> #from),#trip-form[data-quick-phase="finish"]:not([data-quick-expanded="true"]) .field:has(> #crew),#trip-form[data-quick-phase="finish"]:not([data-quick-expanded="true"]) .field:has(> #depart),#trip-form[data-quick-phase="finish"]:not([data-quick-expanded="true"]) .field:has(> #underway),#trip-form[data-quick-phase="finish"]:not([data-quick-expanded="true"]) .field:has(> #calc-text){display:none}
+#trip-form[data-quick-phase="finish"]:not([data-quick-expanded="true"]) #trip-fuel-section,#trip-form[data-quick-phase="finish"]:not([data-quick-expanded="true"]) .field:has(> #from),#trip-form[data-quick-phase="finish"]:not([data-quick-expanded="true"]) .field:has(> #crew),#trip-form[data-quick-phase="finish"]:not([data-quick-expanded="true"]) .field:has(> #depart),#trip-form[data-quick-phase="finish"]:not([data-quick-expanded="true"]) .field:has(> #underway),#trip-form[data-quick-phase="finish"]:not([data-quick-expanded="true"]) .field:has(> #calc-text){display:none}
+#trip-form[data-quick-phase="finish"]:not([data-quick-expanded="true"]) #trip-weather-section>.form-grid{display:none}
+#trip-form[data-quick-phase="finish"]:not([data-quick-expanded="true"]) #trip-weather-section .edit-trip-measurements{margin-bottom:0}
 /* Four related entries form one aligned row in the short finish workflow. */
 #trip-form[data-quick-phase="finish"]:not([data-quick-expanded="true"]) .distance-motor-grid{grid-template-columns:repeat(4,minmax(0,1fr));align-items:start}
 #trip-form[data-quick-phase="finish"]:not([data-quick-expanded="true"]) .distance-motor-grid>.trip-distance{grid-column:auto}
@@ -1372,7 +1374,7 @@ dialog{border:none;border-radius:16px;padding:0;width:min(760px,calc(100vw - 24p
     <button type="button" data-view="data"><span class="nav-icon" aria-hidden="true">⇩</span><span id="backup-nav-alert" class="backup-nav-alert" aria-label="Sikkerhedskopi anbefales" title="Sikkerhedskopi anbefales" hidden>!</span><span class="nav-label">Sikkerhedskopiering</span></button>
     <button type="button" data-view="help"><span class="nav-icon" aria-hidden="true">ⓘ</span> <span class="nav-label">Om appen</span></button>
   </nav>
-  <button type="button" class="sidefoot" id="sidebar-update" title="Søg efter en opdatering"><strong id="sidebar-companion" data-app-name>Grace Companion</strong><span class="offline"><span>Version <span id="app-version">3.5.110</span></span></span></button>
+  <button type="button" class="sidefoot" id="sidebar-update" title="Søg efter en opdatering"><strong id="sidebar-companion" data-app-name>Grace Companion</strong><span class="offline"><span>Version <span id="app-version">3.5.111</span></span></span></button>
 </aside>
 <main>
   <div id="storage-warning" class="notice error" role="alert" hidden></div>
@@ -1447,7 +1449,7 @@ dialog{border:none;border-radius:16px;padding:0;width:min(760px,calc(100vw - 24p
       <div class="filters">
         <div class="field search"><label for="search">Søg</label><input id="search" type="search" placeholder="Havn, besætning eller noter..." autocomplete="off"></div>
         <div class="field"><label for="year-filter">År</label><select id="year-filter"><option value="">Alle år</option></select></div>
-        <div class="field log-sort-field"><span id="sort-filter-label">Sortering</span><select id="sort-filter" aria-labelledby="sort-filter-label"><option value="desc">Nyeste først</option><option value="asc">Ældste først</option><optgroup label="Vind – højeste først"><option value="dmi-gust">DMI · Højeste vindstød</option><option value="dmi-peak">DMI · Højeste 10-min. middelvind</option><option value="dmi-mean">DMI · Højeste timemiddel</option><option value="dmi-mean-average">DMI · Gns. middelvind</option><option value="own-gust">Egne vindstød</option><option value="own-wind">Egen vindaflæsning</option></optgroup><optgroup label="Vejrudsigt – gns. fejl uanset retning"><option value="forecast-gust-max">Vindstød · størst fejl</option><option value="forecast-gust-min">Vindstød · mindst fejl</option><option value="forecast-wind-max">Middelvind · størst fejl</option><option value="forecast-wind-min">Middelvind · mindst fejl</option></optgroup><optgroup label="Vejrudsigt – i gns. for høj / lav"><option value="forecast-gust-bias-max">Vindstød · for høj → for lav</option><option value="forecast-gust-bias-min">Vindstød · for lav → for høj</option><option value="forecast-wind-bias-max">Middelvind · for høj → for lav</option><option value="forecast-wind-bias-min">Middelvind · for lav → for høj</option></optgroup><optgroup label="Sejlads – største først"><option value="distance">Længste distance</option><option value="underway">Længste sejltid</option><option value="engineHours">Mest motorsejlads</option><option value="average-speed">Højeste gennemsnitsfart</option><option value="fuelUsed">Største dieselforbrug</option></optgroup></select>
+        <div class="field log-sort-field"><span id="sort-filter-label">Sortering</span><select id="sort-filter" aria-labelledby="sort-filter-label"><option value="desc">Nyeste først</option><option value="asc">Ældste først</option><optgroup label="Vind – højeste først"><option value="dmi-gust">DMI · Højeste vindstød</option><option value="dmi-peak">DMI · Højeste 10-min. middelvind</option><option value="dmi-mean">DMI · Højeste timemiddel</option><option value="dmi-mean-average">DMI · Gns. middelvind</option><option value="own-gust">Egne vindstød</option><option value="own-wind">Egen vindaflæsning</option></optgroup><optgroup label="Vejrudsigt – gns. fejl uanset retning"><option value="forecast-gust-max">Vindstød · størst fejl</option><option value="forecast-gust-min">Vindstød · mindst fejl</option><option value="forecast-wind-max">Middelvind · størst fejl</option><option value="forecast-wind-min">Middelvind · mindst fejl</option></optgroup><optgroup label="Vejrudsigt – i gns. for høj / lav"><option value="forecast-gust-bias-max">Vindstød · for høj → for lav</option><option value="forecast-gust-bias-min">Vindstød · for lav → for høj</option><option value="forecast-wind-bias-max">Middelvind · for høj → for lav</option><option value="forecast-wind-bias-min">Middelvind · for lav → for høj</option></optgroup><optgroup label="Sejlads – største først"><option value="distance">Længste distance</option><option value="underway">Længste sejltid</option><option value="engineHours">Mest motorsejlads</option><option value="average-speed">Højeste gennemsnitsfart</option><option value="top-speed">Bådens fart · højeste registrerede</option><option value="fuelUsed">Største dieselforbrug</option></optgroup></select>
           <details id="log-sort-picker" class="log-sort-picker" hidden>
             <summary class="button" aria-labelledby="sort-filter-label log-sort-current"><span id="log-sort-current">Nyeste først</span></summary>
             <div id="log-sort-options" class="log-sort-options" role="group" aria-labelledby="sort-filter-label"></div>
@@ -1986,7 +1988,7 @@ dialog{border:none;border-radius:16px;padding:0;width:min(760px,calc(100vw - 24p
             <li><code>trip-sync.mjs</code> håndterer Firebase-login og synkroniserer afsluttede sejladser mellem enheder.</li>
             <li><code>sw.js</code> er appens service worker. Den gemmer appfilerne, så appen kan åbnes uden internet, og klargør nye versioner til installation.</li>
           </ul>
-          <p>De fire filer indeholder tilsammen <strong id="app-source-line-count">10.562</strong> linjer med indhold, inklusive kommentarer og indlejret CSS. Manifestet og appikonerne bruges også, når appen føjes til hjemmeskærmen.</p>
+          <p>De fire filer indeholder tilsammen <strong id="app-source-line-count">10.569</strong> linjer med indhold, inklusive kommentarer og indlejret CSS. Manifestet og appikonerne bruges også, når appen føjes til hjemmeskærmen.</p>
           <h3 id="about-github-firebase" class="guide-icon-heading"><span class="guide-icon" aria-hidden="true">⌘&#xfe0e;</span>Opsætning af GitHub Pages og Firebase</h3>
           <h4 class="guide-icon-heading"><span class="guide-icon" aria-hidden="true">◉&#xfe0e;</span>Hvis en anden vil bruge appen</h4>
           <p>Del <a href="https://frederiksen-b.github.io/grace-logbog/">https://frederiksen-b.github.io/grace-logbog/</a>. Modtageren kan åbne appen direkte i sin browser og begynde at føre sin egen logbog <strong>uden en GitHub-konto eller et Firebase-login</strong>. Sejladserne gemmes i den browser, hvor de registreres.</p>
@@ -2164,11 +2166,6 @@ service cloud.firestore {
 
         </div>
       <div class="waypoint-editor"><div class="panel-top"><h4>Steder undervejs</h4><button type="button" class="button compact" id="waypoint-add">＋ Tilføj sted</button></div><div class="waypoint-rows" id="waypoint-rows"></div></div></section>
-      <details id="edit-trip-measurements" class="edit-trip-measurements" hidden>
-        <summary>Egne målinger af vind og fart <span class="small" id="edit-trip-measurement-count"></span></summary>
-        <div id="edit-trip-measurement-rows"></div>
-        <button type="button" class="button compact" id="edit-trip-add-measurement">＋ Vind og fart</button>
-      </details>
       <details id="departure-forecast" class="departure-forecast" hidden open>
         <summary>Vejrudsigt · næste 8 timer <span id="forecast-port" class="forecast-port"></span></summary>
         <div class="forecast-body">
@@ -2208,6 +2205,11 @@ service cloud.firestore {
         </div>
       </section>
       <section class="form-section" id="trip-weather-section"><h3>Vejr og søforhold</h3>
+      <details id="edit-trip-measurements" class="edit-trip-measurements" hidden>
+        <summary>Egne målinger af vind og fart <span class="small" id="edit-trip-measurement-count"></span></summary>
+        <div id="edit-trip-measurement-rows"></div>
+        <button type="button" class="button compact" id="edit-trip-add-measurement">＋ Vind og fart</button>
+      </details>
         <div class="form-grid three">
           <div class="dmi-grid dmi-compact-grid full">
             <div class="dmi-box">
@@ -3078,6 +3080,7 @@ const GraceLog = (() => {
     if(sort==='own-gust')return maximumObservation(e,'gust')?.gust??null;
     if(sort==='own-wind')return observationMs(maximumObservation(e,'wind'));
     if(sort==='average-speed')return Number.isFinite(e.distance)&&Number.isFinite(e.underway)&&e.underway>0?e.distance/e.underway:null;
+    if(sort==='top-speed')return topBoatSpeed(e);
     return ['distance','underway','engineHours','fuelUsed'].includes(sort)?e[sort]:null;
   }
   function filterTrips(entries,{year='',search='',sort='desc'}={}){
@@ -3932,6 +3935,7 @@ function appendTripDate(host,label,at,activeSort=false){
 const logMetricFields={
  underway:{label:'Sejltid',format:formatHours},
  'average-speed':{label:'Gennemsnitsfart (kn)',format:value=>fmt(value,2)},
+ 'top-speed':{label:'Højeste bådfart (kn)'},
  'dmi-gust':{label:'DMI · Højeste vindstød (m/s)',series:'gust'},
  'dmi-peak':{label:'DMI · Højeste 10-minutters middelvind (m/s)',series:'peak'},
  'dmi-mean':{label:'DMI · Højeste timemiddel (m/s)',series:'mean'},
@@ -3946,7 +3950,10 @@ function sortedNumberCell(value,sortActive,format=fmt,classes='num'){
 }
 function buildLogMetricCell(e,sort,metric){
  const cell=sortedNumberCell(GraceLog.tripSortValue(e,sort),true,metric.format??fixed1,'num log-metric');
- if(sort==='dmi-mean-average'){
+ if(sort==='top-speed'){
+  const count=(e.speedObservations??[]).length;
+  if(count)cell.append(el('div','small',count+' '+(count===1?'fartmåling':'fartmålinger')));
+ }else if(sort==='dmi-mean-average'){
   const {count,total}=GraceLog.tripMeanWind(e);
   if(total!==null)cell.append(el('div','small',count+' af '+total+' '+(total===1?'klokketime':'klokketimer')+' med måling'));
  }else if(metric.series&&e.windHistory){
@@ -10107,7 +10114,7 @@ const GraceTrim=(()=>{
  window.GraceSejlerkalender={show(){if(!refresh)refresh=initialize();else refresh();}};
 })();
 </script>
-<script src="./webapp.js?v=20261227-60" defer></script>
-<script type="module" src="./trip-sync.mjs?v=20261227-60"></script>
+<script src="./webapp.js?v=20261227-61" defer></script>
+<script type="module" src="./trip-sync.mjs?v=20261227-61"></script>
 </body>
 </html>
