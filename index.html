@@ -657,7 +657,7 @@ dialog{border:none;border-radius:16px;padding:0;width:min(760px,calc(100vw - 24p
 .trim-jib-reef p{margin:4px 0 0}
 #trim-jib-recommendation{color:var(--trim-jib-dark)}
 @media(hover:hover) and (pointer:fine){
- @container (min-width:880px){
+ @container (min-width:760px){
   .trim-lines-layout{grid-template-columns:minmax(0,1fr) minmax(0,1.08fr);grid-template-rows:auto auto 1fr;column-gap:16px}
   .trim-lines-layout>.trim-upper-guidance{grid-area:1/2}
   .trim-lines-intro{grid-area:2/2}
@@ -1199,7 +1199,7 @@ dialog{border:none;border-radius:16px;padding:0;width:min(760px,calc(100vw - 24p
     <button type="button" data-view="data"><span class="nav-icon" aria-hidden="true">⇩</span><span id="backup-nav-alert" class="backup-nav-alert" aria-label="Sikkerhedskopi anbefales" title="Sikkerhedskopi anbefales" hidden>!</span><span class="nav-label">Sikkerhedskopiering</span></button>
     <button type="button" data-view="help"><span class="nav-icon" aria-hidden="true">ⓘ</span> <span class="nav-label">Om appen</span></button>
   </nav>
-  <button type="button" class="sidefoot" id="sidebar-update" title="Søg efter en opdatering"><strong id="sidebar-companion" data-app-name>Grace Companion</strong><span class="offline"><span>Version <span id="app-version">3.5.98</span></span></span></button>
+  <button type="button" class="sidefoot" id="sidebar-update" title="Søg efter en opdatering"><strong id="sidebar-companion" data-app-name>Grace Companion</strong><span class="offline"><span>Version <span id="app-version">3.5.99</span></span></span></button>
 </aside>
 <main>
   <div id="storage-warning" class="notice error" role="alert" hidden></div>
@@ -9193,7 +9193,7 @@ const GraceTrim=(()=>{
  window.GraceSejlerkalender={show(){if(!refresh)refresh=initialize();else refresh();}};
 })();
 </script>
-<script src="./webapp.js?v=20261227-48" defer></script>
-<script type="module" src="./trip-sync.mjs?v=20261227-48"></script>
+<script src="./webapp.js?v=20261227-49" defer></script>
+<script type="module" src="./trip-sync.mjs?v=20261227-49"></script>
 </body>
 </html>
