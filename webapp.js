@@ -70,10 +70,48 @@ const checkUpdate = get('app-update-check');
 const sidebarUpdate = get('sidebar-update');
 const applyUpdate = get('app-update-apply');
 const updateStatus = get('app-update-status');
+const appVersion = get('app-version')?.textContent.trim();
+const updateConfirmationKey = 'Grace.Companion.AppUpdate.v1';
+const releaseId = new URL(document.currentScript.src).searchParams.get('v');
+const appScope = new URL('./', location.href).href;
 const serviceWorkers = navigator.serviceWorker;
 const canUpdate = Boolean(serviceWorkers && window.isSecureContext && location.protocol !== 'file:');
 let applyingUpdate = false;
 let activationTimer;
+
+function clearPendingUpdate() {
+  try { sessionStorage.removeItem(updateConfirmationKey); } catch {}
+}
+
+function storePendingUpdate() {
+  if (!appVersion) return false;
+  try {
+    sessionStorage.setItem(updateConfirmationKey, JSON.stringify({from:appVersion, at:Date.now()}));
+    return true;
+  } catch { return false; }
+}
+
+async function showUpdateConfirmation() {
+  if (!appVersion) return;
+  let update;
+  try { update = JSON.parse(sessionStorage.getItem(updateConfirmationKey)); } catch {}
+  clearPendingUpdate();
+  if (!update && canUpdate && window.caches && releaseId) {
+    try {
+      // Installations from older releases do not yet save a confirmation in session storage.
+      const cache = await caches.open('grace-logbog:' + appScope + ':' + releaseId);
+      const url = new URL('app-update-receipt', appScope).href;
+      const response = await cache.match(url);
+      if (response && await cache.delete(url)) update = await response.json();
+    } catch {}
+  }
+  if (!update || !/^\d+\.\d+\.\d+$/.test(update.from) || update.from === appVersion
+      || !Number.isFinite(update.at) || Date.now() - update.at > 5 * 60 * 1000) return;
+  get('update-previous-version').textContent = update.from;
+  get('update-current-version').textContent = appVersion;
+  get('update-completed').showModal();
+}
+void showUpdateConfirmation();
 
 function reportUpdate(message) {
   updateStatus.hidden = false;
@@ -148,10 +186,11 @@ applyUpdate.addEventListener('click', async () => {
   reportUpdate('Opdaterer appen …');
   activationTimer = setTimeout(() => {
     applyingUpdate = false;
+    clearPendingUpdate();
     sidebarUpdate.disabled = applyUpdate.disabled = checkUpdate.disabled = false;
     reportUpdate('Opdateringen blev ikke aktiveret. Luk appen helt og åbn den igen.');
   }, 15000);
-  registration.waiting.postMessage({type:'GRACE_ACTIVATE_UPDATE'});
+  registration.waiting.postMessage({type:'GRACE_ACTIVATE_UPDATE', confirmationStored:storePendingUpdate()});
 });
 
 if (canUpdate) serviceWorkers.addEventListener('controllerchange', () => {

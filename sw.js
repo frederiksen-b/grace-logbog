@@ -2,9 +2,9 @@
 
 const scope = self.registration.scope;
 const cachePrefix = 'grace-logbog:' + scope + ':';
-const cacheName = cachePrefix + '20261227-14';
+const cacheName = cachePrefix + '20261227-15';
 const documentUrl = new URL('index.html', scope).href;
-const assets = ['index.html?v=20261227-14', 'webapp.js?v=20261227-14', 'trip-sync.mjs?v=20261227-14', 'app.webmanifest', 'ikon-192.png', 'ikon-512.png']
+const assets = ['index.html?v=20261227-15', 'webapp.js?v=20261227-15', 'trip-sync.mjs?v=20261227-15', 'app.webmanifest', 'ikon-192.png', 'ikon-512.png']
   .map(path => new URL(path, scope).href);
 const index = assets[0];
 
@@ -13,8 +13,31 @@ self.addEventListener('install', event => {
   event.waitUntil(caches.open(cacheName).then(cache => cache.addAll(freshAssets)));
 });
 
+async function rememberPreviousVersion() {
+  // Activation removes older caches. The first populated cache therefore belongs
+  // to the active release, even if a later release was previously waiting.
+  const older = (await caches.keys()).filter(key => key.startsWith(cachePrefix) && key !== cacheName);
+  for (const key of older) {
+    const previous = await caches.open(key);
+    const response = await previous.match(documentUrl, {ignoreSearch:true});
+    if (!response) continue;
+    const html = await response.text();
+    const version = html.match(/<span id="app-version">(\d+\.\d+\.\d+)<\/span>/)
+      ?? html.match(/Logbog · (\d+\.\d+\.\d+)/);
+    if (!version) return;
+    const current = await caches.open(cacheName);
+    await current.put(new URL('app-update-receipt', scope).href,
+      new Response(JSON.stringify({from:version[1], at:Date.now()})));
+    return;
+  }
+}
+
 self.addEventListener('message', event => {
-  if (event.data?.type === 'GRACE_ACTIVATE_UPDATE') event.waitUntil(self.skipWaiting());
+  if (event.data?.type !== 'GRACE_ACTIVATE_UPDATE') return;
+  event.waitUntil((async () => {
+    if (!event.data.confirmationStored) await rememberPreviousVersion().catch(() => {});
+    await self.skipWaiting();
+  })());
 });
 
 self.addEventListener('activate', event => {
