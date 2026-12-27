@@ -1043,6 +1043,17 @@ dialog{border:none;border-radius:16px;padding:0;width:min(760px,calc(100vw - 24p
 .annual-kpi-breakdown li strong{font-variant-numeric:tabular-nums}
 .annual-range canvas[hidden],.annual-range .map-controls[hidden]{display:none}
 .annual-range .map-controls{margin-top:8px}
+#annual-range-tools{flex-wrap:wrap}
+#annual-range-expand{margin-inline-start:auto}
+#annual-range-close{display:none;margin-inline-start:auto}
+#annual-range-dialog{width:100%;height:100%;height:100dvh;max-width:none;max-height:none;margin:0;border-radius:0;padding:max(12px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left))}
+#annual-range-dialog[open]{display:flex}
+#annual-range-dialog #annual-range-content{flex:1;min-width:0;min-height:0;display:flex;flex-direction:column;gap:6px}
+#annual-range-dialog h2,#annual-range-dialog .small,#annual-range-dialog .map-controls{margin:0}
+#annual-range-dialog .annual-range-map-frame{flex:1;min-height:0;margin:0}
+#annual-range-dialog #annual-range-map{height:100%;border-radius:8px}
+#annual-range-dialog #annual-range-expand{display:none}
+#annual-range-dialog #annual-range-close{display:inline-flex}
 .annual-range canvas.is-segmented{cursor:pointer}
 .annual-range-map-frame{position:relative;margin:10px 0}
 .annual-range .annual-range-map-frame canvas{margin:0}
@@ -1092,7 +1103,7 @@ dialog{border:none;border-radius:16px;padding:0;width:min(760px,calc(100vw - 24p
     <button type="button" data-view="data"><span class="nav-icon" aria-hidden="true">⇩</span><span id="backup-nav-alert" class="backup-nav-alert" aria-label="Sikkerhedskopi anbefales" title="Sikkerhedskopi anbefales" hidden>!</span><span>Sikkerhedskopiering</span></button>
     <button type="button" data-view="help"><span class="nav-icon" aria-hidden="true">ⓘ</span> Om appen</button>
   </nav>
-  <button type="button" class="sidefoot" id="sidebar-update" title="Søg efter en opdatering"><strong id="sidebar-companion" data-app-name>Grace Companion</strong><span class="offline"><span>Version <span id="app-version">3.5.82</span></span></span></button>
+  <button type="button" class="sidefoot" id="sidebar-update" title="Søg efter en opdatering"><strong id="sidebar-companion" data-app-name>Grace Companion</strong><span class="offline"><span>Version <span id="app-version">3.5.83</span></span></span></button>
 </aside>
 <main>
   <div id="storage-warning" class="notice error" role="alert" hidden></div>
@@ -1207,34 +1218,41 @@ dialog{border:none;border-radius:16px;padding:0;width:min(760px,calc(100vw - 24p
       <div id="annual-forecast-cards" class="annual-forecast-grid"></div>
     </section>
     <section class="panel annual-range" aria-labelledby="annual-range-title">
-      <h2 id="annual-range-title">Årets distance i fugleflugtslinje</h2>
-      <p id="annual-range-summary" class="small"></p>
-      <div id="annual-range-tools" class="map-controls" role="group" aria-label="Zoom årskort">
-        <button type="button" class="button compact" id="annual-range-reset">Hele rækkevidden</button>
-        <button type="button" class="button compact" id="annual-range-out" aria-label="Zoom ud">−</button>
-        <button type="button" class="button compact" id="annual-range-in" aria-label="Zoom ind">＋</button>
-      </div>
-      <div class="annual-range-map-frame" id="annual-range-map-frame">
-        <canvas id="annual-range-map" width="1000" height="530" role="slider" aria-orientation="horizontal"
-          aria-valuemin="0" aria-valuemax="0" aria-valuenow="0" aria-describedby="annual-range-note" tabindex="0"></canvas>
-        <div class="annual-range-popup" id="annual-range-popup" role="group" aria-labelledby="annual-range-popup-title" hidden>
-          <div class="annual-range-popup-head">
-            <strong id="annual-range-popup-title"></strong>
-            <button type="button" class="button compact" id="annual-range-popup-close" aria-label="Luk sejladsoplysninger">×</button>
+      <div id="annual-range-home">
+        <div id="annual-range-content">
+          <h2 id="annual-range-title">Årets distance i fugleflugtslinje</h2>
+          <p id="annual-range-summary" class="small"></p>
+          <div id="annual-range-tools" class="map-controls" role="group" aria-label="Betjen årskortet">
+            <button type="button" class="button compact" id="annual-range-reset">Hele rækkevidden</button>
+            <button type="button" class="button compact" id="annual-range-out" aria-label="Zoom ud">−</button>
+            <button type="button" class="button compact" id="annual-range-in" aria-label="Zoom ind">＋</button>
+            <button type="button" class="button compact" id="annual-range-expand" aria-haspopup="dialog" aria-controls="annual-range-dialog">Fuld skærm ⛶</button>
+            <button type="button" class="button compact" id="annual-range-close">Luk fuld skærm ×</button>
           </div>
-          <div aria-live="polite">
-            <p id="annual-range-popup-route"></p>
-            <p><strong id="annual-range-popup-distance"></strong></p>
-            <p class="small" id="annual-range-popup-span"></p>
-            <p class="small" id="annual-range-popup-crew" hidden></p>
+          <div class="annual-range-map-frame" id="annual-range-map-frame">
+            <canvas id="annual-range-map" width="1000" height="530" role="slider" aria-orientation="horizontal"
+              aria-valuemin="0" aria-valuemax="0" aria-valuenow="0" aria-describedby="annual-range-note" tabindex="0"></canvas>
+            <div class="annual-range-popup" id="annual-range-popup" role="group" aria-labelledby="annual-range-popup-title" hidden>
+              <div class="annual-range-popup-head">
+                <strong id="annual-range-popup-title"></strong>
+                <button type="button" class="button compact" id="annual-range-popup-close" aria-label="Luk sejladsoplysninger">×</button>
+              </div>
+              <div aria-live="polite">
+                <p id="annual-range-popup-route"></p>
+                <p><strong id="annual-range-popup-distance"></strong></p>
+                <p class="small" id="annual-range-popup-span"></p>
+                <p class="small" id="annual-range-popup-crew" hidden></p>
+              </div>
+              <div class="annual-range-popup-nav">
+                <button type="button" class="button compact" id="annual-range-previous" aria-label="Forrige sejlads">←</button>
+                <button type="button" class="button compact" id="annual-range-next" aria-label="Næste sejlads">→</button>
+              </div>
+            </div>
           </div>
-          <div class="annual-range-popup-nav">
-            <button type="button" class="button compact" id="annual-range-previous" aria-label="Forrige sejlads">←</button>
-            <button type="button" class="button compact" id="annual-range-next" aria-label="Næste sejlads">→</button>
-          </div>
+          <p class="small" id="annual-range-note"></p>
         </div>
       </div>
-      <p class="small" id="annual-range-note"></p>
+      <dialog id="annual-range-dialog" aria-labelledby="annual-range-title"></dialog>
     </section>
   </section>
   <section id="view-notes" hidden>
@@ -1610,7 +1628,7 @@ dialog{border:none;border-radius:16px;padding:0;width:min(760px,calc(100vw - 24p
             <li><code>trip-sync.mjs</code> håndterer Firebase-login og synkroniserer afsluttede sejladser mellem enheder.</li>
             <li><code>sw.js</code> er appens service worker. Den gemmer appfilerne, så appen kan åbnes uden internet, og klargør nye versioner til installation.</li>
           </ul>
-          <p>De fire filer indeholder tilsammen <strong id="app-source-line-count">9.126</strong> linjer med indhold, inklusive kommentarer og indlejret CSS. Manifestet og appikonerne bruges også, når appen føjes til hjemmeskærmen.</p>
+          <p>De fire filer indeholder tilsammen <strong id="app-source-line-count">9.159</strong> linjer med indhold, inklusive kommentarer og indlejret CSS. Manifestet og appikonerne bruges også, når appen føjes til hjemmeskærmen.</p>
           <h3 id="about-github-firebase" class="guide-icon-heading"><span class="guide-icon" aria-hidden="true">⌘&#xfe0e;</span>Opsætning af GitHub Pages og Firebase</h3>
           <h4 class="guide-icon-heading"><span class="guide-icon" aria-hidden="true">◉&#xfe0e;</span>Hvis en anden vil bruge appen</h4>
           <p>Del <a href="https://frederiksen-b.github.io/grace-logbog/">https://frederiksen-b.github.io/grace-logbog/</a>. Modtageren kan åbne appen direkte i sin browser og begynde at føre sin egen logbog <strong>uden en GitHub-konto eller et Firebase-login</strong>. Sejladserne gemmes i den browser, hvor de registreres.</p>
@@ -3538,7 +3556,7 @@ function mostUsedDeparture(list){
  return [...places.values()].sort((a,b)=>b.count-a.count||b.latest.localeCompare(a.latest)||a.name.localeCompare(b.name,'da-DK'))[0]??null;
 }
 function annualProjection(origin,width,height,distance){
- const lat0=origin.lat*toRadians,sin0=Math.sin(lat0),cos0=Math.cos(lat0),scale=height*.4/Math.max(5,distance);
+ const lat0=origin.lat*toRadians,sin0=Math.sin(lat0),cos0=Math.cos(lat0),scale=Math.min(width,height)*.4/Math.max(5,distance);
  return (lon,lat)=>{
   const phi=lat*toRadians,dLambda=(lon-origin.lon)*toRadians;
   const sin=Math.sin(phi),cos=Math.cos(phi);
@@ -3557,10 +3575,24 @@ for(const [id,factor] of [['annual-range-reset',0],['annual-range-out',.5],['ann
  });
 }
 let annualResizeFrame=0;
-window.addEventListener('resize',()=>{
+const annualRangeDialog=$('annual-range-dialog'),annualRangeContent=$('annual-range-content');
+function queueAnnualRange(){
  if(view==='stats'&&annualRangeInput&&!annualResizeFrame)annualResizeFrame=requestAnimationFrame(()=>{
   annualResizeFrame=0;if(view==='stats')renderAnnualRange(...annualRangeInput);
  });
+}
+window.addEventListener('resize',queueAnnualRange);
+$('annual-range-expand').addEventListener('click',()=>{
+ annualRangeDialog.append(annualRangeContent);
+ annualRangeDialog.showModal();
+ $('annual-range-close').focus({preventScroll:true});
+ queueAnnualRange();
+});
+$('annual-range-close').addEventListener('click',()=>annualRangeDialog.close());
+annualRangeDialog.addEventListener('close',()=>{
+ $('annual-range-home').append(annualRangeContent);
+ $('annual-range-expand').focus({preventScroll:true});
+ queueAnnualRange();
 });
 const annualRangeColors=['#176780','#a04f15','#64538b','#277451','#983e66'];
 let annualRangeSelected=null,annualRangeHit=null;
@@ -3664,15 +3696,19 @@ function renderAnnualRange(list,totals){
   ?'Sejlads '+selectedSegment.number+' af '+segments.length+' · '+routeText(selectedSegment.trip)+' · '+unit(selectedSegment.trip.distance,'sm',2)
   :'Vælg en sejlads med piletasterne.');
  const ctx=canvas.getContext('2d');if(!ctx)return;
- const w=canvas.clientWidth||1000,h=Math.max(300,Math.round(w*.53)),cx=w/2,cy=h/2;
- const density=Math.min(window.devicePixelRatio||1,2);
- canvas.width=Math.round(w*density);canvas.height=Math.round(h*density);
- ctx.setTransform(density,0,0,density,0,0);
  annualRangeMaxZoom=Math.min(8,Math.max(15,radius)/5);
  annualRangeZoom=Math.min(annualRangeZoom,annualRangeMaxZoom);
- const extent=Math.max(5,Math.max(15,radius)/annualRangeZoom),scale=h*.4/extent;
+ note.textContent='Tryk på et stykke af radiuslinjen for at se sejladsen. Du kan også vælge med piletasterne, når kortet har fokus. Cirklen viser årets samlede afstand i fugleflugtslinje. Kystlinje: Natural Earth.'+
+  (annualRangeZoom>1?' Du ser et udsnit omkring afgangshavnen.':annualRangeZoom<1?' Kortet viser et større område omkring cirklen.':'')+
+  (radius<distance?' Den registrerede distance er større end afstanden til Jordens modsatte side.':'');
+ const w=canvas.clientWidth||1000,h=annualRangeDialog.open?Math.max(1,canvas.clientHeight):Math.max(300,Math.round(w*.53));
+ const cx=w/2,cy=h/2,density=Math.min(window.devicePixelRatio||1,2);
+ canvas.width=Math.round(w*density);canvas.height=Math.round(h*density);
+ ctx.setTransform(density,0,0,density,0,0);
+ const extent=Math.max(5,Math.max(15,radius)/annualRangeZoom);
+ const scale=Math.min(w,h)*.4/extent;
  const project=annualProjection(pos,w,h,extent),pixels=radius*scale;
- const halfLat=extent/44,halfLon=halfLat*w/h/Math.cos(pos.lat*toRadians);
+ const halfLat=extent*h/Math.min(w,h)/44,halfLon=halfLat*w/h/Math.cos(pos.lat*toRadians);
  const local=pos.lat-halfLat>=53&&pos.lat+halfLat<=58.4&&pos.lon-halfLon>=6.7&&pos.lon+halfLon<=17.1;
  const regional=pos.lat-halfLat>=44&&pos.lat+halfLat<=68&&pos.lon-halfLon>=-14&&pos.lon+halfLon<=38;
  $('annual-range-reset').disabled=annualRangeZoom===1;
@@ -3763,9 +3799,7 @@ function renderAnnualRange(list,totals){
  ctx.fillStyle='#ffffffed';ctx.fillRect(8,h-31,span*scale+18,24);
  ctx.fillStyle='#154c60';ctx.fillRect(13,h-13,span*scale,3);ctx.font='11px system-ui';ctx.fillText(fmt(span,1)+' sm',13,h-16);
  renderAnnualRangePopup(annualRangeHit,selectedSegment);
- note.textContent='Tryk på et stykke af radiuslinjen for at se sejladsen. Du kan også vælge med piletasterne, når kortet har fokus. Cirklen viser årets samlede afstand i fugleflugtslinje. Kystlinje: Natural Earth.'+
-  (annualRangeZoom>1?' Du ser et udsnit omkring afgangshavnen.':annualRangeZoom<1?' Kortet viser et større område omkring cirklen.':'')+
-  (radius<distance?' Den registrerede distance er større end afstanden til Jordens modsatte side.':'');
+
 
 }
 function annualForecastQuality(list){
@@ -8639,7 +8673,7 @@ const GraceTrim=(()=>{
  window.GraceSejlerkalender={show(){if(!refresh)refresh=initialize();else refresh();}};
 })();
 </script>
-<script src="./webapp.js?v=20261227-32" defer></script>
-<script type="module" src="./trip-sync.mjs?v=20261227-32"></script>
+<script src="./webapp.js?v=20261227-33" defer></script>
+<script type="module" src="./trip-sync.mjs?v=20261227-33"></script>
 </body>
 </html>
