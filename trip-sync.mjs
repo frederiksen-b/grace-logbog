@@ -185,9 +185,9 @@ function setup(store) {
 
   async function sync(choice) {
     if (!session || busy) return;
-    if (!navigator.onLine) { note('Offline. Sejladser gemmes lokalt og synkroniseres, når Grace har internet.'); return; }
+    if (!navigator.onLine) { note('Offline. Sejladser gemmes lokalt og synkroniseres, når appen har internet.'); return; }
     const before = store.snapshot();
-    if (!before) { note('Luk eventuelle åbne vinduer i Grace, før du synkroniserer.'); return; }
+    if (!before) { note('Luk eventuelle åbne vinduer i appen, før du synkroniserer.'); return; }
     busy = true;
     showState();
     note('Synkroniserer sejladser …');
@@ -255,7 +255,7 @@ function setup(store) {
       } else if (error.status === 403) {
         note('Din konto har ikke adgang til den private logbog.');
       } else if (['FAILED_PRECONDITION', 'ABORTED', 'ALREADY_EXISTS'].includes(error.firestoreStatus)) {
-        note('Onlineversionen blev ændret under synkroniseringen. Grace kontrollerer den igen.');
+        note('Onlineversionen blev ændret under synkroniseringen. Appen kontrollerer den igen.');
         schedule();
       } else {
         note('Synkronisering kunne ikke gennemføres. Lokale sejladser er stadig tilgængelige. Prøv igen.');

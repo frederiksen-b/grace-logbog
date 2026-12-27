@@ -1,6 +1,6 @@
 'use strict';
 
-const profileKey = 'Grace.Companion.VesselProfile.v1';
+const profileKey = GraceVessel.profileKey;
 const fields = ['vessel', 'type', 'call', 'mmsi'];
 const get = id => document.getElementById(id);
 const alphabet = 'Alfa Bravo Charlie Delta Echo Foxtrot Golf Hotel India Juliett Kilo Lima Mike November Oscar Papa Quebec Romeo Sierra Tango Uniform Victor Whiskey X-ray Yankee Zulu'.split(' ');
@@ -14,7 +14,12 @@ function spoken(value) {
 
 function renderProfile(profile) {
   const vessel = profile.vessel || '___';
-  const displayName = profile.vessel || 'Grace';
+  GraceVessel.setName(profile.vessel);
+  const displayName = GraceVessel.name;
+  document.title = displayName + ' · Logbog';
+  for (const element of document.querySelectorAll('[data-vessel-name]')) {
+    element.textContent = element.dataset.vesselName === 'upper' ? displayName.toLocaleUpperCase('da-DK') : displayName;
+  }
   get('sidebar-vessel').textContent = displayName.toLocaleUpperCase('da-DK');
   get('sidebar-companion').textContent = displayName + ' Companion';
   const type = profile.type || '___';
@@ -105,7 +110,7 @@ sidebarUpdate.addEventListener('click', () => {
 
 async function checkForUpdate(installWhenReady) {
   if (checkUpdate.disabled || applyingUpdate) return;
-  if (!canUpdate) { reportUpdate('Åbn Grace på dens webadresse for at søge efter opdateringer.'); return; }
+  if (!canUpdate) { reportUpdate('Åbn appen på dens webadresse for at søge efter opdateringer.'); return; }
   if (!navigator.onLine) { reportUpdate('Opret forbindelse til internettet for at søge efter opdateringer.'); return; }
   sidebarUpdate.disabled = checkUpdate.disabled = true;
   applyUpdate.hidden = true;
@@ -140,7 +145,7 @@ applyUpdate.addEventListener('click', async () => {
   }
   applyingUpdate = true;
   sidebarUpdate.disabled = applyUpdate.disabled = checkUpdate.disabled = true;
-  reportUpdate('Opdaterer Grace …');
+  reportUpdate('Opdaterer appen …');
   activationTimer = setTimeout(() => {
     applyingUpdate = false;
     sidebarUpdate.disabled = applyUpdate.disabled = checkUpdate.disabled = false;
