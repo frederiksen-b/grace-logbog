@@ -946,6 +946,31 @@ dialog{border:none;border-radius:16px;padding:0;width:min(760px,calc(100vw - 24p
   #view-safety .section-photo{object-position:right 29%}
 }
 .annual-forecast,.annual-range{margin-top:16px}
+.season-comparison{--season-blue:#156582;--season-orange:#9a550f;margin-bottom:16px}
+.season-comparison .panel-top{align-items:center;gap:12px;flex-wrap:wrap}
+.season-comparison .panel-top h2{margin-bottom:0}
+.season-comparison .field{margin:0;min-width:132px}
+.season-comparison p{margin:8px 0}
+.season-totals{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.season-value{display:grid;gap:2px;background:#f4f8fa;border-radius:8px;padding:8px 12px}
+.season-value strong{font-size:1.28rem}
+.season-current{--season-color:var(--season-blue)}
+.season-previous{--season-color:var(--season-orange)}
+.season-key{display:flex;align-items:center;gap:7px;font-weight:650;color:var(--season-color)}
+.season-key::before{content:"";width:20px;border-top:3px solid currentColor}
+.season-previous .season-key::before{border-top-style:dashed}
+.season-chart{display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-rows:150px auto;gap:4px 8px;margin-top:18px;padding-top:5px}
+.season-axis,.season-plot{position:relative}
+.season-axis{min-width:35px}
+.season-axis .month-tick{right:0}
+.season-plot svg{position:absolute;inset:0;width:100%;height:100%;z-index:1;overflow:visible}
+.season-plot polyline,.season-marker{fill:none;stroke-width:2.5;stroke:var(--season-color);vector-effect:non-scaling-stroke}
+.season-plot .season-previous{stroke-dasharray:6 4}
+.season-marker{stroke:#829ea8;stroke-width:1}
+.season-dot{position:absolute;z-index:2;transform:translate(-50%,-50%);border:2px solid var(--season-color);background:white;width:9px;height:9px;border-radius:50%}
+.season-dot.season-current{background:var(--season-color);width:6px;height:6px}
+.season-labels{grid-column:2;display:grid;grid-template-columns:repeat(12,minmax(0,1fr));text-align:center}
+@media(max-width:480px){.season-labels .month-label{font-size:10px}.season-chart{grid-template-rows:126px auto}}
 .annual-forecast>p{margin:5px 0 11px}
 .annual-forecast-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,225px),1fr));align-items:start;gap:10px}
 .annual-forecast-card{padding:12px;border:1px solid var(--line);border-radius:8px;background:#f4f8f9;min-width:0}
@@ -1015,7 +1040,7 @@ dialog{border:none;border-radius:16px;padding:0;width:min(760px,calc(100vw - 24p
     <button type="button" data-view="data"><span class="nav-icon" aria-hidden="true">⇩</span><span id="backup-nav-alert" class="backup-nav-alert" aria-label="Sikkerhedskopi anbefales" title="Sikkerhedskopi anbefales" hidden>!</span><span>Sikkerhedskopiering</span></button>
     <button type="button" data-view="help"><span class="nav-icon" aria-hidden="true">ⓘ</span> Om appen</button>
   </nav>
-  <button type="button" class="sidefoot" id="sidebar-update" title="Søg efter en opdatering"><strong id="sidebar-companion" data-app-name>Grace Companion</strong><span class="offline"><span>Version <span id="app-version">3.5.74</span></span></span></button>
+  <button type="button" class="sidefoot" id="sidebar-update" title="Søg efter en opdatering"><strong id="sidebar-companion" data-app-name>Grace Companion</strong><span class="offline"><span>Version <span id="app-version">3.5.75</span></span></span></button>
 </aside>
 <main>
   <div id="storage-warning" class="notice error" role="alert" hidden></div>
@@ -1102,6 +1127,23 @@ dialog{border:none;border-radius:16px;padding:0;width:min(760px,calc(100vw - 24p
     </header>
     <p class="small" id="stats-year-note">Sejladser grupperes efter afgangsåret.</p>
     <div id="year-stats" class="stat-grid" aria-label="Årssummer"></div>
+    <section class="panel season-comparison" aria-labelledby="season-title">
+      <div class="panel-top">
+        <h2 id="season-title">Sæsonen sammenlignet med sidste år</h2>
+        <div class="field"><label for="season-month">Til og med måned</label><select id="season-month"></select></div>
+      </div>
+      <p class="small" id="season-period"></p>
+      <div aria-live="polite">
+        <div id="season-totals" class="season-totals"></div>
+        <p id="season-difference"></p>
+      </div>
+      <div class="season-chart" id="season-graph" aria-hidden="true">
+        <div class="season-axis" id="season-axis"></div>
+        <div class="season-plot" id="season-plot"></div>
+        <div class="season-labels" id="season-labels"></div>
+      </div>
+      <p class="small">Kurverne viser registrerede sømil lagt sammen måned for måned i afgangsåret.</p>
+    </section>
     <div class="panel"><div class="panel-top"><h2>Sejlede sømil og antal sejladser pr. måned</h2><span class="small" id="chart-note"></span></div><div class="month-combo-chart" id="month-chart" role="img" aria-label="Sejlede sømil og antal sejladser fordelt på måneder"></div></div>
     <div class="stats-duo">
       <div class="panel"><h2>Motor og brændstof</h2><table class="summary-table" id="engine-summary"></table><details class="info-box"><summary>Beregningsgrundlag</summary><p class="help" id="annual-fuel-basis"></p></details></div>
@@ -1484,7 +1526,7 @@ dialog{border:none;border-radius:16px;padding:0;width:min(760px,calc(100vw - 24p
             <li><code>trip-sync.mjs</code> håndterer Firebase-login og synkroniserer afsluttede sejladser mellem enheder.</li>
             <li><code>sw.js</code> er appens service worker. Den gemmer appfilerne, så appen kan åbnes uden internet, og klargør nye versioner til installation.</li>
           </ul>
-          <p>De fire filer indeholder tilsammen <strong id="app-source-line-count">8.711</strong> linjer med indhold, inklusive kommentarer og indlejret CSS. Manifestet og appikonerne bruges også, når appen føjes til hjemmeskærmen.</p>
+          <p>De fire filer indeholder tilsammen <strong id="app-source-line-count">8.828</strong> linjer med indhold, inklusive kommentarer og indlejret CSS. Manifestet og appikonerne bruges også, når appen føjes til hjemmeskærmen.</p>
           <h3 id="about-github-firebase" class="guide-icon-heading"><span class="guide-icon" aria-hidden="true">⌘&#xfe0e;</span>Opsætning af GitHub Pages og Firebase</h3>
           <h4 class="guide-icon-heading"><span class="guide-icon" aria-hidden="true">◉&#xfe0e;</span>Hvis en anden vil bruge appen</h4>
           <p>Del <a href="https://frederiksen-b.github.io/grace-logbog/">https://frederiksen-b.github.io/grace-logbog/</a>. Modtageren kan åbne appen direkte i sin browser og begynde at føre sin egen logbog <strong>uden en GitHub-konto eller et Firebase-login</strong>. Sejladserne gemmes i den browser, hvor de registreres.</p>
@@ -3568,12 +3610,84 @@ function renderAnnualForecast(list){
   details.append(worst);card.append(details);return card;
  }));
 }
+const seasonMonths=['januar','februar','marts','april','maj','juni','juli','august','september','oktober','november','december'];
+function seasonDistance(monthly){
+ let distance=0,recorded=0,trips=0;
+ const hasDistance=monthly.some(month=>month.distanceCount);
+ return monthly.map(month=>{
+  distance+=month.distance;recorded+=month.distanceCount;trips+=month.count;
+  return hasDistance&&(recorded||!trips)?distance:null;
+ });
+}
+function renderSeasonComparison(year,months,monthly){
+ const previousYear=String(Number(year)-1);
+ const previousTrips=GraceLog.filterTrips(entries,{year:previousYear});
+ const previousMonthly=months.map((_,i)=>GraceLog.aggregate(previousTrips.filter(trip=>Number(trip.depart.slice(5,7))===i+1)));
+ const [currentYear,currentMonth]=nowLocal().split('-').map(Number);
+ const lastMonth=Number(year)===currentYear?currentMonth:12;
+ const select=$('season-month');
+ if(select.options.length!==lastMonth){
+  select.replaceChildren(...seasonMonths.slice(0,lastMonth).map((month,i)=>new Option(month,String(i))));
+ }
+ const index=Math.min(Number(select.dataset.selectedMonth??lastMonth-1),lastMonth-1);
+ select.value=String(index);
+ const series=[
+  {year,values:seasonDistance(monthly).slice(0,lastMonth),className:'season-current'},
+  {year:previousYear,values:seasonDistance(previousMonthly),className:'season-previous'}
+ ];
+ const totals=$('season-totals');
+ totals.replaceChildren(...series.map(({year,values,className})=>{
+  const card=el('div','season-value '+className);
+  card.append(el('span','season-key',year),el('strong','',values[index]===null?'–':unit(values[index],'sm',1)));
+  if(values[index]===null)card.append(el('span','small','Ingen registreret distance i perioden'));
+  return card;
+ }));
+ const [current,previous]=series.map(item=>item.values[index]);
+ const difference=current===null||previous===null?null:Math.round((current-previous)*10)/10;
+ $('season-difference').textContent=difference===null?'':difference===0?'Samme registrerede distance i de to år.':
+  year+' har '+unit(Math.abs(difference),'sm',1)+(difference>0?' mere':' mindre')+' end '+previousYear+'.';
+ $('season-period').textContent='Fra januar til og med '+seasonMonths[index]+
+  (Number(year)===currentYear&&index===currentMonth-1?' (indeværende måned er i gang).':'.');
+ const graph=$('season-graph'),plot=$('season-plot'),axis=$('season-axis'),labels=$('season-labels');
+ graph.hidden=series.every(({values})=>values.every(value=>value===null));
+ const scale=monthAxisScales(series.flatMap(({values})=>values.map(distance=>({distance:distance??0,count:0}))));
+ const makeSvg=(tag,attributes)=>{
+  const element=document.createElementNS('http://www.w3.org/2000/svg',tag);
+  for(const [key,value] of Object.entries(attributes))element.setAttribute(key,value);
+  return element;
+ };
+ const svg=makeSvg('svg',{viewBox:'0 0 1200 100',preserveAspectRatio:'none','aria-hidden':'true'});
+ plot.replaceChildren();axis.replaceChildren();labels.replaceChildren();
+ for(let i=0;i<=4;i++){
+  const label=el('span','month-tick',fmt(i*scale.distanceStep,0));label.style.bottom=(i*25)+'%';axis.append(label);
+  const rule=el('span','month-gridline');rule.style.bottom=(i*25)+'%';plot.append(rule);
+ }
+ const pointX=i=>(i+.5)*100;
+ const pointY=value=>100-value/scale.distanceMax*100;
+ svg.append(makeSvg('line',{x1:pointX(index),x2:pointX(index),y1:0,y2:100,class:'season-marker'}));
+ for(const {values,className} of [...series].reverse()){
+  let segment=[];
+  for(const [i,value] of values.entries()){
+   if(value===null){segment=[];continue;}
+   if(!segment.length)svg.append(makeSvg('polyline',{class:className}));
+   segment.push(pointX(i)+','+pointY(value));
+   svg.lastElementChild.setAttribute('points',segment.join(' '));
+  }
+  if(values[index]===null)continue;
+  const dot=el('span','season-dot '+className);
+  dot.style.left=(pointX(index)/12)+'%';dot.style.top=pointY(values[index])+'%';
+  plot.append(dot);
+ }
+ plot.prepend(svg);
+ for(const month of months)labels.append(el('span','month-label',month));
+}
 function renderStats(){
  const y=$('stats-year').value;const list=GraceLog.filterTrips(entries,{year:y}),a=GraceLog.aggregate(list);
  showStats($('year-stats'),a,list);
  if(view==='stats')renderAnnualForecast(list);
  const months=['Jan','Feb','Mar','Apr','Maj','Jun','Jul','Aug','Sep','Okt','Nov','Dec'];const values=months.map((_,i)=>GraceLog.aggregate(list.filter(e=>Number(e.depart.slice(5,7))===i+1)));
  renderMonthlyChart($('month-chart'),months,values);
+ if(view==='stats')renderSeasonComparison(y,months,values);
  renderAnnualRange(list,a);
  $('chart-note').textContent=a.distanceCount?a.distanceCount+' af '+sejladsCount(a.count)+' med distance':'Ingen registreret distance';
  const meter=list.filter(e=>e.meterEnd!==null).sort((a,b)=>(b.arrive||b.depart).localeCompare(a.arrive||a.depart))[0];
@@ -6852,6 +6966,9 @@ $('edit-detail').addEventListener('click',()=>{const e=entries.find(x=>x.id===de
 $('delete-detail').addEventListener('click',()=>deleteTrip(entries.find(x=>x.id===detailId)));
 $('delete-edit-trip').addEventListener('click',()=>deleteTrip(entries.find(x=>x.id===editing)));
 $('search').addEventListener('input',renderLog);$('year-filter').addEventListener('change',renderLog);$('sort-filter').addEventListener('change',renderLog);$('stats-year').addEventListener('change',renderStats);
+$('season-month').addEventListener('change',event=>{
+ event.currentTarget.dataset.selectedMonth=event.currentTarget.value;renderStats();
+});
 $('print-btn').addEventListener('click',()=>window.print());
 $('backup-btn').addEventListener('click',()=>{try{exportBackup();}catch{}});
 $('csv-btn').addEventListener('click',()=>download(GraceVessel.filename+'-Companion-sejladser-'+csvTimestamp()+'.csv','text/csv;charset=utf-8',GraceLog.csv(GraceLog.filterTrips(entries))));
@@ -8221,7 +8338,7 @@ GraceTrim.init();
  window.GraceSejlerkalender={show(){if(!refresh)refresh=initialize();else refresh();}};
 })();
 </script>
-<script src="./webapp.js?v=20261227-24" defer></script>
-<script type="module" src="./trip-sync.mjs?v=20261227-24"></script>
+<script src="./webapp.js?v=20261227-25" defer></script>
+<script type="module" src="./trip-sync.mjs?v=20261227-25"></script>
 </body>
 </html>
