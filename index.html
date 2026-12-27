@@ -542,11 +542,6 @@ dialog{border:none;border-radius:16px;padding:0;width:min(760px,calc(100vw - 24p
 .analysis-trip-options{position:absolute;z-index:4;width:100%;max-height:min(350px,50vh);overflow:auto;background:var(--white);border:1px solid var(--line);border-radius:8px;box-shadow:0 6px 16px #102d4022}
 .analysis-trip-options .trip-picker-option{border:0;border-radius:0;border-bottom:1px solid var(--line)}
 .trip-picker-option[aria-current="true"]{background:#e8f3f5}
-#analysis-summary-panel{width:100%;max-width:1100px}
-.weather-summary-group{border-top:1px solid var(--line);padding-top:10px;margin-top:12px}
-.weather-summary-group h3{margin:0;font-size:1rem}
-.weather-summary-group.gust h3,.weather-summary-group.wind h3{color:var(--nav)}
-.weather-summary-group.other .weather-summary-cards{grid-template-columns:repeat(auto-fit,minmax(155px,1fr))}
 .sync-button-help{margin-top:7px}
 #about-updates{margin:14px 0}
 #update-completed{width:min(420px,calc(100vw - 24px))}
@@ -627,10 +622,6 @@ dialog{border:none;border-radius:16px;padding:0;width:min(760px,calc(100vw - 24p
 .cockpit-more-panel .button{width:100%;white-space:normal;text-align:left}
 .cockpit-more-panel .help{margin:0;color:var(--muted);line-height:1.4}
 @media(max-width:480px){.cockpit-more-panel{position:static;margin-top:6px;width: min(270px,calc(100vw - 32px))}.cockpit-header-actions{align-items:flex-start}}
-.weather-summary-group.gust .weather-summary-card>strong{color:#a53636}
-.weather-summary-group.wind .weather-summary-card>strong{color:#156d87}
-.weather-summary-group.other .weather-summary-card>strong{color:var(--nav)}
-.weather-summary-group .weather-summary-card{background:#f8fbfc;border-color:#d5e0e3}
 @media(max-width:480px){.analysis-chart{padding:9px}.analysis-legend-group{flex-basis:100%}.analysis-hour .button{flex-shrink:0}}
 .analysis-source{font-size:.82rem;color:var(--muted);line-height:1.4}
 .analysis-replay{margin-top:4px}
@@ -1512,6 +1503,51 @@ dialog{border:none;border-radius:16px;padding:0;width:min(760px,calc(100vw - 24p
 .project-backup-contents dd{margin:4px 0 0;color:var(--muted);font-size:.87rem}
 /* Keep regional search results compact instead of limiting the set of selectable places. */
 .port-options{max-height:270px;overflow-y:auto;overscroll-behavior:contain}
+
+/* Compact consolidated weather analysis: no duplicate highlights or coverage cards. */
+.analysis-wind-metrics{display:grid;gap:12px;min-width:0}
+.analysis-wind-metric-group{display:grid;gap:6px;min-width:0}
+.analysis-wind-metric-group h3{margin:0;font-size:.95rem}
+.analysis-wind-metric-group .analysis-kpis{grid-template-columns:repeat(auto-fit,minmax(min(100%,195px),1fr));gap:7px;align-items:stretch}
+.analysis-wind-metric-group .analysis-kpi{padding:9px 30px 9px 10px;display:block;min-width:0}
+.analysis-wind-metric-group .analysis-kpi strong{font-size:1.04rem;line-height:1.3;overflow-wrap:anywhere}
+.analysis-wind-metric-group .analysis-kpi .metric-explanation strong{font-size:inherit}
+.analysis-wind-metric-group .analysis-kpi .analysis-kpi-detail{line-height:1.35}
+.analysis-comparison-coverage{color:var(--muted);font-size:.8rem;margin:0 2px 2px;line-height:1.4}
+.analysis-comparison-coverage summary{cursor:pointer;width:fit-content}
+.analysis-comparison-coverage p{margin:5px 0 0}
+.analysis-endpoint-summary{display:grid;gap:7px;margin:10px 0 12px;min-width:0}
+.analysis-endpoint-table{width:100%;table-layout:fixed;border-collapse:separate;border-spacing:0;border:1px solid #c9dde4;border-radius:10px;overflow:hidden;background:#f4f9fa;font-size:.88rem;min-width:0}
+.analysis-endpoint-table :is(td,th){padding:7px 10px;text-align:left;vertical-align:middle;border-bottom:1px solid #d5e0e3;overflow-wrap:anywhere;white-space:normal;line-height:1.3}
+.analysis-endpoint-table thead th{background:#e5f0f3;color:var(--nav);font-weight:600;position:static}
+.analysis-endpoint-table thead th:first-child{width:33%}
+.analysis-endpoint-table thead th>span{display:block;color:var(--muted);font-size:.79rem;font-weight:400;margin-top:2px}
+.analysis-endpoint-table tbody th{color:var(--muted);font-weight:500;position:static}
+.analysis-endpoint-table tbody td{color:var(--nav)}
+.analysis-endpoint-table tbody td>strong{font-size:.95rem;font-weight:650;font-variant-numeric:tabular-nums}
+.analysis-endpoint-table .dmi-weather-current{font-size:inherit}
+.analysis-endpoint-table .dmi-weather-icon{font-size:1.08rem}
+.analysis-endpoint-table .dmi-weather-basis{font-size:.75rem}
+.analysis-endpoint-table tbody tr:last-child>*{border-bottom:0}
+.analysis-endpoint-summary .analysis-pressure-delta{font-size:.86rem;line-height:1.4;padding:8px 10px;margin:0}
+.analysis-endpoint-summary .pressure-calculation{margin-top:4px}
+.analysis-endpoint-summary>.info-box{margin:0}
+.analysis-endpoint-source-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:8px}
+.analysis-endpoint-source-grid h3{font-size:.93rem;margin:0 0 5px}
+.analysis-endpoint-source-grid dl{margin:0}
+.analysis-endpoint-source-grid dt{font-weight:600;font-size:.8rem;margin-top:8px;color:var(--nav)}
+.analysis-endpoint-source-grid dd{margin:0;font-size:.8rem;color:var(--muted);overflow-wrap:anywhere}
+.analysis-endpoint-source-grid dd p{margin:2px 0 0}
+@media(max-width:600px){
+ .analysis-wind-metric-group .analysis-kpis{grid-template-columns:repeat(auto-fit,minmax(min(100%,155px),1fr))}
+ .analysis-endpoint-table :is(td,th){padding:6px 5px;font-size:.79rem}
+ .analysis-endpoint-table tbody td>strong{font-size:.84rem}
+ .analysis-endpoint-table thead th>span{font-size:.72rem}
+ .analysis-endpoint-table .dmi-weather-basis{font-size:.71rem}
+ .analysis-endpoint-table .dmi-weather-current{gap:3px;flex-wrap:wrap}
+ .analysis-endpoint-source-grid{grid-template-columns:1fr}
+}
+
 </style>
 </head>
 <body>
@@ -1541,7 +1577,7 @@ dialog{border:none;border-radius:16px;padding:0;width:min(760px,calc(100vw - 24p
     <button type="button" data-view="data"><span class="nav-icon" aria-hidden="true">⇩</span><span id="backup-nav-alert" class="backup-nav-alert" aria-label="Sikkerhedskopi anbefales" title="Sikkerhedskopi anbefales" hidden>!</span><span class="nav-label">Sikkerhedskopiering</span></button>
     <button type="button" data-view="help"><span class="nav-icon" aria-hidden="true">ⓘ</span> <span class="nav-label">Om appen</span></button>
   </nav>
-  <button type="button" class="sidefoot" id="sidebar-update" title="Søg efter en opdatering"><strong id="sidebar-companion" data-app-name>Grace Companion</strong><span class="offline"><span>Version <span id="app-version">3.5.122</span></span></span></button>
+  <button type="button" class="sidefoot" id="sidebar-update" title="Søg efter en opdatering"><strong id="sidebar-companion" data-app-name>Grace Companion</strong><span class="offline"><span>Version <span id="app-version">3.5.123</span></span></span></button>
 </aside>
 <main>
   <div id="storage-warning" class="notice error" role="alert" hidden></div>
@@ -1647,7 +1683,6 @@ dialog{border:none;border-radius:16px;padding:0;width:min(760px,calc(100vw - 24p
       <div class="archive-controls"><div class="weather-update-status"><p class="small" id="bulk-dmi-summary" role="status" aria-live="polite"></p><p class="small" id="archive-summary" role="status" aria-live="polite"></p><p class="small" id="missing-weather-summary" hidden></p></div><button type="button" class="button" id="weather-update">Hent manglende vejrdata</button></div>
     </section>
     <div id="analysis-empty" class="panel empty" hidden><h3>Ingen sejladser endnu</h3><p>Start en sejlads for at indsamle vejrdata.</p></div>
-    <section class="panel" id="analysis-summary-panel" hidden><h2>Sejladsens vigtigste vejrresultater</h2><div class="weather-summary-groups" id="analysis-highlights"></div></section>
     <section class="panel analysis-compare" id="analysis-comparison" hidden><h2>Vejrudsigt og vindmålinger</h2><div id="analysis-forecast-content"></div></section>
     <section class="panel analysis-weather" id="analysis-weather" hidden><h2>Vejr og søforhold under sejladsen</h2><div id="analysis-weather-content"></div></section>
   </section>
@@ -2145,7 +2180,7 @@ dialog{border:none;border-radius:16px;padding:0;width:min(760px,calc(100vw - 24p
     <section id="vessel-profile" class="settings-subsection">
       <h3>Båd og nødkommunikation</h3>
       <form id="vessel-profile-form">
-        <p class="small">Bådens navn vises i appens menu, og bådoplysningerne bruges i VHF-skabelonerne. De gemmes lokalt i denne browser på denne enhed. De er kun med i projektbackup (ZIP), ikke JSON-backup, CSV eller Firebase. På en anden enhed kan de gendannes med „Kun indstillinger“ fra ZIP-filen; ellers skal de indtastes der.</p>
+        <p class="small">Bådens navn vises i appens menu, og bådoplysningerne bruges i VHF-skabelonerne. De gemmes lokalt i denne browser på denne enhed. De er kun med i projektbackup (ZIP), ikke JSON-backup, CSV eller Firebase. På en anden enhed kan de gendannes med ‘Kun indstillinger’ fra ZIP-filen; ellers skal de indtastes der.</p>
         <div class="form-grid">
           <div class="field"><label for="profile-vessel">Bådens navn</label><input id="profile-vessel" maxlength="60" required></div>
           <div class="field"><label for="profile-type">Bådtype og skrogfarve</label><textarea id="profile-type" rows="2" maxlength="120" placeholder="Fx 31 fods Hanse-sejlbåd med gråt skrog"></textarea></div>
@@ -2178,7 +2213,7 @@ dialog{border:none;border-radius:16px;padding:0;width:min(760px,calc(100vw - 24p
         </div><p class="small" id="sidebar-idle-help">0 slår automatisk udfoldning fra.</p></div>
       </div>
       </section>
-      <p class="small">Indstillingerne gemmes i denne browsers lokale lager – ikke i Firebase eller JSON-sikkerhedskopien. På andre enheder kan de overføres samlet med projektbackup (ZIP) → „Kun indstillinger“, eller indtastes manuelt. Senere ændringer synkroniseres ikke automatisk.</p>
+      <p class="small">Indstillingerne gemmes i denne browsers lokale lager – ikke i Firebase eller JSON-sikkerhedskopien. På andre enheder kan de overføres samlet med projektbackup (ZIP) → ‘Kun indstillinger’, eller indtastes manuelt. Senere ændringer synkroniseres ikke automatisk.</p>
     </article>
     <article class="panel guide-card" id="about-technical">
       <h2 class="guide-icon-heading"><span class="guide-icon" aria-hidden="true">⚙&#xfe0e;</span>Teknisk udførelse og integrationer</h2>
@@ -8143,35 +8178,57 @@ function item(label,value){const d=el('div','detail-item');d.append(el('span',''
 function appendTripWeather(body,e,supplementalInfo=null){
  const completed=!!e.arrive&&GraceLog.danishUtc(e.arrive)!==null&&GraceLog.danishUtc(e.arrive)<=Date.now();
  const key=extraWeatherKey(e),items=e.extraWeather?.key===key?e.extraWeather.items:[];
- const pressureGroup=el('section','analysis-pressure-group'),pressureGrid=el('div','dmi-grid analysis-pressure-endpoints'),grid=el('div','dmi-grid analysis-endpoints');
- pressureGroup.setAttribute('aria-label','Lufttryk ved afgang og ankomst');
- for(const [role,title,w,port,wave] of [['dep','Afgang',e.departureWeather,e.from,e.departureWave],['arr','Ankomst',e.arrivalWeather,e.arrivalHarbour,e.arrivalWave]]){
-  const pressurePanel=el('div','dmi-box'),panel=el('div','dmi-box');
-  pressurePanel.dataset.endpoint=panel.dataset.endpoint=role;
-  pressurePanel.append(el('strong','',title+' · '+(port||'–')));
-  panel.append(el('strong','',title));
-  for(const [label,m,value,period] of dmiRows(w).slice(3)){
-   const row=el('div','dmi-reading');row.append(el('span','',label),dmiDisplayValue(w,label,m,value),el('span','dmi-provenance',m?dmiProvenance(m):''));if(m&&period)row.append(el('span','dmi-period',period));
-   if(label==='Lufttryk (havniveau)'){row.dataset.weatherType='pressure-reading';pressurePanel.append(row);}else panel.append(row);
-  }
-  if(completed)for(const [type,label] of [['pressure','Lufttrykstendens · seneste 3 timer'],['sealev_dvr','Vandstand · DVR90'],['tw','Havtemperatur']]){
-   const m=items.find(r=>r.role===role&&r.type===type),row=el('div','dmi-reading'),trend=m&&type==='pressure'?pressureTrend(m.value).split(' · '):[],value=m?(type==='pressure'?(m.value>0?'+':'')+fmt(m.value,1)+' hPa · '+trend[0]:unit(m.value,type==='tw'?'°C':'cm',1)):additionalJobs.has(key)?'Henter…':'Ingen data';
-   row.dataset.weatherType=type;row.append(el('span','',label),el('strong','',value));
-   if(trend.length>1)row.append(el('span','help',trend.slice(1).join(' · ')));
-   if(m)row.append(el('span','dmi-provenance',(type==='pressure'?'DMI · Observationer':'DMI · Havobservationer')+' · '+m.station+' · Måletid: '+GraceDmi.localTime(m.at)+(Number.isFinite(m.distance)?' · '+fmt(m.distance,1)+' km fra havnen':'')));
-   (type==='pressure'?pressurePanel:panel).append(row);
-  }
-  if(completed||wave){
-   const row=el('div','dmi-reading');row.dataset.weatherType='wave';row.append(el('span','','Bølgeforhold'),el('strong','',wave?fmt(wave.height,2)+' m · '+GraceWave.classify(wave.height):'Ingen modeldata'));
-   if(wave)row.append(el('span','dmi-provenance',wave.source+' · '+GraceDmi.localTime(wave.validAt)+' · Modelpunkt '+fmt(wave.distanceKm,1)+' km fra havnen'));
-   panel.append(row);
-  }
-  pressureGrid.append(pressurePanel);grid.append(panel);
+ const compact=el('section','analysis-endpoint-summary');compact.setAttribute('aria-label','Afgang og ankomst – vejrmålinger og modeldata');
+ const endpoints=[['dep','Afgang',e.departureWeather,e.from,e.departureWave],['arr','Ankomst',e.arrivalWeather,e.arrivalHarbour,e.arrivalWave]];
+ const readings=new Map();
+ function record(role,type,label,value,provenance='',explanation=''){
+  if(!readings.has(type))readings.set(type,{label,values:{}});
+  readings.get(type).values[role]={value,provenance,explanation};
  }
- pressureGroup.append(pressureGrid);
- const delta=dmiDelta(e.departureWeather,e.arrivalWeather);if(delta!==null){const pressureBox=renderDmiDelta(el('div','dmi-delta'),e.departureWeather,e.arrivalWeather,completed&&items.some(m=>m.type==='pressure'&&['dep','arr'].includes(m.role)&&Number.isFinite(m.value)));pressureGroup.append(appendPressureCalculation(pressureBox,e.departureWeather,e.arrivalWeather));}
- if(supplementalInfo)pressureGroup.append(supplementalInfo);
- body.append(pressureGroup,grid);
+ for(const [role,title,w,port,wave] of endpoints){
+  for(const [label,m,value] of dmiRows(w).slice(3)){
+   const type=label==='Lufttryk (havniveau)'?'pressure-reading':label==='Lufttemperatur'?'temperature':'weather';
+   record(role,type,label,dmiDisplayValue(w,label,m,value),m?dmiProvenance(m):'');
+  }
+  if(completed)for(const [type,label] of [['pressure','Lufttrykstendens · 3 timer'],['sealev_dvr','Vandstand · DVR90'],['tw','Havtemperatur']]){
+   const m=items.find(r=>r.role===role&&r.type===type),trend=m&&type==='pressure'?pressureTrend(m.value).split(' · '):[];
+   const value=m?(type==='pressure'?(m.value>0?'+':'')+fmt(m.value,1)+' hPa · '+trend[0]:unit(m.value,type==='tw'?'°C':'cm',1)):additionalJobs.has(key)?'Henter…':'Ingen data';
+   const source=m?(type==='pressure'?'DMI · Observationer':'DMI · Havobservationer')+' · '+m.station+' · Måletid: '+GraceDmi.localTime(m.at)+(Number.isFinite(m.distance)?' · '+fmt(m.distance,1)+' km fra havnen':''):'';
+   record(role,type,label,el('strong','',value),source,trend.slice(1).join(' · '));
+  }
+  if(completed||wave)record(role,'wave','Bølgeforhold',el('strong','',wave?fmt(wave.height,2)+' m · '+GraceWave.classify(wave.height):'Ingen modeldata'),wave?wave.source+' · '+GraceDmi.localTime(wave.validAt)+' · Modelpunkt '+fmt(wave.distanceKm,1)+' km fra havnen':'');
+ }
+ const table=el('table','analysis-endpoint-table');table.setAttribute('aria-label','Vejr og søforhold ved afgang og ankomst');
+ const head=el('thead'),header=el('tr'),corner=el('th','','Måling');corner.scope='col';header.append(corner);
+ for(const [,title,,port] of endpoints){const th=el('th');th.scope='col';th.append(el('strong','',title),el('span','',port||'–'));header.append(th);}
+ head.append(header);table.append(head);
+ const tbody=el('tbody'),sourceDetails=el('details','info-box analysis-endpoint-sources');sourceDetails.append(el('summary','','Målesteder, tidspunkter og kilder'));
+ const sourceList=el('div','analysis-endpoint-source-grid');
+ for(const [role,title,,port] of endpoints){
+  const column=el('section');column.append(el('h3','',title+' · '+(port||'–')));const list=el('dl');
+  for(const type of ['pressure-reading','pressure','temperature','weather','sealev_dvr','tw','wave']){
+   const reading=readings.get(type),item=reading?.values[role];if(!item||!item.provenance&&!item.explanation)continue;
+   const dt=el('dt','',reading.label),dd=el('dd','',item.provenance);if(item.explanation)dd.append(el('p','small',item.explanation));list.append(dt,dd);
+  }
+  if(!list.children.length)column.append(el('p','small','Ingen kildeoplysninger tilgængelige.'));else column.append(list);
+  sourceList.append(column);
+ }
+ for(const type of ['pressure-reading','pressure','temperature','weather','sealev_dvr','tw','wave']){
+  const reading=readings.get(type);if(!reading)continue;
+  const row=el('tr');row.dataset.weatherType=type;const label=el('th','',reading.label);label.scope='row';row.append(label);
+  for(const [role] of endpoints){const cell=el('td');cell.dataset.endpoint=role;cell.append(reading.values[role]?.value??el('span','small','–'));row.append(cell);}
+  tbody.append(row);
+ }
+ table.append(tbody);compact.append(table);
+ const delta=dmiDelta(e.departureWeather,e.arrivalWeather);
+ if(delta!==null){
+  const pressureBox=renderDmiDelta(el('div','dmi-delta analysis-pressure-delta'),e.departureWeather,e.arrivalWeather,true);
+  pressureBox.querySelector('.pressure-trend-reference')?.remove();
+  compact.append(appendPressureCalculation(pressureBox,e.departureWeather,e.arrivalWeather));
+ }
+ sourceDetails.append(sourceList);compact.append(sourceDetails);
+ if(supplementalInfo)compact.append(supplementalInfo);
+ body.append(compact);
  const windBars=el('section','wind-comparison');
  renderWindComparison(windBars,e.departureWeather,e.arrivalWeather,e.windHistory,{sample:e.ownWindSample,unit:e.ownWindUnit,at:e.ownWindAt,gust:e.gust,origin:e.ownWindOrigin,observations:e.additionalWindObservations??[]},null,null,true,GraceLog.comparableForecast(e).rows);
  if(!windBars.hidden){const more=el('details','info-box');more.append(el('summary','','Samlet vindgraf · målinger og vejrudsigt'),windBars);body.append(more);}
@@ -8381,16 +8438,7 @@ function renderForecastComparison(e){
  const availableHours=rows.filter(r=>Number.isFinite(r.wind)||Number.isFinite(r.gust)).length;if(f&&bounds&&availableHours<bounds.count)host.append(el('p','analysis-source','Vejrudsigten har vinddata i '+availableHours+' af '+bounds.count+' timeintervaller. Der vises ingen stiplet kurve for timer uden data.'));
  renderCombinedWindGraph(host,e,rows,priorHour);
  const ownCount=GraceLog.ownWindObservations(e).length,plotCount=GraceLog.plottedObservations(e,e.quickActive&&!e.arrive?nowLocal():e.arrive).length;if(ownCount>plotCount){const omitted=ownCount-plotCount;host.append(el('p','analysis-source',omitted+(omitted===1?' egen vindobservation vises':' egne vindobservationer vises')+' ikke i grafen, fordi måletidspunktet mangler eller ligger uden for turen.'));}
- if(rows.length){
-  const accuracy=forecastAccuracy(e,rows);
-  for(const [key,labels] of [['gust',['Sammenlignede vindstød','Vejrudsigten · vindstød','Største absolutte forskel i vindstød']],['wind',['Sammenlignede vindhastigheder','Vejrudsigten · vindhastighed','Største absolutte forskel i vindhastighed']]]){
-   const m=accuracy[key],kpis=el('div','analysis-kpis');kpis.dataset.metric=key;
-   for(const [label,value,detail,explanation] of [[labels[0],m.count+' / '+accuracy.total+' timer',null,'Antal timer med både en DMI-vindmåling og en tilsvarende værdi fra DMI-vejrudsigten. Det andet tal er det samlede antal klokketimer, som sejladsen dækker.'],[labels[1],forecastMeanErrorText(m.mean),forecastBiasText(m.bias),forecastMetricExplanation(key)],[labels[2],unit1(m.max,'m/s'),null,'Den største absolutte forskel mellem vindmåling og vejrudsigt i én sammenlignelig time, uanset om vejrudsigten var for høj eller for lav.']]){
-    const k=el('div','analysis-kpi');k.append(el('span','',label),el('strong','',value));
-    if(detail)k.append(el('span','analysis-kpi-detail',detail));appendMetricExplanation(k,label,explanation);kpis.append(k);
-   }host.append(kpis);
-  }
- }
+ renderAnalysisWindMetrics(host,e,rows);
  if(history||f)appendWindHistoryInfo(host,history,e.departureWeather,e.arrivalWeather,rows.some(r=>Number.isFinite(r.wind)||Number.isFinite(r.gust)),{forecast:f,compare:rows.length>0,analysis:true});
  if(f){
   const replay=el('details','analysis-replay');replay.append(el('summary','','Se hele den gemte '+f.rows.length+'-timers vejrudsigt'));replay.append(el('p','analysis-source','Kilde: DMI · HARMONIE AROME (via Open-Meteo) · '+f.port+' · '+(f.kind==='archive'?'Arkiveret modelkørsel '+GraceDmi.localTime(f.runAt):'Hentet '+GraceDmi.localTime(f.capturedAt))));
@@ -8460,12 +8508,12 @@ function renderWeatherAnalysis(){
  disconnectWindCurve(body.windHistoryContainer);body.windHistoryContainer=null;body.replaceChildren();
  if(!list.some(e=>e.id===analysisId))analysisId=list[0]?.id??null;
  const e=selectedAnalysisTrip();renderAnalysisTripPicker(list,e);renderArchiveStatus();renderBulkDmiStatus();
- $('analysis-empty').hidden=!!e;$('analysis-summary-panel').hidden=!e;$('analysis-comparison').hidden=!e;$('analysis-weather').hidden=!e;
+ $('analysis-empty').hidden=!!e;$('analysis-comparison').hidden=!e;$('analysis-weather').hidden=!e;
  $('analysis-edit').disabled=$('analysis-edit-trip').disabled=!e;$('analysis-add-wind').hidden=!e?.quickActive||!!e?.arrive;
  $('analysis-summary').textContent=e?(quickWeatherJobs.has(e.id)?quickWeatherProgressText(e.id):navigator.onLine===false?'Offline':''):'';
  $('analysis-summary').hidden=!$('analysis-summary').textContent;
  if(!e){const host=$('analysis-forecast-content');disconnectWindCurve(host);host.historyCanvas=null;host.tripId=null;host.replaceChildren();return;}
- renderWeatherHighlights(e);renderForecastComparison(e);
+ renderForecastComparison(e);
  const supplemental=buildSupplementalWeather(e);appendTripWeather(body,e,supplemental?.info);appendSupplementalWeather(body,e,supplemental);appendTimedPoints(body,e);appendAnalysisObservations(body,e);
  if(!body.children.length)body.append(el('p','small','Ingen vejr- eller sødata registreret.'));
 }
@@ -9851,29 +9899,33 @@ function forecastMetricExplanation(key){
  const basis=el('p');basis.append(el('em','','Begge gennemsnit bruger alle timer under sejladsen med både en måling og en udsigt.'));
  copy.append(metrics,basis);return copy;
 }
-function weatherSummaryCard(label,value,units,detail,explanation){const card=el('div','weather-summary-card');card.append(el('span','small',label),el('strong','',value+(units?' '+units:'')),el('span','small',detail));appendMetricExplanation(card,label,explanation);return card;}
-function renderWeatherHighlights(e){
- const host=$('analysis-highlights'),own=GraceLog.ownWindObservations(e),gust=own.filter(o=>Number.isFinite(o.gust)).sort((a,b)=>b.gust-a.gust)[0],history=e.windHistory,maxPoint=history?.points.filter(p=>Number.isFinite(p.gust)).sort((a,b)=>b.gust-a.gust)[0],delta=dmiDelta(e.departureWeather,e.arrivalWeather),a=forecastAccuracy(e);
- const {average,count,total}=GraceLog.tripMeanWind(e);
+function renderAnalysisWindMetrics(host,e,rows){
+ const own=GraceLog.ownWindObservations(e),gust=own.filter(o=>Number.isFinite(o.gust)).sort((a,b)=>b.gust-a.gust)[0],history=e.windHistory,maxPoint=history?.points.filter(p=>Number.isFinite(p.gust)).sort((a,b)=>b.gust-a.gust)[0];
+ const {average,count,total}=GraceLog.tripMeanWind(e),accuracy=forecastAccuracy(e,rows);
  const coverage=total!==null?'Målinger i '+count+' af '+total+' '+(total===1?'klokketime':'klokketimer'):e.arrive?'Datadækning kan ikke beregnes':'Vises efter ankomst';
- const group=(title,kind,cards)=>{
-  const section=el('section','weather-summary-group '+kind),grid=el('div','weather-summary-cards');
-  grid.append(...cards);section.append(el('h3','',title),grid);return section;
+ const measurements={
+  gust:[
+   ['Højeste DMI-vindstød',maxPoint?unit1(maxPoint.gust,'m/s'):'Ingen data',maxPoint?history.stationName+' · '+GraceDmi.localTime(maxPoint.to):history?.stationName??'Historiske målinger','Det højeste registrerede 3-sekunders vindstød på DMI’s faste station i de klokketimer, som sejladsen dækker (første og sidste time kan omfatte tid uden for sejladsen). Ikke en måling ombord.'],
+   ['Højeste egne vindstød',gust?unit1(gust.gust,'m/s'):'Ingen data',gust?.at?dtformat(gust.at):'Registreret ombord på '+GraceVessel.name,'Det største vindstød blandt dine egne registrerede vindobservationer ombord på '+GraceVessel.name+' under sejladsen. Vises kun, hvis du har registreret vindstød.']
+  ],
+  wind:[
+   ['Gns. middelvind (DMI)',average===null?'Ingen data':unit1(average,'m/s'),coverage,'Gennemsnittet af de tilgængelige timemidler fra DMI’s målestation'+(history?.stationName?' ('+history.stationName+')':'')+'. Hver klokketimemåling tæller lige meget. Første og sidste klokketimemåling kan omfatte tid uden for sejladsen. Timer uden middelvindsmåling udelades.']
+  ]
  };
- host.replaceChildren(
-  group('Vindstød','gust',[
-   weatherSummaryCard('Højeste DMI-vindstød',maxPoint?fmt(maxPoint.gust):'Ingen data',maxPoint?'m/s':'',maxPoint?history.stationName+' · '+GraceDmi.localTime(maxPoint.to):history?.stationName??'Historiske målinger','Det højeste registrerede 3-sekunders vindstød på DMI’s faste station i de klokketimer, som sejladsen dækker (første og sidste time kan omfatte tid uden for sejladsen). Ikke en måling ombord.'),
-   weatherSummaryCard('Højeste egne vindstød',gust?fmt(gust.gust):'Ingen data',gust?'m/s':'',gust?.at?dtformat(gust.at):'Registreret ombord på '+GraceVessel.name,'Det største vindstød blandt dine egne registrerede vindobservationer ombord på '+GraceVessel.name+' under sejladsen. Vises kun, hvis du har registreret vindstød.'),
-   weatherSummaryCard('Vejrudsigten · vindstød',a.gust.count?forecastMeanErrorText(a.gust.mean):'Kan ikke sammenlignes','',a.gust.count?forecastBiasText(a.gust.bias):'Mangler sammenlignelige data',forecastMetricExplanation('gust'))
-  ]),
-  group('Vindhastighed','wind',[
-   weatherSummaryCard('Gns. middelvind (DMI)',average===null?'Ingen data':fixed1(average),average===null?'':'m/s',coverage,'Gennemsnittet af de tilgængelige timemidler fra DMI’s målestation'+(history?.stationName?' ('+history.stationName+')':'')+'. Hver klokketimemåling tæller lige meget. Første og sidste klokketimemåling kan omfatte tid uden for sejladsen. Timer uden middelvindsmåling udelades.'),
-   weatherSummaryCard('Vejrudsigten · vindhastighed',a.wind.count?forecastMeanErrorText(a.wind.mean):'Kan ikke sammenlignes','',a.wind.count?forecastBiasText(a.wind.bias):'Mangler sammenlignelige data',forecastMetricExplanation('wind'))
-  ]),
-  group('Øvrige vejrdata','other',[
-   weatherSummaryCard('Ændring i lufttryk',delta===null?'Ingen data':(delta>0?'+':'')+fmt(delta),delta===null?'':'hPa',delta===null?'Mangler måling ved afgang eller ankomst':e.departureWeather.pressure.stationId!==e.arrivalWeather.pressure.stationId?'Målt ved forskellige stationer':'Fra afgang til ankomst','Forskellen mellem DMI’s havniveaukorrigerede lufttryk ved ankomst og afgang. Når stationerne er forskellige, kan lokale forskelle også påvirke resultatet.')
-  ])
- );
+ const section=el('div','analysis-wind-metrics');
+ for(const [key,title,forecastLabel,maxLabel] of [['gust','Vindstød','Vejrudsigten · vindstød','Største absolutte forskel i vindstød'],['wind','Vindhastighed','Vejrudsigten · vindhastighed','Største absolutte forskel i vindhastighed']]){
+  const m=accuracy[key],group=el('section','analysis-wind-metric-group'),kpis=el('div','analysis-kpis');kpis.dataset.metric=key;
+  const cards=[...measurements[key],[forecastLabel,m.count?forecastMeanErrorText(m.mean):'Kan ikke sammenlignes',m.count?forecastBiasText(m.bias):'Mangler sammenlignelige data',forecastMetricExplanation(key)],[maxLabel,unit1(m.max,'m/s'),null,'Den største absolutte forskel mellem vindmåling og vejrudsigt i én sammenlignelig time, uanset om vejrudsigten var for høj eller for lav.']];
+  for(const [label,value,detail,explanation] of cards){
+   const k=el('div','analysis-kpi');k.append(el('span','',label),el('strong','',value));
+   if(detail)k.append(el('span','analysis-kpi-detail',detail));appendMetricExplanation(k,label,explanation);kpis.append(k);
+  }
+  group.append(el('h3','',title),kpis);section.append(group);
+ }
+ const basis=el('details','analysis-comparison-coverage');
+ const text=accuracy.total?'Sammenlignede timer: vindstød '+accuracy.gust.count+' af '+accuracy.total+' · vindhastighed '+accuracy.wind.count+' af '+accuracy.total:'Sammenlignede timer: endnu ikke tilgængelige';
+ basis.append(el('summary','',text),el('p','small','Antal timer med både en DMI-vindmåling og en tilsvarende værdi fra DMI-vejrudsigten, ud af det samlede antal klokketimer, som sejladsen dækker.'));
+ section.append(basis);host.append(section);
 }
 function appendTimedPoints(body,e){
  if(!(e.routePoints??[]).length)return;
@@ -10789,7 +10841,7 @@ const GraceTrim=(()=>{
  window.GraceSejlerkalender={show(){if(!refresh)refresh=initialize();else refresh();}};
 })();
 </script>
-<script src="./webapp.js?v=20261228-72" defer></script>
-<script type="module" src="./trip-sync.mjs?v=20261228-72"></script>
+<script src="./webapp.js?v=20261228-73" defer></script>
+<script type="module" src="./trip-sync.mjs?v=20261228-73"></script>
 </body>
 </html>
