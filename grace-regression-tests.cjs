@@ -103,3 +103,20 @@ if(process.argv.includes('--clock')){
  execFileSync(process.execPath,[path.join(root,'grace-sync-storage-tests.cjs')],{stdio:'inherit'});
  if(process.env.GITHUB_ACTIONS==='true'||process.env.GRACE_BROWSER_TEST==='1')execFileSync(process.execPath,[path.join(root,'grace-browser-tests.cjs')],{stdio:'inherit',timeout:120000});
 })().catch(err=>{console.error(err);process.exitCode=1;});
+
+{
+ const vm=require('node:vm'),fs=require('node:fs'),assert=require('node:assert/strict');
+ const sandbox={};vm.createContext(sandbox);vm.runInContext(fs.readFileSync(require('node:path').join(__dirname,'grace-maintenance.js'),'utf8'),sandbox);
+ const M=sandbox.GraceMaintenance,task=M.catalog.find(t=>t.id==='oil');
+ const record={id:'test-service',done:['1','2'],when:'2026-01-31',meter:100,note:'',link:'',photo:''};
+ const draft={done:['1'],when:'2026-01-31',meter:100,note:'Return later'};
+ const plan={version:1,items:{oil:{draft,history:[record]}}};
+ assert.equal(M.due(task,record).meter,300);assert.equal(M.due(task,record).date,'2027-01-31');
+ const feb=M.due(M.catalog.find(t=>t.group==='F'),{meter:100,when:'2024-02-29'});
+ assert.equal(feb.date,'2031-02-28');assert.equal(feb.meter,null);
+ assert.equal(M.due(M.catalog[0],null).meter,50);assert.equal(M.due(M.catalog[0],record).firstDone,true);
+ assert.equal(M.clean(plan).items.oil.draft.done.length,1);assert.throws(()=>M.clean({version:1,items:{oil:{history:[{...record,done:['1']}],draft:null}}}));
+ assert.equal(M.merge(plan,undefined,'replace').items.oil.history.length,1);assert.equal(M.merge(plan,plan,'merge').items.oil.history.length,1);
+ assert.throws(()=>M.clean({version:1,items:{oil:{history:[{...record,link:'javascript:alert(1)'}]}}}));
+ console.log('PASS Volvo Penta intervals, calendar clamping, first service, incomplete drafts, full completion, legacy import and unsafe links');
+}

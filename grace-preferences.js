@@ -609,6 +609,140 @@ Ingen afsluttet synkroniseringskontrol registreret på denne enhed.|No completed
 Ved tankning før afgang overføres beholdningen før tankning; diesel ved afgang beregnes efter optankning, og en fuld tank er et målepunkt på motortælleren ved start. Ved tankning efter turen bruges motortælleren ved slut. Registreringen har ét tidspunkt for tankning pr. tur; tankninger både før og efter samme tur kan ikke samles til ét sikkert fuldt målepunkt. Beregningen medtager kun det registrerede forbrug. Dieselfyr og andet forbrug beregnes ikke særskilt. Kontrollér derfor den faktiske tankbeholdning; ved fuld-til-fuld-kalibrering kan andet dieselforbrug indgå i den målte rate. Ændringer i tidligere sejladser genberegner efterfølgende automatiske overførsler i datoorden. Mangler en startbeholdning på en ældre tur, kan appen regne videre fra en tidligere kendt restmængde, hvis alle mellemliggende forbrug og optankninger er kendte. Manuelt indtastede startværdier (fx efter kontrol eller fuld tank) bevares. Tidligere sejladser med matchende start- og slutværdier genkendes som automatiske.|When fuel is added before departure, the fuel level before refuelling is carried forward; the departure level is calculated after refuelling, and a full tank provides a calibration point at the opening engine meter reading. For refuelling after arrival, the closing meter reading is used. Each voyage has one refuelling time; fuel added both before and after the same voyage cannot be combined into one reliable full-tank calibration point. Only recorded consumption is included. Diesel heating and other consumption are not calculated separately. Check the actual tank level. Other diesel consumption may contribute to the measured rate during full-to-full calibration. Changes to past voyages recalculate subsequent automatic carry-forwards chronologically. If a past voyage has no opening fuel level, calculations can continue from an earlier known remaining level if all intervening consumption and refuelling are known. Manually entered opening values (e.g. after checking the tank or filling it completely) are retained. Historical voyages whose opening and prior closing values match are recognised as automatic.
 Middelvind: seneste tilgængelige 10-minutters middel. Højeste 10-minutters middel: appen finder maksimum blandt målinger med sluttid i de sidste 60 minutter før turens afgang eller ankomst. Vindstød: DMI's maksimum for den seneste målte time. Under hvert vindtal vises det tilhørende tidsinterval. Vindretningen hører til middelvindens måletid.|Mean wind: latest available 10-minute mean. Highest 10-minute mean: the maximum of readings ending within 60 minutes before departure or arrival. Gust: DMI's maximum for the latest observed hour. Each wind value shows its corresponding time interval. Wind direction relates to the time of the mean wind observation.
 DMI's historiske værdier for hele klokketimer. Et punkt ved kl. 21 viser perioden kl. 20–21. Timemidlet er ikke det samme som middelvinden i de sidste 10 minutter. Maksimum for vind og vindstød kan først sammenlignes retvisende, når station, måleperiode og måletype er ens. Historiske værdier kan desuden være kvalitetssikrede eller senere korrigerede.|DMI historical values for complete clock hours. A point at 21:00 represents 20:00–21:00. An hourly mean is not the same as the mean wind over the final ten minutes. Maximum wind and gusts can only be compared accurately when the station, observation period and measurement type match. Historical values may have undergone quality control or later corrections.
+
+Trimguide ·|Sail trim guide ·
+Hanse 315 · rullesejl, selvslående fok og Code 0.|Hanse 315 · furling sails, self-tacking jib and Code 0.
+Jævn vind · 4 Bft|Moderate breeze · 4 Bft
+Set ovenfra · bagbord halse|Top view · port tack
+Tryk på en kurs på vindrosen for at ændre sejlføringen.|Select a heading on the wind rose to change sail trim.
+Fok|Jib
+Sand vind|True wind
+Vælg sand vind (TWS/TWA) fra B&G. Den vind sejlet oplever er tilsyneladende vind (AWS/AWA). Skød efter den faktiske luftstrøm.|Select true wind (TWS/TWA) from B&G. The wind felt by the sail is apparent wind (AWS/AWA). Sheet according to the actual airflow.
+Trimning af|Trimming
+Balance og fremdrift|Balance and drive
+Vælg en line på tegningen eller med knapperne for at se trimrådet for dine sejlforhold.|Select a line in the illustration or use the buttons to see trim advice for your conditions.
+Anbefaling til de valgte forhold|Recommendation for the selected conditions
+Fuldt storsejl|Full mainsail
+De angivne cm viser indrulning af storsejlet, målt fra bomnokken. Tallene er fra eksemplets Hanse 315. Brug dine egne rebmærker, og følg bådens og sejlmagerens anvisninger.|Centimetres indicate mainsail furling measured from the boom end. These figures are for the example Hanse 315. Use your own reef marks and follow the boat and sailmaker instructions.
+Fuldt|Full
+1. reb|1st reef
+2. reb|2nd reef
+3. reb|3rd reef
+47 cm indrulning · ca. 20 %|47 cm furled · approx. 20%
+101 cm indrulning · ca. 40 %|101 cm furled · approx. 40%
+163 cm indrulning · ca. 60 %|163 cm furled · approx. 60%
+Brug grundtrimmet som udgangspunkt, ikke som en sikker grænse for at sejle ud. Reb efter pustene, havets tilstand og besætningens erfaring. Hold øje med ændringer i vejr og sø, og følg Seldéns instruktion om rulning.|Use the base trim as a starting point, not a safe limit for sailing. Reef for gusts, sea state and crew experience. Watch for changes in weather and sea, and follow Seldén's furling instructions.
+Brug ticklers (uldtråde) og rortryk til at kontrollere trimmet.|Use telltales and helm pressure to check trim.
+De små snit viser den tilsyneladende vind i forhold til fokkens profil. Vinklen ændres både af kursen og af skødningen.|The cross-sections show apparent wind relative to the jib profile. The angle changes with both course and sheeting.
+Læ|Leeward
+Luv|Windward
+Set ovenfra|Top view
+Passende|Correct
+vinkel|angle
+Behold grundtrimmet. Se efter god fremdrift og let rortryk.|Keep the base trim. Look for good drive and light helm pressure.
+For lille|Too small
+Du piner båden, eller fokken er skødet for løst.|You are pinching or the jib sheet is too loose.
+Fald lidt af, eller hal lidt hjem i skødet.|Bear away slightly or trim the sheet in.
+For stor|Too large
+Du sejler ikke højt nok, eller sejlet er skødet for hårdt hjem.|You are not sailing high enough or the sail is sheeted too tightly.
+Skær lidt op mod vinden, eller slæk lidt på skødet.|Head up slightly or ease the sheet.
+Agterlig|Leech
+Vinden slipper sejlet rent i hele højden. I let til mellemluft må den øverste tråd gerne vippe ind bag sejlet ca. 10–20 % af tiden – det viser, at du udnytter sejlet maksimalt uden at bremse båden.|Air leaves the sail cleanly throughout its height. In light to moderate wind, the top telltale can disappear behind the sail about 10–20% of the time, indicating effective trim without excessive drag.
+Bag sejlet (læ)|Behind the sail (leeward)
+Storskødet, kickstrap eller hækstag er halet for hårdt hjem i forhold til vinden, så toppen af sejlet "lukker" og skaber turbulens og unødig krængning.|The mainsheet, vang or backstay is too tight for the wind, closing the upper leech and creating turbulence and unnecessary heel.
+Slæk en smule på storskødet eller kickstrap, så toppen af sejlet åbner op (|Ease the mainsheet or vang slightly so the top of the sail opens (
+twister|twists
+), indtil tråden igen strømmer bagud.|), until the telltale streams aft again.
+Bommen løfter sig for meget (ofte på halvvind og rum skøder), så toppen af storsejlet mister facon og spilder kraft.|The boom rises too far, often on a beam or broad reach, allowing the top of the mainsail to lose shape and spill power.
+Stram kickstrap (eller hal lidt hjem i skødet), så agterliget bliver mere ret og tråden falder til ro.|Tighten the vang (or trim the sheet slightly) so the leech straightens and the telltale settles.
+Illustrationerne viser den øverste agterligstråd skematisk. På Grace bruges især storskødet og kickstrap til at styre twist. Hækstagets virkning afhænger af riggen; justér kun inden for riggens tilladte belastning.|Illustrations show the upper leech telltale schematically. On Grace the mainsheet and vang primarily control twist. Backstay effects depend on the rig; adjust within permissible rig loads.
+Hvis|If
+bliver luvgirig eller krænger for meget|develops weather helm or heels too far
+Slæk storskødet lidt i pustet.|Ease the mainsheet slightly in gusts.
+Lad bommen gå kontrolleret mod læ, så krængningen og rortrykket aftager. Undgå ukontrolleret bomning på rum kurs.|Let the boom move to leeward in a controlled manner to reduce heel and helm pressure. Avoid uncontrolled gybes on broad courses.
+Hal bomudhalet hjem.|Tighten the outhaul.
+Gør storsejlet fladere, især nederst. På bidevind: slæk om nødvendigt kicking strap lidt, så agterliget kan åbne. På rum kurs: hold bomløftet under kontrol med kicking strap; lad ikke bommen slå op.|Flatten the mainsail, especially low down. Close-hauled, ease the vang slightly if needed to open the leech. On broad courses, control boom lift with the vang.
+Reb, hvis båden fortsat krænger eller er tung på roret.|Reef if the boat still heels excessively or has heavy helm.
+Brug det foreslåede reb som udgangspunkt og gå til næste mærke ved behov. Find en sikker kurs, aflast storsejlet, og rul det ind med kontrolleret modhold i udhalet efter Seldéns anvisning. Tving aldrig rullesystemet.|Use the suggested reef as a starting point and move to the next mark if needed. Find a safe course, unload the mainsail and furl with controlled outhaul tension according to Seldén. Never force the furling system.
+Afbalancér fokken.|Balance the jib.
+Slæk fokkeskødet lidt, så ticklers igen står roligt. Hvis sejlarealet stadig er for stort, reducér fokken efter Furlex-instruktionen og kontrollér balancen igen.|Ease the jib sheet slightly until the telltales settle. If there is still too much sail, reduce the jib according to Furlex instructions and check balance again.
+Kontrollér resultatet.|Check the result.
+Båden skal kunne holde kursen med let rortryk og håndterbar krængning. Hvis ikke, reducér sejl yderligere eller afbryd sejladsen, når det kan ske sikkert.|The boat should hold course with light helm pressure and manageable heel. Otherwise reduce sail further or discontinue the voyage when safe.
+Trimfunktioner ombord på|Trim controls aboard
+Rullestorsejl:|Furling mainsail:
+Udhalet regulerer især dybden nederst. Skødet styrer sejlets vinkel, og kicking strap (rodvang) styrer bomløft og dermed twist, især når skødet er slækket. Faldet kan kun bruges til fintrim af facon med sejlet helt ude; følg mastens manual. Ingen løjgang.|The outhaul mainly adjusts lower sail depth. The sheet controls sail angle, and the vang controls boom lift and thus twist, especially with the sheet eased. The halyard can fine-tune shape only with the sail fully deployed; follow the mast manual. No traveller.
+Selvslående fok:|Self-tacking jib:
+Brug skødet og moderat faldtrim. Hvis skødebarmen har flere huller, kan et lavere/forreste hul åbne toppen mere og et højere/agterste hul lukke den; kontrollér det konkrete beslag. Ændr kun placering, når sejlet er aflastet. Ingen justerbar skødevogn. Hækstag justeres kun, hvis det kan reguleres på båden, inden for riggens tilladte belastning.|Use the sheet and moderate halyard trim. If the clew has multiple holes, a lower/forward hole can open the top more and a higher/aft hole close it; check the fitting. Change only with the sail unloaded. No adjustable sheet car. Adjust the backstay only if the boat has an adjustable one, within rig load limits.
+Separat rullesejl til egnede kurser i lettere vind. Følg sejlmagerens vind- og kursgrænser for netop dette sejl og dets rullesystem. Guiden fastsætter ikke en grænse.|Separate furling sail for suitable courses in lighter wind. Follow the sailmaker's wind and course limits for this sail and furling system. This guide does not establish a limit.
+Sejlmagernes vejledninger beskriver trim efter vind, kurs og sø. Brug producentens manual til rulning og betjening. Appens rebmærker og vindgrænser er bådens vejledende udgangspunkter.|Sailmaker guides describe trim for wind, course and sea state. Follow manufacturer manuals for furling and operation. Reef marks and wind limits in the app are indicative starting points.
+Trim af tursejl efter kurs og tilsyneladende vind. Serien forklarer, hvad de enkelte liner gør.|Cruising sail trim by course and apparent wind. Explains the purpose of each control line.
+Illustreret vejledning til sejldybde, twist og sejltrim.|Illustrated guide to sail depth, twist and trim.
+Brug ticklers til at vurdere facon og skødevinkel. På en selvslående fok ændres skødevinklen ved skødebarmen.|Use telltales to assess shape and sheeting angle. On a self-tacking jib adjust the angle at the clew.
+Rullestorsejl, skøde, fald, bomudhal og rodvang. Dansk.|Furling mainsail, sheet, halyard, outhaul and vang. Danish.
+Skødning, ticklers og facon på forskellige kurser. Dansk.|Sheeting, telltales and sail shape on different courses. Danish.
+Trim i let og frisk vind, på fladt vand og i krap sø.|Trim in light and fresh wind, flat water and choppy seas.
+Hvordan de enkelte liner ændrer storsejlets dybde og twist.|How individual control lines change mainsail depth and twist.
+Seldén · Rullemast, betjening og rebning|Seldén · Furling mast, operation and reefing
+Manual for type RA. Match manualen med mastens type ombord.|Type RA manual. Match it to the mast type on board.
+Seldén · Furlex 204S og 304S|Seldén · Furlex 204S and 304S
+Kontrolleret ind- og udrulning samt rebning af forsejlet.|Controlled furling, unfurling and reefing of the headsail.
+Bartels · Rullesystemer til Code 0|Bartels · Code 0 furling systems
+Producentens beskrivelse af systemet og forskellen på Code 0 og gennaker.|Manufacturer's description of the system and differences between Code 0 and gennaker.
+· B&G V50 VHF med DSC|· B&G V50 VHF with DSC
+Ved alvorlig og overhængende fare for personer eller fartøj:|In grave and imminent danger to persons or a vessel:
+Send DSC-nødkald og MAYDAY på VHF kanal 16. Hvis VHF ikke er tilgængelig, ring 112. Oplys din aktuelle GPS-position. Hold roen.|Send a DSC distress alert and MAYDAY on VHF channel 16. If VHF is unavailable, call 112. Give your current GPS position. Stay calm.
+Alvorlig og overhængende fare|Grave and imminent danger
+Hastende hjælp|Urgent assistance
+Assistance uden akut fare|Assistance without immediate danger
+Udfyld de manglende bådoplysninger under|Complete the missing vessel information under
+Positionen hentes automatisk, når siden åbnes. Tillad placering i browseren, hvis du bliver spurgt. Kontrollér altid med bådens GPS.|Position is obtained automatically when the page opens. Allow location access if prompted. Always check against the boat's GPS.
+Kortet vises, når en aktuel position er tilgængelig.|The map appears when a current position is available.
+Kortbredde 64 km|Map width 64 km
+Oversigtskort · ikke til navigation · Natural Earth|Overview map · not for navigation · Natural Earth
+Åbn detaljeret kort ↗|Open detailed map ↗
+Nød|Distress
+Alvorlig og overhængende fare – øjeblikkelig hjælp nødvendig.|Grave and imminent danger – immediate assistance required.
+Send DSC-nødkald|Send DSC distress alert
+Løft dækslet over den røde DISTRESS-knap.|Lift the cover over the red DISTRESS button.
+Hvis tiden tillader det: tryk kort, vælg nødart, bekræft med ENT.|If time permits: press briefly, select the nature of distress and confirm with ENT.
+Hold DISTRESS inde ca. 3 sekunder, til radioen sender nødkaldet. Hvis tiden er knap, hold direkte inde for uspecificeret nødkald.|Hold DISTRESS for about 3 seconds until the radio sends the distress alert. If time is short, hold directly for an unspecified distress alert.
+Send MAYDAY på kanal 16 · HI|Send MAYDAY on channel 16 · HI
+Tryk sendeknappen ind|Press the transmit button
+· Hold den, mens du taler.|· Hold it while speaking.
+Slip sendeknappen|Release the transmit button
+Afvent svar|Await a response
+Lyt på kanal 16, besvar spørgsmål og følg anvisningerne. Gentag nødkaldet, hvis der ikke kommer svar.|Listen on channel 16, answer questions and follow instructions. Repeat the distress call if no response is received.
+Ilmelding|Urgency call
+Haster, men der er ikke alvorlig og overhængende fare. Hvis der er alvorlig og overhængende fare og behov for øjeblikkelig hjælp: MAYDAY.|Urgent, but no grave and imminent danger. In grave and imminent danger requiring immediate help: MAYDAY.
+DSC-ilkald, hvis muligt|DSC urgency alert if possible
+Brug 'CALL/MENU' → 'ALL SHIPS' → 'URGENCY'. Brug ikke 'DISTRESS'-knappen.|Use 'CALL/MENU' → 'ALL SHIPS' → 'URGENCY'. Do not use the 'DISTRESS' button.
+Vælg relevant arbejdskanal manuelt, og bekræft med ENT. Følg radioens anvisninger.|Select the relevant working channel manually and confirm with ENT. Follow the radio instructions.
+Ilmelding over VHF|VHF urgency call
+Efter DSC-ilkald: send talemeldingen på den arbejdskanal, der blev angivet i DSC-kaldet. Uden DSC kan du indlede kontakten til Lyngby Radio eller alle skibe på kanal 16 og følge anvisninger om kanalskift.|After a DSC urgency alert, transmit the voice message on the working channel specified in the alert. Without DSC, initiate contact with Lyngby Radio or all ships on channel 16 and follow channel-change instructions.
+Lyt, svar og følg anvisningerne. Hold radioen klar.|Listen, answer and follow instructions. Keep the radio ready.
+Assistance til søs|Assistance at sea
+Fx motorstop eller grundstødning, hvor der ikke er fare for personer eller fartøj. Kontakt nærmeste station.|For example engine failure or grounding without danger to persons or vessel. Contact the nearest station.
+Afventer GPS-position. DSRS Lynæs dækker Isefjord og Roskilde Fjord.|Awaiting GPS position. DSRS Lynæs covers Isefjord and Roskilde Fjord.
+Find andre DSRS-stationer|Find other DSRS stations
+Oplys position, problem, antal personer, bådtype og kontaktoplysninger. Ved fare: brug nødproceduren ovenfor.|Provide position, problem, number of persons, boat type and contact details. In danger, use the distress procedure above.
+Lyngby Radio og redning|Lyngby Radio and rescue
+Lyngby Radio · indledende VHF-kontakt|Lyngby Radio · initial VHF contact
+Kanal 16|Channel 16
+Andre maritime henvendelser: Søværnets Operationscenter|Other maritime enquiries: Navy Operations Centre
+Akut livsfare uden VHF|Immediate danger to life without VHF
+Hold telefonen og VHF opladet. Oplys altid position og følg anvisninger fra redningstjenesten.|Keep phone and VHF charged. Always give your position and follow rescue service instructions.
+Rutinekald til Lyngby Radio · eksempel|Routine call to Lyngby Radio · example
+Indled på kanal 16. Dette er et almindeligt opkald, ikke en nød- eller ilmelding. I eksemplet tildeler Lyngby Radio kanal 63 (fx Vejby). Brug altid den arbejdskanal, operatøren anviser.|Begin on channel 16. This is a routine call, not a distress or urgency call. In the example Lyngby Radio assigns channel 63 (e.g. Vejby). Always use the working channel assigned by the operator.
+Hvem|Who
+Hvad der siges|What is said
+Begge skifter til kanal 63.|Both switch to channel 63.
+Kanal 63 er kun et eksempel.|Channel 63 is only an example.
+Se Lyngby Radios arbejdskanaler hos Forsvaret.|See Lyngby Radio's working channels at the Danish Defence website.
+DSRS stationer|DSRS stations
+Forsvaret: Lyngby Radio|Danish Defence: Lyngby Radio
+Vind (m/s) · markører under aksen|Wind (m/s) · markers below the axis
+Sejladsens vejrudsigt (maks.)|Voyage forecast (max.)
+Vedligeholdelsesbog|Maintenance book
 `.trim().split('\n').map(s=>s.split('|')));
  const statusFields=new Set(['data-status','storage-mode-status','local-storage-size','persistent-storage-status','recovery-status','backup-count','backup-last','project-backup-last','settings-backup-status','backup-reminder-text','trip-sync-status','trip-sync-summary','trip-sync-scope']);
  const statusPhrases=[
@@ -629,7 +763,7 @@ DMI's historiske værdier for hele klokketimer. Et punkt ved kl. 21 viser period
   if(!safe(node))return;
   const p=node.parentElement,old=nodes.get(node);let da=node.nodeValue;
   if(old&&da===old.last)da=old.da;
-  else if(!initial&&!old&&!p.matches('button,label,h1,h2,h3,h4,summary,legend,th,option,[data-en]')&&!p.closest('button,label,summary,legend,th')&&!statusFields.has(p.id))return;
+  else if(!initial&&!old&&!p.matches('button,label,h1,h2,h3,h4,summary,legend,th,option,[data-en]')&&!p.closest('button,label,summary,legend,th')&&!statusFields.has(p.id)&&!(p.closest('#view-trim,#view-calendar,#view-safety,.wind-unified,.start-wind-distribution')&&dictionary.has(da.trim())))return;
   const option=p.closest('option');
   if(option&&!option.hasAttribute('value'))option.setAttribute('value',da.trim());
   const explicit=p.childNodes.length===1?p.dataset.en:null;
@@ -643,7 +777,7 @@ DMI's historiske værdier for hele klokketimer. Et punkt ved kl. 21 viser period
   let m=attrs.get(e);if(!m){m={};attrs.set(e,m);}
   const old=m[key];let da=value;
   if(old&&old.last===value)da=old.da;
-  else if(!initial&&!old)return;
+  else if(!initial&&!old&&!dictionary.has(da.trim()))return;
   const next=prefs.language==='en'?translate(da):da;
   m[key]={da,last:next};if(next!==value)e.setAttribute(key,next);
  }

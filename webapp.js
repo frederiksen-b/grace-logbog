@@ -131,7 +131,11 @@ async function showUpdateConfirmation() {
       || !Number.isFinite(update.at) || Date.now() - update.at > 5 * 60 * 1000) return;
   get('update-previous-version').textContent = update.from;
   get('update-current-version').textContent = appVersion;
-  get('update-completed').showModal();
+  // Do not restore the scroll position of the update settings page.
+  if ('scrollRestoration' in history) history.scrollRestoration='manual';
+  const resetScroll=()=>window.scrollTo({top:0,left:0,behavior:'instant'});
+  resetScroll();get('update-completed').showModal();
+  get('update-completed').addEventListener('close',()=>{resetScroll();requestAnimationFrame(resetScroll);},{once:true});
 }
 void showUpdateConfirmation();
 
@@ -164,7 +168,7 @@ checkUpdate.addEventListener('click', () => void checkForUpdate(false));
 sidebarUpdate.addEventListener('click', () => {
   if (!window.confirm('Vil du kontrollere, om der er en ny version, og opdatere appen, hvis der er en?')) return;
   document.querySelector('nav [data-view="help"]').click();
-  checkUpdate.scrollIntoView({block:'center'});
+  window.scrollTo({top:0,left:0,behavior:'instant'});
   void checkForUpdate(true);
 });
 
@@ -219,5 +223,6 @@ if (canUpdate) serviceWorkers.addEventListener('controllerchange', () => {
   if (!applyingUpdate) return;
   applyingUpdate = false;
   clearTimeout(activationTimer);
+  if ('scrollRestoration' in history) history.scrollRestoration='manual';
   location.reload();
 });
