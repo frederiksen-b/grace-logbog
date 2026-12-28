@@ -4720,8 +4720,12 @@ function renderRecents(reset=false){
  $('recent-wrap').hidden=true;
  renderRecentPlaces($('recent-arr-wrap'),recentValues('arr'),place=>selectTripPlace('arr',place));
  syncArrivalRecents(reset);
- const points=recentValues('via');
- renderRecentPlaces($('recent-via-wrap'),points,place=>selectTripPlace('via',place));
+ const points=recentValues('via'),legacyRecent=$('recent-via-wrap');
+ // On completion/edit, waypoints have their own editor. Never offer shortcuts
+ // that populate the hidden legacy via field (which unified saving ignores).
+ if(quickPhase==='finish'||form.dataset.unifiedVia==='true'){
+  legacyRecent.hidden=true;legacyRecent.open=false;legacyRecent.querySelector('.recent-list').replaceChildren();
+ }else renderRecentPlaces(legacyRecent,points,place=>selectTripPlace('via',place));
  renderRecentPlaces($('cockpit-recent-point'),points,cockpitPlaceCapture.select);
  for(const row of $('waypoint-rows').children)row.waypoint.renderRecents(points);
  const observations=recentMeasurementPlaces();

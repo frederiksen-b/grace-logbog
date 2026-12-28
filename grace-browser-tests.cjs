@@ -566,12 +566,26 @@ const eventually=async (fn,msg,timeout=20000)=>{
   assert.equal(await evaluate('document.querySelector("#quick-wind-dialog").open'),false);
   assert.ok(await evaluate('document.querySelector("#cockpit-points .route-step").textContent.includes("°")'),'Departure should show coordinates');
   console.log('PASS gust validation and conversion, departure coordinates, current release metadata and blank sidebar expansion');
+  // A registered waypoint produces a real recent-place candidate. It must remain
+  // in the completion editor, without the redundant legacy via shortcuts.
+  await click('cockpit-point-add');
+  await evaluate(`(()=>{const e=document.querySelector('#cockpit-entry-place');e.value='Holbæk Havn';e.dispatchEvent(new Event('input',{bubbles:true}));document.querySelector('#cockpit-entry-form').requestSubmit();})()`);
+  await eventually(async()=>{const data=await read();return data?.entries?.[0]?.routePoints?.length===1;},'Underway waypoint did not save');
+  await eventually(()=>evaluate('!document.querySelector("#cockpit-entry-dialog").open'),'Underway waypoint editor did not close');
   await click('cockpit-finish');
+  const finishWaypoint=await evaluate(`(()=>{const q=s=>document.querySelector(s),recent=q('#recent-via-wrap'),rows=q('#waypoint-rows');return {legacyHidden:recent.hidden&&!recent.open&&!recent.querySelector('.recent-list').children.length&&recent.getClientRects().length===0,rows:rows.children.length,name:rows.querySelector('.waypoint-row input[type=text]')?.value,addVisible:q('#waypoint-add').getClientRects().length>0};})()`);
+  assert.ok(finishWaypoint.legacyHidden&&finishWaypoint.addVisible);assert.equal(finishWaypoint.rows,1);assert.match(finishWaypoint.name,/Holbæk Havn/);
+  await click('waypoint-add');
+  assert.ok(await evaluate(`(()=>{const rows=document.querySelector('#waypoint-rows'),recent=document.querySelector('#recent-via-wrap');return rows.children.length===2&&recent.hidden&&rows.lastElementChild.querySelector('.recent-list button')?.textContent.includes('Holbæk Havn');})()`),'New waypoint editor must retain its own recent place suggestions');
+  await evaluate('document.querySelector("#waypoint-rows").lastElementChild.querySelector(":scope > button").click()');
+  assert.equal(await evaluate('document.querySelector("#waypoint-rows").children.length'),1);
+  console.log('PASS voyage completion hides legacy via shortcuts and preserves registered waypoints and Add place');
   assert.equal(await evaluate('document.querySelector("#meter-end-same")'),null);assert.equal(await evaluate('document.querySelector("#meterEnd").readOnly'),false);
   await click('trip-save');
   await eventually(async()=>{const data=await read();return data?.entries?.length===1&&!data.entries[0].quickActive&&!!data.entries[0].arrive;},'Finish voyage was not saved: '+await evaluate('document.querySelector("#form-error").textContent'),5000);
   await eventually(()=>evaluate('!document.querySelector("#trip-dialog").open && !document.querySelector("#app-shell").inert'),'Finish commit did not finish');
   const completed=await read(),tripId=completed.entries[0].id;
+  assert.equal(completed.entries[0].routePoints?.length,1);assert.equal(completed.entries[0].routePoints[0].name,'Holbæk Havn');
   // Actual backup archive must contain both kinds of records before corruption.
   const inspectArchive='(async()=>await GraceStorageRecovery.create(indexedDB,()=>localStorage.getItem('+JSON.stringify(key)+')).read())()';
   await eventually(async()=>{const archived=await evaluate(inspectArchive);const data=archived.current&&JSON.parse(archived.current.raw);return data?.entries?.[0]?.id===tripId&&!data.entries[0].quickActive&&data.refuels.length===1;},'A complete recovery copy was not committed');
