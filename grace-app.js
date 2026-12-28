@@ -592,10 +592,10 @@ function forecastBiasText(bias){
  // Bias uses the same convention as the graph: forecast minus measured.
  // Near zero at the displayed precision is balanced on average, not necessarily accurate.
  const magnitude=fixed1(Math.abs(bias));
- if(magnitude==='0,0')return 'I gns. 0,0 m/s afvigelse';
- return 'I gns. '+magnitude+' m/s '+(bias>0?'for høj':'for lav');
+ if(magnitude==='0,0')return 'DMI-vejrudsigten var i gns. hverken for høj eller for lav (afrundet)';
+ return 'DMI-vejrudsigten var i gns. '+magnitude+' m/s '+(bias>0?'for høj':'for lav');
 }
-function forecastMeanErrorText(mean){return 'Gns. fejl uanset retning: '+unit1(mean,'m/s');}
+function forecastMeanErrorText(mean){return 'Gns. absolut afvigelse: '+unit1(mean,'m/s');}
 function buildForecastQualityCell(e,spec){
  const cell=el('td','forecast-quality');
  if(!e.arrive){cell.append(el('span','small','Afventer afslutning'));return cell;}
@@ -666,7 +666,7 @@ function renderLog(){
  heading.hidden=!spec&&!metric;
  if(spec){
   const name=spec.metric==='gust'?'Vindstød':'Vindhastighed';
-  const measure=spec.field==='bias'?'I gns. for høj / lav':'Gns. fejl uanset retning';
+  const measure=spec.field==='bias'?'Vejrudsigten i gns. for høj / lav':'Gns. absolut afvigelse';
   heading.replaceChildren(document.createTextNode('Vejrudsigtens afvigelse'),el('div','small',name+' · '+measure));
  }else if(metric)heading.textContent=metric.label;
  for(const [id,selected] of [[heading.id,!!(spec||metric)],['log-date-heading',dateSort],['log-distance-heading',sort==='distance'],['log-engine-heading',sort==='engineHours'],['log-fuel-heading',sort==='fuelUsed']]){
@@ -680,7 +680,7 @@ function renderLog(){
  if(dateSort)mixed.sort((a,b)=>(sort==='asc'?1:-1)*a.at.localeCompare(b.at));else mixed.splice(list.length,fills.length,...fills.sort((a,b)=>b.at.localeCompare(a.at)).map(r=>({at:r.at,refuel:r})));
  
  showStats($('log-stats'),GraceLog.aggregate(list));
- $('result-count').textContent=(list.length===entries.length?sejladsCount(list.length)+' i logbogen':list.length+' af '+sejladsCount(entries.length))+(fills.length?' · '+fills.length+' selvstændige optankninger'+(!dateSort?' (sidst i denne sortering)':''):'')+(GraceLog.forecastSortMetric(sort)?' · '+(GraceLog.forecastSortSpec(sort).field==='bias'?'I gns. for høj / lav':'Gns. fejl uanset retning')+' for '+(GraceLog.forecastSortMetric(sort)==='gust'?'vindstød':'vindhastighed')+' ('+(GraceLog.forecastSortSpec(sort).field==='bias'?(GraceLog.forecastSortSpec(sort).ascending?'for lav → for høj':'for høj → for lav'):(GraceLog.forecastSortSpec(sort).ascending?'mindst fejl først':'størst fejl først'))+'); sejladser uden sammenlignelige data sidst.':sort.startsWith('dmi-')?' · DMI-stationens historiske timeværdier; sejladser uden data sidst.':!['desc','asc'].includes(sort)?' · Sejladser uden registreret værdi sidst.':'');
+ $('result-count').textContent=(list.length===entries.length?sejladsCount(list.length)+' i logbogen':list.length+' af '+sejladsCount(entries.length))+(fills.length?' · '+fills.length+' selvstændige optankninger'+(!dateSort?' (sidst i denne sortering)':''):'')+(GraceLog.forecastSortMetric(sort)?' · '+(GraceLog.forecastSortSpec(sort).field==='bias'?'Vejrudsigten i gns. for høj / lav':'Gns. absolut afvigelse')+' for '+(GraceLog.forecastSortMetric(sort)==='gust'?'vindstød':'vindhastighed')+' ('+(GraceLog.forecastSortSpec(sort).field==='bias'?(GraceLog.forecastSortSpec(sort).ascending?'for lav → for høj':'for høj → for lav'):(GraceLog.forecastSortSpec(sort).ascending?'mindst fejl først':'størst fejl først'))+'); sejladser uden sammenlignelige data sidst.':sort.startsWith('dmi-')?' · DMI-stationens historiske timeværdier; sejladser uden data sidst.':!['desc','asc'].includes(sort)?' · Sejladser uden registreret værdi sidst.':'');
  const rows=document.createDocumentFragment();$('tablewrap').hidden=mixed.length===0;$('empty-view').hidden=mixed.length!==0;
  $('empty-title').textContent=entries.length||refuels.length?'Ingen registreringer matcher':'Logbogen er klar';
  $('empty-text').textContent=entries.length||refuels.length?'Prøv at ændre søgningen eller årstallet.':'Registrér din første tur for at opbygge en sejlads- og motorhistorik for '+GraceVessel.name+'.';
@@ -1231,7 +1231,7 @@ function renderAnnualForecastChart(list,quality,year,trip=null,periodId='',clear
   button.onclick=()=>{chart.dataset.errorMode=button.dataset.errorMode;renderAnnualForecastChart(list,quality,year,trip,periodId);};
  }
  const metricType=values?(errorMode==='gust-values'?'Vindstød':'Middelvind'):'Prognosefejl';
- const suffix=signed?' · gns. med fortegn':values?' · måling og prognose':' · gns. fejl uanset retning';
+ const suffix=signed?' · gns. med fortegn':values?' · måling og prognose':' · gns. absolut afvigelse';
  $('annual-forecast-chart-title').textContent=trip?metricType+' pr. time · '+tripDateWithCrew(trip)+' · '+routeText(trip):byPeriod?'Prognosefejl pr. sejlads · '+parent.label+suffix:year?'Prognosefejl pr. måned i '+year+suffix:'Prognosefejl pr. år'+suffix;
  const interaction=trip?'Vælg en time for at se de bagvedliggende værdier.':byPeriod?'Vælg en sejlads i grafen, og vis fejlene time for time.':'Vælg en periode i grafen for at se dens sejladser.';
  const explanation=values?'Sammenlign den målte vind med vejrudsigtens værdi for hver hel klokketime.':signed?'DMI-vejrudsigt minus DMI-måling. Positiv: for høj. Negativ: for lav. Over- og undervurderinger kan udligne hinanden i gennemsnittet. De stiplede linjer viser det valgte niveaus gennemsnit.':'Søjlerne viser den absolutte forskel mellem DMI-vejrudsigt og DMI-måling. De stiplede linjer viser gennemsnittene for det valgte niveau.';
@@ -3743,13 +3743,13 @@ function appendWindHistoryInfo(extras,w,dep=null,arr=null,withForecast=false,opt
   heading('Sådan læser du præcisionstallene',true);
   info.append(el('p','help','Tallene bygger kun på hele klokketimer, der ligger inden for afgang og ankomst, og hvor der findes både en DMI-måling og en tilsvarende værdi fra DMI-vejrudsigten. Delvise timer kan ikke opdeles præcist og indgår ikke.'));
   const precision=list(),bias=el('li');
-  bias.append(el('strong','','I gns. for høj / lav'),document.createTextNode(' '),el('em','','(vejrudsigt minus måling)'),document.createTextNode(' – Viser, om udsigten generelt over- eller undervurderer vinden:'));
+  bias.append(el('strong','','Vejrudsigten i gns. for høj / lav'),document.createTextNode(' '),el('em','','(vejrudsigt minus måling)'),document.createTextNode(' – Viser, om udsigten generelt over- eller undervurderer vinden:'));
   const signs=el('ul','precision-signs');
   signs.append(item('Plus (+)','Udsigten ligger i snit for højt.'),item('Minus (−)','Udsigten ligger i snit for lavt.'));
   const warning=el('li');warning.append(el('em','','Bemærk: '),document.createTextNode('For høje og for lave værdier udligner hinanden i dette tal.'));signs.append(warning);bias.append(signs);
-  precision.append(item('Gns. fejl uanset retning','Viser den gennemsnitlige afvigelse i de sammenlignelige timer, hvor alle forskelle regnes som positive tal. Jo tættere på 0, jo tættere ligger udsigten på målingerne.'),bias,item('Største absolutte forskel','Den største enkeltstående afvigelse (op eller ned) i én time under sejladsen.'));
+  precision.append(item('Gns. absolut afvigelse','Viser den gennemsnitlige afvigelse i de sammenlignelige timer, hvor alle forskelle regnes som positive tal. Jo tættere på 0, jo tættere ligger udsigten på målingerne.'),bias,item('Største absolutte forskel','Den største enkeltstående afvigelse (op eller ned) i én time under sejladsen.'));
   info.append(precision);
-  const example=el('p','measurement-example');example.append(el('strong','','Eksempel: '),document.createTextNode('Er udsigten 2 m/s for høj i én time (+2) og 2 m/s for lav i den næste (−2), bliver '),el('strong','','Gns. fejl uanset retning = 2 m/s'),document.createTextNode(', mens '),el('strong','','I gns. for høj / lav = 0 m/s'),document.createTextNode('.'));info.append(example);
+  const example=el('p','measurement-example');example.append(el('strong','','Eksempel: '),document.createTextNode('Er udsigten 2 m/s for høj i én time (+2) og 2 m/s for lav i den næste (−2), bliver '),el('strong','','Gns. absolut afvigelse = 2 m/s'),document.createTextNode(', mens '),el('strong','','Vejrudsigten i gns. for høj / lav = 0 m/s'),document.createTextNode('.'));info.append(example);
  }
  heading(bounds?'Datadækning og kilder':'Kilder',true);
  const coverage=list();
@@ -5454,14 +5454,6 @@ function renderHourlyForecastErrors(host,e,rows){
   button.append(plot,el('span','hourly-error-time',label));button.addEventListener('click',()=>{infoRow(r);for(const b of bars.children)b.setAttribute('aria-pressed',String(b===button));});bars.append(button);
  }
  chart.append(scale,bars);scroller.append(chart);section.append(scroller,details);const initial=errors.findIndex(r=>r.wind!==null||r.gust!==null);bars.children[initial].click();
- const stats=el('div','hourly-error-summary');
- for(const [key,label] of [['wind','Middelvind'],['gust','Vindstød']]){
-  const summary=GraceInsights.errorSummary(errors,key);
-  const card=el('div','hourly-error-summary-card');card.append(el('strong','',label),el('span','',summary.count?'Gns. absolut fejl '+unit1(summary.mae,'m/s')+' · Gns. med fortegn '+signedHour(summary.bias):'Ingen sammenlignelige timer'),el('span','small',summary.count?summary.over+' for høj · '+summary.under+' for lav · '+summary.equal+' ens (af '+summary.count+' timer)':''));
-  if(summary.max)card.append(el('span','small','Største afvigelse '+signedHour(summary.max[key])+' · '+GraceDmi.localTime(summary.max.at)));
-  stats.append(card);
- }
- section.append(stats);
  const sources=windGraphSourceInfo(e);
  section.append(el('p','small','Sammenligningen bruger kun hele klokketimer inden for sejladsen. Vindstød sammenlignes over samme time; forventet vindhastighed ved klokkeslættet sammenlignes med DMI’s timemiddel. Kilderne har forskellig placering ('+sources.forecast.title+' / '+sources.measured.title+'). Forskelle kan skyldes lokale forhold, modelopløsning, tidspunkt og stationens afstand. Grafen dokumenterer afvigelser, ikke den præcise årsag.'));
  host.append(section);
@@ -7107,7 +7099,7 @@ function forecastMetricExplanation(key){
  }
  if(key==='gust')copy.append(method);
  const metrics=el('p');
- metrics.append(el('strong','','Gns. fejl uanset retning'),document.createTextNode(' viser den gennemsnitlige forskel regnet som positive tal – jo tættere på 0, jo mindre afvigelse. '),el('strong','','I gns. for høj / lav'),document.createTextNode(' viser gennemsnittet af '),el('em','','vejrudsigt minus måling'),document.createTextNode(' ('),el('strong','','+'),document.createTextNode(' for høj, '),el('strong','','−'),document.createTextNode(' for lav), hvor over- og undervurderinger kan udligne hinanden.'));
+ metrics.append(el('strong','','Gns. absolut afvigelse'),document.createTextNode(' er gennemsnittet af afvigelsernes størrelse time for time (uden fortegn). Det er ikke forskellen mellem gennemsnitlig vejrudsigt og gennemsnitlig måling. Jo tættere på 0, jo mindre afvigelse. '),el('strong','','Vejrudsigten i gns. for høj / lav'),document.createTextNode(' viser gennemsnittet af '),el('em','','vejrudsigt minus måling'),document.createTextNode(' ('),el('strong','','+'),document.createTextNode(' for høj, '),el('strong','','−'),document.createTextNode(' for lav), hvor over- og undervurderinger kan udligne hinanden.'));
  const basis=el('p');basis.append(el('em','','Begge gennemsnit bruger kun hele klokketimer, der ligger helt inden for sejladsen, med både en måling og en udsigt.'));
  copy.append(metrics,basis);return copy;
 }
@@ -7143,9 +7135,10 @@ function renderAnalysisWindMetrics(host,e,rows){
  for(const [key,title] of [['gust','Vindstød'],['wind','Vindhastighed']]){
   const m=accuracy[key],group=el('section','analysis-wind-metric-group'),kpis=el('div','analysis-kpis');kpis.dataset.metric=key;
   const comparisonDetails=m.count?[
+   ['Beregnet time for time – ikke som forskel på gennemsnittene.','Calculated hour by hour – not as the difference between the averages.'],
    ['DMI-vejrudsigt (gns.): '+unit1(m.predictedMean,'m/s'),'DMI forecast (avg.): '+unit1(m.predictedMean,'m/s'),forecastDetail],
    ['DMI-måling (gns.): '+unit1(m.actualMean,'m/s'),'DMI observation (avg.): '+unit1(m.actualMean,'m/s'),stationDetail],
-   [forecastBiasText(m.bias),fixed1(Math.abs(m.bias))==='0,0'?'Average signed difference: 0.0 m/s':'On average '+unit1(Math.abs(m.bias),'m/s')+' too '+(m.bias>0?'high':'low')],
+   [forecastBiasText(m.bias),fixed1(Math.abs(m.bias))==='0,0'?'On average the DMI forecast was neither too high nor too low (rounded)':'The DMI forecast was on average '+unit1(Math.abs(m.bias),'m/s')+' too '+(m.bias>0?'high':'low')],
    [m.count+' sammenlignelig'+(m.count===1?' time':'e timer'),m.count+' comparable '+(m.count===1?'hour':'hours')]
   ]:[stationDetail,['Mangler sammenlignelige data','Missing comparable data']];
   const maxDetails=Number.isFinite(m.maxAt)?[
