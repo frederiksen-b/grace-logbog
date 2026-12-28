@@ -73,6 +73,21 @@ const eventually=async (fn,msg,timeout=20000)=>{
   await checkBanner('Logbook at 320px');
   await call('Emulation.setDeviceMetricsOverride',{width:1440,height:900,deviceScaleFactor:1,mobile:false});
   await checkBanner('Logbook at 1440px');
+  // The actual browser must preserve select values and local records when changing UI language.
+  await evaluate('document.querySelector("nav [data-view=help]").click()');
+  const modeBefore=await evaluate('document.querySelector("#import-mode").value');
+  await evaluate('(()=>{const e=document.querySelector("#app-language");e.value="en";e.dispatchEvent(new Event("change"))})()');
+  await eventually(()=>evaluate('document.documentElement.lang==="en" && document.querySelector("#view-help h1").textContent==="About Grace Companion"'),'English language not applied');
+  assert.equal(await evaluate('document.querySelector("#import-mode").value'),modeBefore);
+  assert.equal(await evaluate('document.querySelector("#app-version").textContent.trim()'),version);
+  await evaluate('(()=>{const e=document.querySelector("#app-display");e.value="night";e.dispatchEvent(new Event("change"))})()');
+  assert.equal(await evaluate('document.documentElement.dataset.display'),'night');
+  const gpx=await evaluate(`GraceGpx.parse('<gpx xmlns="http://www.topografix.com/GPX/1/1"><trk><trkseg><trkpt lat="55.7" lon="11.7"><time>2026-07-12T08:00:00Z</time></trkpt><trkpt lat="55.71" lon="11.71"><time>2026-07-12T08:10:00Z</time></trkpt></trkseg></trk></gpx>')`);
+  assert.equal(gpx.count,2);assert.ok(gpx.distance>0);
+  await evaluate('GracePreferences.apply({language:"da",display:"normal"})');
+  await eventually(()=>evaluate('document.documentElement.lang==="da" && document.querySelector("#view-help h1").textContent==="Om Grace Companion"'),'Danish language not restored');
+  await evaluate('document.querySelector("nav [data-view=log]").click()');
+  console.log('PASS language switching, unchanged import mode, night display and real GPX parsing');
   // All assets must be in the actual worker cache, before disabling network.
   await eventually(()=>evaluate('!!navigator.serviceWorker.controller'),'Service worker did not claim app',30000);
   const expected=fs.readFileSync(path.join(root,'sw.js'),'utf8').match(/const assets = (\[[^\n]+\])/)[1];

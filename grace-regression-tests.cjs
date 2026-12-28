@@ -33,7 +33,7 @@ if(process.argv.includes('--clock')){
  }
  console.log('PASS scoped offline navigation and query strings');
  // Real backup functions, with a fake DOM and fake local storage.
- const storage=new Map(),elements=new Map();let payload={entries:[{id:'sample'}],backupMeta:{changes:3},exportedAt:''},saved=false;
+ const storage=new Map(),elements=new Map([['app-version',{textContent:'3.6.4'}]]);let payload={entries:[{id:'sample'}],backupMeta:{changes:3},exportedAt:''},saved=false;
  const mock={crypto:webcrypto,TextEncoder,Uint8Array,localStorage:{getItem:k=>storage.get(k)||null,setItem:(k,v)=>storage.set(k,String(v)),removeItem:k=>storage.delete(k)},$:(id)=>{if(!elements.has(id))elements.set(id,{addEventListener(){}});return elements.get(id)},GraceVessel:{filename:'test'},GraceDmi:{localTime:x=>x},confirm:()=>true,download(){},toast(){},projectBackupSettings:()=>({example:true}),renderLastProjectBackup(){},renderBackupReminder(){},backupPayload:()=>({...payload,exportedAt:new Date().toISOString()}),persist:()=>{saved=true;return true}};
  vm.createContext(mock);
  vm.runInContext("let backupMeta={changes:3,lastExportAt:null,lastConfirmedAt:null};const emptyBackupMeta=(lastExportAt,lastConfirmedAt)=>({lastExportAt,lastConfirmedAt,changes:0});"+block("const backupReceiptPrefix=", "function mergeRecords("),mock);
@@ -41,7 +41,7 @@ if(process.argv.includes('--clock')){
  // Run real export; wait for its asynchronous receipt.
  run('exportBackup()');assert.equal(run('backupMeta.changes'),3);assert.equal(run('backupMeta.lastConfirmedAt'),null);
  for(let i=0;i<100&&!run('backupReceipts.json');i++)await new Promise(r=>setTimeout(r,5));
- assert.ok(run('backupReceipts.json.digest'));assert.ok(storage.get('grace-companion-backup-receipt-v1-json'));
+ assert.match(run('backupReceipts.json.name'),/^test-Companion-sikkerhedskopi-v3\.6\.4-.*\.json$/);assert.equal(run("backupFilename('test-projektbackup','zip','2026-12-28T10:00:00Z')"),'test-projektbackup-v3.6.4-2026-12-28T10-00-00.zip');assert.ok(run('backupReceipts.json.digest'));assert.ok(storage.get('grace-companion-backup-receipt-v1-json'));
  payload={...payload,entries:[{id:'sample'},{id:'new'}]};
  saved=false;await run("confirmPreparedBackup('json')");assert.equal(run('backupMeta.changes'),3);assert.equal(saved,false);
  assert.match(elements.get('backup-confirm-json-status').textContent,/ændret data/);
@@ -49,7 +49,7 @@ if(process.argv.includes('--clock')){
  await run("confirmPreparedBackup('json')");assert.equal(run('backupMeta.changes'),0);assert.equal(run('backupMeta.lastConfirmedAt'),'2026-12-28T10:00:00Z');assert.equal(saved,true);
  run('backupMeta.changes=2');
  await run("rememberPreparedBackup('zip','new.zip','2026-12-28T10:00:00Z',currentBackupContent('zip'))");
- await run("confirmPreparedBackup('zip')");assert.equal(run('backupMeta.changes'),2);assert.ok(storage.has('grace-companion-backup-receipt-v1-zip-confirmed'));
+ await run("confirmPreparedBackup('zip')");assert.equal(run('backupMeta.changes'),2);assert.ok(JSON.parse(storage.get('grace-companion-backup-receipt-v1-zip-confirmed')).settingsDigest);
  console.log('PASS backup preparation does not reset journal; changed content blocks confirmation; valid confirmation clears JSON journal only');
  // Ensure comparison excludes partially overlapping hourly measurement periods.
  const d='2026-07-12T07:30',a='2026-07-12T18:36',bounds=G.windHistoryBounds(d,a),pos={lat:55.7,lon:11.7};
@@ -58,6 +58,11 @@ if(process.argv.includes('--clock')){
  const trip={depart:d,arrive:a,from:'Testhavn',harbourPosition:pos,departureForecast:{kind:'archive',referenceAt:G.danishUtc(d),requested:pos,port:'Testhavn',rows},windHistory:{depart:d,arrive:a,points,stationName:'Teststation',stationId:'A'}};
  const acc=G.forecastAccuracy(trip);assert.equal(acc.total,10);assert.equal(acc.gust.count,10);assert.equal(acc.gust.max,1);
  console.log('PASS only complete hours contribute to forecast statistics');
+ const gpxContext={};vm.createContext(gpxContext);vm.runInContext(read('grace-gpx.js'),gpxContext);
+ const track=gpxContext.GraceGpx.summarise([[{lat:0,lon:0,at:0},{lat:0,lon:1,at:3600000}],[{lat:1,lon:10,at:7200000},{lat:1,lon:11,at:10800000}]]);
+ assert.ok(track.distance>119&&track.distance<121);assert.equal(track.segments,2);assert.equal(track.first,0);assert.equal(track.last,10800000);assert.equal(track.estimatedMaxSpeed,null);
+ assert.throws(()=>gpxContext.GraceGpx.summarise([[{lat:91,lon:0}]]),/koordinater/);
+ console.log('PASS GPX segment distance, time coverage and coordinate validation');
  // Check release coherence: all linked assets, manifest icons, offline cache and project backup.
  const swSource=read('sw.js'),tag=h.match(/grace-storage\.js\?v=([\d-]+)/)[1];
  const assetUrls=vm.runInContext('assets',sw);
