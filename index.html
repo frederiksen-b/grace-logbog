@@ -1023,7 +1023,7 @@ dialog{border:none;border-radius:16px;padding:0;width:min(760px,calc(100vw - 24p
 #grace-world-seasons #gs-selected-leg{padding:9px 14px;background:#d3e8ee;color:#15394b;font-weight:700;border-bottom:1px solid #a9c5cc;overflow-wrap:anywhere}
 #grace-world-seasons .plan-table tr.active-row th{background:#d3e8ee;box-shadow:inset 4px 0 #176780;border-radius:4px}
 #grace-world-seasons .plan-table tr.active-row th button{background:#176780;color:#fff;border-color:#176780}
-#grace-world-seasons .plan-table tr.active-row td{box-shadow:inset 0 2px #176780,inset 0 -2px #176780}
+#grace-world-seasons .plan-table tr.active-row td{box-shadow:none}
 .start-current-wind{padding:10px 12px;margin:6px 0 10px;border:1px solid #ccc9e2;border-radius:8px;background:#f3f1fa}
 .start-current-wind p{margin:4px 0 0}
 .current-wind-value{font-size:1.08rem;margin-top:4px}
@@ -1601,6 +1601,56 @@ dialog{border:none;border-radius:16px;padding:0;width:min(760px,calc(100vw - 24p
 @media(prefers-reduced-motion:reduce){.leech-optimal-tail,.leech-occasional,.leech-curl-tail,.leech-loose-tail{animation:none}.leech-optimal-tail{opacity:1}.leech-occasional{opacity:0}}
 .trim-leech-note{margin-top:5px}
 
+
+/* One compact comparison panel, no repeated readings. */
+.start-wind-overview{margin:6px 0 10px;padding:12px;border:1px solid #c9dde4;border-radius:8px;background:#edf5f8}
+.start-wind-overview:not(:has(#start-current-wind:not([hidden]),#start-forecast-wind:not([hidden]),#start-wind-history:not([hidden]))){display:none}
+.start-wind-overview-values{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,205px),1fr));gap:7px 18px}
+.start-wind-overview-values>div{padding:1px 5px 5px;margin:0;border:0;border-radius:0;background:transparent;min-width:0}
+.start-wind-overview-values>div[hidden],.start-wind-overview #start-wind-history[hidden]{display:none}
+.start-wind-overview .current-wind-value,.forecast-wind-value{font-size:1.04rem;line-height:1.35;margin-top:3px}
+.forecast-wind-value{color:#a44925;font-weight:700;font-size:1.22rem}
+.start-forecast-wind p{margin:4px 0 0}
+.start-wind-overview #start-wind-history{padding:8px 0 0;margin:5px 0 0;border:0;border-top:1px solid #c9dde4;border-radius:0;background:transparent}
+.start-wind-overview .start-wind-distribution{margin-top:5px}
+.start-wind-counts{margin-top:4px}
+/* Radio choices stay together and align left despite the form-wide input style. */
+#about-menu-settings #settings-position-format{gap:6px;width:100%}
+#about-menu-settings #settings-position-format legend{margin-bottom:5px}
+#about-menu-settings #settings-position-format label{display:flex;align-items:center;justify-content:flex-start;gap:9px;padding:9px 11px;border:1px solid #d5e0e3;border-radius:7px;background:#fff;line-height:1.3;min-width:0}
+#about-menu-settings #settings-position-format label:has(input:checked){border-color:#6e9eaf;background:#e9f4f7;color:#154759}
+#about-menu-settings .field #settings-position-format input[type=radio]{flex:0 0 16px;width:16px;height:16px;min-width:16px;min-height:16px;max-width:16px;margin:0;accent-color:#176780}
+#about-menu-settings #settings-position-format label:focus-within{outline:2px solid #176780;outline-offset:2px}
+/* Forecast exploration: absolute, signed and observed/predicted, scoped away from the speed chart. */
+#annual-forecast-chart{--forecast-plot-height:150px;--forecast-rail:94px}
+#annual-forecast-chart[data-drilldown]{--forecast-plot-height:176px}
+.annual-forecast-modes{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
+.annual-forecast-modes button[hidden]{display:none}
+.annual-forecast-modes button[aria-pressed=true]{background:#176780;color:#fff;border-color:#176780}
+#annual-forecast-chart .annual-forecast-chart-plot{padding-right:var(--forecast-rail);box-sizing:border-box}
+#annual-forecast-chart[data-mode-values] .annual-forecast-chart-plot{padding-right:0}
+#annual-forecast-chart .annual-forecast-chart-pair{position:relative;display:block;background:linear-gradient(to bottom,#aac3cb 1px,transparent 1px) top/100% 50% repeat-y}
+#annual-forecast-chart[data-mode-signed] .annual-forecast-chart-pair{background:linear-gradient(to bottom,#c4d4d9 1px,transparent 1px) top/100% 50% repeat-y}
+#annual-forecast-chart[data-mode-signed] .annual-forecast-chart-pair::after{content:"";position:absolute;left:0;right:0;top:50%;border-top:1px solid #718b95;pointer-events:none}
+#annual-forecast-chart .annual-forecast-chart-pair>span{position:absolute;width:min(34%,21px);height:var(--error-height);bottom:var(--bar-bottom);left:calc(50% - 1px);transform:translateX(-100%);border-radius:3px 3px 0 0}
+#annual-forecast-chart .annual-forecast-chart-pair>span+span{left:calc(50% + 1px);transform:none}
+#annual-forecast-chart .annual-forecast-chart-pair>span[data-negative]{border-radius:0 0 3px 3px}
+#annual-forecast-chart .annual-forecast-chart-pair>span:not([data-value]){visibility:hidden}
+#annual-forecast-chart .annual-forecast-chart-pair>span[data-zero]{min-height:2px}
+#annual-forecast-chart[data-mode-values] .annual-forecast-chart-pair>span:first-child{background:var(--forecast-wind-bar)}
+#annual-forecast-chart[data-mode-values] .annual-forecast-chart-pair>span+span{background:repeating-linear-gradient(135deg,#d5a96c 0,#d5a96c 3px,#f6ebd9 3px,#f6ebd9 6px);border:1px solid var(--forecast-gust-bar);border-bottom:0}
+#annual-forecast-chart[data-mode-values] .annual-forecast-chart-legend span:first-child::before{background:var(--forecast-wind-bar)}
+#annual-forecast-chart[data-mode-values] .annual-forecast-chart-legend span+span::before{background:repeating-linear-gradient(135deg,#c2945a 0,#c2945a 3px,#f6ebd9 3px,#f6ebd9 6px);border:1px solid var(--forecast-gust-bar)}
+#annual-forecast-reference{right:0;z-index:2}
+#annual-forecast-reference .forecast-ref-line{position:absolute;left:0;right:calc(var(--forecast-rail) - 5px);bottom:var(--annual-error);border-top:1.5px dashed var(--reference-color)}
+#annual-forecast-reference .forecast-ref-label{position:absolute;right:2px;left:auto;bottom:var(--label-position);transform:translateY(50%);white-space:nowrap;border:0;font:650 .75rem system-ui,sans-serif;color:var(--reference-color);padding:2px 4px;background:#fff;border-radius:4px;font-variant-numeric:tabular-nums}
+.annual-forecast-detail-action{display:flex;gap:6px 14px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.annual-forecast-detail-action>p{flex:1 1 270px;line-height:1.45}
+.annual-forecast-detail-action>button[hidden]{display:none}
+#annual-forecast-chart .annual-forecast-chart-bars[data-by-trip]{grid-template-columns:repeat(var(--period-count,1),minmax(54px,1fr))}
+#annual-forecast-chart .annual-forecast-chart-bars[data-by-hour]{grid-template-columns:repeat(var(--period-count,1),minmax(48px,1fr))}
+@media(max-width:540px){#annual-forecast-chart{--forecast-rail:84px;--forecast-plot-height:136px}#annual-forecast-chart[data-drilldown]{--forecast-plot-height:156px}.annual-forecast-modes .button{font-size:.76rem}.annual-forecast-detail-action>button{margin-top:2px}}
+
 </style>
 </head>
 <body>
@@ -1630,7 +1680,7 @@ dialog{border:none;border-radius:16px;padding:0;width:min(760px,calc(100vw - 24p
     <button type="button" data-view="data"><span class="nav-icon" aria-hidden="true">⇩</span><span id="backup-nav-alert" class="backup-nav-alert" aria-label="Sikkerhedskopi anbefales" title="Sikkerhedskopi anbefales" hidden>!</span><span class="nav-label">Sikkerhedskopiering</span></button>
     <button type="button" data-view="help"><span class="nav-icon" aria-hidden="true">ⓘ</span> <span class="nav-label">Om appen</span></button>
   </nav>
-  <button type="button" class="sidefoot" id="sidebar-update" title="Søg efter en opdatering"><strong id="sidebar-companion" data-app-name>Grace Companion</strong><span class="offline"><span>Version <span id="app-version">3.5.125</span></span></span></button>
+  <button type="button" class="sidefoot" id="sidebar-update" title="Søg efter en opdatering"><strong id="sidebar-companion" data-app-name>Grace Companion</strong><span class="offline"><span>Version <span id="app-version">3.5.126</span></span></span></button>
 </aside>
 <main>
   <div id="storage-warning" class="notice error" role="alert" hidden></div>
@@ -1794,9 +1844,15 @@ dialog{border:none;border-radius:16px;padding:0;width:min(760px,calc(100vw - 24p
     </section>
     <section class="panel annual-forecast" aria-labelledby="annual-forecast-title">
       <h2 id="annual-forecast-title">Hvor godt ramte vejrudsigten?</h2>
-      <p class="small">Hver sammenlignelig time på sejladserne i det valgte tidsrum tæller lige meget. Timer uden både en DMI-måling og en værdi fra DMI-vejrudsigten udelades.</p>
+      <p class="small">Hver hel klokketime under sejladsen med både en DMI-måling og en vejrudsigt tæller lige meget.</p>
       <section id="annual-forecast-chart" class="annual-forecast-chart" aria-labelledby="annual-forecast-chart-title" hidden>
         <div class="annual-forecast-chart-heading"><h3 id="annual-forecast-chart-title"></h3><div id="annual-forecast-chart-actions" hidden><button type="button" class="button compact" id="annual-forecast-back">Tilbage til periodeoversigt</button><button type="button" class="button compact" id="annual-forecast-analysis">Vejranalyse</button></div></div>
+        <div class="annual-forecast-modes" role="group" aria-label="Vis prognosefejl som">
+          <button type="button" class="button compact" data-error-mode="absolute" aria-pressed="true">Fejlens størrelse</button>
+          <button type="button" class="button compact" data-error-mode="signed" aria-pressed="false">For høj / for lav</button>
+          <button type="button" class="button compact" data-error-mode="gust-values" aria-pressed="false" hidden>Vindstød: måling og prognose</button>
+          <button type="button" class="button compact" data-error-mode="wind-values" aria-pressed="false" hidden>Middelvind: måling og prognose</button>
+        </div>
         <p class="small" id="annual-forecast-chart-explanation"></p>
         <div id="annual-forecast-chart-legend" class="annual-forecast-chart-legend"></div>
         <div class="annual-forecast-chart-shell">
@@ -1808,7 +1864,7 @@ dialog{border:none;border-radius:16px;padding:0;width:min(760px,calc(100vw - 24p
             </div>
           </div>
         </div>
-        <p id="annual-forecast-chart-detail" class="small" role="status"></p>
+        <div class="annual-forecast-detail-action"><p id="annual-forecast-chart-detail" class="small" role="status"></p><button id="annual-forecast-drill" type="button" class="button compact" hidden></button></div>
       </section>
       <div id="annual-forecast-details" class="annual-forecast-detail-list"></div>
     </section>
@@ -2114,7 +2170,7 @@ dialog{border:none;border-radius:16px;padding:0;width:min(760px,calc(100vw - 24p
      <p class="small">Brug grundtrimmet som udgangspunkt, ikke som en sikker grænse for at sejle ud. Reb efter pustene, havets tilstand og besætningens erfaring. Hold øje med ændringer i vejr og sø, og følg Seldéns instruktion om rulning.</p>
    </section>
  </div>
- <div class="panel trim-feedback"><h2>Sejlenes feedback</h2><p class="small">Brug ticklers (uldtråde) og rortryk til at kontrollere trimmet.</p><h3 class="trim-feedback-heading">Fokkens ticklers</h3><div class="trim-feedback-grid"><article><svg class="trim-jib-illustration" viewBox="0 0 320 128" role="img" aria-label="Fok med begge ticklers strømmende bagud. Grøn på læsiden, rød på luvsiden. Snit set ovenfra viser vindretningen." xmlns="http://www.w3.org/2000/svg">
+ <div class="panel trim-feedback"><h2>Sejlenes feedback</h2><p class="small">Brug ticklers (uldtråde) og rortryk til at kontrollere trimmet.</p><h3 class="trim-feedback-heading">Fokkens ticklers</h3><p class="small">De små snit viser den tilsyneladende vind i forhold til fokkens profil. Vinklen ændres både af kursen og af skødningen.</p><div class="trim-feedback-grid"><article><svg class="trim-jib-illustration" viewBox="0 0 320 128" role="img" aria-label="Fok med begge ticklers strømmende bagud. Grøn på læsiden, rød på luvsiden. Snit set ovenfra viser en passende angrebsvinkel for den tilsyneladende vind." xmlns="http://www.w3.org/2000/svg">
   <path class="jib-sail" d="M92 8 Q63 58 18 115 Q110 119 207 115 Q154 69 92 8 Z"/>
   <path class="jib-seam" d="M66 54 Q106 64 145 62 M40 87 Q114 101 182 91"/>
   <path class="jib-luff" d="M92 8 Q63 58 18 115"/>
@@ -2126,14 +2182,16 @@ dialog{border:none;border-radius:16px;padding:0;width:min(760px,calc(100vw - 24p
   <circle cx="61" cy="71" r="3" fill="#304b59"/><circle cx="54" cy="89" r="3" fill="#304b59"/>
   <rect class="jib-inset-border" x="218" y="9" width="93" height="110" rx="5"/>
   <text class="jib-inset-title" x="264.5" y="23" text-anchor="middle">Set ovenfra</text>
-  <text class="jib-lee-label" x="269" y="43">Læ</text>
-  <path class="jib-section" d="M230 71 Q260 49 302 72"/>
-  <path d="M241 63 Q257 55 281 58" stroke="#20805f" stroke-width="1.8" fill="none" stroke-linecap="round"/>
-  <path d="M241 73 Q257 66 281 69" stroke="#ae4242" stroke-width="1.8" fill="none" stroke-linecap="round"/>
-  <text class="jib-luv-label" x="268" y="94">Luv</text>
-  <path class="jib-wind" d="M230 103 L245 82 M237 84 L245 82 L246 90"/>
-  <text class="jib-inset-title" x="238" y="113">Vind</text>
- </svg><h3>Begge tråde ligger vandret</h3><p>Behold grundtrimmet. Se efter god fremdrift og let rortryk.</p></article><article><svg class="trim-jib-illustration" viewBox="0 0 320 128" role="img" aria-label="Fok med rød luvtråd, der løfter sig, mens grøn lætråd strømmer bagud. Snit set ovenfra viser vindretningen." xmlns="http://www.w3.org/2000/svg">
+  <text class="jib-lee-label" x="274" y="43">Læ</text>
+  <path class="jib-section" d="M251 69 Q275 53 302 69"/>
+  <path d="M257 62 Q274 53 287 61" stroke="#20805f" stroke-width="1.8" fill="none" stroke-linecap="round"/>
+  <path d="M257 72 Q273 62 287 70" stroke="#ae4242" stroke-width="1.8" fill="none" stroke-linecap="round"/>
+  <text class="jib-luv-label" x="273" y="89">Luv</text>
+  <path class="jib-wind" style="stroke:#486f80;stroke-width:2.1" d="M224 89 L249 70 M245.7 77.2 L249 70 L241.2 71.3"/>
+  <text class="jib-inset-title" x="225" y="113">Vind</text>
+  <text class="jib-inset-title" x="269" y="107" text-anchor="middle">Passende</text>
+  <text class="jib-inset-title" x="269" y="116" text-anchor="middle">vinkel</text>
+ </svg><h3>Begge tråde ligger vandret</h3><p>Behold grundtrimmet. Se efter god fremdrift og let rortryk.</p></article><article><svg class="trim-jib-illustration" viewBox="0 0 320 128" role="img" aria-label="Fok med rød luvtråd, der løfter sig, mens grøn lætråd strømmer bagud. Snit set ovenfra viser en for lille angrebsvinkel: båden pines, eller fokken er skødet for løst." xmlns="http://www.w3.org/2000/svg">
   <path class="jib-sail" d="M92 8 Q63 58 18 115 Q110 119 207 115 Q154 69 92 8 Z"/>
   <path class="jib-seam" d="M66 54 Q106 64 145 62 M40 87 Q114 101 182 91"/>
   <path class="jib-luff" d="M92 8 Q63 58 18 115"/>
@@ -2145,14 +2203,16 @@ dialog{border:none;border-radius:16px;padding:0;width:min(760px,calc(100vw - 24p
   <circle cx="61" cy="71" r="3" fill="#304b59"/><circle cx="54" cy="89" r="3" fill="#304b59"/>
   <rect class="jib-inset-border" x="218" y="9" width="93" height="110" rx="5"/>
   <text class="jib-inset-title" x="264.5" y="23" text-anchor="middle">Set ovenfra</text>
-  <text class="jib-lee-label" x="269" y="43">Læ</text>
-  <path class="jib-section" d="M230 71 Q260 49 302 72"/>
-  <path d="M241 63 Q257 55 281 58" stroke="#20805f" stroke-width="1.8" fill="none" stroke-linecap="round"/>
-  <path d="M241 73 Q257 66 281 69" stroke="#ae4242" stroke-width="1.8" fill="none" stroke-linecap="round"/>
-  <text class="jib-luv-label" x="268" y="94">Luv</text>
-  <path class="jib-wind" d="M230 103 L245 82 M237 84 L245 82 L246 90"/>
-  <text class="jib-inset-title" x="238" y="113">Vind</text>
- </svg><h3>Tråden i luv løfter sig</h3><p><strong>Årsag:</strong> Du piner båden, eller fokken er skødet for løst.</p><p><strong>Handling:</strong> Fald lidt af, eller hal lidt hjem i skødet.</p></article><article><svg class="trim-jib-illustration" viewBox="0 0 320 128" role="img" aria-label="Fok med grøn lætråd, der løfter sig, mens rød luvtråd strømmer bagud. Snit set ovenfra viser vindretningen." xmlns="http://www.w3.org/2000/svg">
+  <text class="jib-lee-label" x="274" y="43">Læ</text>
+  <path class="jib-section" d="M251 69 Q275 53 302 69"/>
+  <path d="M257 62 Q274 53 287 61" stroke="#20805f" stroke-width="1.8" fill="none" stroke-linecap="round"/>
+  <path d="M257 72 Q273 62 287 70" stroke="#ae4242" stroke-width="1.8" fill="none" stroke-linecap="round"/>
+  <text class="jib-luv-label" x="273" y="89">Luv</text>
+  <path class="jib-wind" style="stroke:#486f80;stroke-width:2.1" d="M222 76 L249 70 M243.0 75.1 L249 70 L241.4 67.9"/>
+  <text class="jib-inset-title" x="225" y="113">Vind</text>
+  <text class="jib-inset-title" x="269" y="107" text-anchor="middle">For lille</text>
+  <text class="jib-inset-title" x="269" y="116" text-anchor="middle">vinkel</text>
+ </svg><h3>Tråden i luv løfter sig</h3><p><strong>Årsag:</strong> Du piner båden, eller fokken er skødet for løst.</p><p><strong>Handling:</strong> Fald lidt af, eller hal lidt hjem i skødet.</p></article><article><svg class="trim-jib-illustration" viewBox="0 0 320 128" role="img" aria-label="Fok med grøn lætråd, der løfter sig, mens rød luvtråd strømmer bagud. Snit set ovenfra viser en for stor angrebsvinkel: båden sejler for lavt, eller fokken er skødet for hårdt hjem." xmlns="http://www.w3.org/2000/svg">
   <path class="jib-sail" d="M92 8 Q63 58 18 115 Q110 119 207 115 Q154 69 92 8 Z"/>
   <path class="jib-seam" d="M66 54 Q106 64 145 62 M40 87 Q114 101 182 91"/>
   <path class="jib-luff" d="M92 8 Q63 58 18 115"/>
@@ -2164,13 +2224,15 @@ dialog{border:none;border-radius:16px;padding:0;width:min(760px,calc(100vw - 24p
   <circle cx="61" cy="71" r="3" fill="#304b59"/><circle cx="54" cy="89" r="3" fill="#304b59"/>
   <rect class="jib-inset-border" x="218" y="9" width="93" height="110" rx="5"/>
   <text class="jib-inset-title" x="264.5" y="23" text-anchor="middle">Set ovenfra</text>
-  <text class="jib-lee-label" x="269" y="43">Læ</text>
-  <path class="jib-section" d="M230 71 Q260 49 302 72"/>
-  <path d="M241 63 Q257 55 281 58" stroke="#20805f" stroke-width="1.8" fill="none" stroke-linecap="round"/>
-  <path d="M241 73 Q257 66 281 69" stroke="#ae4242" stroke-width="1.8" fill="none" stroke-linecap="round"/>
-  <text class="jib-luv-label" x="268" y="94">Luv</text>
-  <path class="jib-wind" d="M230 103 L245 82 M237 84 L245 82 L246 90"/>
-  <text class="jib-inset-title" x="238" y="113">Vind</text>
+  <text class="jib-lee-label" x="274" y="43">Læ</text>
+  <path class="jib-section" d="M251 69 Q275 53 302 69"/>
+  <path d="M257 62 Q274 53 287 61" stroke="#20805f" stroke-width="1.8" fill="none" stroke-linecap="round"/>
+  <path d="M257 72 Q273 62 287 70" stroke="#ae4242" stroke-width="1.8" fill="none" stroke-linecap="round"/>
+  <text class="jib-luv-label" x="273" y="89">Luv</text>
+  <path class="jib-wind" style="stroke:#486f80;stroke-width:2.1" d="M235 101 L249 70 M249.5 77.9 L249 70 L242.7 74.9"/>
+  <text class="jib-inset-title" x="225" y="113">Vind</text>
+  <text class="jib-inset-title" x="269" y="107" text-anchor="middle">For stor</text>
+  <text class="jib-inset-title" x="269" y="116" text-anchor="middle">vinkel</text>
  </svg><h3>Tråden i læ løfter sig / falder ned</h3><p><strong>Årsag:</strong> Du sejler ikke højt nok, eller sejlet er skødet for hårdt hjem.</p><p><strong>Handling:</strong> Skær lidt op mod vinden, eller slæk lidt på skødet.</p></article></div><section class="trim-leech-feedback" aria-labelledby="trim-leech-heading">
  <h3 id="trim-leech-heading" class="trim-feedback-heading">Agterligstråde på storsejlet</h3>
  <div class="trim-feedback-grid trim-leech-grid">
@@ -2564,8 +2626,13 @@ service cloud.firestore {
         <summary>Vejrudsigt · næste 8 timer <span id="forecast-port" class="forecast-port"></span></summary>
         <div class="forecast-body">
           <div id="forecast-status" class="help" role="status">Henter vejrudsigt…</div>
-          <div id="start-current-wind" class="start-current-wind" role="status" hidden></div>
-          <div id="start-wind-history" class="start-wind-history" aria-live="polite" hidden></div>
+          <div class="start-wind-overview">
+            <div class="start-wind-overview-values">
+              <div id="start-current-wind" class="start-current-wind" role="status" hidden></div>
+              <div id="start-forecast-wind" class="start-forecast-wind" role="status" hidden></div>
+            </div>
+            <div id="start-wind-history" class="start-wind-history" aria-live="polite" hidden></div>
+          </div>
           <div id="forecast-scroll" class="forecast-scroll" hidden tabindex="0" aria-label="Vejrudsigt time for time, kan rulles vandret"><table id="forecast-table" class="forecast-table" aria-label="Lokal modelbaseret vejrudsigt time for time"></table></div>
           <div class="forecast-foot"><div id="forecast-source" class="forecast-source"></div><button id="forecast-refresh" type="button" class="button compact">Opdatér</button></div>
           <p class="forecast-safety">Lokal vejrudsigt ved afgangshavnen – ikke for hele sejlruten. Vindstød og nedbør gælder timen frem til det viste klokkeslæt. Tjek også <a href="https://www.dmi.dk/farvandsudsigter" target="_blank" rel="noopener noreferrer">DMI’s farvandsudsigter</a> og varsler. <a href="https://forecast.predictwind.com/table/" target="_blank" rel="noopener noreferrer">Åbn PredictWind</a> <span id="predictwind-context"></span></p>
@@ -4971,7 +5038,7 @@ function renderAnnualRange(list,totals){
 }
 function summarizeAnnualForecast(rows){
  const count=rows.reduce((total,row)=>total+row.count,0);
- return {count,mean:count?rows.reduce((total,row)=>total+row.mean*row.count,0)/count:null};
+ return {count,mean:count?rows.reduce((total,row)=>total+row.mean*row.count,0)/count:null,bias:count?rows.reduce((total,row)=>total+row.bias*row.count,0)/count:null};
 }
 function annualForecastQuality(list){
  const accuracy=list.filter(trip=>trip.arrive).map(trip=>({trip,accuracy:forecastAccuracy(trip)}));
@@ -4992,48 +5059,121 @@ function annualForecastPeriods(list,quality,year){
 }
 function annualForecastTripHours(trip){
  return GraceLog.comparableForecast(trip).rows.map(r=>{
-  const measure=(predicted,actual)=>Number.isFinite(r[predicted])&&Number.isFinite(r[actual])?{mean:Math.abs(r[predicted]-r[actual]),count:1,predicted:r[predicted],actual:r[actual]}:{mean:null,count:0};
+  const measure=(predicted,actual)=>Number.isFinite(r[predicted])&&Number.isFinite(r[actual])?{mean:Math.abs(r[predicted]-r[actual]),bias:r[predicted]-r[actual],count:1,predicted:r[predicted],actual:r[actual]}:{mean:null,bias:null,count:0};
   return {id:String(r.at),caption:windBarClock(r.at),label:windTimeRange(r.at-3600000,r.at),gust:measure('gust','measuredGust'),wind:measure('wind','measuredWind')};
  });
 }
-function renderAnnualForecastChart(list,quality,year,trip=null){
- const chart=$('annual-forecast-chart'),bars=$('annual-forecast-chart-bars'),detail=$('annual-forecast-chart-detail'),actions=$('annual-forecast-chart-actions');
+function annualForecastPeriodTrips(quality,year,periodId){
+ const byId=new Map();
+ for(const key of ['gust','wind'])for(const row of quality[key].trips){
+  const id=year?row.trip.depart.slice(5,7):row.trip.depart.slice(0,4);
+  if(id!==periodId)continue;
+  const item=byId.get(row.trip.id)??{id:row.trip.id,trip:row.trip,gust:{count:0,mean:null,bias:null},wind:{count:0,mean:null,bias:null}};
+  item[key]=row;byId.set(item.id,item);
+ }
+ return [...byId.values()].sort((a,b)=>a.trip.depart.localeCompare(b.trip.depart)).map(p=>({...p,caption:p.trip.depart.slice(8,10)+'.'+p.trip.depart.slice(5,7)+'.',label:tripDateWithCrew(p.trip)+' · '+routeText(p.trip)}));
+}
+function annualForecastModeValues(period,mode){
+ const field=mode==='signed'?'bias':'mean';
+ if(mode==='gust-values'||mode==='wind-values'){
+  const metric=period[mode==='gust-values'?'gust':'wind'];
+  return metric.count?[metric.actual,metric.predicted]:[null,null];
+ }
+ return [period.gust,period.wind].map(m=>m.count&&Number.isFinite(m[field])?m[field]:null);
+}
+function annualForecastReferencePositions(values,min,max){
+ const positions=values.map((value,i)=>({i,position:(value-min)/(max-min)*100})).filter(p=>Number.isFinite(p.position)).sort((a,b)=>a.position-b.position);
+ for(const p of positions)p.label=Math.max(7,Math.min(93,p.position));
+ if(positions.length===2&&positions[1].label-positions[0].label<17){
+  const lower=Math.max(7,Math.min(76,(positions[0].label+positions[1].label-17)/2));
+  positions[0].label=lower;positions[1].label=lower+17;
+ }
+ return positions.sort((a,b)=>a.i-b.i);
+}
+function renderAnnualForecastChart(list,quality,year,trip=null,periodId=''){
+ const chart=$('annual-forecast-chart'),bars=$('annual-forecast-chart-bars'),detail=$('annual-forecast-chart-detail'),actions=$('annual-forecast-chart-actions'),drill=$('annual-forecast-drill');
  chart.hidden=!quality.gust.count&&!quality.wind.count;
- if(chart.hidden){bars.replaceChildren();detail.textContent='';chart.dataset.tripId='';actions.hidden=true;return;}
- chart.dataset.tripId=trip?.id??'';chart.dataset.forecastYear=year;chart.toggleAttribute('data-drilldown',!!trip);
- actions.hidden=!trip;
- $('annual-forecast-back').onclick=()=>{renderAnnualForecastChart(list,quality,year);updateAnnualForecastSelection();};
- $('annual-forecast-analysis').onclick=()=>{if(trip){showAnalysis(trip);$('view-analysis').scrollIntoView({block:'start'});}};
- $('annual-forecast-chart-title').textContent=trip?'Prognosefejl pr. time · '+tripDateWithCrew(trip)+' · '+routeText(trip):year?'Prognosefejl pr. måned i '+year+' (gns. fejl uanset retning)':'Prognosefejl pr. år (gns. fejl uanset retning)';
- $('annual-forecast-chart-explanation').textContent=trip?'Søjlerne viser den absolutte forskel mellem vejrudsigt og DMI-måling i hver hel klokketime under sejladsen. Vælg en time for at se de bagvedliggende værdier. De stiplede linjer viser sejladsens gennemsnit.':'Søjlerne viser den gennemsnitlige absolutte prognosefejl. De stiplede linjer viser gennemsnittene for det valgte tidsrum. Vælg en periode, eller vælg en sejlads nedenfor for at se dens fejl time for time.';
- const periods=trip?annualForecastTripHours(trip):annualForecastPeriods(list,quality,year);
- const averages=trip?forecastAccuracy(trip):quality;
- const max=Math.max(1,Math.ceil(Math.max(...periods.flatMap(period=>[period.gust.mean??0,period.wind.mean??0]),averages.gust.mean??0,averages.wind.mean??0)));
+ if(chart.hidden){bars.replaceChildren();detail.textContent='';chart.dataset.tripId='';chart.dataset.periodId='';actions.hidden=true;drill.hidden=true;return;}
+ const overview=annualForecastPeriods(list,quality,year),parent=overview.find(p=>p.id===periodId&&(p.gust.count||p.wind.count));
+ const byPeriod=!!parent&&!trip;
+ periodId=parent?.id??'';
+ let errorMode=chart.dataset.errorMode??'absolute';
+ if(!trip&&errorMode.endsWith('-values'))errorMode='absolute';
+ if(!['absolute','signed','gust-values','wind-values'].includes(errorMode))errorMode='absolute';
+ const signed=errorMode==='signed',values=errorMode.endsWith('-values');
+ chart.dataset.errorMode=errorMode;chart.dataset.tripId=trip?.id??'';chart.dataset.periodId=periodId;chart.dataset.forecastYear=year;
+ chart.toggleAttribute('data-drilldown',!!trip||byPeriod);
+ chart.toggleAttribute('data-mode-signed',signed);
+ chart.toggleAttribute('data-mode-values',values);
+ actions.hidden=!trip&&!byPeriod;
+ const analysis=$('annual-forecast-analysis');analysis.hidden=!trip;
+ const back=$('annual-forecast-back');
+ back.textContent=trip&&parent?'Tilbage til '+parent.label:'Tilbage til periodeoversigt';
+ back.onclick=()=>{renderAnnualForecastChart(list,quality,year,null,trip&&parent?periodId:'');updateAnnualForecastSelection();};
+ analysis.onclick=()=>{if(trip){showAnalysis(trip);$('view-analysis').scrollIntoView({block:'start'});}};
+ for(const button of chart.querySelectorAll('[data-error-mode]')){
+  button.hidden=!trip&&button.dataset.errorMode.endsWith('-values');
+  button.setAttribute('aria-pressed',String(button.dataset.errorMode===errorMode));
+  button.onclick=()=>{chart.dataset.errorMode=button.dataset.errorMode;renderAnnualForecastChart(list,quality,year,trip,periodId);};
+ }
+ const metricType=values?(errorMode==='gust-values'?'Vindstød':'Middelvind'):'Prognosefejl';
+ const suffix=signed?' · gns. med fortegn':values?' · måling og prognose':' · gns. fejl uanset retning';
+ $('annual-forecast-chart-title').textContent=trip?metricType+' pr. time · '+tripDateWithCrew(trip)+' · '+routeText(trip):byPeriod?'Prognosefejl pr. sejlads · '+parent.label+suffix:year?'Prognosefejl pr. måned i '+year+suffix:'Prognosefejl pr. år'+suffix;
+ const interaction=trip?'Vælg en time for at se de bagvedliggende værdier.':byPeriod?'Vælg en sejlads i grafen, og vis fejlene time for time.':'Vælg en periode i grafen for at se dens sejladser.';
+ const explanation=values?'Sammenlign den målte vind med vejrudsigtens værdi for hver hel klokketime.':signed?'Positiv: vejrudsigten var for høj. Negativ: den var for lav. Over- og undervurderinger kan udligne hinanden i gennemsnittet. De stiplede linjer viser det valgte niveaus gennemsnit.':'Søjlerne viser forskellen mellem prognose og måling uden fortegn. De stiplede linjer viser gennemsnittene for det valgte niveau.';
+ $('annual-forecast-chart-explanation').textContent=explanation+' '+interaction;
+ const periods=trip?annualForecastTripHours(trip):byPeriod?annualForecastPeriodTrips(quality,year,periodId):overview;
+ const averages=trip?forecastAccuracy(trip):byPeriod?parent:quality,field=signed?'bias':'mean';
+ const refMetrics=[averages.gust,averages.wind];
+ const refs=values?[]:refMetrics.map(m=>m.count&&Number.isFinite(m[field])?m[field]:null);
+ const barValues=periods.flatMap(p=>annualForecastModeValues(p,errorMode)).filter(Number.isFinite);
+ const scaleMax=Math.max(1,Math.ceil(Math.max(0,...barValues.map(Math.abs),...refs.filter(Number.isFinite).map(Math.abs))));
+ const min=signed?-scaleMax:0,max=scaleMax,range=max-min;
  const reference=$('annual-forecast-reference'),legend=$('annual-forecast-chart-legend');
  reference.replaceChildren();legend.replaceChildren();
- for(const [name,metric] of [['Vindstød',averages.gust],['Middelvind',averages.wind]]){
-  legend.append(el('span','',name+' · '+(metric.count?(trip?'turens gns. ':year?'årsgns. ':'gns. for alle år ')+unit1(metric.mean,'m/s'):'ingen sammenlignelige timer')));
-  const line=el('span');line.hidden=!metric.count;
-  line.style.setProperty('--annual-error',((metric.mean??0)/max*100)+'%');reference.append(line);
+ const signedUnit=v=>Number.isFinite(v)?(Math.abs(v)<.05?'0,0 m/s':(v>0?'+':'')+unit1(v,'m/s')):'–';
+ const numberText=v=>signed?signedUnit(v):unit1(v,'m/s');
+ const names=['Vindstød','Middelvind'],colors=['#95611f','#1b7186'];
+ if(values){
+  legend.append(el('span','','DMI-måling'),el('span','','Vejrudsigten'));
+ }else{
+  refMetrics.forEach((metric,i)=>legend.append(el('span','',names[i]+' · '+(metric.count?'gns. '+numberText(metric[field]):'ingen sammenlignelige timer'))));
+  for(const p of annualForecastReferencePositions(refs.map(v=>v??NaN),min,max)){
+   const line=el('div','forecast-ref-line'),label=el('span','forecast-ref-label','Gns. '+numberText(refs[p.i]));
+   line.style.setProperty('--annual-error',p.position+'%');label.style.setProperty('--label-position',p.label+'%');
+   line.style.setProperty('--reference-color',colors[p.i]);label.style.setProperty('--reference-color',colors[p.i]);
+   reference.append(line,label);
+  }
  }
- $('annual-forecast-chart-scale').replaceChildren(...[max,max/2,0].map((n,i)=>el('span','',fmt(n,1)+(i===0?' m/s':''))));
+ $('annual-forecast-chart-scale').replaceChildren(...[max,(max+min)/2,min].map((n,i)=>el('span','',fmt(n,1)+(i===0?' m/s':''))));
  bars.style.setProperty('--period-count',Math.max(1,periods.length));
- bars.toggleAttribute('data-by-year',!year&&!trip);
+ bars.toggleAttribute('data-by-year',!year&&!trip&&!byPeriod);
  bars.toggleAttribute('data-by-hour',!!trip);
+ bars.toggleAttribute('data-by-trip',byPeriod);
+ bars.parentElement.style.minWidth=(Math.max(1,periods.length)*(trip?50:byPeriod?58:year?32:44)+(values?0:94))+'px';
  const withData=periods.filter(period=>period.gust.count||period.wind.count);
- const mode=trip?'trip:'+trip.id:'year:'+year;
- const keep=bars.dataset.forecastMode===mode&&periods.find(period=>period.id===bars.dataset.selectedPeriod);
+ const mode=trip?'trip:'+trip.id:byPeriod?'period:'+year+':'+periodId:'year:'+year;
+ const keep=bars.dataset.forecastMode===mode&&periods.find(p=>p.id===bars.dataset.selectedPeriod);
  const buttons=[];
- function describe(name,{mean,count,predicted,actual}){
+ function describe(name,{mean,bias,count,predicted,actual}){
   if(!count)return name+': ingen sammenlignelige timer';
-  if(trip)return name+': absolut fejl '+unit1(mean,'m/s')+' (prognose '+unit1(predicted,'m/s')+', DMI '+unit1(actual,'m/s')+')';
-  return name+': gns. prognosefejl '+unit1(mean,'m/s')+' ('+fmt(count,0)+(count===1?' sammenlignet time':' sammenlignede timer')+')';
+  if(trip)return name+': prognose '+unit1(predicted,'m/s')+' · målt '+unit1(actual,'m/s')+' · fejl '+signedUnit(bias);
+  return name+': gns. '+unit1(mean,'m/s')+' uden fortegn · '+signedUnit(bias)+' med fortegn ('+fmt(count,0)+(count===1?' time':' timer')+')';
  }
  function select(period){
+  drill.hidden=true;drill.onclick=null;
   if(!period){detail.textContent='Ingen sammenlignelige timer.';return;}
   bars.dataset.forecastMode=mode;bars.dataset.selectedPeriod=period.id;
   buttons.forEach(button=>button.setAttribute('aria-pressed',String(button.value===period.id)));
   detail.textContent=period.label[0].toUpperCase()+period.label.slice(1)+' · '+describe('Vindstød',period.gust)+'. '+describe('Middelvind',period.wind)+'.';
+  if(!trip&&(period.gust.count||period.wind.count)){
+   drill.hidden=false;drill.textContent=byPeriod?'Vis time for time':'Vis sejladser i '+period.label;
+   drill.onclick=()=>{
+    renderAnnualForecastChart(list,quality,year,byPeriod?period.trip:null,byPeriod?periodId:period.id);
+    updateAnnualForecastSelection();
+    $('annual-forecast-chart-title').scrollIntoView({block:'nearest'});
+   };
+  }
  }
  for(const period of periods){
   const button=el('button'),pair=el('span','annual-forecast-chart-pair');
@@ -5041,10 +5181,11 @@ function renderAnnualForecastChart(list,quality,year,trip=null){
   const label=period.label+'. '+describe('Vindstød',period.gust)+'. '+describe('Middelvind',period.wind)+'.';
   button.setAttribute('aria-label',label);button.title=label;
   pair.setAttribute('aria-hidden','true');
-  for(const metric of [period.gust,period.wind]){
-   const bar=el('span');
-   bar.style.setProperty('--error-height',metric.count?Math.max(1,(metric.mean??0)/max*100)+'%':'0%');
-   pair.append(bar);
+  for(const v of annualForecastModeValues(period,errorMode)){
+   const bar=el('span'),valid=Number.isFinite(v);
+   bar.toggleAttribute('data-value',valid);bar.toggleAttribute('data-zero',valid&&v===0);bar.toggleAttribute('data-negative',valid&&v<0);
+   bar.style.setProperty('--error-height',valid?Math.abs(v)/range*100+'%':'0%');
+   bar.style.setProperty('--bar-bottom',((valid?Math.min(0,v):0)-min)/range*100+'%');pair.append(bar);
   }
   button.append(pair,el('span','annual-forecast-chart-period',period.caption));
   button.addEventListener('click',()=>select(period));buttons.push(button);
@@ -5060,7 +5201,7 @@ function renderAnnualForecast(list,year){
  const quality=annualForecastQuality(list);
  const chart=$('annual-forecast-chart'),selected=chart.dataset.forecastYear===year?list.find(t=>t.id===chart.dataset.tripId):null;
  const trip=selected&&[quality.gust,quality.wind].some(metric=>metric.trips.some(r=>r.trip.id===selected.id))?selected:null;
- renderAnnualForecastChart(list,quality,year,trip);
+ renderAnnualForecastChart(list,quality,year,trip,chart.dataset.forecastYear===year?chart.dataset.periodId:'');
  host.replaceChildren(...['gust','wind'].map(key=>{
   const {count,trips}=quality[key],details=el('details','forecast-ranking');
   details.dataset.metric=key;details.open=open.has(key);
@@ -5092,7 +5233,7 @@ function renderAnnualForecast(list,year){
   }
   details.append(body);return details;
  }));
- host.append(el('p','forecast-ranking-method','Prognosefejl er gennemsnittet af de absolutte forskelle i m/s mellem vejrudsigt og DMI-måling. Hver time tæller lige meget; for høje og for lave prognoser ophæver ikke hinanden.'));
+ host.append(el('p','forecast-ranking-method','Ranglisterne viser gns. absolut fejl; for høje og for lave prognoser ophæver ikke hinanden. Afvigelser kan også skyldes forskelle i måleperiode og lokale forhold mellem havnen og DMI-stationen.'));
  updateAnnualForecastSelection();
 }
 const seasonMonths=['januar','februar','marts','april','maj','juni','juli','august','september','oktober','november','december'];
@@ -6158,17 +6299,18 @@ function renderCurrentWind(actual,message=''){
  const host=$('start-current-wind');host.hidden=!actual&&!message;host.replaceChildren();
  if(!actual){if(message)host.append(el('strong','','Aktuel målt vind'),el('p','small',message));return;}
  const headline=el('div','current-wind-value');headline.append(el('strong','',unit1(actual.speed,'m/s')),el('span','',' · Vind fra '),forecastDirection(actual.direction,actual.speed));
- host.append(el('strong','','Aktuel målt vind · DMI'),headline,el('p','small',actual.stationName+' · '+fmt(actual.distanceKm,1)+' km fra afgangshavnen · Målt '+GraceDmi.localTime(actual.observedAt)),el('p','small','Stationsmåling; vinden ved havnen kan afvige. Seneste måling inden for 60 minutter.'));
+ host.append(el('strong','','Aktuel målt vind · DMI'),headline,el('p','small',actual.stationName+' · '+fmt(actual.distanceKm,1)+' km fra afgangshavnen · Målt '+GraceDmi.localTime(actual.observedAt)));
 }
 function renderHistoricWindComparison(rows){
  const actual=forecastState.currentWind;
- const host=$('start-wind-history'),comparison=historicWindComparison(rows,entries,actual);
- host.hidden=!comparison;host.replaceChildren();
+ const host=$('start-wind-history'),forecast=$('start-forecast-wind'),comparison=historicWindComparison(rows,entries,actual);
+ host.hidden=!comparison;host.replaceChildren();forecast.hidden=true;forecast.replaceChildren();
  if(!comparison)return;
  const {peak,coverage,lower,similar,higher,total,history}=comparison;
- host.append(el('strong','','Vind sammenlignet med dine tidligere sejladser'));
- if(peak!==null)host.append(el('p','',unit1(peak,'m/s')+' · højeste forventede vind ved afgangshavnen i de næste 8 timer.'+(coverage<8?' Vinddata i '+coverage+' af 8 timer.':'')));
- if(actual)host.append(el('p','',unit1(actual.speed,'m/s')+' · seneste målte middelvind ved DMI-stationen.'));
+ if(peak!==null){
+  forecast.hidden=false;
+  forecast.append(el('strong','','Højeste forventede vind'),el('div','forecast-wind-value',unit1(peak,'m/s')),el('p','small','Ved afgangshavnen · næste 8 timer'+(coverage<8?' · Vinddata i '+coverage+' af 8 timer.':'')));
+ }
  if(!total){host.append(el('p','','Ingen tidligere sejladser med dækkende DMI-vindmålinger.'));return;}
  const highest=Math.max(peak??0,actual?.speed??0,...history),step=Math.max(1,Math.ceil((highest+0.001)/12)),max=Math.max(4*step,(Math.floor(highest/step)+1)*step);
  const frequencies=Array.from({length:max/step},()=>0);
@@ -6199,14 +6341,14 @@ function renderHistoricWindComparison(rows){
  }
  axes.append(vertical,plot,scale,el('div','start-wind-x-title','Vind (m/s)'));chart.append(axisTitle,axes);host.append(chart);
  const legends=el('div','start-wind-comparison-key');
- legends.append(el('span','','Tidligere sejladser'));if(peak!==null)legends.append(el('span','forecast-key','Vejrudsigten · '+unit1(peak,'m/s')));if(actual)legends.append(el('span','measured-key','Aktuel DMI-måling · '+unit1(actual.speed,'m/s')));
+ legends.append(el('span','','Afholdte sejladser'));if(peak!==null)legends.append(el('span','forecast-key','Vejrudsigten'));if(actual)legends.append(el('span','measured-key','Aktuel DMI-måling'));
  const counts=el('div','start-wind-counts');
  for(const [count,label] of [[lower,'med lavere vind'],[similar,'med samme vind'],[higher,'med højere vind']]){
   const item=el('span');item.append(el('strong','',fmt(count,0)),document.createTextNode(' '+label));counts.append(item);
  }
- host.append(legends);if(peak!==null){host.append(el('p','small','Sammenlignet med vejrudsigten:'),counts);}
+ host.append(legends);if(peak!==null){host.append(el('p','small','Afholdte sejladser sammenlignet med vejrudsigten:'),counts);}
  const info=el('details','info-box');
- info.append(el('summary','','Sammenligningsgrundlag'),el('p','small','Hver søjle viser antal tidligere sejladser i et vindinterval. Hver tur placeres efter turens højeste DMI-middelvind. '+total+' af '+entries.filter(trip=>trip.arrive).length+' afsluttede sejladser har DMI-målinger for mindst halvdelen af turens hele klokketimer. '+(total<5?'Få ture giver et spinkelt grundlag. ':'')+'Den stiplede linje viser den seneste målte middelvind, hvis den findes; det er ikke turens maksimum. Vurder også vindstød, sø og forhold langs ruten.'));
+ info.append(el('summary','','Sammenligningsgrundlag'),el('p','small','Hver søjle viser antal tidligere sejladser i et vindinterval. Hver tur placeres efter turens højeste DMI-middelvind. '+total+' af '+entries.filter(trip=>trip.arrive).length+' afsluttede sejladser har DMI-målinger for mindst halvdelen af turens hele klokketimer. '+(total<5?'Få ture giver et spinkelt grundlag. ':'')+'Den stiplede linje viser den seneste middelvind fra DMI’s målestation (ikke nødvendigvis vinden i havnen); det er ikke turens maksimum. Vurder også vindstød, sø og forhold langs ruten.'));
  host.append(info);
 }
 function forecastWeather(code){
@@ -8001,7 +8143,7 @@ function updateFuelCalc(){
 function setQuickMode(phase,e=null){
  stopDepartureForecast();forecastState.key='';forecastState.loadedAt=0;forecastState.snapshot=null;$('departure-forecast').hidden=phase!=='start';$('start-safety').hidden=phase!=='start';$('departure-forecast').open=phase==='start';
  startSafetyGen++;startSafetyAt=0;
- $('start-storm-alert').hidden=true;$('start-observed-lightning-alert').hidden=true;$('start-wind-history').hidden=true;
+ $('start-storm-alert').hidden=true;$('start-observed-lightning-alert').hidden=true;$('start-wind-history').hidden=true;$('start-forecast-wind').hidden=true;
  const grid=form.querySelector('.route-entry-grid'),arrival=grid.querySelector('.route-arrival');
  if(phase==='finish')grid.prepend(arrival);else grid.insertBefore(arrival,grid.querySelector('.route-destination'));
  quickPhase=phase;quickExpanded=false;form.dataset.quickPhase=phase;form.dataset.quickExpanded='false';$('crew').hidden=phase==='start'||!!e;
@@ -11016,7 +11158,7 @@ const GraceTrim=(()=>{
  window.GraceSejlerkalender={show(){if(!refresh)refresh=initialize();else refresh();}};
 })();
 </script>
-<script src="./webapp.js?v=20261228-75" defer></script>
-<script type="module" src="./trip-sync.mjs?v=20261228-75"></script>
+<script src="./webapp.js?v=20261228-76" defer></script>
+<script type="module" src="./trip-sync.mjs?v=20261228-76"></script>
 </body>
 </html>
