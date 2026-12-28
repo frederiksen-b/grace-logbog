@@ -1878,3 +1878,64 @@ button.forecast-reference::before{width:18px;height:0;border-top:2px dashed var(
 .start-wind-trip-row>.mono{white-space:nowrap;flex:none}
 .start-wind-trip-chevron{font-size:1.4rem;color:var(--muted)}
 #detail-dialog #edit-detail[hidden],#detail-dialog #delete-detail[hidden]{display:none!important}
+
+/* Compact desktop actions and independent chronological columns; mobile retains one timeline. */
+@media(min-width:651px){
+ .cockpit-actions .cockpit-emergency{grid-column:auto}
+ .cockpit-timeline .cockpit-records{align-items:start;gap:12px}
+ .cockpit-timeline .cockpit-records>.panel{display:grid;grid-template-rows:auto 1fr;gap:8px;padding:0;border:0;background:transparent;box-shadow:none}
+ .cockpit-timeline #cockpit-observations,.cockpit-timeline #cockpit-points{display:grid;gap:8px;align-content:start}
+ .cockpit-timeline #cockpit-wind-heading,.cockpit-timeline .cockpit-route>.panel-top,.cockpit-timeline :is(.cockpit-observation,.route-step,.timeline-empty,.gps-accuracy-info){grid-row:auto;grid-column:auto}
+ .cockpit-timeline #cockpit-wind-heading{min-height:44px;display:flex;align-items:center}
+}
+.annual-trip-link,.weekday-select{width:100%;min-width:0;background:transparent;color:inherit;border:0;border-radius:6px;cursor:pointer;text-align:left;font:inherit;padding:5px 3px}
+.annual-trip-link{display:flex;align-items:center;justify-content:space-between;gap:6px}
+.annual-trip-info{display:grid;gap:2px;min-width:0;overflow-wrap:anywhere}
+.annual-trip-info small{color:var(--muted)}
+.annual-trip-chevron{font-size:1.15rem;color:var(--blueDark);flex:none}
+.annual-trip-link:hover,.weekday-select:hover,.weekday-select[aria-pressed=true]{background:var(--bg)}
+.weekday-layout{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:18px;margin-top:8px}
+.annual-activity-header{display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap}
+.weekday-chart li{display:block}
+.weekday-select{display:grid;grid-template-columns:4.7em minmax(0,1fr) 2em;align-items:center;gap:8px;padding:5px 6px}
+.weekday-drilldown{min-width:0;border-left:1px solid var(--line);padding-left:16px}
+.weekday-metrics{display:flex;gap:12px;flex-wrap:wrap;margin:8px 0}
+.weekday-metrics>span{display:grid;gap:2px}
+.weekday-metrics small{color:var(--muted)}
+.weekday-trip-list{max-height:12rem;overflow:auto;overscroll-behavior:contain}
+.weekday-trip-list .annual-trip-link{border-top:1px solid var(--line)}
+.month-plot-cell{border:0;background:transparent;padding:0;border-radius:4px;cursor:pointer;color:inherit}
+.month-plot-cell:hover,.month-plot-cell[aria-pressed=true]{background:var(--night-surface-e9f3f5,#e9f3f5)}
+.month-count-dot{pointer-events:none}
+.season-totals{display:flex;flex-wrap:wrap;gap:8px 22px}
+.season-value{display:flex;align-items:center;gap:10px;padding:3px 8px;background:transparent}
+.season-value strong{font-size:1.1rem}
+.season-comparison #season-period,.season-comparison #season-difference{margin:4px 0}
+.season-comparison #season-difference:empty{display:none}
+.season-comparison .season-chart{margin-top:7px}
+.analysis-source-pair{display:grid;gap:2px;margin-top:6px;padding:5px 6px;border:1px solid var(--line);border-radius:5px;background:var(--white)}
+.analysis-source-pair .source-value{font-weight:650;color:var(--ink)}
+.analysis-source-pair .source-meta{font-size:.73rem}
+.hourly-error-detail,#annual-forecast-chart-detail:has(.hourly-error-table){display:grid;gap:7px;margin:9px 0;min-width:0;flex:1 1 100%}
+.hourly-error-period{font-size:.84rem}
+.hourly-error-table{width:100%;border-collapse:collapse;table-layout:auto;font-size:.81rem}
+.hourly-error-table th,.hourly-error-table td{text-align:right;padding:6px 5px;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums}
+.hourly-error-table th:first-child{text-align:left}
+.hourly-error-table thead th{color:var(--muted);font-weight:600;white-space:normal}
+.hourly-error-table .hourly-difference{font-weight:700}
+.hourly-source-pairs{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.hourly-source-pairs>div{display:grid;gap:3px;border:1px solid var(--line);border-radius:5px;padding:6px;min-width:0}
+.hourly-source-pairs strong{font-size:.78rem}
+#annual-forecast-chart-detail{flex:1 1 270px;line-height:1.45}
+.forecast-period-metric,.annual-speed-wind-detail{display:block}
+.insight-period{font-weight:650;margin:4px 0}
+#annual-speed .annual-forecast-chart-shell{display:flex}
+#annual-speed .annual-forecast-chart-scroll{flex:1;min-width:0}
+#annual-speed-wind-scale{min-width:42px;text-align:left;padding-left:4px;color:#527b43}
+#annual-speed-wind-key::before{height:0;width:17px;border-top:2px solid #527b43;background:none;vertical-align:middle;border-radius:0}
+#annual-speed-wind-line{position:absolute;inset:0 0 auto;height:var(--forecast-plot-height);pointer-events:none;color:#527b43;z-index:2}
+#annual-speed-wind-line svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+#annual-speed-wind-line polyline{fill:none;stroke:currentColor;stroke-width:2;vector-effect:non-scaling-stroke;stroke-linejoin:round}
+.annual-speed-wind-dot{position:absolute;width:8px;height:8px;transform:translate(-50%,-50%);border-radius:50%;background:currentColor;border:1px solid var(--white)}
+@media(max-width:650px){.weekday-layout{grid-template-columns:1fr;gap:10px}.weekday-drilldown{border-left:0;border-top:1px solid var(--line);padding:10px 0 0}.hourly-error-table{font-size:.7rem}.hourly-error-table th,.hourly-error-table td{padding:5px 2px}.season-value{padding:2px 0}}
+:root[data-display=night] #annual-speed-wind-line,:root[data-display=night] #annual-speed-wind-scale{color:var(--ink)}

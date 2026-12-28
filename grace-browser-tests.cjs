@@ -160,13 +160,13 @@ const eventually=async (fn,msg,timeout=20000)=>{
   await new Promise(resolve=>drillServer.listen(0,'127.0.0.1',resolve));
   const fixture=(id,date,mean,forecast)=>{
     const depart=date+'T10:00',arrive=date+'T12:00',at=Date.parse(date+'T08:00:00Z'),pos={lat:55.72,lon:11.76};
-    return {id,from:'Holbæk Marina',to:'Roskilde Marina',depart,arrive,harbourPosition:pos,
+    return {id,from:'Holbæk Marina',to:'Roskilde Marina',depart,arrive,harbourPosition:pos,crew:'Testperson',distance:12,speedObservations:[{at:date+'T11:00',knots:mean/2+2}],
       createdAt:new Date(at).toISOString(),updatedAt:new Date(at).toISOString(),
       windHistory:{source:'DMI Climate Data',stationId:'A',stationName:'Teststation',depart,arrive,points:[0,1].map(i=>({from:new Date(at+i*3600000).toISOString(),to:new Date(at+(i+1)*3600000).toISOString(),mean,peak:mean+1,gust:mean+2}))},
       departureForecast:{model:'dmi_harmonie_arome_europe',port:'Holbæk Marina',requested:pos,capturedAt:at-60000,rows:Array.from({length:8},(_,i)=>({at:at+i*3600000,wind:forecast,gust:forecast+2,direction:180,temperature:7,rain:0,weather:1}))}
     };
   };
-  const drillSeed={...qualitySeed,entries:[fixture('chart-a','2026-07-12',3.2,5.1),fixture('chart-b','2026-07-13',3.7,7.2),fixture('chart-c','2026-07-14',7.4,5.5)]};
+  const drillSeed={...qualitySeed,entries:[fixture('chart-a','2026-07-12',3.2,5.1),fixture('chart-b','2026-07-13',3.7,7.2),fixture('chart-c','2026-08-14',7.4,5.5)]};
   const drillScript=await call('Page.addScriptToEvaluateOnNewDocument',{source:'if(location.search==="?wind-drilldown=1")localStorage.setItem("Grace.Companion.Logbog.v1",'+JSON.stringify(JSON.stringify(drillSeed))+')'});
   await call('Page.navigate',{url:'http://127.0.0.1:'+drillServer.address().port+'/?wind-drilldown=1'});
   await eventually(()=>evaluate('document.readyState==="complete" && location.search==="?wind-drilldown=1" && !document.querySelector("#app-shell").inert && document.querySelectorAll("#trip-rows>tr").length===3'),'Wind drilldown fixture failed to initialize');
@@ -180,15 +180,15 @@ const eventually=async (fn,msg,timeout=20000)=>{
     const from=document.querySelector('#from').value,getIds=()=>[...document.querySelectorAll('#start-wind-trips-list button')].map(b=>b.dataset.tripId);
     const bars=[...document.querySelectorAll('#start-wind-history button.start-wind-bin:not(.historical-forecast)')];
     const forecasts=[...document.querySelectorAll('#start-wind-history button.historical-forecast')];
-    bars[0].click();const measured=getIds();
+    bars[0].click();const measured=getIds(),crew=document.querySelector('#start-wind-trips-list button').textContent.includes('Testperson');
     document.querySelector('#start-wind-trips-list button').click();
     const nested=document.querySelector('#detail-dialog').open&&document.querySelector('#trip-dialog').open&&document.querySelector('#start-wind-trips-dialog').open&&document.querySelector('#edit-detail').hidden&&document.querySelector('#detail-subtitle').textContent.includes('13.07.2026');
     document.querySelector('#finish-detail').click();document.querySelector('#start-wind-trips-done').click();
     forecasts[0].click();const forecast=getIds();document.querySelector('#start-wind-trips-done').click();
     document.querySelector('#start-wind-history .start-wind-counts button').click();const lower=getIds();document.querySelector('#start-wind-trips-done').click();
-    return {measured,forecast,lower,nested,formPreserved:document.querySelector('#trip-dialog').open&&document.querySelector('#from').value===from};
+    return {measured,forecast,lower,nested,crew,formPreserved:document.querySelector('#trip-dialog').open&&document.querySelector('#from').value===from};
   })()`);
-  assert.deepEqual(drilldown,{measured:['chart-b','chart-a'],forecast:['chart-c','chart-a'],lower:['chart-b','chart-a'],nested:true,formPreserved:true});
+  assert.deepEqual(drilldown,{measured:['chart-b','chart-a'],forecast:['chart-c','chart-a'],lower:['chart-b','chart-a'],nested:true,crew:true,formPreserved:true});
   console.log('PASS historic wind drilldown: matching measured/forecast bins, comparison counts and nested voyage detail without changing start form');
   await evaluate('document.querySelector("#cancel-form").click()');
   await eventually(()=>evaluate('!document.querySelector("#trip-dialog").open'),'Wind comparison fixture start form did not close');
@@ -200,12 +200,29 @@ const eventually=async (fn,msg,timeout=20000)=>{
   })()`);
   assert.match(metrics.dmiWind,/7,4 m\/s/);assert.match(metrics.dmiWind,/Målestation: Teststation/);
   assert.match(metrics.dmiGust,/Målestation: Teststation/);assert.match(metrics.ownWind,/Egne målinger/);assert.match(metrics.ownGust,/Egne målinger/);
-  assert.match(metrics.comparisonWind,/Vejrudsigt \(gns\.\): 5,5 m\/s/);assert.match(metrics.comparisonWind,/DMI-måling \(gns\.\): 7,4 m\/s/);
-  assert.match(metrics.comparisonGust,/Vejrudsigt \(gns\.\): 7,5 m\/s/);assert.match(metrics.comparisonGust,/DMI-måling \(gns\.\): 9,4 m\/s/);
-  assert.match(metrics.maxWind,/Vejrudsigt: 5,5 m\/s/);assert.match(metrics.maxWind,/DMI-måling: 7,4 m\/s/);assert.match(metrics.maxWind,/Målestation: Teststation/);
-  assert.match(metrics.maxGust,/Vejrudsigt: 7,5 m\/s/);assert.match(metrics.maxGust,/DMI-måling: 9,4 m\/s/);assert.match(metrics.maxGust,/Målestation: Teststation/);
-  assert.match(metrics.graph,/Målestation: Teststation/);assert.match(metrics.graph,/Vejrudsigt 5,5 m\/s · DMI-måling 7,4 m\/s/);
+  assert.match(metrics.comparisonWind,/DMI-vejrudsigt \(gns\.\): 5,5 m\/s/);assert.match(metrics.comparisonWind,/DMI-måling \(gns\.\): 7,4 m\/s/);
+  assert.match(metrics.comparisonGust,/DMI-vejrudsigt \(gns\.\): 7,5 m\/s/);assert.match(metrics.comparisonGust,/DMI-måling \(gns\.\): 9,4 m\/s/);
+  assert.match(metrics.maxWind,/DMI-vejrudsigt: 5,5 m\/s/);assert.match(metrics.maxWind,/DMI-måling: 7,4 m\/s/);assert.match(metrics.maxWind,/Målestation: Teststation/);
+  assert.match(metrics.maxGust,/DMI-vejrudsigt: 7,5 m\/s/);assert.match(metrics.maxGust,/DMI-måling: 9,4 m\/s/);assert.match(metrics.maxGust,/Målestation: Teststation/);
+  assert.match(metrics.graph,/Målestation: Teststation/);assert.match(metrics.graph,/DMI-vejrudsigt/);assert.match(metrics.graph,/5,5 m\/s/);assert.match(metrics.graph,/7,4 m\/s/);assert.match(metrics.graph,/−1,9 m\/s/);
   console.log('PASS wind analysis cards and hourly error detail identify measurement source and actual versus forecast values');
+  await evaluate('document.querySelector("nav [data-view=stats]").click()');
+  await eventually(()=>evaluate('document.querySelectorAll("#annual-wind-history button.start-wind-bin").length===4 && !!document.querySelector("#month-chart [data-activity-month]")'),'Annual wind or activity chart missing');
+  const annual=await evaluate(`(()=>{
+   const q=s=>document.querySelector(s),ids=s=>[...document.querySelectorAll(s)].map(b=>b.dataset.tripId);
+   q('#month-chart [data-activity-month="6"]').click();const july=ids('.weekday-trip-list button');
+   q('.weekday-select').click();const monday=ids('.weekday-trip-list button');
+   q('#annual-weekdays .annual-activity-header button').click();const all=ids('.weekday-trip-list button');
+   q('#year-stats [data-kpi-month="6"]').click();const kpi=q('#annual-kpi-count button.annual-trip-link');kpi.click();const link=q('#detail-dialog').open;q('#finish-detail').click();
+   q('#annual-forecast-chart-bars button[value="07"]').click();const period=q('#insight-period').textContent,coverage=q('#insight-coverage').textContent;
+   q('#annual-forecast-drill').click();q('#annual-forecast-chart-bars button[value="chart-a"]').click();q('#annual-forecast-drill').click();const hours=q('#annual-forecast-chart-detail .hourly-error-table')!==null;
+   const windDots=document.querySelectorAll('#annual-speed-wind-line .annual-speed-wind-dot').length;
+   q('#annual-speed-bars button:nth-child(7)').click();const windDetail=q('#annual-speed-detail').textContent;
+   return {july,monday,all,link,period,coverage,hours,windDots,windDetail};
+  })()`);
+  assert.deepEqual(annual.july,['chart-b','chart-a']);assert.deepEqual(annual.monday,['chart-b']);assert.deepEqual(annual.all,['chart-c','chart-b','chart-a']);assert.equal(annual.link,true);
+  assert.match(annual.period,/juli 2026/);assert.match(annual.coverage,/4 sammenlignede timer/);assert.equal(annual.hours,true);assert.equal(annual.windDots,2);assert.match(annual.windDetail,/4,7 m\/s/);assert.match(annual.windDetail,/Teststation/);
+  console.log('PASS annual historical wind, monthly weekday selection, trip links, forecast drilldown and measured 10-minute wind line');
   await call('Page.navigate',{url:origin+'/?browser-audit-return=1'});
   await eventually(()=>evaluate('document.readyState==="complete" && location.search==="?browser-audit-return=1" && !document.querySelector("#app-shell").inert'),'Return to isolated empty test profile failed');
   // Forecast requests with simulated HTTP failure and valid model data, via the real start form.
@@ -293,6 +310,7 @@ const eventually=async (fn,msg,timeout=20000)=>{
    assert.ok(emergency.scroll<=emergency.client+1 && emergency.right<=emergency.viewport+1,'Emergency button clips at '+width+': '+JSON.stringify(emergency));
   }
   await call('Emulation.setDeviceMetricsOverride',{width:1440,height:900,deviceScaleFactor:1,mobile:false});
+  assert.ok(await evaluate('(()=>{const a=document.querySelector("#cockpit-safety").getBoundingClientRect(),b=document.querySelector("#cockpit-note-add").getBoundingClientRect();return Math.abs(a.top-b.top)<2&&a.left>b.left})()'),'Desktop safety action should be beside Notes');
   await click('cockpit-wind-add');
   await evaluate(`(()=>{const wind=document.querySelector('#quick-wind-speed'),gust=document.querySelector('#quick-wind-gust');wind.value='6';gust.value='5';document.querySelector('#quick-wind-unit').value='ms';gust.dispatchEvent(new Event('input',{bubbles:true}));})()`);
   assert.equal(await evaluate('document.querySelector("#quick-gust-validation").hidden'),false);
@@ -307,6 +325,7 @@ const eventually=async (fn,msg,timeout=20000)=>{
   assert.ok(await evaluate('document.querySelector("#cockpit-points .route-step").textContent.includes("°")'),'Departure should show coordinates');
   console.log('PASS gust validation and conversion, departure coordinates, current release metadata and blank sidebar expansion');
   await click('cockpit-finish');
+  assert.equal(await evaluate('document.querySelector("#meter-end-same")'),null);assert.equal(await evaluate('document.querySelector("#meterEnd").readOnly'),false);
   await click('trip-save');
   await eventually(async()=>{const data=await read();return data?.entries?.length===1&&!data.entries[0].quickActive&&!!data.entries[0].arrive;},'Finish voyage was not saved: '+await evaluate('document.querySelector("#form-error").textContent'),5000);
   await eventually(()=>evaluate('!document.querySelector("#trip-dialog").open && !document.querySelector("#app-shell").inert'),'Finish commit did not finish');

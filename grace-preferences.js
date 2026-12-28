@@ -7,7 +7,27 @@
  function load(){try{const p=JSON.parse(localStorage.getItem(prefsKey));return valid(p)?p:{...defaults};}catch{return {...defaults};}}
  let prefs=load(),observer;
  const nodes=new WeakMap(),attrs=new WeakMap();
- const dictionary=new Map(`Logbog|Logbook
+ const dictionary=new Map(`DMI-vejrudsigt|DMI forecast
+DMI-måling|DMI observation
+DMI-vejrudsigt vs. DMI-måling|DMI forecast vs. DMI observation
+Største afvigelse: DMI-vejrudsigt vs. DMI-måling|Largest difference: DMI forecast vs. DMI observation
+Aktuel DMI-måling|Current DMI observation
+DMI-vejrudsigt · højeste forventede vind|DMI forecast · highest expected wind
+Afvigelse · middelvind|Difference · mean wind
+Afvigelse · vindstød|Difference · gust
+Vindparameter|Wind variable
+Afvigelse|Difference
+Gns. af sejladsernes højeste registrerede fart|Average of voyages’ highest recorded speed
+Sejladser efter højeste registrerede fart|Voyages by highest recorded speed
+Højeste registrerede fart pr. år|Highest recorded speed by year
+DMI-måling · højeste 10-min. middelvind (højre akse)|DMI observation · highest 10-minute mean wind (right axis)
+Alle måneder|All months
+Alle ugedage|All weekdays
+Hele den valgte periode|Entire selected period
+Vælg en periode i grafen.|Select a period in the chart.
+Vælg en måned i grafen ovenfor eller en ugedag herunder.|Select a month in the chart above or a weekday below.
+Angiv sluttælleren. Indtast samme værdi som ved start, hvis motoren ikke blev brugt.|Enter the final engine meter reading. Enter the same reading as at departure if the engine was not used.
+Logbog|Logbook
 Vejranalyse|Weather analysis
 Årsoversigt|Annual summary
 Notater|Notes
@@ -1215,7 +1235,7 @@ Vælg kurs efter sikker manøvrering, farvand og sø; undgå utilsigtet bomning.
   [/^(\d+) (?:sejlads|sejladser) · ([\d,.]+) sømil(?: \((\d+) med distance\))?$/,(m,n,d,c)=>n+' '+(n==='1'?'voyage':'voyages')+' · '+d+' nautical miles'+(c?' ('+c+' with distance)':'')],
   [/^Registrér din første tur for at opbygge en sejlads- og motorhistorik for (.+)\.$/,(m,name)=>'Record your first voyage to build a voyage and engine history for '+name+'.'],
   [/^Prognosefejl pr\. måned i (\d{4})(.*)$/,(m,y,suffix)=>'Forecast error by month in '+y+(suffix?' '+suffix.trim():'')],
-  [/^Maksimal fart pr\. måned i (\d{4})$/,(m,y)=>'Maximum speed by month in '+y],
+  [/^Højeste registrerede fart pr\. måned i (\d{4})$/,(m,y)=>'Maximum speed by month in '+y],
   [/^([\d,.]+) sm i fugleflugt fra forrige registrering$/,(m,n)=>n+' nm straight-line distance from previous record'],
   [/^Vind fra (.+)$/,(m,d)=>'Wind from '+d],
   [/^Søg efter en opdatering$/,'Check for an update'],
