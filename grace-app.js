@@ -1446,10 +1446,9 @@ function annualSpeedWind(rows){
 }
 function annualSpeedMean(rows){return rows.length?rows.reduce((sum,row)=>sum+row.speed,0)/rows.length:null;}
 function renderAnnualSpeed(list,year){
- const rows=annualSpeedRows(list),top=rows[0]?.speed??null,mean=annualSpeedMean(rows),speedText=n=>n===null?'–':fmt(n,2);
+ const rows=annualSpeedRows(list),top=rows[0]?.speed??null,speedText=n=>n===null?'–':fmt(n,2);
  const metrics=$('annual-speed-metrics'),content=$('annual-speed-content');
  metrics.replaceChildren(stat('Højeste registrerede fart',speedText(top),top===null?'':'kn',rows.length?tripDateWithCrew(rows[0].trip):'Ingen målinger'),
-  stat('Gns. af sejladsernes højeste registrerede fart',speedText(mean),mean===null?'':'kn','Én højeste fart pr. sejlads'),
   stat('Sejladser med fartmålinger',rows.length+' / '+list.length,'',list.length?fmt(rows.length/list.length*100,0)+' % af sejladserne':'Ingen sejladser'));
  content.hidden=!rows.length;$('annual-speed-empty').hidden=!!rows.length;
  if(!rows.length)return;
@@ -2629,6 +2628,8 @@ function renderHistoricWindComparison(rows,annualHost=null,trips=entries){
  axisTitle.append(el('span','','Antal sejladser'));
  plot.style.setProperty('--wind-bins',frequencies.length);
  const largest=Math.max(1,...frequencies,...forecastFrequencies),rawStep=largest/5,mag=Math.pow(10,Math.floor(Math.log10(Math.max(1,rawStep))));
+ // Keep each pair of bars wide enough for its count, with scrolling only inside the chart if necessary.
+ axes.style.setProperty('--wind-min-plot-width',frequencies.length*Math.max(32,2*(String(largest).length*7+4)+5)+'px');
  const yStep=largest<=5?1:([1,2,5,10].find(n=>n*mag>=rawStep)||10)*mag,yMax=Math.ceil(largest/yStep)*yStep;
  for(let value=0;value<=yMax;value+=yStep){
   const pos=(value/yMax*100)+'%',label=el('span','',fmt(value,0));
@@ -2643,7 +2644,13 @@ function renderHistoricWindComparison(rows,annualHost=null,trips=entries){
    bar.style.height=(records.length/yMax*100)+'%';
    const english=document.documentElement.lang==='en';
    bar.title=range+' · '+(english?records.length+(records.length===1?' voyage':' voyages')+' · '+en:sejladsCount(records.length)+' · '+da);
-   if(records.length){bar.type='button';bar.setAttribute('aria-label',bar.title);bar.setAttribute('aria-haspopup','dialog');bar.addEventListener('click',()=>showHistoricWindTrips(records,kind,range));}
+   if(records.length){
+    bar.type='button';bar.setAttribute('aria-label',bar.title);bar.setAttribute('aria-haspopup','dialog');
+    const label=el('span','start-wind-bin-value',String(records.length));label.setAttribute('aria-hidden','true');
+    // Keep the true bar height, and put the number above a bar too short to contain it.
+    if(records.length/yMax<0.2)bar.classList.add('short-bin');
+    bar.append(label);bar.addEventListener('click',()=>showHistoricWindTrips(records,kind,range));
+   }
    else bar.setAttribute('aria-hidden','true');
    group.append(bar);
   }
