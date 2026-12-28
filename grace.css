@@ -2015,3 +2015,6 @@ button.forecast-reference::before{width:18px;height:0;border-top:2px dashed var(
 .insight-conclusion{margin:12px 0;padding:12px 14px;border:1px solid var(--line);background:var(--bg);border-radius:8px}.insight-conclusion h3{margin:0 0 7px}.insight-conclusion p{margin:4px 0}
 
 .annual-summary-duo{align-items:start}.annual-summary-card>summary{cursor:pointer;color:var(--heading);font-size:1.04rem;font-weight:650}.annual-summary-card[open]>summary{margin-bottom:10px}
+
+.annual-wind-metrics{margin:12px 0 16px}
+.annual-wind-metrics .annual-wind-trip-link{margin-top:7px;max-width:100%;white-space:normal}

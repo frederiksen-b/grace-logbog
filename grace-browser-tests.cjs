@@ -256,9 +256,9 @@ const eventually=async (fn,msg,timeout=20000)=>{
   await evaluate('document.querySelector("#cancel-form").click()');
   await eventually(()=>evaluate('!document.querySelector("#trip-dialog").open'),'Wind comparison fixture start form did not close');
   await evaluate('document.querySelector("#analysis-btn").click()');
-  await eventually(()=>evaluate('document.querySelectorAll(".analysis-wind-metrics .analysis-kpi").length===8'),'Wind analysis cards missing');
+  await eventually(()=>evaluate('document.querySelectorAll("#view-analysis .analysis-wind-metrics .analysis-kpi").length===8'),'Wind analysis cards missing');
   const metrics=await evaluate(`(()=>{
-    const get=(metric,kind)=>document.querySelector('.analysis-kpis[data-metric="'+metric+'"] [data-kind="'+kind+'"]').innerText;
+    const get=(metric,kind)=>document.querySelector('#view-analysis .analysis-kpis[data-metric="'+metric+'"] [data-kind="'+kind+'"]').innerText;
     return {dmiWind:get('wind','dmi'),ownWind:get('wind','own'),comparisonWind:get('wind','comparison'),maxWind:get('wind','max-error'),dmiGust:get('gust','dmi'),ownGust:get('gust','own'),comparisonGust:get('gust','comparison'),maxGust:get('gust','max-error'),graph:document.querySelector('.hourly-error-detail').innerText,redundantSummary:document.querySelectorAll('.hourly-error-summary-card').length};
   })()`);
   assert.match(metrics.dmiWind,/7,4 m\/s/);assert.match(metrics.dmiWind,/Målestation: Teststation/);
@@ -304,6 +304,17 @@ const eventually=async (fn,msg,timeout=20000)=>{
   assert.deepEqual(annual.july,['chart-b','chart-a']);assert.deepEqual(annual.monday,['chart-b']);assert.deepEqual(annual.all,['chart-c','chart-b','chart-a']);assert.equal(annual.link,true);
   assert.match(annual.period,/juli 2026/);assert.match(annual.coverage,/4 sammenlignede timer/);assert.equal(annual.hours,true);assert.equal(annual.windDots,2);assert.match(annual.windDetail,/4,7 m\/s/);assert.match(annual.windDetail,/Teststation/);
   console.log('PASS annual historical wind, monthly weekday selection, trip links, forecast drilldown and measured 10-minute wind line');
+  const periodWind=await evaluate(`(()=>{
+    const host=document.querySelector('#annual-wind-metrics'),get=(metric,kind)=>host.querySelector('.analysis-kpis[data-metric="'+metric+'"] [data-kind="'+kind+'"]').textContent;
+    return {count:host.querySelectorAll('.analysis-kpi').length,gust:get('gust','dmi'),wind:get('wind','dmi'),compare:get('wind','comparison'),maximum:get('wind','max-error'),own:get('wind','own'),source:host.querySelector('.analysis-kpis[data-metric="wind"] [data-kind="max-error"] .annual-wind-trip-link').dataset.tripId};
+  })()`);
+  assert.equal(periodWind.count,8);assert.match(periodWind.gust,/9,4 m\/s/);assert.match(periodWind.wind,/4,8 m\/s/);
+  assert.match(periodWind.compare,/Gns\. absolut afvigelse: 2,4 m\/s/);assert.match(periodWind.compare,/DMI-vejrudsigt \(gns\.\): 5,9 m\/s/);assert.match(periodWind.compare,/DMI-måling \(gns\.\): 4,8 m\/s/);
+  assert.match(periodWind.maximum,/3,5 m\/s/);assert.match(periodWind.own,/Ingen data/);assert.equal(periodWind.source,'chart-b');
+  await evaluate('document.querySelector("#annual-wind-metrics .analysis-kpis[data-metric=wind] [data-kind=max-error] .annual-wind-trip-link").click()');
+  await eventually(()=>evaluate('!document.querySelector("#view-analysis").hidden && document.querySelector("#view-analysis .analysis-wind-metrics")'),'Annual wind record link did not open voyage analysis');
+  await evaluate('document.querySelector("nav [data-view=stats]").click()');
+  console.log('PASS annual wind KPI cards use all selected-year voyages, matched values and source voyage links');
   assert.ok(await evaluate('document.querySelector("#year-stats").nextElementSibling.id==="annual-summary-duo" && !document.querySelector("#annual-engine-summary").open && !document.querySelector("#annual-sailing-summary").open'));
   await evaluate('document.querySelector("nav [data-view=help]").click()');
   await eventually(()=>evaluate('document.querySelectorAll("#kpi-settings-rows tr").length>=20'),'KPI settings not rendered');
