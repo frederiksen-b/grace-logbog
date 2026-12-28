@@ -504,9 +504,8 @@ const eventually=async (fn,msg,timeout=20000)=>{
   await evaluate('document.querySelector("#mobile-sailing-nav").click()');
   assert.ok(await evaluate('!document.querySelector("#view-sailing").hidden&&document.querySelector("#mobile-sailing-nav").getAttribute("aria-current")==="page"'));
   await call('Emulation.setDeviceMetricsOverride',{width:1440,height:900,deviceScaleFactor:1,mobile:false});
-  await evaluate(`(()=>{const q=s=>document.querySelector(s);if(q('#cockpit-forecast-panel').hidden)q('#cockpit-forecast-btn').click();q('#cockpit-analysis').scrollIntoView({block:'center'});q('#cockpit-analysis').click();})()`);
-  await eventually(()=>evaluate(`!document.querySelector('#view-analysis').hidden&&window.scrollY<5&&document.querySelector('#analysis-trip-value').textContent.includes('igangværende')`),'Cockpit analysis shortcut must open the active voyage at the top');
-  console.log('PASS forecast disclosure toggles, visible mobile active voyage shortcut and cockpit weather analysis navigation');
+  assert.ok(await evaluate('!document.querySelector("#cockpit-analysis")'),'Do not show post-voyage weather analysis as a cockpit action');
+  console.log('PASS forecast disclosure toggles, visible mobile active voyage shortcut and removal of post-voyage analysis button');
   console.log('PASS shared configurable labels and palette; collapsed annual panels; cockpit forecast and timestamped DMI observations with separate gust display; simultaneous updates and wind alarm crossings');
 
   await call('Page.navigate',{url:origin+'/?browser-audit-return=1'});
