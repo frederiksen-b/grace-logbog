@@ -77,6 +77,16 @@ if(process.argv.includes('--clock')){
  histogramContext.records=histogram.history;
  assert.deepEqual(JSON.parse(vm.runInContext('JSON.stringify(historicWindBins(records,6,1)[3])',histogramContext)),histogram.history);
  console.log('PASS historic wind bins use the same eligible voyage IDs, values and counts');
+ // Run the same label function used by the chart, including a dense bin.
+ const windLabelContext={rowHeight:36,fixed1:value=>value.toFixed(1).replace('.',',')};vm.createContext(windLabelContext);
+ vm.runInContext(block(' const labelsFor=records=>{',' const allLabels='),windLabelContext);
+ windLabelContext.records=[{value:3.2},{value:3.7},{value:3.2}];
+ let labelResult=JSON.parse(vm.runInContext('JSON.stringify(labelsFor(records))',windLabelContext));
+ assert.deepEqual(labelResult,{values:['3,7','3,2','3,2'],labels:['3,7','3,2','3,2'],compact:false});
+ windLabelContext.rowHeight=9.8;windLabelContext.records=Array.from({length:20},(_,i)=>({value:i%2?7.1:7.8}));
+ labelResult=JSON.parse(vm.runInContext('JSON.stringify(labelsFor(records))',windLabelContext));
+ assert.equal(labelResult.values.length,20);assert.deepEqual(labelResult.labels,['7,1–7,8']);assert.equal(labelResult.compact,true);
+ console.log('PASS wind labels show individual m/s values, repeated readings and an explicit dense-bin range');
 
  const gpxContext={};vm.createContext(gpxContext);vm.runInContext(read('grace-gpx.js'),gpxContext);
  const track=gpxContext.GraceGpx.summarise([[{lat:0,lon:0,at:0},{lat:0,lon:1,at:3600000}],[{lat:1,lon:10,at:7200000},{lat:1,lon:11,at:10800000}]]);

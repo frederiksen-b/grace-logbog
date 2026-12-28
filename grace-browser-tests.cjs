@@ -229,10 +229,6 @@ const eventually=async (fn,msg,timeout=20000)=>{
   await evaluate('document.querySelector("nav [data-view=stats]").click()');
   await eventually(()=>evaluate('document.querySelectorAll("#annual-wind-history button.start-wind-bin").length===4 && !!document.querySelector("#month-chart [data-activity-month]")'),'Annual wind or activity chart missing');
   checkWindBars(await windBarAppearance('#annual-wind-history'));
-  const crowded=await evaluate(`(()=>{const root=document.querySelector('#annual-wind-history'),trips=Array.from({length:20},(_,i)=>({...entries[0],id:'synthetic-'+i}));renderHistoricWindComparison([],root,trips);
-    const bar=root.querySelector('button.start-wind-bin'),text=bar?.querySelector('.start-wind-bin-value')?.textContent,key=root.querySelector('.start-wind-value-key').textContent;
-    renderHistoricWindComparison([],root,entries);return {text,key};})()`);
-  assert.ok(crowded.text&&crowded.key.includes('spænd'));
   assert.equal(await evaluate('document.querySelectorAll("#annual-speed-metrics .stat").length'),2);
   assert.ok(await evaluate('!document.querySelector("#annual-speed-metrics").textContent.includes("Gns. af sejladsernes højeste registrerede fart")'));
   await call('Emulation.setDeviceMetricsOverride',{width:320,height:740,deviceScaleFactor:1,mobile:true});
