@@ -4287,7 +4287,7 @@ function findNearbyPorts(field){
   if(!Number.isFinite(lat)||!Number.isFinite(lon)||!Number.isFinite(accuracy)||accuracy>5000){
    status.textContent='Positionen er for upræcis til at foreslå en havn. Søg efter navn.';return;
   }
-  const position={lat,lon},result=gpsTripPlaces(position),matches=result.nearby;
+  const position={lat,lon},places=gpsTripPlaces(position),matches=places.nearby;
   const accuracyText='GPS-nøjagtighed ca. '+(accuracy<1000?Math.round(accuracy)+' m':fmt(accuracy/1000,1)+' km')+'. ';
   const panel=$('port-gps-options-'+field);
   if(matches.length){
@@ -4296,7 +4296,7 @@ function findNearbyPorts(field){
   }else{
    status.textContent=accuracyText+'Ingen navngiven havn eller andet registreret sted inden for 10 km.';
    panel.append(el('p','port-gps-explanation','Din GPS-position: '+portCoordinatesText(position)));
-   if(result.closest)panel.append(el('p','port-gps-explanation','Nærmeste registrerede sted: '+result.closest.label+' ('+fmt(result.closest.distance,1)+' km væk).'));
+   if(places.closest)panel.append(el('p','port-gps-explanation','Nærmeste registrerede sted: '+places.closest.label+' ('+fmt(places.closest.distance,1)+' km væk).'));
    const canCreate=lat>=54&&lat<=58&&lon>=7.5&&lon<=16.5;
    panel.append(el('p','port-gps-explanation','En GPS-position er ikke i sig selv en havn. Søg efter havnen i feltet ovenfor.'+(canCreate?' Du kan også oprette et nyt sted ved positionen.':' Stedregistret understøtter danske positioner.')));
    if(canCreate){const create=el('button','button compact port-new-option','＋ Opret sted ved GPS-positionen');create.type='button';create.addEventListener('click',()=>openRegistryFromTrip(field,position));panel.append(create);}
