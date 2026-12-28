@@ -51,6 +51,15 @@ if(process.argv.includes('--clock')){
  await run("rememberPreparedBackup('zip','new.zip','2026-12-28T10:00:00Z',currentBackupContent('zip'))");
  await run("confirmPreparedBackup('zip')");assert.equal(run('backupMeta.changes'),2);assert.ok(JSON.parse(storage.get('grace-companion-backup-receipt-v1-zip-confirmed')).settingsDigest);
  console.log('PASS backup preparation does not reset journal; changed content blocks confirmation; valid confirmation clears JSON journal only');
+ const riskNodes=new Map(),riskContext={storageOk:true,backupMeta:{changes:0},settingsBackupDirty:false,$:id=>{if(!riskNodes.has(id))riskNodes.set(id,{open:false});return riskNodes.get(id)}};vm.createContext(riskContext);vm.runInContext(block('function renderLocalStorageWarning','function renderBackupReminder'),riskContext);
+ vm.runInContext('renderLocalStorageWarning()',riskContext);assert.equal(riskNodes.get('backup-storage-warning').hidden,true);assert.equal(riskNodes.get('backup-risk-info').hidden,false);
+ riskContext.backupMeta.changes=1;vm.runInContext('renderLocalStorageWarning()',riskContext);assert.equal(riskNodes.get('backup-storage-warning').hidden,false);assert.equal(riskNodes.get('backup-risk-info').hidden,true);
+ riskContext.backupMeta.changes=0;riskContext.settingsBackupDirty=true;vm.runInContext('renderLocalStorageWarning()',riskContext);assert.equal(riskNodes.get('backup-storage-warning').hidden,false);
+ riskContext.settingsBackupDirty=false;riskContext.storageOk=false;vm.runInContext('renderLocalStorageWarning()',riskContext);assert.equal(riskNodes.get('backup-storage-warning').hidden,false);
+ console.log('PASS local data warning for actual unbacked-up changes and storage failure');
+ const gpsContext={GracePorts:{norm:s=>String(s??'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim(),records:[{name:'GPS-position · 55° 27′',label:'GPS-position · 55° 27′',lat:55.45,lon:11.6},{name:'Navngiven havn',label:'Navngiven havn',lat:55.7,lon:11.6}],nearby:(pos,places)=>places.filter(p=>Math.abs(p.lat-pos.lat)<=.09).map(p=>({...p,distance:0}))},GraceDmi:{km:(pos,p)=>Math.abs(pos.lat-p.lat)*111},rememberedPorts:()=>[]};vm.createContext(gpsContext);vm.runInContext(block('function isNamedGpsPlace','function findNearbyPorts'),gpsContext);
+ const gpsNoPort=gpsContext.gpsTripPlaces({lat:55.45,lon:11.6});assert.equal(gpsNoPort.nearby.length,0);assert.equal(gpsNoPort.closest.label,'Navngiven havn');assert.ok(gpsNoPort.closest.distance>10);assert.equal(gpsContext.gpsTripPlaces({lat:55.7,lon:11.6}).nearby.length,1);
+ console.log('PASS GPS suggestions exclude unnamed saved coordinates and explain nearest registered place');
  // Ensure comparison excludes partially overlapping hourly measurement periods.
  const d='2026-07-12T07:30',a='2026-07-12T18:36',bounds=G.windHistoryBounds(d,a),pos={lat:55.7,lon:11.7};
  const rows=Array.from({length:bounds.count},(_,i)=>({at:bounds.start+(i+1)*3600000,wind:4,gust:i===bounds.count-1?30:6}));
@@ -90,6 +99,12 @@ if(process.argv.includes('--clock')){
  vm.createContext(dmiEnv);vm.runInContext(read('grace-dmi.js'),dmiEnv);
  const actual=await vm.runInContext('GraceDmi',dmiEnv).observeCurrentWind({lat:55.72,lon:11.76},null,now,{direction:false});
  assert.equal(actual.speed,4.7);assert.equal(actual.gust.value,8.6);assert.equal(actual.gust.stationName,'Nær station');assert.equal(Date.parse(actual.gust.observedAt),now-3600000);
+ const ordinaryDmiFetch=dmiEnv.fetch;dmiEnv.fetch=async url=>new URL(url).searchParams.get('parameterId')==='wind_speed'?{ok:true,json:async()=>({features:[]})}:ordinaryDmiFetch(url);
+ const missingMean=await vm.runInContext('GraceDmi',dmiEnv).observeCurrentWind({lat:55.72,lon:11.76},null,now,{direction:false});assert.equal(missingMean.speed,null);assert.match(missingMean.meanReason,/40 km.*60 minutter/);assert.equal(missingMean.gust.value,8.6);
+ dmiEnv.fetch=async url=>new URL(url).searchParams.get('parameterId')==='wind_speed'?{ok:false,status:429}:ordinaryDmiFetch(url);
+ const failedMean=await vm.runInContext('GraceDmi',dmiEnv).observeCurrentWind({lat:55.72,lon:11.76},null,now,{direction:false});assert.equal(failedMean.speed,null);assert.match(failedMean.meanReason,/HTTP 429/);assert.equal(failedMean.gust.value,8.6);
+ dmiEnv.fetch=async url=>({ok:true,json:async()=>({features:[]})});await assert.rejects(vm.runInContext('GraceDmi',dmiEnv).observeCurrentWind({lat:55.72,lon:11.76},null,now,{direction:false}),e=>/40 km.*60 minutter/.test(e.meanReason));
+ dmiEnv.fetch=ordinaryDmiFetch;
  console.log('PASS current local DMI gust and mean measurements, distinct timestamps, duplicate prevention and forecast refresh interval');
 
  assert.equal(G.clean({id:'wind-data',from:'Testhavn',to:'Testhavn',depart:d,arrive:a,createdAt:new Date(now).toISOString(),updatedAt:new Date(now).toISOString(),underwayDmiWind:readings},{imported:true}).underwayDmiWind[0].stationId,'A');
@@ -134,7 +149,7 @@ if(process.argv.includes('--clock')){
  assert.equal(bias(NaN),'–');
  // The unchanged sync consumer's historical module URL resolves to the current offline asset.
  let dependencyResult;handlers.fetch({request:{method:'GET',mode:'cors',url:scope+'grace-register-sync.mjs?v=20261228-100'},respondWith:p=>dependencyResult=p});
- assert.equal(await dependencyResult,cache);assert.match(fetches.at(-1),/grace-register-sync\.mjs\?v=20261228-111/);
+ assert.equal(await dependencyResult,cache);assert.match(fetches.at(-1),/grace-register-sync\.mjs\?v=20261228-112/);
  console.log('PASS consistent forecast deviation wording and retained register-module offline dependency');
  // Use identical historical records for chart counts and voyage drill-down.
  const histogramContext={GraceLog:G};vm.createContext(histogramContext);
