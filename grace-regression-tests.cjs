@@ -116,6 +116,10 @@ if(process.argv.includes('--clock')){
  visLatch=G.advanceVisibilityAlert(visLatch.state,G.visibilityAlertStatus(visRows.map(r=>({...r,visibility:5000})),{},now));assert.equal(visLatch.state.above,false);
  const fog=G.visibilityAlertStatus(visRows.map((r,i)=>({...r,visibility:null,weather:i===1?45:0})),{},now);
  assert.equal(fog.active,true);assert.equal(fog.coverage,0);assert.equal(G.advanceVisibilityAlert(visLatch.state,fog).triggered,true);
+ const thunder=G.thunderAlertStatus(visRows.map((r,i)=>({...r,weather:i===3?95:0})),now);
+ assert.equal(thunder.active,true);assert.equal(thunder.storms.length,1);assert.equal(G.advanceVisibilityAlert(null,thunder).triggered,true);
+ assert.equal(G.thunderAlertStatus(visRows.map(r=>({...r,weather:0})),now).complete,true);
+ assert.equal(G.thunderAlertStatus([],now).complete,false);
  const cleanRows=visRows.map(r=>({...r,wind:5,gust:8,direction:180,temperature:5,rain:0}));
  const testForecast={model:'dmi_harmonie_arome_europe',port:'Test',requested:{lat:55,lon:11},point:null,capturedAt:now,rows:cleanRows};
  assert.equal(G.cleanDepartureForecast(testForecast).rows[2].visibility,1800);

@@ -537,6 +537,8 @@ const eventually=async (fn,msg,timeout=20000)=>{
   assert.match(await evaluate('document.querySelector("#cockpit-wind-alarm-title").textContent'),/lav sigtbarhed/);
   assert.match(await evaluate('document.querySelector("#cockpit-wind-alarm-rows").textContent'),/800 m/);
   assert.ok(await evaluate('document.querySelector("#cockpit-forecast-table [data-visibility-warning]")!==null'));
+  assert.equal(await evaluate('document.querySelectorAll("#cockpit-wind-chart-svg [data-alarm-limit]").length'),0,'Wind gust has no defined alarm threshold');
+  await evaluate(`(()=>{const sel=document.querySelector('#cockpit-wind-chart-metric');sel.value='wind';sel.dispatchEvent(new Event('change',{bubbles:true}));})()`);
   assert.equal(await evaluate('document.querySelectorAll("#cockpit-wind-chart-svg [data-alarm-limit]").length'),2);
   await evaluate(`(()=>{document.querySelector('#cockpit-wind-alarm-dismiss').click();const sel=document.querySelector('#cockpit-wind-chart-metric');sel.value='visibility';sel.dispatchEvent(new Event('change',{bubbles:true}));})()`);
   assert.equal(await evaluate('document.querySelector("#cockpit-wind-chart-svg [data-alarm-limit]").getAttribute("data-alarm-limit")'),'2000');
@@ -552,6 +554,10 @@ const eventually=async (fn,msg,timeout=20000)=>{
   await evaluate('document.querySelector("#cockpit-wind-alarm-dismiss").click();window.fogCode=45;document.querySelector("#cockpit-weather-now").click()');
   await eventually(()=>evaluate('window.visCalls>=5 && !document.querySelector("#cockpit-weather-now").disabled && document.querySelector("#cockpit-wind-alarm-dialog").open'),'Fog code must alarm without visibility data');
   assert.match(await evaluate('document.querySelector("#cockpit-wind-alarm-title").textContent'),/tåge/);
+  await evaluate('document.querySelector("#cockpit-wind-alarm-dismiss").click();window.fogCode=95;window.visibilityValue=5000;document.querySelector("#cockpit-weather-now").click()');
+  await eventually(()=>evaluate('window.visCalls>=6 && !document.querySelector("#cockpit-weather-now").disabled && document.querySelector("#cockpit-wind-alarm-dialog").open'),'Thunderstorm forecast must alarm');
+  assert.match(await evaluate('document.querySelector("#cockpit-wind-alarm-title").textContent'),/torden/);
+  assert.match(await evaluate('document.querySelector("#cockpit-wind-alarm-rows").textContent'),/Torden varslet/);
   await evaluate(`(()=>{document.querySelector('#cockpit-wind-alarm-dismiss').click();document.querySelector('#cockpit-forecast-close').click();const sel=document.querySelector('#cockpit-wind-chart-metric');sel.value='wind';sel.dispatchEvent(new Event('change',{bubbles:true}));})()`);
   console.log('PASS visibility thresholds, fog codes, forced green/red/unknown alarms, and threshold chart lines');
   await call('Emulation.setDeviceMetricsOverride',{width:390,height:844,deviceScaleFactor:1,mobile:true});

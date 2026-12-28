@@ -1295,8 +1295,8 @@ function summarizeAnnualForecast(rows){
 }
 function renderWindSpeedPairs(list){
  const host=$('speed-wind-content'),rows=GraceInsights.timedWindSpeedPairs(list,GraceLog.measurementRecords);
- host.replaceChildren();
- if(!rows.length){host.append(el('p','small','Ingen samtidige målinger med både vind, fart og tidspunkt i perioden.'));return;}
+ host.replaceChildren();$('speed-wind-insight').hidden=!rows.length;
+ if(!rows.length)return;
  const maxX=Math.max(5,Math.ceil(rows.reduce((m,r)=>Math.max(m,r.wind),0)/5)*5),maxY=Math.max(5,Math.ceil(rows.reduce((m,r)=>Math.max(m,r.speed),0)/2)*2);
  const chart=el('div','wind-speed-chart'),plot=el('div','wind-speed-plot');
  for(let i=0;i<=4;i++){const tick=el('span','wind-speed-y',fmt(maxY*i/4,1));tick.style.bottom=(25*i)+'%';plot.append(tick);const line=el('span','wind-speed-grid');line.style.bottom=(25*i)+'%';plot.append(line);}
@@ -7246,9 +7246,12 @@ function checkCockpitWindAlarm(trip,snapshot,actual,now=Date.now(),manual=false)
  const {states,triggered}=GraceLog.advanceUnderwayWindAlert(cockpitWindAlarmState,readings);
  const visibility=GraceLog.visibilityAlertStatus(snapshot?.rows??[],settings,now),visResult=GraceLog.advanceVisibilityAlert(cockpitWindAlarmState.visibility,visibility);
  if(visResult.state)states.visibility=visResult.state;
+ const thunder=GraceLog.thunderAlertStatus(snapshot?.rows??[],now),thunderResult=GraceLog.advanceVisibilityAlert(cockpitWindAlarmState.thunder,thunder);
+ if(thunderResult.state)states.thunder=thunderResult.state;
  cockpitWindAlarmState=states;
  try{localStorage.setItem(cockpitWindAlarmKey,JSON.stringify({tripId:trip.id,states}));}catch{}
  const visRow={source:term('forecast')+' · sigtbarhed',value:visibilityAlertText(visibility)+(snapshot?.port?' · '+routeDisplayName(snapshot.port):''),limit:'under '+fmt(visibility.limit,0)+' m'};
+ const thunderRow={source:term('forecast')+' · torden',value:thunder.active?'Torden varslet '+thunder.storms.map(r=>forecastDay.format(r.at)+' kl. '+forecastClock.format(r.at)).join(', ')+(snapshot?.port?' · '+routeDisplayName(snapshot.port):''):thunder.complete?'Ingen torden varslet de næste 8 timer':'Tordenprognose mangler helt eller delvist',limit:'Enhver varslet torden'};
  const dialog=$('cockpit-wind-alarm-dialog'),host=$('cockpit-wind-alarm-rows');
  const show=(title,rows,status)=>{ $('cockpit-wind-alarm-title').textContent=title;host.dataset.alertStatus=status;host.replaceChildren(startWindAlertTable(rows,true));if(!dialog.open)dialog.showModal();void sendPhoneWindAlarm(trip,rows,title);};
  if(manual){
@@ -7258,22 +7261,24 @@ function checkCockpitWindAlarm(trip,snapshot,actual,now=Date.now(),manual=false)
   const rows=required.map(source=>{const reading=readings.find(r=>r.source===source);return reading?windAlarmRow(reading):{source:source==='measured'?term('measured'):term('forecast')+(source==='departure'?' ved afgang':' opdateret'),value:'Data mangler eller er for gamle',limit:unit1(source==='measured'?(settings.windAlertMeasured??GraceLog.windAlertDefaults.measured):(settings.windAlertForecast??GraceLog.windAlertDefaults.forecast),'m/s')};});
   const currentHours=(snapshot?.rows??[]).filter(r=>r.at>=now&&r.at<=now+8*3600000);
   const completeWind=currentHours.length===8&&currentHours.every(r=>Number.isFinite(r.wind));
-  const windHigh=readings.some(r=>r.value>r.limit),alert=windHigh||visibility.active;
-  const complete=required.every(source=>readings.some(r=>r.source===source))&&completeWind&&visibility.complete&&currentHours.every(r=>Number.isFinite(r.weather))&&(!liveDeparture||departure.rows.filter(r=>r.at>=now&&r.at<=now+8*3600000).every(r=>Number.isFinite(r.wind)));
-  rows.push(visRow);
+  const windHigh=readings.some(r=>r.value>r.limit),alert=windHigh||visibility.active||thunder.active;
+  const complete=required.every(source=>readings.some(r=>r.source===source))&&completeWind&&visibility.complete&&thunder.complete&&(!liveDeparture||departure.rows.filter(r=>r.at>=now&&r.at<=now+8*3600000).every(r=>Number.isFinite(r.wind)));
+  rows.push(visRow,thunderRow);
   if(!complete&&!alert)rows.push({source:'Datadækning',value:'Ikke alle vejrdata er tilgængelige. Ingen overskridelse fundet i de tilgængelige data.',limit:'–'});
   show(alert?'Alarmtest: vejrgrænse overskredet':complete?'Alarmtest: inden for dine grænser':'Alarmtest: manglende vejrdata',rows,alert?'exceeded':complete?'clear':'unknown');
   return;
  }
- if(!triggered.length&&!visResult.triggered)return;
+ if(!triggered.length&&!visResult.triggered&&!thunderResult.triggered)return;
  if(!dialog.open||host.dataset.alertStatus!=='exceeded')cockpitWindAlarmRows.clear();
  for(const reading of triggered)cockpitWindAlarmRows.set(reading.source,windAlarmRow(reading));
  if(visResult.triggered)cockpitWindAlarmRows.set('visibility',visRow);
- const hasVisibility=cockpitWindAlarmRows.has('visibility'),hasWind=[...cockpitWindAlarmRows.keys()].some(k=>k!=='visibility');
- const title=hasVisibility&&hasWind?'Vejralarm: vind og sigtbarhed':hasVisibility?(visibility.fog?'Advarsel: tåge på vej':'Advarsel: lav sigtbarhed på vej'):'Vindgrænse overskredet';
+ if(thunderResult.triggered)cockpitWindAlarmRows.set('thunder',thunderRow);
+ const hasVisibility=cockpitWindAlarmRows.has('visibility'),hasThunder=cockpitWindAlarmRows.has('thunder'),hasWind=[...cockpitWindAlarmRows.keys()].some(k=>k!=='visibility'&&k!=='thunder');
+ const types=[...(hasWind?['vind']:[]),...(hasVisibility?['sigtbarhed']:[]),...(hasThunder?['torden']:[])];
+ const title=types.length>1?'Vejralarm: '+types.join(', '):hasThunder?'Advarsel: torden på vej':hasVisibility?(visibility.fog?'Advarsel: tåge på vej':'Advarsel: lav sigtbarhed på vej'):'Vindgrænse overskredet';
  $('cockpit-wind-alarm-title').textContent=title;host.dataset.alertStatus='exceeded';
- host.replaceChildren(startWindAlertTable([...cockpitWindAlarmRows.values()],hasVisibility));if(!dialog.open)dialog.showModal();
- void sendPhoneWindAlarm(trip,[...triggered.map(windAlarmRow),...(visResult.triggered?[visRow]:[])],title);
+ host.replaceChildren(startWindAlertTable([...cockpitWindAlarmRows.values()],hasVisibility||hasThunder));if(!dialog.open)dialog.showModal();
+ void sendPhoneWindAlarm(trip,[...triggered.map(windAlarmRow),...(visResult.triggered?[visRow]:[]),...(thunderResult.triggered?[thunderRow]:[])],title);
 }
 $('cockpit-alarm-test').addEventListener('click',()=>refreshCockpitForecast(true,{manualAlarm:true}));
 $('cockpit-phone-alarm-enable').addEventListener('click',enablePhoneWindAlarm);
