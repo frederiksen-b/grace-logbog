@@ -22,7 +22,7 @@ const GraceDmi=(()=>{
  async function query(collection,params,signal){
    const url=BASE+collection+'/items?'+new URLSearchParams(params);
    const r=await fetch(url,{signal,credentials:'omit',cache:'no-store'});
-   if(!r.ok)throw Error('DMI-svar: '+r.status);
+   if(!r.ok){const error=Error('DMI-svar: '+r.status);error.status=r.status;throw error;}
    const j=await r.json();if(!Array.isArray(j.features))throw Error('DMI returnerede ikke målinger.');
    return j.features;
  }
@@ -90,6 +90,14 @@ const GraceDmi=(()=>{
    return {source:'DMI Open Data',from:from.trim(),depart,speed:w?.value??null,direction,distanceKm:w?.distanceKm??null,stationId:w?.stationId??null,stationName:w?.stationName??null,observedAt:w?.observedAt??null,gust,peakWind:peakReading?{...peakReading,sampleCount:samples.length}:null,windStationId,windStations,pressure,temperature,weatherCode,cloudCover,weatherChecked:results[4].status==='fulfilled'&&results[5].status==='fulfilled'};
  }
  const currentStationNames=new Map();
+ function currentMeanReason(result,mean){
+   if(mean)return '';
+   if(result?.status==='fulfilled')return 'DMI leverede ingen gyldig 10-minutters middelvindsmåling inden for 40 km i de seneste 60 minutter.';
+   const status=result?.reason?.status;
+   if(status===429)return 'DMI har begrænset antallet af opslag (HTTP 429). Prøv Opdatér igen senere.';
+   if(Number.isInteger(status))return 'DMI-opslaget for 10-minutters middelvind mislykkedes (HTTP '+status+'). Prøv Opdatér igen senere.';
+   return 'Opslaget efter 10-minutters middelvind hos DMI mislykkedes. Kontrollér forbindelsen, og prøv Opdatér.';
+ }
  async function observeCurrentWind(pos,signal,t=Date.now(),options={}){
    const dy=40/111,dx=40/(111*Math.cos(pos.lat*Math.PI/180));
    const bbox=[pos.lon-dx,pos.lat-dy,pos.lon+dx,pos.lat+dy].map(v=>v.toFixed(5)).join(',');
@@ -102,7 +110,8 @@ const GraceDmi=(()=>{
    }));
    if(signal?.aborted)throw new DOMException('Afbrudt','AbortError');
    const [mean,gust]=results.map(r=>r.status==='fulfilled'?r.value:null);
-   if(!mean&&!gust)throw Error(results.every(r=>r.status==='rejected')?'DMI kunne ikke nås.':'Ingen vindmåling inden for 40 km i den seneste måleperiode.');
+   const meanReason=currentMeanReason(results[0],mean);
+   if(!mean&&!gust){const error=Error(results.every(r=>r.status==='rejected')?'DMI kunne ikke nås.':'Ingen vindmåling inden for 40 km i den seneste måleperiode.');error.meanReason=meanReason;throw error;}
    const name=async c=>{
     const id=c.x.stationId,cached=currentStationNames.get(id);
     if(cached&&Math.abs(t-cached.at)<86400000)return cached.name;
@@ -118,7 +127,7 @@ const GraceDmi=(()=>{
    const [w,g,directions]=await Promise.all([toReading(mean),toReading(gust),mean&&options.direction!==false?query('observation',{stationId:mean.x.stationId,parameterId:'wind_dir',datetime:mean.x.observed,limit:'10'},signal).catch(()=>[]):[]]);
    if(signal?.aborted)throw new DOMException('Afbrudt','AbortError');
    const direction=mean?directions.find(f=>f.properties?.stationId===mean.x.stationId&&f.properties?.parameterId==='wind_dir'&&Date.parse(f.properties.observed)===mean.at&&Number.isFinite(f.properties.value)&&f.properties.value>=0&&f.properties.value<=360)?.properties.value??null:null;
-   return {speed:w?.value??null,direction,stationId:w?.stationId??null,stationName:w?.stationName??null,distanceKm:w?.distanceKm??null,observedAt:w?.observedAt??null,gust:g};
+   return {speed:w?.value??null,direction,stationId:w?.stationId??null,stationName:w?.stationName??null,distanceKm:w?.distanceKm??null,observedAt:w?.observedAt??null,gust:g,meanReason};
  }
  async function windHistory(station,depart,arrive,signal,previous=null,fillOnly=false){
    const bounds=GraceLog.windHistoryBounds(depart,arrive);

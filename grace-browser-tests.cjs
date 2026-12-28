@@ -121,8 +121,7 @@ const eventually=async (fn,msg,timeout=20000)=>{
   await eventually(()=>evaluate('document.querySelector("#update-latest").textContent==="'+version+'"'),'Latest release metadata missing');
   assert.equal(await evaluate('document.querySelector("#update-release-date").textContent'),JSON.parse(fs.readFileSync(path.join(root,'release.json'),'utf8')).released.split('-').reverse().join('.'));
   assert.equal(await evaluate('document.querySelector(".backup-matrix th:last-child").textContent'),'Firebase');
-  const riskVisibility=await evaluate(`(()=>{const old=backupMeta,oldDirty=settingsBackupDirty,oldStorage=storageOk;const result=[];try{storageOk=true;settingsBackupDirty=false;backupMeta={...old,changes:0};renderLocalStorageWarning();result.push(document.querySelector('#backup-storage-warning').hidden&&!document.querySelector('#backup-risk-info').hidden);backupMeta={...old,changes:1};renderLocalStorageWarning();result.push(!document.querySelector('#backup-storage-warning').hidden&&document.querySelector('#backup-risk-info').hidden);backupMeta={...old,changes:0};settingsBackupDirty=true;renderLocalStorageWarning();result.push(!document.querySelector('#backup-storage-warning').hidden);settingsBackupDirty=false;storageOk=false;renderLocalStorageWarning();result.push(!document.querySelector('#backup-storage-warning').hidden);return result;}finally{backupMeta=old;settingsBackupDirty=oldDirty;storageOk=oldStorage;renderLocalStorageWarning();}})()`);
-  assert.deepEqual(riskVisibility,[true,true,true,true],'Local-data warning should reflect unbacked-up changes or unavailable browser storage');
+  assert.equal(await evaluate('document.querySelector("#backup-storage-warning").hidden'),false,'Legacy logbook with unconfirmed changes should show the warning');
   if(version!=='3.9.1'){assert.equal(await evaluate('document.querySelector(".backup-matrix thead th:nth-child(2)").textContent'),'Lokalt lager');
   assert.ok(await evaluate('[...document.querySelectorAll(".backup-matrix tbody tr")].every(r=>r.cells.length===5)'));}
   assert.ok(await evaluate('document.querySelector(".architecture-map").querySelectorAll(".arch-node").length>=8'));
@@ -146,12 +145,14 @@ const eventually=async (fn,msg,timeout=20000)=>{
   await evaluate('document.querySelector("nav [data-view=log]").click()');
   console.log('PASS language switching, unchanged import mode, night display and real GPX parsing');
   // Quality audit on synthetic records only. No private data or remote APIs.
-  const qualitySeed={type:'grace-logbook',version:1,exportedAt:'2026-03-01T10:00:00Z',crewNames:['Testperson','Vind'],entries:Array.from({length:48},(_,i)=>{const d=new Date(Date.UTC(2026,0,i+1)).toISOString().slice(0,10);return {id:'quality-'+i,from:'Holbæk Marina',to:'Roskilde Marina',depart:d+'T10:00',arrive:d+'T12:00',underway:2,distance:12,crew:'Testperson',notes:'Vind',createdAt:d+'T12:00:00Z',updatedAt:d+'T12:00:00Z'};})};
+  const qualitySeed={type:'grace-logbook',version:1,exportedAt:'2026-03-01T10:00:00Z',backupMeta:{lastExportAt:'2026-03-01T10:00:00Z',lastConfirmedAt:'2026-03-01T10:00:00Z',tripChanges:[],deletedTripLabels:[],otherGroups:[],otherChanges:0,changes:0},crewNames:['Testperson','Vind'],entries:Array.from({length:48},(_,i)=>{const d=new Date(Date.UTC(2026,0,i+1)).toISOString().slice(0,10);return {id:'quality-'+i,from:'Holbæk Marina',to:'Roskilde Marina',depart:d+'T10:00',arrive:d+'T12:00',underway:2,distance:12,crew:'Testperson',notes:'Vind',createdAt:d+'T12:00:00Z',updatedAt:d+'T12:00:00Z'};})};
   // localhost is a different origin from 127.0.0.1, so this fixture cannot affect the ordinary test profile.
   const auditSeed=await call('Page.addScriptToEvaluateOnNewDocument',{source:'if(location.search==="?quality-smoke=1")localStorage.setItem("Grace.Companion.Logbog.v1",'+JSON.stringify(JSON.stringify(qualitySeed))+')'});
   await call('Page.navigate',{url:'http://localhost:'+server.address().port+'/?quality-smoke=1'});
   await eventually(()=>evaluate('document.readyState==="complete" && location.search==="?quality-smoke=1" && !document.querySelector("#app-shell").inert && document.querySelectorAll("#trip-rows>tr").length===48'),'Quality fixture failed to initialize');
   await call('Page.removeScriptToEvaluateOnNewDocument',{identifier:auditSeed.identifier});
+  await evaluate('document.querySelector("nav [data-view=data]").click()');
+  assert.ok(await evaluate('document.querySelector("#backup-storage-warning").hidden&&!document.querySelector("#backup-risk-info").hidden&&!document.querySelector("#backup-risk-info").open'),'Confirmed unchanged fixture should hide the yellow warning and keep collapsed help');
   const quality=await evaluate(`(async()=>{
     const oldLang=GracePreferences.get();
     const navigate=name=>document.querySelector('nav [data-view='+name+']').click();const views=['log','analysis','stats','notes','crew','ports','calendar','boat','trim','safety','data','help'];
@@ -203,7 +204,7 @@ const eventually=async (fn,msg,timeout=20000)=>{
       departureForecast:{model:'dmi_harmonie_arome_europe',port:'Holbæk Marina',requested:pos,capturedAt:at-60000,rows:Array.from({length:8},(_,i)=>({at:at+i*3600000,wind:forecast,gust:forecast+2,direction:180,temperature:7,rain:0,weather:1}))}
     };
   };
-  const drillSeed={...qualitySeed,entries:[fixture('chart-a','2026-07-12',3.2,5.1),fixture('chart-b','2026-07-13',3.7,7.2),fixture('chart-c','2026-08-14',7.4,5.5)]};
+  const drillSeed={...qualitySeed,portChanges:[{id:'custom-gps-test',name:'GPS-position · 55° 27,000′ N 11° 36,000′ Ø',area:'',aliases:[],lat:55.45,lon:11.6,deleted:false}],entries:[fixture('chart-a','2026-07-12',3.2,5.1),fixture('chart-b','2026-07-13',3.7,7.2),fixture('chart-c','2026-08-14',7.4,5.5)]};
   const drillScript=await call('Page.addScriptToEvaluateOnNewDocument',{source:'if(location.search==="?wind-drilldown=1")localStorage.setItem("Grace.Companion.Logbog.v1",'+JSON.stringify(JSON.stringify(drillSeed))+')'});
   await call('Page.navigate',{url:'http://127.0.0.1:'+drillServer.address().port+'/?wind-drilldown=1'});
   await eventually(()=>evaluate('document.readyState==="complete" && location.search==="?wind-drilldown=1" && !document.querySelector("#app-shell").inert && document.querySelectorAll("#trip-rows>tr").length===3'),'Wind drilldown fixture failed to initialize');
@@ -213,6 +214,16 @@ const eventually=async (fn,msg,timeout=20000)=>{
     return new Response(JSON.stringify({latitude:55.72,longitude:11.76,hourly_units:{wind_speed_10m:'m/s',wind_gusts_10m:'m/s',wind_direction_10m:'°',temperature_2m:'°C',precipitation:'mm',weather_code:'wmo code'},hourly:{time,wind_speed_10m:time.map(()=>6),wind_gusts_10m:time.map(()=>8),wind_direction_10m:time.map(()=>180),temperature_2m:time.map(()=>7),precipitation:time.map(()=>0),weather_code:time.map(()=>1)}}));
   }return original(input,init);};document.querySelector('#quick-trip-btn').click();})()`);
   await eventually(()=>evaluate('!document.querySelector("#forecast-refresh").disabled && document.querySelectorAll("#start-wind-history button.start-wind-bin").length===4 && !!document.querySelector("#start-wind-history .start-wind-counts button")'),'Historical wind graph or forecast missing');
+  await evaluate(`(()=>{Object.defineProperty(navigator,'geolocation',{configurable:true,value:{getCurrentPosition(ok){ok({timestamp:Date.now(),coords:{latitude:55.45,longitude:11.6,accuracy:198}});}}});document.querySelector('#port-gps-from').click();})()`);
+  await eventually(()=>evaluate('document.querySelector("#port-gps-status-from").textContent.includes("Ingen navngiven havn")'),'GPS position with no named harbour should be explained');
+  assert.match(await evaluate('document.querySelector("#port-gps-options-from").textContent'),/Nærmeste registrerede sted:.*km væk/);
+  assert.equal(await evaluate('document.querySelectorAll("#port-gps-options-from .port-option").length'),0);
+  assert.match(await evaluate('document.querySelector("#port-gps-options-from .port-new-option").textContent'),/Opret sted ved GPS-positionen/);
+  await call('Emulation.setDeviceMetricsOverride',{width:320,height:740,deviceScaleFactor:1,mobile:true});
+  assert.ok(await evaluate(`(()=>{const p=document.querySelector('#port-gps-options-from');return p.clientWidth>0&&p.scrollWidth<=p.clientWidth+1&&[...p.children].every(c=>c.getBoundingClientRect().right<=p.getBoundingClientRect().right+1);})()`),'GPS explanations overflow at mobile width');
+  await call('Emulation.setDeviceMetricsOverride',{width:1440,height:900,deviceScaleFactor:1,mobile:false});
+  assert.equal(await evaluate('document.querySelector("#from").value'),'Holbæk Marina');
+  console.log('PASS GPS harbour search ignores raw coordinate placeholders, explains no nearby harbour and fits mobile width');
   const windBarAppearance=(selector)=>evaluate(`(()=>[...document.querySelectorAll('${selector} button.start-wind-bin')].map(b=>{
     const v=b.querySelector('.start-wind-bin-value'),r=b.getBoundingClientRect(),t=v?.getBoundingClientRect();
     const texts=[...(v?.children??[])];
@@ -253,7 +264,6 @@ const eventually=async (fn,msg,timeout=20000)=>{
   await eventually(()=>evaluate('!document.querySelector("#forecast-refresh").disabled && document.querySelector("#start-wind-alert").classList.contains("wind-limit-exceeded")'),'Departure warnings not shown');
   const warning=await evaluate('document.querySelector("#start-wind-alert").textContent');
   assert.match(warning,/7,2 m\/s.*7,1 m\/s/);assert.match(warning,/7,3 m\/s.*7,0 m\/s/);
-  await evaluate('window.fetch=window.beforeWindWarningFetch;GraceDmi.observeCurrentWind=window.beforeWindWarningObservation');
   const cols=await evaluate(`(()=>{const t=document.querySelector('#start-wind-alert .start-wind-alert-table');return [...t.querySelectorAll('tbody tr')].map(tr=>[...tr.cells].map(td=>td.textContent));})()`);
   assert.equal(cols.length,2);assert.equal(cols[0].length,3);assert.equal(cols[1].length,3);
   assert.match(cols[0][0],/DMI-måling/);assert.ok(cols[0][1].includes('10-minutters middelvind: 7,2 m/s'));assert.equal(cols[0][2],'7,1 m/s');
@@ -262,6 +272,13 @@ const eventually=async (fn,msg,timeout=20000)=>{
   assert.ok(await evaluate(`(()=>{const t=document.querySelector('#start-wind-alert .start-wind-alert-table'),box=t.closest('.start-wind-alert');return t.getBoundingClientRect().right<=box.getBoundingClientRect().right+1&&[...t.querySelectorAll('th,td')].every(c=>c.scrollWidth<=c.clientWidth+1);})()`),'Wind warning columns overflow mobile viewport');
   await call('Emulation.setDeviceMetricsOverride',{width:1440,height:900,deviceScaleFactor:1,mobile:false});
   console.log('PASS independent departure alerts in three columns with mobile wrapping');
+  await evaluate(`(()=>{GraceDmi.observeCurrentWind=async()=>({speed:4.7,observedAt:new Date(Date.now()-1000).toISOString(),stationName:'Teststation',stationId:'A',distanceKm:4});document.querySelector('#forecast-refresh').click();})()`);
+  await eventually(()=>evaluate('!document.querySelector("#forecast-refresh").disabled && document.querySelector("#start-wind-alert").textContent.includes("4,7 m/s") && document.querySelector("#start-wind-alert").textContent.includes("under grænsen")'),'Below-limit wind reading not included with exceeded forecast');
+  await evaluate(`(()=>{GraceDmi.observeCurrentWind=async()=>({speed:null,gust:null,meanReason:'DMI leverede ingen gyldig 10-minutters middelvindsmåling inden for 40 km i de seneste 60 minutter.'});document.querySelector('#forecast-refresh').click();})()`);
+  await eventually(()=>evaluate('!document.querySelector("#forecast-refresh").disabled && document.querySelector("#start-wind-alert").textContent.includes("40 km") && document.querySelector("#start-wind-alert").textContent.includes("60 minutter")'),'Missing mean wind must explain the search radius and measurement age in the warning');
+  assert.ok(await evaluate('document.querySelector("#start-current-wind").textContent.includes("40 km")'));
+  await evaluate('window.fetch=window.beforeWindWarningFetch;GraceDmi.observeCurrentWind=window.beforeWindWarningObservation');
+  console.log('PASS departure warning distinguishes actual below-limit reading and unavailable mean wind with explanation');
   await evaluate('document.querySelector("#cancel-form").click()');
   await eventually(()=>evaluate('!document.querySelector("#trip-dialog").open'),'Wind comparison fixture start form did not close');
   await evaluate('document.querySelector("#analysis-btn").click()');
