@@ -329,6 +329,24 @@ const eventually=async (fn,msg,timeout=20000)=>{
   for(const result of [annualLinks.average,annualLinks.maximum]){assert.equal(result.year,'2026');assert.equal(result.month,'08');assert.ok(result.visible&&result.negative);assert.match(result.detail,/[-−]1,9 m\/s/);}
   assert.equal(annualLinks.average.mode,'signed');assert.equal(annualLinks.maximum.mode,'max-signed');assert.match(annualLinks.maximum.legend,/maks\. \+3,5 m\/s/);
   console.log('PASS analysis links select voyage year, month and signed mean or signed maximum, retaining the direction of the largest error');
+  const rankings=await evaluate(`(()=>{
+   const chart=document.querySelector('#annual-forecast-chart'),host=document.querySelector('#annual-forecast-details');
+   const snap=()=>[...host.querySelectorAll('details')].map(d=>({title:d.querySelector('summary').textContent,open:d.open,ids:[...d.querySelectorAll('button.annual-forecast-trip')].map(b=>b.dataset.tripId),scores:[...d.querySelectorAll('.forecast-trip-score strong')].map(s=>s.textContent)}));
+   host.querySelector('details[data-metric=gust]').open=true;
+   const absolute=snap();chart.querySelector('[data-error-mode=signed]').click();const signed=snap();
+   chart.querySelector('[data-error-mode=max-signed]').click();const max=snap();
+   chart.querySelector('[data-error-mode=absolute]').click();const restored=snap();
+   return {absolute,signed,max,restored};
+  })()`);
+  for(let i=0;i<2;i++){
+   const absolute=rankings.absolute[i],signed=rankings.signed[i],max=rankings.max[i];
+   assert.match(absolute.title,/Gns\. absolut afvigelse/);assert.match(signed.title,/Gns\. afvigelse med fortegn/);assert.match(max.title,/Største absolutte afvigelse med fortegn/);
+   assert.equal(absolute.ids[0],'chart-b');assert.equal(signed.ids[0],'chart-b');assert.equal(max.ids[0],'chart-b');
+   assert.ok(absolute.scores.every(v=>!v.startsWith('+')&&!/^[-−]/.test(v)));assert.ok(signed.scores.some(v=>v.startsWith('+'))&&signed.scores.some(v=>/^[-−]/.test(v)));assert.ok(max.scores.some(v=>v.startsWith('+'))&&max.scores.some(v=>/^[-−]/.test(v)));
+   assert.equal(signed.open,i===0);assert.equal(max.open,i===0);
+   assert.deepEqual(rankings.restored[i],absolute);
+  }
+  console.log('PASS all three annual error modes also update both voyage rankings, signs, sorting and expanded state');
   await evaluate('document.querySelector("nav [data-view=stats]").click()');
   await eventually(()=>evaluate('document.querySelectorAll("#annual-wind-history button.start-wind-bin").length===4 && !!document.querySelector("#month-chart [data-activity-month]")'),'Annual wind or activity chart missing');
   checkWindBars(await windBarAppearance('#annual-wind-history'));
