@@ -2,9 +2,10 @@
 
 const scope = self.registration.scope;
 const cachePrefix = 'grace-logbog:' + scope + ':';
-const cacheName = cachePrefix + '20261228-87';
+const cacheName = cachePrefix + '20261228-88';
 const documentUrl = new URL('index.html', scope).href;
-const assets = ['index.html?v=20261228-87', 'webapp.js?v=20261228-87', 'trip-sync.mjs?v=20261228-87', 'sw.js?v=20261228-87', 'app.webmanifest', 'ikon-192.png', 'ikon-512.png']
+const scopeUrl = new URL(scope), indexUrl = new URL(documentUrl);
+const assets = ['index.html?v=20261228-88', 'webapp.js?v=20261228-88', 'trip-sync.mjs?v=20261228-88', 'sw.js?v=20261228-88', 'app.webmanifest', 'ikon-192.png', 'ikon-512.png']
   .map(path => new URL(path, scope).href);
 const index = assets[0];
 
@@ -53,7 +54,7 @@ self.addEventListener('fetch', event => {
   const request = event.request;
   if (request.method !== 'GET') return;
   const url = new URL(request.url);
-  const isStart = request.mode === 'navigate' && (url.href === scope || url.href === documentUrl);
+  const isStart = request.mode === 'navigate' && url.origin === scopeUrl.origin && (url.pathname === scopeUrl.pathname || url.pathname === indexUrl.pathname);
   if (!isStart && !assets.includes(url.href)) return;
   // Serve files from the same installed version. Weather requests go to their
   // providers and never enter the offline cache.

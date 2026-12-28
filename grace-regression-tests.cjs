@@ -1,0 +1,60 @@
+'use strict';
+// Run with Node.js 20+ : node grace-regression-tests.cjs
+// All fixtures are fictional; no browser, network, or private log data required.
+const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm'),assert=require('node:assert/strict'),{execFileSync}=require('node:child_process'),{webcrypto}=require('node:crypto');
+const root=__dirname,h=fs.readFileSync(path.join(root,'index.html'),'utf8'),core=h.match(/<script id="grace-core">([\s\S]*?)<\/script>/)[1],app=h.match(/<script id="grace-app">([\s\S]*?)<\/script>/)[1];
+const block=(a,b)=>{const start=app.indexOf(a),end=app.indexOf(b,start);assert.ok(start>=0&&end>start,a);return app.slice(start,end);};
+const env={localStorage:{getItem:()=>null}};vm.createContext(env);vm.runInContext(core,env);const G=vm.runInContext('GraceLog',env);
+if(process.argv.includes('--clock')){
+ assert.equal(G.elapsedHours('2026-03-29T01:30','2026-03-29T04:30'),2);
+ assert.equal(G.elapsedHours('2026-10-25T01:30','2026-10-25T04:30'),4);
+ assert.equal(G.elapsedHours('2026-07-12T07:30','2026-07-12T18:36'),11.1);
+ assert.equal(G.elapsedHours('2026-03-29T02:30','2026-03-29T04:30'),null);
+ assert.equal(G.elapsedHours('2026-10-25T02:30','2026-10-25T04:30'),null);
+ assert.equal(G.danishUtcChoices('2026-10-25T02:30').length,2);
+ assert.equal(G.danishLocalTime(Date.parse('2026-07-12T05:30Z')),'2026-07-12T07:30');
+ assert.equal(G.fullTripHourBounds('2026-07-12T07:30','2026-07-12T18:36').count,10);
+ console.log('PASS clock '+process.env.TZ);process.exit(0);
+}
+(async()=>{
+ for(const t of ['Europe/Copenhagen','UTC','America/New_York'])process.stdout.write(execFileSync(process.execPath,[__filename,'--clock'],{env:{...process.env,TZ:t}}));
+ for(const m of h.matchAll(/<script(?: [^>]*)?>([\s\S]*?)<\/script>/g))if(m[1].trim())new vm.Script(m[1]);
+ console.log('PASS syntax of all inline scripts');
+ // SW navigation with version query strings, but never arbitrary requests.
+ const handlers={},scope='https://example.test/grace-logbog/',cache='cached document',fetches=[];
+ const sw={URL,Request,Response,caches:{open:async()=>({match:async q=>{fetches.push(q);return cache;}})},self:{registration:{scope},addEventListener:(name,fn)=>handlers[name]=fn},fetch:()=>{throw Error('Unexpected network request');}};
+ vm.createContext(sw);vm.runInContext(fs.readFileSync(path.join(root,'sw.js'),'utf8'),sw);
+ for(const suffix of ['','?vers=3.6.0','index.html','index.html?from=home']){
+  let result;handlers.fetch({request:{method:'GET',mode:'navigate',url:scope+suffix},respondWith:p=>result=p});assert.equal(await result,cache);assert.match(fetches.at(-1),/index\.html\?v=/);
+ }
+ for(const request of [{method:'GET',mode:'navigate',url:'https://example.test/other/'},{method:'GET',mode:'cors',url:'https://api.example.test/weather'},{method:'POST',mode:'navigate',url:scope}]){
+  handlers.fetch({request,respondWith:()=>assert.fail('Unrelated request intercepted')});
+ }
+ console.log('PASS scoped offline navigation and query strings');
+ // Real backup functions, with a fake DOM and fake local storage.
+ const storage=new Map(),elements=new Map();let payload={entries:[{id:'sample'}],backupMeta:{changes:3},exportedAt:''},saved=false;
+ const mock={crypto:webcrypto,TextEncoder,Uint8Array,localStorage:{getItem:k=>storage.get(k)||null,setItem:(k,v)=>storage.set(k,String(v)),removeItem:k=>storage.delete(k)},$:(id)=>{if(!elements.has(id))elements.set(id,{addEventListener(){}});return elements.get(id)},GraceVessel:{filename:'test'},GraceDmi:{localTime:x=>x},confirm:()=>true,download(){},toast(){},projectBackupSettings:()=>({example:true}),renderLastProjectBackup(){},renderBackupReminder(){},backupPayload:()=>({...payload,exportedAt:new Date().toISOString()}),persist:()=>{saved=true;return true}};
+ vm.createContext(mock);
+ vm.runInContext("let backupMeta={changes:3,lastExportAt:null,lastConfirmedAt:null};const emptyBackupMeta=(lastExportAt,lastConfirmedAt)=>({lastExportAt,lastConfirmedAt,changes:0});"+block("const backupReceiptPrefix=", "function mergeRecords("),mock);
+ const run=code=>vm.runInContext(code,mock);
+ // Run real export; wait for its asynchronous receipt.
+ run('exportBackup()');assert.equal(run('backupMeta.changes'),3);assert.equal(run('backupMeta.lastConfirmedAt'),null);
+ for(let i=0;i<100&&!run('backupReceipts.json');i++)await new Promise(r=>setTimeout(r,5));
+ assert.ok(run('backupReceipts.json.digest'));assert.ok(storage.get('grace-companion-backup-receipt-v1-json'));
+ payload={...payload,entries:[{id:'sample'},{id:'new'}]};
+ saved=false;await run("confirmPreparedBackup('json')");assert.equal(run('backupMeta.changes'),3);assert.equal(saved,false);
+ assert.match(elements.get('backup-confirm-json-status').textContent,/ændret data/);
+ await run("rememberPreparedBackup('json','new.json','2026-12-28T10:00:00Z',currentBackupContent('json'))");
+ await run("confirmPreparedBackup('json')");assert.equal(run('backupMeta.changes'),0);assert.equal(run('backupMeta.lastConfirmedAt'),'2026-12-28T10:00:00Z');assert.equal(saved,true);
+ run('backupMeta.changes=2');
+ await run("rememberPreparedBackup('zip','new.zip','2026-12-28T10:00:00Z',currentBackupContent('zip'))");
+ await run("confirmPreparedBackup('zip')");assert.equal(run('backupMeta.changes'),2);assert.ok(storage.has('grace-companion-backup-receipt-v1-zip-confirmed'));
+ console.log('PASS backup preparation does not reset journal; changed content blocks confirmation; valid confirmation clears JSON journal only');
+ // Ensure comparison excludes partially overlapping hourly measurement periods.
+ const d='2026-07-12T07:30',a='2026-07-12T18:36',bounds=G.windHistoryBounds(d,a),pos={lat:55.7,lon:11.7};
+ const rows=Array.from({length:bounds.count},(_,i)=>({at:bounds.start+(i+1)*3600000,wind:4,gust:i===bounds.count-1?30:6}));
+ const points=rows.map(r=>({from:new Date(r.at-3600000).toISOString(),to:new Date(r.at).toISOString(),mean:3,peak:4,gust:5}));
+ const trip={depart:d,arrive:a,from:'Testhavn',harbourPosition:pos,departureForecast:{kind:'archive',referenceAt:G.danishUtc(d),requested:pos,port:'Testhavn',rows},windHistory:{depart:d,arrive:a,points,stationName:'Teststation',stationId:'A'}};
+ const acc=G.forecastAccuracy(trip);assert.equal(acc.total,10);assert.equal(acc.gust.count,10);assert.equal(acc.gust.max,1);
+ console.log('PASS only complete hours contribute to forecast statistics');
+})().catch(err=>{console.error(err);process.exitCode=1;});
