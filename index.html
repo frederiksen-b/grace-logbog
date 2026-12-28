@@ -563,16 +563,16 @@ dialog{border:none;border-radius:16px;padding:0;width:min(760px,calc(100vw - 24p
 .archive-controls button{flex:0 0 auto;max-width:100%;white-space:normal}
 .analysis-observations{margin:14px 0 2px;min-width:0}
 .analysis-observations h3{margin:0 0 6px;color:var(--nav);font-size:1.04rem}
-.analysis-observation-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:24px;margin:0}.analysis-own-observations{grid-auto-flow:row dense}.analysis-own-observations .analysis-own-wind-row{grid-column:1}
+.analysis-observation-list{display:grid;grid-template-columns:repeat(2,minmax(0,27rem));column-gap:24px;margin:0}.analysis-own-observations{grid-auto-flow:row dense}.analysis-own-observations .analysis-own-wind-row{grid-column:1}
 .extra-wind-head{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-top:12px;padding-top:12px;border-top:1px solid var(--line)}
 .extra-wind-rows{display:grid;gap:10px}.extra-wind-row{border:1px solid var(--line);border-radius:8px;padding:12px;display:grid;gap:10px;background:#fff}.extra-wind-row .form-grid{margin:0}.extra-wind-row .extra-wind-remove{justify-self:end}.extra-wind-time-field{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1fr);gap:6px;min-width:0}.extra-wind-time-field input[type="datetime-local"]{width:100%;max-width:100%;min-width:0}.extra-wind-time-field .button{justify-self:start;white-space:normal}
 .analysis-observation-time{background:#edf5f2;padding:8px 10px;border-radius:6px;margin-top:8px}.analysis-observation-time dt{font-weight:600;color:#245b4b}
 .analysis-dot-key{width:12px;height:12px;flex:0 0 12px;border:2px solid #287b65;border-radius:50%;background:#287b65}.analysis-dot-key.gust{background:transparent}
 .own-graph-readout{font-weight:600;color:#245b4b;margin:4px 0;min-height:1.25em}
 
-.analysis-observation-row{display:flex;align-items:baseline;justify-content:space-between;gap:12px;padding:8px 0;border-top:1px solid var(--line);min-width:0}
+.analysis-observation-row{display:grid;grid-template-columns:minmax(0,min(47%,11rem)) minmax(0,1fr);align-items:baseline;justify-content:start;gap:12px;padding:8px 0;border-top:1px solid var(--line);min-width:0}.analysis-observation-list>.analysis-observation-row:only-child{display:flex;justify-content:flex-start;gap:16px;flex-wrap:wrap;width:fit-content;max-width:100%;padding-right:12px}
 .analysis-observation-row dt{color:var(--muted);font-size:.87rem;overflow-wrap:anywhere}
-.analysis-observation-row dd{margin:0;text-align:right;font-size:.94rem;font-weight:600;min-width:0;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+.analysis-observation-row dd{margin:0;text-align:left;font-size:.94rem;font-weight:600;min-width:0;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
 .analysis-weather .dmi-grid{margin:12px 0}
 .analysis-pressure-group{display:grid;gap:8px;margin:12px 0 16px;min-width:0}
 .analysis-weather .analysis-pressure-group .dmi-grid{margin:0}
@@ -1688,7 +1688,7 @@ dialog{border:none;border-radius:16px;padding:0;width:min(760px,calc(100vw - 24p
     <button type="button" data-view="data"><span class="nav-icon" aria-hidden="true">⇩</span><span id="backup-nav-alert" class="backup-nav-alert" aria-label="Sikkerhedskopi anbefales" title="Sikkerhedskopi anbefales" hidden>!</span><span class="nav-label">Sikkerhedskopiering</span></button>
     <button type="button" data-view="help"><span class="nav-icon" aria-hidden="true">ⓘ</span> <span class="nav-label">Om appen</span></button>
   </nav>
-  <button type="button" class="sidefoot" id="sidebar-update" title="Søg efter en opdatering"><strong id="sidebar-companion" data-app-name>Grace Companion</strong><span class="offline"><span>Version <span id="app-version">3.5.132</span></span></span></button>
+  <button type="button" class="sidefoot" id="sidebar-update" title="Søg efter en opdatering"><strong id="sidebar-companion" data-app-name>Grace Companion</strong><span class="offline"><span>Version <span id="app-version">3.5.133</span></span></span></button>
 </aside>
 <main>
   <div id="storage-warning" class="notice error" role="alert" hidden></div>
@@ -11233,7 +11233,7 @@ const GraceTrim=(()=>{
  window.GraceSejlerkalender={show(){if(!refresh)refresh=initialize();else refresh();}};
 })();
 </script>
-<script src="./webapp.js?v=20261228-82" defer></script>
-<script type="module" src="./trip-sync.mjs?v=20261228-82"></script>
+<script src="./webapp.js?v=20261228-83" defer></script>
+<script type="module" src="./trip-sync.mjs?v=20261228-83"></script>
 </body>
 </html>
