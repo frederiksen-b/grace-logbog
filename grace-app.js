@@ -7410,7 +7410,7 @@ function appendWindMetricCard(kpis,{kind,label,en,value,valueEn,details,explanat
  if(trip){
   const button=el('button','button compact annual-wind-trip-link','Vis vejranalyse');
   button.type='button';button.dataset.tripId=trip.id;button.setAttribute('aria-label','Vis vejranalyse · '+tripDateWithCrew(trip)+' · '+routeText(trip));
-  button.addEventListener('click',()=>{const current=entries.find(e=>e.id===trip.id);if(current)showAnalysis(current);});
+  button.addEventListener('click',()=>{const current=entries.find(e=>e.id===trip.id);if(current){showAnalysis(current);if(view==='analysis'){const heading=$('view-analysis').querySelector('h1');if(heading){heading.tabIndex=-1;heading.focus({preventScroll:true});}window.scrollTo({top:0,left:0,behavior:'instant'});}}});
   k.append(button);
  }
  appendMetricExplanation(k,label,explanation);kpis.append(k);

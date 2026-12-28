@@ -318,8 +318,11 @@ const eventually=async (fn,msg,timeout=20000)=>{
   assert.equal(periodWind.count,9);assert.match(periodWind.gust,/9,4 m\/s/);assert.match(periodWind.wind,/7,4 m\/s/);assert.match(periodWind.wind,/Højeste målte DMI-middelvind/);assert.match(periodWind.peak,/8,4 m\/s/);assert.equal(periodWind.windTrip,'chart-c');assert.equal(periodWind.peakTrip,'chart-c');
   assert.match(periodWind.compare,/Gns\. absolut afvigelse: 2,4 m\/s/);assert.match(periodWind.compare,/DMI-vejrudsigt \(gns\.\): 5,9 m\/s/);assert.match(periodWind.compare,/DMI-måling \(gns\.\): 4,8 m\/s/);
   assert.match(periodWind.maximum,/3,5 m\/s/);assert.match(periodWind.own,/Ingen data/);assert.equal(periodWind.source,'chart-b');
+  await evaluate('window.scrollTo({top:document.documentElement.scrollHeight,behavior:"instant"})');
+  assert.ok(await evaluate('window.scrollY>100'), 'Annual overview must be scrolled before testing analysis navigation');
   await evaluate('document.querySelector("#annual-wind-metrics .analysis-kpis[data-metric=wind] [data-kind=max-error] .annual-wind-trip-link").click()');
   await eventually(()=>evaluate('!document.querySelector("#view-analysis").hidden && document.querySelector("#view-analysis .analysis-wind-metrics")'),'Annual wind record link did not open voyage analysis');
+  await eventually(()=>evaluate('window.scrollY<=1 && document.querySelector("#analysis-trip-options [aria-current=true]")?.dataset.id==="chart-b"'), 'Annual wind record did not open the correct voyage at the top of Weather Analysis');
   await evaluate('document.querySelector("nav [data-view=stats]").click()');
   console.log('PASS annual wind KPI cards use all selected-year voyages, matched values and source voyage links');
   assert.ok(await evaluate('document.querySelector("#year-stats").nextElementSibling.id==="annual-summary-duo" && document.querySelector("#annual-summary-duo").firstElementChild.id==="annual-sailing-summary" && !document.querySelector("#annual-engine-summary").open && !document.querySelector("#annual-sailing-summary").open'));
