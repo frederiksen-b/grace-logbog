@@ -124,7 +124,7 @@ const eventually=async (fn,msg,timeout=20000)=>{
       const times=[];for(let i=0;i<9;i++){let start=performance.now();search.dispatchEvent(new Event("input",{bubbles:true}));await Promise.resolve();document.body.offsetHeight;const elapsed=performance.now()-start;if(i>1)times.push(elapsed);}
       times.sort((a,b)=>a-b);results.renderLogMs=times.map(v=>+v.toFixed(1));results.medianMs=+times[Math.floor(times.length/2)].toFixed(1);
       results.records=document.querySelectorAll("#trip-rows>tr").length;
-      GracePreferences.apply({language:'en',display:'night'},{save:false});navigate('notes');await Promise.resolve();
+      GracePreferences.apply({language:'en',display:'night'},{save:false});navigate('notes');document.querySelector('#filter-note-log').click();await Promise.resolve();
       results.userNote=document.querySelector('.note-body')?.textContent;
       navigate('crew');await Promise.resolve();results.crewNames=[...document.querySelectorAll('.crew-row strong')].map(e=>e.textContent);
       const checks=[];
@@ -150,7 +150,7 @@ const eventually=async (fn,msg,timeout=20000)=>{
   console.log('QUALITY benchmark 48 synthetic voyages, render+layout median (7 runs): '+JSON.stringify({version,records:quality.records,medianMs:quality.medianMs,samples:quality.renderLogMs}));
   console.log('QUALITY preserved private display text: '+JSON.stringify({note:quality.userNote,crew:quality.crewNames}));
   for(const item of quality.contrast)console.log('QUALITY night '+item.view+' '+item.count+' possible text contrast issues: '+JSON.stringify(item.failures));
-  assert.equal(quality.records,48);if(version!=='3.9.1'){assert.equal(quality.userNote,'Vind','User note must never be translated');assert.ok(quality.crewNames.includes('Vind'),'User name must never be translated');
+  assert.equal(quality.records,48);if(version!=='3.9.1'){assert.equal(quality.contrast.reduce((n,r)=>n+r.count,0),0,'Night display text contrast checks');assert.equal(quality.userNote,'Vind','User note must never be translated');assert.ok(quality.crewNames.includes('Vind'),'User name must never be translated');
   assert.equal(await evaluate('document.querySelector("#print-details").children.length'),0,'Print-only details must not be built during regular display');
   await evaluate('window.dispatchEvent(new Event("beforeprint"))');
   assert.equal(await evaluate('document.querySelectorAll("#print-details article").length'),48,'Printing must still show all matching voyages');

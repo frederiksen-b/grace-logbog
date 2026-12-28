@@ -2722,8 +2722,8 @@ async function fetchLiveForecast(port,pos,signal){
  if(!response.ok)throw liveForecastError('http',response.status);
  let result;try{result=await response.json();}catch(error){if(error.name==='AbortError')throw error;throw liveForecastError('data');}
  const capturedAt=Date.now(),rows=forecastRows(result,capturedAt);
- const point=Number.isFinite(result.latitude)&&Number.isFinite(result.longitude)?{lat:result.latitude,lon:result.longitude}:null;
  if(!rows.some(r=>Number.isFinite(r.wind)||Number.isFinite(r.gust)))throw liveForecastError('data');
+ const point=Number.isFinite(result?.latitude)&&Number.isFinite(result?.longitude)?{lat:result.latitude,lon:result.longitude}:null;
  const snapshot=GraceLog.cleanDepartureForecast({model:forecastModel,port,requested:pos,point,capturedAt,rows});
  return {result,snapshot};
 }

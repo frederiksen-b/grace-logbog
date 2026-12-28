@@ -1858,3 +1858,7 @@ button.forecast-reference::before{width:18px;height:0;border-top:2px dashed var(
  :root[data-display=night] #trim-jib-recommendation{color:var(--amber)}
  :root[data-display=night] .trim-wind-presets button[aria-pressed=true]{background:#634431;color:var(--ink)}
 }
+@media screen{
+ :root[data-display=night] #view-ports .port-record{background:var(--white)}
+ :root[data-display=night] #view-ports .port-record[aria-pressed=true]{background:#352a23;border-color:var(--blue)}
+}

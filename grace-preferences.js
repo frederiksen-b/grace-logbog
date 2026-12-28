@@ -1205,6 +1205,8 @@ Vælg kurs efter sikker manøvrering, farvand og sø; undgå utilsigtet bomning.
  // The dictionary is exact; only a small allow-list of generated UI phrases
  // uses interpolation. Never run phrase replacement on arbitrary user content.
  const dynamicPatterns=[
+  [/^Henter vejrudsigt for (.+)…$/,(m,name)=>'Retrieving forecast for '+name+'…'],
+  [/^(\d+) af 8 timer med både vind og vindstød\. Manglende værdier vises med –\.$/,(m,n)=>n+' of 8 hours have both wind and gust data. Missing values are shown as –.'],
   [/^(\d+) (sejlads|sejladser) i logbogen$/,(m,n,k)=>n+' '+(k==='sejlads'?'voyage':'voyages')+' in the logbook'],
   [/^(\d+) af (\d+) (?:sejlads|sejladser)$/,(m,a,b)=>a+' of '+b+' voyages'],
   [/^(\d+) (?:registrering|registreringer)$/,(m,n)=>n+' '+(n==='1'?'record':'records')],
