@@ -309,7 +309,7 @@ const eventually=async (fn,msg,timeout=20000)=>{
   await eventually(()=>evaluate('document.querySelectorAll("#kpi-settings-rows tr").length>=20'),'KPI settings not rendered');
   await evaluate(`(()=>{document.querySelector('#kpi-term-mae').value='Mit afvigelsesmål';document.querySelector('#kpi-color-measured').value='#123456';document.querySelector('#log-settings-form').requestSubmit();})()`);
   await eventually(()=>evaluate('document.querySelector("#log-settings-status").textContent.includes("Gemt.")'),'KPI settings not saved');
-  const terminology=await evaluate(`(()=>{const s=JSON.parse(localStorage.getItem('Grace.Companion.LogSettings.v1'));return {label:document.querySelector('[data-error-mode="absolute"]').textContent,color:getComputedStyle(document.documentElement).getPropertyValue('--start-wind-measured').trim(),terms:s.kpiTerms,colors:s.kpiColors};})()`);
+  const terminology=await evaluate(`(()=>{const s=JSON.parse(localStorage.getItem('Grace.Companion.LogSettings.v1'));return {label:document.querySelector('button[data-error-mode="absolute"]').textContent,color:getComputedStyle(document.documentElement).getPropertyValue('--start-wind-measured').trim(),terms:s.kpiTerms,colors:s.kpiColors};})()`);
   assert.equal(terminology.label,'Mit afvigelsesmål');assert.equal(terminology.color,'#123456');assert.equal(terminology.terms.mae,'Mit afvigelsesmål');assert.equal(terminology.colors.measured,'#123456');
   await evaluate('document.querySelector("#kpi-settings-reset").click();document.querySelector("#log-settings-form").requestSubmit()');
   await evaluate('document.querySelector("nav [data-view=log]").click()');
