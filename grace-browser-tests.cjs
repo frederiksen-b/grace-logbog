@@ -53,8 +53,15 @@ const eventually=async (fn,msg,timeout=20000)=>{
   await call('Page.enable');await call('Runtime.enable');await call('Network.enable');
   await call('Network.setBlockedURLs',{urls:['https://*']});
   await call('Emulation.setDeviceMetricsOverride',{width:390,height:844,deviceScaleFactor:1,mobile:true});
+  const migrationSeed='{"type":"grace-logbook","version":1,"exportedAt":"2026-01-01T10:00:00Z","entries":[],"crewNames":["Migrationstest"]}';
+  const seedScript=await call('Page.addScriptToEvaluateOnNewDocument',{source:'if(location.search==="?browser-smoke=1")localStorage.setItem("Grace.Companion.Logbog.v1",'+JSON.stringify(migrationSeed)+')'});
   await call('Page.navigate',{url:origin+'/?browser-smoke=1'});
-  await eventually(()=>evaluate('document.readyState==="complete" && !!document.querySelector("#view-log:not([hidden])") && typeof GraceLog!=="undefined"'),'App did not initialize');
+  await eventually(()=>evaluate('document.readyState==="complete" && !!document.querySelector("#view-log:not([hidden])") && typeof GraceLog!=="undefined" && !document.querySelector("#app-shell").inert'),'App did not initialize');
+  await call('Page.removeScriptToEvaluateOnNewDocument',{identifier:seedScript.identifier});
+  assert.equal((await evaluate('GracePrimary.create(indexedDB).read()')).raw,migrationSeed,'Exact legacy migration');
+  assert.equal(await evaluate('localStorage.getItem("Grace.Companion.Logbog.v1")'),migrationSeed);
+  assert.match(await evaluate('document.querySelector("#storage-mode-status").textContent'),/IndexedDB/);
+  console.log('PASS initial legacy-to-primary migration preserving original bytes');
   assert.equal(await evaluate('document.querySelector("#app-version").textContent.trim()'),version);
   const banner=()=>evaluate('(()=>{const b=document.querySelector("main>section:not([hidden]) .section-banner"),r=b?.getBoundingClientRect();return r&&{left:r.left,right:r.right,width:r.width,viewport:document.documentElement.clientWidth,scrollWidth:document.documentElement.scrollWidth}})()');
   const checkBanner=async name=>{
@@ -96,7 +103,7 @@ const eventually=async (fn,msg,timeout=20000)=>{
   assert.equal(cached,count,'Incomplete offline cache');
   await call('Network.emulateNetworkConditions',{offline:true,latency:0,downloadThroughput:0,uploadThroughput:0});
   await call('Page.navigate',{url:origin+'/?offline-smoke=1'});
-  await eventually(()=>evaluate('document.readyState==="complete" && location.search==="?offline-smoke=1" && typeof GraceLog!=="undefined" && document.querySelector("#view-log .section-photo")?.naturalWidth>0'),'Offline query navigation did not reload',20000);
+  await eventually(()=>evaluate('document.readyState==="complete" && location.search==="?offline-smoke=1" && typeof GraceLog!=="undefined" && document.querySelector("#view-log .section-photo")?.naturalWidth>0 && !document.querySelector("#app-shell").inert'),'Offline query navigation did not reload',20000);
   assert.equal(await evaluate('document.querySelector("#app-version").textContent.trim()'),version);
   // Exercise actual form workflows on the isolated, offline test profile.
   const key='Grace.Companion.Logbog.v1',read=()=>evaluate('JSON.parse(localStorage.getItem('+JSON.stringify(key)+')||"null")');
@@ -112,7 +119,8 @@ const eventually=async (fn,msg,timeout=20000)=>{
     document.getElementById('refuel-full').checked=true;
     document.getElementById('refuel-form').requestSubmit();
   })()`);
-  assert.equal((await read())?.refuels?.length,1,'Refuel save failed: '+await evaluate('document.querySelector("#refuel-error").textContent'));
+  await eventually(async()=>{return (await read())?.refuels?.length===1;},'Refuel save failed: '+await evaluate('document.querySelector("#refuel-error").textContent'));
+  await eventually(()=>evaluate('!document.querySelector("#refuel-dialog").open && !document.querySelector("#app-shell").inert'),'Refuel commit did not finish');
   assert.equal((await read()).entries.length,0);
   // Start and complete a voyage using the standard cockpit workflow.
   const dialogs=[];
@@ -130,7 +138,7 @@ const eventually=async (fn,msg,timeout=20000)=>{
   await evaluate(`(()=>{const e=document.getElementById('from');e.value='Roskilde Marina';e.dispatchEvent(new Event('input',{bubbles:true}));})()`);
   await eventually(()=>evaluate('!!JSON.parse(localStorage.getItem("Grace.Companion.Work.v1.drafts")||"[]").find(r=>r.key==="start:new")'),'Draft not captured');
   await call('Page.navigate',{url:origin+'/?draft-smoke=1'});
-  await eventually(()=>evaluate('document.readyState==="complete" && location.search==="?draft-smoke=1" && !document.querySelector("#view-log").hidden'),'Draft reload failed');
+  await eventually(()=>evaluate('document.readyState==="complete" && location.search==="?draft-smoke=1" && !document.querySelector("#view-log").hidden && !document.querySelector("#app-shell").inert'),'Draft reload failed');
   await click('quick-trip-btn');
   await eventually(()=>evaluate('!document.querySelector("#trip-draft-box").hidden && !document.querySelector("#trip-draft-restore").disabled'),'Draft restore not offered');
   await click('trip-draft-restore');
@@ -143,16 +151,19 @@ const eventually=async (fn,msg,timeout=20000)=>{
   await click('quick-trip-btn');
   await click('trip-save');
   await eventually(async()=>{const data=await read();return data?.entries?.length===1&&data.entries[0].quickActive;},'Start voyage was not saved: '+await evaluate('document.querySelector("#form-error").textContent'),5000);
+  await eventually(()=>evaluate('!document.querySelector("#trip-dialog").open && !document.querySelector("#app-shell").inert && !document.querySelector("#view-sailing").hidden'),'Start commit did not finish');
   await click('cockpit-finish');
   await click('trip-save');
   await eventually(async()=>{const data=await read();return data?.entries?.length===1&&!data.entries[0].quickActive&&!!data.entries[0].arrive;},'Finish voyage was not saved: '+await evaluate('document.querySelector("#form-error").textContent'),5000);
+  await eventually(()=>evaluate('!document.querySelector("#trip-dialog").open && !document.querySelector("#app-shell").inert'),'Finish commit did not finish');
   const completed=await read(),tripId=completed.entries[0].id;
   // Actual backup archive must contain both kinds of records before corruption.
   const inspectArchive='(async()=>await GraceStorageRecovery.create(indexedDB,()=>localStorage.getItem('+JSON.stringify(key)+')).read())()';
   await eventually(async()=>{const archived=await evaluate(inspectArchive);const data=archived.current&&JSON.parse(archived.current.raw);return data?.entries?.[0]?.id===tripId&&!data.entries[0].quickActive&&data.refuels.length===1;},'A complete recovery copy was not committed');
   // Simulate a broken primary only in this temporary profile; no real user data.
   const corrupt='{"incomplete":';
-  await evaluate('localStorage.setItem('+JSON.stringify(key)+','+JSON.stringify(corrupt)+')');
+  assert.equal(JSON.parse((await evaluate('GracePrimary.create(indexedDB).read()')).raw).entries[0].id,tripId);
+  await evaluate('(async()=>{const p=GracePrimary.create(indexedDB),r=await p.read();await p.replace(r.revision,'+JSON.stringify(corrupt)+',r.raw,r.revision);localStorage.setItem('+JSON.stringify(key)+','+JSON.stringify(corrupt)+')})()');
   await call('Page.navigate',{url:origin+'/?repair-smoke=1'});
   await eventually(()=>evaluate('document.readyState==="complete" && !document.querySelector("#recovery-repair").hidden'),'Corrupt primary not recognized');
   assert.match(await evaluate('GraceTripSyncStore.pauseReason()'),/pause|gendannelseskopi/);
@@ -160,8 +171,9 @@ const eventually=async (fn,msg,timeout=20000)=>{
   await evaluate('document.querySelector("nav [data-view=data]").click()');
   await click('recovery-repair');
   await eventually(async()=>{const data=await read();return data?.entries?.[0]?.id===tripId&&data.refuels.length===1&&!data.pendingTripDeletions;},'Recovery did not restore both records: '+await evaluate('document.querySelector("#recovery-result").textContent'));
-  assert.equal(await evaluate('document.querySelector("#storage-warning").hidden'),true);
+  await eventually(()=>evaluate('document.querySelector("#storage-warning").hidden'),'Recovery did not finish');
   assert.equal((await evaluate(inspectArchive)).damaged.raw,corrupt,'Damaged original preserved');
+  assert.equal(JSON.parse((await evaluate('GracePrimary.create(indexedDB).read()')).raw).entries[0].id,tripId,'Recovery committed to primary');
   assert.equal(await evaluate('GraceTripSyncStore.pauseReason()'),'','Sync should be unpaused after repair');
   assert.ok(dialogs.some(message=>message.includes('Gendan logbogen fra den gyldige lokale kopi')),'Repair must require user confirmation');
   console.log('PASS real Chromium: cancel/start/complete trip, standalone refuel, corrupt primary detection, explicit recovery, original preserved and synchronization resumed');

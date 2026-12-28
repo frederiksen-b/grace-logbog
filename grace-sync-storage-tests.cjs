@@ -33,6 +33,22 @@ function fakeIndexedDB(){
   const req={};tick(()=>{req.result=db;if(!initialized)req.onupgradeneeded?.();req.onsuccess?.();});return req;
  },failNextWrite(){failWrite=true;},mutateArchive(fn){records.set('archive',fn(structuredClone(records.get('archive'))));}};
 }
+async function testPrimary(){
+ const fake=fakeIndexedDB(),p=require('./grace-primary.js').create(fake,{validate:raw=>JSON.parse(raw)});
+ assert.equal(await p.read(),null);
+ const original=JSON.stringify({entries:[{id:'one'}]});
+ const next=JSON.stringify({entries:[{id:'one'},{id:'two'}]});
+ assert.equal((await p.replace(null,original,original,'one')).raw,original);
+ assert.equal((await p.read()).raw,original);
+ await assert.rejects(p.replace(null,next,original,'stale'),/anden fane/);
+ fake.failNextWrite();await assert.rejects(p.replace('one',next,original,'two'));
+ assert.equal((await p.read()).raw,original);
+ assert.throws(()=>p.replace('one','broken',original,'two'));
+ assert.equal((await p.replace('one',next,original,'two')).revision,'two');
+ assert.equal((await p.read()).raw,next);
+ await assert.rejects(p.replace('one',original,next,'stale'),/anden fane/);
+ console.log('PASS primary migration, compare-and-set, failed transaction, validation, and stale revision rejection');
+}
 async function testArchive(){
  let primary=null;const fake=fakeIndexedDB(),archive=storage.create(fake,()=>primary);
  const raw=(ids,meta={})=>JSON.stringify({type:'grace-logbook',version:1,exportedAt:new Date().toISOString(),entries:ids.map(id=>({id})),backupMeta:meta,pendingTripDeletions:[{uid:'fictional',trip:{id:'gone'}}]});
@@ -125,4 +141,4 @@ async function testSync(){
  assert.equal(result.conflicts.length,0);assert.equal(result.acknowledged,1);assert.equal(cloud.get('b').trip,null);
  console.log('PASS partial-sync checkpoint, retry after local edit, conflict choice and stale version fences, account-bound deletion, ledger preflight and session matching');
 }
-(async()=>{await testArchive();await testSync();})().catch(err=>{console.error(err);process.exitCode=1;});
+(async()=>{await testPrimary();await testArchive();await testSync();})().catch(err=>{console.error(err);process.exitCode=1;});
