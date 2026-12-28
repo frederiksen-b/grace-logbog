@@ -1683,3 +1683,18 @@ input[readonly]:not([type=hidden]),textarea[readonly],select:disabled,input:disa
 
 /* Keep the mobile header and banner within the same viewport, while tables retain their own scroll regions. */
 @media (max-width:760px){.shell>aside,.shell>main,.shell>main>section{min-inline-size:0;max-inline-size:100%}.shell>aside{width:100%}.section-banner{box-sizing:border-box;max-inline-size:100%}.section-heading-copy{min-inline-size:0;max-inline-size:100%}.navigation{min-inline-size:0;max-inline-size:100%}}
+
+/* Device-local accessibility preferences. In night mode keep images, maps and
+   safety-colour semantics intact; avoid reducing contrast via global opacity. */
+:root[data-display="contrast"]{--ink:#071c28;--muted:#354c57;--line:#859ca8;--blue:#07536b;--blueDark:#053b4d;--bg:#fff;--green:#075c3a;--red:#821c1c;--amber:#704100}
+:root[data-display="contrast"] button,:root[data-display="contrast"] input,:root[data-display="contrast"] select{border-width:2px}
+:root[data-display="contrast"] #view-sailing button,:root[data-display="contrast"] #view-sailing a.button{min-height:48px}
+:root[data-display="night"]{color-scheme:dark;--ink:#f2dfcc;--muted:#cfbda9;--line:#57483d;--bg:#171411;--white:#211c18;--nav:#171310;--nav2:#2b211b;--blue:#bd7951;--blueDark:#a25e39;--deep:#dcc0a4;--green:#91c7a6;--greenbg:#20382c;--amber:#f4c27a;--amberbg:#3b2b1b;--red:#ffa5a1;--redbg:#462521}
+:root[data-display="night"] body,:root[data-display="night"] main{background:var(--bg);color:var(--ink)}
+:root[data-display="night"] .panel,:root[data-display="night"] .stat,:root[data-display="night"] dialog,:root[data-display="night"] .modal-head,:root[data-display="night"] .modal-body,:root[data-display="night"] .modal-foot,:root[data-display="night"] .info-box,:root[data-display="night"] input,:root[data-display="night"] select,:root[data-display="night"] textarea,:root[data-display="night"] .button:not(.primary){background:var(--white);color:var(--ink);border-color:var(--line)}
+:root[data-display="night"] .button.primary{background:#835038;color:#fff4e8}
+:root[data-display="night"] .section-photo,:root[data-display="night"] .about-hero img{filter:brightness(.65)}
+:root[data-display="night"] canvas,:root[data-display="night"] svg.wind-chart{background:#eee5da;color:#172e3c}
+#view-help>.panel,#view-data>.storage-warning{margin-bottom:16px}
+#view-data .storage-warning{margin-top:0}
+#view-data .data-grid{margin-bottom:16px}
