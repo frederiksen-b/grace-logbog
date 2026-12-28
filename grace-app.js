@@ -2625,12 +2625,25 @@ function renderHistoricWindComparison(rows,annualHost=null,trips=entries){
  const frequencies=measuredBins.map(bin=>bin.length),forecastFrequencies=forecastBins.map(bin=>bin.length);
  const chart=el('figure','start-wind-distribution'),axisTitle=el('div','start-wind-axis-title'),axes=el('div','start-wind-axis-grid'),vertical=el('div','start-wind-y-axis'),plot=el('div','start-wind-plot'),scale=el('div','start-wind-scale'),markerBand=el('div','start-wind-marker-band');
  chart.setAttribute('aria-label',total+' tidligere sejladser, fordelt efter højeste målte timemiddel fra DMI. '+historicalForecasts.length+' sejladser med historisk DMI-vejrudsigt. '+(peak!==null?'Prognose: '+unit1(peak,'m/s')+'. ':'')+(actual?'Aktuel måling: '+unit1(actual.speed,'m/s')+'.':''));
- axisTitle.append(el('span','','Antal sejladser'));
+ const numberKey=el('span','start-wind-value-key','Tal i søjlerne: vind (m/s)');numberKey.dataset.en='Bar labels: wind (m/s)';
+ axisTitle.append(el('span','','Antal sejladser'),numberKey);
  plot.style.setProperty('--wind-bins',frequencies.length);
  const largest=Math.max(1,...frequencies,...forecastFrequencies),rawStep=largest/5,mag=Math.pow(10,Math.floor(Math.log10(Math.max(1,rawStep))));
- // Keep each pair of bars wide enough for its count, with scrolling only inside the chart if necessary.
- axes.style.setProperty('--wind-min-plot-width',frequencies.length*Math.max(32,2*(String(largest).length*7+4)+5)+'px');
  const yStep=largest<=5?1:([1,2,5,10].find(n=>n*mag>=rawStep)||10)*mag,yMax=Math.ceil(largest/yStep)*yStep;
+ // Show actual wind values, one per voyage, without changing the frequency scale.
+ const plotHeight=Math.min(196,Math.max(108,yMax*15)),rowHeight=plotHeight/yMax;
+ const labelsFor=records=>{
+  const values=records.map(r=>r.value).sort((a,b)=>b-a).map(fixed1);
+  // A dense bin remains a frequency bar; expose all exact readings in the existing drill-down.
+  const compact=values.length>3&&(rowHeight<15||values.length>12);
+  return {values,labels:compact?[values[0]===values.at(-1)?values[0]:values.at(-1)+'–'+values[0]]:values,compact};
+ };
+ const allLabels=[...measuredBins,...forecastBins].map(labelsFor);
+ const maxChars=Math.max(3,...allLabels.flatMap(b=>b.labels.map(v=>v.length)));
+ if(allLabels.some(b=>b.compact)){numberKey.textContent='Tal: vind (m/s) · tætte søjler: spænd';numberKey.dataset.en='Labels: wind (m/s) · dense bars: range';}
+ axes.style.setProperty('--wind-plot-height',plotHeight+'px');
+ // Allow the chart itself to scroll on small screens rather than overlap the m/s labels.
+ axes.style.setProperty('--wind-min-plot-width',frequencies.length*Math.max(46,2*(maxChars*6+4)+5)+'px');
  for(let value=0;value<=yMax;value+=yStep){
   const pos=(value/yMax*100)+'%',label=el('span','',fmt(value,0));
   label.style.bottom=pos;vertical.append(label);
@@ -2646,9 +2659,11 @@ function renderHistoricWindComparison(rows,annualHost=null,trips=entries){
    bar.title=range+' · '+(english?records.length+(records.length===1?' voyage':' voyages')+' · '+en:sejladsCount(records.length)+' · '+da);
    if(records.length){
     bar.type='button';bar.setAttribute('aria-label',bar.title);bar.setAttribute('aria-haspopup','dialog');
-    const label=el('span','start-wind-bin-value',String(records.length));label.setAttribute('aria-hidden','true');
-    // Keep the true bar height, and put the number above a bar too short to contain it.
-    if(records.length/yMax<0.2)bar.classList.add('short-bin');
+    const {values,labels,compact}=labelsFor(records),label=el('span','start-wind-bin-value');label.setAttribute('aria-hidden','true');
+    for(const value of labels)label.append(el('span','',value));
+    const visibleValues=labels.join(' / ')+' m/s',valueDescription=compact?(english?' · range: ':' · spænd: ')+visibleValues:' · '+visibleValues;
+    bar.title+=valueDescription;bar.setAttribute('aria-label',bar.title);
+    if(labels.length*14+4>records.length*rowHeight)bar.classList.add('short-bin');
     bar.append(label);bar.addEventListener('click',()=>showHistoricWindTrips(records,kind,range));
    }
    else bar.setAttribute('aria-hidden','true');
@@ -2686,7 +2701,7 @@ function renderHistoricWindComparison(rows,annualHost=null,trips=entries){
  host.append(legends);if(peak!==null&&total){host.append(el('p','small','Afholdte sejladser sammenlignet med vejrudsigten:'),counts);}
  const info=el('details','info-box');
  info.append(el('summary','','Sammenligningsgrundlag'),el('p','small','Søjlerne viser antal tidligere sejladser i hvert vindinterval: højeste målte DMI-timemiddel og højeste gemte DMI-prognoseværdi for hele klokketimer under sejladsen. Prognosesøjler kræver prognosedata i mindst halvdelen af de hele klokketimer; manglende prognoser udelades. De to datasæt kan derfor have forskellige antal sejladser. '+total+' af '+trips.filter(trip=>trip.arrive).length+' afsluttede sejladser har DMI-målinger for mindst halvdelen af turens hele klokketimer. '+(total<5?'Få ture giver et spinkelt grundlag. ':'')+(annualHost?'':'Markørerne under vindaksen viser de to vindværdier i m/s, ikke antal sejladser. Den stiplede markør er højeste forventede vind de næste 8 timer; den fulde markør er den seneste middelvind fra DMI’s målestation (ikke nødvendigvis vinden i havnen). Vurder også vindstød, sø og forhold langs ruten.')));
- const drilldownHelp=el('p','small','Tryk på en søjle eller et antal for at se de tilhørende sejladser.');drilldownHelp.dataset.en='Select a bar or a count to view the corresponding voyages.';info.append(drilldownHelp);
+ const drilldownHelp=el('p','small','Tryk på en søjle eller et antal for at se de tilhørende sejladser og alle vindværdier i m/s.');drilldownHelp.dataset.en='Select a bar or a count to view the corresponding voyages and all wind values in m/s.';info.append(drilldownHelp);
  host.append(info);
 }
 function forecastWeather(code){
