@@ -849,75 +849,479 @@ Illustration af en B&G V50 marineradio med håndmikrofon|Illustration of a B&G V
 Teknisk sidetegning af Hanse 315 med køl, ror og sejldrev|Technical side drawing of Hanse 315 with keel, rudder and saildrive
 Panorama sammensat af to fotos med udsigt fra dækket til et tomastet træskib|Panorama combining two photos of a two-masted wooden ship seen from the deck
 Rød redningskrans på en agterpulpit|Red lifebuoy on the stern rail
+Menu|Menu
+· teknik|· boat systems
+Afgang dato|Departure date
+Afgang minut|Departure minute
+Afgang time|Departure hour
+Afsluttede vejropslag|Completed weather lookups
+Anden ankomsthavn|Other arrival port
+Ankomst dato|Arrival date
+Ankomst minut|Arrival minute
+Ankomst time|Arrival hour
+Beregnet tankfyldning|Calculated tank level
+Forbrugt diesel i liter|Diesel used in litres
+Forrige sejlads|Previous voyage
+Fx Isefjord|E.g. Isefjord
+Fx motorservice|E.g. engine service
+Historisk vindgraf|Historical wind chart
+Hovedmenu|Main menu
+Klap menuen sammen|Collapse menu
+Luk sejladsoplysninger|Close voyage details
+Manuel vindregistrering|Manual wind observation
+Minutter|Minutes
+Navne eller antal personer, evt. fri tekst|Names or number of people, optional free text
+Nord (N)|North (N)
+Nordlig bredde, grader|Latitude north, degrees
+Nordlig bredde, hele minutter|Latitude north, whole minutes
+Nordvest (NV)|Northwest (NW)
+Notattype|Note type
+Sand vindhastighed i meter per sekund|True wind speed in metres per second
+Sikkerhedskopi anbefales|Backup recommended
+Skriv dit notat...|Write your note...
+Syd (S)|South (S)
+Sydvest (SV)|Southwest (SW)
+Timer|Hours
+Valgfrit|Optional
+Vest (V)|West (W)
+Zoom ind|Zoom in
+Zoom ud|Zoom out
+Privat synkronisering|Private synchronisation
+) og lokalt supplerede havneoplysninger.|) and locally added port information.
+Havneopslag fungerer offline. Grundregistret indeholder 228 danske havne (ikke alle lystbådehavne). Tilføj også turbøjer, ankerpladser og andre steder, hvis du kender koordinaterne. Søg på Isefjord for at finde havne og steder i fjordområdet. Områdebetegnelsen er til søgning, ikke navigation. Koordinater er omtrentlige og kun beregnet til vejropslag. Søg på en landsdel eller ø; nærliggende øer kan være grupperet med deres landsdel. Registret er ikke en komplet liste over danske lystbådehavne. Din enheds position bruges kun til at foreslå havne; den gemmes ikke. Kilde:|Port lookups work offline. The built-in register contains 228 Danish ports (not every marina). Add mooring buoys, anchorages and other places if you know their coordinates. Search for Isefjord to find ports and places in the fjord area. Area names help with searching, not navigation. Coordinates are approximate and for weather lookups only. Search by region or island; nearby islands may be grouped with their region. The register is not a complete list of Danish marinas. Your device location is used only to suggest ports; it is not saved. Source:
+6,5 m/s · Bidevind / kryds · Fladt vand|6.5 m/s · Close-hauled / beating · Flat water
+Grundlag: nødvejledningerne og B&G V50/H50-manualen, afsnit 8-7 og 9-1 ·|Based on emergency guidance and the B&G V50/H50 manual, sections 8-7 and 9-1 ·
+. Kontrolleret 23.12.2026. Vejledningen er tilgængelig offline, men sender ikke selv nød- eller ilmeldinger og kan kun vise en position, hvis din enhed giver adgang til GPS. Kontrollér altid koordinaterne med bådens navigationsudstyr.|. Checked 23 December 2026. This guide is available offline but does not transmit distress or urgency calls. It can display your position only if your device grants GPS access. Always check coordinates against your boat's navigation instruments.
+Indtast koordinater fra bådens GPS i grader og decimalminutter (fx 55° 43,492′ N  11° 45,573′ Ø) eller decimalgrader. Kontrollér at positionen er aktuel.|Enter coordinates from the boat's GPS in degrees and decimal minutes (e.g. 55° 43.492′ N, 11° 45.573′ E) or decimal degrees. Check that the position is current.
+Afgang og ankomst – vejrmålinger og modeldata|Departure and arrival – weather observations and model data
+Afholdte sejladser sammenlignet med vejrudsigten:|Completed voyages compared with the forecast:
+Alle navne fra sikkerhedskopien findes allerede i besætningsregistret.|All names in the backup are already in the crew register.
+Angiv sluttælleren, eller vælg 'Som ved start', hvis motoren ikke blev brugt.|Enter the final engine meter reading, or select 'Same as start' if the engine was not used.
+Antal sejladser (højre akse)|Number of voyages (right axis)
+Antal timer med både en DMI-vindmåling og en tilsvarende værdi fra DMI-vejrudsigten, ud af antallet af hele klokketimer, der ligger inden for afgang og ankomst. Delvise timer udelades, da målingerne ikke kan opdeles præcist.|Number of hours with both a DMI wind observation and a corresponding DMI forecast value, out of the full clock hours between departure and arrival. Partial hours are excluded because measurements cannot be split accurately.
+Arkiveret modelkørsel|Archived model run
+Bag dieselmåleren|Behind the fuel meter
+Begge gennemsnit bruger kun hele klokketimer, der ligger helt inden for sejladsen, med både en måling og en udsigt.|Both averages include only full clock hours within the voyage with both an observation and a forecast.
+Bekræftelsen kunne ikke gemmes lokalt. Ændringerne er ikke nulstillet.|The confirmation could not be saved locally. Changes have not been reset.
+Bekræftelsen kunne ikke registreres. Behold filen, og prøv igen.|The confirmation could not be recorded. Keep the file and try again.
+Beregnet skøn|Calculated estimate
+Beregnet skøn, ikke en tankmåling – kontrollér tankniveauet.|Calculated estimate, not a tank measurement – check the fuel level.
+Besætningslisten er gemt.|Crew list saved.
+Besætningsregistret kunne ikke gemmes i denne browser.|The crew register could not be saved in this browser.
+Browseren kan ikke gemme logbogen. Gem en sikkerhedskopi.|The browser cannot save the logbook. Save a backup.
+Browserlagring er ikke tilgængelig eller kan ikke overskrives. Gem en sikkerhedskopi, før du lukker appen.|Browser storage is unavailable or cannot be written. Save a backup before closing the app.
+Browserlagring er ikke tilgængelig. Gem en sikkerhedskopi.|Browser storage is unavailable. Save a backup.
+Bådens fart · sejladsen og logbogen|Boat speed · voyage and logbook
+Bådfart (kn)|Boat speed (kn)
+DMI · Højeste 10-minutters middelvind (m/s)|DMI · Highest 10-minute mean wind (m/s)
+DMI · Højeste timemiddel (m/s)|DMI · Highest hourly mean (m/s)
+DMI · Højeste vindstød (m/s)|DMI · Highest gust (m/s)
+DMI – Klimadata (vindmålinger)|DMI – Climate data (wind observations)
+DMI-data klar|DMI data ready
+DMI-målingen kunne ikke hentes. Prøv Opdatér.|Could not retrieve the DMI observation. Try Refresh.
+DMI’s måling (faktisk)|DMI observation (actual)
+DMI’s vindmålinger og DMI-vejrudsigten opgøres på lidt forskellige måder:|DMI wind observations and the DMI forecast are calculated in slightly different ways:
+Data er ændret. Genåbn appen.|Data has changed. Reopen the app.
+De stiplede vandrette linjer er sejladsens DMI-vejrudsigt. Søjlerne er målinger. Vælg en søjle eller linje for detaljer.|The dashed horizontal lines show the DMI forecast for the voyage. Bars show observations. Select a bar or line for details.
+Der er endnu ingen historiske DMI-vindmålinger for sejladsen.|No historical DMI wind observations are available for this voyage yet.
+Der er ingen ændringer i oversigten.|There are no changes in the summary.
+Der er registreringer i denne session. Gem dem som JSON-sikkerhedskopi, genåbn appen og prøv gendannelse igen.|This session contains records. Save them as a JSON backup, reopen the app and try restoring again.
+Der er ændret data efter klargøringen. Gem en ny kopi.|Data changed after the file was prepared. Save a new backup.
+Der er ændret data efter klargøringen. Gem en ny kopi; ændringslisten er ikke nulstillet.|Data changed after the file was prepared. Save a new backup; the change list has not been reset.
+Det indbyggede kort kan ikke vises i denne browser.|The built-in map cannot be displayed in this browser.
+Det tekniske stamkort kunne ikke gemmes i denne browser.|The technical record could not be saved in this browser.
+Detaljer og observationer|Details and observations
+Dette bliver første bekræftede fulde målepunkt. Der skal endnu en fuld optankning til for at beregne forbruget.|This will be the first confirmed full-tank reading. Another full refuelling is needed to calculate consumption.
+Diesel før tankning (liter)|Diesel before refuelling (litres)
+Du har ændringer, der ikke er gemt. Vil du lukke uden at gemme?|You have unsaved changes. Close without saving?
+Du kan gemme de fundne data.|You can save the available data.
+Dæk og anker|Deck and anchoring
+Egen måling|Own observation
+Egen vindaflæsning (m/s)|Own wind reading (m/s)
+Egne målinger (maks.)|Own observations (maximum)
+Egne vindstød (m/s)|Own gusts (m/s)
+Enhedens position er ikke tilgængelig. Søg efter havnens navn.|Device location is unavailable. Search for the port name.
+Erstat den nuværende sejlads med denne version?|Replace the current voyage with this version?
+Fejl = forventet vind minus DMI-måling. Over nul var vejrudsigten for høj; under nul var den for lav. Afstanden fra nul viser fejlens størrelse.|Error = forecast wind minus DMI observation. Above zero the forecast was too high; below zero it was too low. Distance from zero shows the size of the error.
+Fejlens størrelse (MAE) · Fortegnet gennemsnit (− for lav / + for høj)|Error magnitude (MAE) · Signed mean (− too low / + too high)
+Filen er for stor til denne logbog.|The file is too large for this logbook.
+Filens version anvendt ved konflikter.|File version used when conflicts occurred.
+Finder seneste sted med kendt position…|Finding the latest place with a known position…
+Flere målestationer (vist under målingerne)|Multiple stations (listed below observations)
+Flere manualer og produktlinks|More manuals and product links
+For høje og for lave værdier udligner hinanden i dette tal.|Overestimates and underestimates cancel each other out in this value.
+Foreløbig standard indtil der er en gyldig fuld-til-fuld-måling. Feltet kan ikke redigeres.|Provisional default until a valid full-to-full measurement is available. This field cannot be edited.
+Fx Holbæk Flyveplads eller 29038|E.g. Holbæk Flyveplads or 29038
+Fælles skala · m/s|Shared scale · m/s
+GPS-positionen er usikker – kontrollér bådens GPS.|GPS position is uncertain – check the boat's GPS.
+GPX importeret: kontrollér dato, rute, distance og øvrige oplysninger. Intet er gemt endnu.|GPX imported: check the date, route, distance and other details. Nothing has been saved yet.
+Gem og afslut|Save and finish
+Gem og vis sted|Save and show place
+Gemt aktuel vejrudsigt|Saved current forecast
+Gemt i denne session. Gem en sikkerhedskopi.|Saved in this session only. Save a backup.
+Gemt rate for denne sejlads – ændres ikke af senere kalibreringer. Bruges ved beregning af dieselforbruget.|Saved rate for this voyage – unaffected by later calibrations. Used to calculate diesel consumption.
+Gemt ved afgang|Saved at departure
+Gemt vejrudsigt ved afgang|Forecast saved at departure
+Gemt. Nye registreringer anvender indstillingerne. Positionsvisningen er opdateret.|Saved. New records use these settings. The position display has been updated.
+Gendan de tilgængelige båd-, logbogs- og menuindstillinger fra projektbackuppen?|Restore the available boat, logbook and menu settings from the project backup?
+Gendan den slettede sejlads?|Restore the deleted voyage?
+Gendannelse blev ikke gennemført. Se resultatet under Gendan fra sikkerhedskopi.|Restore was not completed. See the result under Restore from backup.
+Grå felter viser tiden før afgang og efter ankomst. Tryk på grafen for at se måleperioden.|Grey areas show the time before departure and after arrival. Select the chart to see the observation period.
+Grå områder viser tiden før afgang og efter ankomst.|Grey areas show the time before departure and after arrival.
+Hele sejladsen · Tryk på grafen for at vælge en time.|Entire voyage · Select the chart to choose an hour.
+Hele sejladsen · højeste værdier|Entire voyage · highest values
+Hent DMI-målinger ved stederne|Retrieve DMI observations at the places
+Hent manglende tryk- og havdata|Retrieve missing pressure and marine data
+Henter appfiler og klargør projektbackup …|Retrieving app files and preparing project backup …
+Historik · DMI · Vindmålinger|History · DMI · Wind observations
+Højeste bådfart (kn)|Highest boat speed (kn)
+Højeste forventede vindstød i perioden|Highest forecast gust in the period
+Højeste vindstød|Highest gust
+Højreklik for at skjule forslaget|Right-click to hide the suggestion
+I gns. for høj / lav|Average overestimate / underestimate
+I gns. for høj / lav = 0 m/s|Average overestimate / underestimate = 0 m/s
+IndexedDB er aktiv. Sammenflet eventuelt den tidligere JSON-kopi.|IndexedDB is active. Merge the previous JSON backup if needed.
+Indstillinger: status kan ikke kontrolleres.|Settings: unable to check status.
+Indstillingerne kunne ikke gemmes.|Could not save settings.
+Indtast begge motortællerværdier.|Enter both engine meter readings.
+Indtast eget målt ankomsttryk.|Enter your own arrival pressure reading.
+Indtast faktisk tid undervejs i hele timer og minutter, fx hvis ophold skal fratrækkes.|Enter actual time underway in whole hours and minutes, for example to exclude stops.
+Indtast hele timer og 0–59 minutter.|Enter whole hours and 0–59 minutes.
+Ingen DMI-målestationer matcher søgningen.|No DMI weather stations match the search.
+Ingen DMI-måling hentet ved stedet.|No DMI observation was retrieved for this place.
+Ingen aktuel position. Se DSRS’ stationsliste.|No current position. See the DSRS station list.
+Ingen beregnelig tankbeholdning|No calculable fuel level
+Ingen data for de valgte kurver.|No data for the selected curves.
+Ingen data for denne valgmulighed|No data for this option
+Ingen fartmålinger i perioden.|No speed observations in this period.
+Ingen gemt vejrudsigt|No saved forecast
+Ingen gemte besætningsnavne på denne enhed. Tilføj et navn ovenfor, eller vælg Kun besætningsmedlemmer under Gendan fra sikkerhedskopi. Navne på tidligere sejladser fremgår stadig af Logbog.|No saved crew names on this device. Add a name above or select Crew members only under Restore from backup. Names on previous voyages remain in the Logbook.
+Ingen gemte navne. Nyt besætningsmedlem nedenfor.|No saved names. Add a crew member below.
+Ingen gemte steder med koordinater inden for 10 km.|No saved places with coordinates within 10 km.
+Ingen gyldig GPS-position modtaget.|No valid GPS position received.
+Ingen hele klokketimer med både måling og vejrudsigt.|No full clock hours with both observation and forecast.
+Ingen kendte koordinater.|No known coordinates.
+Ingen kildeoplysninger tilgængelige.|No source information available.
+Ingen måling|No observation
+Ingen målinger|No observations
+Ingen notater til opfølgning matcher filtrene.|No follow-up notes match the filters.
+Ingen nye oplysninger til det tekniske stamkort.|No new technical record information.
+Ingen oplysninger. Tilføj en oplysning.|No information. Add an item.
+Ingen påfyldninger registreret i perioden.|No refuellings recorded in the period.
+Ingen registrerede fartmålinger.|No recorded speed observations.
+Ingen registreret distance|No recorded distance
+Ingen registreret distance i det valgte tidsrum.|No recorded distance in the selected period.
+Ingen registreret distance i perioden|No recorded distance in the period
+Ingen registreret motortæller endnu.|No engine meter reading yet.
+Ingen registreringer matcher|No matching records
+Ingen registreringer til dette tal.|No records for this figure.
+Ingen sammenlignelige data for dette valg.|No comparable data for this selection.
+Ingen sammenlignelige timer|No comparable hours
+Ingen sammenlignelige timer.|No comparable hours.
+Ingen samtidige målinger med både vind, fart og tidspunkt i perioden.|No simultaneous observations with wind, speed and time in this period.
+Ingen sejladser i det valgte tidsrum.|No voyages in the selected period.
+Ingen sejladser med både registreret dieselforbrug og positiv motortid.|No voyages with both recorded fuel consumption and positive engine time.
+Ingen stationer med bekræftede vinddata fundet. Kontrollér havn og tidspunkt, eller prøv igen med internetforbindelse.|No stations with confirmed wind data found. Check the port and time, or try again with an internet connection.
+Ingen steder matcher søgningen.|No places match the search.
+Ingen tidligere gemt rate. Feltet viser standarden beregnet for afgangstidspunktet.|No previously saved rate. The field shows the default calculated for the departure time.
+Ingen tidligere sejladser med dækkende DMI-vindmålinger eller vejrudsigter.|No previous voyages with sufficient DMI wind observations or forecasts.
+Ingen tidligere versioner på denne enhed.|No previous versions on this device.
+Ingen tids- eller motortællerkonflikter.|No time or engine meter conflicts.
+Ingen timer med både måling og vejrudsigt.|No hours with both observation and forecast.
+Ingen vejr- eller sødata registreret.|No weather or sea data recorded.
+Ingen vejrudsigt|No forecast
+Ingen vindmåling|No wind observation
+Ingen vindværdi|No wind value
+Interval gemt.|Interval saved.
+Intervallet kunne ikke gemmes.|Could not save the interval.
+JSON klargjort. Kontrollér filen i Overførsler, og bekræft den under Sikkerhedskopi.|JSON prepared. Check the file in Downloads and confirm it in Backups.
+Kan ikke sammenlignes|Cannot be compared
+Kassér den lokale kladde?|Discard the local draft?
+Kladde gemt på denne enhed.|Draft saved on this device.
+Kladden er indlæst. Kontrollér alle oplysninger før gemning.|Draft loaded. Check all details before saving.
+Kladden kunne ikke fjernes.|Could not remove the draft.
+Kladden kunne ikke gemmes lokalt.|Could not save the draft locally.
+Kladden kunne ikke indlæses. Åbn sejladsen igen.|Could not load the draft. Reopen the voyage.
+Kladden tilhører en tidligere version af sejladsen. Den kan ikke automatisk overskrive nyere data.|This draft belongs to an earlier voyage version. It cannot automatically overwrite newer data.
+Kontrollér den faktiske motortæller ved service, og gem intervallet.|Check the actual engine meter reading at service and save the interval.
+Kontrollér første fulde tank|Check first full tank
+Kontrollér navn, motortæller og interval.|Check the name, engine meter reading and interval.
+Kontrollér oplysningerne for optankningen.|Check the refuelling details.
+Kontrollér tæller / sidste service|Check meter / last service
+Kopien kunne ikke opdateres.|Could not update the backup.
+Kunne ikke gemme turen.|Could not save the voyage.
+Listen følger datoen for optankning.|The list follows refuelling dates.
+Logbogen er gendannet fra lokal kopi.|Logbook restored from local backup.
+Logbogen er gendannet. Den beskadigede original kan hentes separat.|Logbook restored. The damaged original can be downloaded separately.
+Læser GPX-fil …|Reading GPX file …
+Maksimal fart pr. år|Maximum speed by year
+Manuelt angivet startbeholdning – ændres ikke af tidligere sejladser.|Manually entered starting fuel level – unaffected by earlier voyages.
+Manuelt angivet startværdi – ændres ikke af tidligere sejladser.|Manually entered starting value – unaffected by earlier voyages.
+Modelpunkt og bølgehøjde|Model point and wave height
+Motor og drivlinje|Engine and drivetrain
+Motortælleren ved slut må ikke være mindre end ved start.|The final engine meter reading must not be lower than the starting reading.
+Motortæller mangler ved målepunktet.|Engine meter reading missing at this measurement point.
+Målinger fra vejrstationer nær stederne, ikke målinger langs hele sejlruten.|Observations from weather stations near the places, not along the entire sailing route.
+Målinger, tidspunkter og kilder|Observations, times and sources
+Målinger, tidspunkter og kilder – tabel|Observations, times and sources – table
+Målingerne følger sejladsen.|The observations belong to the voyage.
+Målingerne gemmes sammen med turen.|Observations are saved with the voyage.
+Målt ombord|Measured on board
+Navigation og styring|Navigation and steering
+Navnet er gemt på besætningslisten.|Name saved to the crew list.
+Notatet er gemt.|Note saved.
+Notatet er gemt i denne session. Gem en sikkerhedskopi.|Note saved in this session only. Save a backup.
+Notatet er markeret til opfølgning.|Note marked for follow-up.
+Observation gemt. Sejladsen fortsætter.|Observation saved. The voyage continues.
+Observationen er kun gemt i denne session. Gem en sikkerhedskopi.|Observation saved in this session only. Save a backup.
+Om målingerne|About the observations
+Opfølgning afsluttet. Notatet er bevaret.|Follow-up completed. The note has been retained.
+Optankningen er gemt. Dieselregnskabet er opdateret.|Refuelling saved. The fuel ledger has been updated.
+Optankninger bag dieselmåleren|Refuellings behind the fuel meter
+Originaldata er klargjort til download. Filen er ikke en almindelig JSON-sikkerhedskopi.|Original data prepared for download. This file is not a standard JSON backup.
+Positionen er for upræcis til at foreslå en havn. Søg efter navn.|The position is too imprecise to suggest a port. Search by name.
+Positionen er ikke tilgængelig i denne browser. Søg efter havnens navn.|Location is unavailable in this browser. Search for the port name.
+Positionen er uden for det indbyggede Danmarkskort. Åbn det detaljerede kort, hvis der er internet.|The position is outside the built-in Denmark map. Open the detailed map if you have internet.
+Positionen kunne ikke bestemmes. Søg efter havnens navn.|Could not determine the position. Search for the port name.
+Prognosefejl pr. år|Forecast error by year
+Projektbackup klargjort. Kontrollér ZIP-filen i Overførsler, gem den privat, og bekræft den her. Tryk Gem samlet projektbackup igen, hvis du vil hente en ny kopi.|Project backup prepared. Check the ZIP file in Downloads, keep it private and confirm it here. Select Save complete project backup again to download a new copy.
+Prøv at ændre søgningen eller årstallet.|Try changing the search or year.
+Prøv igen med internetforbindelse.|Try again with an internet connection.
+Redigér notat|Edit note
+Registrering gemt.|Record saved.
+Rig og sejl|Rig and sails
+Sammenligning af vindmålinger og vejrudsigt|Comparison of wind observations and forecast
+Sand vind (m/s)|True wind (m/s)
+Se aktuel bemanding og dækningsområde på DSRS’ stationsliste. Ved sejlads i Isefjord/Roskilde Fjord dækker DSRS Lynæs området.|See the DSRS station list for current staffing and coverage. DSRS Lynæs covers Isefjord and Roskilde Fjord.
+Sejladsen er gemt.|Voyage saved.
+Sejladsen er slettet her og synkroniseres automatisk.|Voyage deleted here and will synchronise automatically.
+Sejladsen er startet og gemt.|Voyage started and saved.
+Sejladser i nøgletallet|Voyages included in this metric
+Sejlede sømil og antal sejladser pr. kalendermåned på tværs af årene|Nautical miles sailed and number of voyages by calendar month across years
+Selvstændigt notat|Standalone note
+Sikkerhedskopien indeholder ingen gemte besætningsnavne.|The backup contains no saved crew names.
+Sikkerhedskopien indeholder ingen oplysninger til det tekniske stamkort.|The backup contains no technical record information.
+Sikkerhedskopien kunne ikke indlæses. Kontrollér oplysningerne.|Could not read the backup. Check the information.
+Skrog og vedligehold|Hull and maintenance
+Sletningen kunne ikke gemmes. Posten er bevaret.|Could not save the deletion. The record has been retained.
+Stamkort gemt.|Technical record saved.
+Sted ikke angivet|Place not specified
+Stedregistret er gemt.|Place register saved.
+Stop efter denne tur|Stop after this voyage
+Søg målestation|Search weather station
+Søjlerne viser målinger – ingen vejrudsigt i den valgte periode. Vælg en søjle for detaljer.|Bars show observations – no forecast in the selected period. Select a bar for details.
+Søjlesammenligning med fælles y-akse i meter pr. sekund|Bar comparison with shared y-axis in metres per second
+Sømil (venstre akse)|Nautical miles (left axis)
+Tallene bygger kun på hele klokketimer, der ligger inden for afgang og ankomst, og hvor der findes både en DMI-måling og en tilsvarende værdi fra DMI-vejrudsigten. Delvise timer kan ikke opdeles præcist og indgår ikke.|Figures use only full clock hours between departure and arrival with both a DMI observation and corresponding DMI forecast value. Partial hours cannot be split accurately and are excluded.
+Tankkapacitet mangler til beregning af procent.|Tank capacity is needed to calculate the percentage.
+Tankkapacitet mangler til beregningen.|Tank capacity is needed for the calculation.
+Tidligere ankomsttryk var kopieret fra afgang og er ikke en selvstændig måling.|Previous arrival pressure was copied from departure and is not an independent observation.
+Tidligere lager kan ikke læses som JSON. Originaldata er klargjort som tekst.|Previous storage cannot be read as JSON. Original data was prepared as text.
+Tidligere lager klargjort. Kontrollér filen før du fortsætter.|Previous storage prepared. Check the file before continuing.
+Tidligere lufttryk ved afgang|Previous departure air pressure
+Tidligere lufttryk ved ankomst|Previous arrival air pressure
+Tidligere typisk vind (arkiv)|Previous typical wind (archive)
+Tidligere vindretning for turen · uden måletidspunkt|Previous voyage wind direction · no observation time
+Tidspunkt ikke registreret|Time not recorded
+Til opfølgning|For follow-up
+Tryk på grafen for at se værdierne for den valgte time (eller brug piletasterne).|Select the chart to see values for the selected hour (or use arrow keys).
+Udfyld Ankomst for automatisk beregning. Samme tidszone.|Enter arrival for automatic calculation. Same time zone.
+Udfyld diesel ved afgang og forbrugt diesel for at beregne restmængden.|Enter departure fuel and diesel used to calculate the remaining amount.
+Udfyld motortid og liter pr. time.|Enter engine time and litres per hour.
+Vand og varme|Water and heating
+Ved afgangshavnen · næste 8 timer|At the departure port · next 8 hours
+Vejr og søforhold ved afgang og ankomst|Weather and sea conditions at departure and arrival
+Vejr- og søforhold fra datakilder|Weather and sea conditions from data sources
+Vejrdata er gemt.|Weather data saved.
+Vejrdata er hentet og gemt.|Weather data retrieved and saved.
+Vejrdata er klar til at blive gemt ✓|Weather data ready to save ✓
+Vejrdata er kun gemt i denne session. Gem en sikkerhedskopi.|Weather data saved in this session only. Save a backup.
+Vejropslag afsluttet – nogle data mangler|Weather lookup completed – some data missing
+Vejropslag afsluttet, men data kunne ikke gemmes lokalt. Gem en sikkerhedskopi.|Weather lookup completed, but data could not be saved locally. Save a backup.
+Vejropslag afsluttet. Fundne data er gemt; nogle data mangler.|Weather lookup completed. Available data saved; some data is missing.
+Vejrudsigten kunne ikke opdateres. Du kan stadig se en eventuelt gemt vejrudsigt.|Could not refresh the forecast. Any previously saved forecast is still available.
+Vejrudsigten · vindstød|Forecast · gusts
+Vindmålinger og vejrudsigt · samlet sammenligning|Wind observations and forecast · combined comparison
+Vindmålinger og vejrudsigt · søjlesammenligning|Wind observations and forecast · bar comparison
+Vindmålinger · samlet sammenligning|Wind observations · combined comparison
+Vis alle måneder|Show all months
+Vis detaljeret kort ↗|Show detailed map ↗
+Vis flere målestationer|Show more weather stations
+Vis forklaring|Show explanation
+Vis færre felter|Show fewer fields
+Vis offlinekort|Show offline map
+Vis sted igen|Show place again
+Vis time for time|Show hour by hour
+Vis tur|Show voyage
+Viser den aktuelle GPS-position.|Shows the current GPS position.
+Vælg afsnit|Select section
+Vælg arkiveret modelkørsel eller gemt aktuel vejrudsigt for at sammenligne samme type prognosehorisont.|Select an archived model run or saved current forecast to compare the same type of forecast lead time.
+Vælg en registreret afgangshavn, eller opret den under Havne og steder.|Select a registered departure port or create one under Ports and places.
+Vælg et sted på listen eller klik på dens position. Oversigtskort – ikke til navigation.|Select a place in the list or select its position. Overview map – not for navigation.
+Vælg først en afgangsdato.|Select a departure date first.
+Vælg vindkurver efter kilde og type|Select wind curves by source and type
+for høj → for lav|too high → too low
+ingen sammenligning|no comparison
+mindst fejl først|smallest error first
+størst fejl først|largest error first
+vejrudsigt minus måling|forecast minus observation
+■ Afslut sejlads|■ Finish voyage
+＋ Ny sejlads|＋ New voyage
+De gemte bådoplysninger kunne ikke læses.|Could not read the saved boat details.
+Kontrollér bådens navn, kaldesignalet og de ni cifre i MMSI.|Check the boat name, call sign and nine-digit MMSI.
+Oplysningerne er gemt på denne enhed.|Details saved on this device.
+Oplysningerne kunne ikke gemmes på denne enhed.|Could not save the details on this device.
+Kontrollér synkronisering for at se, om alle private registre er tilgængelige. Aktive sejladser og visningsvalg forbliver lokale.|Check synchronisation to see whether all private registers are available. Active voyages and display preferences remain local.
+Kun afsluttede sejladser kan synkroniseres endnu. Firebase-adgang til de øvrige registre afventer aktivering.|Only completed voyages can be synchronised so far. Firebase access to the other registers is awaiting activation.
+Hele året|All year
+Vælg en afgangsmåned for både A og B.|Select a departure month for both A and B.
+Fuld fok, hvis båden er i balance|Full jib if the boat is balanced
+Ingen standardsejlføring for fokken|No default sail setting for the jib
+Rortryk og krængning|Helm pressure and heel
+Sejlføring og balance|Sail setting and balance
+Selvslående fok|Self-tacking jib
+Vindstødet er lavere end middelvinden. Beregningen bruger middelvinden.|The gust is lower than the mean wind. The calculation uses mean wind.
+Vælg Hal ind eller Slæk for at se virkningen.|Select Sheet in or Ease to see the effect.
+Vælg kurs efter sikker manøvrering, farvand og sø; undgå utilsigtet bomning.|Choose your course for safe manoeuvring, the waters and sea state; avoid accidental gybes.
+[Billede vedhæftet]|[Image attached]
 `.trim().split('\n').map(s=>s.split('|')));
- const statusFields=new Set(['data-status','storage-mode-status','local-storage-size','persistent-storage-status','recovery-status','backup-count','backup-last','project-backup-last','settings-backup-status','backup-reminder-text','trip-sync-status','trip-sync-summary','trip-sync-scope','app-update-status','update-latest','quick-wind-error','form-error','project-backup-status','toast']);
+ const statusFields=new Set(['data-status','storage-mode-status','local-storage-size','persistent-storage-status','recovery-status','backup-count','backup-last','project-backup-last','settings-backup-status','backup-reminder-text','trip-sync-status','trip-sync-summary','trip-sync-scope','app-update-status','update-latest','quick-wind-error','form-error','project-backup-status','forecast-status','cockpit-forecast-status','toast']);
  const statusPhrases=[
+["Vejrudsigten er hentet, men sammenligningsgrafen kunne ikke vises.", "The forecast was retrieved, but the comparison chart could not be displayed."],
+["Vejrudsigten er hentet, men kunne ikke vises korrekt. Tryk Opdatér for at prøve igen.", "The forecast was retrieved, but could not be displayed correctly. Tap Refresh to try again."],
+["Ingen internetforbindelse. Vejrudsigten kan ikke hentes.", "No internet connection. The forecast cannot be retrieved."],
+["Vejrudsigten svarede ikke inden for tidsfristen.", "The forecast request timed out."],
+["Open-Meteo har modtaget for mange forespørgsler (HTTP 429). Vent lidt, og prøv igen.", "Open-Meteo has received too many requests (HTTP 429). Wait a little and try again."],
+["Open-Meteo melder midlertidig serverfejl", "Open-Meteo reports a temporary server error"],
+["Open-Meteo afviste forespørgslen", "Open-Meteo rejected the request"],
+["Appen kunne ikke oprette forbindelse til Open-Meteo.", "The app could not connect to Open-Meteo."],
+["Open-Meteo svarede, men leverede ikke brugbare vinddata for perioden.", "Open-Meteo responded but returned no usable wind readings for the period."],
+["Der opstod en fejl ved behandling af vejrudsigten i appen.", "An error occurred while the app processed the forecast."],
+["Tryk Opdatér, eller fortsæt uden vejrudsigt.", "Tap Refresh or continue without a forecast."],
+["Du kan stadig se en eventuelt gemt vejrudsigt.", "You can still see any previously saved forecast."],
  ['registrerede sejladser','recorded voyages'],['registreret sejlads','recorded voyage'],['selvstændige notater','standalone notes'],['gemte navne','saved names'],['tilpassede havne','customised ports'],['selvstændige optankninger','standalone refuellings'],
  ['Logbogens gemte data:','Stored logbook data:'],['(uden appfiler)','(excluding app files)'],['Seneste lokale kopi:','Latest local copy:'],['Forrige kopi:','Previous copy:'],[' sejladser',' voyages'],['Seneste JSON klargjort:','Latest JSON prepared:'],['Seneste bekræftede JSON:','Latest confirmed JSON:'],['Ingen JSON klargjort.','No JSON prepared.'],['Ingen JSON bekræftet.','No JSON confirmed.'],['Seneste ZIP klargjort:','Latest ZIP prepared:'],['Seneste bekræftede ZIP:','Latest confirmed ZIP:'],['Ingen ZIP klargjort i denne browser.','No ZIP prepared in this browser.'],['Ingen ZIP bekræftet.','No ZIP confirmed.'],['Seneste kontrol:','Last check:'],[' sendt',' uploaded'],[' hentet',' retrieved'],[' konflikter',' conflicts'],[' ændringer',' changes'],[' ændring',' change'],[' siden sidste bekræftede JSON-kopi',' since the last confirmed JSON backup'],[' uden bekræftet JSON-kopi',' without a confirmed JSON backup'],['Ingen bekræftet JSON-kopi','No confirmed JSON backup'],['Gem en kopi uden for browseren.','Save a copy outside the browser.'],['Omfattet:','Included:'],['Kun lokalt:','Local only:'],['aktive cockpitsejladser','active cockpit voyages'],['samt indstillinger og registre.','plus settings and registers.'],['Selvstændige optankninger på andre enheder hentes ikke automatisk. Overfør dem med JSON eller ZIP, ellers kan det beregnede dieselregnskab afvige.','Standalone refuellings on other devices are not retrieved automatically. Transfer them using JSON or ZIP, otherwise fuel calculations may differ.']
  ];
- function translate(value,explicit,field=''){
+ // The dictionary is exact; only a small allow-list of generated UI phrases
+ // uses interpolation. Never run phrase replacement on arbitrary user content.
+ const dynamicPatterns=[
+  [/^Henter vejrudsigt for (.+)…$/,(m,name)=>'Retrieving forecast for '+name+'…'],
+  [/^(\d+) af 8 timer med både vind og vindstød\. Manglende værdier vises med –\.$/,(m,n)=>n+' of 8 hours have both wind and gust data. Missing values are shown as –.'],
+  [/^(\d+) (sejlads|sejladser) i logbogen$/,(m,n,k)=>n+' '+(k==='sejlads'?'voyage':'voyages')+' in the logbook'],
+  [/^(\d+) af (\d+) (?:sejlads|sejladser)$/,(m,a,b)=>a+' of '+b+' voyages'],
+  [/^(\d+) (?:registrering|registreringer)$/,(m,n)=>n+' '+(n==='1'?'record':'records')],
+  [/^(\d+) (?:sted|steder)$/,(m,n)=>n+' '+(n==='1'?'place':'places')],
+  [/^(\d+) (?:egen måling|egne målinger)$/,(m,n)=>n+' own '+(n==='1'?'observation':'observations')],
+  [/^(\d+) (?:sejlads|sejladser) · ([\d,.]+) sømil(?: \((\d+) med distance\))?$/,(m,n,d,c)=>n+' '+(n==='1'?'voyage':'voyages')+' · '+d+' nautical miles'+(c?' ('+c+' with distance)':'')],
+  [/^Registrér din første tur for at opbygge en sejlads- og motorhistorik for (.+)\.$/,(m,name)=>'Record your first voyage to build a voyage and engine history for '+name+'.'],
+  [/^Prognosefejl pr\. måned i (\d{4})(.*)$/,(m,y,suffix)=>'Forecast error by month in '+y+(suffix?' '+suffix.trim():'')],
+  [/^Maksimal fart pr\. måned i (\d{4})$/,(m,y)=>'Maximum speed by month in '+y],
+  [/^([\d,.]+) sm i fugleflugt fra forrige registrering$/,(m,n)=>n+' nm straight-line distance from previous record'],
+  [/^Vind fra (.+)$/,(m,d)=>'Wind from '+d],
+  [/^Søg efter en opdatering$/,'Check for an update'],
+  [/^GPX-filen kunne ikke læses: (.+)$/,(m,e)=>'Could not read the GPX file: '+(dictionary.get(e)||e)],
+  [/^Sikkerhedskopien kunne ikke indlæses: (.+)$/,(m,e)=>'Could not read the backup: '+(dictionary.get(e)||e)],
+  [/^Projektbackup kunne ikke klargøres\. (.+)$/,(m,e)=>'Could not prepare the project backup. '+(dictionary.get(e)||e)],
+  [/^(\d+) sammenlignede timer af (\d+)$/,(m,a,b)=>a+' comparable hours out of '+b],
+  [/^([\d,.]+) timer$/,(m,n)=>n+' hours'],
+  [/^([\d,.]+) sømil$/,(m,n)=>n+' nautical miles'],
+  [/^([\d,.]+) timer(?:s)? motorsejlads tilbage$/,(m,n)=>n+' engine hours remaining'],
+  [/^Næste ved (.+)$/,(m,r)=>'Next at '+r.replace('t tilbage','h remaining').replace('t overskredet','h overdue')],
+  [/^Seneste registrerede motortæller: (.+)$/,(m,r)=>'Latest recorded engine meter: '+r],
+  [/^Fjern (.+) fra besætningslisten\? Tidligere sejladser ændres ikke\.$/,(m,n)=>'Remove '+n+' from the crew list? Earlier voyages will not change.'],
+  [/^Slet det selvstændige notat fra (.+)\?$/,(m,n)=>'Delete the standalone note from '+n+'?'],
+  [/^Slet optankningen (.+)\? Dieselregnskabet genberegnes\.$/,(m,n)=>'Delete refuelling on '+n+'? The fuel ledger will be recalculated.'],
+ ];
+ const protectedText='script,style,pre,code,textarea,input,[contenteditable],[data-user-text],[data-app-name],#view-safety .radio-script,#view-safety .safety-script,#firebase-rule-example,.note-body,.trip-crew,.trip-route-line,.crew-check span,.crew-row strong,.recent-list button,.port-record strong,#port-map-selected,.spec-table td:nth-child(2),.spec-table td:first-child,.detail-notes p,.profile-vessel-repeat,.profile-vessel-description';
+ const generatedUI='[data-ui-text],.stat .label,.stat .description,.stat .value,.small:where(:not(.trip-crew)),.weather-summary-card,.weather-kpi,.wind-unified,.start-wind-overview,.gust-validation,.timeline-distance,.timeline-empty,.cockpit-timeline .small,.month-legend,.month-axis-title,.month-label,.annual-forecast-legend,.analysis-endpoint-table th,.wind-summary-chart,.form-error,.error,.help,.notice,.note-kind,.note-followup-status,.empty,.result-count';
+ const statusIds=new Set([...statusFields,'result-count','empty-title','empty-text','notes-count','notes-empty','port-list-count','port-editor-title','port-search-label','port-map-status','latest-fuel','latest-fuel-kind','latest-fuel-context','vessel-profile-status','log-settings-status','maintenance-status','save-status','recovery-result','standalone-note-error','standalone-note-heading','trip-revision-status','port-error','trip-draft-status']);
+ function translate(value,explicit,field='',dynamic=false){
   const key=value.trim();
   if(!key)return value;
   const target=explicit||dictionary.get(key);
-  return target?value.replace(key,target):statusFields.has(field)?statusPhrases.reduce((out,[from,to])=>out.split(from).join(to),value):value;
+  if(target)return value.replace(key,target);
+  if(dynamic||statusIds.has(field)){
+   for(const [pattern,replacement] of dynamicPatterns)if(pattern.test(key))return value.replace(key,key.replace(pattern,replacement));
+  }
+  return statusFields.has(field)?statusPhrases.reduce((out,[from,to])=>out.split(from).join(to),value):value;
  }
  function safe(node){
   const e=node.parentElement;
-  return !!e&&!e.closest('script,style,pre,code,textarea,input,[contenteditable],[data-user-text],[data-app-name],#view-safety .radio-script,#firebase-rule-example');
+  return !!e&&!e.closest(protectedText);
  }
  function textNode(node,initial=false){
   if(!safe(node))return;
   const p=node.parentElement,old=nodes.get(node);let da=node.nodeValue;
   if(old&&da===old.last)da=old.da;
-  else if(!initial&&!old&&!p.matches('button,label,h1,h2,h3,h4,summary,legend,th,option,[data-en]')&&!p.closest('button,label,summary,legend,th')&&!statusFields.has(p.id)&&!(p.closest('#view-trim,#view-calendar,#view-safety,.wind-unified,.start-wind-overview,.gust-validation,.timeline-distance,.cockpit-timeline .small,.timeline-empty')&&dictionary.has(da.trim())))return;
+  const ui=p.matches('button,label,h1,h2,h3,h4,h5,summary,legend,th,option,[data-en],[data-ui-text],svg text')||p.closest('button,label,summary,legend,th')||statusIds.has(p.id)||p.matches(generatedUI)||p.closest('#view-trim,#view-calendar,#view-safety,.wind-unified,.start-wind-overview');
+  if(!initial&&!old&&!ui)return;
+  const explicit=p.childNodes.length===1?p.dataset.en:null;
+  const next=prefs.language==='en'?translate(da,explicit,p.id,!!ui):da;
+  // Only remember actual translations (and restore the originals on switch).
+  if(next===da&&!old)return;
   const option=p.closest('option');
   if(option&&!option.hasAttribute('value'))option.setAttribute('value',da.trim());
-  const explicit=p.childNodes.length===1?p.dataset.en:null;
-  const next=prefs.language==='en'?translate(da,explicit,p.id):da;
-  nodes.set(node,{da,last:next});
+  if(prefs.language==='da')nodes.delete(node);else nodes.set(node,{da,last:next});
   if(node.nodeValue!==next)node.nodeValue=next;
  }
  function attribute(e,key,initial=false){
-  if(e.closest('script,style,pre,code,[data-user-text],#firebase-rule-example'))return;
+  if(e.closest(protectedText))return;
   let value=e.getAttribute(key);if(!value)return;
-  let m=attrs.get(e);if(!m){m={};attrs.set(e,m);}
-  const old=m[key];let da=value;
+  let m=attrs.get(e);const old=m?.[key];let da=value;
   if(old&&old.last===value)da=old.da;
-  else if(!initial&&!old&&!dictionary.has(da.trim()))return;
-  const next=prefs.language==='en'?translate(da):da;
-  m[key]={da,last:next};if(next!==value)e.setAttribute(key,next);
+  const next=prefs.language==='en'?translate(da,null,e.id,true):da;
+  if(next===da&&!old)return;
+  if(!m){m={};attrs.set(e,m);}
+  if(prefs.language==='da')delete m[key];else m[key]={da,last:next};
+  if(next!==value)e.setAttribute(key,next);
  }
+ const attrNames=['title','aria-label','placeholder','alt'];
  function walk(e,initial=false){
   if(e.nodeType===3){textNode(e,initial);return;}
   if(e.nodeType!==1&&e.nodeType!==9)return;
-  if(e.nodeType===1)for(const a of ['title','aria-label','placeholder','alt'])attribute(e,a,initial);
+  if(e.nodeType===1){
+   if(e.closest(protectedText))return;
+   for(const a of attrNames)if(e.hasAttribute(a))attribute(e,a,initial);
+  }
   const w=document.createTreeWalker(e,4);let node;
   while(node=w.nextNode())textNode(node,initial);
-  for(const el of e.querySelectorAll('[title],[aria-label],[placeholder],[alt]'))for(const a of ['title','aria-label','placeholder','alt'])attribute(el,a,true);
+  for(const el of e.querySelectorAll('[title],[aria-label],[placeholder],[alt]'))for(const a of attrNames)if(el.hasAttribute(a))attribute(el,a,initial);
  }
- function render(){
+ function observe(){
+  if(prefs.language==='en')observer.observe(document.documentElement,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:attrNames});
+ }
+ function render(previousLanguage){
   document.documentElement.lang=prefs.language;
   document.documentElement.dataset.display=prefs.display;
   for(const [id,value] of [['app-language',prefs.language],['app-display',prefs.display]]){const el=document.getElementById(id);if(el)el.value=value;}
-  walk(document);
+  // Danish is the source language. No full DOM pass or observer is needed
+  // for ordinary Danish renders, nor for a display-only change.
+  if(previousLanguage===prefs.language)return;
+  observer?.disconnect();
+  if(prefs.language==='en'||previousLanguage==='en')walk(document,true);
+  observe();
  }
  function apply(v,{save=true}={}){
   if(!valid(v))throw Error('Ugyldige visningsindstillinger.');
   if(save)localStorage.setItem(prefsKey,JSON.stringify(v));
-  prefs={...v};render();
+  const previous=prefs.language;prefs={...v};render(previous);
  }
- root.GracePreferences={get:()=>({...prefs}),valid,apply,t:da=>prefs.language==='en'?translate(da):da};
+ root.GracePreferences={get:()=>({...prefs}),valid,apply,t:da=>prefs.language==='en'?translate(da,null,'',true):da};
  if(typeof document==='undefined')return;
- // Capture all original static UI text before app rendering begins.
- walk(document,true);render();
  observer=new MutationObserver(records=>{
-  for(const record of records){
-   if(record.type==='characterData')textNode(record.target);
-   else if(record.type==='attributes')attribute(record.target,record.attributeName);
-   else for(const n of record.addedNodes)walk(n);
-  }
+  // A translation must not cause another round of translation callbacks.
+  observer.disconnect();
+  try{
+   const added=new Set();
+   for(const record of records){
+    if(record.type==='characterData'){if(record.target.isConnected)textNode(record.target);}
+    else if(record.type==='attributes'){if(record.target.isConnected)attribute(record.target,record.attributeName);}
+    else for(const n of record.addedNodes)if(n.isConnected)added.add(n);
+   }
+   for(const n of added){let covered=false;for(let p=n.parentNode;p;p=p.parentNode)if(added.has(p)){covered=true;break;}if(!covered)walk(n);}
+  }finally{observe();}
  });
- observer.observe(document.documentElement,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:['title','aria-label','placeholder','alt']});
+ render(null);
  for(const [id,key] of [['app-language','language'],['app-display','display']]){
   const el=document.getElementById(id);el?.addEventListener('change',()=>{
    try{apply({...prefs,[key]:el.value});window.dispatchEvent(new Event('grace:preferences-changed'));}

@@ -1833,3 +1833,34 @@ button.forecast-reference::before{width:18px;height:0;border-top:2px dashed var(
 :root[data-display=night] :is(.backup-matrix tbody th,.backup-matrix th,.guide-steps,.release-info dd,.architecture-figure,.start-wind-comparison-key){color:var(--ink)}
 :root[data-display=night] .architecture-map{color:var(--deep)}
 :root[data-display=night] .start-wind-overview{--start-wind-measured:#73c7d7;--start-wind-forecast:#ef9c72}
+/* Comparison table: the browser's own storage is not a backup. */
+.backup-matrix-wrap{max-width:100%;overscroll-behavior-inline:contain}
+.backup-matrix{min-width:520px}
+.backup-matrix thead th{white-space:nowrap}
+@media screen{
+ :root[data-display=night] #view-safety{--safety-navy:#312923;--safety-blue:#2b2926}
+ :root[data-display=night] .safety-mayday{--safety-accent:#ffa69d;--safety-tint:#392522}
+ :root[data-display=night] .safety-panpan{--safety-accent:#f5bf7e;--safety-tint:#392d20}
+ :root[data-display=night] .safety-assist{--safety-accent:#9cc8d5;--safety-tint:#243238}
+ :root[data-display=night] .safety-procedure>h2{background:var(--safety-tint);color:var(--safety-accent)}
+ :root[data-display=night] #view-safety :is(.safety-gps-position,.safety-position){color:var(--ink)}
+ :root[data-display=night] #grace-world-seasons{--calendar-water:#1b292e;--calendar-land:#303a34}
+ :root[data-display=night] #grace-world-seasons [data-status=G]{--status-color:#91c7a6;--status-bg:#20382c}
+ :root[data-display=night] #grace-world-seasons [data-status=Y]{--status-color:#f4c27a;--status-bg:#3b2b1b}
+ :root[data-display=night] #grace-world-seasons [data-status=R]{--status-color:#ffa59a;--status-bg:#412b27}
+ :root[data-display=night] #grace-world-seasons [data-status=A]{--status-color:#b9b8b2;--status-bg:#302c28}
+ :root[data-display=night] #grace-world-seasons [data-risk=G]{--route-color:#91c7a6}
+ :root[data-display=night] #grace-world-seasons [data-risk=Y]{--route-color:#f4c27a}
+ :root[data-display=night] #grace-world-seasons [data-risk=R]{--route-color:#ffa59a}
+ :root[data-display=night] :is(.plan-map-switch,.station-map-choices) button[aria-pressed=true]{background:#352a23;color:var(--ink);border-color:var(--blue)}
+ :root[data-display=night] .month-combo-chart{--month-bar:#74bfd0;--month-line:#edbd76}
+ :root[data-display=night] .season-comparison{--season-blue:#74bfd0;--season-orange:#edbd76}
+ :root[data-display=night] #trim-jib-recommendation{color:var(--amber)}
+ :root[data-display=night] .trim-wind-presets button[aria-pressed=true]{background:#634431;color:var(--ink)}
+}
+@media screen{
+ :root[data-display=night] #view-ports .port-record{background:var(--white)}
+ :root[data-display=night] #view-ports .port-record[aria-pressed=true]{background:#352a23;border-color:var(--blue)}
+}
+
+@media screen{:root[data-display=night] .note-kind{color:var(--blueDark)}}
