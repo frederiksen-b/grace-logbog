@@ -121,6 +121,7 @@ const eventually=async (fn,msg,timeout=20000)=>{
   await eventually(()=>evaluate('document.querySelector("#update-latest").textContent==="'+version+'"'),'Latest release metadata missing');
   assert.equal(await evaluate('document.querySelector("#update-release-date").textContent'),JSON.parse(fs.readFileSync(path.join(root,'release.json'),'utf8')).released.split('-').reverse().join('.'));
   assert.equal(await evaluate('document.querySelector(".backup-matrix th:last-child").textContent'),'Firebase');
+  assert.ok(await evaluate(`(()=>{const a=document.querySelector('#settings-wind-alert-forecast').getBoundingClientRect(),b=document.querySelector('#settings-wind-alert-measured').getBoundingClientRect();return a.width>0&&b.width>0&&Math.abs(a.top-b.top)<1;})()`),'Wind limit inputs should align even when their labels wrap');
   assert.equal(await evaluate('document.querySelector("#backup-storage-warning").hidden'),false,'Legacy logbook with unconfirmed changes should show the warning');
   if(version!=='3.9.1'){assert.equal(await evaluate('document.querySelector(".backup-matrix thead th:nth-child(2)").textContent'),'Lokalt lager');
   assert.ok(await evaluate('[...document.querySelectorAll(".backup-matrix tbody tr")].every(r=>r.cells.length===5)'));}
@@ -313,6 +314,18 @@ const eventually=async (fn,msg,timeout=20000)=>{
   assert.match(await evaluate('document.querySelector(".analysis-comparison-coverage").textContent'),/Sammenlignede timer:/);
   assert.equal(metrics.redundantSummary,0);
   console.log('PASS wind analysis cards and hourly error detail identify measurement source and actual versus forecast values');
+  const annualLinks=await evaluate(`(()=>{
+   const q=s=>document.querySelector(s),chart=q('#annual-forecast-chart'),bars=q('#annual-forecast-chart-bars'),snapshot=()=>({year:q('#stats-year').value,mode:chart.dataset.errorMode,month:bars.dataset.selectedPeriod,visible:!q('#view-stats').hidden,detail:q('#annual-forecast-chart-detail').textContent,legend:q('#annual-forecast-chart-legend').textContent,negative:!!bars.querySelector('button[value="08"] .annual-forecast-chart-pair [data-negative]')});
+   q('#stats-year').value='all';
+   q('#view-analysis .analysis-kpis[data-metric=wind] [data-kind=comparison] [data-annual-forecast-link]').click();const average=snapshot();
+   q('nav [data-view=analysis]').click();
+   q('#view-analysis .analysis-kpis[data-metric=gust] [data-kind=max-error] [data-annual-forecast-link]').click();const maximum=snapshot();
+   chart.querySelector('[data-error-mode=absolute]').click();
+   return {average,maximum};
+  })()`);
+  for(const result of [annualLinks.average,annualLinks.maximum]){assert.equal(result.year,'2026');assert.equal(result.month,'08');assert.ok(result.visible&&result.negative);assert.match(result.detail,/[-−]1,9 m\/s/);}
+  assert.equal(annualLinks.average.mode,'signed');assert.equal(annualLinks.maximum.mode,'max-signed');assert.match(annualLinks.maximum.legend,/maks\. \+3,5 m\/s/);
+  console.log('PASS analysis links select voyage year, month and signed mean or signed maximum, retaining the direction of the largest error');
   await evaluate('document.querySelector("nav [data-view=stats]").click()');
   await eventually(()=>evaluate('document.querySelectorAll("#annual-wind-history button.start-wind-bin").length===4 && !!document.querySelector("#month-chart [data-activity-month]")'),'Annual wind or activity chart missing');
   checkWindBars(await windBarAppearance('#annual-wind-history'));
@@ -390,6 +403,10 @@ const eventually=async (fn,msg,timeout=20000)=>{
   assert.ok(await evaluate(`getComputedStyle(document.querySelector('#cockpit-weather-last-update')).fontSize===getComputedStyle(document.querySelector('.cockpit-weather-auto-label label')).fontSize`),'Last weather update and checkbox text must have the same size');
   await evaluate('document.querySelector("#cockpit-forecast-btn").click()');
   await eventually(()=>evaluate(`(()=>{const p=document.querySelector('#cockpit-forecast-panel'),h=document.querySelector('#cockpit-forecast-title').getBoundingClientRect();return !p.hidden&&document.querySelector('#cockpit-forecast-btn').getAttribute('aria-expanded')==='true'&&h.top>=-1&&h.bottom<=innerHeight&&document.querySelectorAll('#cockpit-forecast-table thead th').length>1;})()`),'Weather data button must reveal and scroll to the forecast table');
+  assert.ok(await evaluate(`(()=>{const a=getComputedStyle(document.querySelector('.cockpit-weather-auto-label label')),b=getComputedStyle(document.querySelector('#cockpit-weather-last-update'));return a.color===b.color&&a.fontFamily===b.fontFamily&&a.fontWeight===b.fontWeight&&a.fontSize===b.fontSize;})()`),'Weather update timestamp must use the checkbox label typography');
+  assert.ok(await evaluate('!document.querySelector("#cockpit-forecast-refresh")'));
+  assert.match(await evaluate('document.querySelector("#cockpit-forecast-place").textContent'),/Opdatér for .+/);
+  assert.match(await evaluate('document.querySelector("#cockpit-forecast-title").textContent'),/Senest opdateret: [0-9]/);
   await evaluate('document.querySelector("#cockpit-forecast-close").click()');assert.ok(await evaluate('document.querySelector("#cockpit-forecast-panel").hidden&&document.querySelector("#cockpit-forecast-btn").getAttribute("aria-expanded")==="false"'));
   await evaluate('document.querySelector("#cockpit-weather-auto").click()');
   assert.match(await evaluate('document.querySelector("#cockpit-weather-auto-status").textContent'),/sat på pause/);

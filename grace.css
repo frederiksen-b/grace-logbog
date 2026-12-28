@@ -2046,10 +2046,20 @@ button.forecast-reference::before{width:18px;height:0;border-top:2px dashed var(
 
 .cockpit-weather-auto-controls{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin:6px 0}
 .cockpit-weather-auto-label{display:flex;align-items:center;flex-wrap:wrap;gap:5px 12px;min-width:0}
-#cockpit-weather-last-update{font-size:inherit;color:var(--muted);font-variant-numeric:tabular-nums}
+#cockpit-weather-last-update{font:inherit;color:inherit}
 #cockpit-weather-auto-status{margin:4px 0}
 
-.wind-alert-first{grid-column:1}
+.wind-alert-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px 18px;min-width:0}
+@supports (grid-template-columns:subgrid){
+ .wind-alert-fields{grid-template-columns:subgrid}
+ #about-menu-settings .wind-alert-fields>.field{display:grid;grid-row:span 3;grid-template-rows:subgrid;align-items:start;gap:5px;margin:0}
+}
+@media(max-width:720px){
+ .wind-alert-fields{grid-template-columns:minmax(0,1fr);row-gap:12px}
+ #about-menu-settings .wind-alert-fields>.field{display:flex;grid-row:auto}
+}
+.analysis-kpi .annual-forecast-link{margin-top:7px;max-width:100%;white-space:normal}
+#cockpit-forecast-place{white-space:normal;max-width:100%}
 
 /* GPS harbour results: the full place name and explanation must remain readable. */
 [id^="port-gps-options-"]{grid-template-columns:minmax(0,1fr);width:100%;max-width:100%;min-width:0;max-height:none;overflow:visible}
