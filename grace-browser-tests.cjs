@@ -467,7 +467,11 @@ const eventually=async (fn,msg,timeout=20000)=>{
   assert.equal(await evaluate('document.querySelector("#cockpit-forecast-last-update").textContent'),weatherStamp.text);
   assert.ok(await evaluate('!document.querySelector("#cockpit-wind-alarm-dialog").open'),'Gusts must not trigger mean-wind limits');
   assert.ok(await evaluate(`(()=>{const a=getComputedStyle(document.querySelector('#cockpit-weather-last-update')),b=getComputedStyle(document.querySelector('#cockpit-forecast-last-update'));return a.color===b.color&&a.fontFamily===b.fontFamily&&a.fontWeight===b.fontWeight&&a.fontSize===b.fontSize;})()`),'Both weather update timestamps should use identical typography');
-  await evaluate('document.querySelector("#cockpit-forecast-close").click()');assert.ok(await evaluate('document.querySelector("#cockpit-forecast-panel").hidden&&document.querySelector("#cockpit-forecast-btn").getAttribute("aria-expanded")==="false"'));
+  assert.match(await evaluate('document.querySelector("#cockpit-forecast-btn").textContent'),/Skjul vejrudsigt/);
+  await evaluate('document.querySelector("#cockpit-forecast-btn").click()');
+  assert.ok(await evaluate('document.querySelector("#cockpit-forecast-panel").hidden&&document.querySelector("#cockpit-forecast-btn").getAttribute("aria-expanded")==="false"&&document.querySelector("#cockpit-forecast-btn").textContent==="Vis vejrudsigt"&&!document.querySelector("#cockpit-wind-chart").hidden'));
+  await evaluate('document.querySelector("#cockpit-forecast-btn").click()');assert.ok(await evaluate('!document.querySelector("#cockpit-forecast-panel").hidden'));
+  await evaluate('document.querySelector("#cockpit-forecast-close").click()');assert.ok(await evaluate('document.querySelector("#cockpit-forecast-panel").hidden&&document.querySelector("#cockpit-forecast-btn").getAttribute("aria-expanded")==="false"&&document.querySelector("#cockpit-forecast-btn").textContent==="Vis vejrudsigt"'));
   await evaluate('document.querySelector("#cockpit-weather-auto").click()');
   assert.match(await evaluate('document.querySelector("#cockpit-weather-auto-status").textContent'),/sat på pause/);
   await evaluate(`(()=>{window.originalWeatherLookup=GraceDmi.observeCurrentWind;window.originalWeatherFetch=window.fetch;GraceDmi.observeCurrentWind=async()=>{throw Error('DMI unavailable');};window.fetch=async (input,init)=>String(input).startsWith('https://api.open-meteo.com/v1/forecast?')?new Response('{}',{status:500}):window.originalWeatherFetch(input,init);document.querySelector('#cockpit-weather-now').click();})()`);
@@ -494,6 +498,15 @@ const eventually=async (fn,msg,timeout=20000)=>{
   await evaluate('window.alarmSpeed=9;document.querySelector("#cockpit-weather-now").click()');
   await eventually(()=>evaluate('window.alarmLookups>=4 && !document.querySelector("#cockpit-weather-now").disabled && document.querySelector("#cockpit-wind-alarm-dialog").open'),'New crossing after falling below limit must alarm again');
   await evaluate('document.querySelector("#cockpit-wind-alarm-dismiss").click()');
+  await call('Emulation.setDeviceMetricsOverride',{width:390,height:844,deviceScaleFactor:1,mobile:true});
+  await evaluate(`(()=>{const q=s=>document.querySelector(s);q('#cockpit-log').click();if(q('#sidebar-toggle').getAttribute('aria-expanded')==='true')q('#sidebar-toggle').click();window.scrollTo(0,800);})()`);
+  await eventually(()=>evaluate(`(()=>{const b=document.querySelector('#mobile-sailing-nav'),r=b.getBoundingClientRect();return !b.hidden&&r.width>0&&r.top>=0&&r.bottom<=innerHeight&&r.right<=innerWidth+1;})()`),'Active voyage shortcut must remain in the visible collapsed mobile header');
+  await evaluate('document.querySelector("#mobile-sailing-nav").click()');
+  assert.ok(await evaluate('!document.querySelector("#view-sailing").hidden&&document.querySelector("#mobile-sailing-nav").getAttribute("aria-current")==="page"'));
+  await call('Emulation.setDeviceMetricsOverride',{width:1440,height:900,deviceScaleFactor:1,mobile:false});
+  await evaluate(`(()=>{const q=s=>document.querySelector(s);if(q('#cockpit-forecast-panel').hidden)q('#cockpit-forecast-btn').click();q('#cockpit-analysis').scrollIntoView({block:'center'});q('#cockpit-analysis').click();})()`);
+  await eventually(()=>evaluate(`!document.querySelector('#view-analysis').hidden&&window.scrollY<5&&document.querySelector('#analysis-trip-value').textContent.includes('igangværende')`),'Cockpit analysis shortcut must open the active voyage at the top');
+  console.log('PASS forecast disclosure toggles, visible mobile active voyage shortcut and cockpit weather analysis navigation');
   console.log('PASS shared configurable labels and palette; collapsed annual panels; cockpit forecast and timestamped DMI observations with separate gust display; simultaneous updates and wind alarm crossings');
 
   await call('Page.navigate',{url:origin+'/?browser-audit-return=1'});

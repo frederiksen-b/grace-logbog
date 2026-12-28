@@ -22,6 +22,7 @@
     <button type="button" class="screen-only" id="sidebar-toggle" aria-controls="app-navigation" aria-expanded="true" aria-label="Klap menuen sammen">
       <span id="sidebar-toggle-symbol" aria-hidden="true">«</span><span class="sidebar-mobile-label" aria-hidden="true">Menu</span>
     </button>
+    <button type="button" class="screen-only" id="mobile-sailing-nav" hidden>▶ Sejlads i gang</button>
   </div>
   <nav class="navigation" id="app-navigation" aria-label="Hovedmenu">
     <button type="button" data-view="sailing" id="sailing-nav" hidden><span class="nav-icon" aria-hidden="true">▶</span> <span class="nav-label">Sejlads i gang</span></button>
@@ -55,7 +56,7 @@
       <div class="cockpit-actions">
         <div class="cockpit-action-group">
           <button type="button" class="button" id="cockpit-wind-add">＋ Tilføj måling</button>
-          <button type="button" class="button" id="cockpit-forecast-btn" aria-controls="cockpit-forecast-panel" aria-expanded="false">Vejrdata</button>
+          <button type="button" class="button" id="cockpit-forecast-btn" aria-controls="cockpit-forecast-panel" aria-expanded="false">Vis vejrudsigt</button>
           <button type="button" class="button" id="cockpit-trim">Trimguide</button>
         </div>
         <div class="cockpit-action-group">
@@ -74,7 +75,7 @@
         <p class="small">Stiplede linjer med åbne firkanter er vejrudsigter; fyldte cirkler er faktiske målinger. DMI-stationer måler ikke nødvendigvis vinden ombord. GPS, DMI-målinger og opdateret vejrudsigt hentes sammen hvert 10. minut, mens appen er synlig under en aktiv sejlads. Vindalarmer kontrolleres ved opslag; alarmer kan ikke garanteres, når telefonen er låst eller appen er i baggrunden.</p>
       </section>
       <section class="panel cockpit-forecast" id="cockpit-forecast-panel" aria-labelledby="cockpit-forecast-title" hidden>
-        <div class="panel-top"><div class="cockpit-forecast-heading"><h2 id="cockpit-forecast-title" tabindex="-1">Vejrudsigt under sejlads</h2><span id="cockpit-forecast-last-update">Senest opdateret: –</span></div><button type="button" class="button compact" id="cockpit-forecast-close" data-en="Close weather data">Luk vejrdata</button></div>
+        <div class="panel-top"><div class="cockpit-forecast-heading"><h2 id="cockpit-forecast-title" tabindex="-1">Vejrudsigt under sejlads</h2><span id="cockpit-forecast-last-update">Senest opdateret: –</span></div><button type="button" class="button compact" id="cockpit-forecast-close" data-en="Hide forecast">Skjul vejrudsigt</button></div>
         <div class="cockpit-forecast-controls">
           <button type="button" class="button compact" id="cockpit-forecast-place">Opdatér for seneste sted</button>
           <a href="https://forecast.predictwind.com/table/" target="_blank" rel="noopener noreferrer">PredictWind · prognoser</a>
