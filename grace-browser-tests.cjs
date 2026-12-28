@@ -174,6 +174,35 @@ const eventually=async (fn,msg,timeout=20000)=>{
     await evaluate('window.graceTestForecast="valid";document.querySelector("#forecast-refresh").click()');
     await eventually(()=>evaluate('!document.querySelector("#forecast-scroll").hidden && document.querySelector("#forecast-source").textContent.includes("Hentet") && !document.querySelector("#forecast-refresh").disabled'),'Valid retry did not display forecast');
     assert.match(await evaluate('document.querySelector("#start-forecast-wind").textContent'),/6,0 m\/s|6 m\/s/);
+    {
+      const drilldown=await evaluate(`(()=>{
+        const original=entries,from=document.querySelector('#from').value;
+        const fixture=(id,date,mean,forecast)=>{
+          const depart=date+'T10:00',arrive=date+'T12:00',at=GraceLog.danishUtc(depart),pos={lat:55.72,lon:11.76};
+          return GraceLog.clean({id,from:'Holbæk Marina',to:'Roskilde Marina',depart,arrive,harbourPosition:pos,
+            createdAt:new Date(at).toISOString(),updatedAt:new Date(at).toISOString(),
+            windHistory:{source:'DMI Climate Data',stationId:'A',stationName:'Teststation',depart,arrive,points:[0,1].map(i=>({from:new Date(at+i*3600000).toISOString(),to:new Date(at+(i+1)*3600000).toISOString(),mean,peak:mean+1,gust:mean+2}))},
+            departureForecast:{model:'dmi_harmonie_arome_europe',port:'Holbæk Marina',requested:pos,capturedAt:at-60000,rows:Array.from({length:8},(_,i)=>({at:at+i*3600000,wind:forecast,gust:forecast+2,direction:180,temperature:7,rain:0,weather:1}))}
+          },{imported:true});
+        };
+        entries=[fixture('chart-a','2026-07-12',3.2,5.1),fixture('chart-b','2026-07-13',3.7,7.2),fixture('chart-c','2026-07-14',7.4,5.5)];
+        const getIds=()=>[...document.querySelectorAll('#start-wind-trips-list button')].map(b=>b.dataset.tripId);
+        try{
+          renderHistoricWindComparison(forecastState.snapshot.rows);
+          const bars=[...document.querySelectorAll('#start-wind-history button.start-wind-bin:not(.historical-forecast)')];
+          const forecasts=[...document.querySelectorAll('#start-wind-history button.historical-forecast')];
+          bars[0].click();const measured=getIds();
+          document.querySelector('#start-wind-trips-list button').click();
+          const nested=document.querySelector('#detail-dialog').open&&document.querySelector('#trip-dialog').open&&document.querySelector('#start-wind-trips-dialog').open&&document.querySelector('#edit-detail').hidden&&detailId==='chart-b';
+          document.querySelector('#finish-detail').click();document.querySelector('#start-wind-trips-done').click();
+          forecasts[0].click();const forecast=getIds();document.querySelector('#start-wind-trips-done').click();
+          document.querySelector('#start-wind-history .start-wind-counts button').click();const lower=getIds();document.querySelector('#start-wind-trips-done').click();
+          return {measured,forecast,lower,nested,formPreserved:document.querySelector('#trip-dialog').open&&document.querySelector('#from').value===from};
+        }finally{entries=original;renderHistoricWindComparison(forecastState.snapshot.rows);}
+      })()`);
+      assert.deepEqual(drilldown,{measured:['chart-b','chart-a'],forecast:['chart-c','chart-a'],lower:['chart-b','chart-a'],nested:true,formPreserved:true});
+      console.log('PASS historic wind drilldown: matching measured/forecast bins, comparison counts and nested voyage detail without changing start form');
+    }
     await evaluate('window.fetch=window.originalTestFetch;document.querySelector("#cancel-form").click()');
     await eventually(()=>evaluate('!document.querySelector("#trip-dialog").open'),'Forecast test did not cancel');
     console.log('PASS live forecast rate limit, connection error, missing model data and successful retry; no voyage saved');

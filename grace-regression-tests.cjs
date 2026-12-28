@@ -58,6 +58,19 @@ if(process.argv.includes('--clock')){
  const trip={depart:d,arrive:a,from:'Testhavn',harbourPosition:pos,departureForecast:{kind:'archive',referenceAt:G.danishUtc(d),requested:pos,port:'Testhavn',rows},windHistory:{depart:d,arrive:a,points,stationName:'Teststation',stationId:'A'}};
  const acc=G.forecastAccuracy(trip);assert.equal(acc.total,10);assert.equal(acc.gust.count,10);assert.equal(acc.gust.max,1);
  console.log('PASS only complete hours contribute to forecast statistics');
+ // Use identical historical records for chart counts and voyage drill-down.
+ const histogramContext={GraceLog:G};vm.createContext(histogramContext);
+ vm.runInContext(block('function historicWindComparison(', 'function showHistoricWindTrips('),histogramContext);
+ const samples=[{...trip,id:'voyage-a'},{...trip,id:'voyage-b',windHistory:{...trip.windHistory,points:points.map(p=>({...p,mean:3.7}))}},{...trip,id:'excluded',windHistory:{...trip.windHistory,points:[]},departureForecast:null},{...trip,id:'ongoing',arrive:''}];
+ histogramContext.samples=samples;
+ const histogram=JSON.parse(vm.runInContext('JSON.stringify(historicWindComparison([{wind:3.5}],samples))',histogramContext));
+ assert.deepEqual(histogram.history,[{id:'voyage-a',value:3},{id:'voyage-b',value:3.7}]);
+ assert.deepEqual(histogram.historicalForecasts,[{id:'voyage-a',value:4},{id:'voyage-b',value:4}]);
+ assert.deepEqual([histogram.lower,histogram.similar,histogram.higher,histogram.total],[1,0,1,2]);
+ histogramContext.records=histogram.history;
+ assert.deepEqual(JSON.parse(vm.runInContext('JSON.stringify(historicWindBins(records,6,1)[3])',histogramContext)),histogram.history);
+ console.log('PASS historic wind bins use the same eligible voyage IDs, values and counts');
+
  const gpxContext={};vm.createContext(gpxContext);vm.runInContext(read('grace-gpx.js'),gpxContext);
  const track=gpxContext.GraceGpx.summarise([[{lat:0,lon:0,at:0},{lat:0,lon:1,at:3600000}],[{lat:1,lon:10,at:7200000},{lat:1,lon:11,at:10800000}]]);
  assert.ok(track.distance>119&&track.distance<121);assert.equal(track.segments,2);assert.equal(track.first,0);assert.equal(track.last,10800000);assert.equal(track.estimatedMaxSpeed,null);
