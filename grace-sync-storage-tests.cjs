@@ -31,7 +31,7 @@ function fakeIndexedDB(){
  };
  return {open(){
   const req={};tick(()=>{req.result=db;if(!initialized)req.onupgradeneeded?.();req.onsuccess?.();});return req;
- },failNextWrite(){failWrite=true;}};
+ },failNextWrite(){failWrite=true;},mutateArchive(fn){records.set('archive',fn(structuredClone(records.get('archive'))));}};
 }
 async function testArchive(){
  let primary=null;const fake=fakeIndexedDB(),archive=storage.create(fake,()=>primary);
@@ -50,7 +50,23 @@ async function testArchive(){
  result=await archive.capture(primary);assert.equal(result.current.count,3);assert.equal(result.previous.count,2);
  primary=null;result=await archive.capture(primary);assert.equal(result.current.count,3,'missing primary does not empty archive');
  await assert.rejects(archive.capture('invalid json'));assert.equal((await archive.read()).current.count,3);
- console.log('PASS recovery archive keeps committed, previous and stale-safe snapshots; excludes pending cloud deletions; failed writes preserve previous data');
+ // The original must have been quarantined successfully before repair.
+ primary='{"broken":';
+ fake.failNextWrite();await assert.rejects(archive.quarantine(primary));
+ assert.equal((await archive.read()).damaged,null);
+ result=await archive.quarantine(primary);assert.equal(result.damaged.raw,primary);assert.equal(result.current.count,3);
+ const broken=primary;primary=raw(['one','two','three']);
+ await assert.rejects(archive.quarantine(broken),/anden fane/);
+ result=await archive.capture(primary);assert.equal(result.damaged.raw,broken);
+ // A well-formed JSON snapshot may still contain invalid application data.
+ const withValidation=storage.create(fake,()=>primary,{validate:value=>{
+  if(JSON.parse(value).entries.some(row=>row.id==='invalid'))throw Error('invalid application record');
+ }});
+ fake.mutateArchive(archive=>({...archive,current:{raw:raw(['invalid']),at:new Date().toISOString()}}));
+ result=await withValidation.read();assert.equal(result.fallenBack,true);assert.equal(result.current.count,2);
+ primary=raw(['invalid']);await assert.rejects(withValidation.capture(primary),/invalid application record/);
+ assert.equal((await withValidation.read()).current.count,2);
+ console.log('PASS recovery archive keeps committed, previous and stale-safe snapshots; excludes pending cloud deletions; failed writes preserve previous data; corrupt primary quarantined; invalid latest snapshot falls back to validated previous');
 }
 async function testSync(){
  const {reconcileTrips,tripSignature,sameSession,planTrip}=await import('./trip-sync.mjs');
@@ -90,6 +106,14 @@ async function testSync(){
  assert.equal(result.conflicts.length,0);assert.equal(applied[0].updates.get('a').notes,'newer remote');
  // Unknown absence after full restore is a conflict, not an automatic deletion.
  assert.equal(planTrip(null,await signature(b1),await signature(b1),undefined),'conflict');
+ // A conflicting local fuel ledger must reject the entire incoming batch
+ // before a separate outgoing update can be written.
+ baseline=new Map([['a',await signature(a0)],['b',await signature(b0)]]);
+ cloud=new Map([['a',{trip:a0,time:'1'}],['b',{trip:b1,time:'2'}]]);
+ writes=[];applied=[];
+ await assert.rejects(run([a1,b0],{validate:(revision,updates)=>{assert.equal(revision,'original');assert.equal(updates.get('b').notes,'edit B');throw Error('Local refuel overlap');}}),/Local refuel overlap/);
+ assert.deepEqual(writes,[]);assert.deepEqual(applied,[]);
+ assert.equal(baseline.get('a'),await signature(a0));
  // An explicit deletion belongs only to its original account.
  baseline=new Map([['b',await signature(b1)]]);
  cloud=new Map([['b',{trip:b1,time:'1'}]]);
@@ -99,6 +123,6 @@ async function testSync(){
  assert.equal(cloud.get('b').trip.notes,'edit B');
  result=await run([],{before:{revision:'original',trips:[],deletions:new Map([['b',{...deletion,uid:'account'}]])}});
  assert.equal(result.conflicts.length,0);assert.equal(result.acknowledged,1);assert.equal(cloud.get('b').trip,null);
- console.log('PASS partial-sync checkpoint, retry after local edit, conflict choice and stale version fences, account-bound deletion and session matching');
+ console.log('PASS partial-sync checkpoint, retry after local edit, conflict choice and stale version fences, account-bound deletion, ledger preflight and session matching');
 }
 (async()=>{await testArchive();await testSync();})().catch(err=>{console.error(err);process.exitCode=1;});

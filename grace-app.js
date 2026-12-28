@@ -178,14 +178,33 @@ function readPendingTripDeletions(value){
   }
   return valid;
 }
-let localReadVerified=false;
+let localReadVerified=false,primaryFailure='';
+function parseLocalLogbook(raw){
+  const data=JSON.parse(raw);
+  const nextEntries=GraceLog.decode(data),nextRefuels=GraceLog.cleanRefuels(data.refuels);
+  const nextLedger=ledgerResult(nextEntries,nextRefuels);
+  // All validation takes place before any global state is replaced.
+  return {data,entries:nextLedger.entries,refuels:nextRefuels,
+    crewNames:GraceLog.cleanRoster(data.crewNames??[]),standaloneNotes:GraceLog.cleanStandaloneNotes(data.standaloneNotes??[]),
+    ports:GracePorts.cleanChanges(data.portChanges??[]),hiddenRecentDestinations:cleanHiddenRecent(data.hiddenRecentDestinations),
+    boatSpecs:migrateBoatSpecs(data.boatSpecs,data.boatSpecsRevision),deletions:readPendingTripDeletions(data.pendingTripDeletions)};
+}
 function readLocal(){
+  localReadVerified=false;primaryFailure='unavailable';
   try{
-    lastStored=localStorage.getItem(KEY);hiddenRecentDestinations=[];boatSpecs=null;refuels=[];backupMeta=emptyBackupMeta();
-    if(lastStored!==null){const data=JSON.parse(lastStored);pendingTripDeletions=readPendingTripDeletions(data.pendingTripDeletions);const nextEntries=GraceLog.decode(data),nextNotes=GraceLog.cleanStandaloneNotes(data.standaloneNotes??[]),nextCrew=data.crewNames===undefined?crewNames:GraceLog.cleanRoster(data.crewNames);const nextRefuels=GraceLog.cleanRefuels(data.refuels),nextLedger=ledgerResult(nextEntries,nextRefuels);GracePorts.applyChanges(data.portChanges??[]);entries=nextLedger.entries;refuels=nextRefuels;crewNames=nextCrew;standaloneNotes=nextNotes;hiddenRecentDestinations=cleanHiddenRecent(data.hiddenRecentDestinations);boatSpecs=migrateBoatSpecs(data.boatSpecs,data.boatSpecsRevision);backupMeta=cleanBackupMeta(data.backupMeta);}
-    lastBackupData=backupPayload();localReadVerified=true;
+    lastStored=localStorage.getItem(KEY);
+    if(lastStored!==null){
+      primaryFailure='corrupt';const next=parseLocalLogbook(lastStored);GracePorts.applyChanges(next.ports);
+      entries=next.entries;refuels=next.refuels;crewNames=next.crewNames;standaloneNotes=next.standaloneNotes;
+      hiddenRecentDestinations=next.hiddenRecentDestinations;boatSpecs=next.boatSpecs;pendingTripDeletions=next.deletions;
+      backupMeta=cleanBackupMeta(next.data.backupMeta);
+    }else{
+      entries=[];refuels=[];crewNames=[];standaloneNotes=[];hiddenRecentDestinations=[];boatSpecs=null;pendingTripDeletions=new Map();backupMeta=emptyBackupMeta();
+    }
+    lastBackupData=backupPayload();localReadVerified=true;primaryFailure='unavailable';
     const probe=KEY+'.probe';localStorage.setItem(probe,'1');localStorage.removeItem(probe);
-  }catch(e){warning('Logbogen kan ikke gemme automatisk i denne browser, eller tidligere data kunne ikke indlæses. Gem en sikkerhedskopi for at bevare nye registreringer. Tidligere data overskrives ikke.');}
+    primaryFailure='';storageOk=true;
+  }catch(e){warning(primaryFailure==='corrupt'?'Logbogens gemte data kan ikke læses. Den beskadigede original er ikke overskrevet. Se efter en lokal gendannelseskopi under Sikkerhedskopiering.':'Browserens lokale lager er ikke tilgængeligt. Gem en sikkerhedskopi for at bevare nye registreringer. Tidligere data overskrives ikke.');}
 }
 function persist(countChange=true,notifySync=true,includePorts=false){
   if(!storageOk)return false;
@@ -1359,11 +1378,13 @@ function renderStats(){
 // The recovery store is a secondary archive, not a second authority.
 let recoveryArchive=null,recoveryRecords={current:null,previous:null},recoveryReady=false,recoveryPending=false,recoveryError='',recoverySaving=false,recoverySequence=0;
 function renderRecoveryStatus(){
- const current=recoveryRecords.current,previous=recoveryRecords.previous;
+ const current=recoveryRecords.current,previous=recoveryRecords.previous,damaged=recoveryRecords.damaged;
  const status=$('recovery-status');
  const date=record=>GraceDmi.localTime(record.at);
- status.textContent=recoveryError?recoveryError:recoveryPending?'Der findes en tidligere lokal kopi fra '+date(current)+' ('+current.count+' sejladser). Synkronisering er sat på pause, indtil du har taget stilling.':!recoveryReady?'Kontrollerer browserens gendannelseslager …':recoverySaving?'Opdaterer den lokale gendannelseskopi …':current?'Seneste lokale kopi: '+date(current)+' · '+current.count+' sejladser'+(previous?' · Forrige kopi: '+date(previous):'')+'.':'Der er endnu ingen gemt lokal gendannelseskopi.';
+ status.textContent=recoveryError?recoveryError:recoveryPending?(primaryFailure==='corrupt'?'Logbogens original kan ikke læses. ':'')+'Der findes en gyldig lokal kopi fra '+date(current)+' ('+current.count+' sejladser). Synkronisering er sat på pause, indtil du har taget stilling.':!recoveryReady?'Kontrollerer browserens gendannelseslager …':recoverySaving?'Opdaterer den lokale gendannelseskopi …':current?(recoveryRecords.fallenBack?'Den seneste kopi kunne ikke læses. Gyldig forrige kopi: ':'Seneste lokale kopi: ')+date(current)+' · '+current.count+' sejladser'+(previous?' · Forrige kopi: '+date(previous):'')+'.':'Der er endnu ingen gemt lokal gendannelseskopi.';
  $('recovery-download').hidden=!current;$('recovery-download-previous').hidden=!previous;
+ $('recovery-damaged').hidden=!(damaged||primaryFailure==='corrupt'&&lastStored!==null);
+ $('recovery-repair').hidden=!(recoveryPending&&primaryFailure==='corrupt'&&current);
  $('recovery-restore').hidden=!recoveryPending||!storageOk;
  $('recovery-continue').hidden=!recoveryPending||!storageOk;
  $('recovery-warning').hidden=!recoveryPending;
@@ -1384,7 +1405,7 @@ function captureRecoverySnapshot(raw){
 async function startRecoveryArchive(initialRaw,verified){
  try{
   if(!globalThis.GraceStorageRecovery)throw Error('Gendannelsesmodulet kunne ikke indlæses.');
-  recoveryArchive=GraceStorageRecovery.create(globalThis.indexedDB,()=>localStorage.getItem(KEY));
+  recoveryArchive=GraceStorageRecovery.create(globalThis.indexedDB,()=>localStorage.getItem(KEY),{validate:parseLocalLogbook});
   recoveryRecords=await recoveryArchive.read();
   recoveryPending=!!recoveryRecords.current&&(!verified||initialRaw===null);
  }catch{recoveryError='Lokal gendannelseskopi er ikke tilgængelig i denne browser. Gem en ekstern sikkerhedskopi.';}
@@ -1397,7 +1418,7 @@ async function startRecoveryArchive(initialRaw,verified){
 function recoveryFile(record){
  if(!record)throw Error('Ingen gendannelseskopi.');
  const data=JSON.parse(record.raw);
- GraceLog.decode(data);GraceLog.cleanRoster(data.crewNames??[]);GraceLog.cleanStandaloneNotes(data.standaloneNotes??[]);GraceLog.cleanRefuels(data.refuels);GracePorts.cleanChanges(data.portChanges??[]);
+ parseLocalLogbook(record.raw);
  // A recovery file is a normal backup, not an instruction to delete cloud data.
  const {pendingTripDeletions,...backup}=data;
  return {name:GraceVessel.filename+'-lokal-gendannelse-'+record.at.slice(0,19).replace(/:/g,'-')+'.json',raw:JSON.stringify(backup,null,2)};
@@ -1412,6 +1433,37 @@ function finishRecoveryChoice(){
 $('recovery-open').addEventListener('click',()=>{navigate('data');$('recovery-details').open=true;$('recovery-details').scrollIntoView({block:'center'});});
 $('recovery-download').addEventListener('click',()=>downloadRecovery(recoveryRecords.current));
 $('recovery-download-previous').addEventListener('click',()=>downloadRecovery(recoveryRecords.previous));
+$('recovery-damaged').addEventListener('click',()=>{
+ const record=primaryFailure==='corrupt'&&lastStored!==null?{raw:lastStored,at:new Date().toISOString()}:recoveryRecords.damaged;
+ if(!record)return;
+ download(GraceVessel.filename+'-beskadigede-originaldata-'+record.at.slice(0,19).replace(/:/g,'-')+'.txt','text/plain',record.raw);
+ $('recovery-result').textContent='Originaldata er klargjort til download. Filen er ikke en almindelig JSON-sikkerhedskopi.';
+});
+$('recovery-repair').addEventListener('click',async()=>{
+ if(!recoveryPending||primaryFailure!=='corrupt'||!recoveryRecords.current)return;
+ const button=$('recovery-repair'),original=lastStored,candidate=recoveryRecords.current;
+ // Do not discard new registrations that were only made in memory.
+ if(entries.length||refuels.length||standaloneNotes.length||crewNames.length||boatSpecs||GracePorts.getChanges().length||hiddenRecentDestinations.length){
+  $('recovery-result').textContent='Der er registreringer i denne session. Gem dem som JSON-sikkerhedskopi, genåbn appen og prøv gendannelse igen.';return;
+ }
+ if(!confirm('Gendan logbogen fra den gyldige lokale kopi med '+candidate.count+' sejladser? Den beskadigede original bevares separat på denne enhed. Ventende online-sletninger gendannes ikke.'))return;
+ button.disabled=true;
+ try{
+  const file=recoveryFile(candidate);
+  const archived=await recoveryArchive.quarantine(original);
+  if(archived.current?.raw!==candidate.raw||localStorage.getItem(KEY)!==original)throw Error('Data er ændret under gendannelse. Genåbn appen og kontrollér kopien igen.');
+  // The damaged original is committed in IndexedDB before replacement.
+  localStorage.setItem(KEY,file.raw);
+  recoveryRecords=archived;
+  readLocal();
+  if(!storageOk)throw Error('Logbogen kunne ikke genåbnes. Originaldata er bevaret.');
+  $('storage-warning').hidden=true;$('save-status').hidden=true;$('data-status').textContent='Lokal lagring er aktiv på denne enhed.';
+  finishRecoveryChoice();renderAll();retryQuickWeather();scheduleArchiveForecasts();
+  $('recovery-result').textContent='Logbogen er gendannet. Den beskadigede original kan hentes separat.';
+  toast('Logbogen er gendannet fra lokal kopi.');
+ }catch(error){$('recovery-result').textContent='Gendannelse blev afbrudt: '+error.message;}
+ finally{button.disabled=false;renderRecoveryStatus();}
+});
 $('recovery-restore').addEventListener('click',async()=>{
  if(!recoveryPending||!storageOk)return;
  const button=$('recovery-restore'),old=$('import-mode').value;button.disabled=true;
@@ -6655,6 +6707,16 @@ function renderBackupReminder(){
 }
 $('backup-change-details').addEventListener('toggle',renderBackupChanges);
 $('backup-reminder-button').addEventListener('click',()=>{try{exportBackup();}catch{}});
+function planIncomingTrips(changes){
+ const next=entries.filter(trip=>trip.quickActive||!changes.has(trip.id));
+ const activeIds=new Set(entries.filter(trip=>trip.quickActive).map(trip=>trip.id));
+ for(const [id,trip] of changes){
+  if(activeIds.has(id)){const issue=Error('En igangværende sejlads findes også online. Afslut eller kontrollér sejladsen, før den synkroniseres.');issue.code='LOCAL_ACTIVE_CONFLICT';throw issue;}
+  if(trip)next.push(trip);
+ }
+ try{return recalculateWithRefuels(GraceLog.chronological(next)).entries;}
+ catch(error){const issue=Error('De hentede sejladser passer ikke til det lokale dieselregnskab. Kontrollér selvstændige optankninger og motortællere på begge enheder. Ingen lokale sejladser er erstattet.');issue.code='LOCAL_LEDGER_CONFLICT';throw issue;}
+}
 window.GraceTripSyncStore={
   pauseReason(){
     if(!recoveryReady)return 'Kontrollerer det lokale gendannelseslager.';
@@ -6674,17 +6736,14 @@ window.GraceTripSyncStore={
     if(trip.quickActive)throw Error('En igangværende tur kan ikke synkroniseres.');
     return trip;
   },
+  validate(revision,changes){
+    if(!recoveryReady||recoveryPending||!storageOk||revision!==lastStored||localStorage.getItem(KEY)!==lastStored||document.querySelector('dialog[open]'))return false;
+    planIncomingTrips(changes);return true;
+  },
   apply(revision,changes,acknowledgedDeletions){
     if(!recoveryReady||recoveryPending||!storageOk||revision!==lastStored||localStorage.getItem(KEY)!==lastStored||document.querySelector('dialog[open]'))return false;
-    const previous=entries;
-    const next=entries.filter(trip=>trip.quickActive||!changes.has(trip.id));
-    const activeIds=new Set(entries.filter(trip=>trip.quickActive).map(trip=>trip.id));
-    for(const [id,trip] of changes){
-      if(activeIds.has(id))return false;
-      if(trip)next.push(trip);
-    }
-    const previousPorts=changes.size?GracePorts.getChanges():null;
-    if(changes.size){entries=recalculateWithRefuels(GraceLog.chronological(next)).entries;rememberPlaces([...changes.values()].filter(Boolean));}
+    const previous=entries,previousPorts=changes.size?GracePorts.getChanges():null;
+    if(changes.size){entries=planIncomingTrips(changes);rememberPlaces([...changes.values()].filter(Boolean));}
     const previousDeletions=pendingTripDeletions;
     pendingTripDeletions=new Map(previousDeletions);
     for(const id of acknowledgedDeletions)pendingTripDeletions.delete(id);

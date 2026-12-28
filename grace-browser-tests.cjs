@@ -83,6 +83,57 @@ const eventually=async (fn,msg,timeout=20000)=>{
   await call('Page.navigate',{url:origin+'/?offline-smoke=1'});
   await eventually(()=>evaluate('document.readyState==="complete" && location.search==="?offline-smoke=1" && typeof GraceLog!=="undefined" && document.querySelector("#view-log .section-photo")?.naturalWidth>0'),'Offline query navigation did not reload',20000);
   assert.equal(await evaluate('document.querySelector("#app-version").textContent.trim()'),version);
+  // Exercise actual form workflows on the isolated, offline test profile.
+  const key='Grace.Companion.Logbog.v1',read=()=>evaluate('JSON.parse(localStorage.getItem('+JSON.stringify(key)+')||"null")');
+  const click=id=>evaluate('document.getElementById('+JSON.stringify(id)+').click()');
+  // No changes from one-click cancellation.
+  await click('quick-trip-btn');assert.equal(await evaluate('document.querySelector("#trip-dialog").open'),true);
+  await click('cancel-form');assert.equal(await evaluate('document.querySelector("#trip-dialog").open'),false);
+  assert.equal((await read())?.entries?.length||0,0,'Cancel must not create a trip');
+  // A standalone refuel is a real ledger record, not a synthetic trip.
+  await click('refuel-add');
+  await evaluate(`(()=>{const v={at:'2025-01-15T12:00',litres:'10',meter:'100',capacity:'100',place:'Holbæk Marina'};
+    for(const [k,value] of Object.entries(v))document.getElementById('refuel-'+k).value=value;
+    document.getElementById('refuel-full').checked=true;
+    document.getElementById('refuel-form').requestSubmit();
+  })()`);
+  assert.equal((await read())?.refuels?.length,1,'Refuel save failed: '+await evaluate('document.querySelector("#refuel-error").textContent'));
+  assert.equal((await read()).entries.length,0);
+  // Start and complete a voyage using the standard cockpit workflow.
+  const dialogs=[];
+  socket.addEventListener('message',evt=>{
+   const m=JSON.parse(evt.data);
+   if(m.method==='Page.javascriptDialogOpening'){
+    const message=m.params.message;dialogs.push(message);
+    const approved=/Motortiden er 0 timer|Som ved start|Kontrollér turens data|Gendan logbogen fra den gyldige lokale kopi|Du har ændringer, der ikke er gemt/.test(message);
+    void call('Page.handleJavaScriptDialog',{accept:approved}).catch(error=>exceptions.push(error.message));
+   }
+  });
+  await click('quick-trip-btn');
+  await click('trip-save');
+  await eventually(async()=>{const data=await read();return data?.entries?.length===1&&data.entries[0].quickActive;},'Start voyage was not saved: '+await evaluate('document.querySelector("#form-error").textContent'),5000);
+  await click('cockpit-finish');
+  await click('trip-save');
+  await eventually(async()=>{const data=await read();return data?.entries?.length===1&&!data.entries[0].quickActive&&!!data.entries[0].arrive;},'Finish voyage was not saved: '+await evaluate('document.querySelector("#form-error").textContent'),5000);
+  const completed=await read(),tripId=completed.entries[0].id;
+  // Actual backup archive must contain both kinds of records before corruption.
+  const inspectArchive='(async()=>await GraceStorageRecovery.create(indexedDB,()=>localStorage.getItem('+JSON.stringify(key)+')).read())()';
+  await eventually(async()=>{const archived=await evaluate(inspectArchive);const data=archived.current&&JSON.parse(archived.current.raw);return data?.entries?.[0]?.id===tripId&&!data.entries[0].quickActive&&data.refuels.length===1;},'A complete recovery copy was not committed');
+  // Simulate a broken primary only in this temporary profile; no real user data.
+  const corrupt='{"incomplete":';
+  await evaluate('localStorage.setItem('+JSON.stringify(key)+','+JSON.stringify(corrupt)+')');
+  await call('Page.navigate',{url:origin+'/?repair-smoke=1'});
+  await eventually(()=>evaluate('document.readyState==="complete" && !document.querySelector("#recovery-repair").hidden'),'Corrupt primary not recognized');
+  assert.match(await evaluate('GraceTripSyncStore.pauseReason()'),/pause|gendannelseskopi/);
+  assert.equal(await evaluate('localStorage.getItem('+JSON.stringify(key)+')'),corrupt,'Corrupt original must not be overwritten automatically');
+  await evaluate('document.querySelector("nav [data-view=data]").click()');
+  await click('recovery-repair');
+  await eventually(async()=>{const data=await read();return data?.entries?.[0]?.id===tripId&&data.refuels.length===1&&!data.pendingTripDeletions;},'Recovery did not restore both records: '+await evaluate('document.querySelector("#recovery-result").textContent'));
+  assert.equal(await evaluate('document.querySelector("#storage-warning").hidden'),true);
+  assert.equal((await evaluate(inspectArchive)).damaged.raw,corrupt,'Damaged original preserved');
+  assert.equal(await evaluate('GraceTripSyncStore.pauseReason()'),'','Sync should be unpaused after repair');
+  assert.ok(dialogs.some(message=>message.includes('Gendan logbogen fra den gyldige lokale kopi')),'Repair must require user confirmation');
+  console.log('PASS real Chromium: cancel/start/complete trip, standalone refuel, corrupt primary detection, explicit recovery, original preserved and synchronization resumed');
   assert.deepEqual(exceptions,[],'Uncaught browser errors');assert.deepEqual(localFailures,[],'Missing local assets');
   console.log('PASS real Chromium: fresh app, desktop/mobile banner, navigation, all '+count+' offline assets and offline reload');
  }finally{
