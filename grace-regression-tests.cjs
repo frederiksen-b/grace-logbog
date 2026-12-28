@@ -57,4 +57,10 @@ if(process.argv.includes('--clock')){
  const trip={depart:d,arrive:a,from:'Testhavn',harbourPosition:pos,departureForecast:{kind:'archive',referenceAt:G.danishUtc(d),requested:pos,port:'Testhavn',rows},windHistory:{depart:d,arrive:a,points,stationName:'Teststation',stationId:'A'}};
  const acc=G.forecastAccuracy(trip);assert.equal(acc.total,10);assert.equal(acc.gust.count,10);assert.equal(acc.gust.max,1);
  console.log('PASS only complete hours contribute to forecast statistics');
+ // Verify the new recovery code travels with every offline/project release.
+ const swSource=fs.readFileSync(path.join(root,'sw.js'),'utf8');
+ const tag=h.match(/grace-storage\.js\?v=([\d-]+)/)[1];
+ assert.ok(swSource.includes('grace-storage.js?v='+tag));
+ assert.ok(app.includes("'trip-sync.mjs','grace-storage.js','sw.js'"));
+ execFileSync(process.execPath,[path.join(root,'grace-sync-storage-tests.cjs')],{stdio:'inherit'});
 })().catch(err=>{console.error(err);process.exitCode=1;});

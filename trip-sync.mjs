@@ -1,6 +1,9 @@
 const apiKey = 'AIzaSyDANM0bHB-m3dOKmhlXg6MSDP7o6ATCjqc';
 const project = 'grace-logbog';
 const sessionKey = 'Grace.Companion.TripSync.Session.v1';
+const ownerKey = 'Grace.Companion.TripSync.Account.v1';
+const baselinePrefix = 'Grace.Companion.TripSync.Baseline.v1.';
+const summaryPrefix = 'Grace.Companion.TripSync.Summary.v1.';
 const tripIdPattern = /^[-a-zA-Z0-9_]{1,100}$/;
 
 export function planTrip(local, remote, baseline, deletedVersion) {
@@ -59,12 +62,9 @@ async function request(url, options = {}) {
 }
 
 function packSession(reply) {
-  return {
-    uid: reply.localId || reply.user_id,
-    refresh: reply.refreshToken || reply.refresh_token,
-    token: reply.idToken || reply.id_token,
-    until: Date.now() + Number(reply.expiresIn || reply.expires_in) * 1000
-  };
+  const uid=reply.localId||reply.user_id,refresh=reply.refreshToken||reply.refresh_token,token=reply.idToken||reply.id_token,expires=Number(reply.expiresIn||reply.expires_in);
+  if(typeof uid!=='string'||!/^[-a-zA-Z0-9_]{1,128}$/.test(uid)||typeof refresh!=='string'||!refresh||typeof token!=='string'||!token||!Number.isFinite(expires)||expires<=0)throw Error('Loginopslaget gav en ugyldig session.');
+  return {uid,refresh,token,until:Date.now()+expires*1000};
 }
 
 function readStored(key, fallback) {
@@ -74,6 +74,31 @@ function readStored(key, fallback) {
 
 function storeSession(session) {
   localStorage.setItem(sessionKey, JSON.stringify({uid:session.uid, refresh:session.refresh}));
+}
+export function sameSession(a,b) {
+  return !!a && !!b && typeof a.uid==='string' && typeof a.refresh==='string' && !!a.refresh && a.uid===b.uid && a.refresh===b.refresh;
+}
+function savedSession() {
+  const value=readStored(sessionKey,null);
+  return sameSession(value,value)?value:null;
+}
+function accountOwner() {
+  try{return localStorage.getItem(ownerKey);}catch{return null;}
+}
+function sessionMatches(session) {
+  return sameSession(session,savedSession())&&accountOwner()===session.uid;
+}
+function checkSession(session) {
+  if(!sessionMatches(session)){const error=Error('Loginsessionen er ændret i en anden fane.');error.code='SESSION_CHANGED';throw error;}
+}
+function readBaseline(key){
+  const value=readStored(key,[]);
+  return new Map(Array.isArray(value)?value.filter(row=>Array.isArray(row)&&row.length===2&&tripIdPattern.test(row[0])&&(row[1]===null||typeof row[1]==='string'&&/^[a-f0-9]{64}$/.test(row[1]))):[]);
+}
+function checkpointBaseline(key,changes){
+  const current=readBaseline(key);
+  for(const [id,value] of changes)value===undefined?current.delete(id):current.set(id,value);
+  localStorage.setItem(key,JSON.stringify([...current]));
 }
 
 export function parseCloudTrip(document, clean) {
@@ -88,14 +113,17 @@ export function parseCloudTrip(document, clean) {
 }
 
 async function listTrips(url, headers, clean) {
-  const trips = new Map();
+  const trips = new Map(),seenPages=new Set();
   let next = '';
   do {
+    if(seenPages.has(next)||seenPages.size>=500)throw Error('Onlineopslaget gav en ufuldstændig liste.');
+    seenPages.add(next);
     const query = new URLSearchParams({pageSize:'100'});
     if (next) query.set('pageToken', next);
     const page = await request(url + '?' + query, {headers});
     for (const document of page.documents ?? []) {
       const row = parseCloudTrip(document, clean);
+      if(trips.has(row.id))throw Error('Onlineopslaget indeholder gentagne tur-ID’er.');
       trips.set(row.id, row);
     }
     next = page.nextPageToken || '';
@@ -116,6 +144,42 @@ export async function writeTrip(url, headers, id, trip, previous) {
   });
 }
 
+// The cloud schema and optimistic write preconditions remain unchanged.
+// Acknowledged uploads get an individual baseline checkpoint, so a failed
+// later upload cannot falsely turn that earlier successful write into a conflict.
+export async function reconcileTrips({before,cloud,baseline,uid,choice,stillCurrent,write,checkpoint,apply,progress=()=>{}}){
+  const local=new Map(before.trips.map(trip=>[trip.id,trip]));
+  const deletions=new Map([...before.deletions].filter(([id,record])=>record.uid===uid&&!local.has(id)));
+  const acknowledgedDeletions=new Set(),updates=new Map(),uploads=[],conflicts=[],finalBaseline=new Map();
+  for(const id of new Set([...local.keys(),...cloud.keys(),...baseline.keys(),...deletions.keys()])){
+    const row=cloud.get(id),here=local.get(id)??null,there=row?.trip??null;
+    const hereSig=await tripSignature(here),thereSig=row?await tripSignature(there):undefined,deletion=deletions.get(id);
+    if(!here&&!row&&!deletion){finalBaseline.set(id,undefined);continue;}
+    const deletedVersion=deletion?await tripSignature(deletion.trip):undefined;
+    let action=planTrip(hereSig,thereSig,baseline.get(id),deletedVersion);
+    if(action==='conflict'&&choice?.id===id&&choice.hereSig===hereSig&&choice.thereTime===row?.time)action=choice.side==='local'?'push':'pull';
+    if(action==='conflict'){conflicts.push({id,local:here,remote:there,hereSig,thereTime:row?.time});continue;}
+    if(deletion)acknowledgedDeletions.add(id);
+    if(action==='pull')updates.set(id,there);
+    if(action==='push')uploads.push({id,trip:here,row,signature:hereSig});
+    else finalBaseline.set(id,action==='pull'?thereSig:hereSig);
+  }
+  let uploaded=0;
+  if(!stillCurrent())return {retry:true,uploaded};
+  for(const {id,trip,row,signature} of uploads){
+    if(!stillCurrent())return {retry:true,uploaded};
+    await write(id,trip,row);
+    // Checkpoint exactly the version confirmed by Firestore, even if an edit
+    // happened while the request was in flight. Never checkpoint unconfirmed writes.
+    checkpoint(new Map([[id,signature]]));
+    uploaded++;progress(uploaded,uploads.length);
+  }
+  if(!stillCurrent())return {retry:true,uploaded};
+  if((updates.size||acknowledgedDeletions.size)&&!apply(before.revision,updates,acknowledgedDeletions))return {retry:true,uploaded};
+  checkpoint(finalBaseline);
+  return {retry:false,uploaded,downloaded:updates.size,conflicts,acknowledged:acknowledgedDeletions.size};
+}
+
 function setup(store) {
   const get = id => document.getElementById(id);
   const form = get('trip-sync-login');
@@ -124,8 +188,12 @@ function setup(store) {
   const conflictList = get('trip-sync-conflicts');
   const syncButton = get('trip-sync-now');
   const logoutButton = get('trip-sync-logout');
-  let session = readStored(sessionKey, null);
-  store.deletionOwner = () => session?.uid ?? null;
+  const summary=get('trip-sync-summary'),scopeStatus=get('trip-sync-scope');
+  let session = savedSession();
+  // Existing signed-in installations keep their current account. A different
+  // account must be explicitly confirmed at sign-in before any upload occurs.
+  if(session&&!accountOwner())try{localStorage.setItem(ownerKey,session.uid);}catch{}
+  store.deletionOwner = () => sessionMatches(session)?session.uid:null;
   let busy = false;
   let timer;
 
@@ -136,17 +204,24 @@ function setup(store) {
     actions.hidden = !session;
     syncButton.disabled = logoutButton.disabled = busy;
     for (const button of conflictList.querySelectorAll('button')) button.disabled = busy;
+    const scope=store.scope?.();
+    if(scopeStatus&&scope)scopeStatus.textContent='Omfattet: '+scope.completed+' sejladser. Kun lokalt: '+scope.active+' aktive cockpitsejladser, '+scope.refuels+' selvstændige optankninger og '+scope.notes+' selvstændige notater samt indstillinger og registre.'+(scope.refuels?' Særskilte optankninger overføres med JSON eller ZIP; tankbeholdningen kan ellers afvige mellem enheder.':'');
+    const result=session?readStored(summaryPrefix+session.uid,null):null;
+    if(summary)summary.textContent=result&&Number.isFinite(Date.parse(result.at))?'Seneste kontrol: '+new Intl.DateTimeFormat('da-DK',{timeZone:'Europe/Copenhagen',dateStyle:'short',timeStyle:'short'}).format(new Date(result.at))+' · '+result.uploaded+' sendt · '+result.downloaded+' hentet · '+result.conflicts+' konflikter.':session?'Ingen afsluttet synkroniseringskontrol registreret på denne enhed.':'';
   }
 
   async function credentials() {
-    if (session.token && session.until > Date.now() + 60000) return session;
+    const expected=session;
+    checkSession(expected);
+    if (expected.token && expected.until > Date.now() + 60000) return expected;
     const reply = await request('https://securetoken.googleapis.com/v1/token?key=' + apiKey, {
       method:'POST',
       headers:{'Content-Type':'application/x-www-form-urlencoded'},
-      body:new URLSearchParams({grant_type:'refresh_token', refresh_token:session.refresh})
+      body:new URLSearchParams({grant_type:'refresh_token', refresh_token:expected.refresh})
     });
     const refreshed = packSession(reply);
-    if (refreshed.uid !== session.uid) throw Error('Synkroniseringen kunne ikke bekræfte din konto.');
+    checkSession(expected);
+    if (refreshed.uid !== expected.uid) throw Error('Synkroniseringen kunne ikke bekræfte din konto.');
     storeSession(refreshed);
     session = refreshed;
     return session;
@@ -186,79 +261,57 @@ function setup(store) {
   async function sync(choice) {
     if (!session || busy) return;
     if (!navigator.onLine) { note('Offline. Sejladser gemmes lokalt og synkroniseres, når appen har internet.'); return; }
+    if (!sessionMatches(session)) {note('Loginsessionen er ændret. Log ind igen, før data synkroniseres.');return;}
     const before = store.snapshot();
-    if (!before) { note('Luk eventuelle åbne vinduer i appen, før du synkroniserer.'); return; }
+    if (!before) { note(store.pauseReason?.()||'Luk eventuelle åbne vinduer i appen, før du synkroniserer.'); return; }
     busy = true;
     showState();
-    note('Synkroniserer sejladser …');
+    note('Kontrollerer lokale og online sejladser …');
+    let activeAuth=session;
     try {
-      const auth = await credentials();
-      const headers = {Authorization:'Bearer ' + auth.token};
-      const url = 'https://firestore.googleapis.com/v1/projects/' + project
-        + '/databases/(default)/documents/users/' + encodeURIComponent(auth.uid) + '/trips';
-      const key = 'Grace.Companion.TripSync.Baseline.v1.' + auth.uid;
-      const baseline = new Map(readStored(key, []));
-      const cloud = await listTrips(url, headers, store.clean);
-      const local = new Map(before.trips.map(trip => [trip.id, trip]));
-      const deletions = new Map([...before.deletions].filter(([id, record]) => record.uid === auth.uid && !local.has(id)));
-      const acknowledgedDeletions = new Set();
-      const updates = new Map();
-      const uploads = [];
-      const conflicts = [];
-      for (const id of new Set([...local.keys(), ...cloud.keys(), ...baseline.keys(), ...deletions.keys()])) {
-        const row = cloud.get(id);
-        const here = local.get(id) ?? null;
-        const there = row?.trip ?? null;
-        const hereSig = await tripSignature(here);
-        const thereSig = row ? await tripSignature(there) : undefined;
-        const deletion = deletions.get(id);
-        if (!here && !row && !deletion) {
-          baseline.delete(id);
-          continue;
+      const execute=async()=>{
+        const auth=await credentials();activeAuth=auth;
+        const headers={Authorization:'Bearer '+auth.token};
+        const url='https://firestore.googleapis.com/v1/projects/'+project+'/databases/(default)/documents/users/'+encodeURIComponent(auth.uid)+'/trips';
+        const key=baselinePrefix+auth.uid,baseline=readBaseline(key);
+        const cloud=await listTrips(url,headers,store.clean);
+        const stillCurrent=()=>{checkSession(auth);const current=store.snapshot();return !!current&&current.revision===before.revision;};
+        const result=await reconcileTrips({
+          before,cloud,baseline,uid:auth.uid,choice,stillCurrent,
+          write:(id,trip,row)=>{checkSession(auth);return writeTrip(url,headers,id,trip,row);},
+          checkpoint:changes=>{checkSession(auth);if(changes.size)checkpointBaseline(key,changes);},
+          apply:(revision,updates,deletions)=>{checkSession(auth);return store.apply(revision,updates,deletions);},
+          progress:(n,total)=>note('Gemmer sejladser online · '+n+' af '+total+' …')
+        });
+        if(result.retry){
+          note('Logbogen blev ændret under synkroniseringen. Appen prøver igen.');schedule();return;
         }
-        const deletedVersion = deletion ? await tripSignature(deletion.trip) : undefined;
-        let action = planTrip(hereSig, thereSig, baseline.get(id), deletedVersion);
-        if (action === 'conflict' && choice?.id === id && choice.hereSig === hereSig
-            && choice.thereTime === row?.time) action = choice.side === 'local' ? 'push' : 'pull';
-        if (action === 'conflict') {
-          conflicts.push({id, local:here, remote:there, hereSig, thereTime:row?.time});
-          continue;
-        }
-        if (deletion) acknowledgedDeletions.add(id);
-        if (action === 'pull') updates.set(id, there);
-        if (action === 'push') uploads.push({id, trip:here, row});
-        baseline.set(id, action === 'pull' ? thereSig : hereSig);
-      }
-      const current = store.snapshot();
-      if (!current || current.revision !== before.revision) {
-        note('Logbogen blev ændret under opslaget. Synkroniseringen prøver igen.');
-        schedule();
-        return;
-      }
-      for (const {id, trip, row} of uploads) await writeTrip(url, headers, id, trip, row);
-      if ((updates.size || acknowledgedDeletions.size) && !store.apply(before.revision, updates, acknowledgedDeletions)) {
-        note('Der er lokale ændringer undervejs. Synkroniseringen prøver igen.');
-        schedule();
-        return;
-      }
-      localStorage.setItem(key, JSON.stringify([...baseline]));
-      showConflicts(conflicts);
-      note(conflicts.length
-        ? 'Vælg, hvilken version du vil gemme, for ' + (conflicts.length === 1 ? 'én sejlads.' : conflicts.length + ' sejladser.')
-        : 'Sejladser synkroniseret kl. ' + new Date().toLocaleTimeString('da-DK', {hour:'2-digit', minute:'2-digit'}) + '.');
+        checkSession(auth);
+        showConflicts(result.conflicts);
+        const stamp={at:new Date().toISOString(),uploaded:result.uploaded,downloaded:result.downloaded,conflicts:result.conflicts.length};
+        try{localStorage.setItem(summaryPrefix+auth.uid,JSON.stringify(stamp));}catch{}
+        note(result.conflicts.length?'Vælg, hvilken version du vil gemme, for '+(result.conflicts.length===1?'én sejlads.':result.conflicts.length+' sejladser.'):
+          'Sejladser er synkroniseret · '+new Intl.DateTimeFormat('da-DK',{timeZone:'Europe/Copenhagen',hour:'2-digit',minute:'2-digit'}).format(new Date())+'.');
+      };
+      // One synchronization at a time for the account in this browser.
+      // Firestore's document preconditions still protect browsers without Web Locks.
+      if(navigator.locks?.request)await navigator.locks.request('Grace.Companion.Sync.'+session.uid,{ifAvailable:true},async lock=>{
+        if(!lock){note('En anden fane synkroniserer. Appen prøver igen.');schedule();return;}
+        await execute();
+      });else await execute();
     } catch (error) {
-      if (error.status === 401 || /TOKEN_EXPIRED|INVALID_REFRESH_TOKEN|USER_DISABLED|USER_NOT_FOUND/.test(error.message)) {
-        session = null;
-        localStorage.removeItem(sessionKey);
-        showConflicts([]);
-        note('Log ind igen for at fortsætte synkroniseringen.');
+      if(error.code==='SESSION_CHANGED'){
+        session=savedSession();showConflicts([]);note('Loginsessionen er ændret i en anden fane. Synkroniseringen er stoppet.');if(session&&sessionMatches(session))schedule();
+      }else if (error.status === 401 || /TOKEN_EXPIRED|INVALID_REFRESH_TOKEN|USER_DISABLED|USER_NOT_FOUND/.test(error.message)) {
+        // Do not remove a newer login created in another tab while the request ran.
+        if(sessionMatches(activeAuth)){session=null;localStorage.removeItem(sessionKey);}else session=savedSession();
+        showConflicts([]);note('Log ind igen for at fortsætte synkroniseringen.');
       } else if (error.status === 403) {
         note('Din konto har ikke adgang til den private logbog.');
-      } else if (['FAILED_PRECONDITION', 'ABORTED', 'ALREADY_EXISTS'].includes(error.firestoreStatus)) {
-        note('Onlineversionen blev ændret under synkroniseringen. Appen kontrollerer den igen.');
-        schedule();
+      } else if (['FAILED_PRECONDITION','ABORTED','ALREADY_EXISTS'].includes(error.firestoreStatus)) {
+        note('Onlineversionen blev ændret under synkroniseringen. Appen kontrollerer den igen.');schedule();
       } else {
-        note('Synkronisering kunne ikke gennemføres. Lokale sejladser er stadig tilgængelige. Prøv igen.');
+        note('Synkronisering blev afbrudt. Gemte lokale sejladser er stadig tilgængelige. Appen prøver igen automatisk.');
       }
     } finally { busy = false; showState(); }
   }
@@ -283,8 +336,13 @@ function setup(store) {
         body:JSON.stringify({email:get('trip-sync-email').value.trim(), password:password.value, returnSecureToken:true})
       });
       const signedIn = packSession(reply);
+      const former=accountOwner();
+      if(former&&former!==signedIn.uid&&!confirm('Denne browsers logbog har tidligere været knyttet til en anden konto. Fortsætter du, kan lokale sejladser blive overført til den nye konto. Vil du knytte logbogen til denne konto?')){
+        note('Kontoskift annulleret. Ingen sejladser overført.');return;
+      }
+      localStorage.setItem(ownerKey,signedIn.uid);
       storeSession(signedIn);
-      session = signedIn;
+      session = signedIn;showConflicts([]);
       schedule();
     } catch {
       note('Login lykkedes ikke. Kontrollér e-mail, adgangskode og internetforbindelse.');
@@ -298,15 +356,25 @@ function setup(store) {
 
   logoutButton.addEventListener('click', () => {
     clearTimeout(timer);
-    localStorage.removeItem(sessionKey);
+    if(sameSession(session,savedSession()))localStorage.removeItem(sessionKey);
     session = null;
     showConflicts([]);
     showState();
     note('Logget ud. Dine sejladser er stadig gemt på denne enhed.');
   });
   syncButton.addEventListener('click', () => sync());
-  window.addEventListener('grace:trip-storage-changed', schedule);
+  window.addEventListener('grace:trip-storage-changed',()=>{showState();schedule();});
   window.addEventListener('online', schedule);
+  window.addEventListener('offline',()=>{if(session)note('Offline. Nye sejladser gemmes lokalt.');});
+  window.addEventListener('storage',event=>{
+    if(event.key!==sessionKey&&event.key!==ownerKey&&event.key!==null)return;
+    const next=savedSession();
+    if(sameSession(next,session)&&sessionMatches(next))return;
+    clearTimeout(timer);session=next;showConflicts([]);showState();
+    if(session&&sessionMatches(session)){note('Loginsessionen er ændret i en anden fane. Kontrollerer synkronisering …');schedule();}
+    else if(session){note('Kontoen er ændret. Log ud og log ind igen.');}
+    else note('Logget ud i en anden fane. Sejladserne bevares lokalt.');
+  });
   document.addEventListener('visibilitychange', () => { if (!document.hidden) schedule(); });
   setInterval(() => { if (session && !document.hidden) sync(); }, 60000);
   get('trip-sync-panel').hidden = false;

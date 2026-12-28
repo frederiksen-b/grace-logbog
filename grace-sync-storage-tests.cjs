@@ -1,0 +1,104 @@
+'use strict';
+// Fictitious records and in-memory adapter; no network or private logbook data.
+const assert=require('node:assert/strict');
+const storage=require('./grace-storage.js');
+function fakeIndexedDB(){
+ const records=new Map();let initialized=false,failWrite=false;
+ const tick=fn=>setImmediate(fn);
+ const db={
+  objectStoreNames:{contains:()=>initialized},
+  createObjectStore(){initialized=true;},
+  close(){},
+  transaction(){
+   const staged=new Map();let aborted=false;
+   const tx={abort(){if(aborted)return;aborted=true;tick(()=>tx.onabort?.());},objectStore(){return {
+    get(key){
+     const req={};
+     tick(()=>{
+      if(aborted)return;
+      req.result=records.has(key)?structuredClone(records.get(key)):undefined;req.onsuccess?.();
+      tick(()=>{if(aborted)return;for(const [k,v] of staged)records.set(k,structuredClone(v));tx.oncomplete?.();});
+     });
+     return req;
+    },
+    put(value,key){
+     if(failWrite){failWrite=false;tx.error=Error('Simulated quota failure');tx.abort();return;}
+     staged.set(key,value);
+    }
+   };}};
+   return tx;
+  }
+ };
+ return {open(){
+  const req={};tick(()=>{req.result=db;if(!initialized)req.onupgradeneeded?.();req.onsuccess?.();});return req;
+ },failNextWrite(){failWrite=true;}};
+}
+async function testArchive(){
+ let primary=null;const fake=fakeIndexedDB(),archive=storage.create(fake,()=>primary);
+ const raw=(ids,meta={})=>JSON.stringify({type:'grace-logbook',version:1,exportedAt:new Date().toISOString(),entries:ids.map(id=>({id})),backupMeta:meta,pendingTripDeletions:[{uid:'fictional',trip:{id:'gone'}}]});
+ assert.equal((await archive.read()).current,null);
+ primary=raw(['one']);let result=await archive.capture(primary);
+ assert.equal(result.current.count,1);assert.equal(result.previous,null);
+ assert.equal(JSON.parse(result.current.raw).pendingTripDeletions,undefined);
+ primary=raw(['one','two']);result=await archive.capture(primary);
+ assert.equal(result.current.count,2);assert.equal(result.previous.count,1);
+ primary=raw(['one','two'],{changes:2});result=await archive.capture(primary);
+ assert.equal(result.previous.count,1,'metadata-only save must not rotate genuine previous content');
+ const oldRaw=primary;primary=raw(['one','two','three']);
+ result=await archive.capture(oldRaw);assert.equal(result.stale,true);assert.equal(result.current.count,2);
+ fake.failNextWrite();await assert.rejects(archive.capture(primary));assert.equal((await archive.read()).current.count,2,'failed transaction must not replace valid recovery copy');
+ result=await archive.capture(primary);assert.equal(result.current.count,3);assert.equal(result.previous.count,2);
+ primary=null;result=await archive.capture(primary);assert.equal(result.current.count,3,'missing primary does not empty archive');
+ await assert.rejects(archive.capture('invalid json'));assert.equal((await archive.read()).current.count,3);
+ console.log('PASS recovery archive keeps committed, previous and stale-safe snapshots; excludes pending cloud deletions; failed writes preserve previous data');
+}
+async function testSync(){
+ const {reconcileTrips,tripSignature,sameSession,planTrip}=await import('./trip-sync.mjs');
+ assert.equal(sameSession({uid:'a',refresh:'x'},{uid:'a',refresh:'x'}),true);
+ assert.equal(sameSession({uid:'a',refresh:'x'},{uid:'b',refresh:'x'}),false);
+ assert.equal(sameSession({uid:'a',refresh:'x'},{uid:'a',refresh:'y'}),false);
+ assert.equal(sameSession(null,null),false);
+ const trip=(id,change)=>({id,depart:'2026-07-12T07:30',arrive:'2026-07-12T18:36',from:'Testhavn',to:'Testhavn',notes:change});
+ const a0=trip('a','old'),a1=trip('a','edit A'),a2=trip('a','later edit A'),b0=trip('b','old'),b1=trip('b','edit B');
+ const signature=async row=>tripSignature(row);
+ let baseline=new Map([['a',await signature(a0)],['b',await signature(b0)]]);
+ let cloud=new Map([['a',{trip:a0,time:'1'}],['b',{trip:b0,time:'1'}]]);
+ let writes=[],applied=[],current=true,failId='b';
+ const run=(trips,overrides={})=>reconcileTrips({before:{revision:'original',trips,deletions:new Map()},cloud,baseline,uid:'account',
+  stillCurrent:()=>current,write:async(id,trip,row)=>{
+   assert.equal(row?.time,cloud.get(id)?.time);
+   if(id===failId)throw Error('Simulated connection failure');
+   writes.push(id);cloud.set(id,{trip,time:String(Number(row?.time||0)+1)});
+  },
+  checkpoint:delta=>{for(const [id,value] of delta)value===undefined?baseline.delete(id):baseline.set(id,value);},
+  apply:(revision,updates,deletions)=>{assert.equal(revision,'original');applied.push({updates,deletions});return true;},...overrides});
+ await assert.rejects(run([a1,b1]),/Simulated connection failure/);
+ assert.equal(baseline.get('a'),await signature(a1),'acknowledged first upload checkpointed');
+ assert.equal(baseline.get('b'),await signature(b0),'failed upload never checkpointed');
+ failId=null;writes=[];let result=await run([a2,b1]);
+ assert.equal(result.retry,false);assert.equal(result.conflicts.length,0);assert.deepEqual(writes,['a','b']);
+ // A local edit while upload A is in flight: record its acknowledgement, skip B.
+ const a3=trip('a','edit 3'),b2=trip('b','edit 2');writes=[];
+ result=await run([a3,b2],{write:async(id,value,row)=>{writes.push(id);cloud.set(id,{trip:value,time:String(Number(row.time)+1)});current=false;}});
+ assert.equal(result.retry,true);assert.deepEqual(writes,['a']);assert.equal(baseline.get('a'),await signature(a3));assert.equal(baseline.get('b'),await signature(b1));
+ // Conflicting edits are not silently overwritten; a stale selection is rejected.
+ current=true;cloud.set('a',{trip:trip('a','remote edit'),time:'99'});
+ result=await run([trip('a','local edit'),b1]);assert.equal(result.conflicts.length,1);const conflict=result.conflicts[0];
+ const nextRemote=trip('a','newer remote');cloud.set('a',{trip:nextRemote,time:'100'});
+ result=await run([trip('a','local edit'),b1],{choice:{...conflict,side:'local'}});assert.equal(result.conflicts.length,1);
+ applied=[];result=await run([trip('a','local edit'),b1],{choice:{...result.conflicts[0],side:'remote'}});
+ assert.equal(result.conflicts.length,0);assert.equal(applied[0].updates.get('a').notes,'newer remote');
+ // Unknown absence after full restore is a conflict, not an automatic deletion.
+ assert.equal(planTrip(null,await signature(b1),await signature(b1),undefined),'conflict');
+ // An explicit deletion belongs only to its original account.
+ baseline=new Map([['b',await signature(b1)]]);
+ cloud=new Map([['b',{trip:b1,time:'1'}]]);
+ const deletion={uid:'other-account',trip:b1};
+ result=await run([],{before:{revision:'original',trips:[],deletions:new Map([['b',deletion]])}});
+ assert.equal(result.conflicts.length,1);
+ assert.equal(cloud.get('b').trip.notes,'edit B');
+ result=await run([],{before:{revision:'original',trips:[],deletions:new Map([['b',{...deletion,uid:'account'}]])}});
+ assert.equal(result.conflicts.length,0);assert.equal(result.acknowledged,1);assert.equal(cloud.get('b').trip,null);
+ console.log('PASS partial-sync checkpoint, retry after local edit, conflict choice and stale version fences, account-bound deletion and session matching');
+}
+(async()=>{await testArchive();await testSync();})().catch(err=>{console.error(err);process.exitCode=1;});
