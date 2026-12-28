@@ -9,7 +9,7 @@
 <link rel="manifest" href="./app.webmanifest">
 <link rel="apple-touch-icon" href="./ikon-192.png">
 <meta name="theme-color" content="#082e46">
-<link rel="stylesheet" href="./grace.css?v=20261228-113">
+<link rel="stylesheet" href="./grace.css?v=20261228-114">
 </head>
 <body>
 <div class="shell" id="app-shell">
@@ -38,7 +38,7 @@
     <button type="button" data-view="data"><span class="nav-icon" aria-hidden="true">⇩</span><span id="backup-nav-alert" class="backup-nav-alert" aria-label="Sikkerhedskopi anbefales" title="Sikkerhedskopi anbefales" hidden>!</span><span class="nav-label">Sikkerhedskopiering</span></button>
     <button type="button" data-view="help"><span class="nav-icon" aria-hidden="true">ⓘ</span> <span class="nav-label">Om appen</span></button>
   </nav>
-  <button type="button" class="sidefoot" id="sidebar-update" title="Søg efter en opdatering"><strong id="sidebar-companion" data-app-name>Grace Companion</strong><span class="offline"><span>Version <span id="app-version">3.9.16</span></span></span></button>
+  <button type="button" class="sidefoot" id="sidebar-update" title="Søg efter en opdatering"><strong id="sidebar-companion" data-app-name>Grace Companion</strong><span class="offline"><span>Version <span id="app-version">3.9.17</span></span></span></button>
 </aside>
 <main>
   <div id="storage-warning" class="notice error" role="alert" hidden></div>
@@ -66,7 +66,7 @@
       </div>
       <section class="panel cockpit-wind-chart" id="cockpit-wind-chart" aria-labelledby="cockpit-wind-chart-title">
         <div class="panel-top"><h2 id="cockpit-wind-chart-title">Vind under sejladsen</h2><div class="cockpit-wind-chart-options"><select id="cockpit-wind-chart-horizon" aria-label="Vis timer frem"><option value="8" selected>8 timer frem</option><option value="12">12 timer frem</option><option value="24">24 timer frem</option></select><select id="cockpit-wind-chart-metric" aria-label="Vindparameter"><option value="wind" data-kpi-term="mean">Middelvind</option><option value="gust" data-kpi-term="gust">Vindstød</option></select></div></div>
-        <div class="cockpit-weather-auto-controls"><div class="cockpit-weather-auto-label"><label class="checkline"><input type="checkbox" id="cockpit-weather-auto" checked> Automatisk GPS og vejrdata</label><span id="cockpit-weather-last-update" class="small">Senest opdateret: –</span></div><button type="button" class="button compact" id="cockpit-weather-now">Opdatér nu</button></div>
+        <div class="cockpit-weather-auto-controls"><div class="cockpit-weather-auto-label"><label class="checkline"><input type="checkbox" id="cockpit-weather-auto" checked> Automatisk GPS og vejrdata</label><span id="cockpit-weather-last-update">Senest opdateret: –</span></div><button type="button" class="button compact" id="cockpit-weather-now">Opdatér nu</button></div>
         <p id="cockpit-weather-auto-status" class="small" role="status"></p>
         <svg id="cockpit-wind-chart-svg" role="img"></svg>
         <div id="cockpit-wind-chart-sources" class="small"></div>
@@ -75,7 +75,6 @@
       <section class="panel cockpit-forecast" id="cockpit-forecast-panel" aria-labelledby="cockpit-forecast-title" hidden>
         <div class="panel-top"><h2 id="cockpit-forecast-title" tabindex="-1">Vejrudsigt under sejlads</h2><button type="button" class="button compact" id="cockpit-forecast-close" data-en="Close weather data">Luk vejrdata</button></div>
         <div class="cockpit-forecast-controls">
-          <button type="button" class="button compact" id="cockpit-forecast-refresh">Opdatér vejrdata her</button>
           <button type="button" class="button compact" id="cockpit-forecast-place">Opdatér for seneste sted</button>
           <a href="https://forecast.predictwind.com/table/" target="_blank" rel="noopener noreferrer">PredictWind · prognoser</a>
           <a href="https://www.predictwind.com/features/hires-grib" target="_blank" rel="noopener noreferrer">PredictWind · vejrkort</a>
@@ -219,6 +218,7 @@
         <div class="annual-forecast-modes" role="group" aria-label="Vis prognosefejl som">
           <button type="button" class="button compact" data-error-mode="absolute" aria-pressed="true" data-kpi-term="mae">Fejlens størrelse</button>
           <button type="button" class="button compact" data-error-mode="signed" aria-pressed="false" data-kpi-term="bias">For høj / for lav</button>
+          <button type="button" class="button compact" data-error-mode="max-signed" aria-pressed="false">Største absolutte afvigelse med fortegn</button>
           <button type="button" class="button compact" data-error-mode="gust-values" aria-pressed="false" hidden>Vindstød: måling og prognose</button>
           <button type="button" class="button compact" data-error-mode="wind-values" aria-pressed="false" hidden>Middelvind: måling og prognose</button>
         </div>
@@ -745,8 +745,8 @@
           <div class="field"><label for="settings-home-port">Standard afgangshavn</label><select id="settings-home-port" required aria-describedby="settings-home-port-help"></select><span class="help" id="settings-home-port-help">Vælg et registreret sted. Mangler stedet, skal det oprettes i Havne og steder først.</span><div class="settings-field-actions"><button type="button" class="button compact" id="settings-create-home">Opret sted under Havne og steder</button></div></div>
           <div class="field"><label for="settings-wind-unit">Standard vindmåleenhed</label><select id="settings-wind-unit"><option value="ms">m/s</option><option value="kn">knob</option></select></div>
           <div class="field"><fieldset id="settings-position-format" class="settings-position-format"><legend>Foretrukket positionsformat</legend><label><input type="radio" name="settings-position-format" value="dmm" checked> Grader og decimalminutter (DMM)</label><label><input type="radio" name="settings-position-format" value="dd"> Decimalgrader (DD)</label></fieldset><span class="help" id="settings-position-example"></span><span class="help">Gælder positionsvisning og standardformat ved oprettelse af steder. Nødkaldets taletekst beholder grader og decimalminutter.</span></div>
-          <div class="field wind-alert-first"><label for="settings-wind-alert-forecast">DMI-vejrudsigt · højeste forventede middelvind (m/s)</label><input id="settings-wind-alert-forecast" type="number" min="0" max="100" step="0.1" required inputmode="decimal" aria-describedby="settings-wind-alert-help"><span class="help">Højeste forventede middelvind blandt de næste 8 timeværdier ved afgangshavnen.</span></div>
-          <div class="field"><label for="settings-wind-alert-measured">DMI-måling · 10-minutters middelvind (m/s)</label><input id="settings-wind-alert-measured" type="number" min="0" max="100" step="0.1" required inputmode="decimal" aria-describedby="settings-wind-alert-help"><span class="help">Seneste målte 10-minutters middelvind fra en nærliggende DMI-station.</span></div>
+          <div class="wind-alert-fields full"><div class="field"><label for="settings-wind-alert-forecast">DMI-vejrudsigt · højeste forventede middelvind (m/s)</label><input id="settings-wind-alert-forecast" type="number" min="0" max="100" step="0.1" required inputmode="decimal" aria-describedby="settings-wind-alert-help"><span class="help">Højeste forventede middelvind blandt de næste 8 timeværdier ved afgangshavnen.</span></div>
+          <div class="field"><label for="settings-wind-alert-measured">DMI-måling · 10-minutters middelvind (m/s)</label><input id="settings-wind-alert-measured" type="number" min="0" max="100" step="0.1" required inputmode="decimal" aria-describedby="settings-wind-alert-help"><span class="help">Seneste målte 10-minutters middelvind fra en nærliggende DMI-station.</span></div></div>
           <p class="help full" id="settings-wind-alert-help">Grænserne gælder ikke vindstød. Vejrudsigten er modellens vindhastighed i 10 meters højde ved de enkelte klokkeslæt, ikke et målt 10-minutters gennemsnit. Personlige grænser, ikke sikkerhedsgrænser.</p>
         </div>
         <details class="kpi-settings"><summary>Fælles betegnelser og farver</summary>
@@ -772,7 +772,7 @@
     </article>
     <article class="panel guide-card" id="about-updates">
       <h2 class="guide-icon-heading"><span class="guide-icon" aria-hidden="true">↻︎</span>Appopdateringer</h2>
-      <dl class="release-info"><div><dt  data-en="Installed version">Installeret version</dt><dd id="update-installed">3.9.16</dd></div><div><dt  data-en="Latest available version">Seneste tilgængelige version</dt><dd id="update-latest">Søg efter opdatering</dd></div><div><dt  data-en="Release date">Udgivelsesdato</dt><dd id="update-release-date">28.12.2026</dd></div></dl><button type="button" class="button" id="app-update-check">Søg efter opdatering</button>
+      <dl class="release-info"><div><dt  data-en="Installed version">Installeret version</dt><dd id="update-installed">3.9.17</dd></div><div><dt  data-en="Latest available version">Seneste tilgængelige version</dt><dd id="update-latest">Søg efter opdatering</dd></div><div><dt  data-en="Release date">Udgivelsesdato</dt><dd id="update-release-date">28.12.2026</dd></div></dl><button type="button" class="button" id="app-update-check">Søg efter opdatering</button>
       <button type="button" class="button primary" id="app-update-apply" hidden>Opdatér nu</button>
       <p class="small" id="app-update-status" role="status" hidden></p>
     </article>
@@ -1129,22 +1129,22 @@ service cloud.firestore {
   </div>
   <form method="dialog" class="modal-foot"><button type="submit" class="button primary" autofocus>OK</button></form>
 </dialog>
-<script src="./grace-preferences.js?v=20261228-113"></script>
-<script id="vessel-identity" src="./vessel-identity.js?v=20261228-113"></script>
-<script id="grace-core" src="./grace-core.js?v=20261228-113"></script>
-<script id="grace-dmi" src="./grace-dmi.js?v=20261228-113"></script>
-<script id="grace-ports" src="./grace-ports.js?v=20261228-113"></script>
-<script src="./grace-storage.js?v=20261228-113"></script>
-<script src="./grace-map-data.js?v=20261228-113"></script>
-<script src="./grace-gpx.js?v=20261228-113"></script>
-<script src="./grace-local-work.js?v=20261228-113"></script>
-<script src="./grace-insights.js?v=20261228-113"></script>
-<script src="./grace-maintenance.js?v=20261228-113"></script>
-<script src="./grace-primary.js?v=20261228-113"></script>
-<script id="grace-app" src="./grace-app.js?v=20261228-113"></script>
-<script id="grace-trim" src="./grace-trim.js?v=20261228-113"></script>
-<script id="grace-calendar" src="./grace-calendar.js?v=20261228-113"></script>
-<script src="./webapp.js?v=20261228-113" defer></script>
-<script type="module" src="./trip-sync.mjs?v=20261228-113"></script>
+<script src="./grace-preferences.js?v=20261228-114"></script>
+<script id="vessel-identity" src="./vessel-identity.js?v=20261228-114"></script>
+<script id="grace-core" src="./grace-core.js?v=20261228-114"></script>
+<script id="grace-dmi" src="./grace-dmi.js?v=20261228-114"></script>
+<script id="grace-ports" src="./grace-ports.js?v=20261228-114"></script>
+<script src="./grace-storage.js?v=20261228-114"></script>
+<script src="./grace-map-data.js?v=20261228-114"></script>
+<script src="./grace-gpx.js?v=20261228-114"></script>
+<script src="./grace-local-work.js?v=20261228-114"></script>
+<script src="./grace-insights.js?v=20261228-114"></script>
+<script src="./grace-maintenance.js?v=20261228-114"></script>
+<script src="./grace-primary.js?v=20261228-114"></script>
+<script id="grace-app" src="./grace-app.js?v=20261228-114"></script>
+<script id="grace-trim" src="./grace-trim.js?v=20261228-114"></script>
+<script id="grace-calendar" src="./grace-calendar.js?v=20261228-114"></script>
+<script src="./webapp.js?v=20261228-114" defer></script>
+<script type="module" src="./trip-sync.mjs?v=20261228-114"></script>
 </body>
 </html>
