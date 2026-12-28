@@ -71,6 +71,27 @@ if(process.argv.includes('--clock')){
  alert=G.windAlertStatus({...reading,speed:7.1},future,{windAlertForecast:7.1},now);assert.equal(alert.measuredExceeded,false);assert.equal(alert.forecastExceeded,false);
  alert=G.windAlertStatus({...reading,observedAt:new Date(now-3600001).toISOString()},[{at:now-1,wind:100}],{},now);assert.equal(alert.measured,null);assert.equal(alert.peak,null);
  const readings=G.addUnderwayDmiWind(G.addUnderwayDmiWind([],reading),reading);assert.equal(readings.length,1);assert.equal(readings[0].value,7.2);
+ const gustReading={...reading,value:12.4};
+ const gust=G.addUnderwayDmiGust([], {gust:gustReading});
+ assert.equal(gust[0].value,12.4);assert.equal(G.addUnderwayDmiGust(gust,{gust:{...gustReading,distanceKm:9}})[0].distanceKm,4);
+ assert.equal(G.addUnderwayDmiWind(readings,{speed:null,gust:gustReading})[0].value,7.2);
+ const forecast={capturedAt:now,rows:[{at:now+3600000}]};
+ assert.equal(G.localForecastNeedsRefresh(forecast,now+1799999,5.5),false);
+ assert.equal(G.localForecastNeedsRefresh(forecast,now+1800000,0),true);
+ assert.equal(G.localForecastNeedsRefresh(forecast,now,5.556),true);
+ assert.equal(G.localForecastNeedsRefresh(null,now,0),true);
+ const dmiEnv={URLSearchParams,Date,Intl,Math,Number,DOMException,fetch:async url=>{
+  const u=new URL(url),parameter=u.searchParams.get('parameterId');
+  if(u.pathname.includes('/station/'))return {ok:true,json:async()=>({features:[{properties:{stationId:'A',name:'Nær station'}}]})};
+  const item=(stationId,coords,value,observed)=>({geometry:{coordinates:coords},properties:{parameterId:parameter,stationId,value,observed:new Date(observed).toISOString()}});
+  const features=parameter==='wind_speed'?[item('A',[11.76,55.72],4.7,now-300000),item('B',[11.90,55.80],6,now-60000)]:parameter==='wind_gust_always_past1h'?[item('A',[11.76,55.72],8.6,now-3600000),item('A',[11.76,55.72],99,now-10800000)]:[];
+  return {ok:true,json:async()=>({features})};
+ }};
+ vm.createContext(dmiEnv);vm.runInContext(read('grace-dmi.js'),dmiEnv);
+ const actual=await vm.runInContext('GraceDmi',dmiEnv).observeCurrentWind({lat:55.72,lon:11.76},null,now,{direction:false});
+ assert.equal(actual.speed,4.7);assert.equal(actual.gust.value,8.6);assert.equal(actual.gust.stationName,'Nær station');assert.equal(Date.parse(actual.gust.observedAt),now-3600000);
+ console.log('PASS current local DMI gust and mean measurements, distinct timestamps, duplicate prevention and forecast refresh interval');
+
  assert.equal(G.clean({id:'wind-data',from:'Testhavn',to:'Testhavn',depart:d,arrive:a,createdAt:new Date(now).toISOString(),updatedAt:new Date(now).toISOString(),underwayDmiWind:readings},{imported:true}).underwayDmiWind[0].stationId,'A');
  assert.equal(G.validKpiPreferences({mae:'Afvigelse i gennemsnit'}),true);assert.equal(G.validKpiPreferences({wrong:'x'}),false);assert.equal(G.validKpiPreferences({measured:'#123456'},true),true);assert.equal(G.validKpiPreferences({measured:'url()'},true),false);
  assert.equal(G.kpiLabel('mae',{kpiTerms:{mae:'Mit KPI-navn'}}),'Mit KPI-navn');

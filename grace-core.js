@@ -319,6 +319,7 @@ const GraceLog = (() => {
     measured:{label:'DMI-måling',definition:'Faktisk observation fra en DMI-målestation.',color:'#237084'},
     forecast:{label:'DMI-vejrudsigt',definition:'DMI HARMONIE AROME-modellens forventede værdi.',color:'#ab4824'},
     own:{label:'Egne målinger',definition:'Observationer registreret ombord på båden.',color:'#287b65'},
+    forecastPeakMean:{label:'Højeste forventede middelvind',definition:'Højeste forventede modelvind i vejrudsigtens næste 8 timer.'},
     mean:{label:'Middelvind',definition:'DMI-målt middelvind (timemiddel eller 10-minutters middel angives særskilt). I sammenligningen bruges modellens forventede vind.',color:'#1b7186'},
     gust:{label:'Vindstød',definition:'Vindstød; måleperiode og kilde angives i den enkelte visning.',color:'#95611f'},
     dmiPeak:{label:'Højeste målte 10-minutters middelvind',definition:'Højeste 10-minutters middelvind fra DMI i de dækkede hele timer.',color:'#ce8616'},
@@ -354,19 +355,32 @@ const GraceLog = (() => {
     const peak=future.length?future.reduce((a,b)=>a.wind>=b.wind?a:b):null;
     return {measured,measuredLimit,peak,forecastLimit,coverage:future.length,measuredExceeded:measured!==null&&measured>measuredLimit,forecastExceeded:!!peak&&peak.wind>forecastLimit};
   }
-  function cleanUnderwayDmiWind(rows){
+  function cleanUnderwayDmiWind(rows,max=100){
     if(rows===undefined||rows===null)return [];
     if(!Array.isArray(rows)||rows.length>1000)throw Error('Ugyldige DMI-målinger undervejs.');
     const unique=new Map();
     for(const row of rows){
-      const m=cleanMeasurement(row,0,100);if(!m)throw Error('Ugyldig DMI-måling undervejs.');
+      const m=cleanMeasurement(row,0,max);if(!m)throw Error('Ugyldig DMI-måling undervejs.');
       unique.set(m.stationId+'|'+Date.parse(m.observedAt),m);
     }
     return [...unique.values()].sort((a,b)=>Date.parse(a.observedAt)-Date.parse(b.observedAt));
   }
+  function mergeUnderwayReading(rows,reading,max){
+    const previous=cleanUnderwayDmiWind(rows,max);
+    if(!reading)return previous;
+    const next=cleanMeasurement(reading,0,max);
+    const same=previous.find(r=>r.stationId===next.stationId&&Date.parse(r.observedAt)===Date.parse(next.observedAt));
+    // Re-reading the same station observation does not create a new point or change its original provenance.
+    if(same&&same.value===next.value)return previous;
+    return cleanUnderwayDmiWind([...previous.filter(r=>r!==same).slice(-999),next],max);
+  }
   function addUnderwayDmiWind(rows,actual){
-    if(!actual)return cleanUnderwayDmiWind(rows);
-    return cleanUnderwayDmiWind([...(rows??[]),{...actual,value:actual.speed}].slice(-1000));
+    return mergeUnderwayReading(rows,Number.isFinite(actual?.speed)?{...actual,value:actual.speed}:null,100);
+  }
+  function cleanUnderwayDmiGust(rows){return cleanUnderwayDmiWind(rows,150);}
+  function addUnderwayDmiGust(rows,actual){return mergeUnderwayReading(rows,actual?.gust??null,150);}
+  function localForecastNeedsRefresh(forecast,now,distanceKm){
+    return !forecast||!Number.isFinite(forecast.capturedAt)||now-forecast.capturedAt>=1800000||!Number.isFinite(distanceKm)||distanceKm>=3*1.852||forecast.rows?.at(-1)?.at<=now;
   }
   function cleanStationId(v){if(v===undefined||v===null||v==='')return '';if(typeof v!=='string'||!/^[-a-zA-Z0-9_]{1,30}$/.test(v))throw Error('Ugyldig vindstation.');return v;}
   function cleanPeakWind(m){
@@ -689,6 +703,7 @@ const GraceLog = (() => {
     out.departureForecast=cleanDepartureForecast(raw.departureForecast);
     if(raw.underwayForecast)out.underwayForecast=cleanDepartureForecast(raw.underwayForecast);
     const underwayWind=cleanUnderwayDmiWind(raw.underwayDmiWind);if(underwayWind.length)out.underwayDmiWind=underwayWind;
+    const underwayGust=cleanUnderwayDmiGust(raw.underwayDmiGust);if(underwayGust.length)out.underwayDmiGust=underwayGust;
     const speeds=cleanSpeedObservations(raw.speedObservations,out.depart,out.arrive);
     if(speeds.length)out.speedObservations=speeds;
     if(raw.originalDepartureForecast)out.originalDepartureForecast=cleanDepartureForecast(raw.originalDepartureForecast);
@@ -946,5 +961,5 @@ const GraceLog = (() => {
   }
   csvColumns.push(['Steder undervejs','routePointsText'],['Højeste loggede bådfart (kn)','topBoatSpeed'],['Egne målinger (alle felter)','allManualMeasurements']);
   function csv(list){return '\uFEFF'+[csvColumns.map(c=>csvCell(c[0])).join(';'),...list.map(e=>csvColumns.map(c=>csvCell(csvValue(e,c[1]))).join(';'))].join('\r\n');}
-  return {fields,textFields,numFields,clean,topBoatSpeed,manualRows,projectManualRows,cleanManualRows,measurementRecords,withoutMeasurement,cleanRoutePoints,cleanDepartureChecks,departureCheckKeys,cleanRefuels,refuelLedger,cleanDepartureForecast,kpiCatalog,validKpiPreferences,kpiLabel,windAlertDefaults,validWindAlertLimit,windAlertStatus,cleanUnderwayDmiWind,addUnderwayDmiWind,forecastComparison,comparableForecast,forecastAccuracy,periodWindObservations,periodForecastMetric,forecastSortMetric,forecastSortSpec,archiveRunAt,archiveForecastCutoff,archiveForecastCycle,cleanWindHistory,windHistoryBounds,fullTripHourBounds,isFullTripHour,tripHistoryPoints,windHistoryMax,tripMeanWind,ownWindMs,observationMs,ownWindObservations,maximumObservation,cleanWindObservation,plottedObservations,danishUtc,danishUtcChoices,danishLocalTime,fullEndBalance,tripFuelBalance,fuelCalibration,tripQuality,decode,backup,merge,aggregate,filterTrips,logDateSearch,tripSortValue,csv,localDateValid,elapsedHours,cleanRoster,cleanStandaloneNotes,cleanHarbourPosition,nameKey,calculatedFuel,tankBalance,windClass,latestMeterTrip,latestFuelTrip,latestSavedTrip,chronological,previousTrip,fuelCarry,inferCarry,recalculate};
+  return {fields,textFields,numFields,clean,topBoatSpeed,manualRows,projectManualRows,cleanManualRows,measurementRecords,withoutMeasurement,cleanRoutePoints,cleanDepartureChecks,departureCheckKeys,cleanRefuels,refuelLedger,cleanDepartureForecast,kpiCatalog,validKpiPreferences,kpiLabel,windAlertDefaults,validWindAlertLimit,windAlertStatus,cleanUnderwayDmiWind,addUnderwayDmiWind,cleanUnderwayDmiGust,addUnderwayDmiGust,localForecastNeedsRefresh,forecastComparison,comparableForecast,forecastAccuracy,periodWindObservations,periodForecastMetric,forecastSortMetric,forecastSortSpec,archiveRunAt,archiveForecastCutoff,archiveForecastCycle,cleanWindHistory,windHistoryBounds,fullTripHourBounds,isFullTripHour,tripHistoryPoints,windHistoryMax,tripMeanWind,ownWindMs,observationMs,ownWindObservations,maximumObservation,cleanWindObservation,plottedObservations,danishUtc,danishUtcChoices,danishLocalTime,fullEndBalance,tripFuelBalance,fuelCalibration,tripQuality,decode,backup,merge,aggregate,filterTrips,logDateSearch,tripSortValue,csv,localDateValid,elapsedHours,cleanRoster,cleanStandaloneNotes,cleanHarbourPosition,nameKey,calculatedFuel,tankBalance,windClass,latestMeterTrip,latestFuelTrip,latestSavedTrip,chronological,previousTrip,fuelCarry,inferCarry,recalculate};
 })();
