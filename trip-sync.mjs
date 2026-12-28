@@ -177,7 +177,7 @@ export async function reconcileTrips({before,cloud,baseline,uid,choice,stillCurr
     uploaded++;progress(uploaded,uploads.length);
   }
   if(!stillCurrent())return {retry:true,uploaded};
-  if((updates.size||acknowledgedDeletions.size)&&!apply(before.revision,updates,acknowledgedDeletions))return {retry:true,uploaded};
+  if((updates.size||acknowledgedDeletions.size)&&!await apply(before.revision,updates,acknowledgedDeletions))return {retry:true,uploaded};
   checkpoint(finalBaseline);
   return {retry:false,uploaded,downloaded:updates.size,conflicts,acknowledged:acknowledgedDeletions.size};
 }
