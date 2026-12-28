@@ -343,6 +343,7 @@ const eventually=async (fn,msg,timeout=20000)=>{
    return {average,maximum};
   })()`);
   for(const result of [annualLinks.average,annualLinks.maximum]){assert.equal(result.year,'2026');assert.equal(result.month,'08');assert.ok(result.visible&&result.negative&&result.trip&&result.hour&&result.duplicateHidden);assert.match(result.detail,/[-−]1,9 m\/s/);}
+  assert.ok(await evaluate('Boolean(document.querySelector("#annual-forecast-details").compareDocumentPosition(document.querySelector("#annual-wind-metrics"))&Node.DOCUMENT_POSITION_FOLLOWING)'),'Ranking panels must precede the annual KPI cards');
   assert.equal(annualLinks.average.mode,'signed');assert.equal(annualLinks.average.metric,'wind');assert.equal(annualLinks.maximum.mode,'max-signed');assert.equal(annualLinks.maximum.metric,'gust');
   console.log('PASS analysis links select voyage year, month and signed mean or signed maximum, retaining the direction of the largest error');
   const rankings=await evaluate(`(()=>{
