@@ -2,10 +2,10 @@
 
 const scope = self.registration.scope;
 const cachePrefix = 'grace-logbog:' + scope + ':';
-const cacheName = cachePrefix + '20261228-89';
+const cacheName = cachePrefix + '20261228-90';
 const documentUrl = new URL('index.html', scope).href;
 const scopeUrl = new URL(scope), indexUrl = new URL(documentUrl);
-const assets = ['index.html?v=20261228-89', 'webapp.js?v=20261228-89', 'trip-sync.mjs?v=20261228-89', 'grace-storage.js?v=20261228-89', 'sw.js?v=20261228-89', 'app.webmanifest', 'ikon-192.png', 'ikon-512.png']
+const assets = ['index.html?v=20261228-90','webapp.js?v=20261228-90','trip-sync.mjs?v=20261228-90','grace-storage.js?v=20261228-90','sw.js?v=20261228-90','grace.css?v=20261228-90','vessel-identity.js?v=20261228-90','grace-core.js?v=20261228-90','grace-dmi.js?v=20261228-90','grace-ports.js?v=20261228-90','grace-app.js?v=20261228-90','grace-trim.js?v=20261228-90','grace-calendar.js?v=20261228-90','app.webmanifest','ikon-192.png','ikon-512.png','grace-photo-01621c587b1e.webp','grace-photo-0c1c198fedfe.webp','grace-photo-1ee74f907567.webp','grace-photo-1f15e5297d47.webp','grace-photo-200f6a116b91.webp','grace-photo-24dec9607aa5.webp','grace-photo-307290a8b5d0.webp','grace-photo-3bb6ebd7b1bf.webp','grace-photo-45dbbfdd715f.webp','grace-photo-4ea44d46cf2f.webp','grace-photo-54cc68a5fba6.webp','grace-photo-61c8c199babf.webp','grace-photo-84ebe8846428.webp','grace-photo-be184326fe34.webp','grace-photo-becff31305c4.webp','grace-photo-c2f91c1c59a8.webp','grace-photo-d2afd59bd228.webp','grace-photo-d5f266e76270.webp','grace-photo-e9a8efb0c49c.webp','grace-photo-f320c38870bc.webp']
   .map(path => new URL(path, scope).href);
 const index = assets[0];
 
