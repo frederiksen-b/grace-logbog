@@ -2106,3 +2106,16 @@ button.forecast-reference::before{width:18px;height:0;border-top:2px dashed var(
 .hourly-error-ref.wind{color:var(--kpi-mean)}
 .hourly-error-ref.gust{color:var(--kpi-gust);border-top-style:dotted}
 .hourly-error-ref[style*="top: 100%"]{transform:translateY(-1.5px)}
+
+/* Weather thresholds and on-demand alarm status */
+.forecast-table [data-visibility-warning]{background:#fff1df!important;color:#803d21!important;font-weight:650}
+#cockpit-wind-alarm-rows[data-alert-status="clear"]{background:#e5f4e7;color:#195c35;border-color:#76aa82}
+#cockpit-wind-alarm-rows[data-alert-status="unknown"]{background:#fff1d9;color:#79541c;border-color:#c5a15e}
+#cockpit-wind-alarm-rows[data-alert-status="exceeded"]{background:#fce9e5;color:#8e2924;border-color:#c87e77}
+#cockpit-wind-alarm-rows[data-alert-status] table{color:inherit}
+#settings-visibility-alert{max-width:28rem}
+
+.annual-forecast > .annual-forecast-chart{margin-top:0;padding-top:0;border-top:0;margin-bottom:16px}
+.analysis-hourly-kpis{margin-top:16px}
+
+.graph-notes{display:block}.graph-notes>summary{cursor:pointer;font-weight:600}.graph-notes[open]>summary{margin-bottom:6px}.graph-notes[open]>p+p{margin-top:4px}

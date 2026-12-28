@@ -122,6 +122,7 @@ const eventually=async (fn,msg,timeout=20000)=>{
   assert.equal(await evaluate('document.querySelector("#update-release-date").textContent'),JSON.parse(fs.readFileSync(path.join(root,'release.json'),'utf8')).released.split('-').reverse().join('.'));
   assert.equal(await evaluate('document.querySelector(".backup-matrix th:last-child").textContent'),'Firebase');
   assert.ok(await evaluate(`(()=>{const a=document.querySelector('#settings-wind-alert-forecast').getBoundingClientRect(),b=document.querySelector('#settings-wind-alert-measured').getBoundingClientRect();return a.width>0&&b.width>0&&Math.abs(a.top-b.top)<1;})()`),'Wind limit inputs should align even when their labels wrap');
+  assert.equal(await evaluate('document.querySelector("#settings-visibility-alert").value'),'2000');
   assert.equal(await evaluate('document.querySelector("#backup-storage-warning").hidden'),false,'Legacy logbook with unconfirmed changes should show the warning');
   if(version!=='3.9.1'){assert.equal(await evaluate('document.querySelector(".backup-matrix thead th:nth-child(2)").textContent'),'Lokalt lager');
   assert.ok(await evaluate('[...document.querySelectorAll(".backup-matrix tbody tr")].every(r=>r.cells.length===5)'));}
@@ -298,7 +299,7 @@ const eventually=async (fn,msg,timeout=20000)=>{
   await eventually(()=>evaluate('document.querySelectorAll("#view-analysis .analysis-wind-metrics .analysis-kpi").length===9'),'Wind analysis cards missing');
   const metrics=await evaluate(`(()=>{
     const get=(metric,kind)=>document.querySelector('#view-analysis .analysis-kpis[data-metric="'+metric+'"] [data-kind="'+kind+'"]').innerText;
-    return {dmiWind:get('wind','dmi'),dmiPeak:get('wind','dmi-peak'),ownWind:get('wind','own'),comparisonWind:get('wind','comparison'),maxWind:get('wind','max-error'),dmiGust:get('gust','dmi'),ownGust:get('gust','own'),comparisonGust:get('gust','comparison'),maxGust:get('gust','max-error'),graph:document.querySelector('.hourly-error-detail').innerText,redundantSummary:document.querySelectorAll('.hourly-error-summary-card').length};
+    const first=document.querySelector('.hourly-error-hour');const graphAbove=Boolean(document.querySelector('.hourly-error-panel').compareDocumentPosition(document.querySelector('.analysis-hourly-kpis'))&Node.DOCUMENT_POSITION_FOLLOWING);const all={dmiWind:get('wind','dmi'),dmiPeak:get('wind','dmi-peak'),ownWind:get('wind','own'),comparisonWind:get('wind','comparison'),maxWind:get('wind','max-error'),dmiGust:get('gust','dmi'),ownGust:get('gust','own'),comparisonGust:get('gust','comparison'),maxGust:get('gust','max-error'),redundantSummary:document.querySelectorAll('.hourly-error-summary-card').length};first.click();const graph=document.querySelector('.hourly-error-detail').innerText,scoped=document.querySelector('.analysis-hourly-kpis').textContent.includes('Valgt time:');return {...all,graph,graphAbove,scoped};
   })()`);
   assert.match(metrics.dmiWind,/7,4 m\/s/);assert.match(metrics.dmiWind,/Højeste målte DMI-middelvind/);assert.match(metrics.dmiWind,/Timemiddelvind \(60 minutter\)/);assert.match(metrics.dmiWind,/Målestation: Teststation/);assert.match(metrics.dmiPeak,/8,4 m\/s/);assert.match(metrics.dmiPeak,/10-minutters middelvind/);assert.match(metrics.dmiPeak,/Målestation: Teststation/);
   assert.match(metrics.dmiGust,/Målestation: Teststation/);assert.match(metrics.ownWind,/Egne målinger/);assert.match(metrics.ownGust,/Egne målinger/);
@@ -315,7 +316,7 @@ const eventually=async (fn,msg,timeout=20000)=>{
    assert.match(metrics['max'+kind],/DMI-vejrudsigten var \d+,\d m\/s for (høj|lav)/);
   }
   assert.match(await evaluate('document.querySelector(".analysis-comparison-coverage").textContent'),/Sammenlignede timer:/);
-  assert.equal(metrics.redundantSummary,0);
+  assert.equal(metrics.redundantSummary,0);assert.ok(metrics.graphAbove&&metrics.scoped);assert.ok(await evaluate('!document.querySelector(".graph-notes").open'));
   console.log('PASS wind analysis cards and hourly error detail identify measurement source and actual versus forecast values');
   const hourlyModes=await evaluate(`(()=>{
    const panel=document.querySelector('.hourly-error-panel'),q=s=>panel.querySelector(s),snapshot=()=>({mode:panel.dataset.errorMode,pressed:q('.hourly-error-hour[aria-pressed=true]').textContent,refs:[...panel.querySelectorAll('.hourly-error-ref')].map(r=>[r.dataset.reference,Number(r.dataset.value)]),negative:panel.querySelectorAll('.hourly-error-bar[data-sign=negative]').length,detail:q('.hourly-error-detail').textContent});
@@ -329,6 +330,7 @@ const eventually=async (fn,msg,timeout=20000)=>{
   for(const mode of [hourlyModes.signed,hourlyModes.abs,hourlyModes.max])assert.equal(mode.refs.length,2);
   assert.ok(hourlyModes.signed.refs.every(r=>r[1]<0));assert.ok(hourlyModes.abs.refs.every(r=>r[1]>0));assert.ok(hourlyModes.max.refs.every(r=>r[1]<0));
   assert.match(hourlyModes.abs.detail,/Absolut afvigelse/);assert.ok(hourlyModes.max.detail.includes('−1,9 m/s')||hourlyModes.max.detail.includes('-1,9 m/s'));
+  assert.ok(await evaluate(`(()=>{const panel=document.querySelector('.hourly-error-panel'),b=panel.querySelector('.hourly-error-hour[aria-pressed=true]');b.click();const cleared=panel.querySelector('.hourly-error-detail').hidden&&!panel.querySelector('.hourly-error-hour[aria-pressed=true]');panel.querySelector('[data-hourly-error-mode=absolute]').click();const stayed=panel.querySelector('.hourly-error-detail').hidden;b.click();return cleared&&stayed&&!panel.querySelector('.hourly-error-detail').hidden;})()`));
   console.log('PASS individual voyage error modes use matching signed or absolute bars and reference values while retaining the selected hour');
   const annualLinks=await evaluate(`(()=>{
    const q=s=>document.querySelector(s),chart=q('#annual-forecast-chart'),bars=q('#annual-forecast-chart-bars'),snapshot=()=>({year:q('#stats-year').value,mode:chart.dataset.errorMode,month:bars.dataset.selectedPeriod,visible:!q('#view-stats').hidden,detail:q('#annual-forecast-chart-detail').textContent,legend:q('#annual-forecast-chart-legend').textContent,negative:!!bars.querySelector('button[value="08"] .annual-forecast-chart-pair [data-negative]')});
@@ -384,8 +386,8 @@ const eventually=async (fn,msg,timeout=20000)=>{
    q('.weekday-select').click();const monday=ids('.weekday-trip-list button');
    q('#annual-weekdays .annual-activity-header button').click();const all=ids('.weekday-trip-list button');
    q('#year-stats [data-kpi-month="6"]').click();const kpi=q('#annual-kpi-count button.annual-trip-link');kpi.click();const link=q('#detail-dialog').open;q('#finish-detail').click();
-   q('#annual-forecast-chart-bars button[value="07"]').click();const period=q('#annual-forecast-chart-detail').textContent,removed=!q('#forecast-breakdown');
-   q('#annual-forecast-drill').click();q('#annual-forecast-chart-bars button[value="chart-a"]').click();q('#annual-forecast-drill').click();const hours=q('#annual-forecast-chart-detail .hourly-error-table')!==null;
+   const julyBar=q('#annual-forecast-chart-bars button[value="07"]');if(julyBar.getAttribute('aria-pressed')!=='true')julyBar.click();if(!q('#annual-wind-metrics').textContent.includes('juli 2026')||q('#annual-wind-metrics').querySelector('[data-trip-id="chart-c"]'))throw Error('Annual KPI month filter failed');julyBar.click();if(q('#annual-forecast-chart-bars [aria-pressed=true]')||!q('#annual-forecast-chart-detail').hidden||!q('#annual-wind-metrics').textContent.includes('Hele 2026'))throw Error('Annual selection not cleared');julyBar.click();const period=q('#annual-forecast-chart-detail').textContent,removed=!q('#forecast-breakdown');
+   q('#annual-forecast-drill').click();(()=>{const b=q('#annual-forecast-chart-bars button[value="chart-a"]');if(b.getAttribute('aria-pressed')!=='true')b.click();})();q('#annual-forecast-drill').click();const hours=q('#annual-forecast-chart-detail .hourly-error-table')!==null;
    const windDots=document.querySelectorAll('#annual-speed-wind-line .annual-speed-wind-dot').length;
    q('#annual-speed-bars button:nth-child(7)').click();const windDetail=q('#annual-speed-detail').textContent;
    return {july,monday,all,link,period,removed,hours,windDots,windDetail};
@@ -393,6 +395,8 @@ const eventually=async (fn,msg,timeout=20000)=>{
   assert.deepEqual(annual.july,['chart-b','chart-a']);assert.deepEqual(annual.monday,['chart-b']);assert.deepEqual(annual.all,['chart-c','chart-b','chart-a']);assert.equal(annual.link,true);
   assert.match(annual.period,/juli 2026/i);assert.ok(annual.removed);assert.equal(annual.hours,true);assert.equal(annual.windDots,2);assert.match(annual.windDetail,/4,7 m\/s/);assert.match(annual.windDetail,/Teststation/);
   console.log('PASS annual historical wind, monthly weekday selection, trip links, forecast drilldown and measured 10-minute wind line');
+  await evaluate('document.querySelector("#annual-forecast-back").click();document.querySelector("#annual-forecast-back").click()');
+  assert.ok(await evaluate('Boolean(document.querySelector("#annual-forecast-chart").compareDocumentPosition(document.querySelector("#annual-wind-metrics")) & Node.DOCUMENT_POSITION_FOLLOWING)'));
   const periodWind=await evaluate(`(()=>{
     const host=document.querySelector('#annual-wind-metrics'),get=(metric,kind)=>host.querySelector('.analysis-kpis[data-metric="'+metric+'"] [data-kind="'+kind+'"]').textContent;
     return {count:host.querySelectorAll('.analysis-kpi').length,gust:get('gust','dmi'),wind:get('wind','dmi'),peak:get('wind','dmi-peak'),windTrip:host.querySelector('.analysis-kpis[data-metric="wind"] [data-kind="dmi"] .annual-wind-trip-link').dataset.tripId,peakTrip:host.querySelector('.analysis-kpis[data-metric="wind"] [data-kind="dmi-peak"] .annual-wind-trip-link').dataset.tripId,compare:get('wind','comparison'),maximum:get('wind','max-error'),own:get('wind','own'),source:host.querySelector('.analysis-kpis[data-metric="wind"] [data-kind="max-error"] .annual-wind-trip-link').dataset.tripId};
@@ -527,6 +531,29 @@ const eventually=async (fn,msg,timeout=20000)=>{
   await evaluate('window.alarmSpeed=9;document.querySelector("#cockpit-weather-now").click()');
   await eventually(()=>evaluate('window.alarmLookups>=4 && !document.querySelector("#cockpit-weather-now").disabled && document.querySelector("#cockpit-wind-alarm-dialog").open'),'New crossing after falling below limit must alarm again');
   await evaluate('document.querySelector("#cockpit-wind-alarm-dismiss").click()');
+  // Forecast visibility, fog without numeric data, graph thresholds and forced alarm checks.
+  await evaluate(`(()=>{window.alarmSpeed=4;window.visibilityValue=800;window.fogCode=0;window.visCalls=0;const original=window.fetch;window.fetch=async(input,init)=>{const response=await original(input,init);if(!String(input).startsWith('https://api.open-meteo.com/v1/forecast?'))return response;window.visCalls++;const json=await response.json();json.hourly_units.visibility='m';json.hourly.visibility=json.hourly.time.map(()=>window.visibilityValue);json.hourly.weather_code=json.hourly.time.map(()=>window.fogCode);return new Response(JSON.stringify(json));};document.querySelector('#cockpit-forecast-btn').click();document.querySelector('#cockpit-weather-now').click();})()`);
+  await eventually(()=>evaluate('!document.querySelector("#cockpit-weather-now").disabled && document.querySelector("#cockpit-wind-alarm-dialog").open'),'Low visibility alarm');
+  assert.match(await evaluate('document.querySelector("#cockpit-wind-alarm-title").textContent'),/lav sigtbarhed/);
+  assert.match(await evaluate('document.querySelector("#cockpit-wind-alarm-rows").textContent'),/800 m/);
+  assert.ok(await evaluate('document.querySelector("#cockpit-forecast-table [data-visibility-warning]")!==null'));
+  assert.equal(await evaluate('document.querySelectorAll("#cockpit-wind-chart-svg [data-alarm-limit]").length'),2);
+  await evaluate(`(()=>{document.querySelector('#cockpit-wind-alarm-dismiss').click();const sel=document.querySelector('#cockpit-wind-chart-metric');sel.value='visibility';sel.dispatchEvent(new Event('change',{bubbles:true}));})()`);
+  assert.equal(await evaluate('document.querySelector("#cockpit-wind-chart-svg [data-alarm-limit]").getAttribute("data-alarm-limit")'),'2000');
+  await evaluate('document.querySelector("#cockpit-alarm-test").click()');
+  await eventually(()=>evaluate('window.visCalls>=2 && !document.querySelector("#cockpit-alarm-test").disabled && document.querySelector("#cockpit-wind-alarm-dialog").open'),'Forced test must show even during continuous low visibility');
+  assert.equal(await evaluate('document.querySelector("#cockpit-wind-alarm-rows").dataset.alertStatus'),'exceeded');
+  await evaluate('document.querySelector("#cockpit-wind-alarm-dismiss").click();window.visibilityValue=5000;document.querySelector("#cockpit-alarm-test").click()');
+  await eventually(()=>evaluate('window.visCalls>=3 && !document.querySelector("#cockpit-alarm-test").disabled && document.querySelector("#cockpit-wind-alarm-dialog").open'),'Forced clear test');
+  assert.equal(await evaluate('document.querySelector("#cockpit-wind-alarm-rows").dataset.alertStatus'),'clear');
+  await evaluate('document.querySelector("#cockpit-wind-alarm-dismiss").click();window.visibilityValue=null;document.querySelector("#cockpit-alarm-test").click()');
+  await eventually(()=>evaluate('window.visCalls>=4 && !document.querySelector("#cockpit-alarm-test").disabled && document.querySelector("#cockpit-wind-alarm-dialog").open'),'Missing data test');
+  assert.equal(await evaluate('document.querySelector("#cockpit-wind-alarm-rows").dataset.alertStatus'),'unknown');
+  await evaluate('document.querySelector("#cockpit-wind-alarm-dismiss").click();window.fogCode=45;document.querySelector("#cockpit-weather-now").click()');
+  await eventually(()=>evaluate('window.visCalls>=5 && !document.querySelector("#cockpit-weather-now").disabled && document.querySelector("#cockpit-wind-alarm-dialog").open'),'Fog code must alarm without visibility data');
+  assert.match(await evaluate('document.querySelector("#cockpit-wind-alarm-title").textContent'),/tåge/);
+  await evaluate(`(()=>{document.querySelector('#cockpit-wind-alarm-dismiss').click();document.querySelector('#cockpit-forecast-close').click();const sel=document.querySelector('#cockpit-wind-chart-metric');sel.value='wind';sel.dispatchEvent(new Event('change',{bubbles:true}));})()`);
+  console.log('PASS visibility thresholds, fog codes, forced green/red/unknown alarms, and threshold chart lines');
   await call('Emulation.setDeviceMetricsOverride',{width:390,height:844,deviceScaleFactor:1,mobile:true});
   await evaluate(`(()=>{const q=s=>document.querySelector(s);q('#cockpit-log').click();if(q('#sidebar-toggle').getAttribute('aria-expanded')==='true')q('#sidebar-toggle').click();window.scrollTo(0,800);})()`);
   await eventually(()=>evaluate(`(()=>{const b=document.querySelector('#mobile-sailing-nav'),r=b.getBoundingClientRect();return !b.hidden&&r.width>0&&r.top>=0&&r.bottom<=innerHeight&&r.right<=innerWidth+1;})()`),'Active voyage shortcut must remain in the visible collapsed mobile header');
