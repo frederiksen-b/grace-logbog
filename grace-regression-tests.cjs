@@ -38,9 +38,9 @@ if(process.argv.includes('--clock')){
  vm.createContext(mock);
  vm.runInContext("let backupMeta={changes:3,lastExportAt:null,lastConfirmedAt:null};const emptyBackupMeta=(lastExportAt,lastConfirmedAt)=>({lastExportAt,lastConfirmedAt,changes:0});"+block("const backupReceiptPrefix=", "function mergeRecords("),mock);
  const run=code=>vm.runInContext(code,mock);
- // Run real export; wait for its asynchronous receipt.
- await run('exportBackup()');assert.equal(run('backupMeta.changes'),3);assert.equal(run('backupMeta.lastConfirmedAt'),null);
- for(let i=0;i<100&&!run('backupReceipts.json');i++)await new Promise(r=>setTimeout(r,5));
+ // Run real export; successful return means the receipt and button are ready.
+ const receipt=await run('exportBackup()');assert.equal(receipt,run('backupReceipts.json'));assert.equal(elements.get('backup-confirm-json').hidden,false);assert.equal(run('backupMeta.changes'),3);assert.equal(run('backupMeta.lastConfirmedAt'),null);
+ run("let view='data'");let focused=false,jumped=false;elements.get('backup-confirm-json').focus=()=>{focused=true;};elements.get('backup-confirm-json').scrollIntoView=()=>{jumped=true;};await run('prepareUserJsonBackup()');assert.ok(focused&&jumped);assert.equal(run('backupMeta.changes'),3);assert.equal(run('backupMeta.lastConfirmedAt'),null);
  assert.match(run('backupReceipts.json.name'),/^test-Companion-sikkerhedskopi-v3\.7\.1-.*\.json$/);assert.equal(run("backupFilename('test-projektbackup','zip','2026-12-28T10:00:00Z')"),'test-projektbackup-v3.7.1-2026-12-28T10-00-00.zip');assert.ok(run('backupReceipts.json.digest'));assert.ok(storage.get('grace-companion-backup-receipt-v1-json'));
  payload={...payload,entries:[{id:'sample'},{id:'new'}]};
  saved=false;await run("confirmPreparedBackup('json')");assert.equal(run('backupMeta.changes'),3);assert.equal(saved,false);
@@ -196,7 +196,7 @@ if(process.argv.includes('--clock')){
  assert.equal(bias(NaN),'–');
  // The unchanged sync consumer's historical module URL resolves to the current offline asset.
  let dependencyResult;handlers.fetch({request:{method:'GET',mode:'cors',url:scope+'grace-register-sync.mjs?v=20261228-100'},respondWith:p=>dependencyResult=p});
- assert.equal(await dependencyResult,cache);assert.match(fetches.at(-1),/grace-register-sync\.mjs\?v=20261229-002/);
+ assert.equal(await dependencyResult,cache);assert.match(fetches.at(-1),/grace-register-sync\.mjs\?v=20261229-003/);
  console.log('PASS consistent forecast deviation wording and retained register-module offline dependency');
  // Use identical historical records for chart counts and voyage drill-down.
  const histogramContext={GraceLog:G};vm.createContext(histogramContext);
