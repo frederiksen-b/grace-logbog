@@ -176,6 +176,20 @@ const eventually=async (fn,msg,timeout=20000)=>{
     return new Response(JSON.stringify({latitude:55.72,longitude:11.76,hourly_units:{wind_speed_10m:'m/s',wind_gusts_10m:'m/s',wind_direction_10m:'°',temperature_2m:'°C',precipitation:'mm',weather_code:'wmo code'},hourly:{time,wind_speed_10m:time.map(()=>6),wind_gusts_10m:time.map(()=>8),wind_direction_10m:time.map(()=>180),temperature_2m:time.map(()=>7),precipitation:time.map(()=>0),weather_code:time.map(()=>1)}}));
   }return original(input,init);};document.querySelector('#quick-trip-btn').click();})()`);
   await eventually(()=>evaluate('!document.querySelector("#forecast-refresh").disabled && document.querySelectorAll("#start-wind-history button.start-wind-bin").length===4 && !!document.querySelector("#start-wind-history .start-wind-counts button")'),'Historical wind graph or forecast missing');
+  const windBarAppearance=(selector)=>evaluate(`(()=>[...document.querySelectorAll('${selector} button.start-wind-bin')].map(b=>{
+    const v=b.querySelector('.start-wind-bin-value'),r=b.getBoundingClientRect(),t=v?.getBoundingClientRect();
+    return {forecast:b.classList.contains('historical-forecast'),color:getComputedStyle(b).backgroundColor,value:v?.textContent,
+     height:r.height,width:r.width,labelFits:!!t&&t.width<=r.width+1&&t.left>=r.left-1&&t.right<=r.right+1&&t.top>=r.top-1&&t.bottom<=r.bottom+1};
+   }))()`);
+  const checkWindBars=(bars,night=false)=>{
+    assert.equal(bars.length,4);
+    for(const b of bars){
+     assert.equal(b.color,b.forecast?(night?'rgb(239, 156, 114)':'rgb(171, 72, 36)'):(night?'rgb(115, 199, 215)':'rgb(35, 112, 132)'));
+     assert.ok(b.height>0&&b.width>0&&b.labelFits,JSON.stringify(b));
+    }
+    assert.deepEqual(bars.map(b=>Number(b.value)).sort(),[1,1,2,2]);
+  };
+  checkWindBars(await windBarAppearance('#start-wind-history'));
   const drilldown=await evaluate(`(()=>{
     const from=document.querySelector('#from').value,getIds=()=>[...document.querySelectorAll('#start-wind-trips-list button')].map(b=>b.dataset.tripId);
     const bars=[...document.querySelectorAll('#start-wind-history button.start-wind-bin:not(.historical-forecast)')];
@@ -212,6 +226,15 @@ const eventually=async (fn,msg,timeout=20000)=>{
   console.log('PASS wind analysis cards and hourly error detail identify measurement source and actual versus forecast values');
   await evaluate('document.querySelector("nav [data-view=stats]").click()');
   await eventually(()=>evaluate('document.querySelectorAll("#annual-wind-history button.start-wind-bin").length===4 && !!document.querySelector("#month-chart [data-activity-month]")'),'Annual wind or activity chart missing');
+  checkWindBars(await windBarAppearance('#annual-wind-history'));
+  assert.equal(await evaluate('document.querySelectorAll("#annual-speed-metrics .stat").length'),2);
+  assert.ok(await evaluate('!document.querySelector("#annual-speed-metrics").textContent.includes("Gns. af sejladsernes højeste registrerede fart")'));
+  await call('Emulation.setDeviceMetricsOverride',{width:320,height:740,deviceScaleFactor:1,mobile:true});
+  checkWindBars(await windBarAppearance('#annual-wind-history'));
+  await evaluate('document.documentElement.setAttribute("data-display","night")');
+  checkWindBars(await windBarAppearance('#annual-wind-history'),true);
+  await evaluate('document.documentElement.removeAttribute("data-display")');
+  await call('Emulation.setDeviceMetricsOverride',{width:1440,height:900,deviceScaleFactor:1,mobile:false});
   const annual=await evaluate(`(()=>{
    const q=s=>document.querySelector(s),ids=s=>[...document.querySelectorAll(s)].map(b=>b.dataset.tripId);
    q('#month-chart [data-activity-month="6"]').click();const july=ids('.weekday-trip-list button');
