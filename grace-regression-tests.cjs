@@ -62,6 +62,8 @@ if(process.argv.includes('--clock')){
  const oneMissing=G.forecastAccuracy(trip,full.map((r,i)=>i===0?{...r,wind:99,measuredWind:null}:r));
  assert.equal(oneMissing.wind.count,9);assert.equal(oneMissing.wind.predictedMean,4);assert.equal(oneMissing.wind.actualMean,3);
  const empty=G.forecastAccuracy(trip,[]);assert.equal(empty.wind.predictedMean,null);assert.equal(empty.wind.actualMean,null);
+ const cancel=G.forecastAccuracy(trip,full.slice(0,2).map((r,i)=>({...r,wind:i?1:5,measuredWind:3})));
+ assert.equal(cancel.wind.count,2);assert.equal(cancel.wind.predictedMean,3);assert.equal(cancel.wind.actualMean,3);assert.equal(cancel.wind.mean,2);assert.equal(cancel.wind.bias,0);
  console.log('PASS only complete hours contribute to forecast statistics');
  // Use identical historical records for chart counts and voyage drill-down.
  const histogramContext={GraceLog:G};vm.createContext(histogramContext);

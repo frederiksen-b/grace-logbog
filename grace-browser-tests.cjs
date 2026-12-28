@@ -196,7 +196,7 @@ const eventually=async (fn,msg,timeout=20000)=>{
   await eventually(()=>evaluate('document.querySelectorAll(".analysis-wind-metrics .analysis-kpi").length===8'),'Wind analysis cards missing');
   const metrics=await evaluate(`(()=>{
     const get=(metric,kind)=>document.querySelector('.analysis-kpis[data-metric="'+metric+'"] [data-kind="'+kind+'"]').innerText;
-    return {dmiWind:get('wind','dmi'),ownWind:get('wind','own'),comparisonWind:get('wind','comparison'),maxWind:get('wind','max-error'),dmiGust:get('gust','dmi'),ownGust:get('gust','own'),comparisonGust:get('gust','comparison'),maxGust:get('gust','max-error'),graph:document.querySelector('.hourly-error-detail').innerText};
+    return {dmiWind:get('wind','dmi'),ownWind:get('wind','own'),comparisonWind:get('wind','comparison'),maxWind:get('wind','max-error'),dmiGust:get('gust','dmi'),ownGust:get('gust','own'),comparisonGust:get('gust','comparison'),maxGust:get('gust','max-error'),graph:document.querySelector('.hourly-error-detail').innerText,redundantSummary:document.querySelectorAll('.hourly-error-summary-card').length};
   })()`);
   assert.match(metrics.dmiWind,/7,4 m\/s/);assert.match(metrics.dmiWind,/Målestation: Teststation/);
   assert.match(metrics.dmiGust,/Målestation: Teststation/);assert.match(metrics.ownWind,/Egne målinger/);assert.match(metrics.ownGust,/Egne målinger/);
@@ -205,6 +205,10 @@ const eventually=async (fn,msg,timeout=20000)=>{
   assert.match(metrics.maxWind,/DMI-vejrudsigt: 5,5 m\/s/);assert.match(metrics.maxWind,/DMI-måling: 7,4 m\/s/);assert.match(metrics.maxWind,/Målestation: Teststation/);
   assert.match(metrics.maxGust,/DMI-vejrudsigt: 7,5 m\/s/);assert.match(metrics.maxGust,/DMI-måling: 9,4 m\/s/);assert.match(metrics.maxGust,/Målestation: Teststation/);
   assert.match(metrics.graph,/Målestation: Teststation/);assert.match(metrics.graph,/DMI-vejrudsigt/);assert.match(metrics.graph,/5,5 m\/s/);assert.match(metrics.graph,/7,4 m\/s/);assert.match(metrics.graph,/−1,9 m\/s/);
+  assert.match(metrics.comparisonWind,/Gns\. absolut afvigelse: 1,9 m\/s/);assert.match(metrics.comparisonWind,/DMI-vejrudsigten var i gns\. 1,9 m\/s for lav/);
+  assert.match(metrics.comparisonGust,/DMI-vejrudsigten var i gns\. 1,9 m\/s for lav/);
+  assert.match(metrics.comparisonWind,/ikke som forskel på gennemsnittene/);
+  assert.equal(metrics.redundantSummary,0);
   console.log('PASS wind analysis cards and hourly error detail identify measurement source and actual versus forecast values');
   await evaluate('document.querySelector("nav [data-view=stats]").click()');
   await eventually(()=>evaluate('document.querySelectorAll("#annual-wind-history button.start-wind-bin").length===4 && !!document.querySelector("#month-chart [data-activity-month]")'),'Annual wind or activity chart missing');
