@@ -241,6 +241,18 @@ const eventually=async (fn,msg,timeout=20000)=>{
   })()`);
   assert.deepEqual(drilldown,{measured:['chart-b','chart-a'],forecast:['chart-c','chart-a'],lower:['chart-b','chart-a'],nested:true,crew:true,formPreserved:true});
   console.log('PASS historic wind drilldown: matching measured/forecast bins, comparison counts and nested voyage detail without changing start form');
+  await evaluate(`(()=>{
+    window.beforeWindWarningFetch=window.fetch;window.beforeWindWarningObservation=GraceDmi.observeCurrentWind;
+    GraceDmi.observeCurrentWind=async()=>({speed:7.2,observedAt:new Date(Date.now()-1000).toISOString(),stationName:'Teststation',stationId:'A',distanceKm:4,direction:180});
+    window.fetch=async(input,init)=>{const response=await window.beforeWindWarningFetch(input,init);
+     if(String(input).startsWith('https://api.open-meteo.com/v1/forecast?')){const json=await response.json();json.hourly.wind_speed_10m=json.hourly.time.map(()=>7.3);return new Response(JSON.stringify(json));}return response;
+    };document.querySelector('#forecast-refresh').click();
+  })()`);
+  await eventually(()=>evaluate('!document.querySelector("#forecast-refresh").disabled && document.querySelector("#start-wind-alert").classList.contains("wind-limit-exceeded")'),'Departure warnings not shown');
+  const warning=await evaluate('document.querySelector("#start-wind-alert").textContent');
+  assert.match(warning,/7,2 m\/s.*7,1 m\/s/);assert.match(warning,/7,3 m\/s.*7,0 m\/s/);
+  await evaluate('window.fetch=window.beforeWindWarningFetch;GraceDmi.observeCurrentWind=window.beforeWindWarningObservation');
+  console.log('PASS independent departure alerts');
   await evaluate('document.querySelector("#cancel-form").click()');
   await eventually(()=>evaluate('!document.querySelector("#trip-dialog").open'),'Wind comparison fixture start form did not close');
   await evaluate('document.querySelector("#analysis-btn").click()');
@@ -292,6 +304,25 @@ const eventually=async (fn,msg,timeout=20000)=>{
   assert.deepEqual(annual.july,['chart-b','chart-a']);assert.deepEqual(annual.monday,['chart-b']);assert.deepEqual(annual.all,['chart-c','chart-b','chart-a']);assert.equal(annual.link,true);
   assert.match(annual.period,/juli 2026/);assert.match(annual.coverage,/4 sammenlignede timer/);assert.equal(annual.hours,true);assert.equal(annual.windDots,2);assert.match(annual.windDetail,/4,7 m\/s/);assert.match(annual.windDetail,/Teststation/);
   console.log('PASS annual historical wind, monthly weekday selection, trip links, forecast drilldown and measured 10-minute wind line');
+  assert.ok(await evaluate('document.querySelector("#year-stats").nextElementSibling.id==="annual-summary-duo" && !document.querySelector("#annual-engine-summary").open && !document.querySelector("#annual-sailing-summary").open'));
+  await evaluate('document.querySelector("nav [data-view=help]").click()');
+  await eventually(()=>evaluate('document.querySelectorAll("#kpi-settings-rows tr").length>=20'),'KPI settings not rendered');
+  await evaluate(`(()=>{document.querySelector('#kpi-term-mae').value='Mit afvigelsesmål';document.querySelector('#kpi-color-measured').value='#123456';document.querySelector('#log-settings-form').requestSubmit();})()`);
+  await eventually(()=>evaluate('document.querySelector("#log-settings-status").textContent.includes("Gemt.")'),'KPI settings not saved');
+  const terminology=await evaluate(`(()=>{const s=JSON.parse(localStorage.getItem('Grace.Companion.LogSettings.v1'));return {label:document.querySelector('button[data-error-mode="absolute"]').textContent,color:getComputedStyle(document.documentElement).getPropertyValue('--start-wind-measured').trim(),terms:s.kpiTerms,colors:s.kpiColors};})()`);
+  assert.equal(terminology.label,'Mit afvigelsesmål');assert.equal(terminology.color,'#123456');assert.equal(terminology.terms.mae,'Mit afvigelsesmål');assert.equal(terminology.colors.measured,'#123456');
+  await evaluate('document.querySelector("#kpi-settings-reset").click();document.querySelector("#log-settings-form").requestSubmit()');
+  await evaluate('document.querySelector("nav [data-view=log]").click()');
+  await evaluate(`(()=>{GraceDmi.observeCurrentWind=async()=>({speed:4.7,observedAt:new Date(Date.now()-1000).toISOString(),stationName:'Teststation',stationId:'A',distanceKm:5,direction:180});document.querySelector('#quick-trip-btn').click();})()`);
+  await eventually(()=>evaluate('!document.querySelector("#forecast-refresh").disabled && document.querySelector("#start-current-wind").textContent.includes("4,7 m/s") && document.querySelector("#start-forecast-wind").textContent.includes("6,0 m/s")'),'Live cockpit fixture did not load');
+  await evaluate('document.querySelector("#trip-save").click()');
+  await eventually(()=>evaluate('!document.querySelector("#trip-dialog").open && !document.querySelector("#view-sailing").hidden'),'Live cockpit fixture did not start');
+  const cockpitWind=await evaluate(`(()=>({measured:document.querySelector('#cockpit-wind-chart-sources').textContent,points:document.querySelectorAll('#cockpit-wind-chart-svg circle').length}))()`);
+  assert.match(cockpitWind.measured,/DMI-måling.*4,7 m\/s.*Teststation/);assert.match(cockpitWind.measured,/DMI-vejrudsigt/);assert.equal(cockpitWind.points,9);
+  await evaluate(`(()=>{const field=document.querySelector('#cockpit-wind-chart-metric');field.value='gust';field.dispatchEvent(new Event('change',{bubbles:true}));})()`);
+  assert.match(await evaluate('document.querySelector("#cockpit-wind-chart-sources").textContent'),/kun 10 min middelvind/);
+  console.log('PASS shared configurable labels and palette; collapsed annual panels; cockpit forecast and timestamped DMI observations with separate gust display');
+
   await call('Page.navigate',{url:origin+'/?browser-audit-return=1'});
   await eventually(()=>evaluate('document.readyState==="complete" && location.search==="?browser-audit-return=1" && !document.querySelector("#app-shell").inert'),'Return to isolated empty test profile failed');
   // Forecast requests with simulated HTTP failure and valid model data, via the real start form.
@@ -373,6 +404,7 @@ const eventually=async (fn,msg,timeout=20000)=>{
   await click('trip-save');
   await eventually(async()=>{const data=await read();return data?.entries?.length===1&&data.entries[0].quickActive;},'Start voyage was not saved: '+await evaluate('document.querySelector("#form-error").textContent'),5000);
   await eventually(()=>evaluate('!document.querySelector("#trip-dialog").open && !document.querySelector("#app-shell").inert && !document.querySelector("#view-sailing").hidden'),'Start commit did not finish');
+  assert.ok(await evaluate('!!document.querySelector("#cockpit-wind-chart-svg") && document.querySelector("#cockpit-wind-chart-sources").textContent.includes("Ingen gemte vinddata")'));
   for(const width of [320,375,390]){
    await call('Emulation.setDeviceMetricsOverride',{width,height:844,deviceScaleFactor:1,mobile:true});
    const emergency=await evaluate('(()=>{const b=document.querySelector("#cockpit-safety"),r=b.getBoundingClientRect();return {width:r.width,scroll:b.scrollWidth,client:b.clientWidth,right:r.right,viewport:document.documentElement.clientWidth}})()');

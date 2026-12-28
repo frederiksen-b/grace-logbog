@@ -309,6 +309,65 @@ const GraceLog = (() => {
       throw Error('Ugyldig DMI-observation.');
     return {value:m.value,distanceKm:m.distanceKm,stationId:m.stationId,stationName:m.stationName,observedAt:m.observedAt};
   }
+  // Personal alert limits, not operational safety limits.
+  // Stable semantic keys: display labels/colors are preferences, never calculation inputs.
+  const kpiCatalog={
+    deviation:{label:'Vejrudsigtens afvigelse',definition:'DMI-vejrudsigt minus DMI-måling. Enkeltvis, time for time.'},
+    mae:{label:'Gns. absolut afvigelse',definition:'Gennemsnit af de absolutte forskelle. Over- og undervurderinger ophæver ikke hinanden.',color:'#a86a1d'},
+    bias:{label:'Gns. afvigelse med fortegn',definition:'Gennemsnit af vejrudsigt minus måling. Positiv = for høj; negativ = for lav.'},
+    maxDeviation:{label:'Største absolutte afvigelse',definition:'Den største absolutte forskel i én hel klokketime.'},
+    measured:{label:'DMI-måling',definition:'Faktisk observation fra en DMI-målestation.',color:'#237084'},
+    forecast:{label:'DMI-vejrudsigt',definition:'DMI HARMONIE AROME-modellens forventede værdi.',color:'#ab4824'},
+    own:{label:'Egne målinger',definition:'Observationer registreret ombord på båden.',color:'#287b65'},
+    mean:{label:'Middelvind',definition:'DMI-målt middelvind (timemiddel eller 10-minutters middel angives særskilt). I sammenligningen bruges modellens forventede vind.',color:'#1b7186'},
+    gust:{label:'Vindstød',definition:'Vindstød; måleperiode og kilde angives i den enkelte visning.',color:'#95611f'},
+    dmiPeak:{label:'Højeste målte 10-minutters middelvind',definition:'Højeste 10-minutters middelvind fra DMI i de dækkede hele timer.',color:'#ce8616'},
+    dmiHourMax:{label:'Højeste målte timemiddelvind',definition:'Højeste af DMI-stationens tilgængelige timemidler.'},
+    dmiMean:{label:'Gns. målt DMI-middelvind',definition:'Gennemsnit af DMI-stationens timemidler under sejladsen.'},
+    dmiGust:{label:'Højeste målte DMI-vindstød',definition:'Største registrerede DMI-vindstød i de dækkede hele timer.'},
+    ownGust:{label:'Højeste målte vindstød ombord',definition:'Største vindstød blandt egne registreringer.'},
+    ownWind:{label:'Højeste målte sande vind ombord',definition:'Største registrerede sande vindhastighed (TWS), ikke vindstød.'},
+    boatMax:{label:'Højeste registrerede fart',definition:'Den højeste registrerede bådfart, ikke gennemsnitsfarten.',color:'#17677b'},
+    boatMeanMax:{label:'Gns. af sejladsernes højeste registrerede fart',definition:'Gennemsnit af hver enkelt sejlads’ højeste registrerede fart.',color:'#82619c'},
+    boatAverage:{label:'Gennemsnitsfart',definition:'Sejlet distance divideret med tid undervejs.'},
+    hullSpeed:{label:'Teoretisk skrogfart',definition:'Beregnet skrogfart; reference, ikke en måling.',color:'#95611f'},
+    voyageCount:{label:'Sejladser',definition:'Antal registrerede sejladser.'},
+    distance:{label:'Sejlede sømil',definition:'Samlet registreret sejldistance i sømil.'},
+    underway:{label:'Tid undervejs',definition:'Samlet registreret tid undervejs.'},
+    engine:{label:'Motortimer',definition:'Registreret tid med motor.'},
+    fuelUsed:{label:'Diesel forbrugt',definition:'Registreret eller beregnet dieselforbrug.'},
+    fuelAdded:{label:'Diesel tanket',definition:'Registreret optanket diesel.'},
+    over:{label:'For høj',definition:'Positiv afvigelse: vejrudsigt højere end måling.',color:'#a23939'},
+    under:{label:'For lav',definition:'Negativ afvigelse: vejrudsigt lavere end måling.',color:'#196f85'}
+  };
+  function validKpiPreferences(value,colors=false){
+    return value===undefined||!!value&&typeof value==='object'&&!Array.isArray(value)&&Object.entries(value).every(([k,v])=>Object.hasOwn(kpiCatalog,k)&&typeof v==='string'&&(colors?!!kpiCatalog[k].color&&/^#[0-9a-f]{6}$/i.test(v):v.trim()===v&&v.length>=2&&v.length<=80));
+  }
+  function kpiLabel(key,settings){return settings?.kpiTerms?.[key]??kpiCatalog[key]?.label??key;}
+  const windAlertDefaults={measured:7.1,forecast:7.0};
+  function validWindAlertLimit(v){return Number.isFinite(v)&&v>=0&&v<=100;}
+  function windAlertStatus(actual,rows,settings,now=Date.now()){
+    const measuredLimit=settings?.windAlertMeasured??windAlertDefaults.measured,forecastLimit=settings?.windAlertForecast??windAlertDefaults.forecast;
+    const age=now-Date.parse(actual?.observedAt);
+    const measured=Number.isFinite(actual?.speed)&&age>=0&&age<=3600000?actual.speed:null;
+    const future=(rows??[]).filter(r=>r.at>=now&&Number.isFinite(r.wind));
+    const peak=future.length?future.reduce((a,b)=>a.wind>=b.wind?a:b):null;
+    return {measured,measuredLimit,peak,forecastLimit,coverage:future.length,measuredExceeded:measured!==null&&measured>measuredLimit,forecastExceeded:!!peak&&peak.wind>forecastLimit};
+  }
+  function cleanUnderwayDmiWind(rows){
+    if(rows===undefined||rows===null)return [];
+    if(!Array.isArray(rows)||rows.length>1000)throw Error('Ugyldige DMI-målinger undervejs.');
+    const unique=new Map();
+    for(const row of rows){
+      const m=cleanMeasurement(row,0,100);if(!m)throw Error('Ugyldig DMI-måling undervejs.');
+      unique.set(m.stationId+'|'+Date.parse(m.observedAt),m);
+    }
+    return [...unique.values()].sort((a,b)=>Date.parse(a.observedAt)-Date.parse(b.observedAt));
+  }
+  function addUnderwayDmiWind(rows,actual){
+    if(!actual)return cleanUnderwayDmiWind(rows);
+    return cleanUnderwayDmiWind([...(rows??[]),{...actual,value:actual.speed}].slice(-1000));
+  }
   function cleanStationId(v){if(v===undefined||v===null||v==='')return '';if(typeof v!=='string'||!/^[-a-zA-Z0-9_]{1,30}$/.test(v))throw Error('Ugyldig vindstation.');return v;}
   function cleanPeakWind(m){
     if(m===null||m===undefined)return null;const p=cleanMeasurement(m,0,100);
@@ -629,6 +688,7 @@ const GraceLog = (() => {
     out.harbourPosition=cleanHarbourPosition(raw.harbourPosition);
     out.departureForecast=cleanDepartureForecast(raw.departureForecast);
     if(raw.underwayForecast)out.underwayForecast=cleanDepartureForecast(raw.underwayForecast);
+    const underwayWind=cleanUnderwayDmiWind(raw.underwayDmiWind);if(underwayWind.length)out.underwayDmiWind=underwayWind;
     const speeds=cleanSpeedObservations(raw.speedObservations,out.depart,out.arrive);
     if(speeds.length)out.speedObservations=speeds;
     if(raw.originalDepartureForecast)out.originalDepartureForecast=cleanDepartureForecast(raw.originalDepartureForecast);
@@ -859,5 +919,5 @@ const GraceLog = (() => {
   }
   csvColumns.push(['Steder undervejs','routePointsText'],['Højeste loggede bådfart (kn)','topBoatSpeed'],['Egne målinger (alle felter)','allManualMeasurements']);
   function csv(list){return '\uFEFF'+[csvColumns.map(c=>csvCell(c[0])).join(';'),...list.map(e=>csvColumns.map(c=>csvCell(csvValue(e,c[1]))).join(';'))].join('\r\n');}
-  return {fields,textFields,numFields,clean,topBoatSpeed,manualRows,projectManualRows,cleanManualRows,measurementRecords,withoutMeasurement,cleanRoutePoints,cleanDepartureChecks,departureCheckKeys,cleanRefuels,refuelLedger,cleanDepartureForecast,forecastComparison,comparableForecast,forecastAccuracy,forecastSortMetric,forecastSortSpec,archiveRunAt,archiveForecastCutoff,archiveForecastCycle,cleanWindHistory,windHistoryBounds,fullTripHourBounds,isFullTripHour,tripHistoryPoints,windHistoryMax,tripMeanWind,ownWindMs,observationMs,ownWindObservations,maximumObservation,cleanWindObservation,plottedObservations,danishUtc,danishUtcChoices,danishLocalTime,fullEndBalance,tripFuelBalance,fuelCalibration,tripQuality,decode,backup,merge,aggregate,filterTrips,logDateSearch,tripSortValue,csv,localDateValid,elapsedHours,cleanRoster,cleanStandaloneNotes,cleanHarbourPosition,nameKey,calculatedFuel,tankBalance,windClass,latestMeterTrip,latestFuelTrip,latestSavedTrip,chronological,previousTrip,fuelCarry,inferCarry,recalculate};
+  return {fields,textFields,numFields,clean,topBoatSpeed,manualRows,projectManualRows,cleanManualRows,measurementRecords,withoutMeasurement,cleanRoutePoints,cleanDepartureChecks,departureCheckKeys,cleanRefuels,refuelLedger,cleanDepartureForecast,kpiCatalog,validKpiPreferences,kpiLabel,windAlertDefaults,validWindAlertLimit,windAlertStatus,cleanUnderwayDmiWind,addUnderwayDmiWind,forecastComparison,comparableForecast,forecastAccuracy,forecastSortMetric,forecastSortSpec,archiveRunAt,archiveForecastCutoff,archiveForecastCycle,cleanWindHistory,windHistoryBounds,fullTripHourBounds,isFullTripHour,tripHistoryPoints,windHistoryMax,tripMeanWind,ownWindMs,observationMs,ownWindObservations,maximumObservation,cleanWindObservation,plottedObservations,danishUtc,danishUtcChoices,danishLocalTime,fullEndBalance,tripFuelBalance,fuelCalibration,tripQuality,decode,backup,merge,aggregate,filterTrips,logDateSearch,tripSortValue,csv,localDateValid,elapsedHours,cleanRoster,cleanStandaloneNotes,cleanHarbourPosition,nameKey,calculatedFuel,tankBalance,windClass,latestMeterTrip,latestFuelTrip,latestSavedTrip,chronological,previousTrip,fuelCarry,inferCarry,recalculate};
 })();
