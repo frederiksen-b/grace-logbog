@@ -282,6 +282,10 @@ Foretrukket positionsformat|Preferred position format
 Grader og decimalminutter (DMM)|Degrees and decimal minutes (DMM)
 Decimalgrader (DD)|Decimal degrees (DD)
 Gem logbogsindstillinger|Save logbook settings
+Gem indstillinger|Save settings
+Ingen ikke-gemte ændringer.|No unsaved changes.
+Du har ikke-gemte ændringer.|You have unsaved changes.
+Gemt. Alle ændringer er gemt.|Saved. All changes have been saved.
 Menuvisning|Menu behaviour
 Tid menuen står åben (sek.)|Time menu stays open (sec.)
 Fold ud efter inaktivitet (sek.)|Expand after inactivity (sec.)
@@ -1342,10 +1346,5 @@ Vælg kurs efter sikker manøvrering, farvand og sø; undgå utilsigtet bomning.
   }finally{observe();}
  });
  render(null);
- for(const [id,key] of [['app-language','language'],['app-display','display']]){
-  const el=document.getElementById(id);el?.addEventListener('change',()=>{
-   try{apply({...prefs,[key]:el.value});window.dispatchEvent(new Event('grace:preferences-changed'));}
-   catch{el.value=prefs[key];alert('Indstillingen kunne ikke gemmes / Preference could not be saved.');}
-  });
- }
+ // The common Settings save action validates and persists these controls.
 })(globalThis);
