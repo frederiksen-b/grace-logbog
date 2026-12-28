@@ -317,6 +317,19 @@ const eventually=async (fn,msg,timeout=20000)=>{
   assert.match(await evaluate('document.querySelector(".analysis-comparison-coverage").textContent'),/Sammenlignede timer:/);
   assert.equal(metrics.redundantSummary,0);
   console.log('PASS wind analysis cards and hourly error detail identify measurement source and actual versus forecast values');
+  const hourlyModes=await evaluate(`(()=>{
+   const panel=document.querySelector('.hourly-error-panel'),q=s=>panel.querySelector(s),snapshot=()=>({mode:panel.dataset.errorMode,pressed:q('.hourly-error-hour[aria-pressed=true]').textContent,refs:[...panel.querySelectorAll('.hourly-error-ref')].map(r=>[r.dataset.reference,Number(r.dataset.value)]),negative:panel.querySelectorAll('.hourly-error-bar[data-sign=negative]').length,detail:q('.hourly-error-detail').textContent});
+   const signed=snapshot();q('[data-hourly-error-mode=absolute]').click();const abs=snapshot();
+   q('[data-hourly-error-mode=max-signed]').click();const max=snapshot();q('[data-hourly-error-mode=signed]').click();
+   return {signed,abs,max};
+  })()`);
+  assert.equal(hourlyModes.signed.mode,'signed');assert.equal(hourlyModes.abs.mode,'absolute');assert.equal(hourlyModes.max.mode,'max-signed');
+  assert.ok(hourlyModes.signed.negative>0&&hourlyModes.max.negative>0);assert.equal(hourlyModes.abs.negative,0);
+  assert.equal(hourlyModes.abs.pressed,hourlyModes.signed.pressed);assert.equal(hourlyModes.max.pressed,hourlyModes.signed.pressed);
+  for(const mode of [hourlyModes.signed,hourlyModes.abs,hourlyModes.max])assert.equal(mode.refs.length,2);
+  assert.ok(hourlyModes.signed.refs.every(r=>r[1]<0));assert.ok(hourlyModes.abs.refs.every(r=>r[1]>0));assert.ok(hourlyModes.max.refs.every(r=>r[1]<0));
+  assert.match(hourlyModes.abs.detail,/Absolut afvigelse/);assert.ok(hourlyModes.max.detail.includes('−1,9 m/s')||hourlyModes.max.detail.includes('-1,9 m/s'));
+  console.log('PASS individual voyage error modes use matching signed or absolute bars and reference values while retaining the selected hour');
   const annualLinks=await evaluate(`(()=>{
    const q=s=>document.querySelector(s),chart=q('#annual-forecast-chart'),bars=q('#annual-forecast-chart-bars'),snapshot=()=>({year:q('#stats-year').value,mode:chart.dataset.errorMode,month:bars.dataset.selectedPeriod,visible:!q('#view-stats').hidden,detail:q('#annual-forecast-chart-detail').textContent,legend:q('#annual-forecast-chart-legend').textContent,negative:!!bars.querySelector('button[value="08"] .annual-forecast-chart-pair [data-negative]')});
    q('#stats-year').value='all';
@@ -371,14 +384,14 @@ const eventually=async (fn,msg,timeout=20000)=>{
    q('.weekday-select').click();const monday=ids('.weekday-trip-list button');
    q('#annual-weekdays .annual-activity-header button').click();const all=ids('.weekday-trip-list button');
    q('#year-stats [data-kpi-month="6"]').click();const kpi=q('#annual-kpi-count button.annual-trip-link');kpi.click();const link=q('#detail-dialog').open;q('#finish-detail').click();
-   q('#annual-forecast-chart-bars button[value="07"]').click();const period=q('#insight-period').textContent,coverage=q('#insight-coverage').textContent;
+   q('#annual-forecast-chart-bars button[value="07"]').click();const period=q('#annual-forecast-chart-detail').textContent,removed=!q('#forecast-breakdown');
    q('#annual-forecast-drill').click();q('#annual-forecast-chart-bars button[value="chart-a"]').click();q('#annual-forecast-drill').click();const hours=q('#annual-forecast-chart-detail .hourly-error-table')!==null;
    const windDots=document.querySelectorAll('#annual-speed-wind-line .annual-speed-wind-dot').length;
    q('#annual-speed-bars button:nth-child(7)').click();const windDetail=q('#annual-speed-detail').textContent;
-   return {july,monday,all,link,period,coverage,hours,windDots,windDetail};
+   return {july,monday,all,link,period,removed,hours,windDots,windDetail};
   })()`);
   assert.deepEqual(annual.july,['chart-b','chart-a']);assert.deepEqual(annual.monday,['chart-b']);assert.deepEqual(annual.all,['chart-c','chart-b','chart-a']);assert.equal(annual.link,true);
-  assert.match(annual.period,/juli 2026/);assert.match(annual.coverage,/4 sammenlignede timer/);assert.equal(annual.hours,true);assert.equal(annual.windDots,2);assert.match(annual.windDetail,/4,7 m\/s/);assert.match(annual.windDetail,/Teststation/);
+  assert.match(annual.period,/juli 2026/i);assert.ok(annual.removed);assert.equal(annual.hours,true);assert.equal(annual.windDots,2);assert.match(annual.windDetail,/4,7 m\/s/);assert.match(annual.windDetail,/Teststation/);
   console.log('PASS annual historical wind, monthly weekday selection, trip links, forecast drilldown and measured 10-minute wind line');
   const periodWind=await evaluate(`(()=>{
     const host=document.querySelector('#annual-wind-metrics'),get=(metric,kind)=>host.querySelector('.analysis-kpis[data-metric="'+metric+'"] [data-kind="'+kind+'"]').textContent;

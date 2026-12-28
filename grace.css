@@ -2096,3 +2096,13 @@ button.forecast-reference::before{width:18px;height:0;border-top:2px dashed var(
  .shell:not(.is-sidebar-collapsed) .sidebar-head:has(#mobile-sailing-nav:not([hidden])){flex-wrap:wrap}
  .shell:not(.is-sidebar-collapsed) #mobile-sailing-nav:not([hidden]){flex:1 0 100%;margin-left:0}
 }
+
+/* Three consistent error modes for the individual voyage comparison. */
+.hourly-error-modes{margin:8px 0}
+.hourly-error-panel[data-error-mode=absolute] .hourly-error-bars{background:linear-gradient(to bottom,transparent calc(50% - .5px),var(--line) calc(50% - .5px),var(--line) calc(50% + .5px),transparent calc(50% + .5px))}
+.hourly-error-panel[data-error-mode=absolute] .hourly-error-bar[data-sign=positive]{bottom:0}
+.hourly-error-reference{position:absolute;inset:0;pointer-events:none;z-index:2;overflow:hidden}
+.hourly-error-ref{position:absolute;left:0;right:0;border-top:1.5px dashed currentColor;opacity:.95}
+.hourly-error-ref.wind{color:var(--kpi-mean)}
+.hourly-error-ref.gust{color:var(--kpi-gust);border-top-style:dotted}
+.hourly-error-ref[style*="top: 100%"]{transform:translateY(-1.5px)}
