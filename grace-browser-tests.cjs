@@ -82,6 +82,13 @@ const eventually=async (fn,msg,timeout=20000)=>{
   await checkBanner('Logbook at 1440px');
   // The actual browser must preserve select values and local records when changing UI language.
   await evaluate('document.querySelector("nav [data-view=help]").click()');
+  await eventually(()=>evaluate('document.querySelector("#update-latest").textContent==="'+version+'"'),'Latest release metadata missing');
+  assert.equal(await evaluate('document.querySelector("#update-release-date").textContent'),JSON.parse(fs.readFileSync(path.join(root,'release.json'),'utf8')).released.split('-').reverse().join('.'));
+  assert.equal(await evaluate('document.querySelector(".backup-matrix th:last-child").textContent'),'Firebase');
+  assert.ok(await evaluate('document.querySelector(".architecture-map").querySelectorAll(".arch-node").length>=8'));
+  assert.equal(await evaluate('document.querySelector("#app-shell").classList.contains("is-sidebar-collapsed")'),true);
+  await evaluate('document.querySelector("#app-shell>aside").click()');
+  assert.equal(await evaluate('document.querySelector("#app-shell").classList.contains("is-sidebar-collapsed")'),false);
   const modeBefore=await evaluate('document.querySelector("#import-mode").value');
   await evaluate('(()=>{const e=document.querySelector("#app-language");e.value="en";e.dispatchEvent(new Event("change"))})()');
   await eventually(()=>evaluate('document.documentElement.lang==="en" && document.querySelector("#view-help h1").textContent==="About Grace Companion"'),'English language not applied');
@@ -162,6 +169,19 @@ const eventually=async (fn,msg,timeout=20000)=>{
    assert.ok(emergency.scroll<=emergency.client+1 && emergency.right<=emergency.viewport+1,'Emergency button clips at '+width+': '+JSON.stringify(emergency));
   }
   await call('Emulation.setDeviceMetricsOverride',{width:1440,height:900,deviceScaleFactor:1,mobile:false});
+  await click('cockpit-wind-add');
+  await evaluate(`(()=>{const wind=document.querySelector('#quick-wind-speed'),gust=document.querySelector('#quick-wind-gust');wind.value='6';gust.value='5';document.querySelector('#quick-wind-unit').value='ms';gust.dispatchEvent(new Event('input',{bubbles:true}));})()`);
+  assert.equal(await evaluate('document.querySelector("#quick-gust-validation").hidden'),false);
+  await evaluate('document.querySelector("#quick-wind-form").requestSubmit()');
+  assert.equal(await evaluate('document.querySelector("#quick-wind-dialog").open'),true);
+  assert.match(await evaluate('document.querySelector("#quick-wind-error").textContent'),/Vindstødet må ikke/);
+  assert.equal((await read()).entries[0].manualMeasurements?.length||0,0);
+  await evaluate(`(()=>{const unit=document.querySelector('#quick-wind-unit');unit.value='kn';unit.dispatchEvent(new Event('change',{bubbles:true}));})()`);
+  assert.equal(await evaluate('document.querySelector("#quick-gust-validation").hidden'),true,'6 knots is less than a 5 m/s gust');
+  await click('quick-wind-cancel');
+  assert.equal(await evaluate('document.querySelector("#quick-wind-dialog").open'),false);
+  assert.ok(await evaluate('document.querySelector("#cockpit-points .route-step").textContent.includes("°")'),'Departure should show coordinates');
+  console.log('PASS gust validation and conversion, departure coordinates, current release metadata and blank sidebar expansion');
   await click('cockpit-finish');
   await click('trip-save');
   await eventually(async()=>{const data=await read();return data?.entries?.length===1&&!data.entries[0].quickActive&&!!data.entries[0].arrive;},'Finish voyage was not saved: '+await evaluate('document.querySelector("#form-error").textContent'),5000);

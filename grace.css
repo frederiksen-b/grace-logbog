@@ -1758,3 +1758,78 @@ button.forecast-reference::before{width:18px;height:0;border-top:2px dashed var(
  .cockpit-actions button{min-width:0;min-height:54px;padding-inline:8px;grid-column:auto}
  .cockpit-actions .cockpit-emergency{grid-column:1/-1;font-size:1rem;overflow-wrap:normal;hyphens:none}
 }
+
+/* 3.9.1: compare storage choices, and keep the two backup cards together. */
+.data-grid .project-backup-panel{grid-column:auto}
+.backup-matrix tbody th{font-weight:500;background:transparent;min-width:145px}
+.backup-matrix thead th:not(:first-child),.backup-matrix tbody td{text-align:center}
+.backup-matrix .backup-ja{color:var(--green);font-weight:650}
+.backup-matrix .backup-nej{color:var(--muted)}
+.backup-purpose{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:10px;margin-top:16px}
+.backup-purpose>div{border:1px solid var(--line);border-radius:8px;padding:12px}
+.backup-purpose p{margin:5px 0 0}
+.release-info{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:8px;margin:12px 0}
+.release-info>div{border:1px solid var(--line);padding:10px;border-radius:8px}
+.release-info dt{font-size:.8rem;color:var(--muted)}.release-info dd{margin:5px 0 0;font-weight:650}
+.architecture-figure{margin:16px 0}.architecture-scroll{overflow-x:auto;border:1px solid var(--line);border-radius:10px;background:var(--white)}
+.architecture-map{display:block;width:100%;min-width:760px;height:auto;color:var(--deep);font-family:system-ui,sans-serif}
+.architecture-map .arch-area{fill:var(--bg);stroke:var(--line);stroke-dasharray:6 4}
+.architecture-map .arch-area.private{fill:var(--night-surface-edf5f7,#edf5f7)}
+.architecture-map .arch-node rect{fill:var(--white);stroke:var(--line)}
+.architecture-map .arch-node.primary-node rect{stroke:var(--blue);stroke-width:2}
+.architecture-map .arch-node use{stroke:var(--blueDark);stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round;fill:none}
+.architecture-map .arch-arrow{fill:none;stroke:currentColor;stroke-width:1.8}
+.architecture-map .arch-arrow.private-line{stroke-dasharray:5 3}
+.architecture-map .arch-heading{font-size:15px;font-weight:700;fill:var(--heading)}
+.architecture-map .arch-label{font-size:13px;fill:var(--ink)}
+.architecture-map .arch-caption{font-size:11.5px;fill:var(--deep)}
+.architecture-map .arch-area-label{font-size:13px;font-weight:650;fill:var(--deep)}
+.architecture-figure figcaption{font-size:.82rem;color:var(--muted);margin:7px 0}
+.tech-explainer{display:grid;gap:6px;margin:12px 0 20px}
+/* Both values live in a single, equal-height strip outside the count axis. */
+.start-wind-marker-band{height:31px;border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:0;margin-top:3px;display:block}
+.start-wind-x-marker{top:3px;height:24px;border-left-width:4px}
+.start-wind-x-marker.forecast{border-left-width:4px}
+.start-wind-comparison-key{display:grid;gap:7px}
+.wind-key-group{display:flex;flex-wrap:wrap;gap:6px 16px;align-items:center}
+.wind-key-group span{display:inline-flex;align-items:center;gap:4px}
+.start-wind-comparison-key span::before{flex:0 0 auto}
+.start-wind-comparison-key .historic-forecast-key::before{height:8px;width:10px}
+.start-wind-comparison-key .measured-key::before,.start-wind-comparison-key .forecast-key::before{height:16px;margin-block:0}
+/* Recent-place controls use both columns in every shared place/time picker. */
+.place-time-row>.recent-places{grid-column:1/-1;min-width:0;margin:0}
+.recent-places .recent-list{display:flex;flex-wrap:wrap;gap:7px}
+.gust-validation{color:var(--red);font-weight:650}
+[aria-invalid=true]{border-color:var(--red)!important}
+@media(min-width:761px){#trip-dialog:has(#trip-form[data-fold-sections="true"]){width:min(980px,calc(100vw - 48px));max-width:calc(100vw - 48px)}}
+#trip-motor-section .own-wind-time input,#trip-motor-section #underway-hours,#trip-motor-section #underway-minutes{max-width:160px}
+.shell.is-sidebar-collapsed>aside{cursor:pointer}
+.shell.is-sidebar-collapsed>aside :is(button,a){cursor:pointer}
+/* Shared chronological rows: each entry has its own grid row, even across columns. */
+.cockpit-timeline .cockpit-records{grid-template-columns:repeat(2,minmax(0,1fr));align-items:stretch;gap:7px 14px}
+.cockpit-timeline .cockpit-records>.panel,.cockpit-timeline #cockpit-observations,.cockpit-timeline #cockpit-points{display:contents}
+.cockpit-timeline #cockpit-wind-heading{grid-column:1;grid-row:1;align-self:center}
+.cockpit-timeline .cockpit-route>.panel-top{grid-column:2;grid-row:1;align-self:center;gap:5px;flex-wrap:wrap}
+.cockpit-timeline :is(.cockpit-observation,.route-step){grid-row:var(--timeline-row);min-width:0;padding:10px;border:1px solid var(--line);border-radius:8px;background:var(--white);align-self:stretch;display:grid;gap:5px;margin:0;align-content:start}
+.cockpit-timeline .cockpit-observation{grid-column:1}
+.cockpit-timeline .route-step{grid-column:2}
+.cockpit-timeline .timeline-distance{color:var(--blueDark);margin:0}
+.cockpit-timeline .timeline-empty{grid-column:1;grid-row:2}
+.cockpit-timeline .gps-accuracy-info{grid-column:1/-1;grid-row:auto}
+@media(max-width:650px){
+ .cockpit-timeline .cockpit-records{grid-template-columns:minmax(0,1fr);gap:8px}
+ .cockpit-timeline #cockpit-wind-heading{display:none}
+ .cockpit-timeline .cockpit-route>.panel-top{grid-column:1;grid-row:1}
+ .cockpit-timeline .cockpit-observation,.cockpit-timeline .route-step{grid-column:1}
+ .cockpit-timeline .timeline-empty{grid-row:auto}
+ .cockpit-timeline .route-step::before,.cockpit-timeline .cockpit-observation::before{font-size:.72rem;color:var(--muted);font-weight:650}
+ :root[lang=da] .cockpit-timeline .route-step::before{content:"Sted"}
+ :root[lang=da] .cockpit-timeline .cockpit-observation::before{content:"Egen måling"}
+ :root[lang=en] .cockpit-timeline .route-step::before{content:"Place"}
+ :root[lang=en] .cockpit-timeline .cockpit-observation::before{content:"Onboard reading"}
+}
+/* Night: regular text and chart UI follow the warm night palette; preserve map imagery. */
+:root[data-display=night] :is(.guide-card,.backup-matrix,.release-info,.timeline-distance,.cockpit-timeline,.start-wind-distribution){color:var(--ink)}
+:root[data-display=night] :is(.backup-matrix tbody th,.backup-matrix th,.guide-steps,.release-info dd,.architecture-figure,.start-wind-comparison-key){color:var(--ink)}
+:root[data-display=night] .architecture-map{color:var(--deep)}
+:root[data-display=night] .start-wind-overview{--start-wind-measured:#73c7d7;--start-wind-forecast:#ef9c72}
