@@ -123,11 +123,12 @@ const GraceDmi=(()=>{
     if(station)currentStationNames.set(id,{name:label,at:t});
     return label;
    };
-   const toReading=async c=>c?{value:c.x.value,stationId:c.x.stationId,stationName:await name(c),distanceKm:Math.min(40,Math.round(c.d*10)/10),observedAt:c.x.observed}:null;
+   const fetchedAt=new Date().toISOString();
+   const toReading=async c=>c?{value:c.x.value,stationId:c.x.stationId,stationName:await name(c),distanceKm:Math.min(40,Math.round(c.d*10)/10),observedAt:c.x.observed,fetchedAt}:null;
    const [w,g,directions]=await Promise.all([toReading(mean),toReading(gust),mean&&options.direction!==false?query('observation',{stationId:mean.x.stationId,parameterId:'wind_dir',datetime:mean.x.observed,limit:'10'},signal).catch(()=>[]):[]]);
    if(signal?.aborted)throw new DOMException('Afbrudt','AbortError');
    const direction=mean?directions.find(f=>f.properties?.stationId===mean.x.stationId&&f.properties?.parameterId==='wind_dir'&&Date.parse(f.properties.observed)===mean.at&&Number.isFinite(f.properties.value)&&f.properties.value>=0&&f.properties.value<=360)?.properties.value??null:null;
-   return {speed:w?.value??null,direction,stationId:w?.stationId??null,stationName:w?.stationName??null,distanceKm:w?.distanceKm??null,observedAt:w?.observedAt??null,gust:g,meanReason};
+   return {speed:w?.value??null,direction,stationId:w?.stationId??null,stationName:w?.stationName??null,distanceKm:w?.distanceKm??null,observedAt:w?.observedAt??null,fetchedAt:w?.fetchedAt??null,gust:g,meanReason};
  }
  async function windHistory(station,depart,arrive,signal,previous=null,fillOnly=false){
    const bounds=GraceLog.windHistoryBounds(depart,arrive);

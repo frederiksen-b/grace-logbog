@@ -307,7 +307,7 @@ const GraceLog = (() => {
       typeof m.stationName!=='string'||m.stationName.length>120||
       typeof m.observedAt!=='string'||m.observedAt.length>40||!Number.isFinite(Date.parse(m.observedAt)))
       throw Error('Ugyldig DMI-observation.');
-    return {value:m.value,distanceKm:m.distanceKm,stationId:m.stationId,stationName:m.stationName,observedAt:m.observedAt};
+    return {value:m.value,distanceKm:m.distanceKm,stationId:m.stationId,stationName:m.stationName,observedAt:m.observedAt,...(typeof m.fetchedAt==='string'&&m.fetchedAt.length<=40&&Number.isFinite(Date.parse(m.fetchedAt))?{fetchedAt:m.fetchedAt}:{})};
   }
   // Personal alert limits, not operational safety limits.
   // Stable semantic keys: display labels/colors are preferences, never calculation inputs.
