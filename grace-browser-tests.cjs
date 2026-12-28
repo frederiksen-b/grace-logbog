@@ -124,6 +124,22 @@ const eventually=async (fn,msg,timeout=20000)=>{
     void call('Page.handleJavaScriptDialog',{accept:approved}).catch(error=>exceptions.push(error.message));
    }
   });
+  // Local draft is explicitly restored after a real offline reload; no new
+  // voyage is saved until the user commits the form.
+  await click('quick-trip-btn');
+  await evaluate(`(()=>{const e=document.getElementById('from');e.value='Roskilde Marina';e.dispatchEvent(new Event('input',{bubbles:true}));})()`);
+  await eventually(()=>evaluate('!!JSON.parse(localStorage.getItem("Grace.Companion.Work.v1.drafts")||"[]").find(r=>r.key==="start:new")'),'Draft not captured');
+  await call('Page.navigate',{url:origin+'/?draft-smoke=1'});
+  await eventually(()=>evaluate('document.readyState==="complete" && location.search==="?draft-smoke=1" && !document.querySelector("#view-log").hidden'),'Draft reload failed');
+  await click('quick-trip-btn');
+  await eventually(()=>evaluate('!document.querySelector("#trip-draft-box").hidden && !document.querySelector("#trip-draft-restore").disabled'),'Draft restore not offered');
+  await click('trip-draft-restore');
+  assert.equal(await evaluate('document.querySelector("#from").value'),'Roskilde Marina');
+  assert.equal((await read()).entries.length,0);
+  await click('cancel-form');
+  await eventually(()=>evaluate('!document.querySelector("#trip-dialog").open'),'Draft cancel did not close');
+  assert.equal(await evaluate('JSON.parse(localStorage.getItem("Grace.Companion.Work.v1.drafts")||"[]").length'),0);
+  console.log('PASS local draft recovery across an actual offline reload, cancellation and no implicit data write');
   await click('quick-trip-btn');
   await click('trip-save');
   await eventually(async()=>{const data=await read();return data?.entries?.length===1&&data.entries[0].quickActive;},'Start voyage was not saved: '+await evaluate('document.querySelector("#form-error").textContent'),5000);
