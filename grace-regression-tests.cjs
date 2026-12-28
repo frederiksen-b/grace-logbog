@@ -65,6 +65,18 @@ if(process.argv.includes('--clock')){
  const cancel=G.forecastAccuracy(trip,full.slice(0,2).map((r,i)=>({...r,wind:i?1:5,measuredWind:3})));
  assert.equal(cancel.wind.count,2);assert.equal(cancel.wind.predictedMean,3);assert.equal(cancel.wind.actualMean,3);assert.equal(cancel.wind.mean,2);assert.equal(cancel.wind.bias,0);
  console.log('PASS only complete hours contribute to forecast statistics');
+ const biasContext={fixed1:n=>n.toLocaleString('da-DK',{minimumFractionDigits:1,maximumFractionDigits:1})};vm.createContext(biasContext);
+ vm.runInContext(block('function forecastBiasText(', 'function forecastMeanErrorText('),biasContext);
+ const bias=biasContext.forecastBiasText;
+ assert.equal(bias(.8),'DMI-vejrudsigten var i gns. 0,8 m/s for høj');
+ assert.equal(bias(-3,false),'DMI-vejrudsigten var 3,0 m/s for lav');
+ assert.equal(bias(3,false,true),'The DMI forecast was 3,0 m/s too high');
+ assert.match(bias(.001,false),/hverken for høj eller for lav/);
+ assert.equal(bias(NaN),'–');
+ // The unchanged sync consumer's historical module URL resolves to the current offline asset.
+ let dependencyResult;handlers.fetch({request:{method:'GET',mode:'cors',url:scope+'grace-register-sync.mjs?v=20261228-100'},respondWith:p=>dependencyResult=p});
+ assert.equal(await dependencyResult,cache);assert.match(fetches.at(-1),/grace-register-sync\.mjs\?v=20261228-105/);
+ console.log('PASS consistent forecast deviation wording and retained register-module offline dependency');
  // Use identical historical records for chart counts and voyage drill-down.
  const histogramContext={GraceLog:G};vm.createContext(histogramContext);
  vm.runInContext(block('function historicWindComparison(', 'function showHistoricWindTrips('),histogramContext);

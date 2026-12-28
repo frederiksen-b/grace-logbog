@@ -77,6 +77,41 @@ const eventually=async (fn,msg,timeout=20000)=>{
    await eventually(()=>evaluate('!document.querySelector("#view-'+name+'").hidden'),name+' view did not open');
    await checkBanner(name+' at 390px');
   }
+  // Render the actual conflict comparison with synthetic data (no Firebase reads/writes).
+  // Use the same historical import URL as the unchanged sync consumer. Exercise
+  // the plan -> original renderer -> enhanced renderer path and original buttons.
+  await evaluate(`(async()=>{document.querySelector('nav [data-view=data]').click();
+    const {planFull}=await import('/grace-register-sync.mjs?v=20261228-100');
+    const root=document.querySelector('#trip-sync-conflicts'),a={id:'port',name:'Holbæk Marina',lat:55.7,deleted:false};
+    const local=[a],remote=[{...a,lat:55.71},{id:'test',name:'Test <img src=x>',deleted:false}];
+    const plan=await planFull({before:{trips:[],deletions:new Map(),registers:{portChanges:local}},
+     cloud:new Map(),documents:new Map(),remoteRegisters:new Map([['portChanges',{value:remote,time:'fake'}]]),
+     tripBaseline:new Map(),registerBaseline:new Map([['portChanges','old']]),uid:'fake',choices:new Map(),tripSignature:async()=>null,planTrip:()=>null});
+    if(plan.conflicts.length!==1)throw Error('Missing fixture conflict');
+    const section=document.createElement('details'),title=document.createElement('summary');title.textContent='Vælg version · Havne og steder';section.append(title);section.open=true;
+    window.graceTestConflictChoice=null;
+    for(const [side,value] of [['local',local],['remote',remote]]){
+     const row=document.createElement('div'),detail=document.createElement('details'),raw=document.createElement('pre'),button=document.createElement('button');raw.textContent=JSON.stringify(value);detail.append(raw);button.textContent=side;button.addEventListener('click',()=>{window.graceTestConflictChoice=[plan.conflicts[0].id,side]});row.append(detail,button);section.append(row);
+    }
+    root.replaceChildren(section);
+  })()`);
+  await eventually(()=>evaluate('document.querySelectorAll("#trip-sync-conflicts .sync-conflict-record").length===2'),'Conflict display integration did not enhance original renderer');
+  await evaluate('document.querySelectorAll("#trip-sync-conflicts .sync-conflict-record").forEach(d=>d.open=true)');
+  await eventually(()=>evaluate('document.querySelectorAll("#trip-sync-conflicts .sync-conflict-field").length>=2'),'Conflict field details not rendered');
+  assert.match(await evaluate('document.querySelector("#trip-sync-conflicts").textContent'),/Kun online/);
+  assert.match(await evaluate('document.querySelector("#trip-sync-conflicts").textContent'),/Test <img src=x>/);
+  assert.equal(await evaluate('document.querySelectorAll("#trip-sync-conflicts pre,#trip-sync-conflicts img").length'),0);
+  assert.match(await evaluate('document.querySelector("#trip-sync-conflicts").textContent'),/55,71/);
+  const conflictFits=()=>evaluate('(()=>{const root=document.querySelector("#trip-sync-conflicts"),r=root.getBoundingClientRect();return r.width>0&&root.scrollWidth<=root.clientWidth+1&&[...root.querySelectorAll("button")].every(e=>e.getBoundingClientRect().right<=r.right+1&&e.getBoundingClientRect().height>=44)})()');
+  assert.ok(await conflictFits(),'Conflict comparison overflows at 390px');
+  await call('Emulation.setDeviceMetricsOverride',{width:1280,height:900,deviceScaleFactor:1,mobile:false});
+  await eventually(conflictFits,'Conflict comparison overflows or has undersized buttons on desktop');
+  await call('Emulation.setDeviceMetricsOverride',{width:320,height:740,deviceScaleFactor:1,mobile:true});
+  await eventually(conflictFits,'Conflict comparison overflows or has undersized buttons at 320px');
+  await evaluate('document.querySelector("#trip-sync-conflicts .sync-conflict-choices button:last-child").click()');
+  assert.deepEqual(await evaluate('window.graceTestConflictChoice'),['register:portChanges','remote']);
+  await evaluate('document.querySelector("#trip-sync-conflicts").replaceChildren();delete window.graceTestConflictChoice;document.querySelector("nav [data-view=log]").click()');
+  console.log('PASS real Chromium: readable conflicts at 320px, 390px and desktop; safe text rendering and explicit choice');
   await call('Emulation.setDeviceMetricsOverride',{width:320,height:740,deviceScaleFactor:1,mobile:true});
   await checkBanner('Logbook at 320px');
   await call('Emulation.setDeviceMetricsOverride',{width:1440,height:900,deviceScaleFactor:1,mobile:false});
@@ -224,6 +259,11 @@ const eventually=async (fn,msg,timeout=20000)=>{
   assert.match(metrics.comparisonWind,/Gns\. absolut afvigelse: 1,9 m\/s/);assert.match(metrics.comparisonWind,/DMI-vejrudsigten var i gns\. 1,9 m\/s for lav/);
   assert.match(metrics.comparisonGust,/DMI-vejrudsigten var i gns\. 1,9 m\/s for lav/);
   assert.match(metrics.comparisonWind,/ikke som forskel på gennemsnittene/);
+  for(const kind of ['Wind','Gust']){
+   assert.doesNotMatch(metrics['comparison'+kind],/\d+ sammenlignelige? time/);
+   assert.match(metrics['max'+kind],/DMI-vejrudsigten var \d+,\d m\/s for (høj|lav)/);
+  }
+  assert.match(await evaluate('document.querySelector(".analysis-comparison-coverage").textContent'),/Sammenlignede timer:/);
   assert.equal(metrics.redundantSummary,0);
   console.log('PASS wind analysis cards and hourly error detail identify measurement source and actual versus forecast values');
   await evaluate('document.querySelector("nav [data-view=stats]").click()');
