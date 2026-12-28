@@ -2937,13 +2937,13 @@ function renderHistoricWindComparison(rows,annualHost=null,trips=entries){
   const tick=el('span',minor?'tick-minor':'',fmt(index*step,0));
   tick.style.left=(index/frequencies.length*100)+'%';scale.append(tick);
  }
- axes.append(vertical,plot,scale,markerBand,el('div','start-wind-x-title',annualHost?'Vind (m/s)':'Vind (m/s) · særskilte vindmarkører'));chart.append(axisTitle,axes);host.append(chart);
+ axes.append(vertical,plot,scale,markerBand,el('div','start-wind-x-title',annualHost?'Middelvind (m/s)':'Middelvind (m/s) · aktuelle vindmarkører'));chart.append(axisTitle,axes);host.append(chart);
  const legends=el('div','start-wind-comparison-key');
  const past=el('div','wind-key-group'),current=el('div','wind-key-group');
  const item=(cls,da,en)=>{const span=el('span',cls,da);span.dataset.en=en;return span;};
  past.append(item('','DMI-målinger · '+(annualHost?'sejladser i perioden':'tidligere sejladser')+' ('+total+')','DMI observations · '+(annualHost?'voyages in period':'previous voyages')+' ('+total+')'),item('historic-forecast-key','DMI-vejrudsigter · '+(annualHost?'sejladser i perioden':'tidligere sejladser')+' ('+historicalForecasts.length+')','DMI forecasts · '+(annualHost?'voyages in period':'previous voyages')+' ('+historicalForecasts.length+')'));
- if(actual)current.append(item('measured-key','Aktuel DMI-måling · '+unit1(actual.speed,'m/s'),'Current measured wind · DMI · '+unit1(actual.speed,'m/s')));
- if(peak!==null)current.append(item('forecast-key','DMI-vejrudsigt · højeste forventede vind · '+unit1(peak,'m/s'),'Highest expected wind · DMI · '+unit1(peak,'m/s')));
+ if(actual)current.append(item('measured-key','DMI-måling · 10-minutters middelvind · '+unit1(actual.speed,'m/s'),'Current 10-minute mean · DMI · '+unit1(actual.speed,'m/s')));
+ if(peak!==null)current.append(item('forecast-key','DMI-vejrudsigt · højeste forventede middelvind · '+unit1(peak,'m/s'),'Highest expected mean wind · DMI · '+unit1(peak,'m/s')));
  legends.append(past);if(!annualHost)legends.append(current);
  const counts=el('div','start-wind-counts');
  for(const [count,label,en,records] of [[lower,'med lavere vind','with lower wind',history.filter(r=>r.value<peak)],[similar,'med samme vind','with equal wind',history.filter(r=>r.value===peak)],[higher,'med højere vind','with higher wind',history.filter(r=>r.value>peak)]]){
@@ -2953,7 +2953,7 @@ function renderHistoricWindComparison(rows,annualHost=null,trips=entries){
  }
  host.append(legends);if(peak!==null&&total){host.append(el('p','small','Afholdte sejladser sammenlignet med vejrudsigten:'),counts);}
  const info=el('details','info-box');
- info.append(el('summary','','Sammenligningsgrundlag'),el('p','small','Søjlerne viser antal tidligere sejladser i hvert vindinterval: højeste målte DMI-timemiddel og højeste gemte DMI-prognoseværdi for hele klokketimer under sejladsen. Prognosesøjler kræver prognosedata i mindst halvdelen af de hele klokketimer; manglende prognoser udelades. De to datasæt kan derfor have forskellige antal sejladser. '+total+' af '+trips.filter(trip=>trip.arrive).length+' afsluttede sejladser har DMI-målinger for mindst halvdelen af turens hele klokketimer. '+(total<5?'Få ture giver et spinkelt grundlag. ':'')+(annualHost?'':'Markørerne under vindaksen viser de to vindværdier i m/s, ikke antal sejladser. Den stiplede markør er højeste forventede vind de næste 8 timer; den fulde markør er den seneste middelvind fra DMI’s målestation (ikke nødvendigvis vinden i havnen). Vurder også vindstød, sø og forhold langs ruten.')));
+ info.append(el('summary','','Sammenligningsgrundlag'),el('p','small','Søjlerne viser antal tidligere sejladser i hvert vindinterval: højeste målte DMI-timemiddel og højeste gemte DMI-prognoseværdi for hele klokketimer under sejladsen. Prognosesøjler kræver prognosedata i mindst halvdelen af de hele klokketimer; manglende prognoser udelades. De to datasæt kan derfor have forskellige antal sejladser. '+total+' af '+trips.filter(trip=>trip.arrive).length+' afsluttede sejladser har DMI-målinger for mindst halvdelen af turens hele klokketimer. '+(total<5?'Få ture giver et spinkelt grundlag. ':'')+(annualHost?'':'Markørerne under vindaksen viser de to vindværdier i m/s, ikke antal sejladser. Den stiplede markør er højeste forventede middelvind de næste 8 timer; den fulde markør er seneste målte 10-minutters middelvind ved DMI-stationen (ikke nødvendigvis vinden i havnen). Vurder også vindstød, sø og forhold langs ruten.')));
  const drilldownHelp=el('p','small','Tryk på en søjle eller et antal for at se de tilhørende sejladser og alle vindværdier i m/s.');drilldownHelp.dataset.en='Select a bar or a count to view the corresponding voyages and all wind values in m/s.';info.append(drilldownHelp);
  host.append(info);
 }
@@ -3033,7 +3033,7 @@ function fillForecastTable(t,rows,trip=null){
  for(const row of rows){const th=el('th');th.setAttribute('scope','col');if(forecastHasThunder(row.weather))th.dataset.storm='';th.append(el('span','forecast-date',forecastDay.format(row.at)),el('span','',forecastClock.format(row.at)));mark(th,row,true);head.append(th);}
  thead.append(head);const tbody=el('tbody');
  const maxGust=Math.max(-Infinity,...rows.map(r=>r.gust).filter(Number.isFinite));
- for(const [key,label] of [['weather','Vejr'],['visibility','Sigtbarhed (m)'],['direction','Vind fra'],['wind','Vind (m/s)'],['gust','Vindstød (m/s)'],['rain','Nedbør (mm)'],['temperature','Temp. (°C)']]){
+ for(const [key,label] of [['weather','Vejr'],['visibility','Sigtbarhed (m)'],['direction','Vind fra'],['wind','Middelvind (m/s)'],['gust','Vindstød (m/s)'],['rain','Nedbør (mm)'],['temperature','Temp. (°C)']]){
   const tr=el('tr'),th=el('th','',label);th.setAttribute('scope','row');tr.append(th);
   for(const r of rows){
    const td=el('td',key==='wind'?'forecast-wind':key==='gust'?'forecast-gust':'');
@@ -3980,7 +3980,7 @@ function appendWindHistoryInfo(extras,w,dep=null,arr=null,withForecast=false,opt
  if(bounds){
   heading('Faktiske vindmålinger (fuldt optrukne kurver)');
   const measured=list();
-  measured.append(item('Målestation',w.stationName+' (målingerne ved afgang og ankomst kan dog stamme fra andre stationer og kortere perioder).'),item('Tidsrum','Punkterne på kurverne dækker den foregående klokketime. Første og sidste time kan indeholde tid før afgang eller efter ankomst og vises derfor kun som kontekst, hvis de ikke ligger helt inden for turen. De åbne diamanter står ved afgang og ankomst og viser de separate stationsmålinger i søjlegrafen (henholdsvis 10-minutters middel, højeste 10-minutters middel i de seneste 60 min. og seneste målte times vindstød). De indgår ikke som nye timeværdier. Linjerne forbinder sammenhængende timeværdier. Lyse linjer og punkter forbinder til delvise klokketimer, som ikke indgår i statistikken. Linjerne mellem punkterne viser udviklingen, ikke en særskilt måling ved afgang eller ankomst.'));
+  measured.append(item('Målestation',w.stationName+' (målingerne ved afgang og ankomst kan dog stamme fra andre stationer og kortere perioder).'),item('Tidsrum','Punkterne dækker den foregående klokketime. Lyse punkter og linjer viser delvise timer, som ikke indgår i statistikken. Åbne diamanter ved afgang og ankomst er særskilte stationsmålinger, ikke ekstra timeværdier. Linjerne forbinder sammenhængende timeværdier.'));
   info.append(measured);
  }else if(forecast){
   heading('Faktiske vindmålinger (fuldt optrukne kurver)');
@@ -3989,7 +3989,7 @@ function appendWindHistoryInfo(extras,w,dep=null,arr=null,withForecast=false,opt
  if(forecast){
   heading('Vejrudsigt (stiplede kurver)');
   const predicted=list();
-  predicted.append(item('Model','DMI HARMONIE AROME via Open-Meteo (beregnet for et modelpunkt nær afgangshavnen – et punkt i modellens beregningsnet, ikke en fysisk målestation).'),item('Datafangst','Ved afgang gemmes 8 timeværdier fra næste hele klokkeslæt (f.eks. kl. 13–20 ved afgang kl. 12.30). Ved længere sejladser eller manglende data kan op til 48 timeværdier hentes fra en modelkørsel før afgang, hvis de findes i arkivet.'));
+  predicted.append(item('Model','DMI HARMONIE AROME via Open-Meteo (beregnet for et modelpunkt nær afgangshavnen – et punkt i modellens beregningsnet, ikke en fysisk målestation).'),item('Datafangst','Ved afgang gemmes normalt 8 timeværdier fra næste hele klokkeslæt. Den opdaterede GPS-prognose undervejs overskriver ikke afgangsprognosen. Vejranalysen bruger afgangsprognosen eller en arkiveret modelkørsel fra før afgang (op til 48 timeværdier, hvis de findes).'));
   const f=options.forecast;
   if(f){
    const stamp=t=>Number.isFinite(t)?GraceDmi.localTime(new Date(t).toISOString()).replace(/,\s*/,' kl. '):'Ikke registreret';
@@ -4007,8 +4007,8 @@ function appendWindHistoryInfo(extras,w,dep=null,arr=null,withForecast=false,opt
   thead.append(header);
   for(const [key,label,actual,predicted] of [
    ['gust',term('gust'),'Højeste målte 3-sekunders vindstød i timen.','Højeste forventede vindstød 10 m over overfladen i den foregående time (ikke et målt 3-sekunders vindstød).'],
-   ['mean','Vindhastighed','Gennemsnit af typisk seks 10-minutters målinger i den foregående time.','Forventet vind 10 m over overfladen ved klokkeslættet, ikke et gennemsnit af den foregående time.'],
-   ['peak','10-min. middelvind','Højeste 10-minutters middelvind i timen.','Har ingen tilsvarende kurve i vejrudsigten.']
+   ['mean',term('mean')+' (timemiddel)','Gennemsnit af typisk seks 10-minutters målinger i den foregående time.','Forventet vind 10 m over overfladen ved klokkeslættet, ikke et gennemsnit af den foregående time.'],
+   ['peak','Højeste 10-minutters middelvind','Højeste 10-minutters middelvind i timen.','Har ingen tilsvarende kurve i vejrudsigten.']
   ]){
    const row=el('tr'),th=el('th','',label);
    th.setAttribute('scope','row');
@@ -4016,7 +4016,7 @@ function appendWindHistoryInfo(extras,w,dep=null,arr=null,withForecast=false,opt
    row.append(th,el('td','',actual),el('td','',predicted));tbody.append(row);
   }
   table.append(thead,tbody);wrap.append(table);info.append(wrap);
-  const note=el('p','help');note.append(el('em','','Bemærk: '),document.createTextNode('Afvigelser kan skyldes både selve udsigten, forskelle i målemetoder og lokale vindforhold ved havn og målestation. Sammenligningen er derfor vejledende og viser ikke nødvendigvis præcis den vind, '+GraceVessel.name+' oplevede.'));info.append(note);
+  const note=el('p','help');note.append(el('em','','Bemærk: '),document.createTextNode('Afvigelser kan skyldes selve udsigten, forskellige målemetoder og lokale vindforhold ved modelpunkt og målestation. Grafen viser afvigelser, ikke årsager, og viser ikke nødvendigvis den vind, '+GraceVessel.name+' oplevede.'));info.append(note);
  }
  if(options.compare){
   heading('Sådan læser du præcisionstallene',true);
@@ -5725,8 +5725,7 @@ function renderCombinedWindGraph(host,e,rows,priorHour=''){
  refreshSeries(true);mountWindCurve(canvas,history,series);update();
 }
 function renderHourlyErrorDetail(host,e,r,mode='signed'){
- const formatTime=t=>new Intl.DateTimeFormat('da-DK',{timeZone:'Europe/Copenhagen',hour:'2-digit',minute:'2-digit'}).format(new Date(t));
- const heading=el('strong','hourly-error-period',GraceDmi.localTime(r.at)+' · '+formatTime(r.at-3600000)+'–'+formatTime(r.at));
+ const heading=el('strong','hourly-error-period',shortWindHour(r.at));
  const table=el('table','hourly-error-table'),head=el('thead'),header=el('tr');
  for(const label of ['Vindparameter',term('forecast'),term('measured'),mode==='absolute'?'Absolut afvigelse':term('deviation')]){const th=el('th','',label);th.scope='col';header.append(th);}head.append(header);table.append(head);
  const body=el('tbody');for(const [label,predicted,measured,diff] of [[term('mean'),r.predictedWind,r.measuredWind,r.wind],[term('gust'),r.predictedGust,r.measuredGust,r.gust]]){
@@ -5772,7 +5771,7 @@ function renderHourlyForecastErrors(host,e,rows,onSelection=()=>{}){
   const min=absolute?0:-max,range=max-min;
   title.textContent=term('deviation')+' gennem sejladsen · '+labels[mode];
   modeChoices.forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.hourlyErrorMode===mode)));
-  errorIntro.textContent=(absolute?'Søjlerne viser forskellens størrelse i hver hel klokketime, uanset fortegn. De stiplede linjer viser den gennemsnitlige absolutte afvigelse.':maxSigned?'Søjlerne viser vejrudsigt minus måling i hver hel klokketime. De stiplede linjer viser den største absolutte afvigelse med fortegn under sejladsen.':'Søjlerne viser vejrudsigt minus måling i hver hel klokketime. De stiplede linjer viser gennemsnittet med fortegn.')+(!absolute?' Over nul var vejrudsigten for høj; under nul for lav.':'')+' Vælg en time for at se begge værdier. Tryk igen for at fravælge.';
+  errorIntro.textContent=(absolute?'Søjlerne viser forskellens størrelse i hver hel klokketime, uanset fortegn. De stiplede linjer viser den gennemsnitlige absolutte afvigelse.':maxSigned?'Søjlerne er de samme som ved gns. afvigelse med fortegn. De stiplede linjer viser den største afvigelse i en enkelt time under sejladsen, med fortegn.':'Søjlerne viser vejrudsigt minus måling i hver hel klokketime. De stiplede linjer viser gennemsnittet med fortegn. Kun referencelinjerne ændres ved valg af største absolutte afvigelse med fortegn.')+(!absolute?' Over nul var vejrudsigten for høj; under nul for lav.':'')+' Vælg en time for at se begge værdier. Tryk igen for at fravælge.';
   scale.replaceChildren(el('span','',(absolute?'':'+')+fmt(max,1)+' m/s'),el('span','',absolute?fmt(max/2,1):'0 m/s'),el('span','',absolute?'0':'−'+fmt(max,1)));
   legend.replaceChildren();reference.replaceChildren();
   for(const [i,key] of keys.entries()){
@@ -5828,8 +5827,8 @@ function renderForecastComparison(e){
  host.append(metricsHost);
  if(history||f)appendWindHistoryInfo(host,history,e.departureWeather,e.arrivalWeather,graphRows.some(r=>Number.isFinite(r.wind)||Number.isFinite(r.gust)),{forecast:f,compare:graphRows.length>0,analysis:true});
  if(f){
-  const replay=el('details','analysis-replay');replay.append(el('summary','','Se hele den gemte '+f.rows.length+'-timers vejrudsigt'));replay.append(el('p','analysis-source','Kilde: DMI · HARMONIE AROME (via Open-Meteo) · '+f.port+' · '+(f.kind==='archive'?'Arkiveret modelkørsel '+GraceDmi.localTime(f.runAt):'Hentet '+GraceDmi.localTime(f.capturedAt))));
-  const scroll=el('div','forecast-scroll'),table=el('table','forecast-table');table.setAttribute('aria-label','Gemt vejrudsigt ved afgang');fillForecastTable(table,f.rows,e);scroll.append(table);replay.append(scroll,el('p','small','Grå områder viser tiden før afgang og efter ankomst.'));const first=f.rows[0].at-3600000,last=f.rows.at(-1).at;for(const [label,t] of [['Afgang',GraceLog.danishUtc(e.depart)],['Ankomst',GraceLog.danishUtc(e.arrive)]])if(t!==null&&(t<first||t>last))replay.append(el('p','small',label+' '+GraceDmi.localTime(t)+' ligger uden for den gemte udsigts tidsrum.'));host.append(replay);
+  const replay=el('details','analysis-replay');replay.append(el('summary','',(f.kind==='archive'?'Se arkiveret modelkørsel':'Se gemt afgangsprognose')+' ('+f.rows.length+' timeværdier)'));replay.append(el('p','analysis-source','Kilde: DMI · HARMONIE AROME (via Open-Meteo) · '+f.port+' · '+(f.kind==='archive'?'Arkiveret modelkørsel '+GraceDmi.localTime(f.runAt):'Hentet '+GraceDmi.localTime(f.capturedAt))));
+  const scroll=el('div','forecast-scroll'),table=el('table','forecast-table');table.setAttribute('aria-label',f.kind==='archive'?'Arkiveret modelkørsel':'Gemt afgangsprognose');fillForecastTable(table,f.rows,e);scroll.append(table);replay.append(scroll,el('p','small','Grå områder viser tiden før afgang og efter ankomst.'));const first=f.rows[0].at-3600000,last=f.rows.at(-1).at;for(const [label,t] of [['Afgang',GraceLog.danishUtc(e.depart)],['Ankomst',GraceLog.danishUtc(e.arrive)]])if(t!==null&&(t<first||t>last))replay.append(el('p','small',label+' '+GraceDmi.localTime(t)+' ligger uden for den gemte udsigts tidsrum.'));host.append(replay);
  }
 }
 function showAnalysis(e=null){
@@ -7758,17 +7757,18 @@ function renderPeriodWindMetrics(host,list,quality,year,scopeLabel=''){
   const m=GraceLog.periodForecastMetric(quality[key].trips),max=m.maximum,duplicate=key==='wind'&&GraceLog.sameSingleHourlyMean(o,m,max),group=el('section','analysis-wind-metric-group'),kpis=el('div','analysis-kpis');kpis.dataset.metric=key;
   const forecastDetail=[portSummary(m.ports)],stationDetail=[stationSummary(m.stations)];
   const comparisonDetails=m.count?[
-   ['Beregnet time for time – ikke som forskel på gennemsnittene.'],
-   [term('forecast')+' (gns.): '+unit1(m.predictedMean,'m/s'),null,forecastDetail],
-   [term('measured')+(duplicate?' (timemiddel, 60 min.): ':' (gns.): ')+unit1(m.actualMean,'m/s'),null,stationDetail],
+   [m.count===1?'Sammenligning af én hel klokketime.':'Beregnet time for time – ikke som forskel på gennemsnittene.'],
+   [term('forecast')+(m.count===1?': ':' (gns.): ')+unit1(m.predictedMean,'m/s'),null,forecastDetail],
+   [term('measured')+(m.count===1?(key==='wind'?' (timemiddel, 60 min.): ':' (vindstød): '):' (gns.): ')+unit1(m.actualMean,'m/s'),null,stationDetail],
    ...(duplicate?[[shortWindHour(max.maxAt)],annualWindRouteDetail(max.trip,annualWindHourDates(max.maxAt))]:[]),
-   [forecastBiasText(m.bias),forecastBiasText(m.bias,true,true)],
-   [m.count+' sammenlignelige timer · '+sejladsCount(m.voyages)]
+   [forecastBiasText(m.bias,m.count>1),forecastBiasText(m.bias,m.count>1,true)],
+   [m.count+(m.count===1?' sammenlignelig time · ':' sammenlignelige timer · ')+sejladsCount(m.voyages)]
   ]:[['Mangler sammenlignelige data']];
   const maxDetails=max?[
+   [forecastBiasText(max.maxError,false),forecastBiasText(max.maxError,false,true)],
    [term('forecast')+': '+unit1(max.maxPredicted,'m/s'),null,[portSummary([max.trip.departureForecast.port])]],
    [term('measured')+': '+unit1(max.maxActual,'m/s'),null,[stationSummary([max.trip.windHistory.stationName])]],
-   [shortWindHour(max.maxAt)],annualWindRouteDetail(max.trip,annualWindHourDates(max.maxAt)),[forecastBiasText(max.maxError,false),forecastBiasText(max.maxError,false,true)]
+   [shortWindHour(max.maxAt)],annualWindRouteDetail(max.trip,annualWindHourDates(max.maxAt))
   ]:[['Mangler sammenlignelige data']];
   const cards=[...(duplicate?[]:[dmiCards[key]]),...(key==='wind'?[dmiCards.peak]:[]),ownCard(key,key==='gust'?o.ownGust:o.ownWind),
    {kind:'comparison',label:term('forecast')+' vs. '+term('measured'),en:'DMI forecast vs. DMI observation',value:m.count?forecastMeanErrorText(m.mean):'Kan ikke sammenlignes',valueEn:m.count?'Mean absolute error: '+unit1(m.mean,'m/s'):'Cannot compare',details:comparisonDetails,trip:duplicate?o.dmiMeanMax.trip:null,
@@ -7810,17 +7810,17 @@ function renderAnalysisWindMetrics(host,e,rows,selectedAt=null){
  for(const [key,title] of [['gust',term('gust')],['wind',term('mean')]]){
   const m=accuracy[key],duplicate=key==='wind'&&GraceLog.sameSingleHourlyMean(observed,m),group=el('section','analysis-wind-metric-group'),kpis=el('div','analysis-kpis');kpis.dataset.metric=key;
   const comparisonDetails=m.count?[
-   ['Beregnet time for time – ikke som forskel på gennemsnittene.','Calculated hour by hour – not as the difference between the averages.'],
-   [term('forecast')+' (gns.): '+unit1(m.predictedMean,'m/s'),'DMI forecast (avg.): '+unit1(m.predictedMean,'m/s'),forecastDetail],
-   [term('measured')+(duplicate?' (timemiddel, 60 min.): ':' (gns.): ')+unit1(m.actualMean,'m/s'),(duplicate?'DMI observation (60-minute mean): ':'DMI observation (avg.): ')+unit1(m.actualMean,'m/s'),stationDetail],
+   [m.count===1?'Sammenligning af én hel klokketime.':'Beregnet time for time – ikke som forskel på gennemsnittene.',m.count===1?'Comparison for one complete clock hour.':'Calculated hour by hour – not as the difference between the averages.'],
+   [term('forecast')+(m.count===1?': ':' (gns.): ')+unit1(m.predictedMean,'m/s'),(m.count===1?'DMI forecast: ':'DMI forecast (avg.): ')+unit1(m.predictedMean,'m/s'),forecastDetail],
+   [term('measured')+(m.count===1?(key==='wind'?' (timemiddel, 60 min.): ':' (vindstød): '):' (gns.): ')+unit1(m.actualMean,'m/s'),(m.count===1?(key==='wind'?'DMI observation (60-minute mean): ':'DMI observation (gust): '):'DMI observation (avg.): ')+unit1(m.actualMean,'m/s'),stationDetail],
    ...(duplicate?[[shortWindHour(m.maxAt)]]:[]),
-   [forecastBiasText(m.bias),forecastBiasText(m.bias,true,true)]
+   [forecastBiasText(m.bias,m.count>1),forecastBiasText(m.bias,m.count>1,true)]
   ]:[stationDetail,['Mangler sammenlignelige data','Missing comparable data']];
   const maxDetails=Number.isFinite(m.maxAt)?[
+   [forecastBiasText(m.maxError,false),forecastBiasText(m.maxError,false,true)],
    [term('forecast')+': '+unit1(m.maxPredicted,'m/s'),'DMI forecast: '+unit1(m.maxPredicted,'m/s'),forecastDetail],
    [term('measured')+': '+unit1(m.maxActual,'m/s'),'DMI observation: '+unit1(m.maxActual,'m/s'),stationDetail],
-   [shortWindHour(m.maxAt)],
-   [forecastBiasText(m.maxError,false),forecastBiasText(m.maxError,false,true)]
+   [shortWindHour(m.maxAt)]
   ]:[stationDetail,['Mangler sammenlignelige data','Missing comparable data']];
   const cards=[...measurements[key].filter(card=>!duplicate||card.kind!=='dmi'),
    {kind:'comparison',label:term('forecast')+' vs. '+term('measured'),en:'DMI forecast vs. DMI observation',value:m.count?forecastMeanErrorText(m.mean):'Kan ikke sammenlignes',valueEn:m.count?'Mean absolute error: '+unit1(m.mean,'m/s'):'Cannot compare',details:comparisonDetails,explanation:forecastMetricExplanation(key),annualLink:m.count&&e.arrive?{trip:e,mode:'signed'}:null},
@@ -7831,8 +7831,7 @@ function renderAnalysisWindMetrics(host,e,rows,selectedAt=null){
  }
  const basis=el('details','analysis-comparison-coverage');
  const text=accuracy.total?'Sammenlignede timer: vindstød '+accuracy.gust.count+' af '+accuracy.total+' · '+term('mean').toLowerCase()+' '+accuracy.wind.count+' af '+accuracy.total:e.arrive?'Sammenlignede timer: ingen hele klokketimer i sejladsen':'Sammenlignede timer: endnu ikke tilgængelige';
- const sources=windGraphSourceInfo(e);
- basis.append(el('summary','',text),el('p','small','Antal timer med både en DMI-vindmåling og en tilsvarende værdi fra DMI-vejrudsigten i den viste periode. Delvise timer udelades, da målingerne ikke kan opdeles præcist.'),el('p','small','Vindstød sammenlignes over samme time; forventet vindhastighed ved klokkeslættet sammenlignes med DMI’s timemiddel. Kilderne har forskellig placering ('+sources.forecast.title+' / '+sources.measured.title+'). Forskelle kan skyldes lokale forhold, modelopløsning, tidspunkt og stationens afstand. Grafen dokumenterer afvigelser, ikke den præcise årsag.'));
+ basis.append(el('summary','',text),el('p','small','Hele klokketimer med både den relevante DMI-måling og vejrudsigt i den valgte periode. Delvise timer og manglende værdier indgår ikke. Se Om målingerne for metode og kilder.'));
  section.append(basis);host.append(section);
 }
 function appendTimedPoints(body,e){
