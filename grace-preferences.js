@@ -743,8 +743,114 @@ Forsvaret: Lyngby Radio|Danish Defence: Lyngby Radio
 Vind (m/s) · markører under aksen|Wind (m/s) · markers below the axis
 Sejladsens vejrudsigt (maks.)|Voyage forecast (max.)
 Vedligeholdelsesbog|Maintenance book
+Kom godt i gang|Getting started
+Ikke kontrolleret|Not checked
+Søg efter en opdatering|Check for an update
+Vil du kontrollere, om der er en ny version, og opdatere appen, hvis der er en?|Would you like to check for a new version and update the app if one is available?
+Du har den nyeste version.|You have the latest version.
+En ny version er klar. Vælg Opdatér nu.|A new version is ready. Choose Update now.
+En ny version er udgivet, men den er endnu ikke klar til installation. Prøv igen om lidt.|A new version has been released but is not yet ready to install. Try again shortly.
+Åbn appen på dens webadresse for at søge efter opdateringer.|Open the app at its web address to check for updates.
+Opret forbindelse til internettet for at søge efter opdateringer.|Connect to the internet to check for updates.
+Søger efter en ny version …|Checking for a new version …
+Kunne ikke gennemføre opdateringstjekket. Prøv igen, når du har internet.|Unable to check for updates. Try again when online.
+Opdaterer appen …|Updating the app …
+Opdateringen blev ikke aktiveret. Luk appen helt og åbn den igen.|The update was not activated. Close the app completely and reopen it.
+Gem og luk det åbne vindue, før du opdaterer.|Save and close the open window before updating.
+Tryk Søg efter opdatering for at kontrollere versionen igen.|Press Check for updates to check the version again.
+Vindstødet må ikke være lavere end den sande vindhastighed. Kontrollér værdierne og enheden.|The gust must not be lower than the true wind speed. Check the values and unit.
+Tidligere gemt måling: Vindstødet må ikke være lavere end den sande vindhastighed. Kontrollér værdierne og enheden.|Previously saved reading: the gust must not be lower than true wind speed. Check the values and unit.
+Ingen målinger registreret endnu.|No onboard readings recorded yet.
+Position ikke registreret|Position not recorded
+Vind og fart har forskellige positioner; afstand beregnes ikke.|Wind and speed have different positions; distance is not calculated.
+Samme minut: rækkefølge og afstand er ikke bestemt.|Same minute: order and distance are undetermined.
+Afstand ikke beregnet · position mangler.|Distance not calculated · position missing.
+Vind (m/s) · særskilte vindmarkører|Wind (m/s) · separate wind markers
+Senest anvendte steder|Recently used places
+Senest anvendte steder undervejs|Recently used waypoints
+Redigér sejlads|Edit voyage
+Der findes en lokal gendannelseskopi. Kontrollér den, før automatisk synkronisering fortsætter.|A local recovery copy exists. Check it before automatic sync resumes.
+Dato, havn, besætning eller noter...|Date, port, crew or notes…
+Egne lufttryksmålinger|Onboard air pressure readings
+Egne observationer og B&G TWS|Onboard observations and B&G TWS
+Betjen årskortet|Use the annual map
+Bådens fart på sejladsen sammenlignet med logbogen|Boat speed during this voyage compared with the logbook
+Danmarkskort med steder og DMI-målestationer. Vælg et resultat på listen for at se positionen.|Map of Denmark with places and DMI stations. Select a result to view its position.
+Grafisk sammenligning af vindstyrker|Visual comparison of wind speeds
+Hop til afsnit|Jump to section
+Kopiér dato og klokkeslæt fra Afgang|Copy date and time from departure
+Kopiér dato og tid fra forrige måling|Copy date and time from previous reading
+Kort over relevante DMI-vindstationer og havne|Map of relevant DMI wind stations and ports
+Kurs i forhold til sand vind|Course relative to true wind
+Lokal modelbaseret vejrudsigt time for time|Local hourly model forecast
+Månedsoversigt – rul vandret på mindre skærme|Monthly overview – scroll horizontally on smaller screens
+Månedsvis sejlerkalender, nummererede områder på kortet|Monthly sailing calendar, numbered areas on the map
+Navn på ankomsthavn|Arrival port name
+Navn på besætningsmedlem|Crew member name
+Nordlig bredde, decimaler af minutter|Latitude north, decimal minutes
+Nordøst (NØ)|Northeast (NE)
+North Sails · Så nemt trimmes genua og fok|North Sails · Trimming the genoa and jib
+North Sails · Så nemt trimmes storsejlet|North Sails · Trimming the mainsail
+Næste sejlads|Next voyage
+Oplevelser, sejlføring, havnen, særlige hændelser...|Experiences, sail handling, port, special events…
+Oversigtskort med den aktuelle position|Overview map with current position
+Pilen peger den vej, vinden blæser mod.|The arrow points in the direction the wind is blowing towards.
+Påfyldt diesel i liter|Diesel refuelled in litres
+Registreret besætning|Recorded crew
+Sammenligning af afgangsperioder|Comparison of departure periods
+Sejladser og optankninger|Voyages and refuellings
+Sejlede sømil og antal sejladser fordelt på måneder|Nautical miles and number of voyages by month
+Summer for valgte sejladser|Totals for selected voyages
+Sydøst (SØ)|Southeast (SE)
+Sæt måletidspunkt til nu|Set measurement time to now
+Søg eller indtast sted|Search or enter a place
+Søg fx motor, impeller eller havn|Search e.g. engine, impeller or port
+Søg sted eller indtast navn|Search places or enter a name
+Til og med måned|Up to and including month
+Tilføj nyt besætningsnavn|Add new crew name
+Vejledende rebning af storsejl og fok|Indicative reefing of mainsail and jib
+Vejrudsigt time for time, kan rulles vandret|Hourly forecast, scroll horizontally
+Verdenskort med den valgte afgang og valgfrie sæsonområder.|World map with selected departure and optional seasonal areas.
+Vis prognosefejl som|Show forecast errors as
+Vælg afgang på kortet|Select departure on the map
+Vælg afgangshavn|Select departure port
+Vælg hjælp til søs|Choose help at sea
+Vælg hurtigt kurs|Quickly select point of sail
+Vælg hurtigt vindstyrke|Quickly select wind speed
+Vælg måned|Select month
+Vælg vejrperiode|Select weather period
+Vælg, hvad der sker med linen|Select what happens to the line
+Zoom på positionskort|Zoom position map
+Årssummer|Annual totals
+Øst (Ø)|East (E)
+Østlig længde, decimaler af minutter|Longitude east, decimal minutes
+Østlig længde, grader|Longitude east, degrees
+Østlig længde, hele minutter|Longitude east, whole minutes
+Fx 31 fods Hanse-sejlbåd med gråt skrog|E.g. 31-foot Hanse sailing boat with grey hull
+Fx Holbæk Havn|E.g. Holbæk Havn
+Fx Holbæk Lystbådehavn|E.g. Holbæk Lystbådehavn
+Fx Holbæk Marina|E.g. Holbæk Marina
+Fx Holbæk, Falster, Sjælland|E.g. Holbæk, Falster, Zealand
+Fx Rørvig|E.g. Rørvig
+Fx en observation på motoren, riggen eller udstyr til næste service.|E.g. an observation about the engine, rig or equipment for the next service.
+Fok med begge ticklers strømmende bagud. Grøn på læsiden, rød på luvsiden. Snit set ovenfra viser en passende angrebsvinkel for den tilsyneladende vind.|Jib with both telltales flowing aft. Green on the leeward side and red on the windward side. The top view shows a suitable angle of attack for the apparent wind.
+Fok med grøn lætråd, der løfter sig, mens rød luvtråd strømmer bagud. Snit set ovenfra viser en for stor angrebsvinkel: båden sejler for lavt, eller fokken er skødet for hårdt hjem.|Jib with the green leeward telltale lifting and the red windward telltale streaming aft. The top view shows too great an angle of attack: sailing too low or jib sheet too tight.
+Fok med rød luvtråd, der løfter sig, mens grøn lætråd strømmer bagud. Snit set ovenfra viser en for lille angrebsvinkel: båden pines, eller fokken er skødet for løst.|Jib with the red windward telltale lifting and the green leeward telltale streaming aft. The top view shows too small an angle of attack: pointing too high or jib sheet too loose.
+Agterligstråden blafrer og hænger uroligt nedad fra agterliget.|The leech telltale flutters and hangs down from the leech.
+Agterligstråden krøller tilbage og forsvinder ind bag storsejlet på læsiden.|The leech telltale curls behind the mainsail on the leeward side.
+Øverste agterligstråd strømmer glat bagud fra storsejlet. Den kan kortvarigt vippe ind bag sejlet.|The upper leech telltale streams smoothly aft. It may briefly curl behind the sail.
+AI-illustration baseret på foto: Besætning ved roret på en Hanse 315|AI illustration based on a photo: crew at the helm of a Hanse 315
+AI-illustration baseret på foto: Hanse 315 i vind og bølger|AI illustration based on a photo: Hanse 315 in wind and waves
+AI-illustration baseret på foto: Hanse 315 set fra siden under sejlads|AI illustration based on a photo: Hanse 315 sailing, side view
+AI-illustration baseret på foto: Hanse 315 under sejl i blåligt dagslys|AI illustration based on a photo: Hanse 315 under sail in bluish daylight
+AI-udvidet illustration baseret på ejerens foto af en Hanse 315 i havn|AI-extended illustration based on the owner's photo of a Hanse 315 in port
+AI-udvidet illustration baseret på foto af Hanse 315 under sejl|AI-extended illustration based on a photo of Hanse 315 under sail
+Illustration af en B&G V50 marineradio med håndmikrofon|Illustration of a B&G V50 marine radio with handheld microphone
+Teknisk sidetegning af Hanse 315 med køl, ror og sejldrev|Technical side drawing of Hanse 315 with keel, rudder and saildrive
+Panorama sammensat af to fotos med udsigt fra dækket til et tomastet træskib|Panorama combining two photos of a two-masted wooden ship seen from the deck
+Rød redningskrans på en agterpulpit|Red lifebuoy on the stern rail
 `.trim().split('\n').map(s=>s.split('|')));
- const statusFields=new Set(['data-status','storage-mode-status','local-storage-size','persistent-storage-status','recovery-status','backup-count','backup-last','project-backup-last','settings-backup-status','backup-reminder-text','trip-sync-status','trip-sync-summary','trip-sync-scope']);
+ const statusFields=new Set(['data-status','storage-mode-status','local-storage-size','persistent-storage-status','recovery-status','backup-count','backup-last','project-backup-last','settings-backup-status','backup-reminder-text','trip-sync-status','trip-sync-summary','trip-sync-scope','app-update-status','update-latest','quick-wind-error','form-error','project-backup-status','toast']);
  const statusPhrases=[
  ['registrerede sejladser','recorded voyages'],['registreret sejlads','recorded voyage'],['selvstændige notater','standalone notes'],['gemte navne','saved names'],['tilpassede havne','customised ports'],['selvstændige optankninger','standalone refuellings'],
  ['Logbogens gemte data:','Stored logbook data:'],['(uden appfiler)','(excluding app files)'],['Seneste lokale kopi:','Latest local copy:'],['Forrige kopi:','Previous copy:'],[' sejladser',' voyages'],['Seneste JSON klargjort:','Latest JSON prepared:'],['Seneste bekræftede JSON:','Latest confirmed JSON:'],['Ingen JSON klargjort.','No JSON prepared.'],['Ingen JSON bekræftet.','No JSON confirmed.'],['Seneste ZIP klargjort:','Latest ZIP prepared:'],['Seneste bekræftede ZIP:','Latest confirmed ZIP:'],['Ingen ZIP klargjort i denne browser.','No ZIP prepared in this browser.'],['Ingen ZIP bekræftet.','No ZIP confirmed.'],['Seneste kontrol:','Last check:'],[' sendt',' uploaded'],[' hentet',' retrieved'],[' konflikter',' conflicts'],[' ændringer',' changes'],[' ændring',' change'],[' siden sidste bekræftede JSON-kopi',' since the last confirmed JSON backup'],[' uden bekræftet JSON-kopi',' without a confirmed JSON backup'],['Ingen bekræftet JSON-kopi','No confirmed JSON backup'],['Gem en kopi uden for browseren.','Save a copy outside the browser.'],['Omfattet:','Included:'],['Kun lokalt:','Local only:'],['aktive cockpitsejladser','active cockpit voyages'],['samt indstillinger og registre.','plus settings and registers.'],['Selvstændige optankninger på andre enheder hentes ikke automatisk. Overfør dem med JSON eller ZIP, ellers kan det beregnede dieselregnskab afvige.','Standalone refuellings on other devices are not retrieved automatically. Transfer them using JSON or ZIP, otherwise fuel calculations may differ.']
@@ -763,7 +869,7 @@ Vedligeholdelsesbog|Maintenance book
   if(!safe(node))return;
   const p=node.parentElement,old=nodes.get(node);let da=node.nodeValue;
   if(old&&da===old.last)da=old.da;
-  else if(!initial&&!old&&!p.matches('button,label,h1,h2,h3,h4,summary,legend,th,option,[data-en]')&&!p.closest('button,label,summary,legend,th')&&!statusFields.has(p.id)&&!(p.closest('#view-trim,#view-calendar,#view-safety,.wind-unified,.start-wind-distribution')&&dictionary.has(da.trim())))return;
+  else if(!initial&&!old&&!p.matches('button,label,h1,h2,h3,h4,summary,legend,th,option,[data-en]')&&!p.closest('button,label,summary,legend,th')&&!statusFields.has(p.id)&&!(p.closest('#view-trim,#view-calendar,#view-safety,.wind-unified,.start-wind-overview,.gust-validation,.timeline-distance,.cockpit-timeline .small,.timeline-empty')&&dictionary.has(da.trim())))return;
   const option=p.closest('option');
   if(option&&!option.hasAttribute('value'))option.setAttribute('value',da.trim());
   const explicit=p.childNodes.length===1?p.dataset.en:null;
@@ -787,7 +893,7 @@ Vedligeholdelsesbog|Maintenance book
   if(e.nodeType===1)for(const a of ['title','aria-label','placeholder','alt'])attribute(e,a,initial);
   const w=document.createTreeWalker(e,4);let node;
   while(node=w.nextNode())textNode(node,initial);
-  if(initial)for(const el of e.querySelectorAll('[title],[aria-label],[placeholder],[alt]'))for(const a of ['title','aria-label','placeholder','alt'])attribute(el,a,true);
+  for(const el of e.querySelectorAll('[title],[aria-label],[placeholder],[alt]'))for(const a of ['title','aria-label','placeholder','alt'])attribute(el,a,true);
  }
  function render(){
   document.documentElement.lang=prefs.language;

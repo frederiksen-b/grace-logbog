@@ -1,4 +1,4 @@
-import {registerNames,registerLabels,decodeRegisters,planFull,commitBody} from './grace-register-sync.mjs?v=20261228-97';
+import {registerNames,registerLabels,decodeRegisters,planFull,commitBody} from './grace-register-sync.mjs?v=20261228-98';
 const apiKey = 'AIzaSyDANM0bHB-m3dOKmhlXg6MSDP7o6ATCjqc';
 const project = 'grace-logbog';
 const sessionKey = 'Grace.Companion.TripSync.Session.v1';

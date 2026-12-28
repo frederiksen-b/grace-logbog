@@ -95,6 +95,19 @@ const applyUpdate = get('app-update-apply');
 const updateStatus = get('app-update-status');
 const appVersion = get('app-version')?.textContent.trim();
 const updateConfirmationKey = 'Grace.Companion.AppUpdate.v1';
+const translated=message=>window.GracePreferences?.t(message)??message;
+async function refreshReleaseInfo(){
+  const latest=get('update-latest'),date=get('update-release-date');
+  try{
+    const response=await fetch('./release.json?check='+Date.now(),{cache:'no-store',signal:AbortSignal.timeout(7000)});
+    if(!response.ok)throw Error('Release info unavailable');
+    const info=await response.json();
+    if(!/^\d+\.\d+\.\d+$/.test(info.version)||!/^\d{4}-\d{2}-\d{2}$/.test(info.released))throw Error('Invalid release info');
+    latest.textContent=info.version;date.textContent=info.released.split('-').reverse().join('.');
+    return info;
+  }catch{latest.textContent='Ikke kontrolleret';date.textContent='–';return null;}
+}
+document.querySelector('nav [data-view="help"]').addEventListener('click',()=>void refreshReleaseInfo());
 const releaseId = new URL(document.currentScript.src).searchParams.get('v');
 const appScope = new URL('./', location.href).href;
 const serviceWorkers = navigator.serviceWorker;
@@ -134,8 +147,8 @@ async function showUpdateConfirmation() {
   get('update-current-version').textContent = appVersion;
   // Do not restore the scroll position of the update settings page.
   if ('scrollRestoration' in history) history.scrollRestoration='manual';
-  const resetScroll=()=>window.scrollTo({top:0,left:0,behavior:'instant'});
-  resetScroll();get('update-completed').showModal();
+  const resetScroll=()=>{document.documentElement.scrollTop=0;document.body.scrollTop=0;window.scrollTo({top:0,left:0,behavior:'instant'});};
+  resetScroll();get('update-completed').showModal();requestAnimationFrame(resetScroll);
   get('update-completed').addEventListener('close',()=>{resetScroll();requestAnimationFrame(resetScroll);},{once:true});
 }
 void showUpdateConfirmation();
@@ -167,20 +180,20 @@ let workerRegistration = canUpdate ? serviceWorkers.register('./sw.js', {updateV
 
 checkUpdate.addEventListener('click', () => void checkForUpdate(false));
 sidebarUpdate.addEventListener('click', () => {
-  if (!window.confirm('Vil du kontrollere, om der er en ny version, og opdatere appen, hvis der er en?')) return;
-  document.querySelector('nav [data-view="help"]').click();
-  window.scrollTo({top:0,left:0,behavior:'instant'});
+  if (!window.confirm(translated('Vil du kontrollere, om der er en ny version, og opdatere appen, hvis der er en?'))) return;
   void checkForUpdate(true);
 });
 
 async function checkForUpdate(installWhenReady) {
   if (checkUpdate.disabled || applyingUpdate) return;
-  if (!canUpdate) { reportUpdate('Åbn appen på dens webadresse for at søge efter opdateringer.'); return; }
-  if (!navigator.onLine) { reportUpdate('Opret forbindelse til internettet for at søge efter opdateringer.'); return; }
+  const finishMessage=message=>{reportUpdate(message);if(installWhenReady)window.alert(translated(message));};
+  if (!canUpdate) { finishMessage('Åbn appen på dens webadresse for at søge efter opdateringer.'); return; }
+  if (!navigator.onLine) { finishMessage('Opret forbindelse til internettet for at søge efter opdateringer.'); return; }
   sidebarUpdate.disabled = checkUpdate.disabled = true;
   applyUpdate.hidden = true;
   reportUpdate('Søger efter en ny version …');
   try {
+    const release=await refreshReleaseInfo();
     let registration = await workerRegistration;
     if (!registration) {
       workerRegistration = serviceWorkers.register('./sw.js', {updateViaCache:'none'}).catch(() => null);
@@ -190,9 +203,11 @@ async function checkForUpdate(installWhenReady) {
     await registration.update();
     if (registration.installing) await waitForInstallation(registration.installing);
     applyUpdate.hidden = !registration.waiting;
-    reportUpdate(registration.waiting ? 'En ny version er klar. Vælg Opdatér nu.' : 'Du har den nyeste version.');
+    if(registration.waiting)reportUpdate('En ny version er klar. Vælg Opdatér nu.');
+    else if(release&&release.version!==appVersion)finishMessage('En ny version er udgivet, men den er endnu ikke klar til installation. Prøv igen om lidt.');
+    else finishMessage('Du har den nyeste version.');
   } catch {
-    reportUpdate('Kunne ikke gennemføre opdateringstjekket. Prøv igen, når du har internet.');
+    finishMessage('Kunne ikke gennemføre opdateringstjekket. Prøv igen, når du har internet.');
   } finally { sidebarUpdate.disabled = checkUpdate.disabled = false; }
   if (installWhenReady && !applyUpdate.hidden) applyUpdate.click();
 }
