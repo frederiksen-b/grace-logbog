@@ -263,12 +263,12 @@ const eventually=async (fn,msg,timeout=20000)=>{
   await evaluate('document.querySelector("#cancel-form").click()');
   await eventually(()=>evaluate('!document.querySelector("#trip-dialog").open'),'Wind comparison fixture start form did not close');
   await evaluate('document.querySelector("#analysis-btn").click()');
-  await eventually(()=>evaluate('document.querySelectorAll("#view-analysis .analysis-wind-metrics .analysis-kpi").length===8'),'Wind analysis cards missing');
+  await eventually(()=>evaluate('document.querySelectorAll("#view-analysis .analysis-wind-metrics .analysis-kpi").length===9'),'Wind analysis cards missing');
   const metrics=await evaluate(`(()=>{
     const get=(metric,kind)=>document.querySelector('#view-analysis .analysis-kpis[data-metric="'+metric+'"] [data-kind="'+kind+'"]').innerText;
-    return {dmiWind:get('wind','dmi'),ownWind:get('wind','own'),comparisonWind:get('wind','comparison'),maxWind:get('wind','max-error'),dmiGust:get('gust','dmi'),ownGust:get('gust','own'),comparisonGust:get('gust','comparison'),maxGust:get('gust','max-error'),graph:document.querySelector('.hourly-error-detail').innerText,redundantSummary:document.querySelectorAll('.hourly-error-summary-card').length};
+    return {dmiWind:get('wind','dmi'),dmiPeak:get('wind','dmi-peak'),ownWind:get('wind','own'),comparisonWind:get('wind','comparison'),maxWind:get('wind','max-error'),dmiGust:get('gust','dmi'),ownGust:get('gust','own'),comparisonGust:get('gust','comparison'),maxGust:get('gust','max-error'),graph:document.querySelector('.hourly-error-detail').innerText,redundantSummary:document.querySelectorAll('.hourly-error-summary-card').length};
   })()`);
-  assert.match(metrics.dmiWind,/7,4 m\/s/);assert.match(metrics.dmiWind,/Målestation: Teststation/);
+  assert.match(metrics.dmiWind,/7,4 m\/s/);assert.match(metrics.dmiWind,/Højeste målte DMI-middelvind/);assert.match(metrics.dmiWind,/Timemiddelvind \(60 minutter\)/);assert.match(metrics.dmiWind,/Målestation: Teststation/);assert.match(metrics.dmiPeak,/8,4 m\/s/);assert.match(metrics.dmiPeak,/10-minutters middelvind/);assert.match(metrics.dmiPeak,/Målestation: Teststation/);
   assert.match(metrics.dmiGust,/Målestation: Teststation/);assert.match(metrics.ownWind,/Egne målinger/);assert.match(metrics.ownGust,/Egne målinger/);
   assert.match(metrics.comparisonWind,/DMI-vejrudsigt \(gns\.\): 5,5 m\/s/);assert.match(metrics.comparisonWind,/DMI-måling \(gns\.\): 7,4 m\/s/);
   assert.match(metrics.comparisonGust,/DMI-vejrudsigt \(gns\.\): 7,5 m\/s/);assert.match(metrics.comparisonGust,/DMI-måling \(gns\.\): 9,4 m\/s/);
@@ -313,13 +313,16 @@ const eventually=async (fn,msg,timeout=20000)=>{
   console.log('PASS annual historical wind, monthly weekday selection, trip links, forecast drilldown and measured 10-minute wind line');
   const periodWind=await evaluate(`(()=>{
     const host=document.querySelector('#annual-wind-metrics'),get=(metric,kind)=>host.querySelector('.analysis-kpis[data-metric="'+metric+'"] [data-kind="'+kind+'"]').textContent;
-    return {count:host.querySelectorAll('.analysis-kpi').length,gust:get('gust','dmi'),wind:get('wind','dmi'),compare:get('wind','comparison'),maximum:get('wind','max-error'),own:get('wind','own'),source:host.querySelector('.analysis-kpis[data-metric="wind"] [data-kind="max-error"] .annual-wind-trip-link').dataset.tripId};
+    return {count:host.querySelectorAll('.analysis-kpi').length,gust:get('gust','dmi'),wind:get('wind','dmi'),peak:get('wind','dmi-peak'),windTrip:host.querySelector('.analysis-kpis[data-metric="wind"] [data-kind="dmi"] .annual-wind-trip-link').dataset.tripId,peakTrip:host.querySelector('.analysis-kpis[data-metric="wind"] [data-kind="dmi-peak"] .annual-wind-trip-link').dataset.tripId,compare:get('wind','comparison'),maximum:get('wind','max-error'),own:get('wind','own'),source:host.querySelector('.analysis-kpis[data-metric="wind"] [data-kind="max-error"] .annual-wind-trip-link').dataset.tripId};
   })()`);
-  assert.equal(periodWind.count,8);assert.match(periodWind.gust,/9,4 m\/s/);assert.match(periodWind.wind,/4,8 m\/s/);
+  assert.equal(periodWind.count,9);assert.match(periodWind.gust,/9,4 m\/s/);assert.match(periodWind.wind,/7,4 m\/s/);assert.match(periodWind.wind,/Højeste målte DMI-middelvind/);assert.match(periodWind.peak,/8,4 m\/s/);assert.equal(periodWind.windTrip,'chart-c');assert.equal(periodWind.peakTrip,'chart-c');
   assert.match(periodWind.compare,/Gns\. absolut afvigelse: 2,4 m\/s/);assert.match(periodWind.compare,/DMI-vejrudsigt \(gns\.\): 5,9 m\/s/);assert.match(periodWind.compare,/DMI-måling \(gns\.\): 4,8 m\/s/);
   assert.match(periodWind.maximum,/3,5 m\/s/);assert.match(periodWind.own,/Ingen data/);assert.equal(periodWind.source,'chart-b');
+  await evaluate('window.scrollTo({top:document.documentElement.scrollHeight,behavior:"instant"})');
+  assert.ok(await evaluate('window.scrollY>100'), 'Annual overview must be scrolled before testing analysis navigation');
   await evaluate('document.querySelector("#annual-wind-metrics .analysis-kpis[data-metric=wind] [data-kind=max-error] .annual-wind-trip-link").click()');
   await eventually(()=>evaluate('!document.querySelector("#view-analysis").hidden && document.querySelector("#view-analysis .analysis-wind-metrics")'),'Annual wind record link did not open voyage analysis');
+  await eventually(()=>evaluate('window.scrollY<=1 && document.querySelector("#analysis-trip-options [aria-current=true]")?.dataset.id==="chart-b"'), 'Annual wind record did not open the correct voyage at the top of Weather Analysis');
   await evaluate('document.querySelector("nav [data-view=stats]").click()');
   console.log('PASS annual wind KPI cards use all selected-year voyages, matched values and source voyage links');
   assert.ok(await evaluate('document.querySelector("#year-stats").nextElementSibling.id==="annual-summary-duo" && document.querySelector("#annual-summary-duo").firstElementChild.id==="annual-sailing-summary" && !document.querySelector("#annual-engine-summary").open && !document.querySelector("#annual-sailing-summary").open'));
