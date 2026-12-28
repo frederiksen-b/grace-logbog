@@ -2834,7 +2834,7 @@ function startWindComparisonRows(a,reason){
  const status=(value,limit)=>value>limit?'grænsen overskredet':value===limit?'på grænsen':'under grænsen';
  return [
   {source:term('measured'),value:'10-minutters '+term('mean').toLowerCase()+': '+(a.measured===null?'Ikke tilgængelig. '+reason:unit1(a.measured,'m/s')+' · '+status(a.measured,a.measuredLimit)),limit:unit1(a.measuredLimit,'m/s')},
-  {source:term('forecast'),value:term('forecastPeakMean').toLowerCase()+': '+(a.peak?unit1(a.peak.wind,'m/s')+' kl. '+GraceLog.danishLocalTime(a.peak.at).slice(11)+' · '+status(a.peak.wind,a.forecastLimit):'Ingen brugbar vejrudsigt endnu.'),limit:unit1(a.forecastLimit,'m/s')}
+  {source:term('forecast'),value:term('forecastPeakMean').charAt(0).toUpperCase()+term('forecastPeakMean').slice(1).toLowerCase()+': '+(a.peak?unit1(a.peak.wind,'m/s')+' kl. '+GraceLog.danishLocalTime(a.peak.at).slice(11)+' · '+status(a.peak.wind,a.forecastLimit):'Ingen brugbar vejrudsigt endnu.'),limit:unit1(a.forecastLimit,'m/s')}
  ];
 }
 function renderStartWindAlert(){
