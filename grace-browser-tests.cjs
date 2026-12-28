@@ -178,8 +178,9 @@ const eventually=async (fn,msg,timeout=20000)=>{
   await eventually(()=>evaluate('!document.querySelector("#forecast-refresh").disabled && document.querySelectorAll("#start-wind-history button.start-wind-bin").length===4 && !!document.querySelector("#start-wind-history .start-wind-counts button")'),'Historical wind graph or forecast missing');
   const windBarAppearance=(selector)=>evaluate(`(()=>[...document.querySelectorAll('${selector} button.start-wind-bin')].map(b=>{
     const v=b.querySelector('.start-wind-bin-value'),r=b.getBoundingClientRect(),t=v?.getBoundingClientRect();
-    return {forecast:b.classList.contains('historical-forecast'),color:getComputedStyle(b).backgroundColor,value:v?.textContent,
-     height:r.height,width:r.width,labelFits:!!t&&t.width<=r.width+1&&t.left>=r.left-1&&t.right<=r.right+1&&t.top>=r.top-1&&t.bottom<=r.bottom+1};
+    const texts=[...(v?.children??[])];
+    return {forecast:b.classList.contains('historical-forecast'),color:getComputedStyle(b).backgroundColor,values:texts.map(n=>n.textContent),
+     height:r.height,width:r.width,labelFits:!!t&&texts.every(n=>{const box=n.getBoundingClientRect();return box.left>=r.left-1&&box.right<=r.right+1&&box.top>=r.top-1&&box.bottom<=r.bottom+1})};
    }))()`);
   const checkWindBars=(bars,night=false)=>{
     assert.equal(bars.length,4);
@@ -187,7 +188,8 @@ const eventually=async (fn,msg,timeout=20000)=>{
      assert.equal(b.color,b.forecast?(night?'rgb(239, 156, 114)':'rgb(171, 72, 36)'):(night?'rgb(115, 199, 215)':'rgb(35, 112, 132)'));
      assert.ok(b.height>0&&b.width>0&&b.labelFits,JSON.stringify(b));
     }
-    assert.deepEqual(bars.map(b=>Number(b.value)).sort(),[1,1,2,2]);
+    assert.deepEqual(bars.filter(b=>!b.forecast).map(b=>b.values),[['3,7','3,2'],['7,4']]);
+    assert.deepEqual(bars.filter(b=>b.forecast).map(b=>b.values),[['5,5','5,1'],['7,2']]);
   };
   checkWindBars(await windBarAppearance('#start-wind-history'));
   const drilldown=await evaluate(`(()=>{
