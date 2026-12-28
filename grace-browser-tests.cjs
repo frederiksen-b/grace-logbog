@@ -476,6 +476,7 @@ const eventually=async (fn,msg,timeout=20000)=>{
   assert.ok(await evaluate(`(()=>{const a=getComputedStyle(document.querySelector('.cockpit-weather-auto-label label')),b=getComputedStyle(document.querySelector('#cockpit-weather-last-update'));return a.color===b.color&&a.fontFamily===b.fontFamily&&a.fontWeight===b.fontWeight&&a.fontSize===b.fontSize;})()`),'Weather update timestamp must use the checkbox label typography');
   assert.ok(await evaluate('!document.querySelector("#cockpit-forecast-refresh")'));
   assert.match(await evaluate('document.querySelector("#cockpit-forecast-place").textContent'),/Opdatér for .+/);
+  assert.equal(await evaluate('document.querySelector("#cockpit-forecast-position").textContent'),'Opdatér for aktuel position');
   assert.match(await evaluate('document.querySelector("#cockpit-forecast-last-update").textContent'),/Senest opdateret: [0-9]/);
   assert.equal(await evaluate('document.querySelector("#cockpit-forecast-last-update").textContent'),weatherStamp.text);
   assert.ok(await evaluate('!document.querySelector("#cockpit-wind-alarm-dialog").open'),'Gusts must not trigger mean-wind limits');
@@ -493,6 +494,21 @@ const eventually=async (fn,msg,timeout=20000)=>{
   assert.equal(await evaluate('document.querySelector("#cockpit-weather-last-update").textContent'),weatherStamp.text);
   await evaluate('GraceDmi.observeCurrentWind=window.originalWeatherLookup;window.fetch=window.originalWeatherFetch');
   assert.equal(await evaluate('document.querySelectorAll("#cockpit-wind-chart-svg circle[data-weather-kind=measurement]").length'),1);
+  await evaluate(`(()=>{
+   const q=s=>document.querySelector(s),geo=navigator.geolocation,lookup=GraceDmi.observeCurrentWind,fetchBefore=window.fetch;
+   window.gpsButtonForecast=null;window.gpsButtonMeasurement=null;window.gpsButtonCalls=0;
+   window.restoreGpsButtonFixture=()=>{Object.defineProperty(navigator,'geolocation',{configurable:true,value:geo});GraceDmi.observeCurrentWind=lookup;window.fetch=fetchBefore;};
+   Object.defineProperty(navigator,'geolocation',{configurable:true,value:{getCurrentPosition(ok){window.gpsButtonCalls++;ok({timestamp:Date.now(),coords:{latitude:55.51,longitude:11.49}});}}});
+   GraceDmi.observeCurrentWind=async(pos,...args)=>{window.gpsButtonMeasurement=pos;return lookup(pos,...args);};
+   window.fetch=async(input,init)=>{if(String(input).startsWith('https://api.open-meteo.com/v1/forecast?')){const u=new URL(String(input));window.gpsButtonForecast={lat:Number(u.searchParams.get('latitude')),lon:Number(u.searchParams.get('longitude'))};}return fetchBefore(input,init);};
+   q('#cockpit-forecast-btn').click();q('#cockpit-forecast-position').click();
+  })()`);
+  await eventually(()=>evaluate('window.gpsButtonCalls===1 && !!window.gpsButtonForecast && !!window.gpsButtonMeasurement && !document.querySelector("#cockpit-forecast-position").disabled'),'Current position button must request both forecasts and measurements');
+  assert.deepEqual(await evaluate('window.gpsButtonForecast'),{lat:55.51,lon:11.49});assert.deepEqual(await evaluate('window.gpsButtonMeasurement'),{lat:55.51,lon:11.49});
+  assert.match(await evaluate('document.querySelector("#cockpit-forecast-source").textContent'),/Aktuel GPS-position/);
+  assert.equal(await evaluate('document.querySelector("#cockpit-forecast-last-update").textContent'),await evaluate('document.querySelector("#cockpit-weather-last-update").textContent'));
+  await evaluate('window.restoreGpsButtonFixture();document.querySelector("#cockpit-forecast-close").click()');
+  console.log('PASS current position button independently refreshes forecast and station observations at the new GPS coordinates');
   await evaluate(`(()=>{const el=document.querySelector('#cockpit-wind-chart-horizon');el.value='24';el.dispatchEvent(new Event('change',{bubbles:true}));})()`);
   await eventually(()=>evaluate('!document.querySelector("#cockpit-weather-now").disabled'),'Expanded weather request did not complete');
   assert.equal(await evaluate('document.querySelector("#cockpit-wind-chart-horizon").value'),'24');

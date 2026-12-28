@@ -7243,6 +7243,7 @@ function renderCockpitWeatherAutoStatus(){
  const note=$('cockpit-weather-auto-status');
  note.textContent=(!cockpitAutoEnabled?'Automatisk opdatering sat på pause. ':cockpitWeatherAuto.denied?'Automatisk GPS-opslag afventer placeringstilladelse. ':'Automatisk opdatering hvert 10. minut. ')+(cockpitWeatherAuto.status||'')+(cockpitWeatherAuto.positionAt?' · Seneste GPS-opslag '+GraceDmi.localTime(new Date(cockpitWeatherAuto.positionAt).toISOString()):'');
  $('cockpit-weather-now').disabled=!!cockpitForecastRequest;
+ $('cockpit-forecast-position').disabled=!!cockpitForecastRequest;
  renderPhoneWindAlarm();
 }
 function resetCockpitWeatherTrip(trip){
@@ -7612,6 +7613,7 @@ $('cockpit-trim').addEventListener('click',()=>{
  slider.dispatchEvent(new Event('input'));
  if(wind===null)toast('Ingen egen vindstyrke eller aktuel timeprognose. Vælg vindhastighed i Trimguide.');
 });
+$('cockpit-forecast-position').addEventListener('click',()=>refreshCockpitForecast(true));
 $('cockpit-forecast-place').addEventListener('click',()=>refreshCockpitForecast(false));
 if(typeof window.setInterval==='function')window.setInterval(()=>{autoCockpitWeatherTick();if(view==='sailing'){const e=activeQuickTrip();if(e){$('cockpit-duration').textContent=formatHours(GraceLog.elapsedHours(e.depart,nowLocal()));renderCockpitWindChart(e);};}},60000);
 function appendMetricExplanation(card,label,explanation){
