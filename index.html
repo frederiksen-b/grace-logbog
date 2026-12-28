@@ -1025,6 +1025,8 @@ dialog{border:none;border-radius:16px;padding:0;width:min(760px,calc(100vw - 24p
 .settings-subsection .settings-position-format input[type=radio]{width:auto;min-width:0;min-height:0;margin:0;accent-color:#176780}
 .storage-warning{background:#fff7e6;border:1px solid #e8c788;border-radius:8px;padding:12px 14px;color:#563b14;margin:12px 0}
 .storage-warning p{margin:8px 0 0;font-size:.9rem;line-height:1.55}
+.storage-warning ul{margin:8px 0 0;padding-left:1.25rem;font-size:.9rem;line-height:1.55}
+.storage-warning li+li{margin-top:5px}
 .about-hero .about-hero-copy h1{color:#fff}
 .annual-crew-filter{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:8px 0}
 .annual-crew-filter select{width:auto;max-width:100%;min-width:min(100%,230px)}
@@ -1688,7 +1690,7 @@ dialog{border:none;border-radius:16px;padding:0;width:min(760px,calc(100vw - 24p
     <button type="button" data-view="data"><span class="nav-icon" aria-hidden="true">⇩</span><span id="backup-nav-alert" class="backup-nav-alert" aria-label="Sikkerhedskopi anbefales" title="Sikkerhedskopi anbefales" hidden>!</span><span class="nav-label">Sikkerhedskopiering</span></button>
     <button type="button" data-view="help"><span class="nav-icon" aria-hidden="true">ⓘ</span> <span class="nav-label">Om appen</span></button>
   </nav>
-  <button type="button" class="sidefoot" id="sidebar-update" title="Søg efter en opdatering"><strong id="sidebar-companion" data-app-name>Grace Companion</strong><span class="offline"><span>Version <span id="app-version">3.5.133</span></span></span></button>
+  <button type="button" class="sidefoot" id="sidebar-update" title="Søg efter en opdatering"><strong id="sidebar-companion" data-app-name>Grace Companion</strong><span class="offline"><span>Version <span id="app-version">3.5.134</span></span></span></button>
 </aside>
 <main>
   <div id="storage-warning" class="notice error" role="alert" hidden></div>
@@ -2562,7 +2564,17 @@ service cloud.firestore {
         <li>Bådprofil, logbogsstandarder og menuindstillinger (kun projektbackup).</li>
         <li>Firebase-loginsession (ingen backup; log ind på hver enhed).</li>
       </ul>
-      <div class="storage-warning"><strong>Vigtigt: Risiko for tab af lokale data</strong><p>Hvis du sletter browserens webstedsdata (herunder lokalt lager), nulstiller browseren eller mister enheden, kan de lokale oplysninger forsvinde. Det er normalt ikke nok blot at rydde historik eller almindelig cache, hvis webstedsdata bevares. Afsluttede sejladser, der allerede er synkroniseret med Firebase, kan normalt hentes igen efter login på samme konto. Ikke-synkroniserede sejladser og øvrige lokale oplysninger kan gå tabt uden en sikkerhedskopi.</p><p>Gem jævnligt en JSON-sikkerhedskopi af logbogen og en samlet projektbackup (ZIP) med indstillingerne, gerne på en anden enhed eller i et sikkert arkiv. Ryd ikke webstedsdata, før begge er sikret.</p></div><p class="small">Ved vejr- og bølgeopslag får DMI eller Open-Meteo kun koordinater, søgeområde og tidspunkt.</p>
+      <div class="storage-warning">
+        <strong>Vigtigt: Risiko for tab af lokale data</strong>
+        <p>Dine lokale oplysninger kan forsvinde, hvis du sletter browserens webstedsdata (lokalt lager), nulstiller browseren eller mister din enhed. At rydde almindelig browserhistorik eller cache sletter normalt ikke dine data, så længe webstedsdata bevares.</p>
+        <ul>
+          <li><strong>Synkroniserede sejladser:</strong> Afsluttede sejladser, der allerede er synkroniseret med Firebase, kan hentes igen, når du logger ind på samme konto.</li>
+          <li><strong>Lokale data:</strong> Ikke-synkroniserede sejladser og øvrige lokale oplysninger kan gå tabt, hvis du ikke har en sikkerhedskopi.</li>
+        </ul>
+        <p><strong>Sådan sikrer du dine data:</strong></p>
+        <p>Gem jævnligt både en <strong>JSON-sikkerhedskopi</strong> af logbogen og en samlet <strong>projektbackup (ZIP)</strong> med logbog og indstillinger – helst på en anden enhed eller i et sikkert arkiv.</p>
+        <p>Ryd aldrig webstedsdata, før du har sikret dine oplysninger.</p>
+      </div><p class="small">Ved vejr- og bølgeopslag får DMI eller Open-Meteo kun koordinater, søgeområde og tidspunkt.</p>
     </div>
     </div>
     <div class="data-grid">
@@ -11233,7 +11245,7 @@ const GraceTrim=(()=>{
  window.GraceSejlerkalender={show(){if(!refresh)refresh=initialize();else refresh();}};
 })();
 </script>
-<script src="./webapp.js?v=20261228-83" defer></script>
-<script type="module" src="./trip-sync.mjs?v=20261228-83"></script>
+<script src="./webapp.js?v=20261228-84" defer></script>
+<script type="module" src="./trip-sync.mjs?v=20261228-84"></script>
 </body>
 </html>
