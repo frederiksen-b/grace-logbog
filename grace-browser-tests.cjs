@@ -190,9 +190,9 @@ const eventually=async (fn,msg,timeout=20000)=>{
   })()`);
   assert.deepEqual(drilldown,{measured:['chart-b','chart-a'],forecast:['chart-c','chart-a'],lower:['chart-b','chart-a'],nested:true,formPreserved:true});
   console.log('PASS historic wind drilldown: matching measured/forecast bins, comparison counts and nested voyage detail without changing start form');
-  await click('cancel-form');
+  await evaluate('document.querySelector("#cancel-form").click()');
   await eventually(()=>evaluate('!document.querySelector("#trip-dialog").open'),'Wind comparison fixture start form did not close');
-  await click('analysis-btn');
+  await evaluate('document.querySelector("#analysis-btn").click()');
   await eventually(()=>evaluate('document.querySelectorAll(".analysis-wind-metrics .analysis-kpi").length===8'),'Wind analysis cards missing');
   const metrics=await evaluate(`(()=>{
     const get=(metric,kind)=>document.querySelector('.analysis-kpis[data-metric="'+metric+'"] [data-kind="'+kind+'"]').innerText;
