@@ -296,18 +296,18 @@ const eventually=async (fn,msg,timeout=20000)=>{
   await evaluate('document.querySelector("#cancel-form").click()');
   await eventually(()=>evaluate('!document.querySelector("#trip-dialog").open'),'Wind comparison fixture start form did not close');
   await evaluate('document.querySelector("#analysis-btn").click()');
-  await eventually(()=>evaluate('document.querySelectorAll("#view-analysis .analysis-wind-metrics .analysis-kpi").length===9'),'Wind analysis cards missing');
+  await eventually(()=>evaluate('document.querySelectorAll("#view-analysis .analysis-wind-metrics .analysis-kpi").length===8'),'Wind analysis cards missing');
   const metrics=await evaluate(`(()=>{
-    const get=(metric,kind)=>document.querySelector('#view-analysis .analysis-kpis[data-metric="'+metric+'"] [data-kind="'+kind+'"]').innerText;
+    const get=(metric,kind)=>document.querySelector('#view-analysis .analysis-kpis[data-metric="'+metric+'"] [data-kind="'+kind+'"]')?.innerText??'';
     const first=document.querySelector('.hourly-error-hour');const graphAbove=Boolean(document.querySelector('.hourly-error-panel').compareDocumentPosition(document.querySelector('.analysis-hourly-kpis'))&Node.DOCUMENT_POSITION_FOLLOWING);const all={dmiWind:get('wind','dmi'),dmiPeak:get('wind','dmi-peak'),ownWind:get('wind','own'),comparisonWind:get('wind','comparison'),maxWind:get('wind','max-error'),dmiGust:get('gust','dmi'),ownGust:get('gust','own'),comparisonGust:get('gust','comparison'),maxGust:get('gust','max-error'),redundantSummary:document.querySelectorAll('.hourly-error-summary-card').length};first.click();const graph=document.querySelector('.hourly-error-detail').innerText,scoped=document.querySelector('.analysis-hourly-kpis').textContent.includes('Valgt time:');return {...all,graph,graphAbove,scoped};
   })()`);
-  assert.match(metrics.dmiWind,/7,4 m\/s/);assert.match(metrics.dmiWind,/Højeste målte DMI-middelvind/);assert.match(metrics.dmiWind,/Timemiddelvind \(60 minutter\)/);assert.match(metrics.dmiWind,/Målestation: Teststation/);assert.match(metrics.dmiPeak,/8,4 m\/s/);assert.match(metrics.dmiPeak,/10-minutters middelvind/);assert.match(metrics.dmiPeak,/Målestation: Teststation/);
+  assert.equal(metrics.dmiWind,'','Single compared hourly measurement should not have a redundant maximum-mean card');assert.match(metrics.dmiPeak,/8,4 m\/s/);assert.match(metrics.dmiPeak,/10-minutters middelvind/);assert.match(metrics.dmiPeak,/Målestation: Teststation/);
   assert.match(metrics.dmiGust,/Målestation: Teststation/);assert.match(metrics.ownWind,/Egne målinger/);assert.match(metrics.ownGust,/Egne målinger/);
-  assert.match(metrics.comparisonWind,/DMI-vejrudsigt \(gns\.\): 5,5 m\/s/);assert.match(metrics.comparisonWind,/DMI-måling \(gns\.\): 7,4 m\/s/);
+  assert.match(metrics.comparisonWind,/DMI-vejrudsigt \(gns\.\): 5,5 m\/s/);assert.match(metrics.comparisonWind,/DMI-måling \(timemiddel, 60 min\.\): 7,4 m\/s/);assert.match(metrics.comparisonWind,/Målestation: Teststation/);
   assert.match(metrics.comparisonGust,/DMI-vejrudsigt \(gns\.\): 7,5 m\/s/);assert.match(metrics.comparisonGust,/DMI-måling \(gns\.\): 9,4 m\/s/);
   assert.match(metrics.maxWind,/DMI-vejrudsigt: 5,5 m\/s/);assert.match(metrics.maxWind,/DMI-måling: 7,4 m\/s/);assert.match(metrics.maxWind,/Målestation: Teststation/);
   assert.match(metrics.maxGust,/DMI-vejrudsigt: 7,5 m\/s/);assert.match(metrics.maxGust,/DMI-måling: 9,4 m\/s/);assert.match(metrics.maxGust,/Målestation: Teststation/);
-  assert.match(metrics.graph,/Målestation: Teststation/);assert.match(metrics.graph,/DMI-vejrudsigt/);assert.match(metrics.graph,/5,5 m\/s/);assert.match(metrics.graph,/7,4 m\/s/);assert.match(metrics.graph,/−1,9 m\/s/);
+  assert.doesNotMatch(metrics.graph,/Målestation: Teststation/);assert.match(metrics.graph,/DMI-vejrudsigt/);assert.match(metrics.graph,/5,5 m\/s/);assert.match(metrics.graph,/7,4 m\/s/);assert.match(metrics.graph,/−1,9 m\/s/);
   assert.match(metrics.comparisonWind,/Gns\. absolut afvigelse: 1,9 m\/s/);assert.match(metrics.comparisonWind,/DMI-vejrudsigten var i gns\. 1,9 m\/s for lav/);
   assert.match(metrics.comparisonGust,/DMI-vejrudsigten var i gns\. 1,9 m\/s for lav/);
   assert.match(metrics.comparisonWind,/ikke som forskel på gennemsnittene/);
@@ -316,7 +316,7 @@ const eventually=async (fn,msg,timeout=20000)=>{
    assert.match(metrics['max'+kind],/DMI-vejrudsigten var \d+,\d m\/s for (høj|lav)/);
   }
   assert.match(await evaluate('document.querySelector(".analysis-comparison-coverage").textContent'),/Sammenlignede timer:/);
-  assert.equal(metrics.redundantSummary,0);assert.ok(metrics.graphAbove&&metrics.scoped);assert.ok(await evaluate('!document.querySelector(".graph-notes").open'));
+  assert.equal(metrics.redundantSummary,0);assert.ok(metrics.graphAbove&&metrics.scoped);assert.ok(await evaluate('!document.querySelector(".hourly-error-panel .hourly-source-pairs") && !document.querySelector(".analysis-comparison-coverage").open && document.querySelector(".analysis-comparison-coverage").textContent.includes("Grafen dokumenterer afvigelser")'));assert.ok(await evaluate('!document.querySelector(".graph-notes").open'));
   console.log('PASS wind analysis cards and hourly error detail identify measurement source and actual versus forecast values');
   const hourlyModes=await evaluate(`(()=>{
    const panel=document.querySelector('.hourly-error-panel'),q=s=>panel.querySelector(s),snapshot=()=>({mode:panel.dataset.errorMode,pressed:q('.hourly-error-hour[aria-pressed=true]').textContent,refs:[...panel.querySelectorAll('.hourly-error-ref')].map(r=>[r.dataset.reference,Number(r.dataset.value)]),negative:panel.querySelectorAll('.hourly-error-bar[data-sign=negative]').length,detail:q('.hourly-error-detail').textContent});
@@ -333,7 +333,7 @@ const eventually=async (fn,msg,timeout=20000)=>{
   assert.ok(await evaluate(`(()=>{const panel=document.querySelector('.hourly-error-panel'),b=panel.querySelector('.hourly-error-hour[aria-pressed=true]');b.click();const cleared=panel.querySelector('.hourly-error-detail').hidden&&!panel.querySelector('.hourly-error-hour[aria-pressed=true]');panel.querySelector('[data-hourly-error-mode=absolute]').click();const stayed=panel.querySelector('.hourly-error-detail').hidden;b.click();return cleared&&stayed&&!panel.querySelector('.hourly-error-detail').hidden;})()`));
   console.log('PASS individual voyage error modes use matching signed or absolute bars and reference values while retaining the selected hour');
   const annualLinks=await evaluate(`(()=>{
-   const q=s=>document.querySelector(s),chart=q('#annual-forecast-chart'),bars=q('#annual-forecast-chart-bars'),snapshot=()=>({year:q('#stats-year').value,mode:chart.dataset.errorMode,month:bars.dataset.selectedPeriod,visible:!q('#view-stats').hidden,detail:q('#annual-forecast-chart-detail').textContent,legend:q('#annual-forecast-chart-legend').textContent,negative:!!bars.querySelector('button[value="08"] .annual-forecast-chart-pair [data-negative]')});
+   const q=s=>document.querySelector(s),chart=q('#annual-forecast-chart'),bars=q('#annual-forecast-chart-bars'),snapshot=()=>({year:q('#stats-year').value,mode:chart.dataset.errorMode,month:bars.dataset.selectedPeriod,visible:!q('#view-stats').hidden,duplicateHidden:!q('#annual-wind-metrics .analysis-kpis[data-metric=wind] [data-kind=dmi]'),detail:q('#annual-forecast-chart-detail').textContent,legend:q('#annual-forecast-chart-legend').textContent,negative:!!bars.querySelector('button[value="08"] .annual-forecast-chart-pair [data-negative]')});
    q('#stats-year').value='all';
    q('#view-analysis .analysis-kpis[data-metric=wind] [data-kind=comparison] [data-annual-forecast-link]').click();const average=snapshot();
    q('nav [data-view=analysis]').click();
@@ -341,7 +341,7 @@ const eventually=async (fn,msg,timeout=20000)=>{
    chart.querySelector('[data-error-mode=absolute]').click();
    return {average,maximum};
   })()`);
-  for(const result of [annualLinks.average,annualLinks.maximum]){assert.equal(result.year,'2026');assert.equal(result.month,'08');assert.ok(result.visible&&result.negative);assert.match(result.detail,/[-−]1,9 m\/s/);}
+  for(const result of [annualLinks.average,annualLinks.maximum]){assert.equal(result.year,'2026');assert.equal(result.month,'08');assert.ok(result.visible&&result.negative&&result.duplicateHidden);assert.match(result.detail,/[-−]1,9 m\/s/);}
   assert.equal(annualLinks.average.mode,'signed');assert.equal(annualLinks.maximum.mode,'max-signed');assert.match(annualLinks.maximum.legend,/maks\. \+3,5 m\/s/);
   console.log('PASS analysis links select voyage year, month and signed mean or signed maximum, retaining the direction of the largest error');
   const rankings=await evaluate(`(()=>{
