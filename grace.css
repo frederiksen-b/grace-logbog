@@ -1862,3 +1862,5 @@ button.forecast-reference::before{width:18px;height:0;border-top:2px dashed var(
  :root[data-display=night] #view-ports .port-record{background:var(--white)}
  :root[data-display=night] #view-ports .port-record[aria-pressed=true]{background:#352a23;border-color:var(--blue)}
 }
+
+@media screen{:root[data-display=night] .note-kind{color:var(--blueDark)}}
