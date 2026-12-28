@@ -7412,7 +7412,8 @@ for(const k of ['close','cancel'])$('cockpit-entry-'+k).addEventListener('click'
 $('cockpit-wind-add').addEventListener('click',()=>openQuickWind());
 $('cockpit-note-add').addEventListener('click',()=>openCockpitEntry('note'));
 $('cockpit-point-add').addEventListener('click',()=>openCockpitEntry('point'));
-$('cockpit-forecast-btn').addEventListener('click',()=>{$('cockpit-forecast-panel').hidden=!$('cockpit-forecast-panel').hidden;renderCockpit();});
+$('cockpit-forecast-btn').addEventListener('click',()=>{const trip=activeQuickTrip();if(!trip)return;const panel=$('cockpit-forecast-panel');panel.hidden=false;renderCockpitForecast(trip);panel.scrollIntoView({block:'start',behavior:'auto'});$('cockpit-forecast-title').focus({preventScroll:true});});
+$('cockpit-forecast-close').addEventListener('click',()=>{$('cockpit-forecast-panel').hidden=true;$('cockpit-forecast-btn').setAttribute('aria-expanded','false');$('cockpit-forecast-btn').scrollIntoView({block:'center',behavior:'auto'});$('cockpit-forecast-btn').focus({preventScroll:true});});
 $('cockpit-finish').addEventListener('click',()=>openQuickTrip(activeQuickTrip()));
 $('cockpit-cancel-trip').addEventListener('click',()=>{const trip=activeQuickTrip();$('cockpit-more').open=false;if(trip)deleteTrip(trip);});
 document.addEventListener('click',event=>{const menu=$('cockpit-more');if(menu.open&&!menu.contains(event.target))menu.open=false;});
