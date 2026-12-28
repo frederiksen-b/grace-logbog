@@ -1682,7 +1682,7 @@ dialog{border:none;border-radius:16px;padding:0;width:min(760px,calc(100vw - 24p
     <button type="button" data-view="data"><span class="nav-icon" aria-hidden="true">⇩</span><span id="backup-nav-alert" class="backup-nav-alert" aria-label="Sikkerhedskopi anbefales" title="Sikkerhedskopi anbefales" hidden>!</span><span class="nav-label">Sikkerhedskopiering</span></button>
     <button type="button" data-view="help"><span class="nav-icon" aria-hidden="true">ⓘ</span> <span class="nav-label">Om appen</span></button>
   </nav>
-  <button type="button" class="sidefoot" id="sidebar-update" title="Søg efter en opdatering"><strong id="sidebar-companion" data-app-name>Grace Companion</strong><span class="offline"><span>Version <span id="app-version">3.5.127</span></span></span></button>
+  <button type="button" class="sidefoot" id="sidebar-update" title="Søg efter en opdatering"><strong id="sidebar-companion" data-app-name>Grace Companion</strong><span class="offline"><span>Version <span id="app-version">3.5.128</span></span></span></button>
 </aside>
 <main>
   <div id="storage-warning" class="notice error" role="alert" hidden></div>
@@ -6796,7 +6796,7 @@ function chooseWindComparisonPeriod(view,selected){
 function bindWindComparisonCanvas(view,canvas){
  if(!canvas||canvas.windComparisonBound===view)return;
  canvas.windComparisonBound=view;canvas.tabIndex=0;canvas.style.cursor='pointer';
- canvas.setAttribute('aria-label',(canvas.getAttribute('aria-label')||'Vindgraf')+'. Tryk på grafen for at vælge time. Brug piletaster eller Escape for hele turen.');
+ canvas.setAttribute('aria-label',(canvas.getAttribute('aria-label')||'Vindgraf').replace(/\.$/,'')+'. Tryk på grafen for at vælge time. Brug piletaster eller Escape for hele turen.');
  canvas.addEventListener('click',event=>{
   const rect=canvas.getBoundingClientRect(),plot=canvas.windPlot;
   if(!plot||!rect.width||!rect.height)return;
@@ -6890,7 +6890,7 @@ function stopWindHistory(){
  historyState.generation++;historyState.controller?.abort();historyState.controller=null;$('history-fetch').disabled=false;renderTripWeatherProgress();
 }
 function historyStatus(msg,kind=''){$('history-status').textContent=msg;$('history-status').dataset.kind=kind;renderTripWeatherProgress();}
-function drawWindValueLabels(c,w,series,x,y,L,R,plotBottom,chosen=null,labelTop=0){
+function drawWindValueLabels(c,w,series,x,y,L,R,plotBottom,chosen=null,labelTop=0,blocked=[]){
  const maxima=[],segments=[];
  for(const [key,,color,dashed] of series){
   let maxPoint=null,previous=null;
@@ -6918,7 +6918,7 @@ function drawWindValueLabels(c,w,series,x,y,L,R,plotBottom,chosen=null,labelTop=
   function candidate(cx,cy){
    const left=clamp(cx-width/2,minX,maxX-width),top=clamp(cy-height/2,minY,maxY-height);
    const box={left,top,right:left+width,bottom:top+height};
-   if(labelBounds.some(b=>overlaps(box,b)))return;
+   if(labelBounds.some(b=>overlaps(box,b))||blocked.some(b=>overlaps(box,b,3)))return;
    if(maxima.some(p=>overlaps(box,{left:p.x-4,right:p.x+4,top:p.y-4,bottom:p.y+4},2)))return;
    const Cx=left+width/2,Cy=top+height/2,dx=Cx-m.x,dy=Cy-m.y;
    let cost=Math.hypot(dx,dy)+Math.abs(dx)*.25+(dy*preferred<0?5:0);
@@ -7025,7 +7025,7 @@ function refreshWindGraphNotes(canvas,w,series){
  if(canvas.contextKey){const text=windGraphContextText(w,series);canvas.contextKey.textContent=text;canvas.contextKey.hidden=!text;}
  if(canvas.windEndpointReadout)canvas.windEndpointReadout.hidden=true;
 }
-function drawGraphEndpoints(c,canvas,endpoints,x,y,L,R,T,B){
+function drawGraphEndpoints(c,canvas,endpoints,x,y,L,R,T,B,avoid=[]){
  canvas.endpointHitTargets=[];
  for(const role of ['Afgang','Ankomst']){
   const points=endpoints.filter(p=>p.role===role).sort((a,b)=>b.value-a.value);if(!points.length)continue;
@@ -7037,9 +7037,11 @@ function drawGraphEndpoints(c,canvas,endpoints,x,y,L,R,T,B){
   points.forEach((p,i)=>{
    const color=historySeries.find(([key])=>key===p.kind)[2],Y=y(p.value),ly=positions[i];
    c.font='600 11px system-ui, sans-serif';const label=fixed1(p.value),width=Math.ceil(c.measureText(label).width)+8;
-   let lx=left?X-width-11:X+11;if(lx<L+1||lx+width>R-1)lx=left?X+11:X-width-11;
-   lx=Math.max(L+1,Math.min(R-width-1,lx));
-   c.strokeStyle=color;c.lineWidth=1;c.beginPath();c.moveTo(X,Y);c.lineTo(left?lx+width:lx,ly);c.stroke();
+   const sides=left?[X-width-11,X+11]:[X+11,X-width-11];
+   const options=sides.filter(lx=>lx>=L+1&&lx+width<=R-1);
+   const clear=lx=>!avoid.some(q=>q.x+5>=lx&&q.x-5<=lx+width&&q.y+5>=ly-8&&q.y-5<=ly+8)&&!canvas.endpointHitTargets.some(q=>q.box.x<lx+width+2&&q.box.x+q.box.w+2>lx&&q.box.y<ly+10&&q.box.y+q.box.h+2>ly-8);
+   const lx=options.find(clear)??options[0]??Math.max(L+1,Math.min(R-width-1,sides[0]));
+   c.strokeStyle=color;c.lineWidth=1;c.beginPath();c.moveTo(X,Y);c.lineTo(lx<X?lx+width:lx,ly);c.stroke();
    c.fillStyle='#fff';c.fillRect(lx,ly-8,width,16);c.strokeRect(lx,ly-8,width,16);
    c.fillStyle=color;c.textAlign='center';c.textBaseline='middle';c.fillText(label,lx+width/2,ly);
    c.beginPath();c.moveTo(X,Y-5);c.lineTo(X+5,Y);c.lineTo(X,Y+5);c.lineTo(X-5,Y);c.closePath();c.fillStyle='#fff';c.fill();c.strokeStyle=color;c.lineWidth=2;c.stroke();
@@ -7111,7 +7113,6 @@ function drawWindHistory(canvas,w,selected='',series=historySeries){
   const X=x(t);c.strokeStyle='#4b626e';c.lineWidth=1.6;c.beginPath();c.moveTo(X,T);c.lineTo(X,H-B);c.stroke();
   c.fillStyle='#4b626e';c.font='11px system-ui, sans-serif';c.textAlign=label==='Afgang'?'left':'right';c.fillText((W<420?(label==='Afgang'?'Afg.':label==='Ankomst'?'Ank.':label):label)+' '+fmtTime.format(new Date(t)),Math.max(L,Math.min(W-R,X+(label==='Afgang'?3:-3))),T-(W<420&&label==='Afgang'?20:7));
  }
- drawWindValueLabels(c,w,series,x,y,L,W-R,H-B,chosen??null,T);
  // Own observations are discrete, not hourly means; never connect the dots.
  canvas.ownWindHitTargets=[];
  for(const o of own){
@@ -7123,7 +7124,12 @@ function drawWindHistory(canvas,w,selected='',series=historySeries){
    canvas.ownWindHitTargets.push({x:X,y:Y,observation:o,kind,value:v});
   }
  }
- drawGraphEndpoints(c,canvas,endpoints,x,y,L,W-R,T,H-B);
+ const plotted=w.points.flatMap(p=>series.filter(([key])=>Number.isFinite(p[key])).map(([key])=>({x:x(Date.parse(p.to)),y:y(p[key])})));
+ drawGraphEndpoints(c,canvas,endpoints,x,y,L,W-R,T,H-B,[...plotted,...canvas.ownWindHitTargets]);
+ const blocks=canvas.endpointHitTargets.flatMap(p=>[{left:p.box.x,right:p.box.x+p.box.w,top:p.box.y,bottom:p.box.y+p.box.h},{left:p.x-6,right:p.x+6,top:p.y-6,bottom:p.y+6}]);
+ for(const p of canvas.ownWindHitTargets)blocks.push({left:p.x-8,right:p.x+8,top:p.y-8,bottom:p.y+8});
+ for(const p of plotted)blocks.push({left:p.x-3,right:p.x+3,top:p.y-3,bottom:p.y+3});
+ drawWindValueLabels(c,w,series,x,y,L,W-R,H-B,chosen??null,T,blocks);
  if(comparison)drawSelectedGustComparison(c,comparison,W,x(selectedTick));
 }
 function mountWindCurve(canvas,w,series=historySeries){
@@ -11208,7 +11214,7 @@ const GraceTrim=(()=>{
  window.GraceSejlerkalender={show(){if(!refresh)refresh=initialize();else refresh();}};
 })();
 </script>
-<script src="./webapp.js?v=20261228-77" defer></script>
-<script type="module" src="./trip-sync.mjs?v=20261228-77"></script>
+<script src="./webapp.js?v=20261228-78" defer></script>
+<script type="module" src="./trip-sync.mjs?v=20261228-78"></script>
 </body>
 </html>
