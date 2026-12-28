@@ -254,8 +254,8 @@ const eventually=async (fn,msg,timeout=20000)=>{
   await evaluate('window.fetch=window.beforeWindWarningFetch;GraceDmi.observeCurrentWind=window.beforeWindWarningObservation');
   const cols=await evaluate(`(()=>{const t=document.querySelector('#start-wind-alert .start-wind-alert-table');return [...t.querySelectorAll('tbody tr')].map(tr=>[...tr.cells].map(td=>td.textContent));})()`);
   assert.equal(cols.length,2);assert.equal(cols[0].length,3);assert.equal(cols[1].length,3);
-  assert.match(cols[0][0],/DMI-måling/);assert.match(cols[0][1],/10-minutters middelvind: 7,2 m\\/s/);assert.equal(cols[0][2],'7,1 m/s');
-  assert.match(cols[1][0],/DMI-vejrudsigt/);assert.match(cols[1][1],/højeste forventede middelvind: 7,3 m\\/s kl\\./);assert.equal(cols[1][2],'7,0 m/s');
+  assert.match(cols[0][0],/DMI-måling/);assert.ok(cols[0][1].includes('10-minutters middelvind: 7,2 m/s'));assert.equal(cols[0][2],'7,1 m/s');
+  assert.match(cols[1][0],/DMI-vejrudsigt/);assert.ok(cols[1][1].includes('højeste forventede middelvind: 7,3 m/s kl.'));assert.equal(cols[1][2],'7,0 m/s');
   await call('Emulation.setDeviceMetricsOverride',{width:320,height:740,deviceScaleFactor:1,mobile:true});
   assert.ok(await evaluate(`(()=>{const t=document.querySelector('#start-wind-alert .start-wind-alert-table'),box=t.closest('.start-wind-alert');return t.getBoundingClientRect().right<=box.getBoundingClientRect().right+1&&[...t.querySelectorAll('th,td')].every(c=>c.scrollWidth<=c.clientWidth+1);})()`),'Wind warning columns overflow mobile viewport');
   await call('Emulation.setDeviceMetricsOverride',{width:1440,height:900,deviceScaleFactor:1,mobile:false});
