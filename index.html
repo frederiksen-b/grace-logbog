@@ -1688,7 +1688,7 @@ dialog{border:none;border-radius:16px;padding:0;width:min(760px,calc(100vw - 24p
     <button type="button" data-view="data"><span class="nav-icon" aria-hidden="true">⇩</span><span id="backup-nav-alert" class="backup-nav-alert" aria-label="Sikkerhedskopi anbefales" title="Sikkerhedskopi anbefales" hidden>!</span><span class="nav-label">Sikkerhedskopiering</span></button>
     <button type="button" data-view="help"><span class="nav-icon" aria-hidden="true">ⓘ</span> <span class="nav-label">Om appen</span></button>
   </nav>
-  <button type="button" class="sidefoot" id="sidebar-update" title="Søg efter en opdatering"><strong id="sidebar-companion" data-app-name>Grace Companion</strong><span class="offline"><span>Version <span id="app-version">3.5.131</span></span></span></button>
+  <button type="button" class="sidefoot" id="sidebar-update" title="Søg efter en opdatering"><strong id="sidebar-companion" data-app-name>Grace Companion</strong><span class="offline"><span>Version <span id="app-version">3.5.132</span></span></span></button>
 </aside>
 <main>
   <div id="storage-warning" class="notice error" role="alert" hidden></div>
@@ -6742,7 +6742,7 @@ function drawWindComparisonPlot(view){
  const chosen=history?.points.find(p=>p.from===view.selected);
  view.selection.textContent=chosen?windTimeRange(Date.parse(chosen.from),Date.parse(chosen.to))+(!GraceLog.isFullTripHour(Date.parse(chosen.to),GraceLog.fullTripHourBounds(history.depart,history.arrive))?' · Delvis time – kun kontekst, ikke med i statistikken.':''):'Hele sejladsen · Tryk på grafen for at vælge en time.';
  view.reset.hidden=!chosen;
- view.container.hidden=!groups.length&&!(history?.points.length&&!view.periodHost);
+ view.container.hidden=!groups.length;
  const plot=view.plot;plot.replaceChildren();
  if(view.scaleNote){view.scaleNote.hidden=!groups.length;view.scaleNote.textContent=groups.length?'Fælles skala · m/s':'';}
  if(view.title)view.title.textContent=groups.some(g=>g.forecast)?'Vindmålinger og vejrudsigt · samlet sammenligning':'Vindmålinger · samlet sammenligning';
@@ -6751,7 +6751,7 @@ function drawWindComparisonPlot(view){
  const legend=el('div','wind-unified-legend');
  for(const [kind,label] of types){if(groups.some(g=>g.rows.some(r=>r.kind===kind)))legend.append(el('span','wind-key '+kind,label));}
  const figure=el('div','wind-unified-chart'),axis=el('div','wind-unified-axis'),scroller=el('div','wind-unified-scroll'),columns=el('div','wind-unified-columns');
- figure.setAttribute('role','group');figure.setAttribute('aria-label','Samlet vindgraf med fælles y-akse i meter pr. sekund');
+ figure.setAttribute('role','group');figure.setAttribute('aria-label','Søjlesammenligning med fælles y-akse i meter pr. sekund');
  for(let i=4;i>=0;i--)axis.append(el('span','',fmt(max*i/4,1).replace(/,0$/,'')+(i===4?' m/s':'')));
  columns.style.setProperty('--groups',String(groups.length));
  const detail=el('p','small wind-unified-selected');detail.setAttribute('role','status');
@@ -6815,43 +6815,21 @@ function bindWindComparisonCanvas(view,canvas){
   chooseWindComparisonPeriod(view,points[next].from);
  });
 }
-function renderWindComparison(container,dep,arr,history,own,periodHost=null,historyCanvas=null,pairedEndpoints=false,forecastRows=[],curveData=null){
+function renderWindComparison(container,dep,arr,history,own,periodHost=null,historyCanvas=null,pairedEndpoints=false,forecastRows=[]){
  let view=container.windComparisonView;
  if(!view){
   const heading=el('div','wind-comparison-heading'),plot=el('div','wind-comparison-plot'),scaleNote=el('span','wind-shared-scale');scaleNote.hidden=true;
   const title=el('h4','','Vindmålinger · samlet sammenligning');heading.append(title,scaleNote);
   const time=el('div','wind-graph-selection'),selection=el('span','small'),reset=el('button','button compact','Vis hele sejladsen');reset.type='button';
   time.append(selection,reset);
-  const standalone=el('div','wind-comparison-curve');standalone.hidden=true;
-  if(!periodHost)container.append(standalone,time);
   container.append(heading,plot);
-  view=container.windComparisonView={container,time,selection,reset,plot,scaleNote,title,data:null,historyKey:null,historyCanvas:null,periodHost,standalone,selected:''};
+  view=container.windComparisonView={container,time,selection,reset,plot,scaleNote,title,data:null,historyKey:null,historyCanvas:null,periodHost,selected:''};
   reset.addEventListener('click',()=>chooseWindComparisonPeriod(view,''));
  }
  view.data={dep,arr,history,own,forecastRows};view.pairedEndpoints=pairedEndpoints;
  const key=history?JSON.stringify([history.stationId,history.depart,history.arrive,history.points.map(p=>p.from)]):'';
  if(view.historyKey!==key){
   view.historyKey=key;if(!history?.points.some(p=>p.from===view.selected))view.selected='';
- }
- if(!periodHost&&history?.points.length){
-  const data=curveData??{history:{...history,endpointReadings:graphEndpointReadings(dep,arr)},series:historySeries};
-  if(!view.standalone.historyCanvas){
-   const chart=view.standalone,legend=el('div','wind-history-legend');
-   for(const dashed of [false,true]){
-    const specs=data.series.filter(s=>!!s[3]===dashed);if(!specs.length)continue;
-    const source=el('div','analysis-legend-group');
-    const station=dashed?data.history.forecastPort:data.history.stationName;
-    source.append(el('strong','',(dashed?'Vejrudsigt':'DMI · Vindmålinger')+(station?' – '+station:'')));
-    for(const [,label,color] of specs){const line=el('div','analysis-legend-item'),swatch=el('i','analysis-line-key'+(dashed?' forecast':''));swatch.style.color=color;line.append(swatch,el('span','',label));source.append(line);}
-    legend.append(source);
-   }
-   chart.append(legend);if(data.history.ownObservations?.length)appendOwnWindLegend(chart,data.history.ownObservations);
-   const canvas=el('canvas');canvas.setAttribute('role','img');canvas.setAttribute('aria-label','Vindgraf · hele sejladsen · '+(history.stationName??'DMI')+'. Lyse punkter og forbindelseslinjer viser sammenhængen til delvise timer, som ikke indgår i statistikken.');
-   attachWindGraphNotes(canvas,chart,chart,!!data.history.stationName);chart.historyCanvas=canvas;mountWindCurve(canvas,data.history,data.series);attachOwnWindPointReadout(canvas);
-  }else{
-   const canvas=view.standalone.historyCanvas;canvas.windCurveData=data.history;canvas.windCurveSeries=data.series;drawWindHistory(canvas,data.history,view.selected,data.series);
-  }
-  view.standalone.hidden=false;historyCanvas=view.standalone.historyCanvas;
  }
  view.historyCanvas=historyCanvas;
  if(periodHost){periodHost.hidden=true;if(historyCanvas)historyCanvas.after(view.time);}
@@ -7010,48 +6988,44 @@ function windGraphEndpointText(w,stationInHeading=false){
  if(!endpoints.length)return '';
  const roles=['Afgang','Ankomst'].flatMap(role=>{
   const rows=endpoints.filter(p=>p.role===role);if(!rows.length)return [];
-  const stations=[...new Set(rows.map(p=>p.stationName||'Ukendt station'))];
-  const names=stations.map(name=>stationInHeading&&name===w.stationName?'samme station':name);
-  return [role+': '+names.join(' / ')];
+  return [{role,names:[...new Set(rows.map(p=>p.stationName||'Ukendt station'))].join(' / ')}];
  });
- const lineStation=!stationInHeading&&w.stationName?'Målekurver: '+w.stationName+'. ':'';
- return lineStation+'◇ Særskilte målinger: '+roles.join(' · ')+'. Tryk på en rude for måleperiode og kilde.';
+ const source=!stationInHeading&&w.stationName?'Målekurver: '+w.stationName+'. ':'';
+ const places=roles.length===2&&roles[0].names===roles[1].names?'Afgang og ankomst – '+roles[0].names:roles.map(p=>p.role+' – '+p.names).join(' · ');
+ return source+'◇ Ruderne: '+places+'. Det er særskilte målinger, ikke værdier på kurverne. Tryk på en rude for at se vindværdi og måleperiode.';
 }
 function windGraphContextText(w,series){
  if(!series.length)return '';
  const full=GraceLog.fullTripHourBounds(w.depart,w.arrive),reference=GraceLog.danishUtc(w.depart);
  const partial=w.points.some(p=>!GraceLog.isFullTripHour(Date.parse(p.to),full)&&series.some(([k])=>Number.isFinite(p[k])));
- const context=partial?' Lyse punkter/linjer: delvise klokketimer uden for statistikken.':'';
- if(!full?.count)return 'Ingen hele klokketimer inden for sejladsen.'+context;
- const period=windBarShortPeriod(full.start,full.end,reference),first=windBarShortPeriod(full.start,full.start+3600000,reference);
- return 'Blåt bånd: '+full.count+(full.count===1?' hel klokketime':' hele klokketimer')+' ('+period+'), som kan indgå i statistikken, når data findes. Første måleperiode '+first+' vises ved '+windBarClock(full.start+3600000)+'.'+context;
+ const context=partial?' Lyse punkter og linjer viser timer, der ikke ligger helt inden for sejladsen, og som derfor ikke medregnes.':'';
+ if(!full?.count)return 'Ingen hele klokketimer under sejladsen.'+context;
+ const period=windBarShortPeriod(full.start,full.end,reference);
+ return 'Statistik: '+full.count+(full.count===1?' hel klokketime':' hele klokketimer')+' ('+period+') kan indgå, når data findes.'+context;
 }
-// Selecting a plotted point selects the interval ENDING at that point;
-// selecting the period band selects the actual interval beneath the time axis.
+// Selecting a plotted point selects the interval ENDING at that point.
+// Clicking between plotted points selects the interval containing that time.
 function windGraphPointAt(canvas,points,clientX,clientY){
  const rect=canvas.getBoundingClientRect(),plot=canvas.windPlot;
  if(!plot||!rect.width||!rect.height)return null;
  const x=(clientX-rect.left)*canvas.historyDrawnWidth/rect.width,y=(clientY-rect.top)*parseFloat(canvas.style.height)/rect.height;
- if(x<plot.left||x>plot.left+plot.width)return null;
- const inBand=y>=plot.bandTop&&y<=plot.bandBottom,inPlot=y>=plot.top&&y<=plot.top+plot.height;
- if(!inBand&&!inPlot)return null;
+ if(x<plot.left||x>plot.left+plot.width||y<plot.top||y>plot.top+plot.height)return null;
  const time=plot.start+(x-plot.left)/plot.width*(plot.end-plot.start);
- if(inPlot){
-  const nearest=points.reduce((best,p)=>!best||Math.abs(Date.parse(p.to)-time)<Math.abs(Date.parse(best.to)-time)?p:best,null);
-  if(nearest&&Math.abs(Date.parse(nearest.to)-time)/(plot.end-plot.start)*plot.width<=8)return nearest;
- }
+ const nearest=points.reduce((best,p)=>!best||Math.abs(Date.parse(p.to)-time)<Math.abs(Date.parse(best.to)-time)?p:best,null);
+ if(nearest&&Math.abs(Date.parse(nearest.to)-time)/(plot.end-plot.start)*plot.width<=8)return nearest;
  return points.find(p=>time>=Date.parse(p.from)&&time<Date.parse(p.to))??null;
 }
 function attachWindGraphNotes(canvas,host,noteHost=host,stationInHeading=false){
  const key=el('p','wind-endpoint-key'),context=el('p','wind-context-key'),readout=el('p','wind-endpoint-detail small');
  readout.hidden=true;readout.setAttribute('role','status');
  canvas.endpointKey=key;canvas.contextKey=context;canvas.windEndpointReadout=readout;canvas.stationInHeading=stationInHeading;
- if(noteHost===host)noteHost.append(key,context);else noteHost.append(context,key);
+ if(noteHost===host){const timing=el('p','wind-context-key');canvas.timingKey=timing;noteHost.append(timing,context,key);}else noteHost.append(context,key);
  host.append(canvas,readout);
 }
 function refreshWindGraphNotes(canvas,w,series){
  if(canvas.endpointKey){const text=windGraphEndpointText(w,canvas.stationInHeading);canvas.endpointKey.textContent=text;canvas.endpointKey.hidden=!text;}
  if(canvas.contextKey){const text=windGraphContextText(w,series);canvas.contextKey.textContent=text;canvas.contextKey.hidden=!text;}
+ if(canvas.timingKey){const text=windGraphTimingText(w,series);canvas.timingKey.textContent=text;canvas.timingKey.hidden=!text;}
  if(canvas.windEndpointReadout)canvas.windEndpointReadout.hidden=true;
 }
 function drawGraphEndpoints(c,canvas,endpoints,x,y,L,R){
@@ -7073,12 +7047,12 @@ function drawWindHistory(canvas,w,selected='',series=historySeries){
  if(typeof canvas.getContext!=='function')return;
  const c=canvas.getContext('2d');if(!c)return;
  refreshWindGraphNotes(canvas,w,series);
- const full=GraceLog.fullTripHourBounds(w.depart,w.arrive),W=Math.max(220,Math.round(canvas.clientWidth||680)),chosen=w.points.find(p=>p.from===selected),comparison=selectedGustComparison(chosen,series,full),annotationHeight=comparison?66:0,H=(W<420?340:Math.max(350,Math.round(W*.43)+40))+annotationHeight;
+ const full=GraceLog.fullTripHourBounds(w.depart,w.arrive),W=Math.max(220,Math.round(canvas.clientWidth||680)),chosen=w.points.find(p=>p.from===selected),comparison=selectedGustComparison(chosen,series,full),annotationHeight=comparison?66:0,H=(W<420?320:Math.max(330,Math.round(W*.43)+20))+annotationHeight;
  const dpr=Math.max(1,Math.min(3,Number(window.devicePixelRatio)||1));
  canvas.style.height=H+'px';canvas.width=Math.round(W*dpr);canvas.height=Math.round(H*dpr);
  if(typeof c.setTransform==='function')c.setTransform(dpr,0,0,dpr,0,0);
  canvas.historyDrawnWidth=W;canvas.windSelection=selected;
- const L=W<420?92:125,R=30,T=62+annotationHeight,B=85,plotW=W-L-R,plotH=H-T-B;
+ const L=W<420?92:125,R=30,T=62+annotationHeight,B=65,plotW=W-L-R,plotH=H-T-B;
  const bounds=graphBounds(w.depart,w.arrive),start=bounds.start,end=bounds.end,count=bounds.count;
  const own=w.ownObservations??[],endpoints=w.endpointReadings??[],max=Math.max(5,...endpoints.map(p=>p.value),...w.points.flatMap(p=>series.map(([k])=>p[k]).filter(Number.isFinite)),...own.flatMap(o=>[o.speed,o.gust].filter(Number.isFinite))),step=max<=5?1:max<=10?2:max<=25?5:max<=60?10:20,top=Math.ceil(max/step)*step;
  // Equal time margins outside the actual trip, retaining every measured hour.
@@ -7094,8 +7068,7 @@ function drawWindHistory(canvas,w,selected='',series=historySeries){
  const fmtTime=new Intl.DateTimeFormat('da-DK',{timeZone:'Europe/Copenhagen',hour:'2-digit',minute:'2-digit',hourCycle:'h23'});
  const fmtDay=new Intl.DateTimeFormat('da-DK',{timeZone:'Europe/Copenhagen',day:'2-digit',month:'2-digit'});
  const showDate=fmtDay.format(new Date(start))!==fmtDay.format(new Date(end));
- const bandTop=H-B+(showDate?54:39),bandHeight=19;
- canvas.windPlot.bandTop=bandTop;canvas.windPlot.bandBottom=bandTop+bandHeight;
+
  const tickHours=Math.max(1,Math.ceil((plotEnd-plotStart)/hour/Math.max(1,Math.floor(plotW/58)))),selectedTick=chosen?Date.parse(chosen.to):null;
  let tickTimes=[];for(let t=Math.ceil(plotStart/hour)*hour;t<=plotEnd;t+=tickHours*hour)tickTimes.push(t);
  const lastTick=Math.floor(plotEnd/hour)*hour;if(tickTimes.at(-1)!==lastTick&&x(lastTick)-x(tickTimes.at(-1))>=46)tickTimes.push(lastTick);
@@ -7106,26 +7079,6 @@ function drawWindHistory(canvas,w,selected='',series=historySeries){
   c.fillStyle=t===selectedTick?'#16637a':'#294653';
   c.fillText(fmtTime.format(new Date(t)),x(t),H-B+19);
   if(showDate)c.fillText(fmtDay.format(new Date(t)),x(t),H-B+37);
- }
- // Visualise the complete *intervals*, not only their end-time dots.
- if(series.length){
-  c.fillStyle='#eef2f3';c.fillRect(x(start),bandTop,x(end)-x(start),bandHeight);
-  if(full?.count){
-   c.fillStyle='#d5e8ed';c.fillRect(x(full.start),bandTop,x(full.end)-x(full.start),bandHeight);
-   c.strokeStyle='#7fa9b3';c.lineWidth=1;c.strokeRect(x(full.start),bandTop,x(full.end)-x(full.start),bandHeight);
-   const cellWidth=x(full.start+hour)-x(full.start);
-   if(cellWidth>=46){
-    c.font='11px system-ui, sans-serif';c.textAlign='center';c.fillStyle='#245667';
-    for(let t=full.start;t<full.end;t+=hour){
-     if(t>full.start){c.beginPath();c.moveTo(x(t),bandTop);c.lineTo(x(t),bandTop+bandHeight);c.stroke();}
-     c.fillText(fmtTime.format(new Date(t)).slice(0,2)+'–'+fmtTime.format(new Date(t+hour)).slice(0,2),(x(t)+x(t+hour))/2,bandTop+bandHeight/2);
-    }
-   }
-  }
-  if(chosen){
-   c.strokeStyle='#376b91';c.lineWidth=2;c.strokeRect(x(Date.parse(chosen.from)),bandTop,x(Date.parse(chosen.to))-x(Date.parse(chosen.from)),bandHeight);
-  }
-  c.fillStyle='#294653';c.font='11px system-ui, sans-serif';c.textAlign='right';c.fillText('Måletimer',L-7,bandTop+bandHeight/2);
  }
  for(const [key,,color,dashed] of series){
   c.strokeStyle=color;c.fillStyle=color;c.lineWidth=dashed?1.5:1.7;
@@ -7272,7 +7225,7 @@ function appendWindHistory(container,w,dep=null,arr=null,extras=container){
  const canvas=el('canvas');canvas.ownLegend=ownLegend;
  w={...w,endpointReadings:graphEndpointReadings(dep,arr)};
  canvas.setAttribute('aria-label','DMI · Vindmålinger, historiske timeværdier fra '+w.stationName+'. '+historySeries.map(([key,label])=>{const v=GraceLog.windHistoryMax(w,key);return Number.isFinite(v)?label+': højeste værdi '+fixed1(v)+' m/s':label+': ingen måling';}).join('. ')+'. Afgangs- og ankomstmålinger vises separat. Klik på grafen for at vælge en time.');container.append(legend);attachWindGraphNotes(canvas,container,container,!!w.stationName);container.historyCanvas=canvas;mountWindCurve(canvas,w);attachOwnWindPointReadout(canvas);
- container.append(el('p','history-caption','DMI-målepunkterne står ved måleperiodens sluttidspunkt. Grå felter viser tiden før afgang og efter ankomst. Vælg et punkt eller en måletime i båndet for at se perioden.'));
+ container.append(el('p','history-caption','Grå felter viser tiden før afgang og efter ankomst. Tryk på grafen for at se måleperioden.'));
  appendWindHistoryInfo(extras,w,dep,arr);
 }
 function appendWindHistoryInfo(extras,w,dep=null,arr=null,withForecast=false,options={}){
@@ -8655,8 +8608,8 @@ function appendTripWeather(body,e,supplementalInfo=null){
  if(supplementalInfo)compact.append(supplementalInfo);
  body.append(compact);
  const windBars=el('section','wind-comparison'),comparison=GraceLog.comparableForecast(e);
- renderWindComparison(windBars,e.departureWeather,e.arrivalWeather,e.windHistory,{sample:e.ownWindSample,unit:e.ownWindUnit,at:e.ownWindAt,gust:e.gust,origin:e.ownWindOrigin,observations:e.additionalWindObservations??[]},null,null,true,comparison.rows,combinedWindData(e,comparison.graphRows??comparison.rows));
- if(!windBars.hidden){const more=el('details','info-box');more.append(el('summary','','Samlet vindgraf · målinger og vejrudsigt'),windBars);body.append(more);}
+ renderWindComparison(windBars,e.departureWeather,e.arrivalWeather,e.windHistory,{sample:e.ownWindSample,unit:e.ownWindUnit,at:e.ownWindAt,gust:e.gust,origin:e.ownWindOrigin,observations:e.additionalWindObservations??[]},null,null,true,comparison.rows);
+ if(!windBars.hidden){const more=el('details','info-box');more.append(el('summary','','Vindmålinger og vejrudsigt · søjlesammenligning'),windBars);body.append(more);}
  if(e.departureWave||e.arrivalWave){
   const info=el('details','info-box'),sources=new Set([e.departureWave?.source,e.arrivalWave?.source].filter(Boolean));
   let explanation='Bølgehøjden er modelberegnet, ikke målt ombord. Modelpunktet er den position, beregningen gælder for; afstanden er i luftlinje fra havnen.';
@@ -8730,9 +8683,18 @@ function windGraphSourceInfo(e){
 }
 function windGraphTimingText(history,series){
  const measured=series.some(s=>!s[3]),wind=series.some(s=>s[0]==='forecastWind'),gust=series.some(s=>s[0]==='forecastGust');
+ if(!measured&&!wind&&!gust)return '';
+ const full=GraceLog.fullTripHourBounds(history.depart,history.arrive),first=history.points.find(p=>series.some(([k])=>Number.isFinite(p[k])));
+ const end=full?.count?full.start+3600000:Date.parse(first?.to);
+ const clock=Number.isFinite(end)?windBarClock(end):'09.00',period=Number.isFinite(end)?windBarShortPeriod(end-3600000,end,GraceLog.danishUtc(history.depart)):'08.00–09.00';
  const parts=[];
- if(measured||gust)parts.push((measured&&gust?'DMI-målinger og forventede vindstød':measured?'DMI-målinger':'Forventede vindstød')+': foregående klokketime.');
- if(wind)parts.push('Prognosens vindhastighed: ved klokkeslættet.');
+ if(measured)parts.push('Et DMI-målepunkt kl. '+clock+' viser målinger fra perioden '+period+'.');
+ if(wind||gust){
+  const values=[];
+  if(wind)values.push('den forventede vindhastighed kl. '+clock);
+  if(gust)values.push('det kraftigste forventede vindstød '+(measured?'i samme måleperiode':'i perioden '+period));
+  parts.push('Vejrudsigten viser '+values.join(' og ')+'.');
+ }
  return parts.join(' ');
 }
 function appendOwnWindLegend(legend,observations=null){
@@ -8798,7 +8760,7 @@ function renderCombinedWindGraph(host,e,rows,priorHour=''){
  live.setAttribute('aria-live','polite');reset.type='button';hour.append(live,reset);graph.append(hour);
  canvas.tabIndex=0;
  canvas.setAttribute('aria-describedby', 'analysis-wind-hours-help');
- const selectionHelp=el('p','small graph-interaction-help','Tryk på et punkt eller måletimebåndet for timedetaljer (eller brug piletasterne).');
+ const selectionHelp=el('p','small graph-interaction-help','Tryk på grafen for at se værdierne for den valgte time (eller brug piletasterne).');
  selectionHelp.id='analysis-wind-hours-help';notes.append(selectionHelp);
  let selectedHour='',available=[];
  const choose=point=>{selectedHour=point?.from??'';update();};
@@ -11271,7 +11233,7 @@ const GraceTrim=(()=>{
  window.GraceSejlerkalender={show(){if(!refresh)refresh=initialize();else refresh();}};
 })();
 </script>
-<script src="./webapp.js?v=20261228-81" defer></script>
-<script type="module" src="./trip-sync.mjs?v=20261228-81"></script>
+<script src="./webapp.js?v=20261228-82" defer></script>
+<script type="module" src="./trip-sync.mjs?v=20261228-82"></script>
 </body>
 </html>
