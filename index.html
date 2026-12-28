@@ -1661,6 +1661,36 @@ dialog{border:none;border-radius:16px;padding:0;width:min(760px,calc(100vw - 24p
 #annual-forecast-chart .annual-forecast-chart-bars[data-by-hour]{grid-template-columns:repeat(var(--period-count,1),minmax(48px,1fr))}
 @media(max-width:540px){#annual-forecast-chart{--forecast-rail:84px;--forecast-plot-height:136px}#annual-forecast-chart[data-drilldown]{--forecast-plot-height:156px}.annual-forecast-modes .button{font-size:.76rem}.annual-forecast-detail-action>button{margin-top:2px}}
 
+
+/* Consistent automatic input styling and mobile-width containment. */
+input[readonly]:not([type=hidden]),textarea[readonly],select:disabled,input:disabled:not([type=checkbox]):not([type=radio]),#trip-fuel-section input[readonly],#refuel-capacity[readonly]{background:#e8ebee;color:#4b5860;border-color:#cdd4d8;cursor:default}
+.automatic-selection :is(.choice-button,.sea-choice)[aria-pressed=true]{background:#e8ebee;color:#4b5860;border-color:#cdd4d8}
+#trip-planned-destination .port-tools,#trip-planned-destination #recent-wrap{display:none!important}
+.speed-gauge-title{font-size:.92rem;font-weight:650;text-align:center;margin:0 0 3px}
+.speed-needle{background:#087080;height:59%;z-index:3}
+.speed-needle--peak{background:#d07800;height:78%;z-index:2}
+.speed-needle--log{background:#7339a0;height:97%;z-index:1}
+.speed-legend::before{background:#087080}.speed-legend--peak::before{background:#d07800}.speed-legend--log::before{background:#7339a0}
+.start-wind-bin-group{height:100%;min-width:0;display:flex;align-items:flex-end;gap:2px}
+.start-wind-bin-group .start-wind-bin{flex:1}
+.start-wind-bin.historical-forecast{background:#bf8b3c}
+.start-wind-marker{width:0;background:none;border-left:4px dashed #ab4824;border-radius:0;box-shadow:none}
+.start-wind-marker.measured{width:0;background:none;border-left:4px solid #514387;box-shadow:none}
+.start-wind-comparison-key .forecast-key::before{width:0;height:12px;border-left:4px dashed #ab4824;background:none;border-radius:0}
+.start-wind-comparison-key .measured-key::before{width:0;height:12px;border-left:4px solid #514387;background:none;border-radius:0}
+.start-wind-comparison-key .historic-forecast-key::before{background:#bf8b3c;width:10px;height:7px;border-radius:2px}
+@media(max-width:760px){.shell,main,main>section,.topline.panoramic-topline,.section-banner{min-width:0;max-width:100%}.section-banner{width:100%;aspect-ratio:auto;min-height:134px}.section-heading-copy{max-width:100%;overflow-wrap:anywhere}.panorama-actions,.panorama-actions .top-actions{min-width:0;max-width:100%;flex-wrap:wrap}}
+.station-map-select{display:grid;gap:5px;min-width:0}.station-map-select .button{text-align:left;white-space:normal;overflow-wrap:anywhere}
+#wind-station-map-dialog{width:min(760px,calc(100vw - 20px))}
+.station-map-frame{position:relative;width:100%;aspect-ratio:760/440;background:#dceef2;border:1px solid #b8ced5;border-radius:9px;overflow:hidden}
+.station-map-frame canvas{display:block;width:100%;height:100%}
+.station-map-pin{position:absolute;transform:translate(-50%,-50%);width:28px;height:28px;border:2px solid white;border-radius:50%;background:#326781;color:#fff;font-size:.8rem;font-weight:650;padding:0;box-shadow:0 1px 5px #25495675;z-index:1}
+.station-map-pin[aria-pressed=true]{background:#c36e17;z-index:3;outline:2px solid #162f42}
+.station-map-choices{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:7px;margin-top:8px}
+.station-map-choices button{white-space:normal;text-align:left;display:flex;gap:8px;align-items:center;font-size:.86rem}
+.station-map-choices button[aria-pressed=true]{background:#e1f0f3;border-color:#397895}
+.station-map-choices .station-number{border-radius:50%;background:#326781;color:white;width:22px;height:22px;display:grid;place-items:center;flex:none;font-weight:650}
+
 </style>
 </head>
 <body>
@@ -1690,7 +1720,7 @@ dialog{border:none;border-radius:16px;padding:0;width:min(760px,calc(100vw - 24p
     <button type="button" data-view="data"><span class="nav-icon" aria-hidden="true">⇩</span><span id="backup-nav-alert" class="backup-nav-alert" aria-label="Sikkerhedskopi anbefales" title="Sikkerhedskopi anbefales" hidden>!</span><span class="nav-label">Sikkerhedskopiering</span></button>
     <button type="button" data-view="help"><span class="nav-icon" aria-hidden="true">ⓘ</span> <span class="nav-label">Om appen</span></button>
   </nav>
-  <button type="button" class="sidefoot" id="sidebar-update" title="Søg efter en opdatering"><strong id="sidebar-companion" data-app-name>Grace Companion</strong><span class="offline"><span>Version <span id="app-version">3.5.134</span></span></span></button>
+  <button type="button" class="sidefoot" id="sidebar-update" title="Søg efter en opdatering"><strong id="sidebar-companion" data-app-name>Grace Companion</strong><span class="offline"><span>Version <span id="app-version">3.5.135</span></span></span></button>
 </aside>
 <main>
   <div id="storage-warning" class="notice error" role="alert" hidden></div>
@@ -2623,11 +2653,11 @@ service cloud.firestore {
             <div class="place-time-row route-destination">
               <details id="trip-planned-destination" class="info-box route-plan"><summary>Planlagt destination<span id="trip-planned-destination-name"></span></summary>
               <p class="help">Det planlagte mål for turen. Ankomsthavnen viser, hvor du faktisk lagde til.</p>
-              <div class="field"><label for="to">Planlagt destination</label><input id="to" name="to" required maxlength="160" autocomplete="off" placeholder="Fx Rørvig" enterkeyhint="next"><div id="port-hint-to" class="port-hint" role="status"></div><div id="port-options-to" class="port-options" hidden></div><div class="port-tools"><button type="button" class="button compact" id="port-gps-to">Brug min position</button></div><div id="port-gps-status-to" class="port-gps-status" role="status"></div><div id="port-gps-options-to" class="port-options" hidden></div><details id="recent-wrap" class="recent-places" hidden><summary>Senest anvendte destinationer</summary><div class="recent-list" id="recent-destinations"></div></details></div></details>
+              <div class="field"><label for="to">Planlagt destination</label><input id="to" name="to" required maxlength="160" autocomplete="off" placeholder="Fx Rørvig" enterkeyhint="next"><div id="port-hint-to" class="port-hint" role="status"></div><div id="port-options-to" class="port-options" hidden></div><div class="port-tools"><button type="button" class="button compact" id="port-gps-to" hidden>Brug min position</button></div><div id="port-gps-status-to" class="port-gps-status" role="status"></div><div id="port-gps-options-to" class="port-options" hidden></div><details id="recent-wrap" class="recent-places" hidden><summary>Senest anvendte destinationer</summary><div class="recent-list" id="recent-destinations"></div></details></div></details>
               <div class="field" id="legacy-via-field"><label for="via">Sted undervejs (uden tidspunkt)</label><input id="via" name="via" maxlength="160" autocomplete="off" placeholder="Fx Holbæk Havn" enterkeyhint="next"><div id="port-hint-via" class="port-hint" role="status"></div><div id="port-options-via" class="port-options" hidden></div><div class="port-tools"><button type="button" class="button compact" id="port-gps-via">Brug min position</button></div><div id="port-gps-status-via" class="port-gps-status" role="status"></div><div id="port-gps-options-via" class="port-options" hidden></div><details id="recent-via-wrap" class="recent-places" hidden><summary>Senest anvendte via-steder</summary><div class="recent-list" id="recent-via"></div></details></div>
             </div>
             <div class="place-time-row route-arrival">
-              <div id="trip-arrival-place-slot"><div class="field" id="trip-arrival-place"><label for="dmi-arr-mode">Ankomsthavn</label><select id="dmi-arr-mode"><option id="arrival-choice-from" value="from">Samme som afgangshavnen</option><option id="arrival-choice-to" value="to" selected>Valgt destination</option><option value="other">Anden havn</option></select><input id="dmi-arr-port" maxlength="160" placeholder="Navn på ankomsthavn" aria-label="Anden ankomsthavn" autocomplete="off" hidden enterkeyhint="next"><span id="dmi-arr-label" class="help"></span><div id="port-hint-arr" class="port-hint" role="status"></div><div id="port-options-arr" class="port-options" hidden></div><div class="port-tools"><button type="button" class="button compact" id="port-gps-arr">Brug min position</button></div><div id="port-gps-status-arr" class="port-gps-status" role="status"></div><div id="port-gps-options-arr" class="port-options" hidden></div></div></div>
+              <div id="trip-arrival-place-slot"><div class="field" id="trip-arrival-place"><label for="dmi-arr-mode">Ankomsthavn</label><select id="dmi-arr-mode"><option id="arrival-choice-from" value="from">Samme som afgangshavnen</option><option id="arrival-choice-to" value="to" selected>Valgt destination</option><option value="other">Anden havn</option></select><input id="dmi-arr-port" maxlength="160" placeholder="Navn på ankomsthavn" aria-label="Anden ankomsthavn" autocomplete="off" hidden enterkeyhint="next"><span id="dmi-arr-label" class="help"></span><div id="port-hint-arr" class="port-hint" role="status"></div><div id="port-options-arr" class="port-options" hidden></div><div class="port-tools"><button type="button" class="button compact" id="port-gps-arr">Brug min position</button></div><div id="port-gps-status-arr" class="port-gps-status" role="status"></div><div id="port-gps-options-arr" class="port-options" hidden></div><details id="recent-arr-wrap" class="recent-places" hidden><summary>Senest anvendte ankomsthavne</summary><div class="recent-list"></div></details></div></div>
               <div class="field"><label for="arrive-date">Ankomsttid</label><input id="arrive" name="arrive" type="hidden"><div class="datetime-parts"><input type="date" id="arrive-date" aria-label="Ankomst dato" enterkeyhint="next"><div class="time-parts"><select id="arrive-hour" aria-label="Ankomst time"><option value="">Time</option><option value="00">00</option><option value="01">01</option><option value="02">02</option><option value="03">03</option><option value="04">04</option><option value="05">05</option><option value="06">06</option><option value="07">07</option><option value="08">08</option><option value="09">09</option><option value="10">10</option><option value="11">11</option><option value="12">12</option><option value="13">13</option><option value="14">14</option><option value="15">15</option><option value="16">16</option><option value="17">17</option><option value="18">18</option><option value="19">19</option><option value="20">20</option><option value="21">21</option><option value="22">22</option><option value="23">23</option></select><span aria-hidden="true">:</span><select id="arrive-minute" aria-label="Ankomst minut"><option value="">Minut</option><option value="00">00</option><option value="01">01</option><option value="02">02</option><option value="03">03</option><option value="04">04</option><option value="05">05</option><option value="06">06</option><option value="07">07</option><option value="08">08</option><option value="09">09</option><option value="10">10</option><option value="11">11</option><option value="12">12</option><option value="13">13</option><option value="14">14</option><option value="15">15</option><option value="16">16</option><option value="17">17</option><option value="18">18</option><option value="19">19</option><option value="20">20</option><option value="21">21</option><option value="22">22</option><option value="23">23</option><option value="24">24</option><option value="25">25</option><option value="26">26</option><option value="27">27</option><option value="28">28</option><option value="29">29</option><option value="30">30</option><option value="31">31</option><option value="32">32</option><option value="33">33</option><option value="34">34</option><option value="35">35</option><option value="36">36</option><option value="37">37</option><option value="38">38</option><option value="39">39</option><option value="40">40</option><option value="41">41</option><option value="42">42</option><option value="43">43</option><option value="44">44</option><option value="45">45</option><option value="46">46</option><option value="47">47</option><option value="48">48</option><option value="49">49</option><option value="50">50</option><option value="51">51</option><option value="52">52</option><option value="53">53</option><option value="54">54</option><option value="55">55</option><option value="56">56</option><option value="57">57</option><option value="58">58</option><option value="59">59</option></select></div></div><div class="time-actions"><button type="button" class="button compact" id="arrive-now">Nu</button><button type="button" class="button compact" id="arrive-clear">Ryd</button><button type="button" class="button compact" id="arrive-same-date" title="Kopiér dato og klokkeslæt fra Afgang">Samme dato og tid</button></div></div>
             </div>
           </div>
@@ -2671,8 +2701,8 @@ service cloud.firestore {
       </section>
       <section class="form-section" id="trip-fuel-section"><h3>Diesel og tankbeholdning</h3>
         <div class="form-grid three fuel-entry-grid">
-          <div class="field"><label id="fuel-start-label" for="fuelStart">Diesel ved afgang (liter)</label><input id="fuelStart" name="fuelStart" type="text" data-number-field min="0" max="10000" step="0.1" inputmode="decimal" enterkeyhint="next"><label class="checkline"><input type="checkbox" id="auto-fuel-start" checked>Overfør automatisk</label><span class="help meter-status" id="fuel-start-help" role="status">Overføres automatisk fra den foregående turs restmængde.</span><span class="help" id="fuel-departure-preview" hidden></span><button type="button" id="fuel-previous" class="button compact" hidden>Brug beregnet restmængde</button><button type="button" id="fuel-last-known" class="button compact" hidden>Brug seneste kendte restmængde</button><details class="info-box" id="fuel-start-point"><summary>Bekræft fuld tank</summary><label class="checkline" style="margin-top:8px"><input id="fuel-start-full" type="checkbox"> Bekræft faktisk fuld tank ved afgang</label><p class="help">Brug kun ved en fysisk bekræftet fuld tank uden en registreret optankning før afgang. Når der er tanket helt, bruges i stedet feltet 'Tank fyldt helt efter tankning'.</p></details></div>
-          <div class="field"><label for="fuelAdded">Diesel tanket (liter)</label><input id="fuelAdded" name="fuelAdded" type="text" data-number-field min="0" max="100000" step="any" inputmode="decimal" enterkeyhint="next"><span class="help">Skriv 0, hvis der ikke er tanket.</span><div class="field" id="fuel-refuel-details" hidden><label for="fuel-fill-timing">Hvornår er der tanket?</label><select id="fuel-fill-timing"><option value="before" selected>Før afgang</option><option value="after">Efter turen</option></select><label class="checkline"><input id="fuel-end-full" type="checkbox"> Tank fyldt helt efter tankning</label><span class="help">Sæt kun flueben, når tanken er fyldt helt efter sidste tankning.</span><span id="fuel-checkpoint-note" class="help" role="status" hidden>Fuld tank ved afgang registreres automatisk via denne optankning.</span></div></div>
+          <div class="field"><label id="fuel-start-label" for="fuelStart">Diesel ved afgang (liter)</label><input id="fuelStart" name="fuelStart" type="text" data-number-field min="0" max="10000" step="0.1" inputmode="decimal" enterkeyhint="next"><label class="checkline"><input type="checkbox" id="auto-fuel-start" checked>Overfør automatisk</label><span class="help meter-status" id="fuel-start-help" role="status">Overføres automatisk fra den foregående turs restmængde.</span><span class="help" id="fuel-departure-preview" hidden></span><button type="button" id="fuel-previous" class="button compact" hidden>Brug beregnet restmængde</button><button type="button" id="fuel-last-known" class="button compact" hidden>Brug seneste kendte restmængde</button><details class="info-box" id="fuel-start-point"><summary>Bekræft fuld tank</summary><label class="checkline" style="margin-top:8px"><input id="fuel-start-full" type="checkbox"> Bekræft faktisk fuld tank ved afgang</label><p class="help">Sæt kun flueben, hvis du VED, at tanken er helt fuld ved afgang, og du ikke registrerer en optankning før afgang på denne sejlads. Hvis du indtaster liter tanket før afgang, skal du i stedet bruge 'Tank fyldt helt efter tankning', hvis tanken blev helt fuld. De to flueben må ikke bruges om den samme optankning.</p></details></div>
+          <div class="field"><label for="fuelAdded">Diesel tanket (liter)</label><input id="fuelAdded" name="fuelAdded" type="text" data-number-field min="0" max="100000" step="any" inputmode="decimal" enterkeyhint="next"><span class="help">Skriv 0, hvis der ikke er tanket.</span><div class="field" id="fuel-refuel-details" hidden><label for="fuel-fill-timing">Hvornår er der tanket?</label><select id="fuel-fill-timing"><option value="before" selected>Før afgang</option><option value="after">Efter turen</option></select><label class="checkline"><input id="fuel-end-full" type="checkbox"> Tank fyldt helt efter tankning</label><span class="help">Sæt kun flueben, hvis de registrerede liter har fyldt tanken helt. Vælg først, om tankningen skete før afgang eller efter sejladsen.</span><span id="fuel-checkpoint-note" class="help" role="status" hidden>Fuld tank ved afgang registreres automatisk via denne optankning.</span></div></div>
           <div class="field"><label for="fuelCapacity">Tankkapacitet (liter)</label><input id="fuelCapacity" name="fuelCapacity" type="text" data-number-field min="0.01" max="10000" step="any" value="100" readonly tabindex="-1"><span class="help">Fra Om appen → Indstillinger. Tidligere tures gemte kapacitet bevares.</span></div>
           <div class="field"><label for="fuelRate">Dieselforbrug (l/t)</label><input id="fuelRate" name="fuelRate" type="text" data-number-field min="0" max="100" step="any" value="1.44" readonly tabindex="-1"><span class="help" id="fuel-rate-help">Beregnes fra fulde optankninger; ellers bruges den foreløbige standard.</span></div>
           <div class="field"><label for="fuelUsed">Diesel forbrugt (liter)</label><input id="fuelUsed" name="fuelUsed" type="text" data-number-field min="0" max="100000" step="0.1" inputmode="decimal" enterkeyhint="next"><input id="auto-fuel" type="checkbox" checked hidden aria-hidden="true" tabindex="-1"><span class="help" id="fuel-help">Motortid × liter pr. time.</span></div>
@@ -2689,7 +2719,7 @@ service cloud.firestore {
       <section class="form-section" id="trip-weather-section"><h3>Vejr og søforhold</h3>
       <details id="edit-trip-measurements" class="edit-trip-measurements" hidden>
         <summary>Egne målinger af vind, fart og lufttryk <span class="small" id="edit-trip-measurement-count"></span></summary>
-        <div class="own-measurement-gauge"><div class="field"><span>Fart</span><div id="calc-text" class="speed-gauge" aria-label="Fart på turen og i logbogen"></div></div></div>
+        <div class="own-measurement-gauge"><div id="calc-text" class="speed-gauge" aria-label="Bådens fart på sejladsen sammenlignet med logbogen"></div></div>
         <p id="manual-pressure-copy-note" class="small" hidden></p>
         <div id="edit-trip-measurement-rows"></div>
         <button type="button" class="button compact" id="edit-trip-add-measurement">＋ Tilføj måling</button>
@@ -2752,7 +2782,7 @@ service cloud.firestore {
                 <summary><span>Havn og DMI-indstillinger</span><span class="dmi-settings-mode" id="dmi-settings-mode">Automatisk</span></summary>
                 <div class="dmi-settings-content">
                   <div class="dmi-setting-auto"><label class="checkline"><input type="checkbox" id="dmi-auto" checked>Hent automatisk</label></div>
-                  <div class="field"><label for="dmi-dep-port">Havn ved afgang</label><input id="dmi-dep-port" autocomplete="off" maxlength="160" placeholder="Vælg afgangshavn" enterkeyhint="next"><span id="dmi-dep-label" class="help"></span><div id="port-hint-dep" class="port-hint" role="status"></div><div id="port-options-dep" class="port-options" hidden></div><div class="port-tools"><button type="button" class="button compact" id="port-gps-dep">Brug min position</button></div><div id="port-gps-status-dep" class="port-gps-status" role="status"></div><div id="port-gps-options-dep" class="port-options" hidden></div><div class="wind-station-picker"><label for="dmi-wind-station">DMI-målestation</label><select id="dmi-wind-station"><option value="">Automatisk · nærmeste med vinddata</option></select><span class="help">Alternativer vises efter DMI-opslag.</span></div></div>
+                  <div class="field"><label for="dmi-dep-port">Havn ved afgang</label><input id="dmi-dep-port" autocomplete="off" maxlength="160" placeholder="Vælg afgangshavn" enterkeyhint="next"><span id="dmi-dep-label" class="help"></span><div id="port-hint-dep" class="port-hint" role="status"></div><div id="port-options-dep" class="port-options" hidden></div><div class="port-tools"><button type="button" class="button compact" id="port-gps-dep">Brug min position</button></div><div id="port-gps-status-dep" class="port-gps-status" role="status"></div><div id="port-gps-options-dep" class="port-options" hidden></div><div class="wind-station-picker"><label for="dmi-wind-station-map">DMI-målestation</label><select id="dmi-wind-station" hidden aria-hidden="true" tabindex="-1"><option value="">Automatisk · nærmeste med vinddata</option></select><button type="button" id="dmi-wind-station-map" class="button compact station-open-map">Vælg station på kort</button><span class="help">Kortet viser stationer med vinddata nær havnen på sejladsens tidspunkt.</span></div></div>
                   <div class="buttons"><button type="button" class="button compact" id="dmi-fetch">Hent DMI-målinger</button><button type="button" class="button ghost compact" id="dmi-remove" hidden>Fjern målinger</button></div>
                 </div>
               </details>
@@ -2771,7 +2801,7 @@ service cloud.firestore {
                 <summary><span>Havn og DMI-indstillinger</span><span class="dmi-settings-mode" id="dmi-arr-settings-mode">Automatisk</span></summary>
                 <div class="dmi-settings-content">
                   <div class="dmi-setting-auto"><label class="checkline"><input type="checkbox" id="dmi-arr-auto" checked>Hent automatisk</label></div>
-                  <div id="dmi-arr-place-slot"></div><div class="wind-station-picker"><label for="dmi-arr-wind-station">DMI-målestation</label><select id="dmi-arr-wind-station"><option value="">Automatisk · nærmeste med vinddata</option></select><span class="help">Alternativer vises efter DMI-opslag.</span></div>
+                  <div id="dmi-arr-place-slot"></div><div class="wind-station-picker"><label for="dmi-arr-wind-station-map">DMI-målestation</label><select id="dmi-arr-wind-station" hidden aria-hidden="true" tabindex="-1"><option value="">Automatisk · nærmeste med vinddata</option></select><button type="button" id="dmi-arr-wind-station-map" class="button compact station-open-map">Vælg station på kort</button><span class="help">Kortet viser stationer med vinddata nær havnen på sejladsens tidspunkt.</span></div>
                   <div class="buttons"><button type="button" class="button compact" id="dmi-arr-fetch">Hent DMI-målinger</button><button type="button" class="button ghost compact" id="dmi-arr-remove" hidden>Fjern målinger</button></div>
                 </div>
               </details>
@@ -2783,7 +2813,7 @@ service cloud.firestore {
           <input type="checkbox" id="auto-weather" hidden checked>
           <section class="wind-dashboard full" aria-label="Vinddata">
             <h3>Vinddata</h3>
-            <div class="wind-history-controls"><div class="field"><label for="history-station">Historisk vindstation</label><select id="history-station"><option value="">Automatisk · afgangens vindstation</option></select></div><label class="crew-check"><input type="checkbox" id="history-auto" checked> Hent automatisk</label><button type="button" class="button compact" id="history-fetch">Hent manuelt</button></div>
+            <div class="wind-history-controls"><div class="field"><label for="history-station-map">Historisk vindstation</label><select id="history-station" hidden aria-hidden="true" tabindex="-1"><option value="">Automatisk · afgangens vindstation</option></select><button type="button" id="history-station-map" class="button compact station-open-map">Vælg station på kort</button></div><label class="crew-check"><input type="checkbox" id="history-auto" checked> Hent automatisk</label><button type="button" class="button compact" id="history-fetch">Hent manuelt</button></div>
             <div class="dmi-status" role="status" id="history-status">Angiv afgang og ankomst.</div>
             <div id="wind-period-controls" class="wind-period-controls" hidden></div>
             <section id="wind-history-panel" class="wind-history" aria-label="Historisk vindgraf" hidden>
@@ -2829,6 +2859,17 @@ service cloud.firestore {
   <div class="modal-body" id="detail-body"></div>
   <div class="modal-foot"><button type="button" class="button danger" id="delete-detail">Slet tur</button><button type="button" class="button" id="edit-detail">Redigér</button><button type="button" class="button primary" id="finish-detail">Luk</button></div>
 </dialog>
+<dialog id="wind-station-map-dialog" aria-labelledby="station-map-title">
+ <div class="modal-head"><h2 id="station-map-title">Vælg DMI-vindstation på kortet</h2><button type="button" class="button ghost close" id="station-map-close" aria-label="Luk">×</button></div>
+ <div class="modal-body">
+  <p id="station-map-subtitle" class="small"></p>
+  <div class="station-map-frame"><canvas id="station-map-canvas" width="760" height="440" aria-label="Kort over relevante DMI-vindstationer og havne"></canvas><div id="station-map-pins"></div></div>
+  <p id="station-map-status" class="help" role="status"></p>
+  <button type="button" class="button compact" id="station-map-auto">Automatisk valg</button>
+  <div id="station-map-choices" class="station-map-choices"></div>
+ </div>
+ <div class="modal-foot"><button type="button" class="button" id="station-map-cancel">Annuller</button></div>
+</dialog>
 <dialog id="quick-wind-dialog" aria-labelledby="quick-wind-title">
   <form id="quick-wind-form"><div class="modal-head"><div><h2 id="quick-wind-title">Registrér egen måling</h2><p class="small" id="quick-wind-subtitle"></p></div><button type="button" class="button ghost close" id="quick-wind-close" aria-label="Luk">×</button></div>
   <div class="modal-body"><div class="form-grid">
@@ -2841,8 +2882,8 @@ service cloud.firestore {
     <div class="field"><label for="quick-wind-unit">Enhed på instrumentet</label><select id="quick-wind-unit"><option value="ms">m/s</option><option value="kn">knob</option></select></div>
     <div class="field"><label for="quick-wind-direction">Vindretning (vind fra)</label><select id="quick-wind-direction"><option value="">Ikke angivet</option><option>N</option><option>NØ</option><option>Ø</option><option>SØ</option><option>S</option><option>SV</option><option>V</option><option>NV</option><option>Skiftende</option></select></div>
     <div class="field"><label for="quick-wind-pressure">Lufttryk (hPa)</label><input id="quick-wind-pressure" type="text" data-number-field min="800" max="1100" step="any" inputmode="decimal"></div>
-    <div class="field"><label for="quick-boat-speed">Bådens fart (kn)</label><input id="quick-boat-speed" type="text" data-number-field min="0" max="100" step="any" inputmode="decimal"></div>
-  </div><p class="small">Indtast én eller flere egne målinger. Sted og tidspunkt gælder alle værdier i registreringen. Uden tidspunkt er bådens fart registreret som maks. fart.</p><p id="quick-wind-error" class="notice error" role="alert" hidden></p></div>
+    <div class="field"><label for="quick-boat-speed">Bådens fart (kn)</label><input id="quick-boat-speed" type="text" data-number-field min="0" max="100" step="any" inputmode="decimal"><span class="help">Kan aflæses manuelt i Skippo.</span></div>
+  </div><p class="small">Indtast én eller flere egne målinger. Sted og tidspunkt gælder alle værdier i registreringen. Uden måletidspunkt registreres fartværdien som sejladsens maksimum.</p><p id="quick-wind-error" class="notice error" role="alert" hidden></p></div>
   <div class="modal-foot"><button type="button" class="button" id="quick-wind-cancel">Annuller</button><button type="submit" class="button primary">Gem observation</button></div></form>
 </dialog>
 <dialog id="cockpit-entry-dialog" aria-labelledby="cockpit-entry-title"><form id="cockpit-entry-form"><div class="modal-head"><h2 id="cockpit-entry-title"></h2><button type="button" class="button ghost close" id="cockpit-entry-close" aria-label="Luk">×</button></div><div class="modal-body"><div class="cockpit-point-fields place-time-row" id="cockpit-point-fields"><div class="field obs-place-field point-place-field" id="cockpit-entry-place-field"><label for="cockpit-entry-place">Sted (navn og/eller position)</label><input id="cockpit-entry-place" maxlength="160" autocomplete="off" placeholder="Søg eller indtast sted"><div id="cockpit-place-options" class="port-options" hidden></div><div class="port-tools"><button type="button" class="button compact" id="cockpit-use-gps">Brug min position</button><button type="button" class="button compact" id="cockpit-clear-gps" hidden>Fjern GPS-position</button></div><p class="port-hint" id="cockpit-position-status" role="status"></p><details id="cockpit-recent-point" class="recent-places" hidden><summary>Senest anvendte steder undervejs</summary><div class="recent-list"></div></details></div><div class="field" id="cockpit-entry-time-field"><label for="cockpit-entry-time">Dato og klokkeslæt</label><input id="cockpit-entry-time" type="datetime-local" required></div></div><div class="field" id="cockpit-entry-note-field"><label for="cockpit-entry-note">Logbogsnotat</label><textarea id="cockpit-entry-note" maxlength="15000" rows="5"></textarea><label class="checkline"><input id="cockpit-entry-followup" type="checkbox"> Følg op senere</label><label for="cockpit-entry-maintenance">Tekniske observationer / opgaver</label><textarea id="cockpit-entry-maintenance" maxlength="15000" rows="5"></textarea><label class="checkline"><input id="cockpit-maintenance-followup" type="checkbox"> Følg op senere</label></div><p id="cockpit-entry-error" class="notice error" hidden role="alert"></p></div><div class="modal-foot"><button type="button" class="button" id="cockpit-entry-cancel">Annuller</button><button type="submit" class="button primary">Gem</button></div></form></dialog>
@@ -3754,7 +3795,7 @@ const GraceDmi=(()=>{
      if(x.parameterId!==parameter||!Array.isArray(c)||!c.slice(0,2).every(Number.isFinite)||!Number.isFinite(x.value)||x.value<min||x.value>max||typeof x.stationId!=='string')continue;
      const at=Date.parse(x.observed),d=km(pos,{lat:c[1],lon:c[0]});
      if(!Number.isFinite(at)||at>t||at<t-3600000||d>40)continue;
-     candidates.push({x,at,d});
+     candidates.push({x,at,d,lat:c[1],lon:c[0]});
    }
    candidates.sort((a,b)=>a.d-b.d||b.at-a.at);
    return candidates;
@@ -3804,7 +3845,7 @@ const GraceDmi=(()=>{
      toReading(chosen.wind),toReading(chosen.gust),toReading(chosen.pressure),toReading(chosen.temperature),toReading(chosen.weatherCode),toReading(chosen.cloudCover),
      wind?query('observation',{stationId:wind.stationId,parameterId:'wind_dir',datetime:wind.observed,limit:'10'},signal).catch(()=>[]):[],
      toReading(peak),
-     Promise.all(options.map(async c=>{const r=await toReading(c);return {id:r.stationId,name:r.stationName,distanceKm:r.distanceKm};}))
+     Promise.all(options.map(async c=>{const r=await toReading(c);return {id:r.stationId,name:r.stationName,distanceKm:r.distanceKm,lat:c.lat,lon:c.lon};}))
    ]);
    if(signal?.aborted)throw new DOMException('Afbrudt','AbortError');
    const direction=wind?directions.find(f=>f.properties?.stationId===wind.stationId&&f.properties?.parameterId==='wind_dir'&&Date.parse(f.properties.observed)===chosen.wind.at&&Number.isFinite(f.properties.value)&&f.properties.value>=0&&f.properties.value<=360)?.properties.value??null:null;
@@ -4289,9 +4330,9 @@ function fastestLoggedSpeed(list){return list.reduce((top,trip)=>{
 },null);}
 function renderSpeedGauge(host,average,top,logTop){
  const max=Math.max(10,Math.ceil(Math.max(average??0,top??0,logTop??0)/5)*5);
- const dial=el('div','speed-dial'),scale=el('div','instrument-scale speed-scale'),readings=el('div','speed-readings');
+ const title=el('h4','speed-gauge-title','Bådens fart · sejladsen og logbogen'),dial=el('div','speed-dial'),scale=el('div','instrument-scale speed-scale'),readings=el('div','speed-readings');
  dial.setAttribute('aria-hidden','true');scale.setAttribute('aria-hidden','true');
- for(const [value,style,label] of [[average,'','Gns. på turen'],[top,'--peak','Højeste på turen'],[logTop,'--log','Højeste i logbogen']]){
+ for(const [value,style,label] of [[logTop,'--log','Højeste i logbogen'],[top,'--peak','Højeste på sejladsen'],[average,'','Gns. på sejladsen']]){
   if(Number.isFinite(value)){
    const mark=el('span','speed-needle'+(style?' speed-needle'+style:''));
    mark.style.setProperty('--needle-angle',(value/max*180-90)+'deg');dial.append(mark);
@@ -4300,7 +4341,7 @@ function renderSpeedGauge(host,average,top,logTop){
   reading.append(label+' ',el('strong','mono',Number.isFinite(value)?fmt(value,2)+' kn':'–'));readings.append(reading);
  }
  scale.append(el('span','','0'),el('span','',fmt(max,0)+' kn'));
- host.replaceChildren(dial,scale,readings);
+ host.replaceChildren(title,dial,scale,readings);
 }
 function tripAverageSpeed(e){return Number.isFinite(e?.distance)&&e.underway>0?e.distance/e.underway:null;}
 function dieselThroughput(trips,standalone,year){
@@ -6184,6 +6225,7 @@ function renderWaves(){
  const dep=waveStates.dep.reading,arr=waveStates.arr.reading;
  const info=[['Afgang',waveStates.dep],['Ankomst',waveStates.arr]].map(([label,w])=>label+': '+(w.reading?waveText(w.reading):w.status||'Afventer havn og tidspunkt.'));
  const data=[dep,arr].filter(Boolean),auto=$('auto-sea').checked;
+ $('sea').parentElement.querySelector('.sea-choices')?.classList.toggle('automatic-selection',auto);
  if(auto){$('sea').value=data.length?GraceWave.classify(Math.max(...data.map(x=>x.height))):'';syncVisualPickers();}
  info.push(auto?(data.length?'Automatisk forslag ud fra '+(data.length===2?'begge endepunkter':'ét endepunkt')+'. Ikke en observation under turen.':'Ingen automatisk vurdering – vælg selv søforhold ved behov.'):'Manuelt valgt søforhold – overskrives ikke.');
  $('wave-summary').textContent=info.join('\n');renderTripWeatherProgress();
@@ -6203,7 +6245,7 @@ async function fetchWave(state){
  if(!pos||!port||!GraceLog.localDateValid(date)){w.status='Afventer havn og tidspunkt.';renderWaves();return;}
  if(!navigator.onLine){w.status='Ingen internetforbindelse.';renderWaves();return;}
  const controller=new AbortController();w.controller=controller;w.status='Henter bølgedata…';renderWaves();const timeout=setTimeout(()=>controller.abort(),30000);
- try{const reading=await GraceWave.observe(pos,port,date,controller.signal);if(gen!==w.gen||key!==dmiFormKey(state)||!$('trip-dialog').open)return;w.reading=reading??w.reading;w.attempted=true;w.status=reading?'':(Date.now()-GraceDmi.danishTime(date)>7*86400000?'Ingen historiske EWAM-modeldata ved havnen eller tidspunktet. DMI WAM forsøges kun op til 7 dage tilbage.':'Ingen brugbare bølgemodeldata ved havnen eller tidspunktet.');}
+ try{const reading=await GraceWave.observe(pos,port,date,controller.signal);if(gen!==w.gen||key!==dmiFormKey(state)||!$('trip-dialog').open)return;w.reading=reading??w.reading;w.attempted=true;w.status=reading?'':(Date.now()-GraceDmi.danishTime(date)>7*86400000?'Ingen historiske EWAM-bølgedata fundet for havnen og tidspunktet. Appen forsøger kun opslag i DMI’s WAM-bølgemodel for tidspunkter højst 7 døgn tilbage.':'Ingen brugbare bølgemodeldata ved havnen eller tidspunktet.');}
  catch(e){if(gen!==w.gen||!$('trip-dialog').open)return;w.attempted=true;w.status='Bølgedata kunne ikke hentes. Prøv igen senere.';}
  finally{clearTimeout(timeout);if(gen===w.gen){w.controller=null;renderWaves();}}
 }
@@ -6302,22 +6344,22 @@ function renderStormAlert(host,rows,now=Date.now()){
 }
 function historicWindComparison(rows,trips,actual=null){
  const forecast=rows.map(row=>row.wind).filter(Number.isFinite);
- if(!forecast.length&&!Number.isFinite(actual?.speed))return null;
  const peak=forecast.length?Math.round(Math.max(...forecast)*10)/10:null;
- const counts={lower:0,similar:0,higher:0,total:0};const history=[];
+ const counts={lower:0,similar:0,higher:0,total:0};const history=[],historicalForecasts=[];
  for(const trip of trips){
   if(!trip.arrive)continue;
   const {count,total}=GraceLog.tripMeanWind(trip);
   const observed=GraceLog.windHistoryMax(trip.windHistory,'mean');
+  if(total){const valid=GraceLog.comparableForecast(trip).rows.filter(r=>Number.isFinite(r.wind));if(valid.length>=Math.ceil(total/2))historicalForecasts.push(Math.round(Math.max(...valid.map(r=>r.wind))*10)/10);}
   if(!total||count<Math.ceil(total/2)||!Number.isFinite(observed))continue;
   const rounded=Math.round(observed*10)/10;history.push(rounded);
   if(peak!==null)counts[rounded<peak?'lower':rounded>peak?'higher':'similar']++;counts.total++;
  }
- return {peak,coverage:forecast.length,history,...counts};
+ return peak===null&&!Number.isFinite(actual?.speed)&&!history.length&&!historicalForecasts.length?null:{peak,coverage:forecast.length,history,historicalForecasts,...counts};
 }
 function renderCurrentWind(actual,message=''){
  const host=$('start-current-wind');host.hidden=!actual&&!message;host.replaceChildren();
- if(!actual){if(message)host.append(el('strong','','Aktuel målt vind'),el('p','small',message));return;}
+ if(!actual){if(message)host.append(el('strong','','Aktuel målt vind · DMI'),el('p','small',message));return;}
  const headline=el('div','current-wind-value');headline.append(el('strong','',unit1(actual.speed,'m/s')),el('span','',' · Vind fra '),forecastDirection(actual.direction,actual.speed));
  host.append(el('strong','','Aktuel målt vind · DMI'),headline,el('p','small',actual.stationName+' · '+fmt(actual.distanceKm,1)+' km fra afgangshavnen · Målt '+GraceDmi.localTime(actual.observedAt)));
 }
@@ -6326,20 +6368,21 @@ function renderHistoricWindComparison(rows){
  const host=$('start-wind-history'),forecast=$('start-forecast-wind'),comparison=historicWindComparison(rows,entries,actual);
  host.hidden=!comparison;host.replaceChildren();forecast.hidden=true;forecast.replaceChildren();
  if(!comparison)return;
- const {peak,coverage,lower,similar,higher,total,history}=comparison;
+ const {peak,coverage,lower,similar,higher,total,history,historicalForecasts}=comparison;
  if(peak!==null){
   forecast.hidden=false;
-  forecast.append(el('strong','','Højeste forventede vind'),el('div','forecast-wind-value',unit1(peak,'m/s')),el('p','small','Ved afgangshavnen · næste 8 timer'+(coverage<8?' · Vinddata i '+coverage+' af 8 timer.':'')));
+  forecast.append(el('strong','','Højeste forventede vind · DMI'),el('div','forecast-wind-value',unit1(peak,'m/s')),el('p','small','Ved afgangshavnen · næste 8 timer'+(coverage<8?' · Vinddata i '+coverage+' af 8 timer.':'')));
  }
- if(!total){host.append(el('p','','Ingen tidligere sejladser med dækkende DMI-vindmålinger.'));return;}
- const highest=Math.max(peak??0,actual?.speed??0,...history),step=Math.max(1,Math.ceil((highest+0.001)/12)),max=Math.max(4*step,(Math.floor(highest/step)+1)*step);
+ if(!total&&!historicalForecasts.length){host.append(el('p','','Ingen tidligere sejladser med dækkende DMI-vindmålinger eller vejrudsigter.'));return;}
+ const highest=Math.max(peak??0,actual?.speed??0,...history,...historicalForecasts),step=Math.max(1,Math.ceil((highest+0.001)/12)),max=Math.max(4*step,(Math.floor(highest/step)+1)*step);
  const frequencies=Array.from({length:max/step},()=>0);
  for(const value of history)frequencies[Math.min(frequencies.length-1,Math.floor(value/step))]++;
+ const forecastFrequencies=frequencies.map(()=>0);for(const value of historicalForecasts)forecastFrequencies[Math.min(frequencies.length-1,Math.floor(value/step))]++;
  const chart=el('figure','start-wind-distribution'),axisTitle=el('div','start-wind-axis-title'),axes=el('div','start-wind-axis-grid'),vertical=el('div','start-wind-y-axis'),plot=el('div','start-wind-plot'),scale=el('div','start-wind-scale'),marker=el('span','start-wind-marker');
- chart.setAttribute('aria-label',total+' tidligere sejladser, fordelt efter højeste målte timemiddel fra DMI. '+(peak!==null?'Prognose: '+unit1(peak,'m/s')+'. ':'')+(actual?'Aktuel måling: '+unit1(actual.speed,'m/s')+'.':''));
+ chart.setAttribute('aria-label',total+' tidligere sejladser, fordelt efter højeste målte timemiddel fra DMI. '+historicalForecasts.length+' sejladser med historisk DMI-vejrudsigt. '+(peak!==null?'Prognose: '+unit1(peak,'m/s')+'. ':'')+(actual?'Aktuel måling: '+unit1(actual.speed,'m/s')+'.':''));
  axisTitle.append(el('span','','Antal sejladser'));
  plot.style.setProperty('--wind-bins',frequencies.length);
- const largest=Math.max(1,...frequencies),rawStep=largest/5,mag=Math.pow(10,Math.floor(Math.log10(Math.max(1,rawStep))));
+ const largest=Math.max(1,...frequencies,...forecastFrequencies),rawStep=largest/5,mag=Math.pow(10,Math.floor(Math.log10(Math.max(1,rawStep))));
  const yStep=largest<=5?1:([1,2,5,10].find(n=>n*mag>=rawStep)||10)*mag,yMax=Math.ceil(largest/yStep)*yStep;
  for(let value=0;value<=yMax;value+=yStep){
   const pos=(value/yMax*100)+'%',label=el('span','',fmt(value,0));
@@ -6347,10 +6390,12 @@ function renderHistoricWindComparison(rows){
   if(value){const line=el('span','start-wind-gridline');line.style.bottom=pos;line.setAttribute('aria-hidden','true');plot.append(line);}
  }
  frequencies.forEach((count,index)=>{
-  const bar=el('span','start-wind-bin');
-  bar.style.height=(count/yMax*100)+'%';
-  bar.title=fmt(index*step,0)+'–<'+fmt((index+1)*step,0)+' m/s · '+sejladsCount(count)+' · Højeste målte timemiddel (DMI)';
-  plot.append(bar);
+  const group=el('div','start-wind-bin-group'),bar=el('span','start-wind-bin'),prior=el('span','start-wind-bin historical-forecast');
+  bar.style.height=(count/yMax*100)+'%';prior.style.height=(forecastFrequencies[index]/yMax*100)+'%';
+  const range=fmt(index*step,0)+'–<'+fmt((index+1)*step,0)+' m/s · ';
+  bar.title=range+sejladsCount(count)+' · Højeste målte timemiddel (DMI)';
+  prior.title=range+sejladsCount(forecastFrequencies[index])+' · Højeste forventede vind (historisk DMI-udsigt)';
+  group.append(bar,prior);plot.append(group);
  });
  if(peak!==null){marker.style.left=(peak/max*100)+'%';marker.title='Prognose '+unit1(peak,'m/s');plot.append(marker);}
  if(actual){const observed=el('span','start-wind-marker measured');observed.style.left=(actual.speed/max*100)+'%';observed.title='Aktuel DMI-måling '+unit1(actual.speed,'m/s');plot.append(observed);}
@@ -6361,14 +6406,14 @@ function renderHistoricWindComparison(rows){
  }
  axes.append(vertical,plot,scale,el('div','start-wind-x-title','Vind (m/s)'));chart.append(axisTitle,axes);host.append(chart);
  const legends=el('div','start-wind-comparison-key');
- legends.append(el('span','','Afholdte sejladser · højeste målte timemiddel (DMI)'));if(peak!==null)legends.append(el('span','forecast-key','Vejrudsigten'));if(actual)legends.append(el('span','measured-key','Aktuel DMI-måling'));
+ legends.append(el('span','','DMI-målinger · tidligere sejladser ('+total+')'),el('span','historic-forecast-key','DMI-vejrudsigter · tidligere sejladser ('+historicalForecasts.length+')'));if(peak!==null)legends.append(el('span','forecast-key','Højeste forventede vind · DMI'));if(actual)legends.append(el('span','measured-key','Aktuel målt vind · DMI'));
  const counts=el('div','start-wind-counts');
  for(const [count,label] of [[lower,'med lavere vind'],[similar,'med samme vind'],[higher,'med højere vind']]){
   const item=el('span');item.append(el('strong','',fmt(count,0)),document.createTextNode(' '+label));counts.append(item);
  }
- host.append(legends);if(peak!==null){host.append(el('p','small','Afholdte sejladser sammenlignet med vejrudsigten:'),counts);}
+ host.append(legends);if(peak!==null&&total){host.append(el('p','small','Afholdte sejladser sammenlignet med vejrudsigten:'),counts);}
  const info=el('details','info-box');
- info.append(el('summary','','Sammenligningsgrundlag'),el('p','small','Hver søjle viser antal tidligere sejladser i et vindinterval. Hver tur placeres efter turens højeste DMI-middelvind. '+total+' af '+entries.filter(trip=>trip.arrive).length+' afsluttede sejladser har DMI-målinger for mindst halvdelen af turens hele klokketimer. '+(total<5?'Få ture giver et spinkelt grundlag. ':'')+'Den stiplede linje viser den seneste middelvind fra DMI’s målestation (ikke nødvendigvis vinden i havnen); det er ikke turens maksimum. Vurder også vindstød, sø og forhold langs ruten.'));
+ info.append(el('summary','','Sammenligningsgrundlag'),el('p','small','Søjlerne viser antal tidligere sejladser i hvert vindinterval: højeste målte DMI-timemiddel og højeste gemte DMI-prognoseværdi for hele klokketimer under sejladsen. Prognosesøjler kræver prognosedata i mindst halvdelen af de hele klokketimer; manglende prognoser udelades. De to datasæt kan derfor have forskellige antal sejladser. '+total+' af '+entries.filter(trip=>trip.arrive).length+' afsluttede sejladser har DMI-målinger for mindst halvdelen af turens hele klokketimer. '+(total<5?'Få ture giver et spinkelt grundlag. ':'')+'Den stiplede linje viser højeste forventede vind de næste 8 timer; den fuldt optrukne linje viser den seneste middelvind fra DMI’s målestation (ikke nødvendigvis vinden i havnen). Vurder også vindstød, sø og forhold langs ruten.'));
  host.append(info);
 }
 function forecastWeather(code){
@@ -6615,6 +6660,95 @@ function appendPressureCalculation(target,a,b){
  }
  target.append(info);return target;
 }
+
+let stationPickerId='',stationPickerGeneration=0,stationPickerLoading=false,stationPickerMessage='';
+function updateStationMapButton(select){
+ const button=$(select.id+'-map');if(!button)return;
+ button.textContent=(select.selectedOptions[0]?.textContent||'Automatisk')+' · Vælg på kort';
+}
+function stationPickerStates(){return stationPickerId==='history-station'?[dmiStates.dep,dmiStates.arr]:[stationPickerId==='dmi-arr-wind-station'?dmiStates.arr:dmiStates.dep];}
+function mapStationCoordinate(station,ports){
+ if(Number.isFinite(station.lat)&&Number.isFinite(station.lon))return {lat:station.lat,lon:station.lon};
+ // Saved or offline measurements may not contain coordinates. Match the station's
+ // ID to the embedded catalogue, preferring the location consistent with saved distance.
+ const known=(portStationSnapshot.metObs??[]).filter(s=>s.id===station.id);
+ const score=s=>Math.min(...ports.map(p=>{const km=GraceDmi.km(p,s),expected=station.distances?.[p.role]??station.distanceKm;return Number.isFinite(expected)?Math.abs(km-expected):km;}),Infinity);
+ return known.sort((a,b)=>score(a)-score(b))[0]??null;
+}
+function stationPickerCandidates(){
+ const states=stationPickerStates(),ports=states.flatMap(state=>{const p=dmiPosition(state);return p?[{...p,name:dmiPort(state),role:state===dmiStates.dep?'afgang':'ankomst'}]:[];});
+ const candidates=new Map();
+ for(const state of states){
+  const role=state===dmiStates.dep?'afgang':'ankomst',reading=state.reading;
+  for(const s of [...state.stations,...[reading,reading?.gust,reading?.peakWind].filter(m=>m?.stationId&&Number.isFinite(m.distanceKm)).map(m=>({id:m.stationId,name:m.stationName,distanceKm:m.distanceKm}))]){
+   if(!s.id||!Number.isFinite(s.distanceKm)||s.distanceKm>40)continue;
+   const prior=candidates.get(s.id)??{id:s.id,name:s.name,distances:{}};prior.distances[role]=s.distanceKm;if(Number.isFinite(s.lat)&&Number.isFinite(s.lon)){prior.lat=s.lat;prior.lon=s.lon;}candidates.set(s.id,prior);
+  }
+ }
+ if(stationPickerId==='history-station'&&historyState.reading&&historyState.key===windHistoryKey()){
+  const r=historyState.reading,prior=candidates.get(r.stationId)??{id:r.stationId,name:r.stationName,distances:{}};
+  for(const [role,k] of [['afgang','distanceDepartureKm'],['ankomst','distanceArrivalKm']])if(Number.isFinite(r[k])&&r[k]<=40)prior.distances[role]??=r[k];
+  if(Object.keys(prior.distances).length)candidates.set(prior.id,prior);
+ }
+ const stations=[...candidates.values()].map(s=>({...s,position:mapStationCoordinate(s,ports)})).sort((a,b)=>Math.min(...Object.values(a.distances))-Math.min(...Object.values(b.distances)));
+ return {ports,stations};
+}
+function refreshStationPicker(){
+ const dialog=$('wind-station-map-dialog');if(!dialog?.open||!stationPickerId)return;
+ const select=$(stationPickerId),{ports,stations}=stationPickerCandidates(),canvas=$('station-map-canvas'),pins=$('station-map-pins'),list=$('station-map-choices'),c=canvas.getContext('2d');
+ pins.replaceChildren();list.replaceChildren();const w=canvas.width,h=canvas.height;
+ $('station-map-subtitle').textContent=stationPickerId==='history-station'?'Stationer med vinddata ved afgang eller ankomst. Historiske timeværdier kontrolleres ved opslag.':'Stationer med vinddata inden for 40 km af den valgte havn og tidspunktets sidste time.';
+ $('station-map-status').textContent=stationPickerLoading?'Finder relevante stationer…':stationPickerMessage||(!stations.length?'Ingen stationer med bekræftede vinddata fundet. Kontrollér havn og tidspunkt, eller prøv igen med internetforbindelse.':stations.length+' relevante stationer. Tryk på et nummer på kortet eller vælg stationen nedenfor.');
+ $('station-map-auto').textContent=select.options[0]?.textContent||'Automatisk valg';
+ const points=[...ports,...stations.map(s=>s.position).filter(Boolean)];
+ const center=points.length?{lat:(Math.min(...points.map(p=>p.lat))+Math.max(...points.map(p=>p.lat)))/2,lon:(Math.min(...points.map(p=>p.lon))+Math.max(...points.map(p=>p.lon)))/2}:{lat:56,lon:11};
+ const latSpan=Math.max(.35,...points.map(p=>Math.abs(p.lat-center.lat)*2+.22)),lonSpan=Math.max(.55,...points.map(p=>Math.abs(p.lon-center.lon)*2+.35));
+ const projection=portProjection(canvas,{...center,zoom:Math.min(15,4.2/latSpan,9/lonSpan)}),{x,y}=projection;
+ c.fillStyle='#dceef2';c.fillRect(0,0,w,h);c.fillStyle='#f6f3e7';c.strokeStyle='#a9b5ae';c.lineWidth=1;
+ for(const poly of DenmarkLand){c.beginPath();for(const ring of poly){if(!ring.length)continue;c.moveTo(x(ring[0][0]),y(ring[0][1]));for(const p of ring.slice(1))c.lineTo(x(p[0]),y(p[1]));c.closePath();}c.fill('evenodd');c.stroke();}
+ c.font='600 13px system-ui';c.fillStyle='#1b4e60';c.textAlign='left';
+ for(const p of ports){c.beginPath();c.arc(x(p.lon),y(p.lat),5,0,Math.PI*2);c.fill();c.fillText(p.name,Math.min(w-100,x(p.lon)+9),Math.max(14,y(p.lat)-8));}
+ const placed=[];stations.forEach((s,i)=>{
+  const title=s.name+' · '+Object.entries(s.distances).map(([role,km])=>fmt(km,1)+' km fra '+role).join(' · ');
+  const pick=()=>chooseStationFromMap(s.id),checked=select.value===s.id,button=el('button','button compact');button.type='button';
+  button.append(el('span','station-number',String(i+1)),el('span','',title));button.setAttribute('aria-pressed',String(checked));button.addEventListener('click',pick);list.append(button);
+  if(!s.position)return;
+  const px=x(s.position.lon),py=y(s.position.lat);let left=px,top=py;
+  // Offset only overlapping markers and draw a leader back to the exact location.
+  for(let k=0;k<12&&placed.some(p=>Math.hypot(p.x-left,p.y-top)<42);k++){const angle=k*2.4;left=Math.max(22,Math.min(w-22,px+42*Math.cos(angle)));top=Math.max(22,Math.min(h-22,py+42*Math.sin(angle)));}
+  if(Math.hypot(left-px,top-py)>1){c.strokeStyle='#326781';c.beginPath();c.moveTo(px,py);c.lineTo(left,top);c.stroke();}
+  placed.push({x:left,y:top});const pin=el('button','station-map-pin',String(i+1));pin.type='button';pin.style.left=(left/w*100)+'%';pin.style.top=(top/h*100)+'%';pin.title=title;pin.setAttribute('aria-label',title);pin.setAttribute('aria-pressed',String(checked));pin.addEventListener('click',pick);pins.append(pin);
+ });
+}
+function chooseStationFromMap(id){
+ const select=$(stationPickerId);if(!select)return;
+ if(id&&!Array.from(select.options).some(o=>o.value===id)){const station=stationPickerCandidates().stations.find(s=>s.id===id);if(!station)return;select.append(new Option(station.name,id));}
+ const changed=select.value!==id;select.value=id;$('wind-station-map-dialog').close();
+ if(changed)select.dispatchEvent(new Event('change',{bubbles:true}));
+}
+async function openStationPicker(id){
+ stationPickerId=id;const gen=++stationPickerGeneration;stationPickerLoading=false;stationPickerMessage='';
+ $('wind-station-map-dialog').showModal();refreshStationPicker();
+ const states=stationPickerStates(),pending=states.filter(s=>!s.stations.length&&!!dmiPosition(s)&&GraceLog.localDateValid(dmiDate(s))&&navigator.onLine!==false);
+ if(!pending.length)return;
+ stationPickerLoading=true;refreshStationPicker();
+ await Promise.allSettled(pending.map(async state=>{
+  const key=dmiLookupKey(state),pos=dmiPosition(state),port=dmiPort(state),date=dmiDate(state),controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),25000);
+  try{
+   const fresh=await GraceDmi.observe(pos,port,date,controller.signal);
+   if(gen===stationPickerGeneration&&$('wind-station-map-dialog').open&&key===dmiLookupKey(state)){
+    state.stations=fresh.windStations??[];renderWindStation(state);syncWindHistoryUi();
+   }
+  }finally{clearTimeout(timeout);}
+ }));
+ if(gen!==stationPickerGeneration||!$('wind-station-map-dialog').open)return;
+ stationPickerLoading=false;refreshStationPicker();
+}
+for(const id of ['dmi-wind-station','dmi-arr-wind-station','history-station'])$(id+'-map').addEventListener('click',()=>openStationPicker(id));
+for(const id of ['station-map-close','station-map-cancel'])$(id).addEventListener('click',()=>$('wind-station-map-dialog').close());
+$('station-map-auto').addEventListener('click',()=>chooseStationFromMap(''));
+$('wind-station-map-dialog').addEventListener('close',()=>{stationPickerGeneration++;stationPickerLoading=false;stationPickerId='';});
+
 function renderWindStation(state){
  const select=dmiEl(state,'wind-station'),w=state.reading;
  const choices=new Map(state.stations.map(s=>[s.id,s]));
@@ -6623,6 +6757,7 @@ function renderWindStation(state){
  select.replaceChildren(new Option('Automatisk · nærmeste med vinddata',''));
  for(const s of choices.values())select.append(new Option(s.name+(Number.isFinite(s.distanceKm)?' · '+fmt(s.distanceKm,1)+' km':''),s.id));
  select.value=state.stationChoice;
+ updateStationMapButton(select);refreshStationPicker();
 }
 function renderDmi(state){
  const w=state.reading;renderWindStation(state);updateDmiCompactSummary(state);
@@ -6861,7 +6996,7 @@ function windHistoryStations(){
   const role=state===dmiStates.dep?'afgang':'ankomst',w=state.reading;
   const options=[...state.stations,...[w,w?.gust,w?.peakWind].filter(m=>m?.stationId).map(m=>({id:m.stationId,name:m.stationName,distanceKm:m.distanceKm}))];
   for(const s of options){
-   const existing=choices.get(s.id)??{id:s.id,name:s.name,distances:{}};
+   const existing=choices.get(s.id)??{id:s.id,name:s.name,distances:{}};if(Number.isFinite(s.lat)&&Number.isFinite(s.lon)){existing.lat=s.lat;existing.lon=s.lon;}
    if(Number.isFinite(s.distanceKm))existing.distances[role]=s.distanceKm;choices.set(s.id,existing);
   }
  }
@@ -7013,7 +7148,7 @@ function windGraphContextText(w,series){
  const context=partial?' Lyse punkter og linjer viser timer, der ikke ligger helt inden for sejladsen, og som derfor ikke medregnes.':'';
  if(!full?.count)return 'Ingen hele klokketimer under sejladsen.'+context;
  const period=windBarShortPeriod(full.start,full.end,reference);
- return 'Statistik: '+full.count+(full.count===1?' hel klokketime':' hele klokketimer')+' ('+period+') kan indgå, når data findes.'+context;
+ return 'Statistik: '+full.count+(full.count===1?' hel klokketime':' hele klokketimer')+' ('+period+'). Timer med gyldige data indgår i statistikken. Ved sammenligning kræves både en måling og en prognose.'+context;
 }
 // Selecting a plotted point selects the interval ENDING at that point.
 // Clicking between plotted points selects the interval containing that time.
@@ -7348,7 +7483,7 @@ function syncWindHistoryUi(){
  const choices=windHistoryStations(),auto=historyAutoStation(),select=$('history-station');
  select.replaceChildren(new Option('Automatisk · '+(auto?.name??'afgangens vindstation'),''));
  for(const s of choices.values()){const suffix=Object.entries(s.distances).map(([k,v])=>fmt(v,1)+' km fra '+k).join(' · ');select.append(new Option(s.name+(suffix?' · '+suffix:''),s.id));}
- select.value=historyState.choice;
+ select.value=historyState.choice;updateStationMapButton(select);refreshStationPicker();
  const key=windHistoryKey();
  if(key!==historyState.key){
   stopWindHistory();historyState.key=key;historyState.attempted='';historyState.reading=null;
@@ -7382,7 +7517,7 @@ async function fetchWindHistory(){
  try{
   const w=await GraceDmi.windHistory(station,depart,arrive,controller.signal,historyState.reading);
   if(gen!==historyState.generation||key!==windHistoryKey()||!$('trip-dialog').open)return;
-  historyState.reading=w;historyState.removed=false;historyState.key=key;renderWindHistory();historyStatus('Vindgrafen gemmes sammen med turen. Manglende nye værdier erstatter ikke gemte målinger fra samme station.');
+  historyState.reading=w;historyState.removed=false;historyState.key=key;renderWindHistory();historyStatus('Vindgrafen er klar. Ved opdatering bevares eksisterende målinger fra samme station, hvis nye værdier mangler. Gem sejladsen for at gemme ændringerne.');
  }catch(err){
   if(gen!==historyState.generation)return;
   historyStatus(err.name==='AbortError'||err instanceof TypeError?'DMI · Vindmålinger kunne ikke nås. Prøv senere med \'Hent manuelt\'.':err.message,'error');
@@ -7440,7 +7575,7 @@ function updateOwnWind(){
 }
 $('history-station').addEventListener('change',()=>{historyState.choice=$('history-station').value;syncWindHistoryUi();});
 $('history-fetch').addEventListener('click',fetchWindHistory);
-$('history-auto').addEventListener('change',()=>{stopWindHistory();historyState.attempted='';syncWindHistoryUi();if(historyState.reading)historyStatus($('history-auto').checked?'Vindgrafen gemmes sammen med turen.':'Vindgrafen gemmes. Automatisk opslag er slået fra.');});
+$('history-auto').addEventListener('change',()=>{stopWindHistory();historyState.attempted='';syncWindHistoryUi();if(historyState.reading)historyStatus($('history-auto').checked?'Ved automatisk opdatering bevares gemte målinger fra samme station, hvis nye værdier mangler.':'Automatisk opslag er slået fra. Den gemte vindgraf bevares.');});
 if(typeof window.addEventListener==='function')window.addEventListener('online',()=>{if($('trip-dialog').open){historyState.attempted='';if(!historyStation()&&dmiEl(dmiStates.dep,'auto').checked)scheduleDmi(dmiStates.dep);else syncWindHistoryUi();}});
 $('ownWindSample').addEventListener('input',()=>{$('ownWindOrigin').value='manual';updateOwnWind();});
 $('ownWindUnit').addEventListener('change',()=>{$('ownWindOrigin').value='manual';updateOwnWind();});
@@ -7717,7 +7852,7 @@ function initDmi(e){
  for(const [state,saved,reading] of [[dep,e?.harbourPosition,e?.departureWeather],[arr,e?.arrivalHarbourPosition,e?.arrivalWeather]]){
   stopDmi(state);dmiEl(state,'settings').open=false;state.removed=false;state.stations=[];fillDmiPosition(state,saved??null);state.stationChoice=(state===dep?e?.departureWindStation:e?.arrivalWindStation)??'';state.key=dmiLookupKey(state);state.reading=reading??null;dmiEl(state,'auto').checked=true;renderDmi(state);
  }
- updatePortHints();
+ updatePortHints();syncArrivalRecents(true);
 }
 function changeDmiPort(state,force=false){
  const needsShared=state===dmiStates.arr&&sharedArrival();
@@ -7860,7 +7995,7 @@ $('arrive-same-date').addEventListener('click',()=>{
 });
 
 
-$('dmi-arr-mode').addEventListener('change',()=>{resetGps();changeDmiPort(dmiStates.arr,true);});
+$('dmi-arr-mode').addEventListener('change',()=>{resetGps();changeDmiPort(dmiStates.arr,true);syncArrivalRecents(true);if($('dmi-arr-mode').value==='other'&&!$('recent-arr-wrap').hidden)$('recent-arr-wrap').open=true;});
 $('dmi-arr-port').addEventListener('input',()=>{resetGps();changeDmiPort(dmiStates.arr);});
 for(const state of Object.values(dmiStates)){
  for(const part of ['lat','lon'])dmiEl(state,part).addEventListener('input',()=>{
@@ -7879,6 +8014,7 @@ function recentValues(field){
  const candidates=entries.flatMap(trip=>{
   if(field==='from')return [{name:trip.from,at:trip.depart}];
   if(field==='to')return [{name:trip.to,at:trip.arrive||trip.depart}];
+  if(field==='arr')return trip.arrive?[{name:trip.arrivalHarbour||trip.to,at:trip.arrive}]:[];
   if(field==='measurement')return GraceLog.manualRows(trip).filter(o=>o.location?.name).map(o=>({name:o.location.name,at:o.at||trip.depart}));
   return [{name:trip.via,at:trip.depart},...(trip.routePoints??[]).map(point=>({name:point.name,at:point.at||trip.depart}))];
  });
@@ -7923,7 +8059,9 @@ function syncRecentDisclosure(container,filled,reset=false){
   container.dataset.filled=state;container.open=!filled;
  }
 }
+function syncArrivalRecents(reset=false){const recent=$('recent-arr-wrap'),other=$('dmi-arr-mode').value==='other';recent.hidden=!other||!recent.querySelector('.recent-list').children.length;syncRecentDisclosure(recent,!!$('dmi-arr-port').value.trim(),reset);}
 function syncTripRecentDisclosures(reset=false){
+ syncArrivalRecents(reset);
  for(const [field,container] of [['from','recent-from-wrap'],['to','recent-wrap'],['via','recent-via-wrap']])
   syncRecentDisclosure($(container),!!$(field).value.trim(),reset);
 }
@@ -7937,9 +8075,10 @@ function renderRecentPlaces(container,places,select){
 }
 function renderRecents(reset=false){
  syncTripRecentDisclosures(reset);
- for(const [field,container] of [['from','recent-from-wrap'],['to','recent-wrap']]){
-  renderRecentPlaces($(container),recentValues(field),place=>selectTripPlace(field,place));
- }
+ renderRecentPlaces($('recent-from-wrap'),recentValues('from'),place=>selectTripPlace('from',place));
+ $('recent-wrap').hidden=true;
+ renderRecentPlaces($('recent-arr-wrap'),recentValues('arr'),place=>selectTripPlace('arr',place));
+ syncArrivalRecents(reset);
  const points=recentValues('via');
  renderRecentPlaces($('recent-via-wrap'),points,place=>selectTripPlace('via',place));
  renderRecentPlaces($('cockpit-recent-point'),points,cockpitPlaceCapture.select);
@@ -8028,7 +8167,24 @@ function addQuickName(){
 }
 
 function getFormRaw(){const raw={};for(const k of GraceLog.fields)raw[k]=$(k).value;raw.additionalWindObservations=readExtraWindRows();raw.speedObservations=entries.find(e=>e.id===editing)?.speedObservations;raw.ownWindLocation=entries.find(e=>e.id===editing)?.ownWindLocation??null;raw.ownWindId=entries.find(e=>e.id===editing)?.ownWindId;const waypoints=readWaypointRows();const legacy=waypoints.find(point=>point.legacy&&!point.at);raw.routePoints=waypoints.filter(point=>point!==legacy);if(form.dataset.unifiedVia==='true')raw.via=legacy?.name??'';raw.departureChecks=entries.find(e=>e.id===editing)?.departureChecks??[];raw.notesFollowUp=$('notes-followup').checked;raw.maintenanceFollowUp=$('maintenance-followup').checked;raw.fuelStart=formNumber('fuelStart');raw.fuelUsed=$('auto-fuel').checked?GraceLog.calculatedFuel(formNumber('engineHours'),formNumber('fuelRate')):formNumber('fuelUsed');raw.fuelStartFull=$('fuel-start-full').checked;raw.fuelEndFull=$('fuel-end-full').checked;raw.fuelFillTiming=$('fuel-fill-timing').value;raw.fuelStartMode=fuelStartCarried?'auto':'manual';raw.meterStartMode=meterStartCarried?'auto':'manual';raw.weatherMode=$('auto-weather').checked?'auto':'manual';raw.seaMode=$('auto-sea').checked?'auto':'manual';raw.departureWave=waveStates.dep.key===dmiFormKey(dmiStates.dep)?waveStates.dep.reading:null;raw.arrivalWave=waveStates.arr.key===dmiFormKey(dmiStates.arr)?waveStates.arr.reading:null;raw.underwayMode=$('auto-underway').checked?'auto':'manual';raw.fuelMode=$('auto-fuel').checked?'auto':'manual';raw.pressureArrivalMode=$('auto-pressure').checked?'copy':'manual';raw.harbourPosition=dmiPosition(dmiStates.dep);raw.viaPosition=form.dataset.unifiedVia==='true'?legacy?.position??null:savedViaPosition(raw.via);raw.departureWindStation=dmiStates.dep.stationChoice;raw.arrivalWindStation=dmiStates.arr.stationChoice;raw.windHistory=historyState.key===windHistoryKey()?historyState.reading:null;raw.windHistoryAuto=$('history-auto').checked;raw.windHistoryStation=historyState.choice;raw.departureWeather=dmiStates.dep.key===dmiLookupKey(dmiStates.dep)?dmiStates.dep.reading:null;raw.arrivalHarbourMode=$('dmi-arr-mode').value;raw.arrivalHarbour=dmiPort(dmiStates.arr);raw.arrivalHarbourPosition=dmiPosition(dmiStates.arr);const original=entries.find(e=>e.id===editing);raw.destinationPosition=raw.arrivalHarbourMode==='to'?raw.arrivalHarbourPosition:GracePorts.same(raw.from,raw.to)?raw.harbourPosition:original&&GracePorts.same(original.to,raw.to)?original.destinationPosition??knownPosition(raw.to):knownPosition(raw.to);raw.arrivalWeather=dmiStates.arr.key===dmiLookupKey(dmiStates.arr)?dmiStates.arr.reading:null;if(form.dataset.measurementEditor==='true')Object.assign(raw,readTripMeasurements());return raw;}
-function formSnapshot(){return JSON.stringify(getFormRaw());}
+function formSnapshot(){
+ const raw=getFormRaw();
+ for(const k of ['departureWeather','arrivalWeather','departureWave','arrivalWave','windHistory'])delete raw[k];
+ if(raw.weatherMode==='auto')delete raw.weather;
+ if(raw.seaMode==='auto')delete raw.sea;
+ if(raw.fuelStartMode==='auto')delete raw.fuelStart;
+ if(raw.meterStartMode==='auto')delete raw.meterStart;
+ if(raw.underwayMode==='auto')delete raw.underway;
+ if(raw.fuelMode==='auto')delete raw.fuelUsed;
+ if(raw.pressureArrivalMode==='copy')delete raw.pressureArrival;
+ // Calculated motor time, dependent meter, and legacy projected wind data are not user edits.
+ delete raw.engineHours;
+ if($('meter-end-same').checked)delete raw.meterEnd;
+ raw.meterEndSame=$('meter-end-same').checked;
+ raw.weatherRemoved=[dmiStates.dep.removed,dmiStates.arr.removed,historyState.removed];
+ raw.dmiAuto=[dmiEl(dmiStates.dep,'auto').checked,dmiEl(dmiStates.arr,'auto').checked];
+ return JSON.stringify(raw);
+}
 function setError(text){const e=$('form-error');e.textContent=text;e.hidden=!text;if(text){e.scrollIntoView({block:'nearest',behavior:'auto'});e.focus({preventScroll:true});}}
 function formatHours(hours){
  if(hours===null||!Number.isFinite(hours))return '–';
@@ -8046,7 +8202,7 @@ function meterContext(){
 }
 function updateMeterCarry(){
  const {depart,candidate,prev,usable,known}=meterContext();
- $('auto-meter-start').checked=meterStartCarried;
+ $('auto-meter-start').checked=meterStartCarried;$('meterStart').readOnly=meterStartCarried;
  $('meter-previous').hidden=!usable||meterStartCarried;
  $('meter-last-known').hidden=!!usable||!known;
  if(known)$('meter-last-known').textContent='Brug seneste kendte: '+unit(known.meterEnd,'t',4)+' ('+dformat(known.depart)+')';
@@ -8084,7 +8240,7 @@ function updateWeatherAuto(){
  $('weather').value=value;
 }
 function updatePressureCopy(){
- const copy=$('auto-pressure').checked;
+ const copy=$('auto-pressure').checked;$('pressureArrival').readOnly=copy;
  if(copy)$('pressureArrival').value=$('pressure').value;
  $('pressure-help').textContent=copy?'Kopieret fra afgang – ikke målt ved ankomst.':'Indtast eget målt ankomsttryk.';
 }
@@ -8104,7 +8260,8 @@ function updateCalc(){
  $('underway-hours').readOnly=auto;$('underway-minutes').readOnly=auto;
  if(auto){$('underway').value=hours!==null?String(hours):'';syncUnderwayParts();$('time-help').textContent=hours!==null?'':arrive?'Kontrollér, at sluttidspunktet er efter afgang.':'Udfyld Ankomst for automatisk beregning. Samme tidszone.';}
  else $('time-help').textContent=manualUnderwayValue().valid?'Indtast faktisk tid undervejs i hele timer og minutter, fx hvis ophold skal fratrækkes.':'Indtast hele timer og 0–59 minutter.';
- if($('meter-end-same').checked&&quickPhase!=='start')$('meterEnd').value=arrive?$('meterStart').value:'';
+ $('meterEnd').readOnly=$('meter-end-same').checked&&quickPhase!=='start';
+ if($('meterEnd').readOnly)$('meterEnd').value=arrive?$('meterStart').value:'';
  const x=formNumber('meterStart'),y=formNumber('meterEnd'),complete=x!==null&&y!==null;
  $('engineHours').readOnly=true;
  if(complete){
@@ -8135,7 +8292,7 @@ function fuelContext(){return GraceLog.fuelCarry(fuelLedger(),editing,$('depart'
 function previousFuelTrip(){return GraceLog.previousTrip(fuelLedger(),editing,$('depart').value);}
 function updateFuelCarry(){
  const c=fuelContext(),usable=Number.isFinite(c.value),help=$('fuel-start-help');
- $('auto-fuel-start').checked=fuelStartCarried;
+ $('auto-fuel-start').checked=fuelStartCarried;$('fuelStart').readOnly=fuelStartCarried||$('fuel-start-full').checked;
  $('fuel-previous').disabled=!usable;$('fuel-previous').hidden=!usable||fuelStartCarried;
  $('fuel-last-known').hidden=usable||!c.lastKnown;
  if(c.lastKnown)$('fuel-last-known').textContent='Brug seneste kendte: '+unit(c.lastKnown.fuelRemaining,'l',1)+' ('+dformat(c.lastKnown.depart)+')';
@@ -8199,6 +8356,7 @@ function updateFuelCalc(){
  if($('fuel-start-full').checked&&capacity!==null&&capacity>0){fuelStartCarried=false;$('auto-fuel-start').checked=false;setFuelStart(capacity);}
  const start=formNumber('fuelStart'),full=$('fuel-end-full').checked,before=$('fuel-fill-timing').value==='before',hasBeforeFill=before&&(added>0||full);
  const result=GraceLog.tripFuelBalance({...fuelDraft(),fuelStart:start,fuelUsed:used});
+ $('fuelStart').readOnly=fuelStartCarried||$('fuel-start-full').checked;
  $('fuel-start-label').textContent=hasBeforeFill?'Diesel før tankning (liter)':'Diesel ved afgang (liter)';
  $('fuel-departure-preview').hidden=!hasBeforeFill;
  $('fuel-departure-preview').textContent='Diesel ved afgang efter tankning: '+unit1(result.departure,'l');
@@ -8215,8 +8373,8 @@ function updateFuelCalc(){
  if(full&&!result.error&&GraceLog.localDateValid($('depart').value)){
    const candidate=fuelDraft();
    const preview=configuredFuelCalibration([...prior,candidate],before?candidate.depart:candidate.arrive),last=preview.intervals.findLast(i=>i.endId===candidate.id);
-   msg.textContent=last?.valid?'Foreløbig måling: '+fixed1(last.litres)+' l / '+fixed1(last.hours)+' t = '+fmt(last.rate,2)+' l/t. Nyt vægtet gennemsnit ved gemning: '+fmt(preview.rate,2)+' l/t.':last?'Interval kan ikke beregnes: '+last.reason:'Dette bliver første bekræftede fulde målepunkt. Der skal endnu en fuld optankning til for at beregne forbruget.';
- }else msg.textContent=full?result.error:(cal.periods?'Målt standard før turen: ':'Foreløbig standard før turen: ')+fmt(cal.rate,2)+' l/t'+(!cal.periods?' · endnu ingen gyldig fuld-til-fuld måling.':' fra '+cal.periods+' gyldige intervaller.');
+   msg.textContent=last?.valid?'Fuld-til-fuld-måling: '+fixed1(last.litres)+' l / '+fixed1(last.hours)+' t = '+fmt(last.rate,2)+' l/t. Vægtet forbrugsstandard efter gemning: '+fmt(configuredFuelCalibration([...prior,candidate]).rate,2)+' l/t.':last?'Interval kan ikke beregnes: '+last.reason:'Dette bliver første bekræftede fulde målepunkt. Der skal endnu en fuld optankning til for at beregne forbruget.';
+ }else if(full)msg.textContent=result.error||'Kontrollér oplysningerne for optankningen.';else if(editing){const current=configuredFuelCalibration(fuelLedger());msg.textContent='Aktuel forbrugsstandard for nye sejladser: '+fmt(current.rate,2)+' l/t'+(current.periods?' · '+current.periods+' gyldige fuld-til-fuld-intervaller.':' · foreløbig, endnu ingen gyldig fuld-til-fuld-måling.');}else msg.textContent='';
 
 }
 function setQuickMode(phase,e=null){
@@ -8240,7 +8398,7 @@ function openQuickWind(e=activeQuickTrip()){
  if(!e||!e.quickActive||e.arrive)return;
  quickWindTripId=e.id;quickWindPlaceCapture.reset();renderRecentPlaces($('quick-wind-recent-place'),recentMeasurementPlaces(),quickWindPlaceCapture.select);$('quick-wind-subtitle').textContent=routeText(e);
  $('quick-wind-at').value=nowLocal();$('quick-wind-copy').disabled=!previousSavedWindTime(e);$('quick-wind-speed').value='';$('quick-wind-gust').value='';$('quick-wind-unit').value=e.ownWindUnit||getLogSettings().windUnit;
- $('quick-boat-speed').value='';$('quick-wind-direction').value='';$('quick-wind-pressure').value='';
+ $('quick-boat-speed').value='';syncQuickBoatLabel();$('quick-wind-direction').value='';$('quick-wind-pressure').value='';
  $('quick-wind-error').hidden=true;$('quick-wind-dialog').showModal();$('quick-wind-speed').focus();quickWindPlaceCapture.locate(true);
 }
 function saveQuickWind(ev){
@@ -8258,14 +8416,16 @@ function saveQuickWind(ev){
  }catch(e){error.textContent=e.message;error.hidden=false;}
 }
 $('quick-wind-form').addEventListener('submit',saveQuickWind);
-$('quick-wind-now').addEventListener('click',()=>{$('quick-wind-at').value=nowLocal();});
-$('quick-wind-clear').addEventListener('click',()=>{$('quick-wind-at').value='';});
-$('quick-wind-copy').addEventListener('click',()=>{const previous=previousSavedWindTime(entries.find(x=>x.id===quickWindTripId));if(previous)$('quick-wind-at').value=previous;});
+function syncQuickBoatLabel(){document.querySelector('label[for=quick-boat-speed]').textContent=$('quick-wind-at').value?'Bådens fart (kn)':'Maks. fart (kn)';}
+$('quick-wind-at').addEventListener('input',syncQuickBoatLabel);
+$('quick-wind-now').addEventListener('click',()=>{$('quick-wind-at').value=nowLocal();syncQuickBoatLabel();});
+$('quick-wind-clear').addEventListener('click',()=>{$('quick-wind-at').value='';syncQuickBoatLabel();});
+$('quick-wind-copy').addEventListener('click',()=>{const previous=previousSavedWindTime(entries.find(x=>x.id===quickWindTripId));if(previous)$('quick-wind-at').value=previous;syncQuickBoatLabel();});
 for(const k of ['quick-wind-close','quick-wind-cancel'])$(k).addEventListener('click',()=>{quickWindPlaceCapture.reset();$('quick-wind-dialog').close();});
 function openQuickTrip(e=null){if(e?.quickActive&&!e.arrive)openForm(e,'finish');else{const active=activeQuickTrip();if(active)openForm(active,'finish');else openForm(null,'start');}}
 function openForm(e=null,phase='',onlyWeather=false,noteField=''){
  setQuickMode(phase,e);weatherOnly=onlyWeather&&!!e;form.dataset.weatherOnly=String(weatherOnly);
- const foldedEditor=!!e&&!phase&&!weatherOnly;setTripSectionFolding(foldedEditor);
+ const foldedEditor=!!e&&!phase&&!weatherOnly;setTripSectionFolding(foldedEditor);form.dataset.editExisting=String(!!e);$('depart-now').hidden=!!e;
  $(weatherOnly?'dmi-arr-place-slot':'trip-arrival-place-slot').append($('trip-arrival-place'));
  const unifiedVia=!!e&&phase!=='start'&&!weatherOnly;
  form.dataset.unifiedVia=String(unifiedVia);$('legacy-via-field').hidden=unifiedVia;
@@ -8302,10 +8462,10 @@ function openForm(e=null,phase='',onlyWeather=false,noteField=''){
  $('own-wind-location').hidden=!e?.ownWindLocation;$('own-wind-location').textContent=windLocationText(e?.ownWindLocation);
  if(phase==='start')$('arrive').value='';
  if(phase==='finish'){$('arrive').value=nowLocal();$('auto-underway').checked=true;}
- const cal=configuredFuelCalibration(fuelLedger());if(e)$('fuel-rate-help').textContent='Turens gemte forbrugsrate. Aktuel standard: '+fmt(cal.rate,2)+' l/t.';else syncDefaultRate();
- syncDateParts('depart');syncDateParts('arrive');syncUnderwayParts();renderRecents(true);renderCrewChoices();syncVisualPickers();updateFuelCarry();updateMeterCarry();updateCalc();initDmi(e);initWaves(e);initWindHistory(e);updateWeatherAuto();initialWeatherKeys=weatherFormKeys();initialForm=formSnapshot();
+ if(e)$('fuel-rate-help').textContent=Number.isFinite(e.fuelRate)?'Gemt rate for denne sejlads – ændres ikke af senere kalibreringer. Bruges ved beregning af dieselforbruget.':'Ingen tidligere gemt rate. Feltet viser standarden beregnet for afgangstidspunktet.';else syncDefaultRate();
+ syncDateParts('depart');syncDateParts('arrive');syncUnderwayParts();renderRecents(true);renderCrewChoices();syncVisualPickers();updateFuelCarry();updateMeterCarry();updateCalc();initDmi(e);initWaves(e);initWindHistory(e);updateWeatherAuto();initialWeatherKeys=weatherFormKeys();
  if(weatherOnly){$('form-title').textContent='Redigér vejrdata';$('trip-form-subtitle').textContent=dtformat(e.depart)+' · '+routeText(e);$('trip-save').textContent='Gem vejrdata';}
- $('trip-dialog').showModal();if(noteField==='notes'||noteField==='maintenance')focusTripField($(noteField));else if(weatherOnly){$('trip-dialog').scrollTop=0;$('edit-trip-measurements').querySelector('summary').focus({preventScroll:true});}else if(phase==='start'){$('trip-dialog').scrollTop=0;focusTripField($('from'));}else if(phase==='finish'){$('trip-dialog').scrollTop=0;focusTripField($('dmi-arr-mode'));}else if(foldedEditor){$('trip-dialog').scrollTop=0;$('trip-route-section').querySelector('.trip-fold-heading').focus({preventScroll:true});}else (unifiedVia?$('from'):$('via')).focus();updateOwnWind();Object.values(dmiStates).forEach(scheduleDmi);renderTripWeatherProgress();
+ $('trip-dialog').showModal();if(noteField==='notes'||noteField==='maintenance')focusTripField($(noteField));else if(weatherOnly){$('trip-dialog').scrollTop=0;$('edit-trip-measurements').querySelector('summary').focus({preventScroll:true});}else if(phase==='start'){$('trip-dialog').scrollTop=0;focusTripField($('from'));}else if(phase==='finish'){$('trip-dialog').scrollTop=0;focusTripField($('dmi-arr-mode'));}else if(foldedEditor){$('trip-dialog').scrollTop=0;$('form-title').tabIndex=-1;$('form-title').focus({preventScroll:true});}else (unifiedVia?$('from'):$('via')).focus();updateOwnWind();initialForm=formSnapshot();Object.values(dmiStates).forEach(scheduleDmi);renderTripWeatherProgress();
 }
 function cancelForm(){
  if(formSnapshot()!==initialForm&&!confirm('Du har ændringer, der ikke er gemt. Vil du lukke uden at gemme?'))return;
@@ -10003,9 +10163,9 @@ function addTripMeasurementRow(record={}){
  const [pressure,pressureField]=numeric('Lufttryk (hPa)',manual.pressure,1100,800);
  const direction=el('select');for(const d of ['','N','NØ','Ø','SØ','S','SV','V','NV','Skiftende'])direction.append(new Option(d||'Ikke angivet',d));direction.value=manual.direction||'';
  const windDirectionField=extraWindField('Vindretning (vind fra)',direction);
- const boatNote=el('span','help','Uden måletidspunkt: maks. registreret fart på turen.');boatField.append(boatNote);
+ const boatNote=el('span','help','Kan aflæses manuelt i Skippo.');boatField.append(boatNote);
  const boatLabel=boatField.querySelector('span');
- const syncBoatLabel=()=>{boatLabel.textContent=at.value?'Bådens fart (kn)':'Maks. fart (kn)';boatNote.hidden=!!at.value;};syncBoatLabel();
+ const syncBoatLabel=()=>{boatLabel.textContent=at.value?'Bådens fart (kn)':'Maks. fart (kn)';boatNote.hidden=false;};syncBoatLabel();
  const remove=el('button','button compact','Fjern observation');remove.type='button';
  remove.addEventListener('click',()=>{row.remove();updateTripMeasurementCount();updateCalc();updateOwnWind();});
  pair.append(place,field);values.append(sampleField,gustField,extraWindField('Enhed på instrumentet',unit),windDirectionField,pressureField,boatField);
@@ -10305,7 +10465,7 @@ function shortWindHour(at){
 }
 function renderAnalysisWindMetrics(host,e,rows){
  const own=GraceLog.ownWindObservations(e),gust=own.filter(o=>Number.isFinite(o.gust)).sort((a,b)=>b.gust-a.gust)[0],history=e.windHistory,maxPoint=GraceLog.tripHistoryPoints(history).filter(p=>Number.isFinite(p.gust)).sort((a,b)=>b.gust-a.gust)[0];
- const {average,count,total}=GraceLog.tripMeanWind(e),accuracy=forecastAccuracy(e,rows);
+ const {average,count,total}=GraceLog.tripMeanWind(e),accuracy=forecastAccuracy(e,rows),ownMax=own.filter(o=>Number.isFinite(GraceLog.observationMs(o))).sort((a,b)=>GraceLog.observationMs(b)-GraceLog.observationMs(a))[0];
  const coverage=total!==null?(total?'Målinger i '+count+' af '+total+' hele '+(total===1?'klokketime':'klokketimer'):'Ingen hele klokketimer i sejladsen'):e.arrive?'Datadækning kan ikke beregnes':'Vises efter ankomst';
  const measurements={
   gust:[
@@ -10313,6 +10473,7 @@ function renderAnalysisWindMetrics(host,e,rows){
    ['Højeste egne vindstød',gust?unit1(gust.gust,'m/s'):'Ingen data',gust?.at?dtformat(gust.at):'Registreret ombord på '+GraceVessel.name,'Det største vindstød blandt dine egne registrerede vindobservationer ombord på '+GraceVessel.name+' under sejladsen. Vises kun, hvis du har registreret vindstød.']
   ],
   wind:[
+   ['Højeste egen vindhastighed',ownMax?unit1(GraceLog.observationMs(ownMax),'m/s'):'Ingen data',ownMax?.at?dtformat(ownMax.at):'Registreret ombord på '+GraceVessel.name,'Højeste registrerede sande vindhastighed (TWS) ombord. Målinger i knob omregnes til m/s. Egne vindstød indgår ikke i dette maksimum.'],
    ['Gns. middelvind (DMI)',average===null?'Ingen data':unit1(average,'m/s'),coverage,'Gennemsnittet af de tilgængelige timemidler fra DMI’s målestation'+(history?.stationName?' ('+history.stationName+')':'')+'. Hver klokketimemåling tæller lige meget. Delvise timer ved afgang og ankomst samt timer uden middelvindsmåling udelades.']
   ]
  };
@@ -11245,7 +11406,7 @@ const GraceTrim=(()=>{
  window.GraceSejlerkalender={show(){if(!refresh)refresh=initialize();else refresh();}};
 })();
 </script>
-<script src="./webapp.js?v=20261228-84" defer></script>
-<script type="module" src="./trip-sync.mjs?v=20261228-84"></script>
+<script src="./webapp.js?v=20261228-85" defer></script>
+<script type="module" src="./trip-sync.mjs?v=20261228-85"></script>
 </body>
 </html>
