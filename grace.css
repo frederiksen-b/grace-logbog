@@ -2010,6 +2010,7 @@ button.forecast-reference::before{width:18px;height:0;border-top:2px dashed var(
 .hourly-error-key.gust::before,.hourly-error-bar.gust{background:var(--kpi-gust)}
 .analysis-kpis[data-metric="gust"] .analysis-kpi>strong{color:var(--kpi-gust)}
 .analysis-kpis[data-metric="wind"] .analysis-kpi>strong{color:var(--kpi-mean)}
+.analysis-kpis[data-metric="wind"] .analysis-kpi[data-kind="dmi-peak"]>strong{color:var(--kpi-dmiPeak)}
 .insight-mae{background:var(--kpi-mae)}
 .insight-signed .over{background:var(--kpi-over)}.insight-signed .under{background:var(--kpi-under)}
 .wind-forecast-line.mean,.forecast-reference.mean{--wind-series:var(--kpi-mean)}

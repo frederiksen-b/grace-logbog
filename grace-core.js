@@ -323,7 +323,7 @@ const GraceLog = (() => {
     mean:{label:'Middelvind',definition:'DMI-målt middelvind (timemiddel eller 10-minutters middel angives særskilt). I sammenligningen bruges modellens forventede vind.',color:'#1b7186'},
     gust:{label:'Vindstød',definition:'Vindstød; måleperiode og kilde angives i den enkelte visning.',color:'#95611f'},
     dmiPeak:{label:'Højeste målte 10-minutters middelvind',definition:'Højeste 10-minutters middelvind fra DMI i de dækkede hele timer.',color:'#ce8616'},
-    dmiHourMax:{label:'Højeste målte timemiddelvind',definition:'Højeste af DMI-stationens tilgængelige timemidler.'},
+    dmiHourMax:{label:'Højeste målte DMI-middelvind',definition:'Højeste af DMI-stationens tilgængelige timemidler (60 minutter), ikke 10-minutters maksimum.'},
     dmiMean:{label:'Gns. målt DMI-middelvind',definition:'Gennemsnit af DMI-stationens timemidler under sejladsen.'},
     dmiGust:{label:'Højeste målte DMI-vindstød',definition:'Største registrerede DMI-vindstød i de dækkede hele timer.'},
     ownGust:{label:'Højeste målte vindstød ombord',definition:'Største vindstød blandt egne registreringer.'},
@@ -850,12 +850,15 @@ const GraceLog = (() => {
   // full-hour observations and paired forecast errors as the individual voyage.
   function periodWindObservations(list){
    const completed=list.filter(e=>e.arrive),stations=new Set();
-   let total=0,meanCount=0,meanSum=0,dmiGust=null,ownGust=null,ownWind=null;
+   let total=0,meanCount=0,meanSum=0,dmiMeanMax=null,dmiPeak=null,dmiGust=null,ownGust=null,ownWind=null;
+   const maxRecord=(record,trip,point,key)=>Number.isFinite(point[key])&&(!record||point[key]>record.value||point[key]===record.value&&point.to<record.point.to)?{trip,point,value:point[key]}:record;
    for(const trip of completed){
     total+=fullTripHourBounds(trip.depart,trip.arrive)?.count??0;
     for(const point of tripHistoryPoints(trip.windHistory)){
      if(Number.isFinite(point.mean)){meanCount++;meanSum+=point.mean;if(trip.windHistory?.stationName)stations.add(trip.windHistory.stationName);}
-     if(Number.isFinite(point.gust)&&(!dmiGust||point.gust>dmiGust.value||point.gust===dmiGust.value&&point.to<dmiGust.point.to))dmiGust={trip,point,value:point.gust};
+     dmiMeanMax=maxRecord(dmiMeanMax,trip,point,'mean');
+     dmiPeak=maxRecord(dmiPeak,trip,point,'peak');
+     dmiGust=maxRecord(dmiGust,trip,point,'gust');
     }
     for(const observation of ownWindObservations(trip)){
      const wind=observationMs(observation);
@@ -863,7 +866,7 @@ const GraceLog = (() => {
      if(Number.isFinite(observation.gust)&&(!ownGust||observation.gust>ownGust.value))ownGust={trip,observation,value:observation.gust};
     }
    }
-   return {voyages:completed.length,total,meanCount,mean:meanCount?meanSum/meanCount:null,stations:[...stations].sort((a,b)=>a.localeCompare(b,'da')),dmiGust,ownGust,ownWind};
+   return {voyages:completed.length,total,meanCount,mean:meanCount?meanSum/meanCount:null,stations:[...stations].sort((a,b)=>a.localeCompare(b,'da')),dmiMeanMax,dmiPeak,dmiGust,ownGust,ownWind};
   }
   function periodForecastMetric(rows){
    const valid=rows.filter(r=>r.count>0);
