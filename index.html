@@ -9,7 +9,7 @@
 <link rel="manifest" href="./app.webmanifest">
 <link rel="apple-touch-icon" href="./ikon-192.png">
 <meta name="theme-color" content="#082e46">
-<link rel="stylesheet" href="./grace.css?v=20261228-105">
+<link rel="stylesheet" href="./grace.css?v=20261228-106">
 </head>
 <body>
 <div class="shell" id="app-shell">
@@ -38,7 +38,7 @@
     <button type="button" data-view="data"><span class="nav-icon" aria-hidden="true">⇩</span><span id="backup-nav-alert" class="backup-nav-alert" aria-label="Sikkerhedskopi anbefales" title="Sikkerhedskopi anbefales" hidden>!</span><span class="nav-label">Sikkerhedskopiering</span></button>
     <button type="button" data-view="help"><span class="nav-icon" aria-hidden="true">ⓘ</span> <span class="nav-label">Om appen</span></button>
   </nav>
-  <button type="button" class="sidefoot" id="sidebar-update" title="Søg efter en opdatering"><strong id="sidebar-companion" data-app-name>Grace Companion</strong><span class="offline"><span>Version <span id="app-version">3.9.8</span></span></span></button>
+  <button type="button" class="sidefoot" id="sidebar-update" title="Søg efter en opdatering"><strong id="sidebar-companion" data-app-name>Grace Companion</strong><span class="offline"><span>Version <span id="app-version">3.9.9</span></span></span></button>
 </aside>
 <main>
   <div id="storage-warning" class="notice error" role="alert" hidden></div>
@@ -55,7 +55,7 @@
       <div class="cockpit-actions">
         <div class="cockpit-action-group">
           <button type="button" class="button" id="cockpit-wind-add">＋ Tilføj måling</button>
-          <button type="button" class="button" id="cockpit-forecast-btn" aria-controls="cockpit-forecast-panel" aria-expanded="false">Vejrudsigt</button>
+          <button type="button" class="button" id="cockpit-forecast-btn" aria-controls="cockpit-forecast-panel" aria-expanded="false">Vejrdata</button>
           <button type="button" class="button" id="cockpit-trim">Trimguide</button>
         </div>
         <div class="cockpit-action-group">
@@ -64,10 +64,16 @@
           <button type="button" class="button cockpit-emergency" id="cockpit-safety">Nødkommunikation</button>
         </div>
       </div>
+      <section class="panel cockpit-wind-chart" id="cockpit-wind-chart" aria-labelledby="cockpit-wind-chart-title">
+        <div class="panel-top"><h2 id="cockpit-wind-chart-title">Vind under sejladsen</h2><select id="cockpit-wind-chart-metric" aria-label="Vindparameter"><option value="wind" data-kpi-term="mean">Middelvind</option><option value="gust" data-kpi-term="gust">Vindstød</option></select></div>
+        <svg id="cockpit-wind-chart-svg" role="img"></svg>
+        <div id="cockpit-wind-chart-sources" class="small"></div>
+        <p class="small">Stiplede linjer er lokale vejrudsigter; punkter er faktiske målinger. DMI-stationer måler ikke nødvendigvis vinden ombord. Hent nye data under Vejrdata.</p>
+      </section>
       <section class="panel cockpit-forecast" id="cockpit-forecast-panel" aria-labelledby="cockpit-forecast-title" hidden>
         <h2 id="cockpit-forecast-title">Vejrudsigt under sejlads</h2>
         <div class="cockpit-forecast-controls">
-          <button type="button" class="button compact" id="cockpit-forecast-refresh">Opdatér vejrudsigt her</button>
+          <button type="button" class="button compact" id="cockpit-forecast-refresh">Opdatér vejrdata her</button>
           <button type="button" class="button compact" id="cockpit-forecast-place">Opdatér for seneste sted</button>
           <a href="https://forecast.predictwind.com/table/" target="_blank" rel="noopener noreferrer">PredictWind · prognoser</a>
           <a href="https://www.predictwind.com/features/hires-grib" target="_blank" rel="noopener noreferrer">PredictWind · vejrkort</a>
@@ -184,12 +190,12 @@
       <div class="panel"><h2>Sejlads</h2><table class="summary-table" id="sailing-summary"></table></div>
     </div>
     <section class="panel" id="annual-speed" aria-labelledby="annual-speed-title">
-      <h2 id="annual-speed-title">Højeste registrerede fart</h2>
+      <h2 id="annual-speed-title" data-kpi-term="boatMax">Højeste registrerede fart</h2>
       <p class="small">Baseret på højeste registrerede fart på hver sejlads, også målinger uden tidspunkt.</p>
       <div class="annual-speed-metrics" id="annual-speed-metrics"></div>
       <div id="annual-speed-content" hidden>
         <div class="panel-top"><h3 id="annual-speed-chart-title"></h3><button type="button" class="button compact" id="annual-speed-reset" hidden>Vis hele perioden</button></div>
-        <div class="annual-speed-legend"><span>Højeste registrerede fart</span><span>Gns. af sejladsernes højeste registrerede fart</span><span id="annual-speed-hull-label"></span><span id="annual-speed-wind-key">DMI-måling · højeste 10-min. middelvind (højre akse)</span></div>
+        <div class="annual-speed-legend"><span data-kpi-term="boatMax">Højeste registrerede fart</span><span data-kpi-term="boatMeanMax">Gns. af sejladsernes højeste registrerede fart</span><span id="annual-speed-hull-label"></span><span id="annual-speed-wind-key">DMI-måling · højeste 10-min. middelvind (højre akse)</span></div>
         <div class="annual-forecast-chart-shell">
           <div class="annual-forecast-chart-scale" id="annual-speed-scale" aria-hidden="true"></div>
           <div class="annual-forecast-chart-scroll"><div class="annual-speed-plot">
@@ -208,8 +214,8 @@
       <section id="annual-forecast-chart" class="annual-forecast-chart" aria-labelledby="annual-forecast-chart-title" hidden>
         <div class="annual-forecast-chart-heading"><h3 id="annual-forecast-chart-title"></h3><div id="annual-forecast-chart-actions" hidden><button type="button" class="button compact" id="annual-forecast-back">Tilbage til periodeoversigt</button><button type="button" class="button compact" id="annual-forecast-analysis">Vejranalyse</button></div></div>
         <div class="annual-forecast-modes" role="group" aria-label="Vis prognosefejl som">
-          <button type="button" class="button compact" data-error-mode="absolute" aria-pressed="true">Fejlens størrelse</button>
-          <button type="button" class="button compact" data-error-mode="signed" aria-pressed="false">For høj / for lav</button>
+          <button type="button" class="button compact" data-error-mode="absolute" aria-pressed="true" data-kpi-term="mae">Fejlens størrelse</button>
+          <button type="button" class="button compact" data-error-mode="signed" aria-pressed="false" data-kpi-term="bias">For høj / for lav</button>
           <button type="button" class="button compact" data-error-mode="gust-values" aria-pressed="false" hidden>Vindstød: måling og prognose</button>
           <button type="button" class="button compact" data-error-mode="wind-values" aria-pressed="false" hidden>Middelvind: måling og prognose</button>
         </div>
@@ -228,8 +234,8 @@
       </section>
       <div id="annual-forecast-details" class="annual-forecast-detail-list"></div>
     </section>
-    <section class="panel" id="forecast-breakdown"><div class="panel-top"><h2 data-en="Where do forecast errors occur?">Hvor opstår prognosefejlene?</h2><button class="button compact" type="button" id="insight-reset" hidden>Vis hele perioden</button></div><p id="insight-period" class="insight-period" role="status"></p><p class="small" data-en="Only matched full-hour observations and forecasts. A positive signed error means the forecast was too high.">Kun hele klokketimer med sammenlignelige data. En positiv fortegnet fejl betyder, at vejrudsigten var for høj.</p>
-<div class="form-grid insight-controls"><div class="field"><label for="insight-group" data-en="Group by">Gruppér efter</label><select id="insight-group"><option value="station" data-en="DMI observing station">DMI-målestation</option><option value="band" data-en="Forecast horizon">Prognosehorisont</option><option value="direction" data-en="Forecast wind direction">Prognosens vindretning</option><option value="force" data-en="Measured mean wind">Målt middelvind</option><option value="source" data-en="Forecast source">Prognosetype</option></select></div><div class="field"><label for="insight-metric" data-en="Wind variable">Vindparameter</label><select id="insight-metric"><option value="gust">Vindstød</option><option value="wind">Middelvind</option></select></div><div class="field"><label for="insight-source" data-en="Forecast type">Prognosetype</label><select id="insight-source"><option value="">Alle</option><option value="archive" data-en="Archived model run">Arkiveret modelkørsel</option><option value="live" data-en="Saved live forecast">Gemt aktuel vejrudsigt</option></select></div></div><p id="insight-coverage" class="small" role="status"></p><div id="insight-chart"></div></section>
+    <section class="panel" id="forecast-breakdown"><div class="panel-top"><h2 data-en="Where do forecast errors occur?">Hvor afviger vejrudsigten?</h2><button class="button compact" type="button" id="insight-reset" hidden>Vis hele perioden</button></div><p id="insight-period" class="insight-period" role="status"></p><p class="small" data-en="Only matched full-hour observations and forecasts. A positive signed error means the forecast was too high.">Kun hele klokketimer med sammenlignelige data. En positiv afvigelse betyder, at vejrudsigten var for høj.</p>
+<div class="form-grid insight-controls"><div class="field"><label for="insight-group" data-en="Group by">Gruppér efter</label><select id="insight-group"><option value="station" data-en="DMI observing station">DMI-målestation</option><option value="band" data-en="Forecast horizon">Prognosehorisont</option><option value="direction" data-en="Forecast wind direction">Prognosens vindretning</option><option value="force" data-en="Measured mean wind">Målt middelvind</option><option value="source" data-en="Forecast source">Prognosetype</option></select></div><div class="field"><label for="insight-metric" data-en="Wind variable">Vindparameter</label><select id="insight-metric"><option value="gust" data-kpi-term="gust">Vindstød</option><option value="wind" data-kpi-term="mean">Middelvind</option></select></div><div class="field"><label for="insight-source" data-en="Forecast type">Prognosetype</label><select id="insight-source"><option value="">Alle</option><option value="archive" data-en="Archived model run">Arkiveret modelkørsel</option><option value="live" data-en="Saved live forecast">Gemt aktuel vejrudsigt</option></select></div></div><p id="insight-filter-status" class="small" role="status"></p><section id="insight-conclusion" class="insight-conclusion" hidden></section><p id="insight-coverage" class="small" role="status"></p><div id="insight-chart"></div></section>
 <section class="panel" id="speed-wind-insight"><h2 data-en="Boat speed relative to true wind">Bådens fart i forhold til sand vind</h2><p class="small" data-en="Only onboard readings of true wind and boat speed at the same recorded time. The chart does not distinguish engine use or points of sail; it is not a polar diagram.">Kun egne samtidige målinger af sand vind og bådfart med måletidspunkt. Grafen skelner ikke mellem motor og sejl eller sejlvinkel; den er ikke et polardiagram.</p><p class="small" data-en="To analyse speed by point of sail, we need the boat’s course and true wind direction at the time of the speed reading, or a measured true wind angle (TWA). A course between two ports is not the actual course sailed. DMI wind direction is measured elsewhere and cannot replace onboard readings.">For at opdele fart efter sejlkurs (fx bidevind, halvvind og læns) skal vi kende bådens kurs og den sande vindretning på samme tidspunkt som farten, eller den målte sande vindvinkel (TWA). En kurs mellem to havne er ikke bådens faktiske kurs under sejladsen. DMI-vindretning er målt et andet sted og må ikke erstatte en måling ombord.</p><div id="speed-wind-content"></div></section>
 <section class="panel annual-range" aria-labelledby="annual-range-title">
       <div id="annual-range-home">
@@ -729,14 +735,23 @@
       </form>
     </section>
       <section class="settings-subsection">
-        <h3>Logbog og diesel</h3>
+        <h3>Logbog, vind og diesel</h3>
         <form id="log-settings-form"><div class="form-grid">
           <div class="field"><label for="settings-fuel-capacity">Tankkapacitet (liter)</label><input id="settings-fuel-capacity" type="number" min="1" max="10000" step="any" required inputmode="decimal"></div>
           <div class="field"><label for="settings-fuel-rate">Dieselforbrug (l/t)</label><input id="settings-fuel-rate" type="text" readonly tabindex="-1" aria-describedby="settings-fuel-rate-help"><span class="help" id="settings-fuel-rate-help"></span></div>
           <div class="field"><label for="settings-home-port">Standard afgangshavn</label><select id="settings-home-port" required aria-describedby="settings-home-port-help"></select><span class="help" id="settings-home-port-help">Vælg et registreret sted. Mangler stedet, skal det oprettes i Havne og steder først.</span><div class="settings-field-actions"><button type="button" class="button compact" id="settings-create-home">Opret sted under Havne og steder</button></div></div>
           <div class="field"><label for="settings-wind-unit">Standard vindmåleenhed</label><select id="settings-wind-unit"><option value="ms">m/s</option><option value="kn">knob</option></select></div>
           <div class="field"><fieldset id="settings-position-format" class="settings-position-format"><legend>Foretrukket positionsformat</legend><label><input type="radio" name="settings-position-format" value="dmm" checked> Grader og decimalminutter (DMM)</label><label><input type="radio" name="settings-position-format" value="dd"> Decimalgrader (DD)</label></fieldset><span class="help" id="settings-position-example"></span><span class="help">Gælder positionsvisning og standardformat ved oprettelse af steder. Nødkaldets taletekst beholder grader og decimalminutter.</span></div>
-        </div><button type="submit" class="button compact">Gem logbogsindstillinger</button><p class="small" id="log-settings-status" role="status">Ændringer gælder nye registreringer. Tidligere gemte værdier bevares.</p></form>
+          <div class="field"><label for="settings-wind-alert-measured">Vindadvarsel · DMI-måling (m/s)</label><input id="settings-wind-alert-measured" type="number" min="0" max="100" step="0.1" required inputmode="decimal" aria-describedby="settings-wind-alert-help"></div>
+          <div class="field"><label for="settings-wind-alert-forecast">Vindadvarsel · DMI-vejrudsigt (m/s)</label><input id="settings-wind-alert-forecast" type="number" min="0" max="100" step="0.1" required inputmode="decimal" aria-describedby="settings-wind-alert-help"></div>
+          <p class="help full" id="settings-wind-alert-help">Advarsel ved højere middelvind end grænsen: seneste DMI-måling og højeste prognose for de næste 8 timer ved afgangshavnen. Personlige grænser, ikke sikkerhedsgrænser.</p>
+        </div>
+        <details class="kpi-settings"><summary>Fælles betegnelser og farver</summary>
+          <p class="small">Ændrer de danske visningsnavne og diagramfarver, ikke beregningerne. Farver identificerer enten en kilde, vindparameter eller en dataserie. Rækker uden farve bruger farven fra den relevante serie.</p>
+          <div class="kpi-settings-scroll"><table class="kpi-settings-table"><thead><tr><th>Betydning / standard</th><th>Min betegnelse</th><th>Farve</th></tr></thead><tbody id="kpi-settings-rows"></tbody></table></div>
+          <button type="button" class="button compact" id="kpi-settings-reset">Gendan standardnavne og -farver</button>
+          <p class="small">Gem med knappen nedenfor. Indstillingerne følger logbogens synkronisering.</p>
+        </details><button type="submit" class="button compact">Gem logbogsindstillinger</button><p class="small" id="log-settings-status" role="status">Ændringer gælder nye registreringer. Tidligere gemte værdier bevares.</p></form>
       </section>
       <section class="settings-subsection"><h3>Menuvisning</h3>
       <div class="menu-timing-grid">
@@ -754,7 +769,7 @@
     </article>
     <article class="panel guide-card" id="about-updates">
       <h2 class="guide-icon-heading"><span class="guide-icon" aria-hidden="true">↻︎</span>Appopdateringer</h2>
-      <dl class="release-info"><div><dt  data-en="Installed version">Installeret version</dt><dd id="update-installed">3.9.8</dd></div><div><dt  data-en="Latest available version">Seneste tilgængelige version</dt><dd id="update-latest">Søg efter opdatering</dd></div><div><dt  data-en="Release date">Udgivelsesdato</dt><dd id="update-release-date">28.12.2026</dd></div></dl><button type="button" class="button" id="app-update-check">Søg efter opdatering</button>
+      <dl class="release-info"><div><dt  data-en="Installed version">Installeret version</dt><dd id="update-installed">3.9.9</dd></div><div><dt  data-en="Latest available version">Seneste tilgængelige version</dt><dd id="update-latest">Søg efter opdatering</dd></div><div><dt  data-en="Release date">Udgivelsesdato</dt><dd id="update-release-date">28.12.2026</dd></div></dl><button type="button" class="button" id="app-update-check">Søg efter opdatering</button>
       <button type="button" class="button primary" id="app-update-apply" hidden>Opdatér nu</button>
       <p class="small" id="app-update-status" role="status" hidden></p>
     </article>
@@ -1056,7 +1071,7 @@ service cloud.firestore {
       </section>
       
     </div>
-    <div class="modal-foot" id="trip-form-foot"><div id="trip-weather-progress" class="trip-weather-progress" hidden><div id="trip-weather-progress-status" role="status" aria-live="polite"></div><progress id="trip-weather-progress-bar" max="5" value="0" aria-label="Afsluttede vejropslag"></progress><p id="trip-weather-progress-detail" class="small"></p></div><div id="form-error" class="form-error" role="alert" tabindex="-1" hidden></div><button type="button" class="button danger" id="delete-edit-trip" hidden>Slet tur</button><button type="button" class="button" id="cancel-form">Annuller</button><button type="button" class="button" id="quick-trip-expand" hidden>Vis alle felter</button><button type="submit" class="button primary" id="trip-save">Gem sejlads</button><button type="submit" class="button" id="trip-save-now" hidden>Gem uden at vente</button></div>
+    <div class="modal-foot" id="trip-form-foot"><div id="start-wind-alert" class="start-wind-alert" role="status" hidden></div><div id="trip-weather-progress" class="trip-weather-progress" hidden><div id="trip-weather-progress-status" role="status" aria-live="polite"></div><progress id="trip-weather-progress-bar" max="5" value="0" aria-label="Afsluttede vejropslag"></progress><p id="trip-weather-progress-detail" class="small"></p></div><div id="form-error" class="form-error" role="alert" tabindex="-1" hidden></div><button type="button" class="button danger" id="delete-edit-trip" hidden>Slet tur</button><button type="button" class="button" id="cancel-form">Annuller</button><button type="button" class="button" id="quick-trip-expand" hidden>Vis alle felter</button><button type="submit" class="button primary" id="trip-save">Gem sejlads</button><button type="submit" class="button" id="trip-save-now" hidden>Gem uden at vente</button></div>
   </form>
 </dialog>
 <dialog id="start-wind-trips-dialog" aria-labelledby="start-wind-trips-title" aria-describedby="start-wind-trips-subtitle">
@@ -1111,22 +1126,22 @@ service cloud.firestore {
   </div>
   <form method="dialog" class="modal-foot"><button type="submit" class="button primary" autofocus>OK</button></form>
 </dialog>
-<script src="./grace-preferences.js?v=20261228-105"></script>
-<script id="vessel-identity" src="./vessel-identity.js?v=20261228-105"></script>
-<script id="grace-core" src="./grace-core.js?v=20261228-105"></script>
-<script id="grace-dmi" src="./grace-dmi.js?v=20261228-105"></script>
-<script id="grace-ports" src="./grace-ports.js?v=20261228-105"></script>
-<script src="./grace-storage.js?v=20261228-105"></script>
-<script src="./grace-map-data.js?v=20261228-105"></script>
-<script src="./grace-gpx.js?v=20261228-105"></script>
-<script src="./grace-local-work.js?v=20261228-105"></script>
-<script src="./grace-insights.js?v=20261228-105"></script>
-<script src="./grace-maintenance.js?v=20261228-105"></script>
-<script src="./grace-primary.js?v=20261228-105"></script>
-<script id="grace-app" src="./grace-app.js?v=20261228-105"></script>
-<script id="grace-trim" src="./grace-trim.js?v=20261228-105"></script>
-<script id="grace-calendar" src="./grace-calendar.js?v=20261228-105"></script>
-<script src="./webapp.js?v=20261228-105" defer></script>
-<script type="module" src="./trip-sync.mjs?v=20261228-105"></script>
+<script src="./grace-preferences.js?v=20261228-106"></script>
+<script id="vessel-identity" src="./vessel-identity.js?v=20261228-106"></script>
+<script id="grace-core" src="./grace-core.js?v=20261228-106"></script>
+<script id="grace-dmi" src="./grace-dmi.js?v=20261228-106"></script>
+<script id="grace-ports" src="./grace-ports.js?v=20261228-106"></script>
+<script src="./grace-storage.js?v=20261228-106"></script>
+<script src="./grace-map-data.js?v=20261228-106"></script>
+<script src="./grace-gpx.js?v=20261228-106"></script>
+<script src="./grace-local-work.js?v=20261228-106"></script>
+<script src="./grace-insights.js?v=20261228-106"></script>
+<script src="./grace-maintenance.js?v=20261228-106"></script>
+<script src="./grace-primary.js?v=20261228-106"></script>
+<script id="grace-app" src="./grace-app.js?v=20261228-106"></script>
+<script id="grace-trim" src="./grace-trim.js?v=20261228-106"></script>
+<script id="grace-calendar" src="./grace-calendar.js?v=20261228-106"></script>
+<script src="./webapp.js?v=20261228-106" defer></script>
+<script type="module" src="./trip-sync.mjs?v=20261228-106"></script>
 </body>
 </html>

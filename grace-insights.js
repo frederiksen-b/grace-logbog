@@ -26,6 +26,25 @@
   }
   return [...groups.values()].map(g=>({...g,mae:g.count?g.absolute/g.count:null,bias:g.count?g.signed/g.count:null}));
  }
+ // Meaningful filter combinations only; the "unknown" bucket is not evidence for a grouping.
+ function forecastChoices(rows,selection={}){
+  const groups=['station','band','direction','force','source'],metrics=['gust','wind'],sources=['','archive','live'];
+  const known=(r,g)=>r[g]&&r[g]!=='unknown',paired=(r,m)=>Number.isFinite(r[m]);
+  const validGroups=groups.filter(g=>rows.some(r=>known(r,g)&&metrics.some(m=>paired(r,m))));
+  const group=validGroups.includes(selection.group)?selection.group:validGroups[0]??selection.group??'station';
+  const validMetrics=metrics.filter(m=>rows.some(r=>known(r,group)&&paired(r,m)));
+  const metric=validMetrics.includes(selection.metric)?selection.metric:validMetrics[0]??selection.metric??'gust';
+  const validSources=sources.filter(src=>(group!=='band'||src!=='')&&rows.some(r=>known(r,group)&&paired(r,metric)&&(!src||r.source===src)));
+  const source=validSources.includes(selection.source)?selection.source:validSources[0]??'';
+  return {group,metric,source,validGroups,validMetrics,validSources};
+ }
+ function forecastAssessment(rows,group,metric){
+  const paired=rows.filter(r=>Number.isFinite(r[metric]));
+  const total=errorSummary(paired,metric),trips=new Set(paired.map(r=>r.tripId)).size;
+  const grouped=breakdown(paired,group,metric).filter(g=>g.key!=='unknown');
+  const comparable=grouped.map(g=>({...g,trips:new Set(paired.filter(r=>r[group]===g.key).map(r=>r.tripId)).size})).filter(g=>g.count>=5&&g.trips>=2).sort((a,b)=>b.mae-a.mae);
+  return {...total,trips,groups:grouped.length,highest:comparable.length>=2?comparable[0]:null,lowest:comparable.length>=2?comparable.at(-1):null,smallSample:total.count<20||trips<3};
+ }
  function timedWindSpeedPairs(trips,measurements){
   const rows=[];
   for(const trip of trips)for(const m of measurements(trip)){
@@ -42,5 +61,5 @@
   const valid=rows.filter(r=>Number.isFinite(r[key])),count=valid.length;
   return {count,mae:count?valid.reduce((sum,r)=>sum+Math.abs(r[key]),0)/count:null,bias:count?valid.reduce((sum,r)=>sum+r[key],0)/count:null,over:valid.filter(r=>r[key]>1e-9).length,under:valid.filter(r=>r[key]<-1e-9).length,equal:valid.filter(r=>Math.abs(r[key])<=1e-9).length,max:valid.reduce((best,r)=>!best||Math.abs(r[key])>Math.abs(best[key])?r:best,null)};
  }
- root.GraceInsights={forecastRows,breakdown,timedWindSpeedPairs,compass,hourlyErrors,errorSummary};
+ root.GraceInsights={forecastRows,breakdown,forecastChoices,forecastAssessment,timedWindSpeedPairs,compass,hourlyErrors,errorSummary};
 })(globalThis);

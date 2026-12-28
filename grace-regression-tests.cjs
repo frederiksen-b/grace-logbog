@@ -65,7 +65,19 @@ if(process.argv.includes('--clock')){
  const cancel=G.forecastAccuracy(trip,full.slice(0,2).map((r,i)=>({...r,wind:i?1:5,measuredWind:3})));
  assert.equal(cancel.wind.count,2);assert.equal(cancel.wind.predictedMean,3);assert.equal(cancel.wind.actualMean,3);assert.equal(cancel.wind.mean,2);assert.equal(cancel.wind.bias,0);
  console.log('PASS only complete hours contribute to forecast statistics');
- const biasContext={fixed1:n=>n.toLocaleString('da-DK',{minimumFractionDigits:1,maximumFractionDigits:1})};vm.createContext(biasContext);
+ const now=Date.parse('2026-07-12T10:00Z'),reading={speed:7.2,stationId:'A',stationName:'Teststation',distanceKm:4,observedAt:new Date(now-60000).toISOString()};
+ const future=Array.from({length:8},(_,i)=>({at:now+(i+1)*3600000,wind:i===2?7.1:6}));
+ let alert=G.windAlertStatus(reading,future,{},now);assert.equal(alert.measuredExceeded,true);assert.equal(alert.forecastExceeded,true);assert.equal(alert.coverage,8);
+ alert=G.windAlertStatus({...reading,speed:7.1},future,{windAlertForecast:7.1},now);assert.equal(alert.measuredExceeded,false);assert.equal(alert.forecastExceeded,false);
+ alert=G.windAlertStatus({...reading,observedAt:new Date(now-3600001).toISOString()},[{at:now-1,wind:100}],{},now);assert.equal(alert.measured,null);assert.equal(alert.peak,null);
+ const readings=G.addUnderwayDmiWind(G.addUnderwayDmiWind([],reading),reading);assert.equal(readings.length,1);assert.equal(readings[0].value,7.2);
+ assert.equal(G.clean({id:'wind-data',from:'Testhavn',to:'Testhavn',depart:d,arrive:a,createdAt:new Date(now).toISOString(),updatedAt:new Date(now).toISOString(),underwayDmiWind:readings},{imported:true}).underwayDmiWind[0].stationId,'A');
+ assert.equal(G.validKpiPreferences({mae:'Afvigelse i gennemsnit'}),true);assert.equal(G.validKpiPreferences({wrong:'x'}),false);assert.equal(G.validKpiPreferences({measured:'#123456'},true),true);assert.equal(G.validKpiPreferences({measured:'url()'},true),false);
+ assert.equal(G.kpiLabel('mae',{kpiTerms:{mae:'Mit KPI-navn'}}),'Mit KPI-navn');
+ assert.equal(G.kpiLabel('mae'),'Gns. absolut afvigelse');
+ assert.deepEqual(Array.from(G.filterTrips([{...trip,id:'a',distance:1},{...trip,id:'b',distance:9},{...trip,id:'c',distance:null}],{sort:'distance'}),t=>t.id),['b','a','c']);
+ console.log('PASS personal wind thresholds, stale and missing data, DMI measurement preservation, semantic preferences and descending distance');
+ const biasContext={term:key=>G.kpiLabel(key),fixed1:n=>n.toLocaleString('da-DK',{minimumFractionDigits:1,maximumFractionDigits:1})};vm.createContext(biasContext);
  vm.runInContext(block('function forecastBiasText(', 'function forecastMeanErrorText('),biasContext);
  const bias=biasContext.forecastBiasText;
  assert.equal(bias(.8),'DMI-vejrudsigten var i gns. 0,8 m/s for høj');
@@ -75,7 +87,7 @@ if(process.argv.includes('--clock')){
  assert.equal(bias(NaN),'–');
  // The unchanged sync consumer's historical module URL resolves to the current offline asset.
  let dependencyResult;handlers.fetch({request:{method:'GET',mode:'cors',url:scope+'grace-register-sync.mjs?v=20261228-100'},respondWith:p=>dependencyResult=p});
- assert.equal(await dependencyResult,cache);assert.match(fetches.at(-1),/grace-register-sync\.mjs\?v=20261228-105/);
+ assert.equal(await dependencyResult,cache);assert.match(fetches.at(-1),/grace-register-sync\.mjs\?v=20261228-106/);
  console.log('PASS consistent forecast deviation wording and retained register-module offline dependency');
  // Use identical historical records for chart counts and voyage drill-down.
  const histogramContext={GraceLog:G};vm.createContext(histogramContext);
@@ -109,6 +121,10 @@ if(process.argv.includes('--clock')){
  const insight=insightContext.GraceInsights;
  const breakdown=insight.breakdown([{station:'A',wind:2},{station:'A',wind:-2},{station:'A',wind:null},{station:'B',wind:1}],'station','wind');
  assert.equal(breakdown[0].mae,2);assert.equal(breakdown[0].bias,0);assert.equal(breakdown[0].available,3);assert.equal(breakdown[0].count,2);
+ const forecastRows=[{tripId:'a',station:'A',source:'archive',band:'0–6',force:'0–3',direction:'N',wind:2,gust:null},{tripId:'b',station:'B',source:'archive',band:'6–12',force:'0–3',direction:'N',wind:-2,gust:null}];
+ const choices=insight.forecastChoices(forecastRows,{group:'band',metric:'gust',source:'live'});
+ assert.equal(choices.metric,'wind');assert.equal(choices.source,'archive');assert.deepEqual(Array.from(choices.validSources),['archive']);
+ const analysis=insight.forecastAssessment(forecastRows,'station','wind');assert.equal(analysis.mae,2);assert.equal(analysis.bias,0);assert.equal(analysis.trips,2);assert.equal(analysis.smallSample,true);assert.equal(analysis.highest,null);
  const pairs=insight.timedWindSpeedPairs([{id:'sample'}],()=>[{at:'2026-07-12T10:00',sample:10,unit:'kn',knots:5},{sample:8,knots:6},{at:'2026-07-12T10:01',sample:3,knots:null}]);
  assert.equal(pairs.length,1);assert.ok(Math.abs(pairs[0].wind-5.1444)<.001);
  const historyContext={};vm.createContext(historyContext);vm.runInContext(read('grace-local-work.js'),historyContext);

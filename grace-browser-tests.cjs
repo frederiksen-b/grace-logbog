@@ -241,6 +241,25 @@ const eventually=async (fn,msg,timeout=20000)=>{
   })()`);
   assert.deepEqual(drilldown,{measured:['chart-b','chart-a'],forecast:['chart-c','chart-a'],lower:['chart-b','chart-a'],nested:true,crew:true,formPreserved:true});
   console.log('PASS historic wind drilldown: matching measured/forecast bins, comparison counts and nested voyage detail without changing start form');
+  const warning=await evaluate(`(()=>{
+    const savedActual=forecastState.currentWind,savedSnapshot=forecastState.snapshot;
+    forecastState.currentWind={speed:7.2,observedAt:new Date(Date.now()-1000).toISOString(),stationName:'Teststation',stationId:'A',distanceKm:4};
+    forecastState.snapshot={...savedSnapshot,rows:savedSnapshot.rows.map(r=>({...r,wind:7.3}))};
+    renderStartWindAlert();const host=document.querySelector('#start-wind-alert'),text=host.textContent,visible=!host.hidden;
+    forecastState.currentWind=savedActual;forecastState.snapshot=savedSnapshot;renderStartWindAlert();
+    return {text,visible};
+  })()`);
+  assert.equal(warning.visible,true);assert.match(warning.text,/7,2 m\/s.*7,1 m\/s/);assert.match(warning.text,/7,3 m\/s.*7,0 m\/s/);
+  const terminology=await evaluate(`(()=>{
+    const raw=localStorage.getItem(logSettingsKey),settings=getLogSettings();
+    localStorage.setItem(logSettingsKey,JSON.stringify({...settings,kpiTerms:{mae:'Mit afvigelsesmål'},kpiColors:{measured:'#123456'}}));
+    applyKpiSettings();
+    const label=document.querySelector('[data-error-mode="absolute"]').textContent,color=getComputedStyle(document.documentElement).getPropertyValue('--start-wind-measured').trim();
+    if(raw===null)localStorage.removeItem(logSettingsKey);else localStorage.setItem(logSettingsKey,raw);applyKpiSettings();fillKpiSettings(getLogSettings());
+    return {label,color,table:document.querySelectorAll('#kpi-settings-rows tr').length};
+  })()`);
+  assert.equal(terminology.label,'Mit afvigelsesmål');assert.equal(terminology.color,'#123456');assert.ok(terminology.table>=20);
+  console.log('PASS independent departure alerts and shared configurable labels and palette');
   await evaluate('document.querySelector("#cancel-form").click()');
   await eventually(()=>evaluate('!document.querySelector("#trip-dialog").open'),'Wind comparison fixture start form did not close');
   await evaluate('document.querySelector("#analysis-btn").click()');
@@ -373,6 +392,19 @@ const eventually=async (fn,msg,timeout=20000)=>{
   await click('trip-save');
   await eventually(async()=>{const data=await read();return data?.entries?.length===1&&data.entries[0].quickActive;},'Start voyage was not saved: '+await evaluate('document.querySelector("#form-error").textContent'),5000);
   await eventually(()=>evaluate('!document.querySelector("#trip-dialog").open && !document.querySelector("#app-shell").inert && !document.querySelector("#view-sailing").hidden'),'Start commit did not finish');
+  const cockpitWind=await evaluate(`(()=>{
+    const trip=activeQuickTrip(),now=Date.now(),first=Math.floor(now/3600000)*3600000+3600000;
+    const departureForecast={port:trip.from,capturedAt:now,rows:Array.from({length:8},(_,i)=>({at:first+i*3600000,wind:5+i/10,gust:7+i/10}))};
+    const underwayDmiWind=[{value:4.7,observedAt:new Date(now-60000).toISOString(),stationId:'A',stationName:'Teststation',distanceKm:5}];
+    renderCockpitWindChart({...trip,departureForecast,underwayDmiWind},now);
+    const measured=document.querySelector('#cockpit-wind-chart-sources').textContent,points=document.querySelectorAll('#cockpit-wind-chart-svg circle').length;
+    document.querySelector('#cockpit-wind-chart-metric').value='gust';renderCockpitWindChart({...trip,departureForecast,underwayDmiWind},now);
+    const gust=document.querySelector('#cockpit-wind-chart-sources').textContent;
+    document.querySelector('#cockpit-wind-chart-metric').value='wind';renderCockpitWindChart(trip);
+    return {measured,points,gust};
+  })()`);
+  assert.match(cockpitWind.measured,/DMI-måling.*4,7 m\/s.*Teststation/);assert.match(cockpitWind.measured,/DMI-vejrudsigt/);assert.equal(cockpitWind.points,9);assert.match(cockpitWind.gust,/kun 10 min middelvind/);
+  console.log('PASS cockpit forecast and timestamped DMI observations with separate gust display');
   for(const width of [320,375,390]){
    await call('Emulation.setDeviceMetricsOverride',{width,height:844,deviceScaleFactor:1,mobile:true});
    const emergency=await evaluate('(()=>{const b=document.querySelector("#cockpit-safety"),r=b.getBoundingClientRect();return {width:r.width,scroll:b.scrollWidth,client:b.clientWidth,right:r.right,viewport:document.documentElement.clientWidth}})()');
