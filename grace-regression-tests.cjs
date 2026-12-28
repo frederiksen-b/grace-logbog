@@ -33,7 +33,7 @@ if(process.argv.includes('--clock')){
  }
  console.log('PASS scoped offline navigation and query strings');
  // Real backup functions, with a fake DOM and fake local storage.
- const storage=new Map(),elements=new Map([['app-version',{textContent:'3.7.0'}]]);let payload={entries:[{id:'sample'}],backupMeta:{changes:3},exportedAt:''},saved=false;
+ const storage=new Map(),elements=new Map([['app-version',{textContent:'3.7.1'}]]);let payload={entries:[{id:'sample'}],backupMeta:{changes:3},exportedAt:''},saved=false;
  const mock={crypto:webcrypto,TextEncoder,Uint8Array,localStorage:{getItem:k=>storage.get(k)||null,setItem:(k,v)=>storage.set(k,String(v)),removeItem:k=>storage.delete(k)},$:(id)=>{if(!elements.has(id))elements.set(id,{addEventListener(){}});return elements.get(id)},GraceVessel:{filename:'test'},GraceDmi:{localTime:x=>x},confirm:()=>true,download(){},toast(){},projectBackupSettings:()=>({example:true}),renderLastProjectBackup(){},renderBackupReminder(){},backupPayload:()=>({...payload,exportedAt:new Date().toISOString()}),persist:()=>{saved=true;return true}};
  vm.createContext(mock);
  vm.runInContext("let backupMeta={changes:3,lastExportAt:null,lastConfirmedAt:null};const emptyBackupMeta=(lastExportAt,lastConfirmedAt)=>({lastExportAt,lastConfirmedAt,changes:0});"+block("const backupReceiptPrefix=", "function mergeRecords("),mock);
@@ -41,7 +41,7 @@ if(process.argv.includes('--clock')){
  // Run real export; wait for its asynchronous receipt.
  await run('exportBackup()');assert.equal(run('backupMeta.changes'),3);assert.equal(run('backupMeta.lastConfirmedAt'),null);
  for(let i=0;i<100&&!run('backupReceipts.json');i++)await new Promise(r=>setTimeout(r,5));
- assert.match(run('backupReceipts.json.name'),/^test-Companion-sikkerhedskopi-v3\.7\.0-.*\.json$/);assert.equal(run("backupFilename('test-projektbackup','zip','2026-12-28T10:00:00Z')"),'test-projektbackup-v3.7.0-2026-12-28T10-00-00.zip');assert.ok(run('backupReceipts.json.digest'));assert.ok(storage.get('grace-companion-backup-receipt-v1-json'));
+ assert.match(run('backupReceipts.json.name'),/^test-Companion-sikkerhedskopi-v3\.7\.1-.*\.json$/);assert.equal(run("backupFilename('test-projektbackup','zip','2026-12-28T10:00:00Z')"),'test-projektbackup-v3.7.1-2026-12-28T10-00-00.zip');assert.ok(run('backupReceipts.json.digest'));assert.ok(storage.get('grace-companion-backup-receipt-v1-json'));
  payload={...payload,entries:[{id:'sample'},{id:'new'}]};
  saved=false;await run("confirmPreparedBackup('json')");assert.equal(run('backupMeta.changes'),3);assert.equal(saved,false);
  assert.match(elements.get('backup-confirm-json-status').textContent,/ændret data/);

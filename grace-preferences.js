@@ -468,12 +468,158 @@ Handling:|Action:
 Betydning:|Meaning:
 Brug komma eller punktum som decimaltegn.|Use a comma or a decimal point.
 Hent den klargjorte ZIP-fil igen|Download the prepared ZIP file again
+Sletter den igangværende tur og dens registreringer efter bekræftelse.|Deletes the active voyage and its records after confirmation.
+Tid siden afgang|Time since departure
+Personer ombord|People on board
+PredictWind · prognoser|PredictWind · forecasts
+PredictWind · vejrkort|PredictWind · weather maps
+Sejladser og observationer ombord på|Voyages and observations on board
+Pilen viser, hvilken vej vinden blæser mod. ○ Vindstille · ↻ Skiftende.|The arrow points in the direction the wind is blowing. ○ Calm · ↻ Variable.
+Sortering|Sort order
+Registrér din første tur for at opbygge en sejlads- og motorhistorik for|Log your first voyage to build a sailing and engine history for
+Tallene øverst følger det valgte år og din søgning. Hvis du fx ikke har indtastet distancen for en tur, bidrager den ikke til det samlede antal sømil.|The totals above reflect the selected year and search. A voyage without a recorded distance does not contribute to total nautical miles.
+Vejrudsigt, DMI-målinger og egne observationer fra|Forecasts, DMI observations and onboard readings from
+Vælg sejlads|Select voyage
+Start en sejlads for at indsamle vejrdata.|Start a voyage to collect weather data.
+Se sejlet distance, tid og motorforbrug for|View sailing distance, duration and engine use for
+Sejladser grupperes efter afgangsåret.|Voyages are grouped by year of departure.
+Tryk på grafen ved den måned, du vil sammenligne til og med.|Select the final month you want to include in the comparison.
+Kurverne viser registrerede sømil lagt sammen måned for måned i afgangsåret.|The lines show cumulative recorded nautical miles by month of departure.
+Hver sejlads tæller én gang på den ugedag, du sejlede af sted.|Each voyage counts once, on its departure weekday.
+Baseret på højeste registrerede fart på hver sejlads, også målinger uden tidspunkt.|Based on maximum recorded speed for each voyage, including untimed readings.
+Højeste registrerede fart|Maximum recorded speed
+Gns. af sejladsernes maksfart|Average maximum voyage speed
+Ingen registrerede fartmålinger i den valgte periode.|No speed readings in the selected period.
+Hver hel klokketime under sejladsen med både en DMI-måling og en vejrudsigt tæller lige meget.|Every full clock hour during a voyage with both a DMI observation and a forecast has equal weight.
+Notater fra sejladser og selvstændige observationer.|Voyage notes and standalone observations.
+Ingen notater eller tekniske observationer matcher.|No matching notes or technical observations.
+Gem faste besætningsmedlemmer og gæster til hurtig afkrydsning ved nye sejladser.|Save regular crew and guests for quick selection in new voyages.
+Ændring eller fjernelse af et navn ændrer ikke tidligere sejladser.|Editing or removing a name does not change past voyages.
+Find, ret eller tilføj havne, turbøjer og andre steder.|Find, edit or add ports, mooring buoys and other places.
+Du er ved at registrere en sejlads. Vælg 'Gem sted' for at vende tilbage til din tur.|You are recording a voyage. Select 'Save place' to return to the voyage.
+Google My Maps åbner i en ny fane og kræver internet.|Google My Maps opens in a new tab and requires an internet connection.
+Åbn turbøjekort ↗|Open mooring buoy map ↗
+Danmark|Denmark
+Træk med to fingre for at flytte kortet, eller knib for at zoome. Brug søkort til navigation.|Drag with two fingers to move the map, or pinch to zoom. Use nautical charts for navigation.
+OpenStreetMap-bidragydere|OpenStreetMap contributors
+. Detaljekortet kræver internet.|. The detailed map requires an internet connection.
+Grader og decimalminutter|Degrees and decimal minutes
+grader|degrees
+komma|point
+minutter nordlig bredde|minutes north
+minutter østlig længde|minutes east
+Eksempel: 55 grader 43 komma 492 minutter. Minutter skal være 0–59; brug 1–3 decimaler efter komma eller lad decimalerne stå tomme for hele minutter.|Example: 55 degrees 43 point 492 minutes. Minutes must be 0–59; use 1–3 decimal places or leave the decimals empty for whole minutes.
+Havneændringer bruges ved nye opslag og gemmes i sikkerhedskopien. Tidligere sejladser og deres gemte koordinater ændres ikke. Skjulte havne kan gendannes.|Port changes are used for new lookups and included in backups. Past voyages and their saved coordinates remain unchanged. Hidden ports can be restored.
+Se sæsonerne for sejlads i 21 områder verden over.|Explore sailing seasons in 21 regions worldwide.
+Gunstige|Favourable
+Overgang / krævende|Transitional / challenging
+Helst undgå|Best avoided
+De fire planer gør det muligt at sammenligne tempo, afgang fra Nordeuropa, et langt ophold og en alternativ passage fra Atlanterhavet til Stillehavet.|The four plans compare pace, departure from Northern Europe, a longer stopover and an alternative Atlantic-to-Pacific passage.
+15 måneder · World ARC via Galápagos.|15 months · World ARC via the Galápagos.
+Et eksempel med fast rallytempo fra Saint Lucia via Panamakanalen og Galápagos. Det giver et grundlag for at sammenligne de længere planer.|An example at a fixed rally pace from Saint Lucia through the Panama Canal and the Galápagos, providing a benchmark for longer plans.
+24 måneder · Cornell fra Nordeuropa.|24 months · Cornell from Northern Europe.
+Et eksempel for en sejler, der vil starte og slutte i Nordeuropa. Appen bruger Skagen og viser Cornells mulighed for at sejle fra Panama direkte til Marquesas.|An example for sailing from and back to Northern Europe. The app uses Skagen and illustrates Cornell’s direct Panama-to-Marquesas option.
+27 måneder · World ARC med et år i Australien.|27 months · World ARC with a year in Australia.
+Samme rute som 15-månedersplanen, med fortsættelse fra Darwin året efter. Den viser, hvor meget længere den samme jordomsejling tager med et års ophold, og hvornår etaperne falder i kalenderen.|The same route as the 15-month plan, continuing from Darwin the following year. This illustrates the effect of a year-long stopover on the schedule.
+36 måneder · World Odyssey via Magellanstrædet.|36 months · World Odyssey via the Strait of Magellan.
+En skitse inspireret af World Odysseys treårige rute via det sydlige Sydamerika. Appen tegner passagen gennem Magellanstrædet, så du kan sammenligne de sydlige etaper med turene via Panamakanalen.|A planning example inspired by World Odyssey’s three-year route via southern South America. The Strait of Magellan passage lets you compare the southern legs with routes through Panama.
+Til B foreslår appen den måned, der giver flest grønne etaper, blandt A’s måned og de 11 følgende måneder. Du kan også vælge B selv eller bruge knappen til at få et nyt forslag.|For B, the app suggests the month with the most green legs among A’s month and the following 11 months. You can also choose B yourself or request a new suggestion.
+Pilene på kortet viser sejlretningen fra startstedet gennem etaperne.|The map arrows show sailing direction from the starting point through the legs.
+Hver etape får farven for den mindst gunstige måned, den berører. Farverne er en vejledende klimatologisk vurdering under sejlads. Ophold undervejs indgår ikke i farvevurderingen. Ved lige mange grønne etaper vælger appen færrest røde, derefter den tidligste måned. Ruterne er skitser til planlægning. Brug søkort og aktuelle vejrudsigter til navigation.|Each leg is coloured according to its least favourable month. Colours are indicative based on climatology while sailing; stopovers are excluded. With equal numbers of green legs, the app chooses the fewest red legs, then the earliest month. Routes are planning sketches. Use nautical charts and current forecasts for navigation.
+Sæsoner og cykloner.|Seasons and cyclones.
+Australiens Bureau of Meteorology|Australian Bureau of Meteorology
+Vejledende sæsonoversigt for langturssejlere – ikke en aktuel vejrudsigt eller et navigationskort. Kontrollér altid aktuelle vejrudsigter og lokale sejladsvilkår før afgang. Punkterne viser repræsentative områder, ikke præcise vejrzoner. Kystlinje: Natural Earth 1:110m.|Indicative seasonal overview for bluewater sailors, not a current forecast or navigation chart. Always check current forecasts and local sailing conditions before departure. Points represent broad regions, not exact weather zones. Coastline: Natural Earth 1:110m.
+· teknisk stamkort|· technical record
+Brug pilene til at flytte oplysninger og kategorier. Rækkefølgen gemmes automatisk.|Use the arrows to reorder information and categories. The order is saved automatically.
+Grundlag: teknisk stamkort og ejerens oplysninger. Referenceværdier:|Based on the technical record and owner’s information. Reference data:
+. Referenceværdier er ikke nødvendigvis målt på|. Reference values were not necessarily measured on
+Vælg et registreret sted. Mangler stedet, skal det oprettes i Havne og steder først.|Choose a registered place. If it is missing, create it in Ports and places first.
+Gælder positionsvisning og standardformat ved oprettelse af steder. Nødkaldets taletekst beholder grader og decimalminutter.|Applies to position display and the default format for new places. Distress call scripts retain degrees and decimal minutes.
+Ændringer gælder nye registreringer. Tidligere gemte værdier bevares.|Changes apply to new records. Previously saved values are retained.
+Gælder, når du vælger en side via den sammenklappede ikonmenu.|Applies when selecting a page using the collapsed icon menu.
+0 slår automatisk udfoldning fra.|0 disables automatic expansion.
+Behold dine registreringer, også ved flytning til en anden enhed.|Keep your records, including when moving to another device.
+Ingen ZIP-eksport registreret i denne browser.|No ZIP export recorded in this browser.
+E-mail|Email
+Kontrollerer enhedens lokale lagring …|Checking local storage …
+Kontrollerer browserens gendannelseslager …|Checking the browser recovery archive …
+Udfyld felter med *. Brug 'Tab' eller 'Enter' til næste felt.|Complete fields marked *. Use Tab or Enter to move to the next field.
+Det planlagte mål for turen. Ankomsthavnen viser, hvor du faktisk lagde til.|The planned destination. The arrival port records where you actually moored.
+Henter vejrudsigt…|Retrieving forecast …
+Lokal vejrudsigt ved afgangshavnen – ikke for hele sejlruten. Vindstød og nedbør gælder timen frem til det viste klokkeslæt. Tjek også|Local forecast for the departure port, not the whole route. Gusts and precipitation cover the hour ending at the displayed time. Also check
+DMI’s farvandsudsigter|DMI marine forecasts
+og varsler.|and warnings.
+Åbn PredictWind|Open PredictWind
+Afventer søgning efter registrerede lyn.|Awaiting lightning detection lookup.
+Søgningen efter registrerede lyn bruger din aktuelle position, hvis den er tilgængelig nær afgangshavnen. Ellers bruges den valgte havns koordinater. Det viser registrerede lyn, ikke tordenvejrets bevægelsesretning.|The lightning lookup uses your current position if available near the departure port; otherwise it uses the selected port’s coordinates. It shows recorded lightning, not the direction of thunderstorm movement.
+Se aktuelle varsler hos DMI|View current DMI warnings
+FCOO · Skydeområder og varsler|FCOO · Firing areas and warnings
+Nautiske varsler|Navigational warnings
+Bredetved · skydeøvelser|Bredetved · firing exercises
+Inkl. ophold. Fjern fluebenet for faktisk sejltid eller tidszoneskift.|Includes stops. Uncheck for actual sailing time or time-zone changes.
+Foregående turs slutværdi overføres automatisk.|The previous voyage’s closing value is carried forward automatically.
+Beregnes automatisk, når begge motortællerværdier er udfyldt.|Calculated automatically when both engine meter readings are entered.
+Overføres automatisk fra den foregående turs restmængde.|Carried forward automatically from the previous voyage’s remaining fuel.
+Sæt kun flueben, hvis du VED, at tanken er helt fuld ved afgang, og du ikke registrerer en optankning før afgang på denne sejlads. Hvis du indtaster liter tanket før afgang, skal du i stedet bruge 'Tank fyldt helt efter tankning', hvis tanken blev helt fuld. De to flueben må ikke bruges om den samme optankning.|Tick only if you KNOW the tank is full at departure and are not recording a pre-departure refuelling for this voyage. If you enter litres refuelled before departure, use 'Tank filled completely after refuelling' instead if it was filled to capacity. Do not tick both for the same refuelling.
+Skriv 0, hvis der ikke er tanket.|Enter 0 if no fuel was added.
+Sæt kun flueben, hvis de registrerede liter har fyldt tanken helt. Vælg først, om tankningen skete før afgang eller efter sejladsen.|Tick only if the recorded litres filled the tank completely. First choose whether refuelling took place before departure or after arrival.
+Fuld tank ved afgang registreres automatisk via denne optankning.|A full tank at departure is recorded automatically from this refuelling.
+Fra Om appen → Indstillinger. Tidligere tures gemte kapacitet bevares.|From About the app → Settings. The saved tank capacity of past voyages is retained.
+Beregnes fra fulde optankninger; ellers bruges den foreløbige standard.|Calculated from full-tank refuelling intervals, otherwise the provisional default is used.
+Motortid × liter pr. time.|Engine time × litres per hour.
+Startbeholdning + tanket diesel − forbrugt diesel. Resultatet er et skøn – kontrollér tankens faktiske niveau.|Opening fuel + fuel added − fuel used. The result is an estimate; check the actual tank level.
+Manuelt indtastet|Entered manually
+Vindretning på turen (vind fra)|Wind direction during the voyage (wind from)
+Måletidspunktet gælder både sand vind og vindstød. Indtast TWS (sand vind), ikke AWS (tilsyneladende vind).|The timestamp applies to both true wind and gusts. Enter TWS (true wind speed), not AWS (apparent wind speed).
+Flere vindobservationer|Additional wind observations
+Kopieret fra afgang – ikke målt ved ankomst.|Copied from departure, not measured at arrival.
+DMI · Observationer|DMI · Observations
+Kortet viser stationer med vinddata nær havnen på sejladsens tidspunkt.|The map shows stations with wind data near the port at the time of the voyage.
+DMI · Observationer: stationsmålinger fra op til 40 km fra havnen. Vinddata vises samlet nedenfor med kilde og måleperioder. Stationsmålinger kan afvige fra forholdene i havnen.|DMI observations: station measurements up to 40 km from the port. Wind data is grouped below with sources and measurement periods. Station readings may differ from conditions at the port.
+Angiv afgang og ankomst.|Enter departure and arrival.
+DMI · Observationer · afgang/ankomst|DMI · Observations · departure/arrival
+DMI · Vindmålinger · historisk vindgraf|DMI · Wind observations · historical wind chart
+Indtastet af besætningen. Kan være meget mere lokale eller kortvarige end DMI's stationsmålinger. Højeste egne vindstød registreres i m/s, uanset TWS-enheden.|Entered by the crew. These can be much more local or short-lived than DMI station readings. Maximum onboard gusts are recorded in m/s regardless of the TWS unit.
+DMI’s observationer og egne målinger er ikke vejrmodeldata. Når en gemt DMI-vejrudsigt vises, er den tydeligt markeret som prognose. Bølgemodellen anvendes kun til søforhold.|DMI observations and onboard measurements are not model data. Stored DMI forecasts are clearly marked as forecasts. The wave model is used only for sea state.
+Bølgedata hentes ved afgang og ankomst, når havn og tidspunkt er kendt.|Wave data is retrieved for departure and arrival when the port and time are known.
+Ved automatisk valg hentes data, når havn og tidspunkt er kendt. Brug knappen, hvis data mangler, eller du vil prøve igen.|In automatic mode, data is retrieved once the port and time are known. Use the button if data is missing or to retry.
+Kilde: Open-Meteo Marine API|Source: Open-Meteo Marine API
+Kan aflæses manuelt i Skippo.|Can be read manually in Skippo.
+Indtast én eller flere egne målinger. Sted og tidspunkt gælder alle værdier i registreringen. Uden måletidspunkt registreres fartværdien som sejladsens maksimum.|Enter one or more onboard readings. The location and time apply to all values in the record. An untimed speed reading is recorded as the maximum voyage speed.
+Gælder optankning mellem sejladser. Indtast en faktisk aflæsning af motortælleren.|For refuelling between voyages. Enter an actual engine meter reading.
+Tidligere version|Previous version
+Ny version|New version
+Primært lager: IndexedDB. Kompatibilitetskopien bevares.|Primary storage: IndexedDB. The compatibility copy is retained.
+Primært lager kan ikke åbnes. Kun læsning.|Primary storage cannot be opened. Read only.
+Primært lager: browserens localStorage (IndexedDB kunne ikke klargøres).|Primary storage: browser localStorage (IndexedDB could not be initialised).
+Lokal lagring er aktiv på denne enhed.|Local storage is active on this device.
+Browseren oplyser ikke, om lokalt lager er beskyttet mod automatisk rydning.|The browser does not report whether local storage is protected against automatic deletion.
+Vedvarende browserlager er aktivt. Det erstatter ikke en sikkerhedskopi.|Persistent browser storage is active. It does not replace a backup.
+Browseren kan automatisk rydde lokale data ved pladsmangel. Enheden kan eventuelt beskytte lageret.|The browser may delete local data if storage space runs low. This device may support storage protection.
+Browserlagerets beskyttelse kunne ikke kontrolleres.|Browser storage protection could not be verified.
+Ingen JSON klargjort.|No JSON prepared.
+Ingen JSON bekræftet.|No JSON confirmed.
+Ingen ZIP klargjort i denne browser.|No ZIP prepared in this browser.
+Ingen ZIP bekræftet.|No ZIP confirmed.
+Indstillinger: ingen bekræftet ZIP med registreret indstillingsstatus.|Settings: no confirmed ZIP with a recorded settings status.
+Kontrollerer indstillinger …|Checking settings …
+Der er endnu ingen gemt lokal gendannelseskopi.|No local recovery copy has been saved yet.
+Opdaterer den lokale gendannelseskopi …|Updating the local recovery copy …
+Ingen afsluttet synkroniseringskontrol registreret på denne enhed.|No completed synchronisation check recorded on this device.
+Ved tankning før afgang overføres beholdningen før tankning; diesel ved afgang beregnes efter optankning, og en fuld tank er et målepunkt på motortælleren ved start. Ved tankning efter turen bruges motortælleren ved slut. Registreringen har ét tidspunkt for tankning pr. tur; tankninger både før og efter samme tur kan ikke samles til ét sikkert fuldt målepunkt. Beregningen medtager kun det registrerede forbrug. Dieselfyr og andet forbrug beregnes ikke særskilt. Kontrollér derfor den faktiske tankbeholdning; ved fuld-til-fuld-kalibrering kan andet dieselforbrug indgå i den målte rate. Ændringer i tidligere sejladser genberegner efterfølgende automatiske overførsler i datoorden. Mangler en startbeholdning på en ældre tur, kan appen regne videre fra en tidligere kendt restmængde, hvis alle mellemliggende forbrug og optankninger er kendte. Manuelt indtastede startværdier (fx efter kontrol eller fuld tank) bevares. Tidligere sejladser med matchende start- og slutværdier genkendes som automatiske.|When fuel is added before departure, the fuel level before refuelling is carried forward; the departure level is calculated after refuelling, and a full tank provides a calibration point at the opening engine meter reading. For refuelling after arrival, the closing meter reading is used. Each voyage has one refuelling time; fuel added both before and after the same voyage cannot be combined into one reliable full-tank calibration point. Only recorded consumption is included. Diesel heating and other consumption are not calculated separately. Check the actual tank level. Other diesel consumption may contribute to the measured rate during full-to-full calibration. Changes to past voyages recalculate subsequent automatic carry-forwards chronologically. If a past voyage has no opening fuel level, calculations can continue from an earlier known remaining level if all intervening consumption and refuelling are known. Manually entered opening values (e.g. after checking the tank or filling it completely) are retained. Historical voyages whose opening and prior closing values match are recognised as automatic.
+Middelvind: seneste tilgængelige 10-minutters middel. Højeste 10-minutters middel: appen finder maksimum blandt målinger med sluttid i de sidste 60 minutter før turens afgang eller ankomst. Vindstød: DMI's maksimum for den seneste målte time. Under hvert vindtal vises det tilhørende tidsinterval. Vindretningen hører til middelvindens måletid.|Mean wind: latest available 10-minute mean. Highest 10-minute mean: the maximum of readings ending within 60 minutes before departure or arrival. Gust: DMI's maximum for the latest observed hour. Each wind value shows its corresponding time interval. Wind direction relates to the time of the mean wind observation.
+DMI's historiske værdier for hele klokketimer. Et punkt ved kl. 21 viser perioden kl. 20–21. Timemidlet er ikke det samme som middelvinden i de sidste 10 minutter. Maksimum for vind og vindstød kan først sammenlignes retvisende, når station, måleperiode og måletype er ens. Historiske værdier kan desuden være kvalitetssikrede eller senere korrigerede.|DMI historical values for complete clock hours. A point at 21:00 represents 20:00–21:00. An hourly mean is not the same as the mean wind over the final ten minutes. Maximum wind and gusts can only be compared accurately when the station, observation period and measurement type match. Historical values may have undergone quality control or later corrections.
 `.trim().split('\n').map(s=>s.split('|')));
- function translate(value,explicit){
+ const statusFields=new Set(['data-status','storage-mode-status','local-storage-size','persistent-storage-status','recovery-status','backup-count','backup-last','project-backup-last','settings-backup-status','backup-reminder-text','trip-sync-status','trip-sync-summary','trip-sync-scope']);
+ const statusPhrases=[
+ ['registrerede sejladser','recorded voyages'],['registreret sejlads','recorded voyage'],['selvstændige notater','standalone notes'],['gemte navne','saved names'],['tilpassede havne','customised ports'],['selvstændige optankninger','standalone refuellings'],
+ ['Logbogens gemte data:','Stored logbook data:'],['(uden appfiler)','(excluding app files)'],['Seneste lokale kopi:','Latest local copy:'],['Forrige kopi:','Previous copy:'],[' sejladser',' voyages'],['Seneste JSON klargjort:','Latest JSON prepared:'],['Seneste bekræftede JSON:','Latest confirmed JSON:'],['Ingen JSON klargjort.','No JSON prepared.'],['Ingen JSON bekræftet.','No JSON confirmed.'],['Seneste ZIP klargjort:','Latest ZIP prepared:'],['Seneste bekræftede ZIP:','Latest confirmed ZIP:'],['Ingen ZIP klargjort i denne browser.','No ZIP prepared in this browser.'],['Ingen ZIP bekræftet.','No ZIP confirmed.'],['Seneste kontrol:','Last check:'],[' sendt',' uploaded'],[' hentet',' retrieved'],[' konflikter',' conflicts'],[' ændringer',' changes'],[' ændring',' change'],[' siden sidste bekræftede JSON-kopi',' since the last confirmed JSON backup'],[' uden bekræftet JSON-kopi',' without a confirmed JSON backup'],['Ingen bekræftet JSON-kopi','No confirmed JSON backup'],['Gem en kopi uden for browseren.','Save a copy outside the browser.'],['Omfattet:','Included:'],['Kun lokalt:','Local only:'],['aktive cockpitsejladser','active cockpit voyages'],['samt indstillinger og registre.','plus settings and registers.'],['Selvstændige optankninger på andre enheder hentes ikke automatisk. Overfør dem med JSON eller ZIP, ellers kan det beregnede dieselregnskab afvige.','Standalone refuellings on other devices are not retrieved automatically. Transfer them using JSON or ZIP, otherwise fuel calculations may differ.']
+ ];
+ function translate(value,explicit,field=''){
   const key=value.trim();
   if(!key)return value;
   const target=explicit||dictionary.get(key);
-  return target?value.replace(key,target):value;
+  return target?value.replace(key,target):statusFields.has(field)?statusPhrases.reduce((out,[from,to])=>out.split(from).join(to),value):value;
  }
  function safe(node){
   const e=node.parentElement;
@@ -483,11 +629,11 @@ Hent den klargjorte ZIP-fil igen|Download the prepared ZIP file again
   if(!safe(node))return;
   const p=node.parentElement,old=nodes.get(node);let da=node.nodeValue;
   if(old&&da===old.last)da=old.da;
-  else if(!initial&&!old&&!p.matches('button,label,h1,h2,h3,h4,summary,legend,th,option,[data-en]')&&!p.closest('button,label,summary,legend,th'))return;
+  else if(!initial&&!old&&!p.matches('button,label,h1,h2,h3,h4,summary,legend,th,option,[data-en]')&&!p.closest('button,label,summary,legend,th')&&!statusFields.has(p.id))return;
   const option=p.closest('option');
   if(option&&!option.hasAttribute('value'))option.setAttribute('value',da.trim());
   const explicit=p.childNodes.length===1?p.dataset.en:null;
-  const next=prefs.language==='en'?translate(da,explicit):da;
+  const next=prefs.language==='en'?translate(da,explicit,p.id):da;
   nodes.set(node,{da,last:next});
   if(node.nodeValue!==next)node.nodeValue=next;
  }

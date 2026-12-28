@@ -85,6 +85,8 @@ const eventually=async (fn,msg,timeout=20000)=>{
   const modeBefore=await evaluate('document.querySelector("#import-mode").value');
   await evaluate('(()=>{const e=document.querySelector("#app-language");e.value="en";e.dispatchEvent(new Event("change"))})()');
   await eventually(()=>evaluate('document.documentElement.lang==="en" && document.querySelector("#view-help h1").textContent==="About Grace Companion"'),'English language not applied');
+  await eventually(()=>evaluate('document.querySelector("#storage-mode-status").textContent.startsWith("Primary storage: IndexedDB")'),'English primary-storage status missing');
+  assert.match(await evaluate('document.querySelector("#backup-count").textContent'),/recorded voyages/);
   assert.equal(await evaluate('document.querySelector("#import-mode").value'),modeBefore);
   assert.equal(await evaluate('document.querySelector("#app-version").textContent.trim()'),version);
   await evaluate('(()=>{const e=document.querySelector("#app-display");e.value="night";e.dispatchEvent(new Event("change"))})()');
@@ -93,6 +95,7 @@ const eventually=async (fn,msg,timeout=20000)=>{
   assert.equal(gpx.count,2);assert.ok(gpx.distance>0);
   await evaluate('GracePreferences.apply({language:"da",display:"normal"})');
   await eventually(()=>evaluate('document.documentElement.lang==="da" && document.querySelector("#view-help h1").textContent==="Om Grace Companion"'),'Danish language not restored');
+  assert.match(await evaluate('document.querySelector("#storage-mode-status").textContent'),/Primært lager: IndexedDB/);
   await evaluate('document.querySelector("nav [data-view=log]").click()');
   console.log('PASS language switching, unchanged import mode, night display and real GPX parsing');
   // All assets must be in the actual worker cache, before disabling network.
