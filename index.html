@@ -474,16 +474,16 @@ dialog{border:none;border-radius:16px;padding:0;width:min(760px,calc(100vw - 24p
 .start-wind-y-axis span{position:absolute;right:3px;transform:translateY(50%);line-height:1}
 .start-wind-plot{display:grid;grid-template-columns:repeat(var(--wind-bins),minmax(0,1fr));align-items:end;gap:3px;position:relative;grid-row:1;grid-column:2;min-height:0;border-bottom:1px solid #8eacb4;isolation:isolate}
 .start-wind-gridline{position:absolute;left:0;right:0;border-top:1px solid #c9dde4;z-index:-1;pointer-events:none}
-.start-wind-bin{background:#237084;border-radius:4px 4px 0 0;min-width:0}
-.start-wind-marker{position:absolute;z-index:2;inset-block:0;width:6px;transform:translateX(-50%);background:#ab4824;border-radius:2px;box-shadow:0 0 0 1px #edf5f8}
+.start-wind-bin{background:var(--start-wind-measured);border-radius:4px 4px 0 0;min-width:0}
+.start-wind-marker{position:absolute;z-index:2;inset-block:0;width:6px;transform:translateX(-50%);background:var(--start-wind-forecast);border-radius:2px;box-shadow:0 0 0 1px #edf5f8}
 .start-wind-scale{position:relative;grid-row:2;grid-column:2;color:var(--muted);font-variant-numeric:tabular-nums}
 .start-wind-scale span{position:absolute;top:5px;transform:translateX(-50%);white-space:nowrap;line-height:1}
 .start-wind-scale span::before{content:"";position:absolute;left:50%;top:-5px;height:4px;border-left:1px solid #8eacb4}
 @media(max-width:520px){.start-wind-scale .tick-minor{visibility:hidden}.start-wind-axis-grid{grid-template-rows:96px 23px auto}}
 .start-wind-comparison-key,.start-wind-counts{display:flex;justify-content:space-between;gap:4px 10px;flex-wrap:wrap;font-size:.81rem}
 .start-wind-comparison-key{justify-content:flex-start;margin:5px 0}
-.start-wind-comparison-key span::before{content:"";display:inline-block;width:10px;height:7px;margin:0 5px 1px 0;border-radius:2px;background:#237084}
-.start-wind-comparison-key span+span::before{background:#ab4824;width:6px;height:11px}
+.start-wind-comparison-key span::before{content:"";display:inline-block;width:10px;height:7px;margin:0 5px 1px 0;border-radius:2px;background:var(--start-wind-measured)}
+.start-wind-comparison-key span+span::before{background:var(--start-wind-forecast);width:6px;height:11px}
 .start-wind-counts>span{padding:3px 6px;border-radius:4px;background:#fff}
 .gps-place-prompt{display:grid;gap:6px;margin-top:6px}
 .gps-place-prompt[hidden]{display:none}
@@ -1037,9 +1037,9 @@ dialog{border:none;border-radius:16px;padding:0;width:min(760px,calc(100vw - 24p
 .start-current-wind{padding:10px 12px;margin:6px 0 10px;border:1px solid #ccc9e2;border-radius:8px;background:#f3f1fa}
 .start-current-wind p{margin:4px 0 0}
 .current-wind-value{font-size:1.08rem;margin-top:4px}
-.current-wind-value strong{color:#514387;font-size:1.22rem}
-.start-wind-marker.measured{z-index:3;width:0;background:none;border-left:3px dashed #514387;box-shadow:1px 0 0 #fff;border-radius:0}
-.start-wind-comparison-key .measured-key::before{background:none;border-left:3px dashed #514387;width:3px;height:11px;border-radius:0;vertical-align:middle}
+.current-wind-value strong{color:var(--start-wind-measured);font-size:1.22rem}
+.start-wind-marker.measured{z-index:3;width:0;background:none;border-left:3px dashed var(--start-wind-measured);box-shadow:1px 0 0 #fff;border-radius:0}
+.start-wind-comparison-key .measured-key::before{background:none;border-left:3px dashed var(--start-wind-measured);width:3px;height:11px;border-radius:0;vertical-align:middle}
 
 </style>
 <style>
@@ -1613,13 +1613,13 @@ dialog{border:none;border-radius:16px;padding:0;width:min(760px,calc(100vw - 24p
 
 
 /* One compact comparison panel, no repeated readings. */
-.start-wind-overview{margin:6px 0 10px;padding:12px;border:1px solid #c9dde4;border-radius:8px;background:#edf5f8}
+.start-wind-overview{--start-wind-measured:#237084;--start-wind-forecast:#ab4824;margin:6px 0 10px;padding:12px;border:1px solid #c9dde4;border-radius:8px;background:#edf5f8}
 .start-wind-overview:not(:has(#start-current-wind:not([hidden]),#start-forecast-wind:not([hidden]),#start-wind-history:not([hidden]))){display:none}
 .start-wind-overview-values{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,205px),1fr));gap:7px 18px}
 .start-wind-overview-values>div{padding:1px 5px 5px;margin:0;border:0;border-radius:0;background:transparent;min-width:0}
 .start-wind-overview-values>div[hidden],.start-wind-overview #start-wind-history[hidden]{display:none}
 .start-wind-overview .current-wind-value,.forecast-wind-value{font-size:1.04rem;line-height:1.35;margin-top:3px}
-.forecast-wind-value{color:#a44925;font-weight:700;font-size:1.22rem}
+.forecast-wind-value{color:var(--start-wind-forecast);font-weight:700;font-size:1.22rem}
 .start-forecast-wind p{margin:4px 0 0}
 .start-wind-overview #start-wind-history{padding:8px 0 0;margin:5px 0 0;border:0;border-top:1px solid #c9dde4;border-radius:0;background:transparent}
 .start-wind-overview .start-wind-distribution{margin-top:5px}
@@ -1673,12 +1673,12 @@ input[readonly]:not([type=hidden]),textarea[readonly],select:disabled,input:disa
 .speed-legend::before{background:#087080}.speed-legend--peak::before{background:#d07800}.speed-legend--log::before{background:#7339a0}
 .start-wind-bin-group{height:100%;min-width:0;display:flex;align-items:flex-end;gap:2px}
 .start-wind-bin-group .start-wind-bin{flex:1}
-.start-wind-bin.historical-forecast{background:#bf8b3c}
-.start-wind-marker{width:0;background:none;border-left:4px dashed #ab4824;border-radius:0;box-shadow:none}
-.start-wind-marker.measured{width:0;background:none;border-left:4px solid #514387;box-shadow:none}
-.start-wind-comparison-key .forecast-key::before{width:0;height:12px;border-left:4px dashed #ab4824;background:none;border-radius:0}
-.start-wind-comparison-key .measured-key::before{width:0;height:12px;border-left:4px solid #514387;background:none;border-radius:0}
-.start-wind-comparison-key .historic-forecast-key::before{background:#bf8b3c;width:10px;height:7px;border-radius:2px}
+.start-wind-bin.historical-forecast{background:var(--start-wind-forecast)}
+.start-wind-marker{width:0;background:none;border-left:4px dashed var(--start-wind-forecast);border-radius:0;box-shadow:none}
+.start-wind-marker.measured{width:0;background:none;border-left:4px solid var(--start-wind-measured);box-shadow:none}
+.start-wind-comparison-key .forecast-key::before{width:0;height:12px;border-left:4px dashed var(--start-wind-forecast);background:none;border-radius:0}
+.start-wind-comparison-key .measured-key::before{width:0;height:12px;border-left:4px solid var(--start-wind-measured);background:none;border-radius:0}
+.start-wind-comparison-key .historic-forecast-key::before{background:var(--start-wind-forecast);width:10px;height:7px;border-radius:2px}
 @media(max-width:760px){.shell,main,main>section,.topline.panoramic-topline,.section-banner{min-width:0;max-width:100%}.section-banner{width:100%;aspect-ratio:auto;min-height:134px}.section-heading-copy{max-width:100%;overflow-wrap:anywhere}.panorama-actions,.panorama-actions .top-actions{min-width:0;max-width:100%;flex-wrap:wrap}}
 .station-map-select{display:grid;gap:5px;min-width:0}.station-map-select .button{text-align:left;white-space:normal;overflow-wrap:anywhere}
 #wind-station-map-dialog{width:min(760px,calc(100vw - 20px))}
@@ -1720,7 +1720,7 @@ input[readonly]:not([type=hidden]),textarea[readonly],select:disabled,input:disa
     <button type="button" data-view="data"><span class="nav-icon" aria-hidden="true">⇩</span><span id="backup-nav-alert" class="backup-nav-alert" aria-label="Sikkerhedskopi anbefales" title="Sikkerhedskopi anbefales" hidden>!</span><span class="nav-label">Sikkerhedskopiering</span></button>
     <button type="button" data-view="help"><span class="nav-icon" aria-hidden="true">ⓘ</span> <span class="nav-label">Om appen</span></button>
   </nav>
-  <button type="button" class="sidefoot" id="sidebar-update" title="Søg efter en opdatering"><strong id="sidebar-companion" data-app-name>Grace Companion</strong><span class="offline"><span>Version <span id="app-version">3.5.136</span></span></span></button>
+  <button type="button" class="sidefoot" id="sidebar-update" title="Søg efter en opdatering"><strong id="sidebar-companion" data-app-name>Grace Companion</strong><span class="offline"><span>Version <span id="app-version">3.5.137</span></span></span></button>
 </aside>
 <main>
   <div id="storage-warning" class="notice error" role="alert" hidden></div>
@@ -11425,7 +11425,7 @@ const GraceTrim=(()=>{
  window.GraceSejlerkalender={show(){if(!refresh)refresh=initialize();else refresh();}};
 })();
 </script>
-<script src="./webapp.js?v=20261228-86" defer></script>
-<script type="module" src="./trip-sync.mjs?v=20261228-86"></script>
+<script src="./webapp.js?v=20261228-87" defer></script>
+<script type="module" src="./trip-sync.mjs?v=20261228-87"></script>
 </body>
 </html>
