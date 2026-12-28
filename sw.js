@@ -2,10 +2,10 @@
 
 const scope = self.registration.scope;
 const cachePrefix = 'grace-logbog:' + scope + ':';
-const cacheName = cachePrefix + '20261228-104';
+const cacheName = cachePrefix + '20261228-105';
 const documentUrl = new URL('index.html', scope).href;
 const scopeUrl = new URL(scope), indexUrl = new URL(documentUrl);
-const assets = ['index.html?v=20261228-104','release.json','webapp.js?v=20261228-104','trip-sync.mjs?v=20261228-104','grace-register-sync.mjs?v=20261228-104','grace-storage.js?v=20261228-104','grace-preferences.js?v=20261228-104','grace-map-data.js?v=20261228-104','grace-gpx.js?v=20261228-104','grace-local-work.js?v=20261228-104','grace-insights.js?v=20261228-104','grace-maintenance.js?v=20261228-104','grace-primary.js?v=20261228-104','sw.js?v=20261228-104','grace.css?v=20261228-104','vessel-identity.js?v=20261228-104','grace-core.js?v=20261228-104','grace-dmi.js?v=20261228-104','grace-ports.js?v=20261228-104','grace-app.js?v=20261228-104','grace-trim.js?v=20261228-104','grace-calendar.js?v=20261228-104','app.webmanifest','ikon-192.png','ikon-512.png','grace-photo-01621c587b1e.webp','grace-photo-0c1c198fedfe.webp','grace-photo-1ee74f907567.webp','grace-photo-1f15e5297d47.webp','grace-photo-200f6a116b91.webp','grace-photo-24dec9607aa5.webp','grace-photo-307290a8b5d0.webp','grace-photo-3bb6ebd7b1bf.webp','grace-photo-45dbbfdd715f.webp','grace-photo-4ea44d46cf2f.webp','grace-photo-54cc68a5fba6.webp','grace-photo-61c8c199babf.webp','grace-photo-84ebe8846428.webp','grace-photo-be184326fe34.webp','grace-photo-becff31305c4.webp','grace-photo-c2f91c1c59a8.webp','grace-photo-d2afd59bd228.webp','grace-photo-d5f266e76270.webp','grace-photo-e9a8efb0c49c.webp','grace-photo-f320c38870bc.webp']
+const assets = ['index.html?v=20261228-105','release.json','webapp.js?v=20261228-105','trip-sync.mjs?v=20261228-105','grace-register-sync.mjs?v=20261228-105','grace-storage.js?v=20261228-105','grace-preferences.js?v=20261228-105','grace-map-data.js?v=20261228-105','grace-gpx.js?v=20261228-105','grace-local-work.js?v=20261228-105','grace-insights.js?v=20261228-105','grace-maintenance.js?v=20261228-105','grace-primary.js?v=20261228-105','sw.js?v=20261228-105','grace.css?v=20261228-105','vessel-identity.js?v=20261228-105','grace-core.js?v=20261228-105','grace-dmi.js?v=20261228-105','grace-ports.js?v=20261228-105','grace-app.js?v=20261228-105','grace-trim.js?v=20261228-105','grace-calendar.js?v=20261228-105','app.webmanifest','ikon-192.png','ikon-512.png','grace-photo-01621c587b1e.webp','grace-photo-0c1c198fedfe.webp','grace-photo-1ee74f907567.webp','grace-photo-1f15e5297d47.webp','grace-photo-200f6a116b91.webp','grace-photo-24dec9607aa5.webp','grace-photo-307290a8b5d0.webp','grace-photo-3bb6ebd7b1bf.webp','grace-photo-45dbbfdd715f.webp','grace-photo-4ea44d46cf2f.webp','grace-photo-54cc68a5fba6.webp','grace-photo-61c8c199babf.webp','grace-photo-84ebe8846428.webp','grace-photo-be184326fe34.webp','grace-photo-becff31305c4.webp','grace-photo-c2f91c1c59a8.webp','grace-photo-d2afd59bd228.webp','grace-photo-d5f266e76270.webp','grace-photo-e9a8efb0c49c.webp','grace-photo-f320c38870bc.webp']
   .map(path => new URL(path, scope).href);
 const index = assets[0];
 
@@ -55,9 +55,11 @@ self.addEventListener('fetch', event => {
   if (request.method !== 'GET') return;
   const url = new URL(request.url);
   const isStart = request.mode === 'navigate' && url.origin === scopeUrl.origin && (url.pathname === scopeUrl.pathname || url.pathname === indexUrl.pathname);
-  if (!isStart && !assets.includes(url.href)) return;
+  const registerDependency = url.href === new URL('grace-register-sync.mjs?v=20261228-100', scope).href
+    ? assets.find(asset=>new URL(asset).pathname===url.pathname) : null;
+  if (!isStart && !registerDependency && !assets.includes(url.href)) return;
   // Serve files from the same installed version. Weather requests go to their
   // providers and never enter the offline cache.
   event.respondWith(caches.open(cacheName).then(async cache =>
-    (await cache.match(isStart ? index : request)) || fetch(request)));
+    (await cache.match(isStart ? index : registerDependency || request)) || fetch(registerDependency || request)));
 });

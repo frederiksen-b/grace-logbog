@@ -178,4 +178,30 @@ async function testFullSync(){
  assert.throws(()=>commitBody(Array(451).fill(first.writes[0]),'fake'),/For mange data/);
  console.log('PASS full sync: Unicode chunks, checksum and missing chunks, first upload/download, conflict fencing, deletion confirmation and atomic commit limits');
 }
-(async()=>{await testPrimary();await testArchive();await testSync();await testFullSync();})().catch(err=>{console.error(err);process.exitCode=1;});
+async function testConflictComparison(){
+ const {compareSyncConflict,conflictFields}=await import('./grace-register-sync.mjs');
+ const a={id:'a',name:'Holbæk Marina',lat:55.7,lon:11.75,deleted:false},b={id:'b',name:'Test',lat:55.8,lon:11.8,deleted:false};
+ const diff=(local,remote,key='portChanges')=>compareSyncConflict({kind:'register',key,local,remote});
+ const unchanged=structuredClone(a),before=[a],online=[unchanged,b];
+ const only=diff(before,online);
+ assert.deepEqual(only.counts,{local:0,remote:1,changed:0,same:1});
+ assert.deepEqual(only.groups.map(g=>[g.side,g.name]),[['remote','Test']]);
+ assert.equal(only.localCount,1);assert.equal(only.remoteCount,2);
+ const changed=diff([a,b],[{...a,lat:55.71,deleted:true}]);
+ assert.deepEqual(changed.counts,{local:1,remote:0,changed:1,same:0});
+ assert.deepEqual(conflictFields(changed.groups[0].local,changed.groups[0].remote),[
+  {label:'Breddegrad',local:'55,7',remote:'55,71'},{label:'Fjernet fra registeret',local:'Nej',remote:'Ja'}
+ ]);
+ assert.equal(diff([a,b],[b,a]).groups[0].name,'Rækkefølge af fælles registreringer');
+ assert.equal(diff([a],null).counts.local,1);
+ assert.equal(diff(['Brian'],['Brian','Malene'],'crewNames').groups[0].name,'Malene');
+ assert.equal(diff([{group:'Motor',label:'Olie',value:'A'}],[{group:'Motor',label:'Olie',value:'B'}],'boatSpecs').counts.changed,1);
+ assert.equal(diff({items:{oil:{draft:null,history:[]}},version:1},{items:{oil:{draft:{note:'Kontrollér'},history:[]}},version:1},'maintenanceBook').counts.changed,1);
+ const fields=conflictFields({date:'2026-07-12',notes:'<img onerror=alert(1)>',photo:'data:image/jpeg;base64,abc'},{date:'2026-07-13',notes:'Ny note',photo:'data:image/jpeg;base64,xyz'});
+ assert.equal(fields[0].local,'12.07.2026');
+ assert.match(fields[1].local,/<img/);assert.match(fields[2].local,/lokal version/);
+ assert.equal(compareSyncConflict({kind:'trip',local:{id:'trip',distance:2},remote:{id:'trip',distance:3}}).counts.changed,1);
+ assert.deepEqual(before,[a]);assert.deepEqual(online,[unchanged,b]);
+ console.log('PASS readable conflict comparison: one-sided records, edits, deleted port, order, registers, trips, photos, no input mutation');
+}
+(async()=>{await testPrimary();await testArchive();await testSync();await testFullSync();await testConflictComparison();})().catch(err=>{console.error(err);process.exitCode=1;});
