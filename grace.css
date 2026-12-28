@@ -1989,7 +1989,7 @@ button.forecast-reference::before{width:18px;height:0;border-top:2px dashed var(
 .start-wind-alert-table th:last-child,.start-wind-alert-table td:last-child{padding-right:0}
 .start-wind-alert-table tbody td:last-child{font-variant-numeric:tabular-nums}
 @media(max-width:480px){.start-wind-alert-table{font-size:.84rem}.start-wind-alert-table th:first-child{width:28%}.start-wind-alert-table th:nth-child(2){width:48%}.start-wind-alert-table th,.start-wind-alert-table td{padding-right:4px}}
-.cockpit-wind-chart svg{display:block;width:100%;height:auto;max-height:230px;overflow:visible}
+.cockpit-wind-chart svg{display:block;width:100%;height:auto;overflow:visible}
 .cockpit-chart-axis{font-size:11px;fill:currentColor}
 .cockpit-chart-legend{display:flex;align-items:baseline;gap:8px;margin:4px 0}
 .cockpit-chart-dot{width:9px;height:9px;background:var(--series-color);border-radius:50%;flex:none}
@@ -2122,3 +2122,32 @@ button.forecast-reference::before{width:18px;height:0;border-top:2px dashed var(
 
 /* Keep the two distinct forecast accuracy KPIs equally legible. */
 .analysis-wind-metric-group .analysis-kpi .comparison-secondary-value{margin-top:9px}
+
+.sync-conflict-delete-note{margin-top:10px;min-height:44px!important;white-space:normal;max-width:100%;border-color:#c98b88}
+#cockpit-alarm-test{background:#ffedab;border-color:#c49c38;color:#59420d}
+#cockpit-alarm-clear{background:#e5f4e7;border-color:#76aa82;color:#195c35}
+#cockpit-alarm-test:hover{background:#ffe287}
+#cockpit-alarm-clear:hover{background:#c9e8d0}
+#cockpit-alarm-test,#cockpit-alarm-clear{white-space:normal;min-height:44px}
+#cockpit-wind-alarm-dialog:has(#cockpit-wind-alarm-rows[data-alert-status="clear"]) .modal-head h2{color:var(--night-text-196547,#195c35)}
+#cockpit-wind-alarm-summary{margin:8px 0}
+
+.cockpit-chart-legend-grid{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(0,.68fr) minmax(0,1.35fr) minmax(0,.95fr) minmax(0,.95fr);column-gap:12px;margin-top:8px}
+.cockpit-chart-legend-grid .cockpit-chart-legend-head,.cockpit-chart-legend-grid .cockpit-chart-legend{display:grid;grid-column:1/-1;grid-template-columns:minmax(0,1.65fr) minmax(0,.68fr) minmax(0,1.35fr) minmax(0,.95fr) minmax(0,.95fr);align-items:start;column-gap:12px;margin:0;padding:6px 0;border-bottom:1px solid var(--line,#dbe4e6)}
+.cockpit-chart-legend-head{font-weight:600}
+.cockpit-legend-name{display:flex;align-items:baseline;gap:8px;min-width:0}
+.cockpit-legend-name span:last-child,.cockpit-legend-cell{min-width:0;overflow-wrap:anywhere}
+.cockpit-chart-explanation{margin-top:12px}
+.cockpit-chart-explanation p{margin:8px 0 0}
+@media(max-width:850px){.cockpit-chart-legend-grid{display:block}.cockpit-chart-legend-grid .cockpit-chart-legend-head{display:none}.cockpit-chart-legend-grid .cockpit-chart-legend{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:4px 12px;padding:8px 0}.cockpit-legend-name{grid-column:1/-1;font-weight:600}.cockpit-legend-cell:not([data-empty])::before{content:attr(data-label) ': ';font-weight:600}.cockpit-legend-cell[data-empty]{display:none}}
+@media(max-width:420px){.cockpit-chart-legend-grid .cockpit-chart-legend{grid-template-columns:minmax(0,1fr);gap:3px}}
+
+#annual-forecast-chart[data-context-metric=gust] #annual-forecast-chart-legend [data-metric=gust],#annual-forecast-chart[data-context-metric=wind] #annual-forecast-chart-legend [data-metric=wind]{font-weight:700;text-decoration:underline;text-underline-offset:3px}
+#annual-wind-metrics .analysis-wind-metric-group[data-context-selected]>h3{color:var(--kpi-measured);text-decoration:underline;text-underline-offset:4px}
+/* Align the two comparison cards vertically even when one metric has fewer measurement cards. */
+.analysis-wind-metrics{container-type:inline-size}
+@container (min-width: 980px){
+ .analysis-wind-metrics:has(.analysis-kpis>.analysis-kpi:nth-child(5)) .analysis-kpis{grid-template-columns:repeat(10,minmax(0,1fr))}
+ .analysis-wind-metrics:has(.analysis-kpis>.analysis-kpi:nth-child(5)) .analysis-kpis>.analysis-kpi{grid-column:span 2}
+ .analysis-wind-metrics:has(.analysis-kpis>.analysis-kpi:nth-child(5)) .analysis-kpis:not(:has(>.analysis-kpi:nth-child(5)))>.analysis-kpi:nth-child(-n+2){grid-column:span 3}
+}
