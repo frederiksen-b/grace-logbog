@@ -105,6 +105,44 @@ const eventually=async (fn,msg,timeout=20000)=>{
   assert.match(await evaluate('document.querySelector("#storage-mode-status").textContent'),/Primært lager: IndexedDB/);
   await evaluate('document.querySelector("nav [data-view=log]").click()');
   console.log('PASS language switching, unchanged import mode, night display and real GPX parsing');
+  // Quality audit on synthetic records only. No private data or remote APIs.
+  const quality=await evaluate(`(async()=>{
+    const old=entries;const oldCrew=crewNames;const oldLang=GracePreferences.get();
+    const openDetails=new Set([...document.querySelectorAll('details[open]')]);const views=['log','analysis','stats','notes','crew','ports','calendar','boat','trim','safety','data','help'];
+    const results={};
+    try{
+      entries=Array.from({length:48},(_,i)=>{const d=new Date(Date.UTC(2026,0,i+1)).toISOString().slice(0,10);return GraceLog.clean({id:'quality-'+i,from:'Holbæk Marina',to:'Roskilde Marina',depart:d+'T10:00',arrive:d+'T12:00',underway:2,distance:12,crew:'Testperson',notes:'Vind',createdAt:d+'T12:00:00Z',updatedAt:d+'T12:00:00Z'},{imported:true});});
+      crewNames=['Testperson','Vind'];refreshYears();
+      GracePreferences.apply({language:'da',display:'normal'},{save:false});navigate('log');
+      const times=[];for(let i=0;i<9;i++){let start=performance.now();renderLog();await Promise.resolve();document.body.offsetHeight;const elapsed=performance.now()-start;if(i>1)times.push(elapsed);}
+      times.sort((a,b)=>a-b);results.renderLogMs=times.map(v=>+v.toFixed(1));results.medianMs=+times[Math.floor(times.length/2)].toFixed(1);
+      results.records=entries.length;
+      GracePreferences.apply({language:'en',display:'night'},{save:false});navigate('notes');await Promise.resolve();
+      results.userNote=document.querySelector('.note-body')?.textContent;
+      navigate('crew');await Promise.resolve();results.crewNames=[...document.querySelectorAll('.crew-row strong')].map(e=>e.textContent);
+      const checks=[];
+      function rgba(s){const values=s.match(/[\\d.]+/g);return values?values.map(Number):[];}
+      function luminance(rgb){return rgb.slice(0,3).map(v=>(v/=255)<=.04045?v/12.92:((v+.055)/1.055)**2.4).reduce((a,v,i)=>a+v*[.2126,.7152,.0722][i],0);}
+      function contrast(a,b){const x=luminance(a),y=luminance(b);return (Math.max(x,y)+.05)/(Math.min(x,y)+.05);}
+      for(const name of views){navigate(name);await Promise.resolve();const root=document.querySelector('#view-'+name);for(const d of root.querySelectorAll('details'))d.open=true;await Promise.resolve();
+        const fails=new Map();for(const e of root.querySelectorAll('*')){
+          if(e.closest('[hidden],svg,canvas,.section-banner,.about-hero,[disabled],script,style')||!e.getBoundingClientRect().width||!e.getBoundingClientRect().height||getComputedStyle(e).visibility==='hidden')continue;
+          const own=[...e.childNodes].filter(n=>n.nodeType===3).map(n=>n.nodeValue.trim()).filter(Boolean).join(' ');if(!own||!/[A-Za-zÆØÅæøå]/.test(own))continue;
+          const style=getComputedStyle(e),fg=rgba(style.color);let bg=null;for(let p=e;p;p=p.parentElement){const st=getComputedStyle(p),b=rgba(st.backgroundColor);if(st.backgroundImage!=='none')break;if(b.length>=3&&b[3]!==0){bg=b;break;}}
+          if(!bg||fg.length<3||Number(style.opacity)<.65)continue;const r=contrast(fg,bg);const limit=parseFloat(style.fontSize)>=24||parseFloat(style.fontSize)>=18.66&&Number(style.fontWeight)>=700?3:4.5;
+          if(r<limit){const key=e.tagName+' '+(e.id||e.className||'');if(!fails.has(key))fails.set(key,{selector:key,text:own.slice(0,80),ratio:+r.toFixed(2),fg:style.color,bg:bg.slice(0,3)});}
+        }
+        checks.push({view:name,failures:[...fails.values()].slice(0,18),count:fails.size});
+      }
+      results.contrast=checks;
+      return results;
+    }finally{
+      entries=old;crewNames=oldCrew;GracePreferences.apply(oldLang,{save:false});for(const d of document.querySelectorAll('details'))d.open=openDetails.has(d);refreshYears();navigate('log');renderAll();
+    }
+  })()`);
+  console.log('QUALITY benchmark 48 synthetic voyages, render+layout median (7 runs): '+JSON.stringify({version,records:quality.records,medianMs:quality.medianMs,samples:quality.renderLogMs}));
+  console.log('QUALITY preserved private display text: '+JSON.stringify({note:quality.userNote,crew:quality.crewNames}));
+  for(const item of quality.contrast)console.log('QUALITY night '+item.view+' '+item.count+' possible text contrast issues: '+JSON.stringify(item.failures));
   // All assets must be in the actual worker cache, before disabling network.
   await eventually(()=>evaluate('!!navigator.serviceWorker.controller'),'Service worker did not claim app',30000);
   const expected=fs.readFileSync(path.join(root,'sw.js'),'utf8').match(/const assets = (\[[^\n]+\])/)[1];
