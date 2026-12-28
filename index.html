@@ -1682,7 +1682,7 @@ dialog{border:none;border-radius:16px;padding:0;width:min(760px,calc(100vw - 24p
     <button type="button" data-view="data"><span class="nav-icon" aria-hidden="true">⇩</span><span id="backup-nav-alert" class="backup-nav-alert" aria-label="Sikkerhedskopi anbefales" title="Sikkerhedskopi anbefales" hidden>!</span><span class="nav-label">Sikkerhedskopiering</span></button>
     <button type="button" data-view="help"><span class="nav-icon" aria-hidden="true">ⓘ</span> <span class="nav-label">Om appen</span></button>
   </nav>
-  <button type="button" class="sidefoot" id="sidebar-update" title="Søg efter en opdatering"><strong id="sidebar-companion" data-app-name>Grace Companion</strong><span class="offline"><span>Version <span id="app-version">3.5.128</span></span></span></button>
+  <button type="button" class="sidefoot" id="sidebar-update" title="Søg efter en opdatering"><strong id="sidebar-companion" data-app-name>Grace Companion</strong><span class="offline"><span>Version <span id="app-version">3.5.129</span></span></span></button>
 </aside>
 <main>
   <div id="storage-warning" class="notice error" role="alert" hidden></div>
@@ -6318,7 +6318,7 @@ function renderHistoricWindComparison(rows){
  const frequencies=Array.from({length:max/step},()=>0);
  for(const value of history)frequencies[Math.min(frequencies.length-1,Math.floor(value/step))]++;
  const chart=el('figure','start-wind-distribution'),axisTitle=el('div','start-wind-axis-title'),axes=el('div','start-wind-axis-grid'),vertical=el('div','start-wind-y-axis'),plot=el('div','start-wind-plot'),scale=el('div','start-wind-scale'),marker=el('span','start-wind-marker');
- chart.setAttribute('aria-label',total+' tidligere sejladser. '+(peak!==null?'Prognose: '+unit1(peak,'m/s')+'. ':'')+(actual?'Aktuel måling: '+unit1(actual.speed,'m/s')+'.':''));
+ chart.setAttribute('aria-label',total+' tidligere sejladser, fordelt efter højeste målte timemiddel fra DMI. '+(peak!==null?'Prognose: '+unit1(peak,'m/s')+'. ':'')+(actual?'Aktuel måling: '+unit1(actual.speed,'m/s')+'.':''));
  axisTitle.append(el('span','','Antal sejladser'));
  plot.style.setProperty('--wind-bins',frequencies.length);
  const largest=Math.max(1,...frequencies),rawStep=largest/5,mag=Math.pow(10,Math.floor(Math.log10(Math.max(1,rawStep))));
@@ -6331,7 +6331,7 @@ function renderHistoricWindComparison(rows){
  frequencies.forEach((count,index)=>{
   const bar=el('span','start-wind-bin');
   bar.style.height=(count/yMax*100)+'%';
-  bar.title=fmt(index*step,0)+'–<'+fmt((index+1)*step,0)+' m/s · '+sejladsCount(count);
+  bar.title=fmt(index*step,0)+'–<'+fmt((index+1)*step,0)+' m/s · '+sejladsCount(count)+' · Højeste målte timemiddel (DMI)';
   plot.append(bar);
  });
  if(peak!==null){marker.style.left=(peak/max*100)+'%';marker.title='Prognose '+unit1(peak,'m/s');plot.append(marker);}
@@ -6343,7 +6343,7 @@ function renderHistoricWindComparison(rows){
  }
  axes.append(vertical,plot,scale,el('div','start-wind-x-title','Vind (m/s)'));chart.append(axisTitle,axes);host.append(chart);
  const legends=el('div','start-wind-comparison-key');
- legends.append(el('span','','Afholdte sejladser'));if(peak!==null)legends.append(el('span','forecast-key','Vejrudsigten'));if(actual)legends.append(el('span','measured-key','Aktuel DMI-måling'));
+ legends.append(el('span','','Afholdte sejladser · højeste målte timemiddel (DMI)'));if(peak!==null)legends.append(el('span','forecast-key','Vejrudsigten'));if(actual)legends.append(el('span','measured-key','Aktuel DMI-måling'));
  const counts=el('div','start-wind-counts');
  for(const [count,label] of [[lower,'med lavere vind'],[similar,'med samme vind'],[higher,'med højere vind']]){
   const item=el('span');item.append(el('strong','',fmt(count,0)),document.createTextNode(' '+label));counts.append(item);
@@ -6798,13 +6798,7 @@ function bindWindComparisonCanvas(view,canvas){
  canvas.windComparisonBound=view;canvas.tabIndex=0;canvas.style.cursor='pointer';
  canvas.setAttribute('aria-label',(canvas.getAttribute('aria-label')||'Vindgraf').replace(/\.$/,'')+'. Tryk på grafen for at vælge time. Brug piletaster eller Escape for hele turen.');
  canvas.addEventListener('click',event=>{
-  const rect=canvas.getBoundingClientRect(),plot=canvas.windPlot;
-  if(!plot||!rect.width||!rect.height)return;
-  const x=(event.clientX-rect.left)*canvas.historyDrawnWidth/rect.width,y=(event.clientY-rect.top)*parseFloat(canvas.style.height)/rect.height;
-  if(x<plot.left||x>plot.left+plot.width||y<plot.top||y>plot.top+plot.height)return;
-  const time=plot.start+(x-plot.left)/plot.width*(plot.end-plot.start),points=view.data.history?.points??[];
-  const nearest=points.reduce((best,p)=>!best||Math.abs(Date.parse(p.to)-time)<Math.abs(Date.parse(best.to)-time)?p:best,null);
-  const p=nearest&&Math.abs(Date.parse(nearest.to)-time)/(plot.end-plot.start)*plot.width<=8?nearest:points.find(p=>time>=Date.parse(p.from)&&time<Date.parse(p.to));
+  const p=windGraphPointAt(canvas,view.data.history?.points??[],event.clientX,event.clientY);
   if(p)chooseWindComparisonPeriod(view,view.selected===p.from?'':p.from);
   else if(view.selected)chooseWindComparisonPeriod(view,'');
  });
@@ -7011,8 +7005,29 @@ function windGraphEndpointText(w){
  return lineStation+'◇ '+roles.join(' · ')+'. Ruderne står ved turens afgang/ankomst, men viser særskilte måleperioder'+(otherStation?' og målinger fra forskellige stationer':'')+' – ikke værdier på kurven. Tryk på en rude for måletid og kilde.';
 }
 function windGraphContextText(w,series){
- const full=GraceLog.fullTripHourBounds(w.depart,w.arrive);
- return w.points.some(p=>!GraceLog.isFullTripHour(Date.parse(p.to),full)&&series.some(([k])=>Number.isFinite(p[k])))?'Lyse, fritstående punkter: delvise klokketimer omkring afgang/ankomst, kun kontekst – ikke med i statistikken.':'';
+ if(!series.length)return '';
+ const full=GraceLog.fullTripHourBounds(w.depart,w.arrive),reference=GraceLog.danishUtc(w.depart);
+ const partial=w.points.some(p=>!GraceLog.isFullTripHour(Date.parse(p.to),full)&&series.some(([k])=>Number.isFinite(p[k])));
+ const context=partial?' Lyse, fritstående punkter: delvise klokketimer, som ikke indgår i statistikken.':'';
+ if(!full?.count)return 'Ingen hele klokketimer inden for turen.'+context;
+ const period=windBarShortPeriod(full.start,full.end,reference),first=windBarShortPeriod(full.start,full.start+3600000,reference);
+ return 'Blåt bånd: '+full.count+(full.count===1?' hel klokketime':' hele klokketimer')+' ('+period+'), som kan indgå i statistikken, når data findes. Første måleperiode '+first+' vises ved '+windBarClock(full.start+3600000)+'.'+context;
+}
+// Selecting a plotted point selects the interval ENDING at that point;
+// selecting the period band selects the actual interval beneath the time axis.
+function windGraphPointAt(canvas,points,clientX,clientY){
+ const rect=canvas.getBoundingClientRect(),plot=canvas.windPlot;
+ if(!plot||!rect.width||!rect.height)return null;
+ const x=(clientX-rect.left)*canvas.historyDrawnWidth/rect.width,y=(clientY-rect.top)*parseFloat(canvas.style.height)/rect.height;
+ if(x<plot.left||x>plot.left+plot.width)return null;
+ const inBand=y>=plot.bandTop&&y<=plot.bandBottom,inPlot=y>=plot.top&&y<=plot.top+plot.height;
+ if(!inBand&&!inPlot)return null;
+ const time=plot.start+(x-plot.left)/plot.width*(plot.end-plot.start);
+ if(inPlot){
+  const nearest=points.reduce((best,p)=>!best||Math.abs(Date.parse(p.to)-time)<Math.abs(Date.parse(best.to)-time)?p:best,null);
+  if(nearest&&Math.abs(Date.parse(nearest.to)-time)/(plot.end-plot.start)*plot.width<=8)return nearest;
+ }
+ return points.find(p=>time>=Date.parse(p.from)&&time<Date.parse(p.to))??null;
 }
 function attachWindGraphNotes(canvas,host){
  const key=el('p','wind-endpoint-key'),context=el('p','wind-context-key'),readout=el('p','wind-endpoint-detail small');
@@ -7053,12 +7068,12 @@ function drawWindHistory(canvas,w,selected='',series=historySeries){
  if(typeof canvas.getContext!=='function')return;
  const c=canvas.getContext('2d');if(!c)return;
  refreshWindGraphNotes(canvas,w,series);
- const full=GraceLog.fullTripHourBounds(w.depart,w.arrive),W=Math.max(220,Math.round(canvas.clientWidth||680)),chosen=w.points.find(p=>p.from===selected),comparison=selectedGustComparison(chosen,series,full),annotationHeight=comparison?66:0,H=(W<420?300:Math.max(310,Math.round(W*.43)))+annotationHeight;
+ const full=GraceLog.fullTripHourBounds(w.depart,w.arrive),W=Math.max(220,Math.round(canvas.clientWidth||680)),chosen=w.points.find(p=>p.from===selected),comparison=selectedGustComparison(chosen,series,full),annotationHeight=comparison?66:0,H=(W<420?340:Math.max(350,Math.round(W*.43)+40))+annotationHeight;
  const dpr=Math.max(1,Math.min(3,Number(window.devicePixelRatio)||1));
  canvas.style.height=H+'px';canvas.width=Math.round(W*dpr);canvas.height=Math.round(H*dpr);
  if(typeof c.setTransform==='function')c.setTransform(dpr,0,0,dpr,0,0);
  canvas.historyDrawnWidth=W;canvas.windSelection=selected;
- const L=W<420?92:125,R=30,T=42+annotationHeight,B=65,plotW=W-L-R,plotH=H-T-B;
+ const L=W<420?92:125,R=30,T=62+annotationHeight,B=85,plotW=W-L-R,plotH=H-T-B;
  const bounds=graphBounds(w.depart,w.arrive),start=bounds.start,end=bounds.end,count=bounds.count;
  const own=w.ownObservations??[],endpoints=w.endpointReadings??[],max=Math.max(5,...endpoints.map(p=>p.value),...w.points.flatMap(p=>series.map(([k])=>p[k]).filter(Number.isFinite)),...own.flatMap(o=>[o.speed,o.gust].filter(Number.isFinite))),step=max<=5?1:max<=10?2:max<=25?5:max<=60?10:20,top=Math.ceil(max/step)*step;
  // Equal time margins outside the actual trip, retaining every measured hour.
@@ -7070,10 +7085,12 @@ function drawWindHistory(canvas,w,selected='',series=historySeries){
  if(chosen){c.fillStyle='#dcebf6';c.fillRect(x(Date.parse(chosen.from)),T,x(Date.parse(chosen.to))-x(Date.parse(chosen.from)),plotH);}
  c.fillStyle='#eef2f3';c.fillRect(L,T,x(a)-L,plotH);c.fillRect(x(b),T,W-R-x(b),plotH);
  for(let v=0;v<=top;v+=step){const Y=y(v);c.strokeStyle='#d9e3e7';c.beginPath();c.moveTo(L,Y);c.lineTo(W-R,Y);c.stroke();c.fillStyle='#294653';c.font='11px system-ui, sans-serif';c.fillText(GraceLog.windClass(v).label+' · '+v,L-7,Y);}
- c.textAlign='left';c.font='12px system-ui, sans-serif';c.fillText('Beaufort · m/s',8,14+annotationHeight);
+ c.textAlign='left';c.font='12px system-ui, sans-serif';c.fillText('Beaufort · m/s',8,11+annotationHeight);
  const fmtTime=new Intl.DateTimeFormat('da-DK',{timeZone:'Europe/Copenhagen',hour:'2-digit',minute:'2-digit',hourCycle:'h23'});
  const fmtDay=new Intl.DateTimeFormat('da-DK',{timeZone:'Europe/Copenhagen',day:'2-digit',month:'2-digit'});
  const showDate=fmtDay.format(new Date(start))!==fmtDay.format(new Date(end));
+ const bandTop=H-B+(showDate?54:39),bandHeight=19;
+ canvas.windPlot.bandTop=bandTop;canvas.windPlot.bandBottom=bandTop+bandHeight;
  const tickHours=Math.max(1,Math.ceil((plotEnd-plotStart)/hour/Math.max(1,Math.floor(plotW/58)))),selectedTick=chosen?Date.parse(chosen.to):null;
  let tickTimes=[];for(let t=Math.ceil(plotStart/hour)*hour;t<=plotEnd;t+=tickHours*hour)tickTimes.push(t);
  const lastTick=Math.floor(plotEnd/hour)*hour;if(tickTimes.at(-1)!==lastTick&&x(lastTick)-x(tickTimes.at(-1))>=46)tickTimes.push(lastTick);
@@ -7084,6 +7101,26 @@ function drawWindHistory(canvas,w,selected='',series=historySeries){
   c.fillStyle=t===selectedTick?'#16637a':'#294653';
   c.fillText(fmtTime.format(new Date(t)),x(t),H-B+19);
   if(showDate)c.fillText(fmtDay.format(new Date(t)),x(t),H-B+37);
+ }
+ // Visualise the complete *intervals*, not only their end-time dots.
+ if(series.length){
+  c.fillStyle='#eef2f3';c.fillRect(x(start),bandTop,x(end)-x(start),bandHeight);
+  if(full?.count){
+   c.fillStyle='#d5e8ed';c.fillRect(x(full.start),bandTop,x(full.end)-x(full.start),bandHeight);
+   c.strokeStyle='#7fa9b3';c.lineWidth=1;c.strokeRect(x(full.start),bandTop,x(full.end)-x(full.start),bandHeight);
+   const cellWidth=x(full.start+hour)-x(full.start);
+   if(cellWidth>=46){
+    c.font='11px system-ui, sans-serif';c.textAlign='center';c.fillStyle='#245667';
+    for(let t=full.start;t<full.end;t+=hour){
+     if(t>full.start){c.beginPath();c.moveTo(x(t),bandTop);c.lineTo(x(t),bandTop+bandHeight);c.stroke();}
+     c.fillText(fmtTime.format(new Date(t)).slice(0,2)+'–'+fmtTime.format(new Date(t+hour)).slice(0,2),(x(t)+x(t+hour))/2,bandTop+bandHeight/2);
+    }
+   }
+  }
+  if(chosen){
+   c.strokeStyle='#376b91';c.lineWidth=2;c.strokeRect(x(Date.parse(chosen.from)),bandTop,x(Date.parse(chosen.to))-x(Date.parse(chosen.from)),bandHeight);
+  }
+  c.fillStyle='#294653';c.font='11px system-ui, sans-serif';c.textAlign='right';c.fillText('Måletimer',L-7,bandTop+bandHeight/2);
  }
  for(const [key,,color,dashed] of series){
   c.strokeStyle=color;c.fillStyle=color;c.lineWidth=dashed?1.5:1.7;
@@ -7109,10 +7146,19 @@ function drawWindHistory(canvas,w,selected='',series=historySeries){
   if(chosen&&Number.isFinite(chosen[key]))mark(chosen,5);
  }
  if(chosen&&typeof c.strokeRect==='function'){c.strokeStyle='#6b9bbb';c.lineWidth=1.5;c.strokeRect(x(Date.parse(chosen.from)),T,x(Date.parse(chosen.to))-x(Date.parse(chosen.from)),plotH);}
- for(const [label,t] of [['Afgang',a],[w.active?'Nu':'Ankomst',b]]){
+ // Boundary captions have their own reserved space outside the plot.
+ const boundaryLabels=[['Afgang',a],[w.active?'Nu':'Ankomst',b]].map(([label,t])=>{
   const X=x(t);c.strokeStyle='#4b626e';c.lineWidth=1.6;c.beginPath();c.moveTo(X,T);c.lineTo(X,H-B);c.stroke();
-  c.fillStyle='#4b626e';c.font='11px system-ui, sans-serif';c.textAlign=label==='Afgang'?'left':'right';c.fillText((W<420?(label==='Afgang'?'Afg.':label==='Ankomst'?'Ank.':label):label)+' '+fmtTime.format(new Date(t)),Math.max(L,Math.min(W-R,X+(label==='Afgang'?3:-3))),T-(W<420&&label==='Afgang'?20:7));
- }
+  const text=label+' '+fmtTime.format(new Date(t));c.font='600 12px system-ui, sans-serif';
+  const width=c.measureText(text).width+8,center=Math.max(4+width/2,Math.min(W-4-width/2,X));
+  return {text,width,center};
+ });
+ const [leftLabel,rightLabel]=boundaryLabels,overlap=leftLabel.center+leftLabel.width/2+8>rightLabel.center-rightLabel.width/2;
+ boundaryLabels.forEach(({text,width,center},i)=>{
+  const Y=T-(overlap&&i===0?32:12);
+  c.fillStyle='#fff';c.fillRect(center-width/2,Y-8,width,16);
+  c.fillStyle='#294653';c.font='600 12px system-ui, sans-serif';c.textAlign='center';c.fillText(text,center,Y);
+ });
  // Own observations are discrete, not hourly means; never connect the dots.
  canvas.ownWindHitTargets=[];
  for(const o of own){
@@ -7208,7 +7254,7 @@ function appendWindHistory(container,w,dep=null,arr=null,extras=container){
  const canvas=el('canvas');canvas.ownLegend=ownLegend;
  w={...w,endpointReadings:graphEndpointReadings(dep,arr)};
  canvas.setAttribute('aria-label','DMI · Vindmålinger, historiske timeværdier fra '+w.stationName+'. '+historySeries.map(([key,label])=>{const v=GraceLog.windHistoryMax(w,key);return Number.isFinite(v)?label+': højeste værdi '+fixed1(v)+' m/s':label+': ingen måling';}).join('. ')+'. Afgangs- og ankomstmålinger vises separat. Klik på grafen for at vælge en time.');container.append(legend);attachWindGraphNotes(canvas,container);container.historyCanvas=canvas;mountWindCurve(canvas,w);attachOwnWindPointReadout(canvas);
- container.append(el('p','history-caption','Vindmålinger (DMI): Kl. 21 viser timen kl. 20–21. Grå felter viser tiden før afgang og efter ankomst. Blåt felt fremhæver en valgt time. Kun hele klokketimer under turen indgår i statistikken.'));
+ container.append(el('p','history-caption','DMI-målepunkterne står ved måleperiodens sluttidspunkt. Grå felter viser tiden før afgang og efter ankomst. Vælg et punkt eller en måletime i båndet for at se perioden.'));
  appendWindHistoryInfo(extras,w,dep,arr);
 }
 function appendWindHistoryInfo(extras,w,dep=null,arr=null,withForecast=false,options={}){
@@ -8658,18 +8704,8 @@ function combinedWindData(e,rows){
  return series.length||ownObservations.length||endpointReadings.length?{history:{depart:e.depart,arrive,points,ownObservations,endpointReadings,active,stationName:e.windHistory?.stationName??'',stationId:e.windHistory?.stationId??''},series}:null;
 }
 function windGraphTimingText(history,series){
- const time=new Intl.DateTimeFormat('da-DK',{timeZone:'Europe/Copenhagen',hour:'2-digit',minute:'2-digit',hourCycle:'h23'});
- const date=new Intl.DateTimeFormat('da-DK',{timeZone:'Europe/Copenhagen',day:'2-digit',month:'2-digit'});
- const first=history.points.find(p=>['mean','peak','gust'].some(k=>Number.isFinite(p[k]))),lines=[];
- if(first&&series.some(s=>!s[3])){
-  const from=new Date(first.from),to=new Date(first.to),dayChange=date.format(from)!==date.format(to);
-  const start=(dayChange?date.format(from)+' kl. ':'kl. ')+time.format(from),end=(dayChange?date.format(to)+' kl. ':'')+time.format(to);
-  let result='Vindmålinger (DMI): Værdien kl. '+time.format(to)+' viser timen '+start+'–'+end+'.';
-  const depart=GraceLog.danishUtc(history.depart);
-  if(depart!==null&&depart>from.getTime())result+=' Omfatter også tiden før afgang og indgår ikke i statistikken.';
-  if(first!==history.points[0])result+=' Der mangler DMI-målinger i starten af sejladsen.';
-  lines.push(result);
- }
+ const lines=[];
+ if(series.some(s=>!s[3]))lines.push('DMI-målepunkter står ved måleperiodens sluttidspunkt og beskriver den foregående klokketime.');
  const wind=series.some(s=>s[0]==='forecastWind'),gust=series.some(s=>s[0]==='forecastGust');
  if(wind||gust)lines.push('Vejrudsigt (DMI): '+(wind&&gust?'Vindhastighed ved klokkeslættet; højeste forventede vindstød i den foregående time.':wind?'Vindhastighed ved klokkeslættet.':'Højeste forventede vindstød i den foregående time.'));
  return lines.join('\n');
@@ -8735,18 +8771,11 @@ function renderCombinedWindGraph(host,e,rows,priorHour=''){
  live.setAttribute('aria-live','polite');reset.type='button';hour.append(live,reset);graph.append(hour);
  canvas.tabIndex=0;
  canvas.setAttribute('aria-describedby', 'analysis-wind-hours-help');
- const selectionHelp=el('p','small','Tryk på grafen for at markere en time. Brug piletasterne, hvis du navigerer med tastatur.');
+ const selectionHelp=el('p','small','Tryk på et punkt eller en måletime i båndet for at se perioden. Brug piletasterne til tastaturnavigation.');
  selectionHelp.id='analysis-wind-hours-help';graph.insertBefore(selectionHelp,canvas);
  let selectedHour='',available=[];
  const choose=point=>{selectedHour=point?.from??'';update();};
- function pointAt(clientX,clientY){
-  const rect=canvas.getBoundingClientRect(),plot=canvas.windPlot;
-  if(!plot||!rect.width||!rect.height)return null;
-  const x=(clientX-rect.left)*canvas.historyDrawnWidth/rect.width,y=(clientY-rect.top)*parseFloat(canvas.style.height)/rect.height;
-  if(x<plot.left||x>plot.left+plot.width||y<plot.top||y>plot.top+plot.height)return null;
-  const time=plot.start+(x-plot.left)/plot.width*(plot.end-plot.start);
-  return available.find(p=>time>=Date.parse(p.from)&&time<Date.parse(p.to));
- }
+ function pointAt(clientX,clientY){return windGraphPointAt(canvas,available,clientX,clientY);}
  canvas.addEventListener('click',event=>{
   const point=pointAt(event.clientX,event.clientY);if(point)choose(point.from===selectedHour?null:point);
  });
@@ -11214,7 +11243,7 @@ const GraceTrim=(()=>{
  window.GraceSejlerkalender={show(){if(!refresh)refresh=initialize();else refresh();}};
 })();
 </script>
-<script src="./webapp.js?v=20261228-78" defer></script>
-<script type="module" src="./trip-sync.mjs?v=20261228-78"></script>
+<script src="./webapp.js?v=20261228-79" defer></script>
+<script type="module" src="./trip-sync.mjs?v=20261228-79"></script>
 </body>
 </html>
