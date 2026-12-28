@@ -289,6 +289,13 @@ const eventually=async (fn,msg,timeout=20000)=>{
   await eventually(()=>evaluate('document.querySelectorAll("#annual-wind-history button.start-wind-bin").length===4 && !!document.querySelector("#month-chart [data-activity-month]")'),'Annual wind or activity chart missing');
   checkWindBars(await windBarAppearance('#annual-wind-history'));
   assert.equal(await evaluate('document.querySelectorAll("#annual-speed-metrics .stat").length'),2);
+  assert.ok(await evaluate('!!document.querySelector("#annual-speed-ranking details") && !document.querySelector("#annual-speed-ranking details").open'),'Speed ranking must be collapsed initially');
+  await evaluate('document.querySelector("#annual-speed-ranking summary").click()');
+  assert.ok(await evaluate('document.querySelector("#annual-speed-ranking details").open'),'Speed ranking must open on demand');
+  await evaluate('document.querySelector("#annual-speed-bars button:nth-child(7)").click()');
+  assert.ok(await evaluate('document.querySelector("#annual-speed-ranking details").open'),'Manual expansion should persist when changing period');
+  await evaluate('document.querySelector("#annual-speed-ranking summary").click();document.querySelector("#annual-speed-reset").click()');
+  assert.ok(await evaluate('!document.querySelector("#annual-speed-ranking details").open'),'Speed ranking must remain closed when switching period after collapsing');
   assert.ok(await evaluate('!document.querySelector("#annual-speed-metrics").textContent.includes("Gns. af sejladsernes højeste registrerede fart")'));
   await call('Emulation.setDeviceMetricsOverride',{width:320,height:740,deviceScaleFactor:1,mobile:true});
   checkWindBars(await windBarAppearance('#annual-wind-history'));

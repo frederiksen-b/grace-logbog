@@ -1578,14 +1578,14 @@ function renderAnnualSpeed(list,year){
  $('annual-speed-reference').style.setProperty('--speed-hull-ratio',String(boatHullSpeed/max));
  bars.style.setProperty('--period-count',String(periods.length));
  bars.toggleAttribute('data-by-year',!year);
- const buttons=[];
+ const buttons=[];let selectedOnce=false;
  function selectPeriod(period=null){
   const subset=period?period.rows:rows;
   for(const [i,button] of buttons.entries())button.setAttribute('aria-pressed',String(period===periods[i]));
   reset.hidden=!period;
   detail.textContent=(period?period.caption+(year?' '+year:''):'Hele perioden')+' · '+(subset.length?term('boatMax')+' '+unit(subset[0].speed,'kn',2)+' · '+term('boatMeanMax')+' '+unit(annualSpeedMean(subset),'kn',2)+' · '+sejladsCount(subset.length)+' med fartmålinger.':'Ingen registrerede fartmålinger.');
   const wind=annualSpeedWind(subset);if(wind.count)detail.append(el('span','annual-speed-wind-detail','DMI-måling · højeste 10-min. middelvind: '+unit1(wind.value,'m/s')+' · '+wind.count+' af '+subset.length+' sejladser · '+wind.stations.join(', ')));else detail.append(el('span','annual-speed-wind-detail','Ingen sammenlignelige DMI-målinger for sejladserne med fartmåling.'));
-  const panel=el('details','forecast-ranking');panel.open=true;
+  const panel=el('details','forecast-ranking');panel.open=selectedOnce&&ranking.querySelector('details')?.open===true;selectedOnce=true;
   const summary=el('summary');summary.append(el('strong','',term('boatMax')+' · sejladser'+(period?' · '+period.caption:'')));panel.append(summary);
   const body=el('div','forecast-ranking-body');
   if(subset.length){
