@@ -57,6 +57,11 @@ if(process.argv.includes('--clock')){
  const points=rows.map(r=>({from:new Date(r.at-3600000).toISOString(),to:new Date(r.at).toISOString(),mean:3,peak:4,gust:5}));
  const trip={depart:d,arrive:a,from:'Testhavn',harbourPosition:pos,departureForecast:{kind:'archive',referenceAt:G.danishUtc(d),requested:pos,port:'Testhavn',rows},windHistory:{depart:d,arrive:a,points,stationName:'Teststation',stationId:'A'}};
  const acc=G.forecastAccuracy(trip);assert.equal(acc.total,10);assert.equal(acc.gust.count,10);assert.equal(acc.gust.max,1);
+ assert.equal(acc.gust.predictedMean,6);assert.equal(acc.gust.actualMean,5);assert.equal(acc.wind.predictedMean,4);assert.equal(acc.wind.actualMean,3);
+ const full=G.comparableForecast(trip).rows;
+ const oneMissing=G.forecastAccuracy(trip,full.map((r,i)=>i===0?{...r,wind:99,measuredWind:null}:r));
+ assert.equal(oneMissing.wind.count,9);assert.equal(oneMissing.wind.predictedMean,4);assert.equal(oneMissing.wind.actualMean,3);
+ const empty=G.forecastAccuracy(trip,[]);assert.equal(empty.wind.predictedMean,null);assert.equal(empty.wind.actualMean,null);
  console.log('PASS only complete hours contribute to forecast statistics');
  // Use identical historical records for chart counts and voyage drill-down.
  const histogramContext={GraceLog:G};vm.createContext(histogramContext);

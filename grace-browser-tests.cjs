@@ -190,6 +190,22 @@ const eventually=async (fn,msg,timeout=20000)=>{
   })()`);
   assert.deepEqual(drilldown,{measured:['chart-b','chart-a'],forecast:['chart-c','chart-a'],lower:['chart-b','chart-a'],nested:true,formPreserved:true});
   console.log('PASS historic wind drilldown: matching measured/forecast bins, comparison counts and nested voyage detail without changing start form');
+  await click('cancel-form');
+  await eventually(()=>evaluate('!document.querySelector("#trip-dialog").open'),'Wind comparison fixture start form did not close');
+  await click('analysis-btn');
+  await eventually(()=>evaluate('document.querySelectorAll(".analysis-wind-metrics .analysis-kpi").length===8'),'Wind analysis cards missing');
+  const metrics=await evaluate(`(()=>{
+    const get=(metric,kind)=>document.querySelector('.analysis-kpis[data-metric="'+metric+'"] [data-kind="'+kind+'"]').innerText;
+    return {dmiWind:get('wind','dmi'),ownWind:get('wind','own'),comparisonWind:get('wind','comparison'),maxWind:get('wind','max-error'),dmiGust:get('gust','dmi'),ownGust:get('gust','own'),comparisonGust:get('gust','comparison'),maxGust:get('gust','max-error'),graph:document.querySelector('.hourly-error-detail').innerText};
+  })()`);
+  assert.match(metrics.dmiWind,/7,4 m\/s/);assert.match(metrics.dmiWind,/Målestation: Teststation/);
+  assert.match(metrics.dmiGust,/Målestation: Teststation/);assert.match(metrics.ownWind,/Egne målinger/);assert.match(metrics.ownGust,/Egne målinger/);
+  assert.match(metrics.comparisonWind,/Vejrudsigt \(gns\.\): 5,5 m\/s/);assert.match(metrics.comparisonWind,/DMI-måling \(gns\.\): 7,4 m\/s/);
+  assert.match(metrics.comparisonGust,/Vejrudsigt \(gns\.\): 7,5 m\/s/);assert.match(metrics.comparisonGust,/DMI-måling \(gns\.\): 9,4 m\/s/);
+  assert.match(metrics.maxWind,/Vejrudsigt: 5,5 m\/s/);assert.match(metrics.maxWind,/DMI-måling: 7,4 m\/s/);assert.match(metrics.maxWind,/Målestation: Teststation/);
+  assert.match(metrics.maxGust,/Vejrudsigt: 7,5 m\/s/);assert.match(metrics.maxGust,/DMI-måling: 9,4 m\/s/);assert.match(metrics.maxGust,/Målestation: Teststation/);
+  assert.match(metrics.graph,/Målestation: Teststation/);assert.match(metrics.graph,/Vejrudsigt 5,5 m\/s · DMI-måling 7,4 m\/s/);
+  console.log('PASS wind analysis cards and hourly error detail identify measurement source and actual versus forecast values');
   await call('Page.navigate',{url:origin+'/?browser-audit-return=1'});
   await eventually(()=>evaluate('document.readyState==="complete" && location.search==="?browser-audit-return=1" && !document.querySelector("#app-shell").inert'),'Return to isolated empty test profile failed');
   // Forecast requests with simulated HTTP failure and valid model data, via the real start form.

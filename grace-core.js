@@ -767,7 +767,7 @@ const GraceLog = (() => {
    const measure=(actual,predicted)=>{
     const pairs=eligible.filter(r=>Number.isFinite(r[actual])&&Number.isFinite(r[predicted])).map(r=>({at:r.at,actual:r[actual],predicted:r[predicted],error:r[predicted]-r[actual]}));
     const count=pairs.length,largest=pairs.reduce((best,p)=>!best||Math.abs(p.error)>Math.abs(best.error)+1e-9||Math.abs(Math.abs(p.error)-Math.abs(best.error))<1e-9&&p.at<best.at?p:best,null);
-    return {count,mean:count?pairs.reduce((sum,p)=>sum+Math.abs(p.error),0)/count:null,max:largest?Math.abs(largest.error):null,maxAt:largest?.at??null,maxActual:largest?.actual??null,maxPredicted:largest?.predicted??null,maxError:largest?.error??null,bias:count?pairs.reduce((sum,p)=>sum+p.error,0)/count:null};
+    return {count,actualMean:count?pairs.reduce((sum,p)=>sum+p.actual,0)/count:null,predictedMean:count?pairs.reduce((sum,p)=>sum+p.predicted,0)/count:null,mean:count?pairs.reduce((sum,p)=>sum+Math.abs(p.error),0)/count:null,max:largest?Math.abs(largest.error):null,maxAt:largest?.at??null,maxActual:largest?.actual??null,maxPredicted:largest?.predicted??null,maxError:largest?.error??null,bias:count?pairs.reduce((sum,p)=>sum+p.error,0)/count:null};
    };
    return {total,gust:measure('measuredGust','gust'),wind:measure('measuredWind','wind')};
   }
