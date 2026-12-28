@@ -2465,6 +2465,23 @@ appShell.querySelector('aside').addEventListener('click',event=>{
   setSidebarCollapsed(false);queueAnnualRange();
  }
 });
+let mainActivityCollapseFrame=0;
+appShell.querySelector('aside').addEventListener('pointerdown',()=>{if(mainActivityCollapseFrame){cancelAnimationFrame(mainActivityCollapseFrame);mainActivityCollapseFrame=0;}},{capture:true,passive:true});
+function collapseSidebarOnMainActivity(event){
+ // Do not resize a control while the user is dragging it or before a touch has become a click.
+ if(event.type==='pointermove'&&(event.buttons||event.pointerType==='touch'))return;
+ if(appShell.classList.contains('is-sidebar-collapsed')&&!appShell.classList.contains('is-sidebar-previewing'))return;
+ if(mainActivityCollapseFrame)return;
+ mainActivityCollapseFrame=requestAnimationFrame(()=>{
+  mainActivityCollapseFrame=0;
+  if(appShell.classList.contains('is-sidebar-previewing'))stopSidebarPreview();
+  if(!appShell.classList.contains('is-sidebar-collapsed'))setSidebarCollapsed(true);
+  queueAnnualRange();
+ });
+}
+for(const type of ['pointermove','click','keydown','input','wheel','touchmove','scroll']){
+ appShell.querySelector('main').addEventListener(type,collapseSidebarOnMainActivity,{capture:true,passive:true});
+}
 function navigate(next,{fromMenu=false}={}){
  if(pendingPortField&&next!=='ports'){returnFromRegistry();return;}
  if(next==='sailing'&&!activeQuickTrip())next='log';$('cockpit-more').open=false;view=next;for(const k of ['sailing','log','analysis','stats','notes','crew','data','ports','calendar','boat','trim','safety','help'])$('view-'+k).hidden=k!==next;
