@@ -1720,7 +1720,7 @@ input[readonly]:not([type=hidden]),textarea[readonly],select:disabled,input:disa
     <button type="button" data-view="data"><span class="nav-icon" aria-hidden="true">⇩</span><span id="backup-nav-alert" class="backup-nav-alert" aria-label="Sikkerhedskopi anbefales" title="Sikkerhedskopi anbefales" hidden>!</span><span class="nav-label">Sikkerhedskopiering</span></button>
     <button type="button" data-view="help"><span class="nav-icon" aria-hidden="true">ⓘ</span> <span class="nav-label">Om appen</span></button>
   </nav>
-  <button type="button" class="sidefoot" id="sidebar-update" title="Søg efter en opdatering"><strong id="sidebar-companion" data-app-name>Grace Companion</strong><span class="offline"><span>Version <span id="app-version">3.5.135</span></span></span></button>
+  <button type="button" class="sidefoot" id="sidebar-update" title="Søg efter en opdatering"><strong id="sidebar-companion" data-app-name>Grace Companion</strong><span class="offline"><span>Version <span id="app-version">3.5.136</span></span></span></button>
 </aside>
 <main>
   <div id="storage-warning" class="notice error" role="alert" hidden></div>
@@ -3773,6 +3773,15 @@ const GraceDmi=(()=>{
    const h=Math.sin(rad(b.lat-a.lat)/2)**2+Math.cos(rad(a.lat))*Math.cos(rad(b.lat))*Math.sin(rad(b.lon-a.lon)/2)**2;
    return 6371*2*Math.asin(Math.sqrt(Math.min(1,h)));
  };
+ // Prefer the station name returned for the observation date. When DMI's
+ // station-name endpoint does not respond, use the app's offline catalogue
+ // matched by ID and actual observation coordinates, not by proximity alone.
+ function stationCatalogueName(id,position=null){
+   const list=typeof portStationSnapshot==='undefined'?[]:(portStationSnapshot.metObs??[]).filter(s=>s.id===id&&s.name);
+   if(position&&Number.isFinite(position.lat)&&Number.isFinite(position.lon))list.sort((a,b)=>km(position,a)-km(position,b)||Number(b.active)-Number(a.active));
+   else list.sort((a,b)=>Number(b.active)-Number(a.active));
+   return list[0]?.name||'DMI-station '+id;
+ }
  const dkFormatter=new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Copenhagen',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'});
  function danishTime(s){
    if(!GraceLog.localDateValid(s))return null;
@@ -3838,7 +3847,7 @@ const GraceDmi=(()=>{
    const toReading=async chosen=>{
      if(!chosen)return null;
      const x=chosen.x,name=await getName(x);
-     return {value:x.value,distanceKm:Math.min(40,Math.round(chosen.d*10)/10),stationId:x.stationId,stationName:typeof name==='string'?name.slice(0,120):'Ukendt DMI-station',observedAt:x.observed};
+     return {value:x.value,distanceKm:Math.min(40,Math.round(chosen.d*10)/10),stationId:x.stationId,stationName:typeof name==='string'&&name.trim()?name.slice(0,120):stationCatalogueName(x.stationId,chosen),observedAt:x.observed};
    };
    const wind=chosen.wind?.x;
    const [w,gust,pressure,temperature,weatherCode,cloudCover,directions,peakReading,windStations]=await Promise.all([
@@ -3865,7 +3874,7 @@ const GraceDmi=(()=>{
    ]);
    if(signal?.aborted)throw new DOMException('Afbrudt','AbortError');
    const direction=directions.find(f=>f.properties?.stationId===x.stationId&&f.properties?.parameterId==='wind_dir'&&Date.parse(f.properties.observed)===reading.at&&Number.isFinite(f.properties.value)&&f.properties.value>=0&&f.properties.value<=360)?.properties.value??null;
-   return {speed:x.value,direction,stationId:x.stationId,stationName:stations.find(f=>f.properties?.stationId===x.stationId&&f.properties?.name)?.properties.name||'Station '+x.stationId,distanceKm:Math.round(reading.d*10)/10,observedAt:x.observed};
+   return {speed:x.value,direction,stationId:x.stationId,stationName:stations.find(f=>f.properties?.stationId===x.stationId&&f.properties?.name)?.properties.name||stationCatalogueName(x.stationId,reading),distanceKm:Math.round(reading.d*10)/10,observedAt:x.observed};
  }
  async function windHistory(station,depart,arrive,signal,previous=null,fillOnly=false){
    const bounds=GraceLog.windHistoryBounds(depart,arrive);
@@ -3937,7 +3946,7 @@ const GraceDmi=(()=>{
    }
    return null;
  }
- return {defaultPosition,km,select,danishTime,localTime,observe,observeCurrentWind,windHistory,classifyWeather};
+ return {defaultPosition,km,select,danishTime,localTime,observe,observeCurrentWind,windHistory,classifyWeather,stationCatalogueName};
 })();
 
 const GraceWave=(()=>{
@@ -6675,6 +6684,14 @@ function mapStationCoordinate(station,ports){
  const score=s=>Math.min(...ports.map(p=>{const km=GraceDmi.km(p,s),expected=station.distances?.[p.role]??station.distanceKm;return Number.isFinite(expected)?Math.abs(km-expected):km;}),Infinity);
  return known.sort((a,b)=>score(a)-score(b))[0]??null;
 }
+function meaningfulStationName(name){return !!name&&!/^(ukendt|(?:DMI-)?station(?:\s|$))/i.test(name);}
+function stationLabel(station,position){
+ if(meaningfulStationName(station.name))return station.name;
+ const list=(portStationSnapshot.metObs??[]).filter(s=>s.id===station.id&&s.name);
+ if(position)list.sort((a,b)=>GraceDmi.km(position,a)-GraceDmi.km(position,b)||Number(b.active)-Number(a.active));
+ else list.sort((a,b)=>Number(b.active)-Number(a.active));
+ return list[0]?.name||'DMI-station '+station.id;
+}
 function stationPickerCandidates(){
  const states=stationPickerStates(),ports=states.flatMap(state=>{const p=dmiPosition(state);return p?[{...p,name:dmiPort(state),role:state===dmiStates.dep?'afgang':'ankomst'}]:[];});
  const candidates=new Map();
@@ -6682,7 +6699,7 @@ function stationPickerCandidates(){
   const role=state===dmiStates.dep?'afgang':'ankomst',reading=state.reading;
   for(const s of [...state.stations,...[reading,reading?.gust,reading?.peakWind].filter(m=>m?.stationId&&Number.isFinite(m.distanceKm)).map(m=>({id:m.stationId,name:m.stationName,distanceKm:m.distanceKm}))]){
    if(!s.id||!Number.isFinite(s.distanceKm)||s.distanceKm>40)continue;
-   const prior=candidates.get(s.id)??{id:s.id,name:s.name,distances:{}};prior.distances[role]=s.distanceKm;if(Number.isFinite(s.lat)&&Number.isFinite(s.lon)){prior.lat=s.lat;prior.lon=s.lon;}candidates.set(s.id,prior);
+   const prior=candidates.get(s.id)??{id:s.id,name:s.name,distances:{}};prior.distances[role]=s.distanceKm;if(!meaningfulStationName(prior.name)&&meaningfulStationName(s.name))prior.name=s.name;if(Number.isFinite(s.lat)&&Number.isFinite(s.lon)){prior.lat=s.lat;prior.lon=s.lon;}candidates.set(s.id,prior);
   }
  }
  if(stationPickerId==='history-station'&&historyState.reading&&historyState.key===windHistoryKey()){
@@ -6690,7 +6707,7 @@ function stationPickerCandidates(){
   for(const [role,k] of [['afgang','distanceDepartureKm'],['ankomst','distanceArrivalKm']])if(Number.isFinite(r[k])&&r[k]<=40)prior.distances[role]??=r[k];
   if(Object.keys(prior.distances).length)candidates.set(prior.id,prior);
  }
- const stations=[...candidates.values()].map(s=>({...s,position:mapStationCoordinate(s,ports)})).sort((a,b)=>Math.min(...Object.values(a.distances))-Math.min(...Object.values(b.distances)));
+ const stations=[...candidates.values()].map(s=>{const position=mapStationCoordinate(s,ports);return {...s,position,name:stationLabel(s,position)};}).sort((a,b)=>Math.min(...Object.values(a.distances))-Math.min(...Object.values(b.distances)));
  return {ports,stations};
 }
 function refreshStationPicker(){
@@ -6755,7 +6772,7 @@ function renderWindStation(state){
  for(const m of [w,w?.gust,w?.peakWind])if(m?.stationId&&!choices.has(m.stationId))choices.set(m.stationId,{id:m.stationId,name:m.stationName,distanceKm:m.distanceKm});
  if(state.stationChoice&&!choices.has(state.stationChoice))choices.set(state.stationChoice,{id:state.stationChoice,name:'Ukendt DMI-station',distanceKm:null});
  select.replaceChildren(new Option('Automatisk · nærmeste med vinddata',''));
- for(const s of choices.values())select.append(new Option(s.name+(Number.isFinite(s.distanceKm)?' · '+fmt(s.distanceKm,1)+' km':''),s.id));
+ for(const s of choices.values())select.append(new Option(stationLabel(s,Number.isFinite(s.lat)&&Number.isFinite(s.lon)?s:mapStationCoordinate(s,dmiPosition(state)?[{...dmiPosition(state),role:state===dmiStates.dep?'afgang':'ankomst'}]:[]))+(Number.isFinite(s.distanceKm)?' · '+fmt(s.distanceKm,1)+' km':''),s.id));
  select.value=state.stationChoice;
  updateStationMapButton(select);refreshStationPicker();
 }
@@ -6996,7 +7013,7 @@ function windHistoryStations(){
   const role=state===dmiStates.dep?'afgang':'ankomst',w=state.reading;
   const options=[...state.stations,...[w,w?.gust,w?.peakWind].filter(m=>m?.stationId).map(m=>({id:m.stationId,name:m.stationName,distanceKm:m.distanceKm}))];
   for(const s of options){
-   const existing=choices.get(s.id)??{id:s.id,name:s.name,distances:{}};if(Number.isFinite(s.lat)&&Number.isFinite(s.lon)){existing.lat=s.lat;existing.lon=s.lon;}
+   const existing=choices.get(s.id)??{id:s.id,name:s.name,distances:{}};if(!meaningfulStationName(existing.name)&&meaningfulStationName(s.name))existing.name=s.name;if(Number.isFinite(s.lat)&&Number.isFinite(s.lon)){existing.lat=s.lat;existing.lon=s.lon;}
    if(Number.isFinite(s.distanceKm))existing.distances[role]=s.distanceKm;choices.set(s.id,existing);
   }
  }
@@ -7007,6 +7024,8 @@ function windHistoryStations(){
   if(historyState.key.startsWith(JSON.stringify([windHistoryRouteKey()]).slice(0,-1)+',')&&x){if(Number.isFinite(r.distanceDepartureKm)&&!Number.isFinite(x.distances.afgang))x.distances.afgang=r.distanceDepartureKm;if(Number.isFinite(r.distanceArrivalKm)&&!Number.isFinite(x.distances.ankomst))x.distances.ankomst=r.distanceArrivalKm;}
  }
  if(historyState.choice&&!choices.has(historyState.choice))choices.set(historyState.choice,{id:historyState.choice,name:'Station '+historyState.choice,distances:{}});
+ const ports=Object.values(dmiStates).flatMap(state=>{const p=dmiPosition(state);return p?[{...p,role:state===dmiStates.dep?'afgang':'ankomst'}]:[];});
+ for(const s of choices.values())s.name=stationLabel(s,mapStationCoordinate(s,ports));
  return choices;
 }
 function historyAutoStation(){
@@ -11406,7 +11425,7 @@ const GraceTrim=(()=>{
  window.GraceSejlerkalender={show(){if(!refresh)refresh=initialize();else refresh();}};
 })();
 </script>
-<script src="./webapp.js?v=20261228-85" defer></script>
-<script type="module" src="./trip-sync.mjs?v=20261228-85"></script>
+<script src="./webapp.js?v=20261228-86" defer></script>
+<script type="module" src="./trip-sync.mjs?v=20261228-86"></script>
 </body>
 </html>
