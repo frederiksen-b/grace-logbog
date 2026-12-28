@@ -750,8 +750,8 @@
           <p class="help full" id="settings-wind-alert-help">Grænserne gælder ikke vindstød. Vejrudsigten er modellens vindhastighed i 10 meters højde ved de enkelte klokkeslæt, ikke et målt 10-minutters gennemsnit. Personlige grænser, ikke sikkerhedsgrænser.</p>
         </div>
         <details class="kpi-settings"><summary>Fælles betegnelser og farver</summary>
-          <p class="small">Sammenlign kilderne række for række. Navne og farver kan ændres uden at ændre beregningerne. En streg betyder, at den pågældende beregning ikke findes for kilden. Fælles parametre og sammenligninger deles på tværs af appen.</p>
-          <div class="kpi-settings-scroll"><table class="kpi-settings-table"><thead><tr><th>Parameter / beregning</th><th>DMI-måling</th><th>DMI-vejrudsigt</th><th>Egne målinger</th></tr></thead><tbody id="kpi-settings-rows"></tbody></table></div>
+          <p class="small">Navne og farver kan ændres uden at ændre beregningerne. Vindkilderne sammenlignes i matrixen; en streg betyder, at beregningen ikke findes for kilden. Øvrige betegnelser har deres egne afsnit.</p>
+          <div id="kpi-settings-rows"><div class="kpi-settings-scroll"><table class="kpi-settings-table"><thead><tr><th>Parameter / beregning</th><th>DMI-måling</th><th>DMI-vejrudsigt</th><th>Egne målinger</th></tr></thead><tbody id="kpi-source-rows"></tbody></table></div><div id="kpi-general-settings"></div></div>
           <button type="button" class="button compact" id="kpi-settings-reset">Gendan standardnavne og -farver</button>
           <p class="small">Gem med knappen nedenfor. Indstillingerne følger logbogens synkronisering.</p>
         </details><button type="submit" class="button compact">Gem logbogsindstillinger</button><p class="small" id="log-settings-status" role="status">Ændringer gælder nye registreringer. Tidligere gemte værdier bevares.</p></form>
