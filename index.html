@@ -161,6 +161,10 @@
     </header>
     <p class="small" id="stats-year-note">Sejladser grupperes efter afgangsåret.</p>
     <div id="year-stats" class="stat-grid" aria-label="Årssummer"></div>
+    <div class="stats-duo annual-summary-duo" id="annual-summary-duo">
+      <details class="panel annual-summary-card" id="annual-engine-summary"><summary>Motor og brændstof</summary><table class="summary-table" id="engine-summary"></table><details class="info-box"><summary>Beregningsgrundlag</summary><p class="help" id="annual-fuel-basis"></p></details></details>
+      <details class="panel annual-summary-card" id="annual-sailing-summary"><summary>Sejlads</summary><table class="summary-table" id="sailing-summary"></table></details>
+    </div>
     <section id="season-comparison" class="panel season-comparison" aria-labelledby="season-title">
       <h2 id="season-title">Sæsonen sammenlignet med sidste år</h2>
       <p class="small" id="season-period"></p>
@@ -185,10 +189,6 @@
       <div id="annual-weekdays"></div>
     </section>
     <section class="panel annual-wind-panel"><h2 data-en="Wind during voyages">Vind under sejladserne</h2><p class="small" data-en="Highest hourly mean wind by voyage, measured and forecast.">Højeste timemiddelvind pr. sejlads · DMI-måling og DMI-vejrudsigt</p><div id="annual-wind-history"></div></section>
-    <div class="stats-duo">
-      <div class="panel"><h2>Motor og brændstof</h2><table class="summary-table" id="engine-summary"></table><details class="info-box"><summary>Beregningsgrundlag</summary><p class="help" id="annual-fuel-basis"></p></details></div>
-      <div class="panel"><h2>Sejlads</h2><table class="summary-table" id="sailing-summary"></table></div>
-    </div>
     <section class="panel" id="annual-speed" aria-labelledby="annual-speed-title">
       <h2 id="annual-speed-title" data-kpi-term="boatMax">Højeste registrerede fart</h2>
       <p class="small">Baseret på højeste registrerede fart på hver sejlads, også målinger uden tidspunkt.</p>
