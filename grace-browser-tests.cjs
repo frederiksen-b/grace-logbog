@@ -445,7 +445,8 @@ const eventually=async (fn,msg,timeout=20000)=>{
   assert.ok(await evaluate(`(()=>{const a=getComputedStyle(document.querySelector('.cockpit-weather-auto-label label')),b=getComputedStyle(document.querySelector('#cockpit-weather-last-update'));return a.color===b.color&&a.fontFamily===b.fontFamily&&a.fontWeight===b.fontWeight&&a.fontSize===b.fontSize;})()`),'Weather update timestamp must use the checkbox label typography');
   assert.ok(await evaluate('!document.querySelector("#cockpit-forecast-refresh")'));
   assert.match(await evaluate('document.querySelector("#cockpit-forecast-place").textContent'),/Opdatér for .+/);
-  assert.match(await evaluate('document.querySelector("#cockpit-forecast-title").textContent'),/Senest opdateret: [0-9]/);
+  assert.match(await evaluate('document.querySelector("#cockpit-forecast-last-update").textContent'),/Senest opdateret: [0-9]/);
+  assert.ok(await evaluate(`(()=>{const a=getComputedStyle(document.querySelector('#cockpit-weather-last-update')),b=getComputedStyle(document.querySelector('#cockpit-forecast-last-update'));return a.color===b.color&&a.fontFamily===b.fontFamily&&a.fontWeight===b.fontWeight&&a.fontSize===b.fontSize;})()`),'Both weather update timestamps should use identical typography');
   await evaluate('document.querySelector("#cockpit-forecast-close").click()');assert.ok(await evaluate('document.querySelector("#cockpit-forecast-panel").hidden&&document.querySelector("#cockpit-forecast-btn").getAttribute("aria-expanded")==="false"'));
   await evaluate('document.querySelector("#cockpit-weather-auto").click()');
   assert.match(await evaluate('document.querySelector("#cockpit-weather-auto-status").textContent'),/sat på pause/);

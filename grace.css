@@ -2075,3 +2075,7 @@ button.forecast-reference::before{width:18px;height:0;border-top:2px dashed var(
 #about-menu-settings input,#about-menu-settings select,#about-menu-settings textarea{scroll-margin-top:135px}
 #settings-unsaved-dialog{max-width:560px}.settings-unsaved-body{padding:18px 24px}.settings-unsaved-actions{justify-content:flex-end;flex-wrap:wrap}
 @media(max-width:600px){.settings-save-bar{top:4px;gap:8px;padding:9px 10px}.settings-save-bar>div{flex:1 1 11rem}.settings-save-bar strong,.settings-save-bar p{font-size:.85rem}#settings-save-all{font-size:.9rem}.settings-unsaved-actions .button{flex:1 1 100%;white-space:normal}}
+
+.cockpit-forecast-heading{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 12px;min-width:0}
+.cockpit-forecast-heading h2{margin:0}
+#cockpit-forecast-last-update{font:inherit;color:inherit}

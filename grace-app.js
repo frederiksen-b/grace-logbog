@@ -240,8 +240,10 @@ function settingsDraftFields(){
 }
 function settingsChangedGroups(){
  if(!settingsBaseline||view!=='help')return [];
- const current=settingsDraftFields();
- return Object.keys(current).filter(key=>JSON.stringify(current[key])!==JSON.stringify(settingsBaseline[key]));
+ const current=settingsDraftFields(),prefs=GracePreferences.get();
+ // The display API is also used by restore/import and accessibility audits.
+ // A control matching an already-applied preference is not an unsaved edit.
+ return Object.keys(current).filter(key=>key==='display'?$('app-language').value!==prefs.language||$('app-display').value!==prefs.display:JSON.stringify(current[key])!==JSON.stringify(settingsBaseline[key]));
 }
 function settingsDraftDirty(){return settingsChangedGroups().length>0;}
 window.GraceSettingsDraft={dirty:settingsDraftDirty};
@@ -7328,7 +7330,7 @@ function renderCockpitForecast(trip){
  try{const place=forecastAtLastPlace(trip);placeButton.textContent='Opdatér for '+routeDisplayName(place.port);placeButton.disabled=!!cockpitForecastRequest;placeButton.title='';}
  catch(error){placeButton.textContent='Opdatér for seneste sted';placeButton.disabled=true;placeButton.title=error.message;}
  const forecast=cockpitForecastOf(trip);
- $('cockpit-forecast-title').textContent='Vejrudsigt under sejlads · Senest opdateret: '+(forecast?GraceDmi.localTime(new Date(forecast.capturedAt).toISOString()):'–');
+ $('cockpit-forecast-last-update').textContent='Senest opdateret: '+(forecast?GraceDmi.localTime(new Date(forecast.capturedAt).toISOString()):'–');
  if(panel.hidden)return;
  $('cockpit-forecast-source').textContent=forecast
   ?(trip.underwayForecast?'Opdateret undervejs: ':forecast.kind==='archive'?'Arkiveret vejrudsigt: ':'Gemt ved afgang: ')+routeDisplayName(forecast.port)+' ('+portCoordinatesText(forecast.requested) +'). DMI HARMONIE AROME via Open-Meteo.'+(forecast.rows.at(-1).at<Date.now()?' Prognoseperioden er udløbet.':'')
