@@ -2209,7 +2209,7 @@ function renderLatestFuel(){
  const alert=$('latest-fuel-warning');alert.hidden=!(stale||tankWarning);alert.textContent=stale?' · Ikke opdateret':tankWarning?' · Kontrollér':'';
  $('latest-fuel').title=$('latest-fuel-date').textContent+' · '+$('latest-fuel-kind').textContent+(messages.length?' · '+messages.join(' · '):'');
 }
-function renderAll(){refreshYears();renderLog();if($('trip-dialog').open||$('quick-wind-dialog').open||$('cockpit-entry-dialog').open&&cockpitEntryMode==='point')renderRecents();if(view==='sailing'){if(activeQuickTrip())renderCockpit();else navigate('log');}if(view==='safety')renderSafetyCrew();if(view==='analysis')renderWeatherAnalysis();if(view==='stats')renderStats();if(view==='notes')renderNotes();renderRoster();if(view==='data')renderData();renderLatestFuel();renderBackupReminder();if(storageOk){$('save-status').hidden=true;$('save-status').textContent='';}}
+function renderAll(){refreshYears();renderLog();if($('trip-dialog').open||$('quick-wind-dialog').open||$('cockpit-entry-dialog').open&&cockpitEntryMode==='point')renderRecents();if(view==='sailing'){if(activeQuickTrip())renderCockpit();else navigate('log');}if(view==='safety')renderSafetyCrew();if(view==='analysis')renderWeatherAnalysis();if(view==='stats')renderStats();if(view==='notes')renderNotes();renderRoster();renderData();renderLatestFuel();if(storageOk){$('save-status').hidden=true;$('save-status').textContent='';}}
 const sidebarToggle=$('sidebar-toggle'),sidebarMobile=window.matchMedia('(max-width:760px)');
 const appShell=$('app-shell'),sidebarPreviewInput=$('sidebar-preview-seconds');
 const sidebarPreviewKey='grace-companion-sidebar-preview-seconds',sidebarTransitionMs=650;

@@ -477,7 +477,7 @@ function setup(store) {
     else note('Logget ud i en anden fane. Sejladserne bevares lokalt.');
   });
   document.addEventListener('visibilitychange', () => { if (!document.hidden) schedule(); });
-  setInterval(() => { if (session && !document.hidden) sync(); }, 60000);
+  setInterval(() => { if (session && !document.hidden) sync(); }, 180000);
   get('trip-sync-panel').hidden = false;
   showState();
   if (session) schedule();
