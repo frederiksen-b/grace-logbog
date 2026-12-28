@@ -207,7 +207,7 @@ const eventually=async (fn,msg,timeout=20000)=>{
   await eventually(()=>evaluate('document.readyState==="complete" && location.search==="?wind-drilldown=1" && !document.querySelector("#app-shell").inert && document.querySelectorAll("#trip-rows>tr").length===3'),'Wind drilldown fixture failed to initialize');
   await call('Page.removeScriptToEvaluateOnNewDocument',{identifier:drillScript.identifier});
   await evaluate(`(()=>{const original=window.fetch;window.fetch=async (input,init)=>{if(String(input).startsWith('https://api.open-meteo.com/v1/forecast?')){
-    const first=Math.floor(Date.now()/3600000)*3600+3600,time=Array.from({length:8},(_,i)=>first+3600*i);
+    const first=Math.floor(Date.now()/3600000)*3600+3600,time=Array.from({length:new URL(String(input)).searchParams.get('forecast_hours')==='26'?24:8},(_,i)=>first+3600*i);
     return new Response(JSON.stringify({latitude:55.72,longitude:11.76,hourly_units:{wind_speed_10m:'m/s',wind_gusts_10m:'m/s',wind_direction_10m:'°',temperature_2m:'°C',precipitation:'mm',weather_code:'wmo code'},hourly:{time,wind_speed_10m:time.map(()=>6),wind_gusts_10m:time.map(()=>8),wind_direction_10m:time.map(()=>180),temperature_2m:time.map(()=>7),precipitation:time.map(()=>0),weather_code:time.map(()=>1)}}));
   }return original(input,init);};document.querySelector('#quick-trip-btn').click();})()`);
   await eventually(()=>evaluate('!document.querySelector("#forecast-refresh").disabled && document.querySelectorAll("#start-wind-history button.start-wind-bin").length===4 && !!document.querySelector("#start-wind-history .start-wind-counts button")'),'Historical wind graph or forecast missing');
@@ -352,6 +352,8 @@ const eventually=async (fn,msg,timeout=20000)=>{
   await eventually(()=>evaluate('!document.querySelector("#trip-dialog").open && !document.querySelector("#view-sailing").hidden'),'Live cockpit fixture did not start');
   const cockpitWind=await evaluate(`(()=>({measured:document.querySelector('#cockpit-wind-chart-sources').textContent,points:document.querySelectorAll('#cockpit-wind-chart-svg circle[data-weather-kind=measurement]').length,forecastPoints:document.querySelectorAll('#cockpit-wind-chart-svg rect[data-weather-kind=forecast]').length}))()`);
   assert.match(cockpitWind.measured,/DMI-måling.*4,7 m\/s.*Teststation/);assert.match(cockpitWind.measured,/DMI-vejrudsigt/);assert.equal(cockpitWind.points,1);assert.equal(cockpitWind.forecastPoints,8);
+  assert.equal(await evaluate('document.querySelector("#cockpit-wind-chart-horizon").value'),'8');
+  assert.ok(await evaluate(`(()=>{const ticks=[...document.querySelectorAll('#cockpit-wind-chart-svg [data-weather-hour]')];return ticks.length>=2&&ticks.every(t=>Number(t.dataset.weatherHour)%3600000===0&&t.textContent.endsWith(':00'));})()`),'Cockpit x-axis must display whole hours');
   await evaluate(`(()=>{const field=document.querySelector('#cockpit-wind-chart-metric');field.value='gust';field.dispatchEvent(new Event('change',{bubbles:true}));})()`);
   assert.match(await evaluate('document.querySelector("#cockpit-wind-chart-sources").textContent'),/DMI-måling.*8,6 m\/s.*Teststation/);
   await eventually(()=>evaluate('window.gpsWeatherCalls>=1 && window.stationWeatherCalls>=2 && !document.querySelector("#cockpit-weather-now").disabled'),'Automatic local weather lookup did not complete');
@@ -365,6 +367,12 @@ const eventually=async (fn,msg,timeout=20000)=>{
   assert.equal(await evaluate('document.querySelector("#cockpit-weather-last-update").textContent'),weatherStamp.text);
   await evaluate('GraceDmi.observeCurrentWind=window.originalWeatherLookup;window.fetch=window.originalWeatherFetch');
   assert.equal(await evaluate('document.querySelectorAll("#cockpit-wind-chart-svg circle[data-weather-kind=measurement]").length'),1);
+  await evaluate(`(()=>{const el=document.querySelector('#cockpit-wind-chart-horizon');el.value='24';el.dispatchEvent(new Event('change',{bubbles:true}));})()`);
+  await eventually(()=>evaluate('!document.querySelector("#cockpit-weather-now").disabled'),'Expanded weather request did not complete');
+  assert.equal(await evaluate('document.querySelector("#cockpit-wind-chart-horizon").value'),'24');
+  assert.ok(await evaluate('document.querySelectorAll("#cockpit-wind-chart-svg rect[data-weather-kind=forecast]").length>16'),'Extended forecast should have real additional forecast points');
+  assert.ok(await evaluate(`(()=>{const tick=[...document.querySelectorAll('#cockpit-wind-chart-svg [data-weather-hour]')].at(-1);return Number(tick.dataset.weatherHour)>Date.now()+12*3600000;})()`),'Expanded chart should extend beyond 12 hours');
+  await evaluate(`(()=>{const el=document.querySelector('#cockpit-wind-chart-horizon');el.value='8';el.dispatchEvent(new Event('change',{bubbles:true}));})()`);
   console.log('PASS shared configurable labels and palette; collapsed annual panels; cockpit forecast and timestamped DMI observations with separate gust display');
 
   await call('Page.navigate',{url:origin+'/?browser-audit-return=1'});

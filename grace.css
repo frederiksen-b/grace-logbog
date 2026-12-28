@@ -1994,7 +1994,9 @@ button.forecast-reference::before{width:18px;height:0;border-top:2px dashed var(
 .cockpit-chart-legend{display:flex;align-items:baseline;gap:8px;margin:4px 0}
 .cockpit-chart-dot{width:9px;height:9px;background:var(--series-color);border-radius:50%;flex:none}
 .cockpit-chart-dashed{width:18px;border-top:2px dashed var(--series-color);flex:none}
-.cockpit-wind-chart .panel-top select{width:auto;max-width:48%}
+.cockpit-wind-chart .panel-top select{width:auto;max-width:100%}
+.cockpit-wind-chart-options{display:flex;flex-wrap:wrap;justify-content:flex-end;align-items:center;gap:6px;max-width:100%}
+.cockpit-wind-chart .panel-top{flex-wrap:wrap}
 
 /* Semantic palette: source colors are used when comparing sources; parameter colors when comparing wind variables. */
 :root{--kpi-measured:#237084;--kpi-forecast:#ab4824;--kpi-own:#287b65;--kpi-mean:#1b7186;--kpi-gust:#95611f;--kpi-dmiPeak:#ce8616;--kpi-mae:#a86a1d;--kpi-boatMax:#17677b;--kpi-boatMeanMax:#82619c;--kpi-hullSpeed:#95611f;--kpi-over:#a23939;--kpi-under:#196f85;--start-wind-measured:var(--kpi-measured);--start-wind-forecast:var(--kpi-forecast)}

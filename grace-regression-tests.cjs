@@ -114,6 +114,9 @@ if(process.argv.includes('--clock')){
  console.log('PASS period wind KPIs: full hours, hour-weighted means, maxima with source voyage and no-data handling');
  const dateContext={dformat:v=>v.slice(0,10),routeText:t=>t.from+' → '+t.to,GraceLog:G};vm.createContext(dateContext);
  vm.runInContext(block('function annualWindRouteDetail','function renderPeriodWindMetrics'),dateContext);
+ vm.runInContext(block('function cockpitWindAxis','// The forecast is a model series'),dateContext);
+ const axisNow=Date.parse('2026-12-28T20:13:00Z'),axis=dateContext.cockpitWindAxis(axisNow-2700000,axisNow,8,1200),expanded=dateContext.cockpitWindAxis(axisNow-2700000,axisNow,24,320);
+ assert.equal(axis.end,axisNow+8*3600000);assert.equal(expanded.end,axisNow+24*3600000);assert.ok(axis.ticks.length>=8);assert.ok(expanded.ticks.length<=5);assert.ok([...axis.ticks,...expanded.ticks].every(t=>t%3600000===0));
  const routeDate=dateContext.annualWindRouteDetail,dayTrip={depart:'2026-07-12T10:00',crew:'Testperson',from:'A',to:'B'};
  assert.equal(routeDate(dayTrip,['2026-07-12'])[0],'Testperson · A → B');
  assert.equal(routeDate(dayTrip,['2026-07-13'])[0],'Afgang: 2026-07-12 · Testperson · A → B');

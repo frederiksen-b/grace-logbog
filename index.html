@@ -65,7 +65,7 @@
         </div>
       </div>
       <section class="panel cockpit-wind-chart" id="cockpit-wind-chart" aria-labelledby="cockpit-wind-chart-title">
-        <div class="panel-top"><h2 id="cockpit-wind-chart-title">Vind under sejladsen</h2><select id="cockpit-wind-chart-metric" aria-label="Vindparameter"><option value="wind" data-kpi-term="mean">Middelvind</option><option value="gust" data-kpi-term="gust">Vindstød</option></select></div>
+        <div class="panel-top"><h2 id="cockpit-wind-chart-title">Vind under sejladsen</h2><div class="cockpit-wind-chart-options"><select id="cockpit-wind-chart-horizon" aria-label="Vis timer frem"><option value="8" selected>8 timer frem</option><option value="12">12 timer frem</option><option value="24">24 timer frem</option></select><select id="cockpit-wind-chart-metric" aria-label="Vindparameter"><option value="wind" data-kpi-term="mean">Middelvind</option><option value="gust" data-kpi-term="gust">Vindstød</option></select></div></div>
         <div class="cockpit-weather-auto-controls"><div class="cockpit-weather-auto-label"><label class="checkline"><input type="checkbox" id="cockpit-weather-auto" checked> Automatisk GPS og vejrdata</label><span id="cockpit-weather-last-update" class="small">Senest opdateret: –</span></div><button type="button" class="button compact" id="cockpit-weather-now">Opdatér nu</button></div>
         <p id="cockpit-weather-auto-status" class="small" role="status"></p>
         <svg id="cockpit-wind-chart-svg" role="img"></svg>
