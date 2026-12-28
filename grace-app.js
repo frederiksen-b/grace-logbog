@@ -2812,7 +2812,7 @@ function startWindAlert(){
 function startWindAlertRows(a){
  const rows=[];
  if(a.measuredExceeded)rows.push({source:term('measured'),value:'10-minutters '+term('mean').toLowerCase()+': '+unit1(a.measured,'m/s'),limit:unit1(a.measuredLimit,'m/s')});
- if(a.forecastExceeded)rows.push({source:term('forecast'),value:term('forecastPeakMean').toLowerCase()+': '+unit1(a.peak.wind,'m/s')+' kl. '+GraceLog.danishLocalTime(a.peak.at).slice(11),limit:unit1(a.forecastLimit,'m/s')});
+ if(a.forecastExceeded)rows.push({source:term('forecast'),value:term('forecastPeakMean').charAt(0).toUpperCase()+term('forecastPeakMean').slice(1).toLowerCase()+': '+unit1(a.peak.wind,'m/s')+' kl. '+GraceLog.danishLocalTime(a.peak.at).slice(11),limit:unit1(a.forecastLimit,'m/s')});
  return rows;
 }
 function startWindAlertLines(a){
@@ -7227,7 +7227,7 @@ function windAlarmRow(reading){
  const measured=reading.source==='measured';
  const source=measured?term('measured'):term('forecast')+(reading.source==='departure'?' ved afgang':' opdateret');
  const type=measured?'10-minutters '+term('mean').toLowerCase():term('forecastPeakMean').toLowerCase();
- return {source,value:type+': '+unit1(reading.value,'m/s')+' · '+GraceDmi.localTime(new Date(reading.at).toISOString())+(reading.place?' · '+routeDisplayName(reading.place):''),limit:unit1(reading.limit,'m/s')};
+ return {source,value:type.charAt(0).toUpperCase()+type.slice(1)+': '+unit1(reading.value,'m/s')+' · '+GraceDmi.localTime(new Date(reading.at).toISOString())+(reading.place?' · '+routeDisplayName(reading.place):''),limit:unit1(reading.limit,'m/s')};
 }
 async function sendPhoneWindAlarm(trip,rows,title='Vindgrænse overskredet'){
  if(!phoneWindAlarmSupported()||window.Notification.permission!=='granted')return;
@@ -7256,16 +7256,23 @@ function checkCockpitWindAlarm(trip,snapshot,actual,now=Date.now(),manual=false)
  const show=(title,rows,status)=>{ $('cockpit-wind-alarm-title').textContent=title;host.dataset.alertStatus=status;host.replaceChildren(startWindAlertTable(rows,true));if(!dialog.open)dialog.showModal();void sendPhoneWindAlarm(trip,rows,title);};
  if(manual){
   cockpitWindAlarmRows.clear();
+  const exceeded=readings.filter(r=>r.value>r.limit);
+  if(exceeded.length||visibility.active||thunder.active){
+   for(const reading of exceeded)cockpitWindAlarmRows.set(reading.source,windAlarmRow(reading));
+   if(visibility.active)cockpitWindAlarmRows.set('visibility',visRow);
+   if(thunder.active)cockpitWindAlarmRows.set('thunder',thunderRow);
+   show('Alarmtest: vejrgrænse overskredet',[...cockpitWindAlarmRows.values()],'exceeded');
+   return;
+  }
   const liveDeparture=departure&&departure.kind!=='archive'&&departure.rows.some(r=>r.at>=now);
   const required=[...(liveDeparture?['departure']:[]),'forecast','measured'];
   const rows=required.map(source=>{const reading=readings.find(r=>r.source===source);return reading?windAlarmRow(reading):{source:source==='measured'?term('measured'):term('forecast')+(source==='departure'?' ved afgang':' opdateret'),value:'Data mangler eller er for gamle',limit:unit1(source==='measured'?(settings.windAlertMeasured??GraceLog.windAlertDefaults.measured):(settings.windAlertForecast??GraceLog.windAlertDefaults.forecast),'m/s')};});
   const currentHours=(snapshot?.rows??[]).filter(r=>r.at>=now&&r.at<=now+8*3600000);
   const completeWind=currentHours.length===8&&currentHours.every(r=>Number.isFinite(r.wind));
-  const windHigh=readings.some(r=>r.value>r.limit),alert=windHigh||visibility.active||thunder.active;
   const complete=required.every(source=>readings.some(r=>r.source===source))&&completeWind&&visibility.complete&&thunder.complete&&(!liveDeparture||departure.rows.filter(r=>r.at>=now&&r.at<=now+8*3600000).every(r=>Number.isFinite(r.wind)));
   rows.push(visRow,thunderRow);
-  if(!complete&&!alert)rows.push({source:'Datadækning',value:'Ikke alle vejrdata er tilgængelige. Ingen overskridelse fundet i de tilgængelige data.',limit:'–'});
-  show(alert?'Alarmtest: vejrgrænse overskredet':complete?'Alarmtest: inden for dine grænser':'Alarmtest: manglende vejrdata',rows,alert?'exceeded':complete?'clear':'unknown');
+  if(!complete)rows.push({source:'Datadækning',value:'Ikke alle vejrdata er tilgængelige. Ingen overskridelse fundet i de tilgængelige data.',limit:'–'});
+  show(complete?'Alarmtest: inden for dine grænser':'Alarmtest: manglende vejrdata',rows,complete?'clear':'unknown');
   return;
  }
  if(!triggered.length&&!visResult.triggered&&!thunderResult.triggered)return;

@@ -281,7 +281,7 @@ const eventually=async (fn,msg,timeout=20000)=>{
   const cols=await evaluate(`(()=>{const t=document.querySelector('#start-wind-alert .start-wind-alert-table');return [...t.querySelectorAll('tbody tr')].map(tr=>[...tr.cells].map(td=>td.textContent));})()`);
   assert.equal(cols.length,2);assert.equal(cols[0].length,3);assert.equal(cols[1].length,3);
   assert.match(cols[0][0],/DMI-måling/);assert.ok(cols[0][1].includes('10-minutters middelvind: 7,2 m/s'));assert.equal(cols[0][2],'7,1 m/s');
-  assert.match(cols[1][0],/DMI-vejrudsigt/);assert.ok(cols[1][1].includes('højeste forventede middelvind: 7,3 m/s kl.'));assert.equal(cols[1][2],'7,0 m/s');
+  assert.match(cols[1][0],/DMI-vejrudsigt/);assert.ok(cols[1][1].includes('Højeste forventede middelvind: 7,3 m/s kl.'));assert.equal(cols[1][2],'7,0 m/s');
   await call('Emulation.setDeviceMetricsOverride',{width:320,height:740,deviceScaleFactor:1,mobile:true});
   assert.ok(await evaluate(`(()=>{const t=document.querySelector('#start-wind-alert .start-wind-alert-table'),box=t.closest('.start-wind-alert');return t.getBoundingClientRect().right<=box.getBoundingClientRect().right+1&&[...t.querySelectorAll('th,td')].every(c=>c.scrollWidth<=c.clientWidth+1);})()`),'Wind warning columns overflow mobile viewport');
   await call('Emulation.setDeviceMetricsOverride',{width:1440,height:900,deviceScaleFactor:1,mobile:false});
@@ -545,6 +545,9 @@ const eventually=async (fn,msg,timeout=20000)=>{
   await evaluate('document.querySelector("#cockpit-alarm-test").click()');
   await eventually(()=>evaluate('window.visCalls>=2 && !document.querySelector("#cockpit-alarm-test").disabled && document.querySelector("#cockpit-wind-alarm-dialog").open'),'Forced test must show even during continuous low visibility');
   assert.equal(await evaluate('document.querySelector("#cockpit-wind-alarm-rows").dataset.alertStatus'),'exceeded');
+  assert.equal(await evaluate('document.querySelectorAll("#cockpit-wind-alarm-rows tbody tr").length'),1,'Only the active visibility alarm should be shown');
+  assert.match(await evaluate('document.querySelector("#cockpit-wind-alarm-rows").textContent'),/800 m/);
+  assert.doesNotMatch(await evaluate('document.querySelector("#cockpit-wind-alarm-rows").textContent'),/Ingen torden|middelvind/);
   await evaluate('document.querySelector("#cockpit-wind-alarm-dismiss").click();window.visibilityValue=5000;document.querySelector("#cockpit-alarm-test").click()');
   await eventually(()=>evaluate('window.visCalls>=3 && !document.querySelector("#cockpit-alarm-test").disabled && document.querySelector("#cockpit-wind-alarm-dialog").open'),'Forced clear test');
   assert.equal(await evaluate('document.querySelector("#cockpit-wind-alarm-rows").dataset.alertStatus'),'clear');
@@ -558,6 +561,12 @@ const eventually=async (fn,msg,timeout=20000)=>{
   await eventually(()=>evaluate('window.visCalls>=6 && !document.querySelector("#cockpit-weather-now").disabled && document.querySelector("#cockpit-wind-alarm-dialog").open'),'Thunderstorm forecast must alarm');
   assert.match(await evaluate('document.querySelector("#cockpit-wind-alarm-title").textContent'),/torden/);
   assert.match(await evaluate('document.querySelector("#cockpit-wind-alarm-rows").textContent'),/Torden varslet/);
+  await evaluate('document.querySelector("#cockpit-wind-alarm-dismiss").click();window.fogCode=0;window.alarmSpeed=9;document.querySelector("#cockpit-alarm-test").click()');
+  await eventually(()=>evaluate('window.visCalls>=7 && !document.querySelector("#cockpit-alarm-test").disabled && document.querySelector("#cockpit-wind-alarm-dialog").open'),'Manual wind-only alarm');
+  assert.equal(await evaluate('document.querySelector("#cockpit-wind-alarm-rows").dataset.alertStatus'),'exceeded');
+  assert.equal(await evaluate('document.querySelectorAll("#cockpit-wind-alarm-rows tbody tr").length'),2,'Only the two exceeded wind readings should appear (departure forecast remains below threshold)');
+  assert.match(await evaluate('document.querySelector("#cockpit-wind-alarm-rows").textContent'),/Højeste forventede middelvind/);
+  assert.doesNotMatch(await evaluate('document.querySelector("#cockpit-wind-alarm-rows").textContent'),/sigtbarhed|torden|5\.000 m/);
   await evaluate(`(()=>{document.querySelector('#cockpit-wind-alarm-dismiss').click();document.querySelector('#cockpit-forecast-close').click();const sel=document.querySelector('#cockpit-wind-chart-metric');sel.value='wind';sel.dispatchEvent(new Event('change',{bubbles:true}));})()`);
   console.log('PASS visibility thresholds, fog codes, forced green/red/unknown alarms, and threshold chart lines');
   await call('Emulation.setDeviceMetricsOverride',{width:390,height:844,deviceScaleFactor:1,mobile:true});
