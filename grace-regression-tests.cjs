@@ -84,11 +84,19 @@ if(process.argv.includes('--clock')){
  const gust=G.addUnderwayDmiGust([], {gust:gustReading});
  assert.equal(gust[0].value,12.4);assert.equal(G.addUnderwayDmiGust(gust,{gust:{...gustReading,distanceKm:9}})[0].distanceKm,4);
  assert.equal(G.addUnderwayDmiWind(readings,{speed:null,gust:gustReading})[0].value,7.2);
- const forecast={capturedAt:now,rows:[{at:now+3600000}]};
- assert.equal(G.localForecastNeedsRefresh(forecast,now+1799999,5.5),false);
- assert.equal(G.localForecastNeedsRefresh(forecast,now+1800000,0),true);
- assert.equal(G.localForecastNeedsRefresh(forecast,now,5.556),true);
- assert.equal(G.localForecastNeedsRefresh(null,now,0),true);
+ const departure={port:'A',rows:[{at:now-1,wind:100},{at:now+3600000,wind:8},{at:now+9*3600000,wind:100}]};
+ const updated={port:'B',rows:[{at:now+3600000,wind:9,gust:20}]};
+ const alarmReadings=G.underwayWindAlertReadings(departure,updated,reading,{},now);
+ assert.deepEqual(Array.from(alarmReadings,r=>r.source),['departure','forecast','measured']);
+ assert.deepEqual(Array.from(alarmReadings,r=>r.value),[8,9,7.2]);
+ let alarmState=G.advanceUnderwayWindAlert({},alarmReadings);assert.equal(alarmState.triggered.length,3);
+ alarmState=G.advanceUnderwayWindAlert(alarmState.states,alarmReadings);assert.equal(alarmState.triggered.length,0);
+ alarmState=G.advanceUnderwayWindAlert(alarmState.states,[]);assert.equal(alarmState.triggered.length,0);
+ alarmState=G.advanceUnderwayWindAlert(alarmState.states,alarmReadings);assert.equal(alarmState.triggered.length,0);
+ alarmState=G.advanceUnderwayWindAlert(alarmState.states,alarmReadings.map(r=>({...r,value:r.limit})));assert.equal(alarmState.triggered.length,0);
+ alarmState=G.advanceUnderwayWindAlert(alarmState.states,alarmReadings);assert.equal(alarmState.triggered.length,3);
+ const gustOnly=G.underwayWindAlertReadings(null,{rows:[{at:now+3600000,wind:5,gust:50}]},{speed:4,observedAt:reading.observedAt,gust:{value:50}}, {},now);
+ assert.equal(G.advanceUnderwayWindAlert({},gustOnly).triggered.length,0);
  const dmiEnv={URLSearchParams,Date,Intl,Math,Number,DOMException,fetch:async url=>{
   const u=new URL(url),parameter=u.searchParams.get('parameterId');
   if(u.pathname.includes('/station/'))return {ok:true,json:async()=>({features:[{properties:{stationId:'A',name:'Nær station'}}]})};
@@ -149,7 +157,7 @@ if(process.argv.includes('--clock')){
  assert.equal(bias(NaN),'–');
  // The unchanged sync consumer's historical module URL resolves to the current offline asset.
  let dependencyResult;handlers.fetch({request:{method:'GET',mode:'cors',url:scope+'grace-register-sync.mjs?v=20261228-100'},respondWith:p=>dependencyResult=p});
- assert.equal(await dependencyResult,cache);assert.match(fetches.at(-1),/grace-register-sync\.mjs\?v=20261228-116/);
+ assert.equal(await dependencyResult,cache);assert.match(fetches.at(-1),/grace-register-sync\.mjs\?v=20261228-117/);
  console.log('PASS consistent forecast deviation wording and retained register-module offline dependency');
  // Use identical historical records for chart counts and voyage drill-down.
  const histogramContext={GraceLog:G};vm.createContext(histogramContext);

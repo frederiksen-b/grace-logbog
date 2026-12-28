@@ -7190,11 +7190,64 @@ function lastCockpitWeatherSuccess(trip){
  const forecastAt=trip.underwayForecast?.capturedAt;
  return Number.isFinite(forecastAt)&&forecastAt>0&&forecastAt<=Date.now()?forecastAt:null;
 }
-function recordCockpitWeatherSuccess(trip){
- const at=Date.now();cockpitWeatherAuto.weatherAt=at;
+function recordCockpitWeatherSuccess(trip,at=Date.now()){
+ cockpitWeatherAuto.weatherAt=at;
  try{localStorage.setItem(cockpitWeatherSuccessKey,JSON.stringify({tripId:trip.id,at}));}catch{}
 }
 const cockpitRefreshInterval=10*60000;
+const cockpitWindAlarmKey='Grace.Companion.CockpitWindAlarm.v1';
+let cockpitWindAlarmState={},cockpitWindAlarmRows=new Map(),cockpitPhoneAlarmError='';
+function resetCockpitWindAlarm(trip){
+ cockpitWindAlarmState={};cockpitWindAlarmRows.clear();
+ const dialog=$('cockpit-wind-alarm-dialog');if(dialog.open)dialog.close();
+ try{const saved=JSON.parse(localStorage.getItem(cockpitWindAlarmKey)||'null');if(trip&&saved?.tripId===trip.id&&saved.states)cockpitWindAlarmState=saved.states;}catch{}
+}
+function phoneWindAlarmSupported(){return typeof window.Notification!=='undefined'&&typeof navigator.serviceWorker?.getRegistration==='function';}
+function renderPhoneWindAlarm(){
+ const button=$('cockpit-phone-alarm-enable'),status=$('cockpit-phone-alarm-status'),supported=phoneWindAlarmSupported();
+ const permission=supported?window.Notification.permission:'unsupported';
+ button.hidden=permission==='granted'||permission==='unsupported'||permission==='denied';
+ status.textContent=cockpitPhoneAlarmError||(permission==='granted'?'Telefonnotifikationer er aktiveret.':permission==='denied'?'Telefonnotifikationer er blokeret. Tillad dem i telefonens indstillinger.':permission==='unsupported'?'Telefonnotifikationer er ikke tilgængelige her. På iPhone: føj appen til hjemmeskærmen og åbn den derfra.':'');
+}
+async function enablePhoneWindAlarm(){
+ if(!phoneWindAlarmSupported())return;
+ try{await window.Notification.requestPermission();cockpitPhoneAlarmError='';}
+ catch{cockpitPhoneAlarmError='Telefonnotifikationer kunne ikke aktiveres.';}
+ renderPhoneWindAlarm();
+}
+function windAlarmRow(reading){
+ const measured=reading.source==='measured';
+ const source=measured?term('measured'):term('forecast')+(reading.source==='departure'?' ved afgang':' opdateret');
+ const type=measured?'10-minutters '+term('mean').toLowerCase():term('forecastPeakMean').toLowerCase();
+ return {source,value:type+': '+unit1(reading.value,'m/s')+' · '+GraceDmi.localTime(new Date(reading.at).toISOString())+(reading.place?' · '+routeDisplayName(reading.place):''),limit:unit1(reading.limit,'m/s')};
+}
+async function sendPhoneWindAlarm(trip,rows){
+ if(!phoneWindAlarmSupported()||window.Notification.permission!=='granted')return;
+ try{
+  const registration=await navigator.serviceWorker.getRegistration();
+  if(!registration||typeof registration.showNotification!=='function')throw Error('Notifikation ikke tilgængelig');
+  if(activeQuickTrip()?.id!==trip.id)return;
+  await registration.showNotification('Grace · Vindgrænse overskredet',{body:rows.map(row=>row.source+': '+row.value+' · grænse '+row.limit).join('\n'),icon:'./ikon-192.png',tag:'grace-wind-alert-'+trip.id});
+  cockpitPhoneAlarmError='';
+ }catch{cockpitPhoneAlarmError='Telefonnotifikationen kunne ikke leveres. Alarmen vises i appen.';}
+ renderPhoneWindAlarm();
+}
+function checkCockpitWindAlarm(trip,snapshot,actual,now=Date.now()){
+ const departure=trip.originalDepartureForecast??(trip.departureForecast?.kind==='archive'?null:trip.departureForecast);
+ const readings=GraceLog.underwayWindAlertReadings(departure,snapshot,actual,getLogSettings(),now);
+ const {states,triggered}=GraceLog.advanceUnderwayWindAlert(cockpitWindAlarmState,readings);
+ cockpitWindAlarmState=states;
+ try{localStorage.setItem(cockpitWindAlarmKey,JSON.stringify({tripId:trip.id,states}));}catch{}
+ if(!triggered.length)return;
+ const dialog=$('cockpit-wind-alarm-dialog');
+ if(!dialog.open)cockpitWindAlarmRows.clear();
+ for(const reading of triggered)cockpitWindAlarmRows.set(reading.source,windAlarmRow(reading));
+ $('cockpit-wind-alarm-rows').replaceChildren(startWindAlertTable([...cockpitWindAlarmRows.values()]));
+ if(!dialog.open)dialog.showModal();
+ void sendPhoneWindAlarm(trip,triggered.map(windAlarmRow));
+}
+$('cockpit-phone-alarm-enable').addEventListener('click',enablePhoneWindAlarm);
+$('cockpit-wind-alarm-dismiss').addEventListener('click',()=>$('cockpit-wind-alarm-dialog').close());
 function setCockpitWeatherStatus(message){
  cockpitWeatherAuto.status=message;$('cockpit-forecast-status').textContent=message;
  renderCockpitWeatherAutoStatus();
@@ -7206,11 +7259,13 @@ function renderCockpitWeatherAutoStatus(){
  const note=$('cockpit-weather-auto-status');
  note.textContent=(!cockpitAutoEnabled?'Automatisk opdatering sat på pause. ':cockpitWeatherAuto.denied?'Automatisk GPS-opslag afventer placeringstilladelse. ':'Automatisk opdatering hvert 10. minut. ')+(cockpitWeatherAuto.status||'')+(cockpitWeatherAuto.positionAt?' · Seneste GPS-opslag '+GraceDmi.localTime(new Date(cockpitWeatherAuto.positionAt).toISOString()):'');
  $('cockpit-weather-now').disabled=!!cockpitForecastRequest;
+ renderPhoneWindAlarm();
 }
 function resetCockpitWeatherTrip(trip){
  const id=trip?.id??null;if(cockpitWeatherAuto.tripId===id)return;
  if(cockpitForecastRequest){cockpitForecastRequest.abort('trip-changed');cockpitForecastRequest=null;}
  Object.assign(cockpitWeatherAuto,{tripId:id,lastAttempt:0,denied:false,status:'',positionAt:null,weatherAt:lastCockpitWeatherSuccess(trip),extendedForecast:null});
+ resetCockpitWindAlarm(trip);
  $('cockpit-wind-chart-horizon').value='8';
  renderCockpitWeatherAutoStatus();
 }
@@ -7369,14 +7424,12 @@ async function refreshCockpitForecast(useGps,{automatic=false}={}){
   const location=useGps?await cockpitGpsPosition():forecastAtLastPlace(trip);
   if(!current())return;
   if(useGps){cockpitWeatherAuto.denied=false;cockpitWeatherAuto.positionAt=location.timestamp;}
-  const existing=cockpitForecastOf(trip),distance=existing?.requested?GraceDmi.km(existing.requested,location.pos):null;
-  const refreshForecast=!automatic||GraceLog.localForecastNeedsRefresh(existing,Date.now(),distance);
-  setCockpitWeatherStatus(refreshForecast?'Henter lokal vejrudsigt og DMI-målinger…':'Henter lokale DMI-målinger; vejrudsigten er stadig aktuel.');
+  setCockpitWeatherStatus('Henter lokal vejrudsigt og DMI-målinger…');
   timer=setTimeout(()=>controller.abort('timeout'),25000);
-  const [forecast,observed]=await Promise.allSettled([refreshForecast?fetchLiveForecast(location.port,location.pos,controller.signal,24):Promise.resolve(null),GraceDmi.observeCurrentWind(location.pos,controller.signal,Date.now(),{direction:false})]);
+  const [forecast,observed]=await Promise.allSettled([fetchLiveForecast(location.port,location.pos,controller.signal,24),GraceDmi.observeCurrentWind(location.pos,controller.signal,Date.now(),{direction:false})]);
   if(!current())return;
   const snapshot=forecast.status==='fulfilled'?forecast.value?.snapshot:null,actual=observed.status==='fulfilled'?observed.value:null;
-  const messages=[refreshForecast?snapshot?'Vejrudsigt opdateret.':'Vejrudsigt kunne ikke opdateres.':'Vejrudsigt stadig aktuel.',Number.isFinite(actual?.speed)?'Middelvind hentet.':(actual?.meanReason||observed.reason?.meanReason||'Ingen ny DMI-middelvind.'),actual?.gust?'Vindstød hentet.':'Ingen nye DMI-vindstød.'];
+  const messages=[snapshot?'Vejrudsigt opdateret.':'Vejrudsigt kunne ikke opdateres.',Number.isFinite(actual?.speed)?'Middelvind hentet.':(actual?.meanReason||observed.reason?.meanReason||'Ingen ny DMI-middelvind.'),actual?.gust?'Vindstød hentet.':'Ingen nye DMI-vindstød.'];
   let changed=false;
   entries=entries.map(e=>{
    if(e.id!==trip.id)return e;
@@ -7385,7 +7438,7 @@ async function refreshCockpitForecast(useGps,{automatic=false}={}){
    if(!snapshot&&!windChanged&&!gustChanged)return e;
    changed=true;return {...e,...(snapshot?{underwayForecast:snapshot}:{}),...(windChanged?{underwayDmiWind:wind}:{}),...(gustChanged?{underwayDmiGust:gust}:{}),updatedAt:new Date().toISOString()};
   });
-  const saved=!changed||await persist();if(current()){if(snapshot)cockpitWeatherAuto.extendedForecast={...snapshot,rows:forecast.value.extendedRows};if(snapshot||Number.isFinite(actual?.speed)||Number.isFinite(actual?.gust?.value))recordCockpitWeatherSuccess(trip);setCockpitWeatherStatus(messages.join(' ')+(saved?'':' Kun gemt i denne session.'));}
+  const saved=!changed||await persist();if(current()){if(snapshot)cockpitWeatherAuto.extendedForecast={...snapshot,rows:forecast.value.extendedRows};if(snapshot||Number.isFinite(actual?.speed)||Number.isFinite(actual?.gust?.value))recordCockpitWeatherSuccess(trip,snapshot?.capturedAt??Date.now());setCockpitWeatherStatus(messages.join(' ')+(saved?'':' Kun gemt i denne session.'));checkCockpitWindAlarm(trip,snapshot,actual);}
  }catch(error){
   if(current()){
    if(useGps&&!timer&&error?.code===1)cockpitWeatherAuto.denied=true;

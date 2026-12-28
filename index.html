@@ -9,7 +9,7 @@
 <link rel="manifest" href="./app.webmanifest">
 <link rel="apple-touch-icon" href="./ikon-192.png">
 <meta name="theme-color" content="#082e46">
-<link rel="stylesheet" href="./grace.css?v=20261228-116">
+<link rel="stylesheet" href="./grace.css?v=20261228-117">
 </head>
 <body>
 <div class="shell" id="app-shell">
@@ -38,7 +38,7 @@
     <button type="button" data-view="data"><span class="nav-icon" aria-hidden="true">⇩</span><span id="backup-nav-alert" class="backup-nav-alert" aria-label="Sikkerhedskopi anbefales" title="Sikkerhedskopi anbefales" hidden>!</span><span class="nav-label">Sikkerhedskopiering</span></button>
     <button type="button" data-view="help"><span class="nav-icon" aria-hidden="true">ⓘ</span> <span class="nav-label">Om appen</span></button>
   </nav>
-  <button type="button" class="sidefoot" id="sidebar-update" title="Søg efter en opdatering"><strong id="sidebar-companion" data-app-name>Grace Companion</strong><span class="offline"><span>Version <span id="app-version">3.9.19</span></span></span></button>
+  <button type="button" class="sidefoot" id="sidebar-update" title="Søg efter en opdatering"><strong id="sidebar-companion" data-app-name>Grace Companion</strong><span class="offline"><span>Version <span id="app-version">3.9.20</span></span></span></button>
 </aside>
 <main>
   <div id="storage-warning" class="notice error" role="alert" hidden></div>
@@ -68,9 +68,10 @@
         <div class="panel-top"><h2 id="cockpit-wind-chart-title">Vind under sejladsen</h2><div class="cockpit-wind-chart-options"><select id="cockpit-wind-chart-horizon" aria-label="Vis timer frem"><option value="8" selected>8 timer frem</option><option value="12">12 timer frem</option><option value="24">24 timer frem</option></select><select id="cockpit-wind-chart-metric" aria-label="Vindparameter"><option value="wind" data-kpi-term="mean">Middelvind</option><option value="gust" data-kpi-term="gust">Vindstød</option></select></div></div>
         <div class="cockpit-weather-auto-controls"><div class="cockpit-weather-auto-label"><label class="checkline"><input type="checkbox" id="cockpit-weather-auto" checked> Automatisk GPS og vejrdata</label><span id="cockpit-weather-last-update">Senest opdateret: –</span></div><button type="button" class="button compact" id="cockpit-weather-now">Opdatér nu</button></div>
         <p id="cockpit-weather-auto-status" class="small" role="status"></p>
+        <div class="cockpit-phone-alarm"><button type="button" class="button compact" id="cockpit-phone-alarm-enable" hidden>Aktivér telefonnotifikationer</button><span id="cockpit-phone-alarm-status" class="small" role="status"></span></div>
         <svg id="cockpit-wind-chart-svg" role="img"></svg>
         <div id="cockpit-wind-chart-sources" class="small"></div>
-        <p class="small">Stiplede linjer med åbne firkanter er vejrudsigter; fyldte cirkler er faktiske målinger. DMI-stationer måler ikke nødvendigvis vinden ombord. GPS-opslag sker kun under en aktiv sejlads, mens appen er synlig; vejrudsigten opdateres efter 30 min. eller 3 sømils bevægelse.</p>
+        <p class="small">Stiplede linjer med åbne firkanter er vejrudsigter; fyldte cirkler er faktiske målinger. DMI-stationer måler ikke nødvendigvis vinden ombord. GPS, DMI-målinger og opdateret vejrudsigt hentes sammen hvert 10. minut, mens appen er synlig under en aktiv sejlads. Vindalarmer kontrolleres ved opslag; alarmer kan ikke garanteres, når telefonen er låst eller appen er i baggrunden.</p>
       </section>
       <section class="panel cockpit-forecast" id="cockpit-forecast-panel" aria-labelledby="cockpit-forecast-title" hidden>
         <div class="panel-top"><div class="cockpit-forecast-heading"><h2 id="cockpit-forecast-title" tabindex="-1">Vejrudsigt under sejlads</h2><span id="cockpit-forecast-last-update">Senest opdateret: –</span></div><button type="button" class="button compact" id="cockpit-forecast-close" data-en="Close weather data">Luk vejrdata</button></div>
@@ -773,7 +774,7 @@
     </article>
     <article class="panel guide-card" id="about-updates">
       <h2 class="guide-icon-heading"><span class="guide-icon" aria-hidden="true">↻︎</span>Appopdateringer</h2>
-      <dl class="release-info"><div><dt  data-en="Installed version">Installeret version</dt><dd id="update-installed">3.9.19</dd></div><div><dt  data-en="Latest available version">Seneste tilgængelige version</dt><dd id="update-latest">Søg efter opdatering</dd></div><div><dt  data-en="Release date">Udgivelsesdato</dt><dd id="update-release-date">28.12.2026</dd></div></dl><button type="button" class="button" id="app-update-check">Søg efter opdatering</button>
+      <dl class="release-info"><div><dt  data-en="Installed version">Installeret version</dt><dd id="update-installed">3.9.20</dd></div><div><dt  data-en="Latest available version">Seneste tilgængelige version</dt><dd id="update-latest">Søg efter opdatering</dd></div><div><dt  data-en="Release date">Udgivelsesdato</dt><dd id="update-release-date">28.12.2026</dd></div></dl><button type="button" class="button" id="app-update-check">Søg efter opdatering</button>
       <button type="button" class="button primary" id="app-update-apply" hidden>Opdatér nu</button>
       <p class="small" id="app-update-status" role="status" hidden></p>
     </article>
@@ -859,6 +860,11 @@ service cloud.firestore {
 
 <input type="file" id="gpx-file" accept=".gpx,application/gpx+xml,application/xml,text/xml" hidden>
 <dialog id="gpx-dialog" aria-labelledby="gpx-title"><div class="modal-head"><h2 id="gpx-title" data-en="Import GPX track">Importér GPX-spor</h2></div><div class="modal-body"><p id="gpx-result" role="status" style="white-space:pre-line"></p><p class="small" data-en="Distance is calculated from trackpoints, without joining separate segments. Review the route and times before saving. Port names and maximum speed are not inferred.">Distance beregnes ud fra sporpunkterne uden at forbinde separate segmenter. Kontrollér rute og tider før gemning. Havne og maksimal fart udledes ikke automatisk.</p></div><div class="modal-foot"><button type="button" class="button" id="gpx-cancel">Annuller</button><button type="button" class="button primary" id="gpx-apply" data-en="Use in new voyage" disabled>Brug i ny sejlads</button></div></dialog>
+<dialog id="cockpit-wind-alarm-dialog" aria-labelledby="cockpit-wind-alarm-title">
+  <div class="modal-head"><h2 id="cockpit-wind-alarm-title">Vindgrænse overskredet</h2></div>
+  <div class="modal-body"><div class="start-wind-alert wind-limit-exceeded" id="cockpit-wind-alarm-rows"></div><p class="small">Dine personlige middelvindsgrænser · ikke en vurdering af, om sejladsen er sikker.</p></div>
+  <div class="modal-foot"><button type="button" class="button primary" id="cockpit-wind-alarm-dismiss">Kvittér alarm</button></div>
+</dialog>
 <dialog id="trip-dialog" aria-labelledby="form-title">
   <form id="trip-form">
     <div class="modal-head" id="trip-form-head"><div><h2 id="form-title">Ny sejlads</h2><p class="small" id="trip-form-subtitle">Udfyld felter med *. Brug 'Tab' eller 'Enter' til næste felt.</p></div><button type="button" class="button ghost close" id="close-form" aria-label="Luk">×</button></div>
@@ -1131,22 +1137,22 @@ service cloud.firestore {
   <form method="dialog" class="modal-foot"><button type="submit" class="button primary" autofocus>OK</button></form>
 </dialog>
 <dialog id="settings-unsaved-dialog" aria-labelledby="settings-unsaved-title"><div class="modal-head"><h2 id="settings-unsaved-title" data-en="Unsaved settings">Ikke-gemte indstillinger</h2></div><div class="settings-unsaved-body"><p data-en="You have changed one or more settings. Would you like to save them before leaving?">Du har ændret en eller flere indstillinger. Vil du gemme dem, inden du forlader siden?</p></div><div class="modal-foot settings-unsaved-actions"><button type="button" class="button primary" id="settings-save-leave" data-en="Save and continue">Gem og fortsæt</button><button type="button" class="button" id="settings-discard-leave" data-en="Continue without saving">Fortsæt uden at gemme</button><button type="button" class="button" id="settings-stay" data-en="Stay in settings">Bliv i Indstillinger</button></div></dialog>
-<script src="./grace-preferences.js?v=20261228-116"></script>
-<script id="vessel-identity" src="./vessel-identity.js?v=20261228-116"></script>
-<script id="grace-core" src="./grace-core.js?v=20261228-116"></script>
-<script id="grace-dmi" src="./grace-dmi.js?v=20261228-116"></script>
-<script id="grace-ports" src="./grace-ports.js?v=20261228-116"></script>
-<script src="./grace-storage.js?v=20261228-116"></script>
-<script src="./grace-map-data.js?v=20261228-116"></script>
-<script src="./grace-gpx.js?v=20261228-116"></script>
-<script src="./grace-local-work.js?v=20261228-116"></script>
-<script src="./grace-insights.js?v=20261228-116"></script>
-<script src="./grace-maintenance.js?v=20261228-116"></script>
-<script src="./grace-primary.js?v=20261228-116"></script>
-<script id="grace-app" src="./grace-app.js?v=20261228-116"></script>
-<script id="grace-trim" src="./grace-trim.js?v=20261228-116"></script>
-<script id="grace-calendar" src="./grace-calendar.js?v=20261228-116"></script>
-<script src="./webapp.js?v=20261228-116" defer></script>
-<script type="module" src="./trip-sync.mjs?v=20261228-116"></script>
+<script src="./grace-preferences.js?v=20261228-117"></script>
+<script id="vessel-identity" src="./vessel-identity.js?v=20261228-117"></script>
+<script id="grace-core" src="./grace-core.js?v=20261228-117"></script>
+<script id="grace-dmi" src="./grace-dmi.js?v=20261228-117"></script>
+<script id="grace-ports" src="./grace-ports.js?v=20261228-117"></script>
+<script src="./grace-storage.js?v=20261228-117"></script>
+<script src="./grace-map-data.js?v=20261228-117"></script>
+<script src="./grace-gpx.js?v=20261228-117"></script>
+<script src="./grace-local-work.js?v=20261228-117"></script>
+<script src="./grace-insights.js?v=20261228-117"></script>
+<script src="./grace-maintenance.js?v=20261228-117"></script>
+<script src="./grace-primary.js?v=20261228-117"></script>
+<script id="grace-app" src="./grace-app.js?v=20261228-117"></script>
+<script id="grace-trim" src="./grace-trim.js?v=20261228-117"></script>
+<script id="grace-calendar" src="./grace-calendar.js?v=20261228-117"></script>
+<script src="./webapp.js?v=20261228-117" defer></script>
+<script type="module" src="./trip-sync.mjs?v=20261228-117"></script>
 </body>
 </html>
