@@ -15,6 +15,7 @@ const server=http.createServer((req,res)=>{
  res.writeHead(200,{'Content-Type':types[path.extname(file)]||'application/octet-stream','Cache-Control':'no-cache'});
  fs.createReadStream(file).pipe(res);
 });
+const drillServer=http.createServer(server.listeners("request")[0]);
 const eventually=async (fn,msg,timeout=20000)=>{
  const deadline=Date.now()+timeout;
  let error;
@@ -155,6 +156,40 @@ const eventually=async (fn,msg,timeout=20000)=>{
   await evaluate('window.dispatchEvent(new Event("beforeprint"))');
   assert.equal(await evaluate('document.querySelectorAll("#print-details article").length'),48,'Printing must still show all matching voyages');
   await evaluate('window.dispatchEvent(new Event("afterprint"))');}
+  // Dedicated origin with a normally migrated test logbook, including observed and forecast wind.
+  await new Promise(resolve=>drillServer.listen(0,'127.0.0.1',resolve));
+  const fixture=(id,date,mean,forecast)=>{
+    const depart=date+'T10:00',arrive=date+'T12:00',at=Date.parse(date+'T08:00:00Z'),pos={lat:55.72,lon:11.76};
+    return {id,from:'Holbæk Marina',to:'Roskilde Marina',depart,arrive,harbourPosition:pos,
+      createdAt:new Date(at).toISOString(),updatedAt:new Date(at).toISOString(),
+      windHistory:{source:'DMI Climate Data',stationId:'A',stationName:'Teststation',depart,arrive,points:[0,1].map(i=>({from:new Date(at+i*3600000).toISOString(),to:new Date(at+(i+1)*3600000).toISOString(),mean,peak:mean+1,gust:mean+2}))},
+      departureForecast:{model:'dmi_harmonie_arome_europe',port:'Holbæk Marina',requested:pos,capturedAt:at-60000,rows:Array.from({length:8},(_,i)=>({at:at+i*3600000,wind:forecast,gust:forecast+2,direction:180,temperature:7,rain:0,weather:1}))}
+    };
+  };
+  const drillSeed={...qualitySeed,entries:[fixture('chart-a','2026-07-12',3.2,5.1),fixture('chart-b','2026-07-13',3.7,7.2),fixture('chart-c','2026-07-14',7.4,5.5)]};
+  const drillScript=await call('Page.addScriptToEvaluateOnNewDocument',{source:'if(location.search==="?wind-drilldown=1")localStorage.setItem("Grace.Companion.Logbog.v1",'+JSON.stringify(JSON.stringify(drillSeed))+')'});
+  await call('Page.navigate',{url:'http://127.0.0.1:'+drillServer.address().port+'/?wind-drilldown=1'});
+  await eventually(()=>evaluate('document.readyState==="complete" && location.search==="?wind-drilldown=1" && !document.querySelector("#app-shell").inert && document.querySelectorAll("#trip-rows>tr").length===3'),'Wind drilldown fixture failed to initialize');
+  await call('Page.removeScriptToEvaluateOnNewDocument',{identifier:drillScript.identifier});
+  await evaluate(`(()=>{const original=window.fetch;window.fetch=async (input,init)=>{if(String(input).startsWith('https://api.open-meteo.com/v1/forecast?')){
+    const first=Math.floor(Date.now()/3600000)*3600+3600,time=Array.from({length:8},(_,i)=>first+3600*i);
+    return new Response(JSON.stringify({latitude:55.72,longitude:11.76,hourly_units:{wind_speed_10m:'m/s',wind_gusts_10m:'m/s',wind_direction_10m:'°',temperature_2m:'°C',precipitation:'mm',weather_code:'wmo code'},hourly:{time,wind_speed_10m:time.map(()=>6),wind_gusts_10m:time.map(()=>8),wind_direction_10m:time.map(()=>180),temperature_2m:time.map(()=>7),precipitation:time.map(()=>0),weather_code:time.map(()=>1)}}));
+  }return original(input,init);};document.querySelector('#quick-trip-btn').click();})()`);
+  await eventually(()=>evaluate('!document.querySelector("#forecast-refresh").disabled && document.querySelectorAll("#start-wind-history button.start-wind-bin").length===4 && !!document.querySelector("#start-wind-history .start-wind-counts button")'),'Historical wind graph or forecast missing');
+  const drilldown=await evaluate(`(()=>{
+    const from=document.querySelector('#from').value,getIds=()=>[...document.querySelectorAll('#start-wind-trips-list button')].map(b=>b.dataset.tripId);
+    const bars=[...document.querySelectorAll('#start-wind-history button.start-wind-bin:not(.historical-forecast)')];
+    const forecasts=[...document.querySelectorAll('#start-wind-history button.historical-forecast')];
+    bars[0].click();const measured=getIds();
+    document.querySelector('#start-wind-trips-list button').click();
+    const nested=document.querySelector('#detail-dialog').open&&document.querySelector('#trip-dialog').open&&document.querySelector('#start-wind-trips-dialog').open&&document.querySelector('#edit-detail').hidden&&document.querySelector('#detail-subtitle').textContent.includes('13.07.2026');
+    document.querySelector('#finish-detail').click();document.querySelector('#start-wind-trips-done').click();
+    forecasts[0].click();const forecast=getIds();document.querySelector('#start-wind-trips-done').click();
+    document.querySelector('#start-wind-history .start-wind-counts button').click();const lower=getIds();document.querySelector('#start-wind-trips-done').click();
+    return {measured,forecast,lower,nested,formPreserved:document.querySelector('#trip-dialog').open&&document.querySelector('#from').value===from};
+  })()`);
+  assert.deepEqual(drilldown,{measured:['chart-b','chart-a'],forecast:['chart-c','chart-a'],lower:['chart-b','chart-a'],nested:true,formPreserved:true});
+  console.log('PASS historic wind drilldown: matching measured/forecast bins, comparison counts and nested voyage detail without changing start form');
   await call('Page.navigate',{url:origin+'/?browser-audit-return=1'});
   await eventually(()=>evaluate('document.readyState==="complete" && location.search==="?browser-audit-return=1" && !document.querySelector("#app-shell").inert'),'Return to isolated empty test profile failed');
   // Forecast requests with simulated HTTP failure and valid model data, via the real start form.
@@ -174,35 +209,6 @@ const eventually=async (fn,msg,timeout=20000)=>{
     await evaluate('window.graceTestForecast="valid";document.querySelector("#forecast-refresh").click()');
     await eventually(()=>evaluate('!document.querySelector("#forecast-scroll").hidden && document.querySelector("#forecast-source").textContent.includes("Hentet") && !document.querySelector("#forecast-refresh").disabled'),'Valid retry did not display forecast');
     assert.match(await evaluate('document.querySelector("#start-forecast-wind").textContent'),/6,0 m\/s|6 m\/s/);
-    {
-      const drilldown=await evaluate(`(()=>{
-        const original=entries,from=document.querySelector('#from').value;
-        const fixture=(id,date,mean,forecast)=>{
-          const depart=date+'T10:00',arrive=date+'T12:00',at=GraceLog.danishUtc(depart),pos={lat:55.72,lon:11.76};
-          return GraceLog.clean({id,from:'Holbæk Marina',to:'Roskilde Marina',depart,arrive,harbourPosition:pos,
-            createdAt:new Date(at).toISOString(),updatedAt:new Date(at).toISOString(),
-            windHistory:{source:'DMI Climate Data',stationId:'A',stationName:'Teststation',depart,arrive,points:[0,1].map(i=>({from:new Date(at+i*3600000).toISOString(),to:new Date(at+(i+1)*3600000).toISOString(),mean,peak:mean+1,gust:mean+2}))},
-            departureForecast:{model:'dmi_harmonie_arome_europe',port:'Holbæk Marina',requested:pos,capturedAt:at-60000,rows:Array.from({length:8},(_,i)=>({at:at+i*3600000,wind:forecast,gust:forecast+2,direction:180,temperature:7,rain:0,weather:1}))}
-          },{imported:true});
-        };
-        entries=[fixture('chart-a','2026-07-12',3.2,5.1),fixture('chart-b','2026-07-13',3.7,7.2),fixture('chart-c','2026-07-14',7.4,5.5)];
-        const getIds=()=>[...document.querySelectorAll('#start-wind-trips-list button')].map(b=>b.dataset.tripId);
-        try{
-          renderHistoricWindComparison(forecastState.snapshot.rows);
-          const bars=[...document.querySelectorAll('#start-wind-history button.start-wind-bin:not(.historical-forecast)')];
-          const forecasts=[...document.querySelectorAll('#start-wind-history button.historical-forecast')];
-          bars[0].click();const measured=getIds();
-          document.querySelector('#start-wind-trips-list button').click();
-          const nested=document.querySelector('#detail-dialog').open&&document.querySelector('#trip-dialog').open&&document.querySelector('#start-wind-trips-dialog').open&&document.querySelector('#edit-detail').hidden&&detailId==='chart-b';
-          document.querySelector('#finish-detail').click();document.querySelector('#start-wind-trips-done').click();
-          forecasts[0].click();const forecast=getIds();document.querySelector('#start-wind-trips-done').click();
-          document.querySelector('#start-wind-history .start-wind-counts button').click();const lower=getIds();document.querySelector('#start-wind-trips-done').click();
-          return {measured,forecast,lower,nested,formPreserved:document.querySelector('#trip-dialog').open&&document.querySelector('#from').value===from};
-        }finally{entries=original;renderHistoricWindComparison(forecastState.snapshot.rows);}
-      })()`);
-      assert.deepEqual(drilldown,{measured:['chart-b','chart-a'],forecast:['chart-c','chart-a'],lower:['chart-b','chart-a'],nested:true,formPreserved:true});
-      console.log('PASS historic wind drilldown: matching measured/forecast bins, comparison counts and nested voyage detail without changing start form');
-    }
     await evaluate('window.fetch=window.originalTestFetch;document.querySelector("#cancel-form").click()');
     await eventually(()=>evaluate('!document.querySelector("#trip-dialog").open'),'Forecast test did not cancel');
     console.log('PASS live forecast rate limit, connection error, missing model data and successful retry; no voyage saved');
@@ -312,7 +318,7 @@ const eventually=async (fn,msg,timeout=20000)=>{
   assert.deepEqual(exceptions,[],'Uncaught browser errors');assert.deepEqual(localFailures,[],'Missing local assets');
   console.log('PASS real Chromium: fresh app, desktop/mobile banner, navigation, all '+count+' offline assets and offline reload');
  }finally{
-  socket?.close();child?.kill();server.close();await delay(250);
+  socket?.close();child?.kill();server.close();drillServer.close();await delay(250);
   try{fs.rmSync(profile,{recursive:true,force:true});}catch{}
  }
 })().catch(err=>{console.error(err);process.exitCode=1;});
