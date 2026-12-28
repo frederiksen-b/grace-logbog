@@ -1864,3 +1864,17 @@ button.forecast-reference::before{width:18px;height:0;border-top:2px dashed var(
 }
 
 @media screen{:root[data-display=night] .note-kind{color:var(--blueDark)}}
+
+/* Historic wind chart drill-down: retain the original graph dimensions. */
+.start-wind-plot button.start-wind-bin{border:0;padding:0;min-height:0;min-width:0;display:block;position:relative}
+.start-wind-plot button.start-wind-bin:hover{filter:brightness(1.16)}
+.start-wind-plot button.start-wind-bin:focus-visible{outline-offset:1px;z-index:2}
+.start-wind-counts>button.start-wind-count{border:0;padding:3px 6px;border-radius:4px;background:var(--night-surface-fff,#fff);color:var(--ink);font:inherit}
+.start-wind-counts>button.start-wind-count:hover{text-decoration:underline}
+#start-wind-trips-dialog{width:min(580px,calc(100vw - 24px))}
+#start-wind-trips-list{display:grid;gap:8px}
+#start-wind-trips-list .start-wind-trip-row{display:flex;align-items:center;text-align:left;gap:12px;width:100%;padding:12px;white-space:normal;color:var(--ink)}
+.start-wind-trip-info{display:grid;gap:4px;flex:1;min-width:0;overflow-wrap:anywhere}
+.start-wind-trip-row>.mono{white-space:nowrap;flex:none}
+.start-wind-trip-chevron{font-size:1.4rem;color:var(--muted)}
+#detail-dialog #edit-detail[hidden],#detail-dialog #delete-detail[hidden]{display:none!important}
