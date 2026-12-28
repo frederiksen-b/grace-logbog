@@ -1980,6 +1980,15 @@ button.forecast-reference::before{width:18px;height:0;border-top:2px dashed var(
 .start-wind-alert{flex:1 0 100%;width:100%;padding:10px 12px;border:1px solid #c5d5d9;border-radius:8px;background:#f2f7f8;color:#284b59;text-align:left}
 .start-wind-alert.wind-limit-exceeded{border-color:#b86b36;background:#fff2df;color:#803d21}
 .start-wind-alert p{margin:4px 0 0}
+.start-wind-alert-table{width:100%;table-layout:fixed;border-collapse:collapse;margin:5px 0 2px;color:inherit;font:inherit}
+.start-wind-alert-table th,.start-wind-alert-table td{padding:3px 7px 3px 0;text-align:left;vertical-align:top;overflow-wrap:anywhere;border:0;color:inherit}
+.start-wind-alert-table thead th{font-size:.8rem;font-weight:600;border-bottom:1px solid currentColor}
+.start-wind-alert-table tbody th{font-weight:500}
+.start-wind-alert-table th:first-child{width:24%}
+.start-wind-alert-table th:nth-child(2){width:53%}
+.start-wind-alert-table th:last-child,.start-wind-alert-table td:last-child{padding-right:0}
+.start-wind-alert-table tbody td:last-child{font-variant-numeric:tabular-nums}
+@media(max-width:480px){.start-wind-alert-table{font-size:.84rem}.start-wind-alert-table th:first-child{width:28%}.start-wind-alert-table th:nth-child(2){width:48%}.start-wind-alert-table th,.start-wind-alert-table td{padding-right:4px}}
 .cockpit-wind-chart svg{display:block;width:100%;height:auto;max-height:230px;overflow:visible}
 .cockpit-chart-axis{font-size:11px;fill:currentColor}
 .cockpit-chart-legend{display:flex;align-items:baseline;gap:8px;margin:4px 0}

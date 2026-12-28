@@ -2704,22 +2704,33 @@ function startWindAlert(){
  const current=quickPhase==='start'&&forecastState.key&&forecastState.key===forecastKey();
  return GraceLog.windAlertStatus(current?forecastState.currentWind:null,current?forecastState.snapshot?.rows:[],getLogSettings());
 }
+function startWindAlertRows(a){
+ const rows=[];
+ if(a.measuredExceeded)rows.push({source:term('measured'),value:'10-minutters '+term('mean').toLowerCase()+': '+unit1(a.measured,'m/s'),limit:unit1(a.measuredLimit,'m/s')});
+ if(a.forecastExceeded)rows.push({source:term('forecast'),value:term('forecastPeakMean').toLowerCase()+': '+unit1(a.peak.wind,'m/s')+' kl. '+GraceLog.danishLocalTime(a.peak.at).slice(11),limit:unit1(a.forecastLimit,'m/s')});
+ return rows;
+}
 function startWindAlertLines(a){
- const lines=[];
- if(a.measuredExceeded)lines.push(term('measured')+' · 10-minutters '+term('mean').toLowerCase()+': '+unit1(a.measured,'m/s')+' · grænse '+unit1(a.measuredLimit,'m/s'));
- if(a.forecastExceeded)lines.push(term('forecast')+' · '+term('forecastPeakMean').toLowerCase()+': '+unit1(a.peak.wind,'m/s')+' kl. '+GraceLog.danishLocalTime(a.peak.at).slice(11)+' · grænse '+unit1(a.forecastLimit,'m/s'));
- return lines;
+ return startWindAlertRows(a).map(row=>row.source+' · '+row.value+' · grænse '+row.limit);
+}
+function startWindAlertTable(rows){
+ const table=el('table','start-wind-alert-table');table.setAttribute('aria-label','Overskredne vindgrænser');
+ const header=el('thead'),heading=el('tr');
+ for(const label of ['Kilde','Vindtype og værdi','Grænse']){const th=el('th','',label);th.scope='col';heading.append(th);}
+ header.append(heading);const body=el('tbody');
+ for(const row of rows){const tr=el('tr'),source=el('th','',row.source);source.scope='row';tr.append(source,el('td','',row.value),el('td','',row.limit));body.append(tr);}
+ table.append(header,body);return table;
 }
 function renderStartWindAlert(){
  const host=$('start-wind-alert');host.replaceChildren();
  if(quickPhase!=='start'||!$('trip-dialog').open){host.hidden=true;return;}
- const a=startWindAlert(),lines=startWindAlertLines(a),missing=[];
+ const a=startWindAlert(),rows=startWindAlertRows(a),missing=[];
  if(a.measured===null)missing.push('aktuel DMI-måling af 10-minutters middelvind');
  if(a.coverage<8)missing.push(a.coverage?'dele af vejrudsigten':term('forecast'));
- host.hidden=!lines.length&&!missing.length;host.classList.toggle('wind-limit-exceeded',!!lines.length);
- if(lines.length){host.append(el('strong','','Vindgrænse overskredet'),...lines.map(line=>el('div','',line)));}
+ host.hidden=!rows.length&&!missing.length;host.classList.toggle('wind-limit-exceeded',!!rows.length);
+ if(rows.length)host.append(el('strong','','Vindgrænse overskredet'),startWindAlertTable(rows));
  if(missing.length)host.append(el('p','small','Kan ikke kontrollere '+missing.join(' og ')+'.'));
- if(lines.length)host.append(el('p','small','Dine personlige grænser · ikke en vurdering af, om sejladsen er sikker.'));
+ if(rows.length)host.append(el('p','small','Dine personlige grænser · ikke en vurdering af, om sejladsen er sikker.'));
 }
 function renderCurrentWind(actual,message=''){
  renderStartWindAlert();
