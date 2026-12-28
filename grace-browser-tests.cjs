@@ -303,14 +303,14 @@ const eventually=async (fn,msg,timeout=20000)=>{
   })()`);
   assert.match(metrics.dmiWind,/7,4 m\/s/,'Two distinct hourly measurements retain the maximum card even if their values are identical');assert.equal(metrics.selectedDmiWind,'','Single compared hourly measurement should not have a redundant maximum-mean card');assert.match(metrics.dmiPeak,/8,4 m\/s/);assert.match(metrics.dmiPeak,/10-minutters middelvind/);assert.match(metrics.dmiPeak,/Målestation: Teststation/);
   assert.match(metrics.dmiGust,/Målestation: Teststation/);assert.match(metrics.ownWind,/Egne målinger/);assert.match(metrics.ownGust,/Egne målinger/);
-  assert.match(metrics.comparisonWind,/DMI-vejrudsigt \(gns\.\): 5,5 m\/s/);assert.match(metrics.comparisonWind,/DMI-måling \(gns\.\): 7,4 m\/s/);assert.match(metrics.selectedComparisonWind,/DMI-måling \(timemiddel, 60 min\.\): 7,4 m\/s/);assert.match(metrics.selectedComparisonWind,/DMI-vejrudsigt: 5,5 m\/s/);assert.match(metrics.selectedComparisonWind,/Sammenligning af én hel klokketime/);assert.match(metrics.selectedComparisonWind,/Målestation: Teststation/);assert.match(metrics.selectedComparisonGust,/DMI-måling \(vindstød\): 9,4 m\/s/);assert.match(metrics.comparisonWind,/Målestation: Teststation/);
+  assert.match(metrics.comparisonWind,/DMI-vejrudsigt \(gns\.\): 5,5 m\/s/);assert.match(metrics.comparisonWind,/DMI-måling \(gns\.\): 7,4 m\/s/);assert.match(metrics.selectedComparisonWind,/DMI-måling \(timemiddel, 60 min\.\): 7,4 m\/s/);assert.match(metrics.selectedComparisonWind,/DMI-vejrudsigt: 5,5 m\/s/);assert.match(metrics.selectedComparisonWind,/Fejlens størrelse i én hel klokketime/);assert.match(metrics.selectedComparisonWind,/Afvigelse med fortegn: −1,9 m\/s/);assert.match(metrics.selectedComparisonWind,/Målestation: Teststation/);assert.match(metrics.selectedComparisonGust,/DMI-måling \(vindstød\): 9,4 m\/s/);assert.match(metrics.comparisonWind,/Målestation: Teststation/);
   assert.match(metrics.comparisonGust,/DMI-vejrudsigt \(gns\.\): 7,5 m\/s/);assert.match(metrics.comparisonGust,/DMI-måling \(gns\.\): 9,4 m\/s/);
   assert.match(metrics.maxWind,/DMI-vejrudsigt: 5,5 m\/s/);assert.match(metrics.maxWind,/DMI-måling: 7,4 m\/s/);assert.match(metrics.maxWind,/Målestation: Teststation/);
   assert.match(metrics.maxGust,/DMI-vejrudsigt: 7,5 m\/s/);assert.match(metrics.maxGust,/DMI-måling: 9,4 m\/s/);assert.match(metrics.maxGust,/Målestation: Teststation/);
   assert.doesNotMatch(metrics.graph,/Målestation: Teststation/);assert.match(metrics.graph,/DMI-vejrudsigt/);assert.match(metrics.graph,/5,5 m\/s/);assert.match(metrics.graph,/7,4 m\/s/);assert.match(metrics.graph,/−1,9 m\/s/);
-  assert.match(metrics.comparisonWind,/Gns\. absolut afvigelse: 1,9 m\/s/);assert.match(metrics.comparisonWind,/DMI-vejrudsigten var i gns\. 1,9 m\/s for lav/);
-  assert.match(metrics.comparisonGust,/DMI-vejrudsigten var i gns\. 1,9 m\/s for lav/);
-  assert.match(metrics.comparisonWind,/ikke som forskel på gennemsnittene/);
+  assert.match(metrics.comparisonWind,/Gns\. absolut afvigelse: 1,9 m\/s/);assert.match(metrics.comparisonWind,/Gns\. afvigelse med fortegn: −1,9 m\/s/);assert.match(metrics.comparisonWind,/DMI-vejrudsigten var i gns\. for lav/);
+  assert.match(metrics.comparisonGust,/Gns\. afvigelse med fortegn: −1,9 m\/s/);assert.match(metrics.comparisonGust,/DMI-vejrudsigten var i gns\. for lav/);
+  assert.match(metrics.comparisonWind,/Fejlens gennemsnitlige størrelse, uanset fortegn/);assert.match(metrics.comparisonWind,/Over- og undervurderinger kan udligne hinanden/);assert.match(metrics.comparisonWind,/Gennemsnittene er afrundet hver for sig/);
   for(const kind of ['Wind','Gust']){
    assert.doesNotMatch(metrics['comparison'+kind],/\d+ sammenlignelige? time/);
    assert.match(metrics['max'+kind],/DMI-vejrudsigten var \d+,\d m\/s for (høj|lav)/);assert.ok(metrics['max'+kind].indexOf('DMI-vejrudsigten var')<metrics['max'+kind].indexOf('DMI-vejrudsigt:'),'Direction of maximum error belongs immediately below the KPI');
@@ -405,7 +405,7 @@ const eventually=async (fn,msg,timeout=20000)=>{
   for(const field of ['gust','wind','peak'])assert.equal((periodWind[field].match(/14\.08\.2026/g)||[]).length,1,'Record date should appear just once: '+field);
   assert.equal((periodWind.maximum.match(/13\.07\.2026/g)||[]).length,1,'Largest deviation date should appear just once');
   assert.match(periodWind.wind,/Testperson · Holbæk Marina/);
-  assert.match(periodWind.compare,/Gns\. absolut afvigelse: 2,4 m\/s/);assert.match(periodWind.compare,/DMI-vejrudsigt \(gns\.\): 5,9 m\/s/);assert.match(periodWind.compare,/DMI-måling \(gns\.\): 4,8 m\/s/);
+  assert.match(periodWind.compare,/Gns\. absolut afvigelse: 2,4 m\/s/);assert.match(periodWind.compare,/Gns\. afvigelse med fortegn: \+1,2 m\/s/);assert.match(periodWind.compare,/Gennemsnittene er afrundet hver for sig/);assert.ok(periodWind.compare.indexOf('Gns. afvigelse med fortegn')<periodWind.compare.indexOf('DMI-vejrudsigt (gns.)'));assert.match(periodWind.compare,/DMI-vejrudsigt \(gns\.\): 5,9 m\/s/);assert.match(periodWind.compare,/DMI-måling \(gns\.\): 4,8 m\/s/);
   assert.match(periodWind.maximum,/3,5 m\/s/);assert.match(periodWind.own,/Ingen data/);assert.equal(periodWind.source,'chart-b');
   await evaluate('window.scrollTo({top:document.documentElement.scrollHeight,behavior:"instant"})');
   assert.ok(await evaluate('window.scrollY>100'), 'Annual overview must be scrolled before testing analysis navigation');
@@ -721,6 +721,11 @@ const eventually=async (fn,msg,timeout=20000)=>{
   assert.equal(await evaluate('GraceTripSyncStore.pauseReason()'),'','Sync should be unpaused after repair');
   assert.ok(dialogs.some(message=>message.includes('Gendan logbogen fra den gyldige lokale kopi')),'Repair must require user confirmation');
   console.log('PASS real Chromium: cancel/start/complete trip, standalone refuel, corrupt primary detection, explicit recovery, original preserved and synchronization resumed');
+  // Manual backup preparation must reveal and navigate to the confirmation, without confirming it.
+  await evaluate('window.scrollTo({top:0,behavior:"instant"});document.querySelector("#backup-reminder-button").click()');
+  await eventually(()=>evaluate('(()=>{const b=document.querySelector("#backup-confirm-json"),r=b.getBoundingClientRect();return !b.hidden&&document.activeElement===b&&r.top>=0&&r.bottom<=innerHeight})()'),'Backup reminder failed to reveal and scroll to JSON confirmation');
+  assert.match(await evaluate('document.querySelector("#backup-confirm-json-status").textContent'),/Kontrollér/);
+  console.log('PASS backup reminder prepares JSON and focuses visible confirmation button without confirming automatically');
   assert.deepEqual(exceptions,[],'Uncaught browser errors');assert.deepEqual(localFailures,[],'Missing local assets');
   console.log('PASS real Chromium: fresh app, desktop/mobile banner, navigation, all '+count+' offline assets and offline reload');
  }finally{

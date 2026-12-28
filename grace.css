@@ -2119,3 +2119,6 @@ button.forecast-reference::before{width:18px;height:0;border-top:2px dashed var(
 .analysis-hourly-kpis{margin-top:16px}
 
 .graph-notes{display:block}.graph-notes>summary{cursor:pointer;font-weight:600}.graph-notes[open]>summary{margin-bottom:6px}.graph-notes[open]>p+p{margin-top:4px}
+
+/* Keep the two distinct forecast accuracy KPIs equally legible. */
+.analysis-wind-metric-group .analysis-kpi .comparison-secondary-value{margin-top:9px}
