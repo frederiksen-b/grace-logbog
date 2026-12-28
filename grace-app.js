@@ -43,7 +43,7 @@ const backupChangeAreas={
  hiddenRecentDestinations:'Skjulte ruteforslag',boatSpecs:'Teknisk stamkort',maintenanceBook:'Vedligeholdelsesbog',portChanges:'Havne og steder'
 };
 const emptyBackupMeta=(lastExportAt=null,lastConfirmedAt=null)=>({lastExportAt,lastConfirmedAt,tripChanges:[],deletedTripLabels:[],otherGroups:[],otherChanges:0,changes:0});
-let backupMeta=emptyBackupMeta(),lastBackupData=null;
+let backupMeta=emptyBackupMeta(),lastBackupData=null,settingsBackupDirty=false;
 const fmt=(n,max=1)=>n===null||n===undefined||!Number.isFinite(n)?'–':n.toLocaleString('da-DK',{maximumFractionDigits:max});
 const dformat=s=>s?s.slice(8,10)+'.'+s.slice(5,7)+'.'+s.slice(0,4):'–';
 const dtformat=s=>s?dformat(s)+' '+s.slice(11,16):'–';
@@ -5999,13 +5999,14 @@ function renderLastProjectBackup(){
  const verified=confirmed&&Number.isFinite(Date.parse(confirmed.stamp))?' · Seneste bekræftede ZIP: '+GraceDmi.localTime(confirmed.stamp):' · Ingen ZIP bekræftet.';
  $('project-backup-last').textContent=prepared+verified;
  const status=$('settings-backup-status'),generation=++settingsBackupGeneration;
- if(!confirmed?.settingsDigest)status.textContent='Indstillinger: ingen bekræftet ZIP med registreret indstillingsstatus.';
+ if(!confirmed?.settingsDigest){settingsBackupDirty=false;renderLocalStorageWarning();status.textContent='Indstillinger: ingen bekræftet ZIP med registreret indstillingsstatus.';}
  else{
   const content=JSON.stringify(projectBackupSettings());
   status.textContent='Kontrollerer indstillinger …';
   void backupDigest(content).then(digest=>{
    if(generation!==settingsBackupGeneration)return;
    if(JSON.stringify(projectBackupSettings())!==content){renderLastProjectBackup();return;}
+   settingsBackupDirty=!!digest&&digest!==confirmed.settingsDigest;renderLocalStorageWarning();
    status.textContent=!digest?'Indstillinger: status kan ikke kontrolleres.':digest===confirmed.settingsDigest?'Indstillinger: uændrede siden den bekræftede ZIP.':'Indstillinger: ændret siden den bekræftede ZIP. Gem en ny projektbackup.';
   });
  }
@@ -7630,7 +7631,14 @@ function renderBackupChanges(){
  if(changes.childElementCount)panel.append(changes);
  else panel.append(el('p','','Der er ingen ændringer i oversigten.'));
 }
+function renderLocalStorageWarning(){
+ const show=!storageOk||backupMeta.changes>0||settingsBackupDirty;
+ $('backup-storage-warning').hidden=!show;
+ $('backup-risk-info').hidden=show;
+ if(show)$('backup-risk-info').open=false;
+}
 function renderBackupReminder(){
+ renderLocalStorageWarning();
  const last=backupMeta.lastConfirmedAt,prepared=backupMeta.lastExportAt,days=last?(Date.now()-Date.parse(last))/86400000:Infinity,changes=backupMeta.changes;
  $('backup-last').textContent=(prepared?'Seneste JSON klargjort: '+GraceDmi.localTime(prepared):'Ingen JSON klargjort.')+(last?' · Seneste bekræftede JSON: '+GraceDmi.localTime(last):' · Ingen JSON bekræftet.');
  renderBackupReceipt('json');
