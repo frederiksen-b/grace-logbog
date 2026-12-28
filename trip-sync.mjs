@@ -147,7 +147,7 @@ export async function writeTrip(url, headers, id, trip, previous) {
 // The cloud schema and optimistic write preconditions remain unchanged.
 // Acknowledged uploads get an individual baseline checkpoint, so a failed
 // later upload cannot falsely turn that earlier successful write into a conflict.
-export async function reconcileTrips({before,cloud,baseline,uid,choice,stillCurrent,write,checkpoint,apply,progress=()=>{}}){
+export async function reconcileTrips({before,cloud,baseline,uid,choice,stillCurrent,write,checkpoint,apply,validate=()=>true,progress=()=>{}}){
   const local=new Map(before.trips.map(trip=>[trip.id,trip]));
   const deletions=new Map([...before.deletions].filter(([id,record])=>record.uid===uid&&!local.has(id)));
   const acknowledgedDeletions=new Set(),updates=new Map(),uploads=[],conflicts=[],finalBaseline=new Map();
@@ -166,6 +166,8 @@ export async function reconcileTrips({before,cloud,baseline,uid,choice,stillCurr
   }
   let uploaded=0;
   if(!stillCurrent())return {retry:true,uploaded};
+  // Validate the entire incoming set against the local ledger before sending any changes.
+  if(updates.size&&!validate(before.revision,updates))return {retry:true,uploaded};
   for(const {id,trip,row,signature} of uploads){
     if(!stillCurrent())return {retry:true,uploaded};
     await write(id,trip,row);
@@ -205,7 +207,7 @@ function setup(store) {
     syncButton.disabled = logoutButton.disabled = busy;
     for (const button of conflictList.querySelectorAll('button')) button.disabled = busy;
     const scope=store.scope?.();
-    if(scopeStatus&&scope)scopeStatus.textContent='Omfattet: '+scope.completed+' sejladser. Kun lokalt: '+scope.active+' aktive cockpitsejladser, '+scope.refuels+' selvstændige optankninger og '+scope.notes+' selvstændige notater samt indstillinger og registre.'+(scope.refuels?' Særskilte optankninger overføres med JSON eller ZIP; tankbeholdningen kan ellers afvige mellem enheder.':'');
+    if(scopeStatus&&scope)scopeStatus.textContent='Omfattet: '+scope.completed+' sejladser. Kun lokalt: '+scope.active+' aktive cockpitsejladser, '+scope.refuels+' selvstændige optankninger og '+scope.notes+' selvstændige notater samt indstillinger og registre.'+' Selvstændige optankninger på andre enheder hentes ikke automatisk. Overfør dem med JSON eller ZIP, ellers kan det beregnede dieselregnskab afvige.';
     const result=session?readStored(summaryPrefix+session.uid,null):null;
     if(summary)summary.textContent=result&&Number.isFinite(Date.parse(result.at))?'Seneste kontrol: '+new Intl.DateTimeFormat('da-DK',{timeZone:'Europe/Copenhagen',dateStyle:'short',timeStyle:'short'}).format(new Date(result.at))+' · '+result.uploaded+' sendt · '+result.downloaded+' hentet · '+result.conflicts+' konflikter.':session?'Ingen afsluttet synkroniseringskontrol registreret på denne enhed.':'';
   }
@@ -281,6 +283,7 @@ function setup(store) {
           write:(id,trip,row)=>{checkSession(auth);return writeTrip(url,headers,id,trip,row);},
           checkpoint:changes=>{checkSession(auth);if(changes.size)checkpointBaseline(key,changes);},
           apply:(revision,updates,deletions)=>{checkSession(auth);return store.apply(revision,updates,deletions);},
+          validate:(revision,updates)=>{checkSession(auth);return store.validate?.(revision,updates)??true;},
           progress:(n,total)=>note('Gemmer sejladser online · '+n+' af '+total+' …')
         });
         if(result.retry){
@@ -308,6 +311,8 @@ function setup(store) {
         showConflicts([]);note('Log ind igen for at fortsætte synkroniseringen.');
       } else if (error.status === 403) {
         note('Din konto har ikke adgang til den private logbog.');
+      } else if(['LOCAL_LEDGER_CONFLICT','LOCAL_ACTIVE_CONFLICT'].includes(error.code)){
+        note(error.message);
       } else if (['FAILED_PRECONDITION','ABORTED','ALREADY_EXISTS'].includes(error.firestoreStatus)) {
         note('Onlineversionen blev ændret under synkroniseringen. Appen kontrollerer den igen.');schedule();
       } else {

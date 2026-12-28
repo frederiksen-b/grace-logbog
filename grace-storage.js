@@ -10,11 +10,19 @@
     const {exportedAt,backupMeta,...content}=backup;
     return {raw:JSON.stringify(backup),content:JSON.stringify(content)};
   }
-  function validRecord(record){
+  function validRecord(record,validate){
     if(!record||typeof record.raw!=='string'||!Number.isFinite(Date.parse(record.at)))return null;
-    try{const parsed=serialize(record.raw);return {raw:parsed.raw,at:record.at,count:JSON.parse(parsed.raw).entries.length};}catch{return null;}
+    try{const parsed=serialize(record.raw);if(validate)validate(parsed.raw);return {raw:parsed.raw,at:record.at,count:JSON.parse(parsed.raw).entries.length};}catch{return null;}
   }
-  function create(indexedDB,readPrimary,{timeout=3000}={}){
+  function create(indexedDB,readPrimary,{timeout=3000,validate}={}){
+    const checked=record=>validRecord(record,validate);
+    function inspect(value){
+      const current=checked(value.current),previous=checked(value.previous);
+      const damaged=value.damaged&&typeof value.damaged.raw==='string'&&Number.isFinite(Date.parse(value.damaged.at))?value.damaged:null;
+      // A structurally valid but semantically broken snapshot is not trusted.
+      // Keep using the valid previous snapshot if the latest cannot be decoded.
+      return {current:current||previous,previous:current?previous:null,fallenBack:!current&&!!previous,damaged};
+    }
     const name='Grace.Companion.Recovery.v1',storeName='snapshots';
     let queue=Promise.resolve();
     function open(){
@@ -48,34 +56,53 @@
     function read(){
       return ordered(async()=>transaction(await open(),'readonly',(store,done)=>{
         const req=store.get('archive');
-        req.onsuccess=()=>{const v=req.result||{};done({current:validRecord(v.current),previous:validRecord(v.previous)});};
+        req.onsuccess=()=>{const v=req.result||{};done(inspect(v));};
       }));
     }
     function capture(raw){
       if(typeof raw!=='string')return read();
       let snapshot;
-      try{snapshot=serialize(raw);}catch(error){return Promise.reject(error);}
+      try{snapshot=serialize(raw);if(validate)validate(snapshot.raw);}catch(error){return Promise.reject(error);}
       return ordered(async()=>transaction(await open(),'readwrite',(store,done,fail)=>{
         const req=store.get('archive');
         req.onsuccess=()=>{
           try{
-            const v=req.result||{},current=validRecord(v.current),previous=validRecord(v.previous);
+            const v=req.result||{},state=inspect(v),{current,previous}=state;
             // Reject stale input from a tab that no longer owns the current
             // localStorage revision. In particular, never mirror an empty or
             // corrupted primary into an existing recovery archive.
-            if(readPrimary()!==raw){done({current,previous,stale:true});return;}
-            if(current?.raw===snapshot.raw){done({current,previous});return;}
+            if(readPrimary()!==raw){done({...state,stale:true});return;}
+            if(current?.raw===snapshot.raw){done(state);return;}
             const next={raw:snapshot.raw,at:new Date().toISOString()};
             const oldContent=current?serialize(current.raw).content:null;
             const prev=current&&oldContent!==snapshot.content?{raw:current.raw,at:current.at}:previous?{raw:previous.raw,at:previous.at}:null;
-            store.put({current:next,previous:prev},'archive');
+            store.put({current:next,previous:prev,damaged:state.damaged},'archive');
             // Resolve only after the encompassing transaction commits.
-            done({current:validRecord(next),previous:validRecord(prev)});
+            done({current:checked(next),previous:checked(prev),fallenBack:false,damaged:state.damaged});
           }catch(error){fail(error);}
         };
       }));
     }
-    return {read,capture};
+    // Quarantine an unreadable primary before any intentional replacement.
+    // The raw bytes are never imported or sent online. A failed transaction
+    // must block the repair, not discard the only copy of the damaged record.
+    function quarantine(raw){
+      if(typeof raw!=='string')return Promise.reject(Error('Ingen oprindelige data at bevare.'));
+      return ordered(async()=>transaction(await open(),'readwrite',(store,done,fail)=>{
+        const req=store.get('archive');
+        req.onsuccess=()=>{
+          try{
+            if(readPrimary()!==raw)throw Error('Logbogen er ændret i en anden fane.');
+            const v=req.result||{},state=inspect(v);
+            if(!state.current)throw Error('Ingen gyldig gendannelseskopi.');
+            const damaged={raw,at:new Date().toISOString()};
+            store.put({...v,damaged},'archive');
+            done({...state,damaged});
+          }catch(error){fail(error);}
+        };
+      }));
+    }
+    return {read,capture,quarantine};
   }
   const api={create,serialize,validRecord};
   if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.GraceStorageRecovery=api;
