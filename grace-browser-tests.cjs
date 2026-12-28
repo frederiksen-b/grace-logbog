@@ -105,9 +105,9 @@ const eventually=async (fn,msg,timeout=20000)=>{
   const conflictFits=()=>evaluate('(()=>{const root=document.querySelector("#trip-sync-conflicts"),r=root.getBoundingClientRect();return r.width>0&&root.scrollWidth<=root.clientWidth+1&&[...root.querySelectorAll("button")].every(e=>e.getBoundingClientRect().right<=r.right+1&&e.getBoundingClientRect().height>=44)})()');
   assert.ok(await conflictFits(),'Conflict comparison overflows at 390px');
   await call('Emulation.setDeviceMetricsOverride',{width:1280,height:900,deviceScaleFactor:1,mobile:false});
-  assert.ok(await conflictFits(),'Conflict comparison overflows on desktop');
+  await eventually(conflictFits,'Conflict comparison overflows or has undersized buttons on desktop');
   await call('Emulation.setDeviceMetricsOverride',{width:320,height:740,deviceScaleFactor:1,mobile:true});
-  assert.ok(await conflictFits(),'Conflict comparison overflows at 320px');
+  await eventually(conflictFits,'Conflict comparison overflows or has undersized buttons at 320px');
   await evaluate('document.querySelector("#trip-sync-conflicts .sync-conflict-choices button:last-child").click()');
   assert.deepEqual(await evaluate('window.graceTestConflictChoice'),['register:portChanges','remote']);
   await evaluate('document.querySelector("#trip-sync-conflicts").replaceChildren();delete window.graceTestConflictChoice;document.querySelector("nav [data-view=log]").click()');
@@ -259,6 +259,11 @@ const eventually=async (fn,msg,timeout=20000)=>{
   assert.match(metrics.comparisonWind,/Gns\. absolut afvigelse: 1,9 m\/s/);assert.match(metrics.comparisonWind,/DMI-vejrudsigten var i gns\. 1,9 m\/s for lav/);
   assert.match(metrics.comparisonGust,/DMI-vejrudsigten var i gns\. 1,9 m\/s for lav/);
   assert.match(metrics.comparisonWind,/ikke som forskel på gennemsnittene/);
+  for(const kind of ['Wind','Gust']){
+   assert.doesNotMatch(metrics['comparison'+kind],/\d+ sammenlignelige? time/);
+   assert.match(metrics['max'+kind],/DMI-vejrudsigten var \d+,\d m\/s for (høj|lav)/);
+  }
+  assert.match(await evaluate('document.querySelector(".analysis-comparison-coverage").textContent'),/Sammenlignede timer:/);
   assert.equal(metrics.redundantSummary,0);
   console.log('PASS wind analysis cards and hourly error detail identify measurement source and actual versus forecast values');
   await evaluate('document.querySelector("nav [data-view=stats]").click()');

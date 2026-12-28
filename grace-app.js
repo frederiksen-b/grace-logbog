@@ -587,13 +587,12 @@ function renderQuickTrip(){
 }
 function tripForecastComparison(e){return GraceLog.comparableForecast(e);}
 function forecastAccuracy(e,rows){return GraceLog.forecastAccuracy(e,rows);}
-function forecastBiasText(bias){
+function forecastBiasText(bias,average=true,english=false){
  if(!Number.isFinite(bias))return '–';
- // Bias uses the same convention as the graph: forecast minus measured.
- // Near zero at the displayed precision is balanced on average, not necessarily accurate.
- const magnitude=fixed1(Math.abs(bias));
- if(magnitude==='0,0')return 'DMI-vejrudsigten var i gns. hverken for høj eller for lav (afrundet)';
- return 'DMI-vejrudsigten var i gns. '+magnitude+' m/s '+(bias>0?'for høj':'for lav');
+ // Both metrics use the same direction: DMI forecast minus DMI observation.
+ const magnitude=fixed1(Math.abs(bias)),zero=magnitude==='0,0';
+ if(english)return 'The DMI forecast was '+(average?'on average ':'')+(zero?'neither too high nor too low (rounded)':magnitude+' m/s too '+(bias>0?'high':'low'));
+ return 'DMI-vejrudsigten var '+(average?'i gns. ':'')+(zero?'hverken for høj eller for lav (afrundet)':magnitude+' m/s '+(bias>0?'for høj':'for lav'));
 }
 function forecastMeanErrorText(mean){return 'Gns. absolut afvigelse: '+unit1(mean,'m/s');}
 function buildForecastQualityCell(e,spec){
@@ -7160,14 +7159,13 @@ function renderAnalysisWindMetrics(host,e,rows){
    ['Beregnet time for time – ikke som forskel på gennemsnittene.','Calculated hour by hour – not as the difference between the averages.'],
    ['DMI-vejrudsigt (gns.): '+unit1(m.predictedMean,'m/s'),'DMI forecast (avg.): '+unit1(m.predictedMean,'m/s'),forecastDetail],
    ['DMI-måling (gns.): '+unit1(m.actualMean,'m/s'),'DMI observation (avg.): '+unit1(m.actualMean,'m/s'),stationDetail],
-   [forecastBiasText(m.bias),fixed1(Math.abs(m.bias))==='0,0'?'On average the DMI forecast was neither too high nor too low (rounded)':'The DMI forecast was on average '+unit1(Math.abs(m.bias),'m/s')+' too '+(m.bias>0?'high':'low')],
-   [m.count+' sammenlignelig'+(m.count===1?' time':'e timer'),m.count+' comparable '+(m.count===1?'hour':'hours')]
+   [forecastBiasText(m.bias),forecastBiasText(m.bias,true,true)]
   ]:[stationDetail,['Mangler sammenlignelige data','Missing comparable data']];
   const maxDetails=Number.isFinite(m.maxAt)?[
    ['DMI-vejrudsigt: '+unit1(m.maxPredicted,'m/s'),'DMI forecast: '+unit1(m.maxPredicted,'m/s'),forecastDetail],
    ['DMI-måling: '+unit1(m.maxActual,'m/s'),'DMI observation: '+unit1(m.maxActual,'m/s'),stationDetail],
    [shortWindHour(m.maxAt)],
-   [m.maxError>0?'Vejrudsigten var for høj':m.maxError<0?'Vejrudsigten var for lav':'Vejrudsigt og måling var ens',m.maxError>0?'Forecast was too high':m.maxError<0?'Forecast was too low':'Forecast and observation matched']
+   [forecastBiasText(m.maxError,false),forecastBiasText(m.maxError,false,true)]
   ]:[stationDetail,['Mangler sammenlignelige data','Missing comparable data']];
   const cards=[...measurements[key],
    {kind:'comparison',label:'DMI-vejrudsigt vs. DMI-måling',en:'DMI forecast vs. DMI observation',value:m.count?forecastMeanErrorText(m.mean):'Kan ikke sammenlignes',valueEn:m.count?'Mean absolute error: '+unit1(m.mean,'m/s'):'Cannot compare',details:comparisonDetails,explanation:forecastMetricExplanation(key)},
