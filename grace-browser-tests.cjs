@@ -128,6 +128,15 @@ const eventually=async (fn,msg,timeout=20000)=>{
   assert.equal(await evaluate('document.querySelector("#app-shell").classList.contains("is-sidebar-collapsed")'),true);
   await evaluate('document.querySelector("#app-shell>aside").click()');
   assert.equal(await evaluate('document.querySelector("#app-shell").classList.contains("is-sidebar-collapsed")'),false);
+  await evaluate(`document.querySelector('#app-shell>aside').dispatchEvent(new PointerEvent('pointermove',{pointerType:'mouse',bubbles:true}))`);
+  assert.equal(await evaluate('document.querySelector("#app-shell").classList.contains("is-sidebar-collapsed")'),false,'Sidebar activity should leave the menu open');
+  await evaluate(`document.querySelector('#view-help h1').dispatchEvent(new PointerEvent('pointermove',{pointerType:'mouse',bubbles:true}))`);
+  await eventually(()=>evaluate('document.querySelector("#app-shell").classList.contains("is-sidebar-collapsed")'),'Mouse activity in the main content must collapse the menu');
+  await evaluate('document.querySelector("#sidebar-toggle").click()');
+  assert.equal(await evaluate('document.querySelector("#app-shell").classList.contains("is-sidebar-collapsed")'),false);
+  await evaluate('document.querySelector("#view-help h1").click()');
+  await eventually(()=>evaluate('document.querySelector("#app-shell").classList.contains("is-sidebar-collapsed")'),'Click in the main content must collapse the menu');
+  console.log('PASS main-content activity automatically collapses sidebar without closing it during menu activity');
   const modeBefore=await evaluate('document.querySelector("#import-mode").value');
   await evaluate('(()=>{const e=document.querySelector("#app-language");e.value="en";e.dispatchEvent(new Event("change"))})()');
   await eventually(()=>evaluate('document.documentElement.lang==="en" && document.querySelector("#view-help h1").textContent==="About Grace Companion"'),'English language not applied');
