@@ -2,7 +2,7 @@
 // Run with Node.js 20+ : node grace-regression-tests.cjs
 // All fixtures are fictional; no browser, network, or private log data required.
 const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm'),assert=require('node:assert/strict'),{execFileSync}=require('node:child_process'),{webcrypto}=require('node:crypto');
-const root=__dirname,h=fs.readFileSync(path.join(root,'index.html'),'utf8'),core=h.match(/<script id="grace-core">([\s\S]*?)<\/script>/)[1],app=h.match(/<script id="grace-app">([\s\S]*?)<\/script>/)[1];
+const root=__dirname,h=fs.readFileSync(path.join(root,'index.html'),'utf8'),read=name=>fs.readFileSync(path.join(root,name),'utf8'),core=read('grace-core.js'),app=read('grace-app.js');
 const block=(a,b)=>{const start=app.indexOf(a),end=app.indexOf(b,start);assert.ok(start>=0&&end>start,a);return app.slice(start,end);};
 const env={localStorage:{getItem:()=>null}};vm.createContext(env);vm.runInContext(core,env);const G=vm.runInContext('GraceLog',env);
 if(process.argv.includes('--clock')){
@@ -19,7 +19,8 @@ if(process.argv.includes('--clock')){
 (async()=>{
  for(const t of ['Europe/Copenhagen','UTC','America/New_York'])process.stdout.write(execFileSync(process.execPath,[__filename,'--clock'],{env:{...process.env,TZ:t}}));
  for(const m of h.matchAll(/<script(?: [^>]*)?>([\s\S]*?)<\/script>/g))if(m[1].trim())new vm.Script(m[1]);
- console.log('PASS syntax of all inline scripts');
+ for(const m of h.matchAll(/<script[^>]+src="\.\/([^"?]+\.js)\?v=[^"]+"/g))new vm.Script(read(m[1]),{filename:m[1]});
+ console.log('PASS syntax of all classic scripts');
  // SW navigation with version query strings, but never arbitrary requests.
  const handlers={},scope='https://example.test/grace-logbog/',cache='cached document',fetches=[];
  const sw={URL,Request,Response,caches:{open:async()=>({match:async q=>{fetches.push(q);return cache;}})},self:{registration:{scope},addEventListener:(name,fn)=>handlers[name]=fn},fetch:()=>{throw Error('Unexpected network request');}};
@@ -57,10 +58,31 @@ if(process.argv.includes('--clock')){
  const trip={depart:d,arrive:a,from:'Testhavn',harbourPosition:pos,departureForecast:{kind:'archive',referenceAt:G.danishUtc(d),requested:pos,port:'Testhavn',rows},windHistory:{depart:d,arrive:a,points,stationName:'Teststation',stationId:'A'}};
  const acc=G.forecastAccuracy(trip);assert.equal(acc.total,10);assert.equal(acc.gust.count,10);assert.equal(acc.gust.max,1);
  console.log('PASS only complete hours contribute to forecast statistics');
- // Verify the new recovery code travels with every offline/project release.
- const swSource=fs.readFileSync(path.join(root,'sw.js'),'utf8');
- const tag=h.match(/grace-storage\.js\?v=([\d-]+)/)[1];
- assert.ok(swSource.includes('grace-storage.js?v='+tag));
- assert.ok(app.includes("'trip-sync.mjs','grace-storage.js','sw.js'"));
+ // Check release coherence: all linked assets, manifest icons, offline cache and project backup.
+ const swSource=read('sw.js'),tag=h.match(/grace-storage\.js\?v=([\d-]+)/)[1];
+ const assetUrls=vm.runInContext('assets',sw);
+ const expected=assetUrls.map(url=>new URL(url).pathname.split('/').at(-1)).sort();
+ const zipPaths=vm.runInNewContext(app.match(/const paths=(\[[^\n]+?\]);/)[1]).sort();
+ assert.deepEqual([...zipPaths],[...expected]);
+ const zipVersioned=vm.runInNewContext(app.match(/if\((\['index.html'[^\n]*?\])\.includes\(path\)\)/)[1]);
+ for(const url of assetUrls){
+  const u=new URL(url),name=u.pathname.split('/').at(-1);
+  assert.ok(fs.statSync(path.join(root,name)).size>0,name);
+  assert.equal(u.searchParams.get('v'),zipVersioned.includes(name)?tag:null,name);
+ }
+ for(const source of [h,read('grace.css')]){
+  for(const m of source.matchAll(/\.\/(grace-photo-[0-9a-f]{12}\.webp)/g))assert.ok(expected.includes(m[1]),m[1]);
+ }
+ for(const name of expected.filter(s=>s.endsWith('.webp'))){
+  const bytes=fs.readFileSync(path.join(root,name));
+  assert.equal(bytes.subarray(8,12).toString(),'WEBP');
+  assert.equal(require('node:crypto').createHash('sha256').update(bytes).digest('hex').slice(0,12),name.slice(12,24));
+ }
+ for(const m of h.matchAll(/(?:src|href)="\.\/([^"?]+)\?v=([\d-]+)"/g)){assert.equal(m[2],tag);assert.ok(expected.includes(m[1]),m[1]);}
+ assert.match(h,/style-src 'self' 'unsafe-inline'/);
+ assert.ok(h.length<350000,'HTML asset extraction regressed');
+ assert.ok(swSource.includes("cachePrefix + '"+tag+"'"));
+ console.log('PASS all assets present, versioned and included in both offline cache and project backup');
  execFileSync(process.execPath,[path.join(root,'grace-sync-storage-tests.cjs')],{stdio:'inherit'});
+ if(process.env.GITHUB_ACTIONS==='true'||process.env.GRACE_BROWSER_TEST==='1')execFileSync(process.execPath,[path.join(root,'grace-browser-tests.cjs')],{stdio:'inherit',timeout:120000});
 })().catch(err=>{console.error(err);process.exitCode=1;});
