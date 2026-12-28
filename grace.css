@@ -1698,3 +1698,22 @@ input[readonly]:not([type=hidden]),textarea[readonly],select:disabled,input:disa
 #view-help>.panel,#view-data>.storage-warning{margin-bottom:16px}
 #view-data .storage-warning{margin-top:0}
 #view-data .data-grid{margin-bottom:16px}
+.draft-box{margin-bottom:10px;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--white)}
+.draft-box p{margin:0 0 6px}
+.revision-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:9px 0;border-top:1px solid var(--line)}
+.revision-row>div{min-width:0}.revision-row p{margin:3px 0}
+#trip-revision-panel{margin-bottom:16px}
+@media(max-width:440px){.revision-row{align-items:flex-start;flex-direction:column;gap:5px}}
+#forecast-breakdown,#speed-wind-insight,#maintenance-intervals{margin-bottom:16px}
+.insight-controls{grid-template-columns:repeat(3,minmax(0,1fr));margin:12px 0}
+.insight-row{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,.8fr) minmax(80px,2fr) 75px 80px;gap:8px;align-items:center;padding:8px 0;border-top:1px solid var(--line);font-size:.87rem}
+.insight-bars{display:grid;gap:4px;position:relative}
+.insight-mae{height:9px;background:#a86a1d;border-radius:3px}
+.insight-signed{height:10px;position:relative;background:linear-gradient(to right,transparent 49.7%,var(--muted) 49.7%,var(--muted) 50.3%,transparent 50.3%)}
+.insight-signed>span{position:absolute;height:100%;border-radius:2px}.insight-signed .over{left:50%;background:#a23939}.insight-signed .under{right:50%;background:#196f85}
+.wind-speed-chart{max-width:740px;margin:12px auto;padding:0 12px}.wind-speed-plot{height:220px;position:relative;margin:15px 26px 26px 34px;border-left:1px solid var(--muted);border-bottom:1px solid var(--muted);background:var(--bg)}
+.wind-speed-y,.wind-speed-x{position:absolute;color:var(--muted);font-size:.72rem}.wind-speed-y{right:calc(100% + 6px);transform:translateY(50%)}.wind-speed-x{top:calc(100% + 5px);transform:translateX(-50%)}
+.wind-speed-grid{position:absolute;left:0;right:0;border-bottom:1px solid var(--line);pointer-events:none}
+.wind-speed-point{position:absolute;transform:translate(-50%,50%);background:var(--blue);border:2px solid var(--white);border-radius:50%;width:14px;height:14px;padding:0}
+.wind-speed-point:focus-visible{outline:2px solid var(--ink);z-index:1}.wind-speed-axis{text-align:right}
+@media(max-width:620px){.insight-controls{grid-template-columns:1fr}.insight-row{grid-template-columns:minmax(0,1fr) 75px 80px}.insight-row>strong{grid-column:1/3}.insight-row>.insight-bars{grid-column:1}.insight-row>span:nth-child(2){text-align:right}}

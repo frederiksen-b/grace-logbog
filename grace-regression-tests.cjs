@@ -33,7 +33,7 @@ if(process.argv.includes('--clock')){
  }
  console.log('PASS scoped offline navigation and query strings');
  // Real backup functions, with a fake DOM and fake local storage.
- const storage=new Map(),elements=new Map([['app-version',{textContent:'3.6.4'}]]);let payload={entries:[{id:'sample'}],backupMeta:{changes:3},exportedAt:''},saved=false;
+ const storage=new Map(),elements=new Map([['app-version',{textContent:'3.6.5'}]]);let payload={entries:[{id:'sample'}],backupMeta:{changes:3},exportedAt:''},saved=false;
  const mock={crypto:webcrypto,TextEncoder,Uint8Array,localStorage:{getItem:k=>storage.get(k)||null,setItem:(k,v)=>storage.set(k,String(v)),removeItem:k=>storage.delete(k)},$:(id)=>{if(!elements.has(id))elements.set(id,{addEventListener(){}});return elements.get(id)},GraceVessel:{filename:'test'},GraceDmi:{localTime:x=>x},confirm:()=>true,download(){},toast(){},projectBackupSettings:()=>({example:true}),renderLastProjectBackup(){},renderBackupReminder(){},backupPayload:()=>({...payload,exportedAt:new Date().toISOString()}),persist:()=>{saved=true;return true}};
  vm.createContext(mock);
  vm.runInContext("let backupMeta={changes:3,lastExportAt:null,lastConfirmedAt:null};const emptyBackupMeta=(lastExportAt,lastConfirmedAt)=>({lastExportAt,lastConfirmedAt,changes:0});"+block("const backupReceiptPrefix=", "function mergeRecords("),mock);
@@ -41,7 +41,7 @@ if(process.argv.includes('--clock')){
  // Run real export; wait for its asynchronous receipt.
  run('exportBackup()');assert.equal(run('backupMeta.changes'),3);assert.equal(run('backupMeta.lastConfirmedAt'),null);
  for(let i=0;i<100&&!run('backupReceipts.json');i++)await new Promise(r=>setTimeout(r,5));
- assert.match(run('backupReceipts.json.name'),/^test-Companion-sikkerhedskopi-v3\.6\.4-.*\.json$/);assert.equal(run("backupFilename('test-projektbackup','zip','2026-12-28T10:00:00Z')"),'test-projektbackup-v3.6.4-2026-12-28T10-00-00.zip');assert.ok(run('backupReceipts.json.digest'));assert.ok(storage.get('grace-companion-backup-receipt-v1-json'));
+ assert.match(run('backupReceipts.json.name'),/^test-Companion-sikkerhedskopi-v3\.6\.5-.*\.json$/);assert.equal(run("backupFilename('test-projektbackup','zip','2026-12-28T10:00:00Z')"),'test-projektbackup-v3.6.5-2026-12-28T10-00-00.zip');assert.ok(run('backupReceipts.json.digest'));assert.ok(storage.get('grace-companion-backup-receipt-v1-json'));
  payload={...payload,entries:[{id:'sample'},{id:'new'}]};
  saved=false;await run("confirmPreparedBackup('json')");assert.equal(run('backupMeta.changes'),3);assert.equal(saved,false);
  assert.match(elements.get('backup-confirm-json-status').textContent,/ændret data/);
@@ -63,6 +63,18 @@ if(process.argv.includes('--clock')){
  assert.ok(track.distance>119&&track.distance<121);assert.equal(track.segments,2);assert.equal(track.first,0);assert.equal(track.last,10800000);assert.equal(track.estimatedMaxSpeed,null);
  assert.throws(()=>gpxContext.GraceGpx.summarise([[{lat:91,lon:0}]]),/koordinater/);
  console.log('PASS GPX segment distance, time coverage and coordinate validation');
+ const insightContext={};vm.createContext(insightContext);vm.runInContext(read('grace-insights.js'),insightContext);
+ const insight=insightContext.GraceInsights;
+ const breakdown=insight.breakdown([{station:'A',wind:2},{station:'A',wind:-2},{station:'A',wind:null},{station:'B',wind:1}],'station','wind');
+ assert.equal(breakdown[0].mae,2);assert.equal(breakdown[0].bias,0);assert.equal(breakdown[0].available,3);assert.equal(breakdown[0].count,2);
+ const pairs=insight.timedWindSpeedPairs([{id:'sample'}],()=>[{at:'2026-07-12T10:00',sample:10,unit:'kn',knots:5},{sample:8,knots:6},{at:'2026-07-12T10:01',sample:3,knots:null}]);
+ assert.equal(pairs.length,1);assert.ok(Math.abs(pairs[0].wind-5.1444)<.001);
+ const historyContext={};vm.createContext(historyContext);vm.runInContext(read('grace-local-work.js'),historyContext);
+ const work=historyContext.GraceLocalWork.create(mock.localStorage);
+ work.recordTrip({id:'example',arrive:'2026-07-12T10:00',updatedAt:'2026-07-12T11:00:00Z'},'edited');
+ assert.equal(work.history().length,1);assert.equal(work.history()[0].action,'edited');assert.equal(work.recordTrip({id:'active',quickActive:true},'edited'),false);
+ work.saveDraft({key:'start:new',controls:{from:{value:'Test'}}});assert.equal(work.draft('start:new').controls.from.value,'Test');work.discardDraft('start:new');assert.equal(work.draft('start:new'),null);
+ console.log('PASS forecast error grouping, timed wind/speed pairs, separate bounded edit history and drafts');
  // Check release coherence: all linked assets, manifest icons, offline cache and project backup.
  const swSource=read('sw.js'),tag=h.match(/grace-storage\.js\?v=([\d-]+)/)[1];
  const assetUrls=vm.runInContext('assets',sw);
