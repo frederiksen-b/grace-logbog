@@ -112,6 +112,18 @@ if(process.argv.includes('--clock')){
  assert.ok(Math.abs(paired.actualMean-(30+7)/11)<1e-10);assert.equal(paired.predictedMean,4);assert.equal(paired.maximum.trip.id,'shorter');
  assert.equal(G.periodWindObservations([]).mean,null);assert.equal(G.periodWindObservations([]).dmiMeanMax,null);assert.equal(G.periodWindObservations([]).dmiPeak,null);assert.equal(G.periodForecastMetric([]).count,0);assert.equal(G.periodForecastMetric([]).maximum,null);
  console.log('PASS period wind KPIs: full hours, hour-weighted means, maxima with source voyage and no-data handling');
+ const dateContext={dformat:v=>v.slice(0,10),routeText:t=>t.from+' → '+t.to,GraceLog:G};vm.createContext(dateContext);
+ vm.runInContext(block('function annualWindRouteDetail','function renderPeriodWindMetrics'),dateContext);
+ vm.runInContext(block('function cockpitWindAxis','// The forecast is a model series'),dateContext);
+ const axisNow=Date.parse('2026-12-28T20:13:00Z'),axis=dateContext.cockpitWindAxis(axisNow-2700000,axisNow,8,1200),expanded=dateContext.cockpitWindAxis(axisNow-2700000,axisNow,24,320);
+ assert.equal(axis.end,axisNow+8*3600000);assert.equal(expanded.end,axisNow+24*3600000);assert.ok(axis.ticks.length>=8);assert.ok(expanded.ticks.length<=5);assert.ok([...axis.ticks,...expanded.ticks].every(t=>t%3600000===0));
+ const routeDate=dateContext.annualWindRouteDetail,dayTrip={depart:'2026-07-12T10:00',crew:'Testperson',from:'A',to:'B'};
+ assert.equal(routeDate(dayTrip,['2026-07-12'])[0],'Testperson · A → B');
+ assert.equal(routeDate(dayTrip,['2026-07-13'])[0],'Afgang: 2026-07-12 · Testperson · A → B');
+ assert.equal(routeDate(dayTrip,[])[0],'Afgang: 2026-07-12 · Testperson · A → B');
+ assert.deepEqual(Array.from(dateContext.annualWindHourDates(Date.parse('2026-07-12T22:00:00Z'))),['2026-07-12','2026-07-13']);
+ assert.equal(routeDate(dayTrip,['2026-07-12','2026-07-13'])[0],'Testperson · A → B');
+ console.log('PASS annual wind dates shown once, retaining distinct departure dates and midnight hours');
  const biasContext={term:key=>G.kpiLabel(key),fixed1:n=>n.toLocaleString('da-DK',{minimumFractionDigits:1,maximumFractionDigits:1})};vm.createContext(biasContext);
  vm.runInContext(block('function forecastBiasText(', 'function forecastMeanErrorText('),biasContext);
  const bias=biasContext.forecastBiasText;
@@ -122,7 +134,7 @@ if(process.argv.includes('--clock')){
  assert.equal(bias(NaN),'–');
  // The unchanged sync consumer's historical module URL resolves to the current offline asset.
  let dependencyResult;handlers.fetch({request:{method:'GET',mode:'cors',url:scope+'grace-register-sync.mjs?v=20261228-100'},respondWith:p=>dependencyResult=p});
- assert.equal(await dependencyResult,cache);assert.match(fetches.at(-1),/grace-register-sync\.mjs\?v=20261228-110/);
+ assert.equal(await dependencyResult,cache);assert.match(fetches.at(-1),/grace-register-sync\.mjs\?v=20261228-111/);
  console.log('PASS consistent forecast deviation wording and retained register-module offline dependency');
  // Use identical historical records for chart counts and voyage drill-down.
  const histogramContext={GraceLog:G};vm.createContext(histogramContext);
