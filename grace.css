@@ -2086,3 +2086,13 @@ button.forecast-reference::before{width:18px;height:0;border-top:2px dashed var(
 #cockpit-wind-alarm-dialog{width:min(640px,calc(100% - 24px));max-width:640px}
 #cockpit-wind-alarm-dialog .modal-head h2{color:#803d21}
 #cockpit-wind-alarm-dialog .modal-foot{justify-content:flex-end}
+
+/* Keep the active-voyage shortcut outside the collapsed mobile menu. */
+#mobile-sailing-nav{display:none}
+@media screen and (max-width:760px){
+ #sailing-nav{display:none}
+ #mobile-sailing-nav:not([hidden]){display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:7px 12px;border:1px solid #8cc4cd;border-radius:8px;background:#156075;color:#fff;font:inherit;font-weight:650;white-space:nowrap;cursor:pointer;margin-left:auto}
+ #mobile-sailing-nav[aria-current=page]{background:#e5f1f3;color:#123b4a}
+ .shell:not(.is-sidebar-collapsed) .sidebar-head:has(#mobile-sailing-nav:not([hidden])){flex-wrap:wrap}
+ .shell:not(.is-sidebar-collapsed) #mobile-sailing-nav:not([hidden]){flex:1 0 100%;margin-left:0}
+}

@@ -73,6 +73,17 @@ if(process.argv.includes('--clock')){
  const empty=G.forecastAccuracy(trip,[]);assert.equal(empty.wind.predictedMean,null);assert.equal(empty.wind.actualMean,null);
  const cancel=G.forecastAccuracy(trip,full.slice(0,2).map((r,i)=>({...r,wind:i?1:5,measuredWind:3})));
  assert.equal(cancel.wind.count,2);assert.equal(cancel.wind.predictedMean,3);assert.equal(cancel.wind.actualMean,3);assert.equal(cancel.wind.mean,2);assert.equal(cancel.wind.bias,0);
+ const rankFixture=[
+  {trip:{id:'a',depart:'2026-07-12'},count:2,mean:3,bias:-1,maxError:-4},
+  {trip:{id:'b',depart:'2026-08-12'},count:2,mean:2,bias:2,maxError:2},
+  {trip:{id:'c',depart:'2026-09-12'},count:2,mean:2.5,bias:0.5,maxError:5},
+  {trip:{id:'missing',depart:'2026-10-12'},count:0,mean:null,bias:null,maxError:null}
+ ];
+ const ranking=mode=>Array.from(G.forecastRankingRows(rankFixture,mode),r=>r.trip.id+':'+r.rankingValue);
+ assert.deepEqual(ranking('absolute'),['a:3','c:2.5','b:2']);
+ assert.deepEqual(ranking('signed'),['b:2','a:-1','c:0.5']);
+ assert.deepEqual(ranking('max-signed'),['c:5','a:-4','b:2']);
+ assert.deepEqual(Array.from(rankFixture,r=>r.trip.id),['a','b','c','missing']);
  console.log('PASS only complete hours contribute to forecast statistics');
  const now=Date.parse('2026-07-12T10:00Z'),reading={speed:7.2,stationId:'A',stationName:'Teststation',distanceKm:4,observedAt:new Date(now-60000).toISOString()};
  const future=Array.from({length:8},(_,i)=>({at:now+(i+1)*3600000,wind:i===2?7.1:6}));
@@ -157,7 +168,7 @@ if(process.argv.includes('--clock')){
  assert.equal(bias(NaN),'–');
  // The unchanged sync consumer's historical module URL resolves to the current offline asset.
  let dependencyResult;handlers.fetch({request:{method:'GET',mode:'cors',url:scope+'grace-register-sync.mjs?v=20261228-100'},respondWith:p=>dependencyResult=p});
- assert.equal(await dependencyResult,cache);assert.match(fetches.at(-1),/grace-register-sync\.mjs\?v=20261228-117/);
+ assert.equal(await dependencyResult,cache);assert.match(fetches.at(-1),/grace-register-sync\.mjs\?v=20261228-118/);
  console.log('PASS consistent forecast deviation wording and retained register-module offline dependency');
  // Use identical historical records for chart counts and voyage drill-down.
  const histogramContext={GraceLog:G};vm.createContext(histogramContext);
