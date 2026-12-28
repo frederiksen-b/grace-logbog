@@ -256,9 +256,9 @@ const eventually=async (fn,msg,timeout=20000)=>{
   await evaluate('document.querySelector("#cancel-form").click()');
   await eventually(()=>evaluate('!document.querySelector("#trip-dialog").open'),'Wind comparison fixture start form did not close');
   await evaluate('document.querySelector("#analysis-btn").click()');
-  await eventually(()=>evaluate('document.querySelectorAll(".analysis-wind-metrics .analysis-kpi").length===8'),'Wind analysis cards missing');
+  await eventually(()=>evaluate('document.querySelectorAll("#view-analysis .analysis-wind-metrics .analysis-kpi").length===8'),'Wind analysis cards missing');
   const metrics=await evaluate(`(()=>{
-    const get=(metric,kind)=>document.querySelector('.analysis-kpis[data-metric="'+metric+'"] [data-kind="'+kind+'"]').innerText;
+    const get=(metric,kind)=>document.querySelector('#view-analysis .analysis-kpis[data-metric="'+metric+'"] [data-kind="'+kind+'"]').innerText;
     return {dmiWind:get('wind','dmi'),ownWind:get('wind','own'),comparisonWind:get('wind','comparison'),maxWind:get('wind','max-error'),dmiGust:get('gust','dmi'),ownGust:get('gust','own'),comparisonGust:get('gust','comparison'),maxGust:get('gust','max-error'),graph:document.querySelector('.hourly-error-detail').innerText,redundantSummary:document.querySelectorAll('.hourly-error-summary-card').length};
   })()`);
   assert.match(metrics.dmiWind,/7,4 m\/s/);assert.match(metrics.dmiWind,/Målestation: Teststation/);
@@ -304,23 +304,39 @@ const eventually=async (fn,msg,timeout=20000)=>{
   assert.deepEqual(annual.july,['chart-b','chart-a']);assert.deepEqual(annual.monday,['chart-b']);assert.deepEqual(annual.all,['chart-c','chart-b','chart-a']);assert.equal(annual.link,true);
   assert.match(annual.period,/juli 2026/);assert.match(annual.coverage,/4 sammenlignede timer/);assert.equal(annual.hours,true);assert.equal(annual.windDots,2);assert.match(annual.windDetail,/4,7 m\/s/);assert.match(annual.windDetail,/Teststation/);
   console.log('PASS annual historical wind, monthly weekday selection, trip links, forecast drilldown and measured 10-minute wind line');
-  assert.ok(await evaluate('document.querySelector("#year-stats").nextElementSibling.id==="annual-summary-duo" && !document.querySelector("#annual-engine-summary").open && !document.querySelector("#annual-sailing-summary").open'));
+  const periodWind=await evaluate(`(()=>{
+    const host=document.querySelector('#annual-wind-metrics'),get=(metric,kind)=>host.querySelector('.analysis-kpis[data-metric="'+metric+'"] [data-kind="'+kind+'"]').textContent;
+    return {count:host.querySelectorAll('.analysis-kpi').length,gust:get('gust','dmi'),wind:get('wind','dmi'),compare:get('wind','comparison'),maximum:get('wind','max-error'),own:get('wind','own'),source:host.querySelector('.analysis-kpis[data-metric="wind"] [data-kind="max-error"] .annual-wind-trip-link').dataset.tripId};
+  })()`);
+  assert.equal(periodWind.count,8);assert.match(periodWind.gust,/9,4 m\/s/);assert.match(periodWind.wind,/4,8 m\/s/);
+  assert.match(periodWind.compare,/Gns\. absolut afvigelse: 2,4 m\/s/);assert.match(periodWind.compare,/DMI-vejrudsigt \(gns\.\): 5,9 m\/s/);assert.match(periodWind.compare,/DMI-måling \(gns\.\): 4,8 m\/s/);
+  assert.match(periodWind.maximum,/3,5 m\/s/);assert.match(periodWind.own,/Ingen data/);assert.equal(periodWind.source,'chart-b');
+  await evaluate('document.querySelector("#annual-wind-metrics .analysis-kpis[data-metric=wind] [data-kind=max-error] .annual-wind-trip-link").click()');
+  await eventually(()=>evaluate('!document.querySelector("#view-analysis").hidden && document.querySelector("#view-analysis .analysis-wind-metrics")'),'Annual wind record link did not open voyage analysis');
+  await evaluate('document.querySelector("nav [data-view=stats]").click()');
+  console.log('PASS annual wind KPI cards use all selected-year voyages, matched values and source voyage links');
+  assert.ok(await evaluate('document.querySelector("#year-stats").nextElementSibling.id==="annual-summary-duo" && document.querySelector("#annual-summary-duo").firstElementChild.id==="annual-sailing-summary" && !document.querySelector("#annual-engine-summary").open && !document.querySelector("#annual-sailing-summary").open'));
   await evaluate('document.querySelector("nav [data-view=help]").click()');
-  await eventually(()=>evaluate('document.querySelectorAll("#kpi-settings-rows tr").length>=20'),'KPI settings not rendered');
+  await eventually(()=>evaluate('document.querySelectorAll("#kpi-settings-rows [data-kpi-key]").length===Object.keys(GraceLog.kpiCatalog).length'),'KPI settings not rendered');
+  assert.ok(await evaluate(`(()=>{const q=s=>document.querySelector(s);return q('#kpi-term-measured').closest('tr')===q('#kpi-term-forecast').closest('tr')&&q('#kpi-term-forecast').closest('tr')===q('#kpi-term-own').closest('tr')&&q('#kpi-term-dmiHourMax').closest('tr')===q('#kpi-term-forecastPeakMean').closest('tr')&&new Set([...document.querySelectorAll('#kpi-settings-rows [data-kpi-key]')].map(e=>e.id)).size===Object.keys(GraceLog.kpiCatalog).length;})()`));
   await evaluate(`(()=>{document.querySelector('#kpi-term-mae').value='Mit afvigelsesmål';document.querySelector('#kpi-color-measured').value='#123456';document.querySelector('#log-settings-form').requestSubmit();})()`);
   await eventually(()=>evaluate('document.querySelector("#log-settings-status").textContent.includes("Gemt.")'),'KPI settings not saved');
   const terminology=await evaluate(`(()=>{const s=JSON.parse(localStorage.getItem('Grace.Companion.LogSettings.v1'));return {label:document.querySelector('button[data-error-mode="absolute"]').textContent,color:getComputedStyle(document.documentElement).getPropertyValue('--start-wind-measured').trim(),terms:s.kpiTerms,colors:s.kpiColors};})()`);
   assert.equal(terminology.label,'Mit afvigelsesmål');assert.equal(terminology.color,'#123456');assert.equal(terminology.terms.mae,'Mit afvigelsesmål');assert.equal(terminology.colors.measured,'#123456');
   await evaluate('document.querySelector("#kpi-settings-reset").click();document.querySelector("#log-settings-form").requestSubmit()');
   await evaluate('document.querySelector("nav [data-view=log]").click()');
-  await evaluate(`(()=>{GraceDmi.observeCurrentWind=async()=>({speed:4.7,observedAt:new Date(Date.now()-1000).toISOString(),stationName:'Teststation',stationId:'A',distanceKm:5,direction:180});document.querySelector('#quick-trip-btn').click();})()`);
+  await evaluate(`(()=>{window.gpsWeatherCalls=0;window.stationWeatherCalls=0;Object.defineProperty(navigator,'geolocation',{configurable:true,value:{getCurrentPosition(ok){window.gpsWeatherCalls++;ok({timestamp:Date.now(),coords:{latitude:55.72,longitude:11.76}});}}});const stamp=new Date(Date.now()-1000).toISOString();GraceDmi.observeCurrentWind=async()=>{window.stationWeatherCalls++;return {speed:4.7,observedAt:stamp,stationName:'Teststation',stationId:'A',distanceKm:5,direction:180,gust:{value:8.6,observedAt:new Date(Math.floor(Date.now()/3600000)*3600000).toISOString(),stationName:'Teststation',stationId:'A',distanceKm:5}};};document.querySelector('#quick-trip-btn').click();})()`);
   await eventually(()=>evaluate('!document.querySelector("#forecast-refresh").disabled && document.querySelector("#start-current-wind").textContent.includes("4,7 m/s") && document.querySelector("#start-forecast-wind").textContent.includes("6,0 m/s")'),'Live cockpit fixture did not load');
   await evaluate('document.querySelector("#trip-save").click()');
   await eventually(()=>evaluate('!document.querySelector("#trip-dialog").open && !document.querySelector("#view-sailing").hidden'),'Live cockpit fixture did not start');
-  const cockpitWind=await evaluate(`(()=>({measured:document.querySelector('#cockpit-wind-chart-sources').textContent,points:document.querySelectorAll('#cockpit-wind-chart-svg circle').length}))()`);
-  assert.match(cockpitWind.measured,/DMI-måling.*4,7 m\/s.*Teststation/);assert.match(cockpitWind.measured,/DMI-vejrudsigt/);assert.equal(cockpitWind.points,9);
+  const cockpitWind=await evaluate(`(()=>({measured:document.querySelector('#cockpit-wind-chart-sources').textContent,points:document.querySelectorAll('#cockpit-wind-chart-svg circle[data-weather-kind=measurement]').length,forecastPoints:document.querySelectorAll('#cockpit-wind-chart-svg rect[data-weather-kind=forecast]').length}))()`);
+  assert.match(cockpitWind.measured,/DMI-måling.*4,7 m\/s.*Teststation/);assert.match(cockpitWind.measured,/DMI-vejrudsigt/);assert.equal(cockpitWind.points,1);assert.equal(cockpitWind.forecastPoints,8);
   await evaluate(`(()=>{const field=document.querySelector('#cockpit-wind-chart-metric');field.value='gust';field.dispatchEvent(new Event('change',{bubbles:true}));})()`);
-  assert.match(await evaluate('document.querySelector("#cockpit-wind-chart-sources").textContent'),/kun 10 min middelvind/);
+  assert.match(await evaluate('document.querySelector("#cockpit-wind-chart-sources").textContent'),/DMI-måling.*8,6 m\/s.*Teststation/);
+  await eventually(()=>evaluate('window.gpsWeatherCalls>=1 && window.stationWeatherCalls>=2 && !document.querySelector("#cockpit-weather-now").disabled'),'Automatic local weather lookup did not complete');
+  await evaluate('document.querySelector("#cockpit-weather-auto").click()');
+  assert.match(await evaluate('document.querySelector("#cockpit-weather-auto-status").textContent'),/sat på pause/);
+  assert.equal(await evaluate('document.querySelectorAll("#cockpit-wind-chart-svg circle[data-weather-kind=measurement]").length'),1);
   console.log('PASS shared configurable labels and palette; collapsed annual panels; cockpit forecast and timestamped DMI observations with separate gust display');
 
   await call('Page.navigate',{url:origin+'/?browser-audit-return=1'});

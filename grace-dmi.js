@@ -26,13 +26,13 @@ const GraceDmi=(()=>{
    const j=await r.json();if(!Array.isArray(j.features))throw Error('DMI returnerede ikke målinger.');
    return j.features;
  }
- function candidates(features,pos,t,parameter='wind_speed',min=0,max=100){
+ function candidates(features,pos,t,parameter='wind_speed',min=0,max=100,maxAge=3600000){
    const candidates=[];
    for(const f of features){
      const x=f.properties||{},c=f.geometry?.coordinates;
      if(x.parameterId!==parameter||!Array.isArray(c)||!c.slice(0,2).every(Number.isFinite)||!Number.isFinite(x.value)||x.value<min||x.value>max||typeof x.stationId!=='string')continue;
      const at=Date.parse(x.observed),d=km(pos,{lat:c[1],lon:c[0]});
-     if(!Number.isFinite(at)||at>t||at<t-3600000||d>40)continue;
+     if(!Number.isFinite(at)||at>t||at<t-maxAge||d>40)continue;
      candidates.push({x,at,d,lat:c[1],lon:c[0]});
    }
    candidates.sort((a,b)=>a.d-b.d||b.at-a.at);
@@ -89,21 +89,36 @@ const GraceDmi=(()=>{
    const direction=wind?directions.find(f=>f.properties?.stationId===wind.stationId&&f.properties?.parameterId==='wind_dir'&&Date.parse(f.properties.observed)===chosen.wind.at&&Number.isFinite(f.properties.value)&&f.properties.value>=0&&f.properties.value<=360)?.properties.value??null:null;
    return {source:'DMI Open Data',from:from.trim(),depart,speed:w?.value??null,direction,distanceKm:w?.distanceKm??null,stationId:w?.stationId??null,stationName:w?.stationName??null,observedAt:w?.observedAt??null,gust,peakWind:peakReading?{...peakReading,sampleCount:samples.length}:null,windStationId,windStations,pressure,temperature,weatherCode,cloudCover,weatherChecked:results[4].status==='fulfilled'&&results[5].status==='fulfilled'};
  }
- async function observeCurrentWind(pos,signal,t=Date.now()){
-   const since=new Date(t-3600000).toISOString(),until=new Date(t).toISOString();
+ const currentStationNames=new Map();
+ async function observeCurrentWind(pos,signal,t=Date.now(),options={}){
    const dy=40/111,dx=40/(111*Math.cos(pos.lat*Math.PI/180));
    const bbox=[pos.lon-dx,pos.lat-dy,pos.lon+dx,pos.lat+dy].map(v=>v.toFixed(5)).join(',');
-   const features=await query('observation',{bbox,datetime:since+'/'+until,parameterId:'wind_speed',limit:'1000'},signal);
-   const reading=select(features,pos,t);
-   if(!reading)throw Error('Ingen vindmåling de seneste 60 minutter inden for 40 km.');
-   const x=reading.x;
-   const [stations,directions]=await Promise.all([
-     query('station',{stationId:x.stationId,datetime:x.observed,limit:'100'},signal).catch(()=>[]),
-     query('observation',{stationId:x.stationId,parameterId:'wind_dir',datetime:x.observed,limit:'10'},signal).catch(()=>[])
-   ]);
+   // DMI's unconditionally reported gust parameter is the maximum 3-second
+   // wind in the preceding hour. Allow publication delay, but retain its exact time.
+   const specs=[['wind_speed',100,3600000],['wind_gust_always_past1h',150,7200000]];
+   const results=await Promise.allSettled(specs.map(async ([parameter,max,age])=>{
+    const f=await query('observation',{bbox,datetime:new Date(t-age).toISOString()+'/'+new Date(t).toISOString(),parameterId:parameter,limit:'1000'},signal);
+    return candidates(f,pos,t,parameter,0,max,age)[0]??null;
+   }));
    if(signal?.aborted)throw new DOMException('Afbrudt','AbortError');
-   const direction=directions.find(f=>f.properties?.stationId===x.stationId&&f.properties?.parameterId==='wind_dir'&&Date.parse(f.properties.observed)===reading.at&&Number.isFinite(f.properties.value)&&f.properties.value>=0&&f.properties.value<=360)?.properties.value??null;
-   return {speed:x.value,direction,stationId:x.stationId,stationName:stations.find(f=>f.properties?.stationId===x.stationId&&f.properties?.name)?.properties.name||stationCatalogueName(x.stationId,reading),distanceKm:Math.round(reading.d*10)/10,observedAt:x.observed};
+   const [mean,gust]=results.map(r=>r.status==='fulfilled'?r.value:null);
+   if(!mean&&!gust)throw Error(results.every(r=>r.status==='rejected')?'DMI kunne ikke nås.':'Ingen vindmåling inden for 40 km i den seneste måleperiode.');
+   const name=async c=>{
+    const id=c.x.stationId,cached=currentStationNames.get(id);
+    if(cached&&Math.abs(t-cached.at)<86400000)return cached.name;
+    const catalogue=stationCatalogueName(id,c);
+    if(catalogue!=='DMI-station '+id)return catalogue;
+    const found=await query('station',{stationId:id,datetime:c.x.observed,limit:'100'},signal).catch(()=>[]);
+    const station=found.find(f=>f.properties?.stationId===id&&f.properties?.name)?.properties.name;
+    const label=typeof station==='string'&&station.trim()?station.slice(0,120):catalogue;
+    if(station)currentStationNames.set(id,{name:label,at:t});
+    return label;
+   };
+   const toReading=async c=>c?{value:c.x.value,stationId:c.x.stationId,stationName:await name(c),distanceKm:Math.min(40,Math.round(c.d*10)/10),observedAt:c.x.observed}:null;
+   const [w,g,directions]=await Promise.all([toReading(mean),toReading(gust),mean&&options.direction!==false?query('observation',{stationId:mean.x.stationId,parameterId:'wind_dir',datetime:mean.x.observed,limit:'10'},signal).catch(()=>[]):[]]);
+   if(signal?.aborted)throw new DOMException('Afbrudt','AbortError');
+   const direction=mean?directions.find(f=>f.properties?.stationId===mean.x.stationId&&f.properties?.parameterId==='wind_dir'&&Date.parse(f.properties.observed)===mean.at&&Number.isFinite(f.properties.value)&&f.properties.value>=0&&f.properties.value<=360)?.properties.value??null:null;
+   return {speed:w?.value??null,direction,stationId:w?.stationId??null,stationName:w?.stationName??null,distanceKm:w?.distanceKm??null,observedAt:w?.observedAt??null,gust:g};
  }
  async function windHistory(station,depart,arrive,signal,previous=null,fillOnly=false){
    const bounds=GraceLog.windHistoryBounds(depart,arrive);

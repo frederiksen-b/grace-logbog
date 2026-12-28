@@ -2007,11 +2007,28 @@ button.forecast-reference::before{width:18px;height:0;border-top:2px dashed var(
 .wind-forecast-line.gust,.forecast-reference.gust{--wind-series:var(--kpi-gust)}
 .analysis-dot-key{border-color:var(--kpi-own);background:var(--kpi-own)}.analysis-dot-key.gust{background:transparent}
 .kpi-settings{margin:12px 0;padding:12px;border:1px solid var(--line);border-radius:8px}.kpi-settings summary{font-weight:650;cursor:pointer}
-.kpi-settings-scroll{overflow:auto;max-height:58vh;margin:10px 0}.kpi-settings-table{width:100%;border-collapse:collapse;min-width:450px}
+.kpi-settings-scroll{overflow:auto;max-height:58vh;margin:10px 0}.kpi-settings-table{width:100%;border-collapse:collapse;min-width:900px;table-layout:fixed}
 .kpi-settings-table th,.kpi-settings-table td{padding:7px;border-bottom:1px solid var(--line);text-align:left;vertical-align:middle}
-.kpi-settings-table td:first-child{width:50%}.kpi-settings-table td:nth-child(2){min-width:155px}
+.kpi-settings-table th,.kpi-settings-table td{width:25%;vertical-align:top}
+.kpi-settings-table thead th{position:sticky;top:0;background:var(--white);z-index:1}
+.kpi-settings-table th[scope=row]{font-weight:600}
+.kpi-matrix-label{display:block;font-weight:600;font-size:.86rem;margin-bottom:4px}
+.kpi-matrix-controls{display:flex;align-items:center;gap:6px;margin-bottom:4px}
+.kpi-matrix-controls input[type=text]{min-width:0;width:100%;flex:1}
+.kpi-matrix-controls input[type=color]{flex:0 0 42px}
+.kpi-settings-table td[colspan]{width:75%}
+.kpi-matrix-section th{background:var(--bg);padding-top:12px}
+.kpi-matrix-preview{font-weight:600;font-size:.9rem}
 .kpi-settings-table input[type=color]{width:46px;height:34px;padding:2px}.kpi-settings-table td .small{line-height:1.35}
 
 .insight-conclusion{margin:12px 0;padding:12px 14px;border:1px solid var(--line);background:var(--bg);border-radius:8px}.insight-conclusion h3{margin:0 0 7px}.insight-conclusion p{margin:4px 0}
 
 .annual-summary-duo{align-items:start}.annual-summary-card>summary{cursor:pointer;color:var(--heading);font-size:1.04rem;font-weight:650}.annual-summary-card[open]>summary{margin-bottom:10px}
+
+.annual-wind-metrics{margin:12px 0 16px}
+.annual-wind-metrics .annual-wind-trip-link{margin-top:7px;max-width:100%;white-space:normal}
+
+.cockpit-weather-auto-controls{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin:6px 0}
+#cockpit-weather-auto-status{margin:4px 0}
+
+.wind-alert-first{grid-column:1}
