@@ -34,5 +34,13 @@
   }
   return rows;
  }
- root.GraceInsights={forecastRows,breakdown,timedWindSpeedPairs,compass};
+ function hourlyErrors(rows){
+  const value=(expected,measured)=>Number.isFinite(expected)&&Number.isFinite(measured)?expected-measured:null;
+  return rows.map(r=>({at:r.at,wind:value(r.wind,r.measuredWind),gust:value(r.gust,r.measuredGust),predictedWind:r.wind,measuredWind:r.measuredWind,predictedGust:r.gust,measuredGust:r.measuredGust}));
+ }
+ function errorSummary(rows,key){
+  const valid=rows.filter(r=>Number.isFinite(r[key])),count=valid.length;
+  return {count,mae:count?valid.reduce((sum,r)=>sum+Math.abs(r[key]),0)/count:null,bias:count?valid.reduce((sum,r)=>sum+r[key],0)/count:null,over:valid.filter(r=>r[key]>1e-9).length,under:valid.filter(r=>r[key]<-1e-9).length,equal:valid.filter(r=>Math.abs(r[key])<=1e-9).length,max:valid.reduce((best,r)=>!best||Math.abs(r[key])>Math.abs(best[key])?r:best,null)};
+ }
+ root.GraceInsights={forecastRows,breakdown,timedWindSpeedPairs,compass,hourlyErrors,errorSummary};
 })(globalThis);

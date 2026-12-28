@@ -141,4 +141,41 @@ async function testSync(){
  assert.equal(result.conflicts.length,0);assert.equal(result.acknowledged,1);assert.equal(cloud.get('b').trip,null);
  console.log('PASS partial-sync checkpoint, retry after local edit, conflict choice and stale version fences, account-bound deletion, ledger preflight and session matching');
 }
-(async()=>{await testPrimary();await testArchive();await testSync();})().catch(err=>{console.error(err);process.exitCode=1;});
+async function testFullSync(){
+ const {encodeRegister,decodeRegisters,planRegister,planFull,registerHash,commitBody}=await import('./grace-register-sync.mjs');
+ const {tripSignature,planTrip}=await import('./trip-sync.mjs');
+ const value=[{id:'a',text:'Fiktiv båd ⛵'.repeat(25000)}];
+ const encoded=await encodeRegister('standaloneNotes',value);
+ assert.ok(encoded.size>2);
+ const documents=new Map([...encoded].map(([id,row])=>[id,{...row,time:'t1'}]));
+ const remote=await decodeRegisters(documents,(_key,v)=>v);
+ assert.deepEqual(remote.get('standaloneNotes').value,value);
+ await assert.rejects(decodeRegisters(new Map([...documents].filter(([id])=>!id.endsWith('0000'))),(_key,v)=>v),/ufuldstændigt/);
+ const broken=new Map(documents);broken.set('standaloneNotes--0000',{...broken.get('standaloneNotes--0000'),payload:broken.get('standaloneNotes--0000').payload.replace('Fiktiv','Ændret')});
+ await assert.rejects(decodeRegisters(broken,(_key,v)=>v),/kontrolsum/);
+ assert.equal(planRegister('a',undefined,undefined),'push');
+ assert.equal(planRegister(null,'a',undefined),'pull');
+ assert.equal(planRegister('a','b','a'),'pull');
+ assert.equal(planRegister('a','b','b'),'push');
+ assert.equal(planRegister('a','b','c'),'conflict');
+ assert.equal(planRegister(null,'b','b'),'conflict');
+ const base={before:{trips:[],deletions:new Map(),registers:{standaloneNotes:value}},cloud:new Map(),documents:new Map(),remoteRegisters:new Map(),tripBaseline:new Map(),registerBaseline:new Map(),uid:'fake',choices:new Map(),tripSignature,planTrip};
+ const first=await planFull(base);
+ assert.equal(first.conflicts.length,0);assert.equal(first.writes.length,encoded.size);
+ const body=JSON.parse(commitBody(first.writes,'projects/fake/databases/(default)/documents/users/fake'));
+ assert.ok(body.writes.every(w=>w.currentDocument.exists===false));
+ const second=await planFull({...base,before:{...base.before,registers:{}},documents,remoteRegisters:remote});
+ assert.deepEqual(second.registerUpdates.get('standaloneNotes'),value);
+ const here=[{text:'new local'}];
+ const changed={...base,before:{...base.before,registers:{standaloneNotes:here}},documents,remoteRegisters:remote,registerBaseline:new Map([['standaloneNotes','old']])};
+ const conflict=await planFull(changed);assert.equal(conflict.conflicts.length,1);assert.equal(conflict.writes.length,0);
+ const choose={side:'local',hereSig:await registerHash(here),thereTime:'t1'};
+ const resolved=await planFull({...changed,choices:new Map([['register:standaloneNotes',choose]])});
+ assert.equal(resolved.conflicts.length,0);
+ assert.ok(resolved.writes.some(w=>w.deleted));
+ assert.ok(JSON.parse(commitBody(resolved.writes,'fake')).writes.every(w=>w.currentDocument.updateTime==='t1'));
+ assert.equal((await planFull({...changed,choices:new Map([['register:standaloneNotes',{...choose,thereTime:'stale'}]])})).conflicts.length,1);
+ assert.throws(()=>commitBody(Array(451).fill(first.writes[0]),'fake'),/For mange data/);
+ console.log('PASS full sync: Unicode chunks, checksum and missing chunks, first upload/download, conflict fencing, deletion confirmation and atomic commit limits');
+}
+(async()=>{await testPrimary();await testArchive();await testSync();await testFullSync();})().catch(err=>{console.error(err);process.exitCode=1;});
