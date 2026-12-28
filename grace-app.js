@@ -139,18 +139,21 @@ let kpiSettingsRaw,kpiSettingsCache=null;
 function term(key){try{const raw=localStorage.getItem(logSettingsKey);if(raw!==kpiSettingsRaw){kpiSettingsRaw=raw;const v=JSON.parse(raw||'null');kpiSettingsCache=validLogSettings(v)?v:null;}}catch{kpiSettingsCache=null;}return GraceLog.kpiLabel(key,kpiSettingsCache);}
 function termColor(key){return getComputedStyle(document.documentElement).getPropertyValue('--kpi-'+key).trim()||GraceLog.kpiCatalog[key]?.color||'#526e75';}
 function fillKpiSettings(v){
- const host=$('kpi-settings-rows');host.replaceChildren();
+ const host=$('kpi-source-rows'),general=$('kpi-general-settings');host.replaceChildren();general.replaceChildren();
  const used=new Set();
- const cell=(key)=>{
-  const td=el('td','kpi-matrix-cell');
-  if(!key){td.append(el('span','small','–'));return td;}
+ const editor=(key)=>{
   const item=GraceLog.kpiCatalog[key];used.add(key);
   const label=el('label','kpi-matrix-label',item.label),input=document.createElement('input');
   input.id='kpi-term-'+key;input.type='text';input.maxLength=80;input.minLength=2;input.required=true;
   input.value=GraceLog.kpiLabel(key,v);input.dataset.kpiKey=key;label.htmlFor=input.id;
   const controls=el('div','kpi-matrix-controls');controls.append(input);
   if(item.color){const picker=document.createElement('input');picker.type='color';picker.id='kpi-color-'+key;picker.value=v.kpiColors?.[key]??item.color;picker.dataset.kpiColorKey=key;picker.setAttribute('aria-label','Farve: '+item.label);controls.append(picker);}
-  td.append(label,controls,el('div','small',item.definition));return td;
+  return {label,controls,description:el('div','small',item.definition)};
+ };
+ const cell=(key)=>{
+  const td=el('td','kpi-matrix-cell');
+  if(!key){td.append(el('span','small','–'));return td;}
+  const {label,controls,description}=editor(key);td.append(label,controls,description);return td;
  };
  const preview=(keys,description,separator=' · ')=>{
   const td=el('td','kpi-matrix-cell'),name=el('strong','kpi-matrix-preview');name.dataset.kpiPreview=keys.join('|');name.dataset.kpiSeparator=separator;
@@ -158,19 +161,24 @@ function fillKpiSettings(v){
  };
  const heading=(title,desc='')=>{const td=el('th','',title);td.scope='row';if(desc)td.append(el('div','small',desc));return td;};
  const row=(title,...cells)=>{const tr=el('tr');tr.append(typeof title==='string'?heading(title):title,...cells);host.append(tr);};
- const section=(title)=>{const tr=el('tr','kpi-matrix-section'),th=el('th','',title);th.colSpan=4;tr.append(th);host.append(tr);};
+ const section=(title,keys)=>{
+  if(!keys.length)return;
+  const panel=el('section','kpi-general-section');panel.append(el('h4','',title));
+  for(const key of keys){
+   const {label,controls,description}=editor(key),r=el('div','kpi-general-row'),definition=el('div','kpi-general-definition');
+   definition.append(label,description);r.append(definition,controls);panel.append(r);
+  }
+  general.append(panel);
+ };
  row('Kilde · navn og farve',cell('measured'),cell('forecast'),cell('own'));
  row(cell('mean'),preview(['measured','mean'],'10-minutters middel eller timemiddel'),preview(['forecast','mean'],'Modellens forventede vind'),preview(['own'],'Sand vind (TWS), ikke nødvendigvis middelvind'));
  row(cell('gust'),preview(['measured','gust'],'DMI-stationens faktiske vindstød'),preview(['forecast','gust'],'Modellens forventede vindstød'),preview(['own','gust'],'Registreret ombord'));
  row('Gennemsnit under sejlads',cell('dmiMean'),preview(['forecast','mean'],'Gennemsnit for sammenlignelige timer'),cell(null));
  row('Højeste middelvind',cell('dmiHourMax'),cell('forecastPeakMean'),cell(null));
- row('Højeste 10-minutters middelvind',cell('dmiPeak'),cell(null),cell(null));
- row('Højeste registrerede sande vind',cell(null),cell(null),cell('ownWind'));
  row('Højeste vindstød',cell('dmiGust'),preview(['forecast','gust'],'Forventede vindstød vises for den relevante periode'),cell('ownGust'));
- section('Sammenligning af DMI-vejrudsigt og DMI-måling');
- for(const key of ['deviation','mae','bias','maxDeviation','over','under']){const c=cell(key);c.colSpan=3;row(heading(GraceLog.kpiCatalog[key].label),c);}
- section('Sejlads, fart, motor og brændstof');
- for(const key of Object.keys(GraceLog.kpiCatalog).filter(key=>!used.has(key))){const c=cell(key);c.colSpan=3;row(heading(GraceLog.kpiCatalog[key].label),c);}
+ section('Kildespecifikke vindberegninger',['dmiPeak','ownWind']);
+ section('Sammenligning af DMI-vejrudsigt og DMI-måling',['deviation','mae','bias','maxDeviation','over','under']);
+ section('Sejlads, fart, motor og brændstof',Object.keys(GraceLog.kpiCatalog).filter(key=>!used.has(key)));
  updateKpiMatrixPreviews();
 }
 function updateKpiMatrixPreviews(){
@@ -2704,22 +2712,33 @@ function startWindAlert(){
  const current=quickPhase==='start'&&forecastState.key&&forecastState.key===forecastKey();
  return GraceLog.windAlertStatus(current?forecastState.currentWind:null,current?forecastState.snapshot?.rows:[],getLogSettings());
 }
+function startWindAlertRows(a){
+ const rows=[];
+ if(a.measuredExceeded)rows.push({source:term('measured'),value:'10-minutters '+term('mean').toLowerCase()+': '+unit1(a.measured,'m/s'),limit:unit1(a.measuredLimit,'m/s')});
+ if(a.forecastExceeded)rows.push({source:term('forecast'),value:term('forecastPeakMean').toLowerCase()+': '+unit1(a.peak.wind,'m/s')+' kl. '+GraceLog.danishLocalTime(a.peak.at).slice(11),limit:unit1(a.forecastLimit,'m/s')});
+ return rows;
+}
 function startWindAlertLines(a){
- const lines=[];
- if(a.measuredExceeded)lines.push(term('measured')+' · 10-minutters '+term('mean').toLowerCase()+': '+unit1(a.measured,'m/s')+' · grænse '+unit1(a.measuredLimit,'m/s'));
- if(a.forecastExceeded)lines.push(term('forecast')+' · '+term('forecastPeakMean').toLowerCase()+': '+unit1(a.peak.wind,'m/s')+' kl. '+GraceLog.danishLocalTime(a.peak.at).slice(11)+' · grænse '+unit1(a.forecastLimit,'m/s'));
- return lines;
+ return startWindAlertRows(a).map(row=>row.source+' · '+row.value+' · grænse '+row.limit);
+}
+function startWindAlertTable(rows){
+ const table=el('table','start-wind-alert-table');table.setAttribute('aria-label','Overskredne vindgrænser');
+ const header=el('thead'),heading=el('tr');
+ for(const label of ['Kilde','Vindtype og værdi','Grænse']){const th=el('th','',label);th.scope='col';heading.append(th);}
+ header.append(heading);const body=el('tbody');
+ for(const row of rows){const tr=el('tr'),source=el('th','',row.source);source.scope='row';tr.append(source,el('td','',row.value),el('td','',row.limit));body.append(tr);}
+ table.append(header,body);return table;
 }
 function renderStartWindAlert(){
  const host=$('start-wind-alert');host.replaceChildren();
  if(quickPhase!=='start'||!$('trip-dialog').open){host.hidden=true;return;}
- const a=startWindAlert(),lines=startWindAlertLines(a),missing=[];
+ const a=startWindAlert(),rows=startWindAlertRows(a),missing=[];
  if(a.measured===null)missing.push('aktuel DMI-måling af 10-minutters middelvind');
  if(a.coverage<8)missing.push(a.coverage?'dele af vejrudsigten':term('forecast'));
- host.hidden=!lines.length&&!missing.length;host.classList.toggle('wind-limit-exceeded',!!lines.length);
- if(lines.length){host.append(el('strong','','Vindgrænse overskredet'),...lines.map(line=>el('div','',line)));}
+ host.hidden=!rows.length&&!missing.length;host.classList.toggle('wind-limit-exceeded',!!rows.length);
+ if(rows.length)host.append(el('strong','','Vindgrænse overskredet'),startWindAlertTable(rows));
  if(missing.length)host.append(el('p','small','Kan ikke kontrollere '+missing.join(' og ')+'.'));
- if(lines.length)host.append(el('p','small','Dine personlige grænser · ikke en vurdering af, om sejladsen er sikker.'));
+ if(rows.length)host.append(el('p','small','Dine personlige grænser · ikke en vurdering af, om sejladsen er sikker.'));
 }
 function renderCurrentWind(actual,message=''){
  renderStartWindAlert();

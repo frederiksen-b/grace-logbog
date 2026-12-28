@@ -252,7 +252,14 @@ const eventually=async (fn,msg,timeout=20000)=>{
   const warning=await evaluate('document.querySelector("#start-wind-alert").textContent');
   assert.match(warning,/7,2 m\/s.*7,1 m\/s/);assert.match(warning,/7,3 m\/s.*7,0 m\/s/);
   await evaluate('window.fetch=window.beforeWindWarningFetch;GraceDmi.observeCurrentWind=window.beforeWindWarningObservation');
-  console.log('PASS independent departure alerts');
+  const cols=await evaluate(`(()=>{const t=document.querySelector('#start-wind-alert .start-wind-alert-table');return [...t.querySelectorAll('tbody tr')].map(tr=>[...tr.cells].map(td=>td.textContent));})()`);
+  assert.equal(cols.length,2);assert.equal(cols[0].length,3);assert.equal(cols[1].length,3);
+  assert.match(cols[0][0],/DMI-måling/);assert.ok(cols[0][1].includes('10-minutters middelvind: 7,2 m/s'));assert.equal(cols[0][2],'7,1 m/s');
+  assert.match(cols[1][0],/DMI-vejrudsigt/);assert.ok(cols[1][1].includes('højeste forventede middelvind: 7,3 m/s kl.'));assert.equal(cols[1][2],'7,0 m/s');
+  await call('Emulation.setDeviceMetricsOverride',{width:320,height:740,deviceScaleFactor:1,mobile:true});
+  assert.ok(await evaluate(`(()=>{const t=document.querySelector('#start-wind-alert .start-wind-alert-table'),box=t.closest('.start-wind-alert');return t.getBoundingClientRect().right<=box.getBoundingClientRect().right+1&&[...t.querySelectorAll('th,td')].every(c=>c.scrollWidth<=c.clientWidth+1);})()`),'Wind warning columns overflow mobile viewport');
+  await call('Emulation.setDeviceMetricsOverride',{width:1440,height:900,deviceScaleFactor:1,mobile:false});
+  console.log('PASS independent departure alerts in three columns with mobile wrapping');
   await evaluate('document.querySelector("#cancel-form").click()');
   await eventually(()=>evaluate('!document.querySelector("#trip-dialog").open'),'Wind comparison fixture start form did not close');
   await evaluate('document.querySelector("#analysis-btn").click()');
@@ -319,6 +326,7 @@ const eventually=async (fn,msg,timeout=20000)=>{
   await evaluate('document.querySelector("nav [data-view=help]").click()');
   await eventually(()=>evaluate('document.querySelectorAll("#kpi-settings-rows [data-kpi-key]").length===Object.keys(GraceLog.kpiCatalog).length'),'KPI settings not rendered');
   assert.ok(await evaluate(`(()=>{const q=s=>document.querySelector(s);return q('#kpi-term-measured').closest('tr')===q('#kpi-term-forecast').closest('tr')&&q('#kpi-term-forecast').closest('tr')===q('#kpi-term-own').closest('tr')&&q('#kpi-term-dmiHourMax').closest('tr')===q('#kpi-term-forecastPeakMean').closest('tr')&&new Set([...document.querySelectorAll('#kpi-settings-rows [data-kpi-key]')].map(e=>e.id)).size===Object.keys(GraceLog.kpiCatalog).length;})()`));
+  assert.ok(await evaluate(`(()=>{const q=s=>document.querySelector(s),matrix=q('#kpi-source-rows'),general=q('#kpi-general-settings');return matrix.contains(q('#kpi-term-measured'))&&matrix.contains(q('#kpi-term-forecast'))&&['mae','bias','over','under','dmiPeak','ownWind','boatMax','fuelUsed'].every(k=>general.contains(q('#kpi-term-'+k))&&!q('#kpi-term-'+k).closest('table'))&&general.querySelectorAll('.kpi-general-section').length===3&&!general.closest('.kpi-settings-scroll');})()`),'Unrelated KPI fields must not be within source matrix');
   await evaluate(`(()=>{document.querySelector('#kpi-term-mae').value='Mit afvigelsesmål';document.querySelector('#kpi-color-measured').value='#123456';document.querySelector('#log-settings-form').requestSubmit();})()`);
   await eventually(()=>evaluate('document.querySelector("#log-settings-status").textContent.includes("Gemt.")'),'KPI settings not saved');
   const terminology=await evaluate(`(()=>{const s=JSON.parse(localStorage.getItem('Grace.Companion.LogSettings.v1'));return {label:document.querySelector('button[data-error-mode="absolute"]').textContent,color:getComputedStyle(document.documentElement).getPropertyValue('--start-wind-measured').trim(),terms:s.kpiTerms,colors:s.kpiColors};})()`);
