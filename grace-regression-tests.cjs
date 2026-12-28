@@ -163,6 +163,15 @@ if(process.argv.includes('--clock')){
  const paired=G.periodForecastMetric([{trip:longer,...G.forecastAccuracy(longer).wind},{trip:shorter,...G.forecastAccuracy(shorter).wind}]);
  assert.equal(paired.count,11);assert.ok(Math.abs(paired.mean-(10+3)/11)<1e-10);assert.ok(Math.abs(paired.bias-(10-3)/11)<1e-10);
  assert.ok(Math.abs(paired.actualMean-(30+7)/11)<1e-10);assert.equal(paired.predictedMean,4);assert.equal(paired.maximum.trip.id,'shorter');
+ const single=G.periodWindObservations([shorter]),singlePair=G.forecastAccuracy(shorter).wind;
+ assert.equal(G.sameSingleHourlyMean(single,singlePair),true);
+ assert.equal(G.sameSingleHourlyMean(single,{...singlePair,maxAt:singlePair.maxAt+3600000}),false);
+ assert.equal(G.sameSingleHourlyMean(single,{...singlePair,actualMean:singlePair.actualMean+.1}),false);
+ assert.equal(G.sameSingleHourlyMean(single,{...singlePair,count:0}),false);
+ assert.equal(G.sameSingleHourlyMean(period,paired,paired.maximum),false);
+ const singlePeriod=G.periodForecastMetric([{trip:shorter,...singlePair}]);
+ assert.equal(G.sameSingleHourlyMean(single,singlePeriod,singlePeriod.maximum),true);
+ assert.equal(G.sameSingleHourlyMean(single,singlePeriod,{...singlePeriod.maximum,trip:longer}),false);
  assert.equal(G.periodWindObservations([]).mean,null);assert.equal(G.periodWindObservations([]).dmiMeanMax,null);assert.equal(G.periodWindObservations([]).dmiPeak,null);assert.equal(G.periodForecastMetric([]).count,0);assert.equal(G.periodForecastMetric([]).maximum,null);
  console.log('PASS period wind KPIs: full hours, hour-weighted means, maxima with source voyage and no-data handling');
  const dateContext={dformat:v=>v.slice(0,10),routeText:t=>t.from+' → '+t.to,GraceLog:G};vm.createContext(dateContext);
@@ -187,7 +196,7 @@ if(process.argv.includes('--clock')){
  assert.equal(bias(NaN),'–');
  // The unchanged sync consumer's historical module URL resolves to the current offline asset.
  let dependencyResult;handlers.fetch({request:{method:'GET',mode:'cors',url:scope+'grace-register-sync.mjs?v=20261228-100'},respondWith:p=>dependencyResult=p});
- assert.equal(await dependencyResult,cache);assert.match(fetches.at(-1),/grace-register-sync\.mjs\?v=20261229-001/);
+ assert.equal(await dependencyResult,cache);assert.match(fetches.at(-1),/grace-register-sync\.mjs\?v=20261229-002/);
  console.log('PASS consistent forecast deviation wording and retained register-module offline dependency');
  // Use identical historical records for chart counts and voyage drill-down.
  const histogramContext={GraceLog:G};vm.createContext(histogramContext);
