@@ -2079,3 +2079,10 @@ button.forecast-reference::before{width:18px;height:0;border-top:2px dashed var(
 .cockpit-forecast-heading{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 12px;min-width:0}
 .cockpit-forecast-heading h2{margin:0}
 #cockpit-forecast-last-update{font:inherit;color:inherit}
+
+/* Local wind alarm and opt-in for device notifications. */
+.cockpit-phone-alarm{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin:6px 0}
+.cockpit-phone-alarm:has(button[hidden]):has(span:empty){display:none}
+#cockpit-wind-alarm-dialog{width:min(640px,calc(100% - 24px));max-width:640px}
+#cockpit-wind-alarm-dialog .modal-head h2{color:#803d21}
+#cockpit-wind-alarm-dialog .modal-foot{justify-content:flex-end}

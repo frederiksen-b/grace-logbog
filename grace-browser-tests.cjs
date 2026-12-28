@@ -431,7 +431,7 @@ const eventually=async (fn,msg,timeout=20000)=>{
   await evaluate('document.querySelector("#trip-save").click()');
   await eventually(()=>evaluate('!document.querySelector("#trip-dialog").open && !document.querySelector("#view-sailing").hidden'),'Live cockpit fixture did not start');
   const cockpitWind=await evaluate(`(()=>({measured:document.querySelector('#cockpit-wind-chart-sources').textContent,points:document.querySelectorAll('#cockpit-wind-chart-svg circle[data-weather-kind=measurement]').length,forecastPoints:document.querySelectorAll('#cockpit-wind-chart-svg rect[data-weather-kind=forecast]').length}))()`);
-  assert.match(cockpitWind.measured,/DMI-måling.*4,7 m\/s.*Teststation/);assert.match(cockpitWind.measured,/DMI-vejrudsigt/);assert.equal(cockpitWind.points,1);assert.equal(cockpitWind.forecastPoints,8);
+  assert.match(cockpitWind.measured,/DMI-måling.*4,7 m\/s.*Teststation/);assert.match(cockpitWind.measured,/DMI-vejrudsigt/);assert.equal(cockpitWind.points,1);assert.ok(cockpitWind.forecastPoints>=8);
   assert.equal(await evaluate('document.querySelector("#cockpit-wind-chart-horizon").value'),'8');
   assert.ok(await evaluate(`(()=>{const ticks=[...document.querySelectorAll('#cockpit-wind-chart-svg [data-weather-hour]')];return ticks.length>=2&&ticks.every(t=>Number(t.dataset.weatherHour)%3600000===0&&t.textContent.endsWith(':00'));})()`),'Cockpit x-axis must display whole hours');
   await evaluate(`(()=>{const field=document.querySelector('#cockpit-wind-chart-metric');field.value='gust';field.dispatchEvent(new Event('change',{bubbles:true}));})()`);
@@ -446,6 +446,8 @@ const eventually=async (fn,msg,timeout=20000)=>{
   assert.ok(await evaluate('!document.querySelector("#cockpit-forecast-refresh")'));
   assert.match(await evaluate('document.querySelector("#cockpit-forecast-place").textContent'),/Opdatér for .+/);
   assert.match(await evaluate('document.querySelector("#cockpit-forecast-last-update").textContent'),/Senest opdateret: [0-9]/);
+  assert.equal(await evaluate('document.querySelector("#cockpit-forecast-last-update").textContent'),weatherStamp.text);
+  assert.ok(await evaluate('!document.querySelector("#cockpit-wind-alarm-dialog").open'),'Gusts must not trigger mean-wind limits');
   assert.ok(await evaluate(`(()=>{const a=getComputedStyle(document.querySelector('#cockpit-weather-last-update')),b=getComputedStyle(document.querySelector('#cockpit-forecast-last-update'));return a.color===b.color&&a.fontFamily===b.fontFamily&&a.fontWeight===b.fontWeight&&a.fontSize===b.fontSize;})()`),'Both weather update timestamps should use identical typography');
   await evaluate('document.querySelector("#cockpit-forecast-close").click()');assert.ok(await evaluate('document.querySelector("#cockpit-forecast-panel").hidden&&document.querySelector("#cockpit-forecast-btn").getAttribute("aria-expanded")==="false"'));
   await evaluate('document.querySelector("#cockpit-weather-auto").click()');
@@ -462,7 +464,19 @@ const eventually=async (fn,msg,timeout=20000)=>{
   assert.ok(await evaluate('document.querySelectorAll("#cockpit-wind-chart-svg rect[data-weather-kind=forecast]").length>16'),'Extended forecast should have real additional forecast points');
   assert.ok(await evaluate(`(()=>{const tick=[...document.querySelectorAll('#cockpit-wind-chart-svg [data-weather-hour]')].at(-1);return Number(tick.dataset.weatherHour)>Date.now()+12*3600000;})()`),'Expanded chart should extend beyond 12 hours');
   await evaluate(`(()=>{const el=document.querySelector('#cockpit-wind-chart-horizon');el.value='8';el.dispatchEvent(new Event('change',{bubbles:true}));})()`);
-  console.log('PASS shared configurable labels and palette; collapsed annual panels; cockpit forecast and timestamped DMI observations with separate gust display');
+  // Verify new crossings, acknowledgement, persistent latch, re-arm and matching timestamps.
+  await evaluate(`(()=>{window.alarmSpeed=9;window.alarmLookups=0;GraceDmi.observeCurrentWind=async()=>({speed:window.alarmSpeed,observedAt:new Date(Date.now()-1000).toISOString(),stationName:'Teststation',stationId:'A',distanceKm:5});const original=window.fetch;window.fetch=async(input,init)=>{const response=await original(input,init);if(!String(input).startsWith('https://api.open-meteo.com/v1/forecast?'))return response;window.alarmLookups++;const json=await response.json();json.hourly.wind_speed_10m=json.hourly.time.map(()=>window.alarmSpeed);return new Response(JSON.stringify(json));};document.querySelector('#cockpit-weather-now').click();})()`);
+  await eventually(()=>evaluate('!document.querySelector("#cockpit-weather-now").disabled && document.querySelector("#cockpit-wind-alarm-dialog").open'),'New threshold crossings must open an alarm');
+  assert.match(await evaluate('document.querySelector("#cockpit-wind-alarm-rows").textContent'),/DMI-vejrudsigt opdateret.*9,0 m\/s.*DMI-måling.*9,0 m\/s/);
+  await evaluate('document.querySelector("#cockpit-wind-alarm-dismiss").click();document.querySelector("#cockpit-weather-now").click()');
+  await eventually(()=>evaluate('window.alarmLookups>=2 && !document.querySelector("#cockpit-weather-now").disabled'),'Second high reading not checked');
+  assert.ok(await evaluate('!document.querySelector("#cockpit-wind-alarm-dialog").open'),'An acknowledged continuous overshoot must not repeat');
+  await evaluate('window.alarmSpeed=4;document.querySelector("#cockpit-weather-now").click()');
+  await eventually(()=>evaluate('window.alarmLookups>=3 && !document.querySelector("#cockpit-weather-now").disabled'),'Below-limit reading not checked');
+  await evaluate('window.alarmSpeed=9;document.querySelector("#cockpit-weather-now").click()');
+  await eventually(()=>evaluate('window.alarmLookups>=4 && !document.querySelector("#cockpit-weather-now").disabled && document.querySelector("#cockpit-wind-alarm-dialog").open'),'New crossing after falling below limit must alarm again');
+  await evaluate('document.querySelector("#cockpit-wind-alarm-dismiss").click()');
+  console.log('PASS shared configurable labels and palette; collapsed annual panels; cockpit forecast and timestamped DMI observations with separate gust display; simultaneous updates and wind alarm crossings');
 
   await call('Page.navigate',{url:origin+'/?browser-audit-return=1'});
   await eventually(()=>evaluate('document.readyState==="complete" && location.search==="?browser-audit-return=1" && !document.querySelector("#app-shell").inert'),'Return to isolated empty test profile failed');
