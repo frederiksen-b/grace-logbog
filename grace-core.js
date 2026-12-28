@@ -346,6 +346,28 @@ const GraceLog = (() => {
   }
   function kpiLabel(key,settings){return settings?.kpiTerms?.[key]??kpiCatalog[key]?.label??key;}
   const windAlertDefaults={measured:7.1,forecast:7.0};
+  const visibilityAlertDefault=2000;
+  function validVisibilityAlertLimit(v){return Number.isInteger(v)&&v>=100&&v<=20000;}
+  function forecastHasFog(code){return code===45||code===48;}
+  function visibilityAlertStatus(rows,settings,now=Date.now()){
+    const limit=settings?.visibilityAlertMeters??visibilityAlertDefault;
+    const future=(rows??[]).filter(r=>r.at>=now&&r.at<=now+8*3600000).sort((a,b)=>a.at-b.at);
+    const valid=future.filter(r=>Number.isFinite(r.visibility)&&r.visibility>=0);
+    const minimum=valid.reduce((best,row)=>!best||row.visibility<best.visibility?row:best,null);
+    const low=valid.find(r=>r.visibility<limit)??null,fog=future.find(r=>forecastHasFog(r.weather))??null;
+    const first=[low,fog].filter(Boolean).sort((a,b)=>a.at-b.at)[0]??null;
+    return {limit,coverage:valid.length,minimum,low,fog,first,active:!!first,complete:valid.length===8&&future.length===8};
+  }
+  function advanceVisibilityAlert(previous,status){
+    if(!status.active&&!status.complete)return {state:previous??null,triggered:false};
+    const triggered=status.active&&(!previous?.above||previous.limit!==status.limit);
+    return {state:{above:status.active,limit:status.limit},triggered};
+  }
+  function thunderAlertStatus(rows,now=Date.now()){
+    const future=(rows??[]).filter(r=>r.at>=now&&r.at<=now+8*3600000).sort((a,b)=>a.at-b.at);
+    const valid=future.filter(r=>Number.isFinite(r.weather)),storms=valid.filter(r=>[95,96,99].includes(r.weather));
+    return {limit:null,coverage:valid.length,storms,active:storms.length>0,complete:valid.length===8&&future.length===8};
+  }
   function validWindAlertLimit(v){return Number.isFinite(v)&&v>=0&&v<=100;}
   function windAlertStatus(actual,rows,settings,now=Date.now()){
     const measuredLimit=settings?.windAlertMeasured??windAlertDefaults.measured,forecastLimit=settings?.windAlertForecast??windAlertDefaults.forecast;
@@ -633,6 +655,7 @@ const GraceLog = (() => {
       if(!r||r.at!==first+i*3600000)throw Error('Ugyldigt tidspunkt for vejrudsigten.');
       const row={at:r.at};
       for(const [k,[lo,hi]] of Object.entries(ranges)){const v=r[k];if(v!==null&&(!Number.isFinite(v)||v<lo||v>hi))throw Error('Ugyldig værdi i vejrudsigten.');row[k]=v;}
+      if(r.visibility!==undefined){const v=r.visibility;if(v!==null&&(!Number.isFinite(v)||v<0||v>1000000))throw Error('Ugyldig sigtbarhed i vejrudsigten.');row.visibility=v;}
       return row;
     });
     if(!rows.some(r=>Number.isFinite(r.wind)||Number.isFinite(r.gust)))throw Error('Vejrudsigten mangler vinddata.');
@@ -991,5 +1014,5 @@ const GraceLog = (() => {
   }
   csvColumns.push(['Steder undervejs','routePointsText'],['Højeste loggede bådfart (kn)','topBoatSpeed'],['Egne målinger (alle felter)','allManualMeasurements']);
   function csv(list){return '\uFEFF'+[csvColumns.map(c=>csvCell(c[0])).join(';'),...list.map(e=>csvColumns.map(c=>csvCell(csvValue(e,c[1]))).join(';'))].join('\r\n');}
-  return {fields,textFields,numFields,clean,topBoatSpeed,manualRows,projectManualRows,cleanManualRows,measurementRecords,withoutMeasurement,cleanRoutePoints,cleanDepartureChecks,departureCheckKeys,cleanRefuels,refuelLedger,cleanDepartureForecast,kpiCatalog,validKpiPreferences,kpiLabel,windAlertDefaults,validWindAlertLimit,windAlertStatus,cleanUnderwayDmiWind,addUnderwayDmiWind,cleanUnderwayDmiGust,addUnderwayDmiGust,underwayWindAlertReadings,advanceUnderwayWindAlert,forecastComparison,comparableForecast,forecastAccuracy,periodWindObservations,periodForecastMetric,forecastRankingRows,forecastSortMetric,forecastSortSpec,archiveRunAt,archiveForecastCutoff,archiveForecastCycle,cleanWindHistory,windHistoryBounds,fullTripHourBounds,isFullTripHour,tripHistoryPoints,windHistoryMax,tripMeanWind,ownWindMs,observationMs,ownWindObservations,maximumObservation,cleanWindObservation,plottedObservations,danishUtc,danishUtcChoices,danishLocalTime,fullEndBalance,tripFuelBalance,fuelCalibration,tripQuality,decode,backup,merge,aggregate,filterTrips,logDateSearch,tripSortValue,csv,localDateValid,elapsedHours,cleanRoster,cleanStandaloneNotes,cleanHarbourPosition,nameKey,calculatedFuel,tankBalance,windClass,latestMeterTrip,latestFuelTrip,latestSavedTrip,chronological,previousTrip,fuelCarry,inferCarry,recalculate};
+  return {fields,textFields,numFields,clean,topBoatSpeed,manualRows,projectManualRows,cleanManualRows,measurementRecords,withoutMeasurement,cleanRoutePoints,cleanDepartureChecks,departureCheckKeys,cleanRefuels,refuelLedger,cleanDepartureForecast,kpiCatalog,validKpiPreferences,kpiLabel,windAlertDefaults,validWindAlertLimit,windAlertStatus,visibilityAlertDefault,validVisibilityAlertLimit,forecastHasFog,visibilityAlertStatus,advanceVisibilityAlert,thunderAlertStatus,cleanUnderwayDmiWind,addUnderwayDmiWind,cleanUnderwayDmiGust,addUnderwayDmiGust,underwayWindAlertReadings,advanceUnderwayWindAlert,forecastComparison,comparableForecast,forecastAccuracy,periodWindObservations,periodForecastMetric,forecastRankingRows,forecastSortMetric,forecastSortSpec,archiveRunAt,archiveForecastCutoff,archiveForecastCycle,cleanWindHistory,windHistoryBounds,fullTripHourBounds,isFullTripHour,tripHistoryPoints,windHistoryMax,tripMeanWind,ownWindMs,observationMs,ownWindObservations,maximumObservation,cleanWindObservation,plottedObservations,danishUtc,danishUtcChoices,danishLocalTime,fullEndBalance,tripFuelBalance,fuelCalibration,tripQuality,decode,backup,merge,aggregate,filterTrips,logDateSearch,tripSortValue,csv,localDateValid,elapsedHours,cleanRoster,cleanStandaloneNotes,cleanHarbourPosition,nameKey,calculatedFuel,tankBalance,windClass,latestMeterTrip,latestFuelTrip,latestSavedTrip,chronological,previousTrip,fuelCarry,inferCarry,recalculate};
 })();

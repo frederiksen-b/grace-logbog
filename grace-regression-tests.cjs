@@ -106,6 +106,25 @@ if(process.argv.includes('--clock')){
  alarmState=G.advanceUnderwayWindAlert(alarmState.states,alarmReadings);assert.equal(alarmState.triggered.length,0);
  alarmState=G.advanceUnderwayWindAlert(alarmState.states,alarmReadings.map(r=>({...r,value:r.limit})));assert.equal(alarmState.triggered.length,0);
  alarmState=G.advanceUnderwayWindAlert(alarmState.states,alarmReadings);assert.equal(alarmState.triggered.length,3);
+ const visRows=Array.from({length:8},(_,i)=>({at:now+(i+1)*3600000,visibility:i===2?1800:i===4?600:5000,weather:0}));
+ let vis=G.visibilityAlertStatus(visRows,{},now);assert.equal(vis.limit,2000);assert.equal(vis.first.visibility,1800);assert.equal(vis.minimum.visibility,600);assert.equal(vis.complete,true);
+ assert.equal(G.visibilityAlertStatus(visRows,{visibilityAlertMeters:500},now).active,false);
+ assert.equal(G.visibilityAlertStatus(visRows.map(r=>({...r,visibility:2000})),{},now).active,false);
+ let visLatch=G.advanceVisibilityAlert(null,vis);assert.equal(visLatch.triggered,true);
+ assert.equal(G.advanceVisibilityAlert(visLatch.state,vis).triggered,false);
+ assert.equal(G.advanceVisibilityAlert(visLatch.state,G.visibilityAlertStatus([],{},now)).state.above,true);
+ visLatch=G.advanceVisibilityAlert(visLatch.state,G.visibilityAlertStatus(visRows.map(r=>({...r,visibility:5000})),{},now));assert.equal(visLatch.state.above,false);
+ const fog=G.visibilityAlertStatus(visRows.map((r,i)=>({...r,visibility:null,weather:i===1?45:0})),{},now);
+ assert.equal(fog.active,true);assert.equal(fog.coverage,0);assert.equal(G.advanceVisibilityAlert(visLatch.state,fog).triggered,true);
+ const thunder=G.thunderAlertStatus(visRows.map((r,i)=>({...r,weather:i===3?95:0})),now);
+ assert.equal(thunder.active,true);assert.equal(thunder.storms.length,1);assert.equal(G.advanceVisibilityAlert(null,thunder).triggered,true);
+ assert.equal(G.thunderAlertStatus(visRows.map(r=>({...r,weather:0})),now).complete,true);
+ assert.equal(G.thunderAlertStatus([],now).complete,false);
+ const cleanRows=visRows.map(r=>({...r,wind:5,gust:8,direction:180,temperature:5,rain:0}));
+ const testForecast={model:'dmi_harmonie_arome_europe',port:'Test',requested:{lat:55,lon:11},point:null,capturedAt:now,rows:cleanRows};
+ assert.equal(G.cleanDepartureForecast(testForecast).rows[2].visibility,1800);
+ assert.equal(G.cleanDepartureForecast({...testForecast,rows:cleanRows.map(({visibility,...r})=>r)}).rows[0].visibility,undefined);
+ assert.throws(()=>G.cleanDepartureForecast({...testForecast,rows:cleanRows.map(r=>({...r,visibility:-1}))}),/sigtbarhed/);
  const gustOnly=G.underwayWindAlertReadings(null,{rows:[{at:now+3600000,wind:5,gust:50}]},{speed:4,observedAt:reading.observedAt,gust:{value:50}}, {},now);
  assert.equal(G.advanceUnderwayWindAlert({},gustOnly).triggered.length,0);
  const dmiEnv={URLSearchParams,Date,Intl,Math,Number,DOMException,fetch:async url=>{
@@ -168,7 +187,7 @@ if(process.argv.includes('--clock')){
  assert.equal(bias(NaN),'–');
  // The unchanged sync consumer's historical module URL resolves to the current offline asset.
  let dependencyResult;handlers.fetch({request:{method:'GET',mode:'cors',url:scope+'grace-register-sync.mjs?v=20261228-100'},respondWith:p=>dependencyResult=p});
- assert.equal(await dependencyResult,cache);assert.match(fetches.at(-1),/grace-register-sync\.mjs\?v=20261228-120/);
+ assert.equal(await dependencyResult,cache);assert.match(fetches.at(-1),/grace-register-sync\.mjs\?v=20261228-121/);
  console.log('PASS consistent forecast deviation wording and retained register-module offline dependency');
  // Use identical historical records for chart counts and voyage drill-down.
  const histogramContext={GraceLog:G};vm.createContext(histogramContext);
