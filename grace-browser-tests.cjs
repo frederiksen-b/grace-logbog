@@ -323,6 +323,9 @@ const eventually=async (fn,msg,timeout=20000)=>{
     return {count:host.querySelectorAll('.analysis-kpi').length,gust:get('gust','dmi'),wind:get('wind','dmi'),peak:get('wind','dmi-peak'),windTrip:host.querySelector('.analysis-kpis[data-metric="wind"] [data-kind="dmi"] .annual-wind-trip-link').dataset.tripId,peakTrip:host.querySelector('.analysis-kpis[data-metric="wind"] [data-kind="dmi-peak"] .annual-wind-trip-link').dataset.tripId,compare:get('wind','comparison'),maximum:get('wind','max-error'),own:get('wind','own'),source:host.querySelector('.analysis-kpis[data-metric="wind"] [data-kind="max-error"] .annual-wind-trip-link').dataset.tripId};
   })()`);
   assert.equal(periodWind.count,9);assert.match(periodWind.gust,/9,4 m\/s/);assert.match(periodWind.wind,/7,4 m\/s/);assert.match(periodWind.wind,/Højeste målte DMI-middelvind/);assert.match(periodWind.peak,/8,4 m\/s/);assert.equal(periodWind.windTrip,'chart-c');assert.equal(periodWind.peakTrip,'chart-c');
+  for(const field of ['gust','wind','peak'])assert.equal((periodWind[field].match(/14\.08\.2026/g)||[]).length,1,'Record date should appear just once: '+field);
+  assert.equal((periodWind.maximum.match(/13\.07\.2026/g)||[]).length,1,'Largest deviation date should appear just once');
+  assert.match(periodWind.wind,/Testperson · Holbæk Marina/);
   assert.match(periodWind.compare,/Gns\. absolut afvigelse: 2,4 m\/s/);assert.match(periodWind.compare,/DMI-vejrudsigt \(gns\.\): 5,9 m\/s/);assert.match(periodWind.compare,/DMI-måling \(gns\.\): 4,8 m\/s/);
   assert.match(periodWind.maximum,/3,5 m\/s/);assert.match(periodWind.own,/Ingen data/);assert.equal(periodWind.source,'chart-b');
   await evaluate('window.scrollTo({top:document.documentElement.scrollHeight,behavior:"instant"})');
@@ -352,8 +355,15 @@ const eventually=async (fn,msg,timeout=20000)=>{
   await evaluate(`(()=>{const field=document.querySelector('#cockpit-wind-chart-metric');field.value='gust';field.dispatchEvent(new Event('change',{bubbles:true}));})()`);
   assert.match(await evaluate('document.querySelector("#cockpit-wind-chart-sources").textContent'),/DMI-måling.*8,6 m\/s.*Teststation/);
   await eventually(()=>evaluate('window.gpsWeatherCalls>=1 && window.stationWeatherCalls>=2 && !document.querySelector("#cockpit-weather-now").disabled'),'Automatic local weather lookup did not complete');
+  const weatherStamp=await evaluate(`(()=>({text:document.querySelector('#cockpit-weather-last-update').textContent,stored:JSON.parse(localStorage.getItem('Grace.Companion.CockpitWeatherLastSuccess.v1'))}))()`);
+  assert.ok(weatherStamp.stored?.at>0);assert.ok(Date.now()-weatherStamp.stored.at<60000);assert.match(weatherStamp.text,/Senest opdateret: [0-9]/);
   await evaluate('document.querySelector("#cockpit-weather-auto").click()');
   assert.match(await evaluate('document.querySelector("#cockpit-weather-auto-status").textContent'),/sat på pause/);
+  await evaluate(`(()=>{window.originalWeatherLookup=GraceDmi.observeCurrentWind;window.originalWeatherFetch=window.fetch;GraceDmi.observeCurrentWind=async()=>{throw Error('DMI unavailable');};window.fetch=async (input,init)=>String(input).startsWith('https://api.open-meteo.com/v1/forecast?')?new Response('{}',{status:500}):window.originalWeatherFetch(input,init);document.querySelector('#cockpit-weather-now').click();})()`);
+  await eventually(()=>evaluate('!document.querySelector("#cockpit-weather-now").disabled && document.querySelector("#cockpit-weather-auto-status").textContent.includes("Vejrudsigt kunne ikke opdateres")'),'Failed manual weather lookup not reported');
+  assert.equal(await evaluate('JSON.parse(localStorage.getItem("Grace.Companion.CockpitWeatherLastSuccess.v1")).at'),weatherStamp.stored.at);
+  assert.equal(await evaluate('document.querySelector("#cockpit-weather-last-update").textContent'),weatherStamp.text);
+  await evaluate('GraceDmi.observeCurrentWind=window.originalWeatherLookup;window.fetch=window.originalWeatherFetch');
   assert.equal(await evaluate('document.querySelectorAll("#cockpit-wind-chart-svg circle[data-weather-kind=measurement]").length'),1);
   console.log('PASS shared configurable labels and palette; collapsed annual panels; cockpit forecast and timestamped DMI observations with separate gust display');
 

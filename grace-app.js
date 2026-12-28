@@ -7020,7 +7020,18 @@ $('waypoint-add').addEventListener('click',()=>{const input=addWaypointRow();ren
 let cockpitForecastRequest=null,cockpitForecastTrip=null,cockpitForecastRequestMode='';
 const weatherAutoPreferenceKey='Grace.Companion.CockpitWeatherAuto.v1';
 let cockpitAutoEnabled=true;try{cockpitAutoEnabled=localStorage.getItem(weatherAutoPreferenceKey)!=='off';}catch{}
-const cockpitWeatherAuto={tripId:null,lastAttempt:0,denied:false,status:'',positionAt:null};
+const cockpitWeatherAuto={tripId:null,lastAttempt:0,denied:false,status:'',positionAt:null,weatherAt:null};
+const cockpitWeatherSuccessKey='Grace.Companion.CockpitWeatherLastSuccess.v1';
+function lastCockpitWeatherSuccess(trip){
+ if(!trip)return null;
+ try{const saved=JSON.parse(localStorage.getItem(cockpitWeatherSuccessKey)||'null');if(saved?.tripId===trip.id&&Number.isFinite(saved.at)&&saved.at>0&&saved.at<=Date.now())return saved.at;}catch{}
+ const forecastAt=trip.underwayForecast?.capturedAt;
+ return Number.isFinite(forecastAt)&&forecastAt>0&&forecastAt<=Date.now()?forecastAt:null;
+}
+function recordCockpitWeatherSuccess(trip){
+ const at=Date.now();cockpitWeatherAuto.weatherAt=at;
+ try{localStorage.setItem(cockpitWeatherSuccessKey,JSON.stringify({tripId:trip.id,at}));}catch{}
+}
 const cockpitRefreshInterval=10*60000;
 function setCockpitWeatherStatus(message){
  cockpitWeatherAuto.status=message;$('cockpit-forecast-status').textContent=message;
@@ -7028,6 +7039,8 @@ function setCockpitWeatherStatus(message){
 }
 function renderCockpitWeatherAutoStatus(){
  $('cockpit-weather-auto').checked=cockpitAutoEnabled;
+ const weatherAt=cockpitWeatherAuto.weatherAt;
+ $('cockpit-weather-last-update').textContent='Senest opdateret: '+(weatherAt?GraceDmi.localTime(new Date(weatherAt).toISOString()):'–');
  const note=$('cockpit-weather-auto-status');
  note.textContent=(!cockpitAutoEnabled?'Automatisk opdatering sat på pause. ':cockpitWeatherAuto.denied?'Automatisk GPS-opslag afventer placeringstilladelse. ':'Automatisk opdatering hvert 10. minut. ')+(cockpitWeatherAuto.status||'')+(cockpitWeatherAuto.positionAt?' · Seneste GPS-opslag '+GraceDmi.localTime(new Date(cockpitWeatherAuto.positionAt).toISOString()):'');
  $('cockpit-weather-now').disabled=!!cockpitForecastRequest;
@@ -7035,7 +7048,7 @@ function renderCockpitWeatherAutoStatus(){
 function resetCockpitWeatherTrip(trip){
  const id=trip?.id??null;if(cockpitWeatherAuto.tripId===id)return;
  if(cockpitForecastRequest){cockpitForecastRequest.abort('trip-changed');cockpitForecastRequest=null;}
- Object.assign(cockpitWeatherAuto,{tripId:id,lastAttempt:0,denied:false,status:'',positionAt:null});
+ Object.assign(cockpitWeatherAuto,{tripId:id,lastAttempt:0,denied:false,status:'',positionAt:null,weatherAt:lastCockpitWeatherSuccess(trip)});
  renderCockpitWeatherAutoStatus();
 }
 function autoCockpitWeatherTick(now=Date.now()){
@@ -7193,7 +7206,7 @@ async function refreshCockpitForecast(useGps,{automatic=false}={}){
    if(!snapshot&&!windChanged&&!gustChanged)return e;
    changed=true;return {...e,...(snapshot?{underwayForecast:snapshot}:{}),...(windChanged?{underwayDmiWind:wind}:{}),...(gustChanged?{underwayDmiGust:gust}:{}),updatedAt:new Date().toISOString()};
   });
-  const saved=!changed||await persist();if(current())setCockpitWeatherStatus(messages.join(' ')+(saved?'':' Kun gemt i denne session.'));
+  const saved=!changed||await persist();if(current()){if(snapshot||Number.isFinite(actual?.speed)||Number.isFinite(actual?.gust?.value))recordCockpitWeatherSuccess(trip);setCockpitWeatherStatus(messages.join(' ')+(saved?'':' Kun gemt i denne session.'));}
  }catch(error){
   if(current()){
    if(useGps&&!timer&&error?.code===1)cockpitWeatherAuto.denied=true;
@@ -7422,18 +7435,24 @@ function appendPeriodWindSourceInfo(explanation,metric){
  if(metric.ports?.length)info.append(el('p','small','Vejrudsigtens steder: '+metric.ports.map(routeDisplayName).join(', ')));
  return info;
 }
+function annualWindRouteDetail(trip,measurementDates=[]){
+ const departureDate=trip.depart.slice(0,10),crew=typeof trip.crew==='string'?trip.crew.trim().replace(/\s+/g,' '):'';
+ return [[...(!measurementDates.includes(departureDate)?['Afgang: '+dformat(trip.depart)]:[]),...(crew?[crew]:[]),routeText(trip)].join(' · ')];
+}
+function annualWindHourDates(at){
+ return Number.isFinite(at)?[GraceLog.danishLocalTime(at-3600000).slice(0,10),GraceLog.danishLocalTime(at).slice(0,10)]:[];
+}
 function renderPeriodWindMetrics(host,list,quality,year){
  const o=GraceLog.periodWindObservations(list),section=el('div','analysis-wind-metrics annual-wind-metrics');
  const stationSummary=names=>names.length===1?'Målestation: '+names[0]:names.length?'Målestationer: '+names.length:'Målestationer ikke registreret';
  const portSummary=names=>'Model: DMI HARMONIE AROME'+(names.length===1?' · '+routeDisplayName(names[0]):names.length?' · '+names.length+' steder':'');
- const routeDetail=trip=>[tripDateWithCrew(trip)+' · '+routeText(trip)];
  const timeDetail=at=>[at?dtformat(at):'Målingen har ikke et registreret tidspunkt'];
  const value=record=>record?unit1(record.value,'m/s'):'Ingen data';
  const ownCard=(key,record)=>({kind:'own',label:term(key==='gust'?'ownGust':'ownWind'),en:key==='gust'?'Maximum onboard observed gust':'Maximum onboard observed wind speed',value:value(record),
-  details:[[term('own')+' · '+GraceVessel.name],...(record?[routeDetail(record.trip),timeDetail(record.observation.at)]:[])],trip:record?.trip,
+  details:[[term('own')+' · '+GraceVessel.name],...(record?[timeDetail(record.observation.at),annualWindRouteDetail(record.trip,record.observation.at?[record.observation.at.slice(0,10)]:[])]:[])],trip:record?.trip,
   explanation:key==='gust'?'Største af egne registrerede vindstød på afsluttede sejladser i perioden.':'Højeste registrerede sande vindhastighed (TWS) på afsluttede sejladser i perioden. Målinger i knob omregnes til m/s. Egne vindstød indgår ikke.'});
  const dmiRecordCard=(kind,label,en,record,period,explanation)=>({kind,label:term(label),en,value:value(record),trip:record?.trip,
-   details:[[period],...(record?[[stationSummary([record.trip.windHistory.stationName])],[shortWindHour(Date.parse(record.point.to))],routeDetail(record.trip)]:[['Ingen DMI-målinger i hele klokketimer']])],explanation});
+   details:[[period],...(record?[[stationSummary([record.trip.windHistory.stationName])],[shortWindHour(Date.parse(record.point.to))],annualWindRouteDetail(record.trip,annualWindHourDates(Date.parse(record.point.to)))]:[['Ingen DMI-målinger i hele klokketimer']])],explanation});
  const dmiCards={
   gust:dmiRecordCard('dmi','dmiGust','Maximum observed DMI gust',o.dmiGust,'Højeste 3-sekunders vindstød i timen','Det højeste registrerede 3-sekunders vindstød på en DMI-målestation i alle hele klokketimer inden for afsluttede sejladser i perioden. Ikke en måling ombord.'),
   wind:dmiRecordCard('dmi','dmiHourMax','Maximum observed DMI hourly mean wind',o.dmiMeanMax,'Timemiddelvind (60 minutter)','Det højeste af DMI-stationernes målte timemidler i alle hele klokketimer inden for afsluttede sejladser i perioden. Ikke gennemsnittet af hele perioden og ikke et vindstød.'),
@@ -7453,7 +7472,7 @@ function renderPeriodWindMetrics(host,list,quality,year){
   const maxDetails=max?[
    [term('forecast')+': '+unit1(max.maxPredicted,'m/s'),null,[portSummary([max.trip.departureForecast.port])]],
    [term('measured')+': '+unit1(max.maxActual,'m/s'),null,[stationSummary([max.trip.windHistory.stationName])]],
-   [shortWindHour(max.maxAt)],routeDetail(max.trip),[forecastBiasText(max.maxError,false),forecastBiasText(max.maxError,false,true)]
+   [shortWindHour(max.maxAt)],annualWindRouteDetail(max.trip,annualWindHourDates(max.maxAt)),[forecastBiasText(max.maxError,false),forecastBiasText(max.maxError,false,true)]
   ]:[['Mangler sammenlignelige data']];
   const cards=[dmiCards[key],...(key==='wind'?[dmiCards.peak]:[]),ownCard(key,key==='gust'?o.ownGust:o.ownWind),
    {kind:'comparison',label:term('forecast')+' vs. '+term('measured'),en:'DMI forecast vs. DMI observation',value:m.count?forecastMeanErrorText(m.mean):'Kan ikke sammenlignes',valueEn:m.count?'Mean absolute error: '+unit1(m.mean,'m/s'):'Cannot compare',details:comparisonDetails,
