@@ -82,6 +82,7 @@ get('vessel-profile-form').addEventListener('submit', event => {
   try {
     localStorage.setItem(profileKey, JSON.stringify(profile));
     renderProfile(profile);
+    window.dispatchEvent(new Event('grace:trip-storage-changed'));
     profileStatus.textContent = 'Oplysningerne er gemt på denne enhed.';
   } catch {
     profileStatus.textContent = 'Oplysningerne kunne ikke gemmes på denne enhed.';

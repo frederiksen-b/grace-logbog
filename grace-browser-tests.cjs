@@ -113,6 +113,7 @@ const eventually=async (fn,msg,timeout=20000)=>{
   const click=id=>evaluate('document.getElementById('+JSON.stringify(id)+').click()');
   // No changes from one-click cancellation.
   await click('quick-trip-btn');assert.equal(await evaluate('document.querySelector("#trip-dialog").open'),true);
+  assert.notEqual(await evaluate('document.activeElement.id'),'from','Start must not focus departure port');
   await click('cancel-form');assert.equal(await evaluate('document.querySelector("#trip-dialog").open'),false);
   assert.equal((await read())?.entries?.length||0,0,'Cancel must not create a trip');
   // A standalone refuel is a real ledger record, not a synthetic trip.
@@ -155,6 +156,12 @@ const eventually=async (fn,msg,timeout=20000)=>{
   await click('trip-save');
   await eventually(async()=>{const data=await read();return data?.entries?.length===1&&data.entries[0].quickActive;},'Start voyage was not saved: '+await evaluate('document.querySelector("#form-error").textContent'),5000);
   await eventually(()=>evaluate('!document.querySelector("#trip-dialog").open && !document.querySelector("#app-shell").inert && !document.querySelector("#view-sailing").hidden'),'Start commit did not finish');
+  for(const width of [320,375,390]){
+   await call('Emulation.setDeviceMetricsOverride',{width,height:844,deviceScaleFactor:1,mobile:true});
+   const emergency=await evaluate('(()=>{const b=document.querySelector("#cockpit-safety"),r=b.getBoundingClientRect();return {width:r.width,scroll:b.scrollWidth,client:b.clientWidth,right:r.right,viewport:document.documentElement.clientWidth}})()');
+   assert.ok(emergency.scroll<=emergency.client+1 && emergency.right<=emergency.viewport+1,'Emergency button clips at '+width+': '+JSON.stringify(emergency));
+  }
+  await call('Emulation.setDeviceMetricsOverride',{width:1440,height:900,deviceScaleFactor:1,mobile:false});
   await click('cockpit-finish');
   await click('trip-save');
   await eventually(async()=>{const data=await read();return data?.entries?.length===1&&!data.entries[0].quickActive&&!!data.entries[0].arrive;},'Finish voyage was not saved: '+await evaluate('document.querySelector("#form-error").textContent'),5000);

@@ -74,6 +74,9 @@ if(process.argv.includes('--clock')){
  work.recordTrip({id:'example',arrive:'2026-07-12T10:00',updatedAt:'2026-07-12T11:00:00Z'},'edited');
  assert.equal(work.history().length,1);assert.equal(work.history()[0].action,'edited');assert.equal(work.recordTrip({id:'active',quickActive:true},'edited'),false);
  work.saveDraft({key:'start:new',controls:{from:{value:'Test'}}});assert.equal(work.draft('start:new').controls.from.value,'Test');work.discardDraft('start:new');assert.equal(work.draft('start:new'),null);
+ const signed=insightContext.GraceInsights.hourlyErrors([{at:'a',wind:5,measuredWind:3,gust:2,measuredGust:5},{at:'b',wind:2,measuredWind:3,gust:3,measuredGust:3},{at:'c',wind:0,measuredWind:0,gust:null,measuredGust:4}]);
+ const summary=insightContext.GraceInsights.errorSummary(signed,'wind');
+ assert.equal(summary.count,3);assert.equal(summary.mae,1);assert.equal(summary.bias,1/3);assert.equal(summary.over,1);assert.equal(summary.under,1);assert.equal(summary.equal,1);assert.equal(summary.max.at,'a');assert.equal(signed[2].gust,null);
  console.log('PASS forecast error grouping, timed wind/speed pairs, separate bounded edit history and drafts');
  // Check release coherence: all linked assets, manifest icons, offline cache and project backup.
  const swSource=read('sw.js'),tag=h.match(/grace-storage\.js\?v=([\d-]+)/)[1];

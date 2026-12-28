@@ -1,8 +1,10 @@
+import {registerNames,registerLabels,decodeRegisters,planFull,commitBody} from './grace-register-sync.mjs?v=20261228-97';
 const apiKey = 'AIzaSyDANM0bHB-m3dOKmhlXg6MSDP7o6ATCjqc';
 const project = 'grace-logbog';
 const sessionKey = 'Grace.Companion.TripSync.Session.v1';
 const ownerKey = 'Grace.Companion.TripSync.Account.v1';
 const baselinePrefix = 'Grace.Companion.TripSync.Baseline.v1.';
+const registryBaselinePrefix = 'Grace.Companion.RegisterSync.Baseline.v1.';
 const summaryPrefix = 'Grace.Companion.TripSync.Summary.v1.';
 const tripIdPattern = /^[-a-zA-Z0-9_]{1,100}$/;
 
@@ -131,6 +133,23 @@ async function listTrips(url, headers, clean) {
   return trips;
 }
 
+async function listRegisterDocuments(url,headers){
+ const documents=new Map(),seen=new Set();let next='';
+ do{
+  if(seen.has(next)||seen.size>=500)throw Error('Onlineopslaget af registre er ufuldstændigt.');
+  seen.add(next);const query=new URLSearchParams({pageSize:'100'});if(next)query.set('pageToken',next);
+  const page=await request(url+'?'+query,{headers});
+  for(const d of page.documents??[]){
+   const id=d.name.split('/').at(-1),fields=d.fields;
+   if(!registerNames.some(k=>id===k||new RegExp('^'+k+'--[0-9]{4}$').test(id)))continue;
+   if(documents.has(id)||typeof d.updateTime!=='string'||typeof fields?.deleted?.booleanValue!=='boolean'||typeof fields?.payload?.stringValue!=='string'||new TextEncoder().encode(fields.payload.stringValue).length>500000)throw Error('Et online-register har ugyldigt format.');
+   documents.set(id,{time:d.updateTime,deleted:fields.deleted.booleanValue,payload:fields.payload.stringValue});
+  }
+  next=page.nextPageToken||'';
+ }while(next);
+ return documents;
+}
+
 export async function writeTrip(url, headers, id, trip, previous) {
   const payload = trip ? JSON.stringify(trip) : '';
   if (new TextEncoder().encode(payload).length > 500000) throw Error('En af sejladserne er for stor til at synkronisere.');
@@ -197,7 +216,8 @@ function setup(store) {
   if(session&&!accountOwner())try{localStorage.setItem(ownerKey,session.uid);}catch{}
   store.deletionOwner = () => sessionMatches(session)?session.uid:null;
   let busy = false;
-  let timer;
+  let timer,fullAvailable=null;
+  const choices=new Map();
 
   function note(message) { status.textContent = message; }
 
@@ -207,7 +227,7 @@ function setup(store) {
     syncButton.disabled = logoutButton.disabled = busy;
     for (const button of conflictList.querySelectorAll('button')) button.disabled = busy;
     const scope=store.scope?.();
-    if(scopeStatus&&scope)scopeStatus.textContent='Omfattet: '+scope.completed+' sejladser. Kun lokalt: '+scope.active+' aktive cockpitsejladser, '+scope.refuels+' selvstændige optankninger og '+scope.notes+' selvstændige notater samt indstillinger og registre.'+' Selvstændige optankninger på andre enheder hentes ikke automatisk. Overfør dem med JSON eller ZIP, ellers kan det beregnede dieselregnskab afvige.';
+    if(scopeStatus&&scope)scopeStatus.textContent=fullAvailable===true?'Omfattet: '+scope.completed+' afsluttede sejladser, '+scope.refuels+' selvstændige optankninger, '+scope.notes+' notater, besætning, havne, teknik, vedligeholdelse, bådprofil og logbogsstandarder. Kun lokalt: '+scope.active+' aktive cockpitsejladser, åbne kladder, revisionshistorik, sprog og visning.':fullAvailable===false?'Kun afsluttede sejladser kan synkroniseres endnu. Firebase-adgang til de øvrige registre afventer aktivering.':'Kontrollér synkronisering for at se, om alle private registre er tilgængelige. Aktive sejladser og visningsvalg forbliver lokale.';
     const result=session?readStored(summaryPrefix+session.uid,null):null;
     if(summary)summary.textContent=result&&Number.isFinite(Date.parse(result.at))?'Seneste kontrol: '+new Intl.DateTimeFormat('da-DK',{timeZone:'Europe/Copenhagen',dateStyle:'short',timeStyle:'short'}).format(new Date(result.at))+' · '+result.uploaded+' sendt · '+result.downloaded+' hentet · '+result.conflicts+' konflikter.':session?'Ingen afsluttet synkroniseringskontrol registreret på denne enhed.':'';
   }
@@ -260,6 +280,67 @@ function setup(store) {
     }
   }
 
+  function describeRegister(value){
+    if(value===null)return 'Ingen registrering / tømt register.';
+    const count=Array.isArray(value)?value.length:value?.items?Object.keys(value.items).length:null;
+    return count===null?'Gemte oplysninger.':count+' registreringer / grupper.';
+  }
+  function showFullConflicts(conflicts){
+    conflictList.replaceChildren();
+    for(const c of conflicts){
+      const section=document.createElement('details'),heading=document.createElement('summary');
+      heading.textContent='Vælg version · '+(c.kind==='register'?registerLabels[c.key]:describe(c.local||c.remote));section.append(heading);section.open=true;
+      for(const [side,value,label] of [['local',c.local,'Brug denne enheds version'],['remote',c.remote,'Brug onlineversionen']]){
+        const row=document.createElement('div'),text=document.createElement('p'),button=document.createElement('button');
+        text.textContent=(side==='local'?'Denne enhed: ':'Online: ')+(c.kind==='register'?describeRegister(value):describe(value));row.append(text);
+        if(c.kind==='register'&&value!==null){
+          const details=document.createElement('details'),caption=document.createElement('summary'),pre=document.createElement('pre');
+          caption.textContent='Se oplysninger';pre.textContent=JSON.stringify(value,(k,v)=>k==='photo'&&v?'[Billede vedhæftet]':v,2).slice(0,20000);
+          details.append(caption,pre);row.append(details);
+        }
+        button.type='button';button.className='button compact';button.textContent=label;
+        button.addEventListener('click',()=>{if(!confirm('Brug den valgte version? Den anden version bliver erstattet, når alle konflikter er afklaret. Gem om nødvendigt en sikkerhedskopi først.'))return;choices.set(c.id,{...c,side});sync();});
+        row.append(button);section.append(row);
+      }
+      conflictList.append(section);
+    }
+  }
+
+  async function fullSync(auth,headers,url,before,documents){
+    const cloud=await listTrips(url,headers,store.clean),remoteRegisters=await decodeRegisters(documents,store.cleanRegister);
+    const tripKey=baselinePrefix+auth.uid,registerKey=registryBaselinePrefix+auth.uid;
+    const plan=await planFull({before,cloud,documents,remoteRegisters,tripBaseline:readBaseline(tripKey),registerBaseline:readBaseline(registerKey),uid:auth.uid,choices,tripSignature,planTrip});
+    const stillCurrent=()=>{checkSession(auth);const current=store.fullSnapshot();return !!current&&current.revision===before.revision;};
+    if(!stillCurrent()){note('Logbogen er ændret under kontrollen. Prøver igen.');schedule();return;}
+    if(plan.conflicts.length){
+      showFullConflicts(plan.conflicts);note(plan.conflicts.length+' konflikter. Vælg versioner, før der sendes eller hentes ændringer.');return;
+    }
+    // Validate the combined trip/refuel ledger before any network writes.
+    if(!store.validateFull(before.revision,plan.tripUpdates,plan.registerUpdates)){schedule();return;}
+    if(plan.writes.length){
+      const root='projects/'+project+'/databases/(default)/documents/users/'+auth.uid;
+      const body=commitBody(plan.writes,root);
+      note('Gemmer sejladser og registre samlet online …');
+      if(!stillCurrent()){schedule();return;}
+      await request('https://firestore.googleapis.com/v1/projects/'+project+'/databases/(default)/documents:commit',{method:'POST',headers:{...headers,'Content-Type':'application/json'},body});
+      checkSession(auth);
+      // Acknowledge only confirmed outbound versions if local state changed
+      // while the request was in flight. Pulled versions checkpoint after apply.
+      const pushedTrips=new Map(),pushedRegisters=new Map();
+      for(const w of plan.writes){
+        if(w.collection==='trips')pushedTrips.set(w.id,plan.tripBaseline.get(w.id));
+        else if(registerNames.includes(w.id))pushedRegisters.set(w.id,plan.registerBaseline.get(w.id));
+      }
+      checkpointBaseline(tripKey,pushedTrips);checkpointBaseline(registerKey,pushedRegisters);
+    }
+    if(!stillCurrent()){note('Onlineændringer er bekræftet. Lokal ændring kontrolleres igen.');schedule();return;}
+    if((plan.tripUpdates.size||plan.registerUpdates.size||plan.acknowledged.size)&&!await store.applyFull(before.revision,plan.tripUpdates,plan.registerUpdates,plan.acknowledged)){schedule();return;}
+    checkSession(auth);checkpointBaseline(tripKey,plan.tripBaseline);checkpointBaseline(registerKey,plan.registerBaseline);choices.clear();showFullConflicts([]);
+    const stamp={at:new Date().toISOString(),uploaded:plan.writes.filter(w=>w.collection==='trips'||registerNames.includes(w.id)).length,downloaded:plan.tripUpdates.size+plan.registerUpdates.size,conflicts:0,full:true};
+    try{localStorage.setItem(summaryPrefix+auth.uid,JSON.stringify(stamp));}catch{}
+    note('Sejladser og private registre er synkroniseret · '+new Intl.DateTimeFormat('da-DK',{timeZone:'Europe/Copenhagen',hour:'2-digit',minute:'2-digit'}).format(new Date())+'.');
+  }
+
   async function sync(choice) {
     if (!session || busy) return;
     if (!navigator.onLine) { note('Offline. Sejladser gemmes lokalt og synkroniseres, når appen har internet.'); return; }
@@ -275,6 +356,21 @@ function setup(store) {
         const auth=await credentials();activeAuth=auth;
         const headers={Authorization:'Bearer '+auth.token};
         const url='https://firestore.googleapis.com/v1/projects/'+project+'/databases/(default)/documents/users/'+encodeURIComponent(auth.uid)+'/trips';
+        // The owner must enable the new, dedicated collection. Old installations
+        // continue trip-only sync until permission is added, never using a
+        // broadened path or disguising register documents as trips.
+        if(store.fullSnapshot){
+          const full=store.fullSnapshot();
+          if(!full){note(store.pauseReason?.()||'Lokal lagring afventer.');return;}
+          let documents;
+          try{documents=await listRegisterDocuments(url.replace(/\/trips$/,'/registers'),headers);}
+          catch(error){
+            if(error.status!==403)throw error;
+            fullAvailable=false;
+            if(readBaseline(registryBaselinePrefix+auth.uid).size){note('Adgangen til de private registre er ændret. Fuld synkronisering er sat på pause.');return;}
+          }
+          if(documents){fullAvailable=true;await fullSync(auth,headers,url,full,documents);return;}
+        }
         const key=baselinePrefix+auth.uid,baseline=readBaseline(key);
         const cloud=await listTrips(url,headers,store.clean);
         const stillCurrent=()=>{checkSession(auth);const current=store.snapshot();return !!current&&current.revision===before.revision;};
@@ -294,7 +390,7 @@ function setup(store) {
         const stamp={at:new Date().toISOString(),uploaded:result.uploaded,downloaded:result.downloaded,conflicts:result.conflicts.length};
         try{localStorage.setItem(summaryPrefix+auth.uid,JSON.stringify(stamp));}catch{}
         note(result.conflicts.length?'Vælg, hvilken version du vil gemme, for '+(result.conflicts.length===1?'én sejlads.':result.conflicts.length+' sejladser.'):
-          'Sejladser er synkroniseret · '+new Intl.DateTimeFormat('da-DK',{timeZone:'Europe/Copenhagen',hour:'2-digit',minute:'2-digit'}).format(new Date())+'.');
+          (fullAvailable===false?'Sejladser er synkroniseret; øvrige registre afventer Firebase-adgang · ':'Sejladser er synkroniseret · ')+new Intl.DateTimeFormat('da-DK',{timeZone:'Europe/Copenhagen',hour:'2-digit',minute:'2-digit'}).format(new Date())+'.');
       };
       // One synchronization at a time for the account in this browser.
       // Firestore's document preconditions still protect browsers without Web Locks.
@@ -304,7 +400,7 @@ function setup(store) {
       });else await execute();
     } catch (error) {
       if(error.code==='SESSION_CHANGED'){
-        session=savedSession();showConflicts([]);note('Loginsessionen er ændret i en anden fane. Synkroniseringen er stoppet.');if(session&&sessionMatches(session))schedule();
+        session=savedSession();choices.clear();fullAvailable=null;showConflicts([]);note('Loginsessionen er ændret i en anden fane. Synkroniseringen er stoppet.');if(session&&sessionMatches(session))schedule();
       }else if (error.status === 401 || /TOKEN_EXPIRED|INVALID_REFRESH_TOKEN|USER_DISABLED|USER_NOT_FOUND/.test(error.message)) {
         // Do not remove a newer login created in another tab while the request ran.
         if(sessionMatches(activeAuth)){session=null;localStorage.removeItem(sessionKey);}else session=savedSession();
@@ -316,7 +412,7 @@ function setup(store) {
       } else if (['FAILED_PRECONDITION','ABORTED','ALREADY_EXISTS'].includes(error.firestoreStatus)) {
         note('Onlineversionen blev ændret under synkroniseringen. Appen kontrollerer den igen.');schedule();
       } else {
-        note('Synkronisering blev afbrudt. Gemte lokale sejladser er stadig tilgængelige. Appen prøver igen automatisk.');
+        note('Synkronisering blev afbrudt. Gemte lokale registreringer er bevaret. '+(error.message||'Prøver igen ved næste kontrol.'));
       }
     } finally { busy = false; showState(); }
   }
@@ -342,12 +438,12 @@ function setup(store) {
       });
       const signedIn = packSession(reply);
       const former=accountOwner();
-      if(former&&former!==signedIn.uid&&!confirm('Denne browsers logbog har tidligere været knyttet til en anden konto. Fortsætter du, kan lokale sejladser blive overført til den nye konto. Vil du knytte logbogen til denne konto?')){
+      if(former&&former!==signedIn.uid&&!confirm('Denne browsers logbog har tidligere været knyttet til en anden konto. Fortsætter du, kan lokale sejladser og private registre blive overført til den nye konto. Vil du knytte logbogen til denne konto?')){
         note('Kontoskift annulleret. Ingen sejladser overført.');return;
       }
       localStorage.setItem(ownerKey,signedIn.uid);
       storeSession(signedIn);
-      session = signedIn;showConflicts([]);
+      session = signedIn;choices.clear();fullAvailable=null;showConflicts([]);
       schedule();
     } catch {
       note('Login lykkedes ikke. Kontrollér e-mail, adgangskode og internetforbindelse.');
@@ -362,7 +458,7 @@ function setup(store) {
   logoutButton.addEventListener('click', () => {
     clearTimeout(timer);
     if(sameSession(session,savedSession()))localStorage.removeItem(sessionKey);
-    session = null;
+    session = null;choices.clear();fullAvailable=null;
     showConflicts([]);
     showState();
     note('Logget ud. Dine sejladser er stadig gemt på denne enhed.');
@@ -375,7 +471,7 @@ function setup(store) {
     if(event.key!==sessionKey&&event.key!==ownerKey&&event.key!==null)return;
     const next=savedSession();
     if(sameSession(next,session)&&sessionMatches(next))return;
-    clearTimeout(timer);session=next;showConflicts([]);showState();
+    clearTimeout(timer);session=next;choices.clear();fullAvailable=null;showConflicts([]);showState();
     if(session&&sessionMatches(session)){note('Loginsessionen er ændret i en anden fane. Kontrollerer synkronisering …');schedule();}
     else if(session){note('Kontoen er ændret. Log ud og log ind igen.');}
     else note('Logget ud i en anden fane. Sejladserne bevares lokalt.');
