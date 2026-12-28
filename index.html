@@ -9,7 +9,7 @@
 <link rel="manifest" href="./app.webmanifest">
 <link rel="apple-touch-icon" href="./ikon-192.png">
 <meta name="theme-color" content="#082e46">
-<link rel="stylesheet" href="./grace.css?v=20261228-114">
+<link rel="stylesheet" href="./grace.css?v=20261228-115">
 </head>
 <body>
 <div class="shell" id="app-shell">
@@ -38,7 +38,7 @@
     <button type="button" data-view="data"><span class="nav-icon" aria-hidden="true">⇩</span><span id="backup-nav-alert" class="backup-nav-alert" aria-label="Sikkerhedskopi anbefales" title="Sikkerhedskopi anbefales" hidden>!</span><span class="nav-label">Sikkerhedskopiering</span></button>
     <button type="button" data-view="help"><span class="nav-icon" aria-hidden="true">ⓘ</span> <span class="nav-label">Om appen</span></button>
   </nav>
-  <button type="button" class="sidefoot" id="sidebar-update" title="Søg efter en opdatering"><strong id="sidebar-companion" data-app-name>Grace Companion</strong><span class="offline"><span>Version <span id="app-version">3.9.17</span></span></span></button>
+  <button type="button" class="sidefoot" id="sidebar-update" title="Søg efter en opdatering"><strong id="sidebar-companion" data-app-name>Grace Companion</strong><span class="offline"><span>Version <span id="app-version">3.9.18</span></span></span></button>
 </aside>
 <main>
   <div id="storage-warning" class="notice error" role="alert" hidden></div>
@@ -275,7 +275,8 @@
           <p class="small" id="annual-range-note"></p>
         </div>
       </div>
-      <dialog id="annual-range-dialog" aria-labelledby="annual-range-title"></dialog>
+      
+<dialog id="annual-range-dialog" aria-labelledby="annual-range-title"></dialog>
     </section>
   </section>
   <section id="view-notes" hidden>
@@ -723,6 +724,7 @@
   <section id="view-help" hidden>
 <div class="about-hero"><img src="./grace-photo-becff31305c4.webp" alt="" decoding="async" loading="lazy"><div class="about-hero-copy"><h1  data-en="About Grace Companion">Om Grace Companion</h1><p  data-en="A personal sailing logbook for planning, recording and learning from voyages.">En personlig sejladslogbog til planlægning, registrering og erfaringer til søs.</p></div></div><article class="panel guide-card" id="about-menu-settings">
       <h2 class="guide-icon-heading">Indstillinger</h2>
+      <div class="settings-save-bar" id="settings-save-bar"><div><strong id="settings-save-title" data-en="All settings on this page">Alle indstillinger på denne side</strong><p id="settings-save-status" class="small" role="status">Ingen ikke-gemte ændringer.</p></div><button type="button" class="button primary" id="settings-save-all" disabled data-en="Save settings">Gem indstillinger</button></div>
     <section class="settings-subsection"><h3 data-en="Language and display">Sprog og visning</h3><div class="form-grid"><div class="field"><label for="app-language" data-en="Language">Sprog</label><select id="app-language"><option value="da">Dansk</option><option value="en">English</option></select></div><div class="field"><label for="app-display" data-en="Display">Visning</label><select id="app-display"><option value="normal" data-en="Normal">Normal</option><option value="contrast" data-en="High contrast">Høj kontrast</option><option value="night" data-en="Night mode">Nattilstand</option></select></div></div><p class="small" data-en="These choices are saved on this device. Night mode is for reducing screen glare, not a navigation aid.">Valgene gemmes på denne enhed. Nattilstand dæmper skærmen og er ikke et navigationshjælpemiddel.</p></section><section id="vessel-profile" class="settings-subsection">
       <h3>Båd og nødkommunikation</h3>
       <form id="vessel-profile-form">
@@ -733,7 +735,6 @@
           <div class="field"><label for="profile-call">Kaldesignal</label><input id="profile-call" maxlength="12" pattern="[A-Za-z0-9]{3,12}" autocapitalize="characters" spellcheck="false"></div>
           <div class="field"><label for="profile-mmsi">MMSI</label><input id="profile-mmsi" maxlength="11" pattern="[0-9]{3} [0-9]{3} [0-9]{3}" inputmode="numeric" autocomplete="off" spellcheck="false" placeholder="000 000 000"></div>
         </div>
-        <button type="submit" class="button compact">Gem bådens oplysninger</button>
         <p id="vessel-profile-status" class="small" role="status"></p>
       </form>
     </section>
@@ -753,8 +754,8 @@
           <p class="small">Navne og farver kan ændres uden at ændre beregningerne. Vindkilderne sammenlignes i matrixen; en streg betyder, at beregningen ikke findes for kilden. Øvrige betegnelser har deres egne afsnit.</p>
           <div id="kpi-settings-rows"><div class="kpi-settings-scroll"><table class="kpi-settings-table"><thead><tr><th>Parameter / beregning</th><th>DMI-måling</th><th>DMI-vejrudsigt</th><th>Egne målinger</th></tr></thead><tbody id="kpi-source-rows"></tbody></table></div><div id="kpi-general-settings"></div></div>
           <button type="button" class="button compact" id="kpi-settings-reset">Gendan standardnavne og -farver</button>
-          <p class="small">Gem med knappen nedenfor. Indstillingerne følger logbogens synkronisering.</p>
-        </details><button type="submit" class="button compact">Gem logbogsindstillinger</button><p class="small" id="log-settings-status" role="status">Ændringer gælder nye registreringer. Tidligere gemte værdier bevares.</p></form>
+          <p class="small">Gem med den fælles knap øverst. Indstillingerne følger logbogens synkronisering.</p>
+        </details></form>
       </section>
       <section class="settings-subsection"><h3>Menuvisning</h3>
       <div class="menu-timing-grid">
@@ -772,7 +773,7 @@
     </article>
     <article class="panel guide-card" id="about-updates">
       <h2 class="guide-icon-heading"><span class="guide-icon" aria-hidden="true">↻︎</span>Appopdateringer</h2>
-      <dl class="release-info"><div><dt  data-en="Installed version">Installeret version</dt><dd id="update-installed">3.9.17</dd></div><div><dt  data-en="Latest available version">Seneste tilgængelige version</dt><dd id="update-latest">Søg efter opdatering</dd></div><div><dt  data-en="Release date">Udgivelsesdato</dt><dd id="update-release-date">28.12.2026</dd></div></dl><button type="button" class="button" id="app-update-check">Søg efter opdatering</button>
+      <dl class="release-info"><div><dt  data-en="Installed version">Installeret version</dt><dd id="update-installed">3.9.18</dd></div><div><dt  data-en="Latest available version">Seneste tilgængelige version</dt><dd id="update-latest">Søg efter opdatering</dd></div><div><dt  data-en="Release date">Udgivelsesdato</dt><dd id="update-release-date">28.12.2026</dd></div></dl><button type="button" class="button" id="app-update-check">Søg efter opdatering</button>
       <button type="button" class="button primary" id="app-update-apply" hidden>Opdatér nu</button>
       <p class="small" id="app-update-status" role="status" hidden></p>
     </article>
@@ -1129,22 +1130,23 @@ service cloud.firestore {
   </div>
   <form method="dialog" class="modal-foot"><button type="submit" class="button primary" autofocus>OK</button></form>
 </dialog>
-<script src="./grace-preferences.js?v=20261228-114"></script>
-<script id="vessel-identity" src="./vessel-identity.js?v=20261228-114"></script>
-<script id="grace-core" src="./grace-core.js?v=20261228-114"></script>
-<script id="grace-dmi" src="./grace-dmi.js?v=20261228-114"></script>
-<script id="grace-ports" src="./grace-ports.js?v=20261228-114"></script>
-<script src="./grace-storage.js?v=20261228-114"></script>
-<script src="./grace-map-data.js?v=20261228-114"></script>
-<script src="./grace-gpx.js?v=20261228-114"></script>
-<script src="./grace-local-work.js?v=20261228-114"></script>
-<script src="./grace-insights.js?v=20261228-114"></script>
-<script src="./grace-maintenance.js?v=20261228-114"></script>
-<script src="./grace-primary.js?v=20261228-114"></script>
-<script id="grace-app" src="./grace-app.js?v=20261228-114"></script>
-<script id="grace-trim" src="./grace-trim.js?v=20261228-114"></script>
-<script id="grace-calendar" src="./grace-calendar.js?v=20261228-114"></script>
-<script src="./webapp.js?v=20261228-114" defer></script>
-<script type="module" src="./trip-sync.mjs?v=20261228-114"></script>
+<dialog id="settings-unsaved-dialog" aria-labelledby="settings-unsaved-title"><div class="modal-head"><h2 id="settings-unsaved-title" data-en="Unsaved settings">Ikke-gemte indstillinger</h2></div><div class="settings-unsaved-body"><p data-en="You have changed one or more settings. Would you like to save them before leaving?">Du har ændret en eller flere indstillinger. Vil du gemme dem, inden du forlader siden?</p></div><div class="modal-foot settings-unsaved-actions"><button type="button" class="button primary" id="settings-save-leave" data-en="Save and continue">Gem og fortsæt</button><button type="button" class="button" id="settings-discard-leave" data-en="Continue without saving">Fortsæt uden at gemme</button><button type="button" class="button" id="settings-stay" data-en="Stay in settings">Bliv i Indstillinger</button></div></dialog>
+<script src="./grace-preferences.js?v=20261228-115"></script>
+<script id="vessel-identity" src="./vessel-identity.js?v=20261228-115"></script>
+<script id="grace-core" src="./grace-core.js?v=20261228-115"></script>
+<script id="grace-dmi" src="./grace-dmi.js?v=20261228-115"></script>
+<script id="grace-ports" src="./grace-ports.js?v=20261228-115"></script>
+<script src="./grace-storage.js?v=20261228-115"></script>
+<script src="./grace-map-data.js?v=20261228-115"></script>
+<script src="./grace-gpx.js?v=20261228-115"></script>
+<script src="./grace-local-work.js?v=20261228-115"></script>
+<script src="./grace-insights.js?v=20261228-115"></script>
+<script src="./grace-maintenance.js?v=20261228-115"></script>
+<script src="./grace-primary.js?v=20261228-115"></script>
+<script id="grace-app" src="./grace-app.js?v=20261228-115"></script>
+<script id="grace-trim" src="./grace-trim.js?v=20261228-115"></script>
+<script id="grace-calendar" src="./grace-calendar.js?v=20261228-115"></script>
+<script src="./webapp.js?v=20261228-115" defer></script>
+<script type="module" src="./trip-sync.mjs?v=20261228-115"></script>
 </body>
 </html>

@@ -59,7 +59,7 @@ function loadVesselProfile(){
 try {
   const stored = JSON.parse(localStorage.getItem(profileKey) || '{}');
   const profile = Object.fromEntries(fields.map(field => [field, typeof stored?.[field] === 'string' ? stored[field] : '']));
-  for (const field of fields) get('profile-' + field).value = field==='mmsi'?formatMmsi(profile[field]):profile[field];
+  if(!window.GraceSettingsDraft?.dirty())for (const field of fields) get('profile-' + field).value = field==='mmsi'?formatMmsi(profile[field]):profile[field];
   renderProfile(profile);
 } catch {
   profileStatus.textContent = 'De gemte bådoplysninger kunne ikke læses.';
@@ -68,26 +68,6 @@ try {
 }
 loadVesselProfile();
 window.addEventListener('grace-vessel-profile-restored',loadVesselProfile);
-
-get('vessel-profile-form').addEventListener('submit', event => {
-  event.preventDefault();
-  const profile = Object.fromEntries(fields.map(field => [field, get('profile-' + field).value.trim()]));
-  profile.call = profile.call.toUpperCase();
-  profile.mmsi = profile.mmsi.replace(/\s/g,'');
-  if (!profile.vessel || (profile.call && !/^[A-Z0-9]{3,12}$/.test(profile.call)) ||
-      (profile.mmsi && !/^\d{9}$/.test(profile.mmsi))) {
-    profileStatus.textContent = 'Kontrollér bådens navn, kaldesignalet og de ni cifre i MMSI.';
-    return;
-  }
-  try {
-    localStorage.setItem(profileKey, JSON.stringify(profile));
-    renderProfile(profile);
-    window.dispatchEvent(new Event('grace:trip-storage-changed'));
-    profileStatus.textContent = 'Oplysningerne er gemt på denne enhed.';
-  } catch {
-    profileStatus.textContent = 'Oplysningerne kunne ikke gemmes på denne enhed.';
-  }
-});
 
 const checkUpdate = get('app-update-check');
 const sidebarUpdate = get('sidebar-update');
