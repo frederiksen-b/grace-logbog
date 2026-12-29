@@ -9,7 +9,7 @@
 <link rel="manifest" href="./app.webmanifest">
 <link rel="apple-touch-icon" href="./ikon-192.png">
 <meta name="theme-color" content="#082e46">
-<link rel="stylesheet" href="./grace.css?v=20261229-010">
+<link rel="stylesheet" href="./grace.css?v=20261229-011">
 </head>
 <body>
 <div class="shell" id="app-shell">
@@ -39,7 +39,7 @@
     <button type="button" data-view="data"><span class="nav-icon" aria-hidden="true">⇩</span><span id="backup-nav-alert" class="backup-nav-alert" aria-label="Sikkerhedskopi anbefales" title="Sikkerhedskopi anbefales" hidden>!</span><span class="nav-label">Sikkerhedskopiering</span></button>
     <button type="button" data-view="help"><span class="nav-icon" aria-hidden="true">ⓘ</span> <span class="nav-label">Om appen</span></button>
   </nav>
-  <button type="button" class="sidefoot" id="sidebar-update" title="Søg efter en opdatering"><strong id="sidebar-companion" data-app-name>Grace Companion</strong><span class="offline"><span>Version <span id="app-version">3.9.34</span></span></span></button>
+  <button type="button" class="sidefoot" id="sidebar-update" title="Søg efter en opdatering"><strong id="sidebar-companion" data-app-name>Grace Companion</strong><span class="offline"><span>Version <span id="app-version">3.9.35</span></span></span></button>
 </aside>
 <main>
   <div id="storage-warning" class="notice error" role="alert" hidden></div>
@@ -71,7 +71,7 @@
         <p id="cockpit-weather-auto-status" class="small" role="status"></p>
         <div class="cockpit-phone-alarm"><button type="button" class="button compact" id="cockpit-alarm-test">Tjek alarmer nu</button><button type="button" class="button compact" id="cockpit-alarm-clear">Vis inden for grænserne</button><button type="button" class="button compact" id="cockpit-phone-alarm-enable" hidden>Aktivér telefonnotifikationer</button><span id="cockpit-phone-alarm-status" class="small" role="status"></span></div>
         <svg id="cockpit-wind-chart-svg" role="img"></svg>
-        <details id="cockpit-chart-sources-details" class="cockpit-chart-sources" open><summary>Kilder og alarmgrænser</summary><div id="cockpit-wind-chart-sources" class="small"></div></details>
+        <details id="cockpit-chart-sources-details" class="cockpit-chart-sources"><summary>Kilder og alarmgrænser</summary><div id="cockpit-wind-chart-sources" class="small"></div></details>
         <details class="cockpit-chart-explanation info-box small"><summary>Om grafen og alarmopdateringerne</summary><p>Åbne firkanter viser prognosen ved afgang, åbne ruder den opdaterede prognose; fyldte cirkler viser stationsmålinger, ikke vinden ombord. DMI-modellen via Open-Meteo opdateres hver 3. time med timeværdier. DMI-stationernes 10-minutters middelvind og højeste vindstød i timen frigives normalt henholdsvis hvert 10. minut og hver time; forsinkelse kan forekomme. Nye GPS-positioner kan ændre prognoseværdier mellem modelopdateringer. Afgangsprognosen overskrives ikke. Ved automatisk opdatering hentes GPS, DMI-målinger og lokal vejrudsigt hvert 10. minut, mens sejladsen er aktiv og appen synlig, samt når du vender tilbage til Sejlads i gang eller appen igen bliver synlig. Prognosealarmer gælder de næste 8 timer, uanset grafens tidsinterval. Telefonalarmer kan ikke garanteres, når telefonen er låst eller appen er i baggrunden.</p></details>
       </section>
       <section class="panel cockpit-forecast" id="cockpit-forecast-panel" aria-labelledby="cockpit-forecast-title" hidden>
@@ -336,7 +336,7 @@
         <p class="small" id="port-map-status">Træk med to fingre for at flytte kortet, eller knib for at zoome. Brug søkort til navigation.</p>
         <div class="map-controls">
           <button type="button" class="button compact" id="port-stations-toggle" aria-pressed="false">DMI-målestationer</button>
-          <label id="port-stations-history-label" class="small" hidden><input type="checkbox" id="port-stations-history" checked> Vis også historiske stationer</label>
+          <label id="port-stations-history-label" class="small" hidden><input type="checkbox" id="port-stations-history"> Vis også historiske stationer</label>
           <label id="port-stations-wind-label" class="small" hidden><input type="checkbox" id="port-stations-wind"> Kun vindmålestationer</label>
           <button type="button" class="button compact" id="port-stations-retry" hidden>Hent igen</button>
         </div>
@@ -776,7 +776,7 @@
     </article>
     <article class="panel guide-card" id="about-updates">
       <h2 class="guide-icon-heading"><span class="guide-icon" aria-hidden="true">↻︎</span>Appopdateringer</h2>
-      <dl class="release-info"><div><dt  data-en="Installed version">Installeret version</dt><dd id="update-installed">3.9.34</dd></div><div><dt  data-en="Latest available version">Seneste tilgængelige version</dt><dd id="update-latest">Søg efter opdatering</dd></div><div><dt  data-en="Release date">Udgivelsesdato</dt><dd id="update-release-date">29.12.2026</dd></div></dl><button type="button" class="button" id="app-update-check">Søg efter opdatering</button>
+      <dl class="release-info"><div><dt  data-en="Installed version">Installeret version</dt><dd id="update-installed">3.9.35</dd></div><div><dt  data-en="Latest available version">Seneste tilgængelige version</dt><dd id="update-latest">Søg efter opdatering</dd></div><div><dt  data-en="Release date">Udgivelsesdato</dt><dd id="update-release-date">29.12.2026</dd></div></dl><button type="button" class="button" id="app-update-check">Søg efter opdatering</button>
       <button type="button" class="button primary" id="app-update-apply" hidden>Opdatér nu</button>
       <p class="small" id="app-update-status" role="status" hidden></p>
     </article>
@@ -1140,22 +1140,22 @@ service cloud.firestore {
   <form method="dialog" class="modal-foot"><button type="submit" class="button primary" autofocus>OK</button></form>
 </dialog>
 <dialog id="settings-unsaved-dialog" aria-labelledby="settings-unsaved-title"><div class="modal-head"><h2 id="settings-unsaved-title" data-en="Unsaved settings">Ikke-gemte indstillinger</h2></div><div class="settings-unsaved-body"><p data-en="You have changed one or more settings. Would you like to save them before leaving?">Du har ændret en eller flere indstillinger. Vil du gemme dem, inden du forlader siden?</p></div><div class="modal-foot settings-unsaved-actions"><button type="button" class="button primary" id="settings-save-leave" data-en="Save and continue">Gem og fortsæt</button><button type="button" class="button" id="settings-discard-leave" data-en="Continue without saving">Fortsæt uden at gemme</button><button type="button" class="button" id="settings-stay" data-en="Stay in settings">Bliv i Indstillinger</button></div></dialog>
-<script src="./grace-preferences.js?v=20261229-010"></script>
-<script id="vessel-identity" src="./vessel-identity.js?v=20261229-010"></script>
-<script id="grace-core" src="./grace-core.js?v=20261229-010"></script>
-<script id="grace-dmi" src="./grace-dmi.js?v=20261229-010"></script>
-<script id="grace-ports" src="./grace-ports.js?v=20261229-010"></script>
-<script src="./grace-storage.js?v=20261229-010"></script>
-<script src="./grace-map-data.js?v=20261229-010"></script>
-<script src="./grace-gpx.js?v=20261229-010"></script>
-<script src="./grace-local-work.js?v=20261229-010"></script>
-<script src="./grace-insights.js?v=20261229-010"></script>
-<script src="./grace-maintenance.js?v=20261229-010"></script>
-<script src="./grace-primary.js?v=20261229-010"></script>
-<script id="grace-app" src="./grace-app.js?v=20261229-010"></script>
-<script id="grace-trim" src="./grace-trim.js?v=20261229-010"></script>
-<script id="grace-calendar" src="./grace-calendar.js?v=20261229-010"></script>
-<script src="./webapp.js?v=20261229-010" defer></script>
-<script type="module" src="./trip-sync.mjs?v=20261229-010"></script>
+<script src="./grace-preferences.js?v=20261229-011"></script>
+<script id="vessel-identity" src="./vessel-identity.js?v=20261229-011"></script>
+<script id="grace-core" src="./grace-core.js?v=20261229-011"></script>
+<script id="grace-dmi" src="./grace-dmi.js?v=20261229-011"></script>
+<script id="grace-ports" src="./grace-ports.js?v=20261229-011"></script>
+<script src="./grace-storage.js?v=20261229-011"></script>
+<script src="./grace-map-data.js?v=20261229-011"></script>
+<script src="./grace-gpx.js?v=20261229-011"></script>
+<script src="./grace-local-work.js?v=20261229-011"></script>
+<script src="./grace-insights.js?v=20261229-011"></script>
+<script src="./grace-maintenance.js?v=20261229-011"></script>
+<script src="./grace-primary.js?v=20261229-011"></script>
+<script id="grace-app" src="./grace-app.js?v=20261229-011"></script>
+<script id="grace-trim" src="./grace-trim.js?v=20261229-011"></script>
+<script id="grace-calendar" src="./grace-calendar.js?v=20261229-011"></script>
+<script src="./webapp.js?v=20261229-011" defer></script>
+<script type="module" src="./trip-sync.mjs?v=20261229-011"></script>
 </body>
 </html>
