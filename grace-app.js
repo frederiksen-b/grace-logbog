@@ -7477,7 +7477,10 @@ function renderCockpitWindChart(trip,now=Date.now()){
  function legendRow(label,color,kind,values){
   const row=el('div','cockpit-chart-legend'),swatch=el('span',kind==='dot'?'cockpit-chart-dot':'cockpit-chart-solid '+kind),name=el('span','cockpit-legend-name');
   swatch.style.setProperty('--series-color',color);
-  name.append(swatch,el('span','',label));row.append(name);
+  const qualifier=kind==='limit'?label.match(/ (\([^()]+\))$/):null;
+  const nameText=el('span','',qualifier?label.slice(0,-qualifier[0].length):label);
+  if(qualifier)nameText.append(el('span','cockpit-legend-qualifier',' '+qualifier[1]));
+  name.append(swatch,nameText);row.append(name);
   for(const [i,value] of values.entries()){const cell=el('span','cockpit-legend-cell',value?.text??value??'');cell.dataset.label=headers[i+1];if(value?.title)cell.title=value.title;if(!value)cell.dataset.empty='true';row.append(cell);}
   legend.append(row);
  }

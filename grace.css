@@ -2159,6 +2159,7 @@ button.forecast-reference::before{width:18px;height:0;border-top:2px dashed var(
 .cockpit-legend-name{display:flex;align-items:flex-start;gap:8px;min-width:0;color:var(--heading)}
 .cockpit-legend-name .cockpit-chart-solid{margin-top:.64em}
 .cockpit-legend-name .cockpit-chart-dot{margin-top:.38em;margin-inline:6.5px}
+.cockpit-legend-name .cockpit-legend-qualifier{display:block;color:var(--muted);font-weight:400}
 .cockpit-legend-name span:last-child,.cockpit-legend-cell{min-width:0;overflow-wrap:break-word}
 .cockpit-chart-explanation{margin-top:12px}
 .cockpit-chart-explanation p{margin:8px 0 0}

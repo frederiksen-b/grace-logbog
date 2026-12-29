@@ -518,6 +518,7 @@ const eventually=async (fn,msg,timeout=20000)=>{
   await evaluate(`(()=>{const metric=document.querySelector('#cockpit-wind-chart-metric');metric.value='wind';metric.dispatchEvent(new Event('change',{bubbles:true}));})()`);
   assert.match(await evaluate('document.querySelector("#cockpit-wind-chart-sources").textContent'),/Hvert 10. minut/);
   assert.match(await evaluate('document.querySelector("#cockpit-wind-chart-sources").textContent'),/Alarmgrænse · DMI-vejrudsigt \(middelvind\)/);
+  assert.ok(await evaluate(`(()=>{const items=[...document.querySelectorAll('#cockpit-wind-chart-sources .cockpit-legend-qualifier')];return items.length===2&&items.every(item=>{const r=document.createRange();r.selectNodeContents(item.parentNode.firstChild);return getComputedStyle(item).display==='block'&&item.getBoundingClientRect().top>=r.getBoundingClientRect().bottom-1;})&&items[1].textContent.trim()==='(10 min middelvind)';})()`),'Alarm mean-wind qualifiers must start on their own line');
   await evaluate(`(()=>{const metric=document.querySelector('#cockpit-wind-chart-metric');metric.value='gust';metric.dispatchEvent(new Event('change',{bubbles:true}));})()`);
   assert.ok(await evaluate('document.querySelector(".cockpit-legend-cell[data-label=Hentet]:not([data-empty])")!==null'),'Forecast retrieval date must be visible');
 
