@@ -157,7 +157,7 @@ dialog{border:none;border-radius:16px;padding:0;width:min(760px,calc(100vw - 24p
 #port-map-dialog{width:100%;height:100%;height:100dvh;max-width:none;max-height:none;margin:0;border-radius:0;padding:max(12px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left))}
 #port-map-dialog[open]{display:flex;flex-direction:column;gap:8px}
 #port-map-dialog #port-map-close{align-self:flex-end}
-#port-stations-history-label[hidden],#port-stations-retry[hidden],#port-region-field[hidden]{display:none}
+#port-stations-history-label[hidden],#port-stations-wind-label[hidden],#port-stations-retry[hidden],#port-region-field[hidden]{display:none}
 .port-record[data-dmi]{border-inline-start:3px solid #61317d}
 #port-stations-detail{max-height:6rem;overflow:auto}
 #port-stations-detail p,#port-stations-detail ul{margin:.25rem 0}
@@ -2173,6 +2173,7 @@ button.forecast-reference::before{width:18px;height:0;border-top:2px dashed var(
  .cockpit-legend-cell[data-label="Sted"],.cockpit-legend-cell[data-label="Nye data"]{grid-column:1/-1}
  .cockpit-legend-cell[data-label="Målt"],.cockpit-legend-cell[data-label="Hentet"]{text-align:left}
  .cockpit-legend-cell:not([data-empty])::before{content:attr(data-label) ': ';font-weight:600;color:var(--heading)}
+ html[lang=en] .cockpit-legend-cell:not([data-empty])::before{content:attr(data-en-label) ': '}
  .cockpit-legend-cell[data-empty]{display:none}
 }
 @container (max-width:419px){
@@ -2186,6 +2187,7 @@ button.forecast-reference::before{width:18px;height:0;border-top:2px dashed var(
   .cockpit-legend-name{font-weight:600}
   .cockpit-legend-cell{padding-left:30px;text-align:left!important}
   .cockpit-legend-cell:not([data-empty])::before{content:attr(data-label) ': ';font-weight:600}
+  html[lang=en] .cockpit-legend-cell:not([data-empty])::before{content:attr(data-en-label) ': '}
   .cockpit-legend-cell[data-empty]{display:none}
  }
 }
