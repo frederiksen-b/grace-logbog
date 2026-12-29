@@ -549,6 +549,19 @@ const eventually=async (fn,msg,timeout=20000)=>{
   assert.match(await evaluate('document.querySelector("#cockpit-forecast-source").textContent'),/Aktuel GPS-position/);
   assert.equal(await evaluate('document.querySelector("#cockpit-forecast-last-update").textContent'),await evaluate('document.querySelector("#cockpit-weather-last-update").textContent'));
   await evaluate('window.restoreGpsButtonFixture();document.querySelector("#cockpit-forecast-close").click()');
+  // The actual cockpit GPS retry message must name the visible control, not the
+  // emergency communication page's separate position controls.
+  const weatherStampBeforeGpsError=await evaluate('document.querySelector("#cockpit-weather-last-update").textContent');
+  for(const [code,expected] of [[1,'Tillad placering'],[2,'placeringstjenester'],[3,'Der kom ikke en position i tide']]){
+   await evaluate(`(()=>{window.savedGps=navigator.geolocation;Object.defineProperty(navigator,'geolocation',{configurable:true,value:{getCurrentPosition(ok,fail){fail({code:${code}});}}});document.querySelector('#cockpit-weather-now').click();})()`);
+   await eventually(()=>evaluate('!document.querySelector("#cockpit-weather-now").disabled && document.querySelector("#cockpit-weather-auto-status").textContent.includes('+JSON.stringify(expected)+')'),'GPS failure feedback is missing');
+   const message=await evaluate('document.querySelector("#cockpit-weather-auto-status").textContent');
+   assert.match(message,/Opdatér nu/);assert.match(message,/Gemte vejrdata bevares/);
+   assert.doesNotMatch(message,/Opdatér position|indtast koordinater/);
+   assert.equal(await evaluate('document.querySelector("#cockpit-weather-last-update").textContent'),weatherStampBeforeGpsError);
+   await evaluate('Object.defineProperty(navigator,"geolocation",{configurable:true,value:window.savedGps})');
+  }
+  console.log('PASS cockpit GPS permission, unavailable position and timeout: accurate retry guidance and preserved weather data');
   console.log('PASS current position button independently refreshes forecast and station observations at the new GPS coordinates');
   await evaluate(`(()=>{const el=document.querySelector('#cockpit-wind-chart-horizon');el.value='24';el.dispatchEvent(new Event('change',{bubbles:true}));})()`);
   await eventually(()=>evaluate('!document.querySelector("#cockpit-weather-now").disabled'),'Expanded weather request did not complete');

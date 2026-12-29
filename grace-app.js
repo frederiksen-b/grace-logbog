@@ -6818,6 +6818,13 @@ function safetyPositionError(err){
  :err?.code===3?'Der kom ikke en position i tide. Prøv \'Opdatér position\', eller indtast koordinater fra bådens GPS.'
  :'Aktuel GPS-position kunne ikke hentes. Kontrollér enhedens placeringstjenester, eller indtast koordinater fra bådens GPS.';
 }
+// Weather and waypoint dialogs cannot use the manual emergency-position fields.
+function gpsPositionRetryError(err,label){
+ const action='Tryk »'+label+'« for at prøve igen.';
+ return err?.code===1?'Adgang til position er ikke givet. Tillad placering i browseren. '+action
+ :err?.code===3?'Der kom ikke en position i tide. '+action
+ :'Aktuel GPS-position kunne ikke hentes. Kontrollér enhedens placeringstjenester. '+action;
+}
 function safetyCrewStatus(list,when=nowLocal()){
  const active=list.filter(e=>e.quickActive===true&&!e.arrive&&GraceLog.localDateValid(e.depart)&&e.depart<=when);
  if(active.length!==1)return {count:null,reason:active.length>1?'multiple':'none'};
@@ -7555,7 +7562,7 @@ async function refreshCockpitForecast(useGps,{automatic=false,manualAlarm=false}
  }catch(error){
   if(current()){
    if(useGps&&!timer&&error?.code===1)cockpitWeatherAuto.denied=true;
-   setCockpitWeatherStatus(useGps&&!timer&&navigator.onLine!==false?'GPS kunne ikke hentes. '+safetyPositionError(error)+' Gemte vejrdata bevares.':(error?.message||'Vejrdata kunne ikke hentes.')+' Gemte vejrdata bevares.');
+   setCockpitWeatherStatus(useGps&&!timer&&navigator.onLine!==false?'GPS kunne ikke hentes. '+gpsPositionRetryError(error,$('cockpit-weather-now').textContent.trim())+' Gemte vejrdata bevares.':(error?.message||'Vejrdata kunne ikke hentes.')+' Gemte vejrdata bevares.');
    if(manualAlarm)checkCockpitWindAlarm(trip,null,null,Date.now(),manualAlarm);
   }
  }finally{
@@ -7671,7 +7678,7 @@ function createPlaceCapture({input,host,button,clear,status,isOpen,onPlaceChange
    else prompt.append(el('p','small','Ingen gemte steder med koordinater inden for 10 km.'));
    const usePosition=el('button','button compact','Brug GPS-position uden stedsnavn');
    usePosition.type='button';usePosition.addEventListener('click',()=>accept(''));prompt.append(usePosition);prompt.hidden=false;
-  },error=>{if(gen===generation&&isOpen()){button.disabled=false;status.textContent=safetyPositionError(error);}},true,15000);
+  },error=>{if(gen===generation&&isOpen()){button.disabled=false;status.textContent=gpsPositionRetryError(error,button.textContent.trim());}},true,15000);
  }
  button.addEventListener('click',()=>locate());
  clear.addEventListener('click',()=>{++generation;gps=null;button.disabled=false;clearPrompt();show();});
