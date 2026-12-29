@@ -367,6 +367,17 @@ const eventually=async (fn,msg,timeout=20000)=>{
   await evaluate('document.querySelector("#analysis-btn").click()');
   await eventually(()=>evaluate('document.querySelectorAll("#view-analysis .analysis-wind-metrics .analysis-kpi").length===9'),'Wind analysis cards missing');
   assert.ok(await evaluate(`['DMI-måling · time-middelvind','DMI-måling · 10-min middelvind (maks.)','DMI-vejrudsigt · middelvind','DMI-måling · vindstød (time-maks.)','DMI-vejrudsigt · vindstød (time-maks.)','Grace · sand vindhastighed','Grace · højeste egne vindstød'].every(label=>document.querySelector('#view-analysis .graph-series-controls').closest('.analysis-chart').textContent.includes(label))`));
+  const master=await evaluate(`(()=>{const d=document.querySelector('#analysis-wind-masterdata');return {open:d.open,rows:[...d.querySelectorAll('tbody tr')].map(r=>[r.dataset.windKey,r.cells.length,r.cells[0].textContent,r.cells[2].textContent]),copies:[...document.querySelectorAll('[data-wind-masterdata]')].map(x=>x.querySelectorAll('tbody tr').length)};})()`);
+  assert.equal(master.open,false);assert.deepEqual(master.copies,[8,8,8]);assert.equal(master.rows.length,8);assert.ok(master.rows.every(row=>row[1]===3&&row[2]===({current:'DMI-måling · 10-min middelvind',hourly:'DMI-måling · time-middelvind',peak:'DMI-måling · 10-min middelvind (maks.)',gust:'DMI-måling · vindstød (time-maks.)',forecastMean:'DMI-vejrudsigt · middelvind',forecastGust:'DMI-vejrudsigt · vindstød (time-maks.)',ownWind:'Grace · sand vindhastighed',ownGust:'Grace · højeste egne vindstød'})[row[0]]&&row[3].length>40));
+  await evaluate(`document.querySelector('#analysis-wind-masterdata').open=true;GracePreferences.apply({language:'en',display:'normal'},{save:false})`);
+  await eventually(()=>evaluate(`document.querySelector('#analysis-wind-masterdata tbody tr[data-wind-key=forecastMean] td:last-child').textContent.includes('predicted wind speed')&&document.querySelector('#analysis-wind-masterdata summary').textContent.includes('Wind master data')`),'English master-data definitions');
+  await evaluate(`GracePreferences.apply({language:'da',display:'normal'},{save:false})`);
+  for(const width of [320,768,1440]){
+   await call('Emulation.setDeviceMetricsOverride',{width,height:900,deviceScaleFactor:1,mobile:width<800});
+   assert.ok(await evaluate(`(()=>{const d=document.querySelector('#analysis-wind-masterdata'),t=d.querySelector('table'),r=d.getBoundingClientRect();return t.getBoundingClientRect().right<=r.right+1&&t.scrollWidth<=t.clientWidth+1&&[...t.querySelectorAll('tbody th,tbody td')].every(c=>c.scrollWidth<=c.clientWidth+1);})()`),'Wind master-data table must fit '+width+'px');
+  }
+  await evaluate(`document.querySelector('#analysis-wind-masterdata').open=false`);
+  console.log('PASS eight shared wind master-data definitions, English and responsive layout');
   const ownControls=await evaluate(`(()=>{
    const own=document.querySelector('#view-analysis [data-wind-source=own]'),root=own.closest('.analysis-chart'),canvas=root.querySelector('canvas'),mean=root.querySelector('[data-wind-own-metric=ownMean]'),gust=root.querySelector('[data-wind-own-metric=ownGust]'),dmi=root.querySelector('[data-wind-metric=mean]');
    const before=canvas.windCurveData.ownObservations.length,series=canvas.windCurveSeries.length;
@@ -708,7 +719,13 @@ const eventually=async (fn,msg,timeout=20000)=>{
   // Verify new crossings, acknowledgement, persistent latch, re-arm and matching timestamps.
   await evaluate(`(()=>{window.alarmSpeed=9;window.alarmLookups=0;GraceDmi.observeCurrentWind=async()=>({speed:window.alarmSpeed,observedAt:new Date(Date.now()-1000).toISOString(),stationName:'Teststation',stationId:'A',distanceKm:5});const original=window.fetch;window.fetch=async(input,init)=>{const response=await original(input,init);if(!String(input).startsWith('https://api.open-meteo.com/v1/forecast?'))return response;window.alarmLookups++;const json=await response.json();json.hourly.wind_speed_10m=json.hourly.time.map(()=>window.alarmSpeed);return new Response(JSON.stringify(json));};document.querySelector('#cockpit-weather-now').click();})()`);
   await eventually(()=>evaluate('!document.querySelector("#cockpit-weather-now").disabled && document.querySelector("#cockpit-wind-alarm-dialog").open'),'New threshold crossings must open an alarm');
-  assert.match(await evaluate('document.querySelector("#cockpit-wind-alarm-rows").textContent'),/DMI-vejrudsigt · middelvind · opdateret.*9,0 m\/s.*DMI-måling.*9,0 m\/s/);
+  assert.match(await evaluate('document.querySelector("#cockpit-wind-alarm-rows").textContent'),/DMI-vejrudsigt · middelvind · Aktuel GPS-position.*9,0 m\/s.*DMI-måling.*9,0 m\/s/);
+  assert.ok(await evaluate(`(()=>{const row=[...document.querySelectorAll('#cockpit-wind-alarm-rows tbody tr')].find(r=>r.cells[0].textContent.includes('Aktuel GPS-position'));return row&&!row.cells[1].textContent.includes('Aktuel GPS-position');})()`),'GPS location must occur once, in source only');
+  const named=await evaluate(`windAlarmRow({source:'forecast',place:'Holbæk Marina',at:Date.now(),value:9,limit:7})`);
+  assert.equal(named.source,'DMI-vejrudsigt · middelvind · Holbæk Marina');assert.ok(!named.value.includes('Holbæk Marina'));
+  await evaluate(`GracePreferences.apply({language:'en',display:'normal'},{save:false})`);
+  await eventually(()=>evaluate(`document.querySelector('#cockpit-wind-alarm-rows').textContent.includes('DMI forecast · mean wind · Current GPS position')`),'English GPS alarm label');
+  await evaluate(`GracePreferences.apply({language:'da',display:'normal'},{save:false})`);
   await evaluate('document.querySelector("#cockpit-wind-alarm-dismiss").click();document.querySelector("#cockpit-weather-now").click()');
   await eventually(()=>evaluate('window.alarmLookups>=2 && !document.querySelector("#cockpit-weather-now").disabled'),'Second high reading not checked');
   assert.ok(await evaluate('!document.querySelector("#cockpit-wind-alarm-dialog").open'),'An acknowledged continuous overshoot must not repeat');
