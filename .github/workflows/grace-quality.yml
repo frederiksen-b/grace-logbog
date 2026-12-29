@@ -1,7 +1,12 @@
 name: Grace regression tests
 on:
+  # Only the published branch gets push-triggered checks. Work and restore
+  # branches do not trigger duplicate checks just by being created or pushed.
   push:
+    branches: [main]
+  # Every complete proposed release to main must still pass the full suite.
   pull_request:
+    branches: [main]
   workflow_dispatch:
 permissions:
   contents: read
@@ -14,4 +19,31 @@ jobs:
       - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
         with:
           node-version: 24
-      - run: node grace-regression-tests.cjs
+      - name: Samlet regressionstest
+        id: regression_tests
+        run: node grace-regression-tests.cjs
+      - name: Samlet kvalitetsstatus
+        if: always()
+        env:
+          TEST_OUTCOME: ${{ steps.regression_tests.outcome }}
+        run: |
+          {
+            echo '## Grace Companion – kvalitetskontrol'
+            echo
+            case "$TEST_OUTCOME" in
+              success)
+                echo '**Resultat: Alle automatiske tests bestået.**'
+                echo
+                echo 'Kontrollen omfatter beregninger, datalagring, synkronisering, offline-funktioner og de eksisterende automatiske browsertests.'
+                ;;
+              failure)
+                echo '**Resultat: Testfejl – må ikke udgives.**'
+                echo 'Se testresultaterne ovenfor. Ret fejlen og gennemfør hele kontrollen igen.'
+                ;;
+              *)
+                echo '**Resultat: Testene blev ikke fuldført – ingen godkendelse.**'
+                ;;
+            esac
+            echo
+            echo 'Automatiske browsertests erstatter ikke afprøvning på fysiske enheder.'
+          } >> "$GITHUB_STEP_SUMMARY"
