@@ -1152,5 +1152,26 @@ const GraceLog = (() => {
   }
   csvColumns.push(['Steder undervejs','routePointsText'],['Højeste loggede bådfart (kn)','topBoatSpeed'],['Egne målinger (alle felter)','allManualMeasurements']);
   function csv(list){return '\uFEFF'+[csvColumns.map(c=>csvCell(c[0])).join(';'),...list.map(e=>csvColumns.map(c=>csvCell(csvValue(e,c[1]))).join(';'))].join('\r\n');}
-  return {weatherAlarmAssessment,acknowledgeDepartureWeather,advanceWeatherAlarms,underwayDmiGaps,mergeUnderwayDmiSeries,fields,textFields,numFields,clean,topBoatSpeed,manualRows,projectManualRows,cleanManualRows,measurementRecords,withoutMeasurement,cleanRoutePoints,cleanDepartureChecks,departureCheckKeys,cleanRefuels,refuelLedger,cleanDepartureForecast,kpiCatalog,validKpiPreferences,kpiLabel,dmiWindLabels,windLabels,windMasterdata,fixedWindKpiKeys,windAlertDefaults,pressureAlertLimit,pressureForecastStatus,pressureMeasuredStatus,validWindAlertLimit,windAlertStatus,visibilityAlertDefault,validVisibilityAlertLimit,forecastHasFog,visibilityAlertStatus,thunderAlertStatus,cleanUnderwayDmiWind,addUnderwayDmiWind,cleanUnderwayDmiGust,addUnderwayDmiGust,forecastComparison,comparableForecast,forecastAccuracy,periodWindObservations,periodForecastMetric,sameSingleHourlyMean,forecastRankingRows,forecastSortMetric,forecastSortSpec,archiveRunAt,archiveForecastCutoff,archiveForecastCycle,cleanWindHistory,windHistoryBounds,fullTripHourBounds,isFullTripHour,tripHistoryPoints,windHistoryMax,tripMeanWind,ownWindMs,observationMs,ownWindObservations,maximumObservation,cleanWindObservation,plottedObservations,danishUtc,danishUtcChoices,danishLocalTime,fullEndBalance,tripFuelBalance,fuelCalibration,tripQuality,decode,backup,merge,aggregate,filterTrips,logDateSearch,tripSortValue,csv,localDateValid,elapsedHours,cleanRoster,cleanStandaloneNotes,cleanHarbourPosition,nameKey,calculatedFuel,tankBalance,windClass,latestMeterTrip,latestFuelTrip,latestSavedTrip,chronological,previousTrip,fuelCarry,inferCarry,recalculate};
+  const autoNightDefault=Object.freeze({enabled:true,offset:-30});
+  function validAutoNight(v){return !!v&&typeof v.enabled==='boolean'&&Number.isInteger(v.offset)&&v.offset>=-120&&v.offset<=120;}
+  // Approximate apparent sunrise and sunset at latitude/longitude, from
+  // solar declination and equation of time. Used only for display comfort.
+  function solarNightWindow(at,lat,lon,offset=-30){
+   if(!Number.isFinite(at)||!Number.isFinite(lat)||!Number.isFinite(lon)||Math.abs(lat)>90||Math.abs(lon)>180||!validAutoNight({enabled:true,offset}))return null;
+   const dayMs=86400000,rad=Math.PI/180,day=Math.floor((at+lon*dayMs/360)/dayMs);
+   const times=d=>{
+    const start=d*dayMs,date=new Date(start),year=date.getUTCFullYear(),n=(start-Date.UTC(year,0,1))/dayMs+1;
+    const days=(Date.UTC(year+1,0,1)-Date.UTC(year,0,1))/dayMs,gamma=2*Math.PI/days*(n-1);
+    const eq=229.18*(.000075+.001868*Math.cos(gamma)-.032077*Math.sin(gamma)-.014615*Math.cos(2*gamma)-.040849*Math.sin(2*gamma));
+    const dec=.006918-.399912*Math.cos(gamma)+.070257*Math.sin(gamma)-.006758*Math.cos(2*gamma)+.000907*Math.sin(2*gamma)-.002697*Math.cos(3*gamma)+.00148*Math.sin(3*gamma);
+    const cosHour=(Math.cos(90.833*rad)-Math.sin(lat*rad)*Math.sin(dec))/(Math.cos(lat*rad)*Math.cos(dec));
+    if(!Number.isFinite(cosHour)||Math.abs(cosHour)>1)return null;
+    const span=4*Math.acos(cosHour)/rad,noon=720-4*lon-eq;
+    return {rise:start+(noon-span)*60000,set:start+(noon+span)*60000};
+   };
+   const windows=[];
+   for(let d=day-1;d<=day+1;d++){const today=times(d),tomorrow=times(d+1);if(today&&tomorrow){const start=today.set+offset*60000;if(start<tomorrow.rise)windows.push({day:new Date(d*dayMs).toISOString().slice(0,10),sunset:today.set,start,end:tomorrow.rise});}}
+   return windows.find(w=>at>=w.start&&at<w.end)??windows.find(w=>w.start>at)??null;
+  }
+  return {autoNightDefault,validAutoNight,solarNightWindow,weatherAlarmAssessment,acknowledgeDepartureWeather,advanceWeatherAlarms,underwayDmiGaps,mergeUnderwayDmiSeries,fields,textFields,numFields,clean,topBoatSpeed,manualRows,projectManualRows,cleanManualRows,measurementRecords,withoutMeasurement,cleanRoutePoints,cleanDepartureChecks,departureCheckKeys,cleanRefuels,refuelLedger,cleanDepartureForecast,kpiCatalog,validKpiPreferences,kpiLabel,dmiWindLabels,windLabels,windMasterdata,fixedWindKpiKeys,windAlertDefaults,pressureAlertLimit,pressureForecastStatus,pressureMeasuredStatus,validWindAlertLimit,windAlertStatus,visibilityAlertDefault,validVisibilityAlertLimit,forecastHasFog,visibilityAlertStatus,thunderAlertStatus,cleanUnderwayDmiWind,addUnderwayDmiWind,cleanUnderwayDmiGust,addUnderwayDmiGust,forecastComparison,comparableForecast,forecastAccuracy,periodWindObservations,periodForecastMetric,sameSingleHourlyMean,forecastRankingRows,forecastSortMetric,forecastSortSpec,archiveRunAt,archiveForecastCutoff,archiveForecastCycle,cleanWindHistory,windHistoryBounds,fullTripHourBounds,isFullTripHour,tripHistoryPoints,windHistoryMax,tripMeanWind,ownWindMs,observationMs,ownWindObservations,maximumObservation,cleanWindObservation,plottedObservations,danishUtc,danishUtcChoices,danishLocalTime,fullEndBalance,tripFuelBalance,fuelCalibration,tripQuality,decode,backup,merge,aggregate,filterTrips,logDateSearch,tripSortValue,csv,localDateValid,elapsedHours,cleanRoster,cleanStandaloneNotes,cleanHarbourPosition,nameKey,calculatedFuel,tankBalance,windClass,latestMeterTrip,latestFuelTrip,latestSavedTrip,chronological,previousTrip,fuelCarry,inferCarry,recalculate};
 })();

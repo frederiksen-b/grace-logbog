@@ -5,7 +5,7 @@
  const prefsKey='Grace.Companion.Display.v1', defaults={language:'da',display:'normal'};
  function valid(v){return v&&['da','en'].includes(v.language)&&['normal','contrast','night'].includes(v.display);}
  function load(){try{const p=JSON.parse(localStorage.getItem(prefsKey));return valid(p)?p:{...defaults};}catch{return {...defaults};}}
- let prefs=load(),observer;
+ let prefs=load(),observer,autoNight=false;
  const nodes=new WeakMap(),attrs=new WeakMap();
  const dictionary=new Map(`DMI-vejrudsigt|DMI forecast
 DMI-måling|DMI observation
@@ -290,6 +290,16 @@ Grader og decimalminutter (DMM)|Degrees and decimal minutes (DMM)
 Decimalgrader (DD)|Decimal degrees (DD)
 Gem logbogsindstillinger|Save logbook settings
 Gem indstillinger|Save settings
+Annuller ændringer|Discard changes
+Gendan standardfarver|Restore default colours
+Før eller efter solnedgang|Before or after sunset
+Kontrollér tiden for automatisk nattilstand. Ingen ændringer er gemt.|Check the automatic night mode time. No changes were saved.
+Indstillingerne for automatisk nattilstand er ugyldige.|Automatic night mode settings are invalid.
+Automatisk nattilstand|Automatic night mode
+Afslut automatisk nattilstand|Exit automatic night mode
+Nattilstand er aktiv automatisk.|Automatic night mode is active.
+Indstillingerne er gendannet.|Settings reverted.
+Ændringer annulleret.|Changes discarded.
 Ingen ikke-gemte ændringer.|No unsaved changes.
 Du har ikke-gemte ændringer.|You have unsaved changes.
 Gemt. Alle ændringer er gemt.|Saved. All changes have been saved.
@@ -1584,7 +1594,7 @@ Delvist skyet|Partly cloudy
  }
  function render(previousLanguage){
   document.documentElement.lang=prefs.language;
-  document.documentElement.dataset.display=prefs.display;
+  document.documentElement.dataset.display=autoNight?"night":prefs.display;
   for(const [id,value] of [['app-language',prefs.language],['app-display',prefs.display]]){const el=document.getElementById(id);if(el)el.value=value;}
   // Danish is the source language. No full DOM pass or observer is needed
   // for ordinary Danish renders, nor for a display-only change.
@@ -1596,9 +1606,9 @@ Delvist skyet|Partly cloudy
  function apply(v,{save=true}={}){
   if(!valid(v))throw Error('Ugyldige visningsindstillinger.');
   if(save)localStorage.setItem(prefsKey,JSON.stringify(v));
-  const previous=prefs.language;prefs={...v};render(previous);
+  const previous=prefs.language;if(prefs.display!==v.display)autoNight=false;prefs={...v};render(previous);
  }
- root.GracePreferences={get:()=>({...prefs}),valid,apply,t:(da,field='')=>prefs.language==='en'?translate(da,null,field,true):da};
+ root.GracePreferences={get:()=>({...prefs}),valid,apply,autoNight:()=>autoNight,setAutoNight:active=>{const next=!!active;if(next===autoNight)return;autoNight=next;if(typeof document!=='undefined')document.documentElement.dataset.display=next?'night':prefs.display;},t:(da,field='')=>prefs.language==='en'?translate(da,null,field,true):da};
  if(typeof document==='undefined')return;
  observer=new MutationObserver(records=>{
   // A translation must not cause another round of translation callbacks.

@@ -2921,3 +2921,18 @@ main summary,dialog summary{align-content:center}
  #view-stats .annual-forecast-chart-bars>button,.wind-comparison-plot :is(.wind-unified-bar,.wind-forecast-line){pointer-events:none}
  .wind-comparison-plot .stage8-wind-picker{display:grid}
 }
+
+/* Stage B: one pending-settings action, one backup notice and a non-modal night prompt. */
+.night-settings{display:grid;grid-template-columns:minmax(0,1fr);gap:var(--space-2);margin-top:var(--space-3);padding-top:var(--space-3);border-top:1px solid var(--line)}
+.night-settings .field{max-width:22rem}.night-settings input[type=number]{max-width:10rem}
+.night-settings .checkline{min-height:var(--control-height);display:flex;align-items:center;gap:var(--space-2)}
+.night-settings-actions{display:flex;flex-wrap:wrap;gap:var(--space-2);align-items:center}
+.night-settings-actions .button,#settings-discard-all{min-height:var(--control-height);white-space:normal}
+.auto-night-prompt{margin-bottom:var(--space-3);display:flex;align-items:center;flex-wrap:wrap;gap:var(--space-2);justify-content:space-between}
+.auto-night-prompt[hidden]{display:none}.auto-night-prompt h2{margin:0;font-size:1.05rem}.auto-night-prompt p{margin:var(--space-1) 0}
+.auto-night-prompt>div:first-child{flex:1 1 11rem;min-width:0}
+.backup-action-list{display:grid;gap:var(--space-2);margin-top:var(--space-2)}.backup-action-list[hidden]{display:none}
+.backup-action-list h3{margin:var(--space-2) 0 var(--space-1);font-size:.95rem}.backup-action-list ul{overflow-wrap:anywhere}
+@media(max-width:600px){.settings-save-bar>div{flex:1 0 100%}.settings-save-bar>button{flex:1 1 0;min-width:0}.night-settings-actions .button{flex:1 1 auto}}
+
+.night-offset-fields{display:grid;grid-template-columns:minmax(4.5rem,6rem) minmax(0,1fr);gap:var(--space-2);align-items:center}.night-offset-fields select{min-width:0;width:100%}
