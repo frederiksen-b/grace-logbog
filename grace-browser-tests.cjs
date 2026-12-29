@@ -508,6 +508,9 @@ const eventually=async (fn,msg,timeout=20000)=>{
   await eventually(()=>evaluate('!document.querySelector("#forecast-refresh").disabled && document.querySelector("#start-current-wind").textContent.includes("4,7 m/s") && document.querySelector("#start-forecast-wind").textContent.includes("6,0 m/s")'),'Live cockpit fixture did not load');
   await evaluate('document.querySelector("#trip-save").click()');
   await eventually(()=>evaluate('!document.querySelector("#trip-dialog").open && !document.querySelector("#view-sailing").hidden'),'Live cockpit fixture did not start');
+  assert.ok(await evaluate('!document.querySelector("#cockpit-chart-sources-details").open'),'Weather source table must start collapsed');
+  await evaluate('document.querySelector("#cockpit-chart-sources-details summary").click()');
+  assert.ok(await evaluate('document.querySelector("#cockpit-chart-sources-details").open'),'Weather source table must expand on demand');
   const cockpitWind=await evaluate(`(()=>({measured:document.querySelector('#cockpit-wind-chart-sources').textContent,points:document.querySelectorAll('#cockpit-wind-chart-svg circle[data-weather-kind=measurement]').length,forecastPoints:document.querySelectorAll('#cockpit-wind-chart-svg rect[data-weather-kind=forecast]').length}))()`);
   assert.match(cockpitWind.measured,/DMI-måling.*4,7 m\/s.*Teststation/);assert.match(cockpitWind.measured,/DMI-vejrudsigt/);assert.equal(cockpitWind.points,1);assert.ok(cockpitWind.forecastPoints>=8);
   assert.equal(await evaluate('document.querySelector("#cockpit-wind-chart-horizon").value'),'8');
