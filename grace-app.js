@@ -231,6 +231,27 @@ function fillLogSettings(){
 $('settings-position-format').addEventListener('change',updatePositionExample);
 // All editable controls on the Settings page share one explicit save action.
 let settingsBaseline=null,settingsBaselineRaw=null,pendingSettingsNavigation=null,settingsUnloadAttached=false;
+// The five About areas share a single settings draft and one save action.
+let activeAboutSection='about-menu-settings';
+function stage7SaveVisibility(){
+ const bar=$('settings-save-bar');
+ bar.hidden=activeAboutSection!=='about-menu-settings'&&!bar.hasAttribute('data-dirty')&&!bar.hasAttribute('data-error');
+}
+function selectAboutSection(id,{focus=false,scroll=false}={}){
+ const target=$(id);if(!target||target.dataset.aboutSection!==id)return;
+ activeAboutSection=id;
+ for(const panel of document.querySelectorAll('#view-help [data-about-section]'))panel.hidden=panel.dataset.aboutSection!==id;
+ for(const button of document.querySelectorAll('#stage7-about-nav [data-about-jump]')){
+  if(button.dataset.aboutJump===id)button.setAttribute('aria-current','true');else button.removeAttribute('aria-current');
+ }
+ stage7SaveVisibility();
+ if(focus){const heading=target.querySelector('h2');if(heading){heading.tabIndex=-1;heading.focus({preventScroll:true});}}
+ if(scroll)$('stage7-about-nav').scrollIntoView({block:'start',behavior:'instant'});
+}
+function revealSettingsField(field){
+ selectAboutSection('about-menu-settings');
+ for(let node=field?.parentElement;node&&node!==$('about-menu-settings');node=node.parentElement)if(node.tagName==='DETAILS')node.open=true;
+}
 const settingsProfileFields=['vessel','type','call','mmsi'];
 function settingsDraftFields(){
  const fields=form=>[...$(form).querySelectorAll('input,select,textarea')].filter(e=>!e.readOnly&&!e.disabled).map(e=>[e.id||e.name+':'+e.value,e.type==='radio'||e.type==='checkbox'?e.checked:e.value]);
@@ -248,7 +269,7 @@ window.GraceSettingsDraft={dirty:settingsDraftDirty};
 function settingsBeforeUnload(event){if(settingsDraftDirty()){event.preventDefault();event.returnValue='';}}
 function updateSettingsDraftStatus(message='',error=false){
  const dirty=settingsDraftDirty(),bar=$('settings-save-bar');
- bar.toggleAttribute('data-dirty',dirty);bar.toggleAttribute('data-error',error);
+ bar.toggleAttribute('data-dirty',dirty);bar.toggleAttribute('data-error',error);stage7SaveVisibility();
  $('settings-save-all').disabled=!dirty;
  $('settings-save-status').textContent=message||(dirty?'Du har ikke-gemte ændringer.':'Ingen ikke-gemte ændringer.');
  if(dirty!==settingsUnloadAttached){settingsUnloadAttached=dirty;if(dirty)window.addEventListener('beforeunload',settingsBeforeUnload);else window.removeEventListener('beforeunload',settingsBeforeUnload);}
@@ -264,7 +285,7 @@ function resetSettingsDraft(message=''){
  updateSettingsDraftStatus(message);
 }
 function reportSettingsInvalid(field,message){
- if(field){for(let node=field.parentElement;node&&node!==$('about-menu-settings');node=node.parentElement)if(node.tagName==='DETAILS')node.open=true;field.focus();field.scrollIntoView({block:'center'});field.reportValidity();}
+ if(field){revealSettingsField(field);field.focus();field.scrollIntoView({block:'center'});field.reportValidity();}
  updateSettingsDraftStatus(message,true);return false;
 }
 function saveAllSettings(){
@@ -319,6 +340,7 @@ function saveAllSettings(){
  if(prefs)GracePreferences.apply(prefs,{save:false});
  if(seconds!==null){sidebarPreviewSeconds=seconds;sidebarIdleSeconds=idle;clearSidebarIdle();markSidebarActivity();}
  resetSettingsDraft('Gemt. Alle ændringer er gemt.');
+ if(activeAboutSection!=='about-menu-settings')toast('Gemt. Alle ændringer er gemt.');
  renderAll();
  if(prefs)window.dispatchEvent(new Event('grace:preferences-changed'));
  if(includes('log')||includes('profile'))window.dispatchEvent(new Event('grace:trip-storage-changed'));
@@ -327,7 +349,10 @@ function saveAllSettings(){
 $('about-menu-settings').addEventListener('input',()=>updateSettingsDraftStatus());
 $('about-menu-settings').addEventListener('change',()=>updateSettingsDraftStatus());
 $('settings-save-all').addEventListener('click',saveAllSettings);
-for(const id of ['log-settings-form','vessel-profile-form'])$(id).addEventListener('submit',event=>{event.preventDefault();saveAllSettings();});
+for(const id of ['log-settings-form','vessel-profile-form']){
+ $(id).addEventListener('submit',event=>{event.preventDefault();saveAllSettings();});
+ $(id).addEventListener('invalid',event=>revealSettingsField(event.target),true);
+}
 function promptSettingsNavigation(next,options){
  pendingSettingsNavigation={next,options};
  const dialog=$('settings-unsaved-dialog');if(!dialog.open)dialog.showModal();
@@ -346,7 +371,7 @@ $('settings-discard-leave').addEventListener('click',()=>resolveSettingsNavigati
 $('settings-stay').addEventListener('click',()=>resolveSettingsNavigation('stay'));
 $('settings-unsaved-dialog').addEventListener('cancel',()=>{pendingSettingsNavigation=null;});
 $('settings-create-home').addEventListener('click',()=>navigate('ports',{after:()=>{$('port-new').click();$('port-editor-title').scrollIntoView({block:'center'});}}));
-$('safety-settings-link').addEventListener('click',()=>{$('app-navigation').querySelector('[data-view="help"]').click();$('about-menu-settings').scrollIntoView({block:'start'});});
+$('safety-settings-link').addEventListener('click',()=>{$('app-navigation').querySelector('[data-view="help"]').click();selectAboutSection('about-menu-settings');$('vessel-profile').open=true;$('vessel-profile').scrollIntoView({block:'center'});});
 function recalculateWithRefuels(list,events=refuels){return events.length?GraceLog.refuelLedger(list,events):GraceLog.recalculate(list);}
 function readPendingTripDeletions(value){
   const valid=new Map();
@@ -536,11 +561,7 @@ function mountWindCalculations(){
 }
 mountWindCalculations();
 // Local section navigation does not change the app route or URL hash.
-for(const button of document.querySelectorAll('[data-about-jump]'))button.addEventListener('click',()=>{
- const target=$(button.dataset.aboutJump),heading=target.querySelector('h2,h3');
- if(heading){heading.tabIndex=-1;heading.focus({preventScroll:true});}
- target.scrollIntoView({block:'start',behavior:'auto'});
-});
+for(const button of document.querySelectorAll('[data-about-jump]'))button.addEventListener('click',()=>selectAboutSection(button.dataset.aboutJump,{focus:true,scroll:true}));
 function stat(label,value,unitText,desc){
  const card=el('div','stat');card.append(el('div','label',label));
  const amount=el('div','value mono',value);if(unitText){const u=el('span','unit',' '+unitText);amount.append(u);}card.append(amount,el('div','description',desc));return card;
@@ -2780,7 +2801,7 @@ function navigate(next,{fromMenu=false,after=null}={}){
  if(next==='sailing'&&!activeQuickTrip())next='log';if(next!=='ports'&&previousView==='ports')stopPortGps();if(next!=='safety')clearSafetyFragment();$('cockpit-more').open=false;view=next;for(const k of ['sailing','log','analysis','stats','notes','crew','data','ports','calendar','boat','trim','safety','help'])$('view-'+k).hidden=k!==next;
  document.querySelectorAll('nav [data-view]').forEach(n=>{if(n.dataset.view===next)n.setAttribute('aria-current','page');else n.removeAttribute('aria-current');});
  if(next==='sailing')$('mobile-sailing-nav').setAttribute('aria-current','page');else $('mobile-sailing-nav').removeAttribute('aria-current');
- if(next==='help'&&previousView!=='help')resetSettingsDraft();if(next==='log')renderLog();if(next==='sailing'){renderCockpit();if(previousView!=='sailing')resumeCockpitWeather();}if(next==='analysis')renderWeatherAnalysis();if(next==='stats')renderStats();if(next==='notes')renderNotes();if(next==='crew')renderRoster();if(next==='data')renderData();if(next==='ports'){renderPorts();if(previousView!=='ports')refreshPortGps();}if(next==='calendar'){window.GraceSejlerkalender?.show();window.scrollTo?.({top:0,behavior:'auto'});}if(next==='boat'){renderBoatSpecs();renderMaintenance();}if(next==='safety'){renderSafetyCrew();locateSafety();}
+ if(next==='help'&&previousView!=='help'){selectAboutSection('about-menu-settings');for(const group of document.querySelectorAll('#about-menu-settings details'))group.open=false;resetSettingsDraft();}if(next==='log')renderLog();if(next==='sailing'){renderCockpit();if(previousView!=='sailing')resumeCockpitWeather();}if(next==='analysis')renderWeatherAnalysis();if(next==='stats')renderStats();if(next==='notes')renderNotes();if(next==='crew')renderRoster();if(next==='data')renderData();if(next==='ports'){renderPorts();if(previousView!=='ports')refreshPortGps();}if(next==='calendar'){window.GraceSejlerkalender?.show();window.scrollTo?.({top:0,behavior:'auto'});}if(next==='boat'){renderBoatSpecs();renderMaintenance();}if(next==='safety'){renderSafetyCrew();locateSafety();}
  if(fromMenu||next==='trim')setSidebarCollapsed(true);
  if(fromMenu)window.scrollTo({top:0,left:0,behavior:'instant'});
  after?.();return true;

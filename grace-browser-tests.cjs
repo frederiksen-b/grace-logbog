@@ -179,7 +179,7 @@ const eventually=async (fn,msg,timeout=20000)=>{
   await eventually(()=>evaluate('document.querySelector("#app-shell").classList.contains("is-sidebar-collapsed")'),'Click in the main content must collapse the menu');
   console.log('PASS main-content activity automatically collapses sidebar without closing it during menu activity');
   const modeBefore=await evaluate('document.querySelector("#import-mode").value');
-  await evaluate('(()=>{const e=document.querySelector("#app-language");e.value="en";e.dispatchEvent(new Event("change",{bubbles:true}));})()');
+  await evaluate('(()=>{const e=document.querySelector("#app-language");document.querySelector("#stage7-display").open=true;e.value="en";e.dispatchEvent(new Event("change",{bubbles:true}));})()');
   assert.equal(await evaluate('document.documentElement.lang'),'da','Language change stays pending until saved');
   assert.equal(await evaluate('document.querySelector("#settings-save-all").disabled'),false);
   await evaluate('document.querySelector("#settings-save-all").click()');
@@ -585,6 +585,60 @@ const eventually=async (fn,msg,timeout=20000)=>{
   await call('Emulation.clearDeviceMetricsOverride');
   console.log('PASS Stage 6: GPS denial and manual fix, themed offline map, print, real JSON and ZIP downloads and independent confirmations, cancelled restore, mirrored sync status, seven sizes and three modes, English labels and unchanged voyages');
 
+  // Stage 7: verify real section navigation, shared draft and validation, and all open panels.
+  await stage4Navigate('help');
+  const stage7Before=await stage4Read();
+  assert.ok(await evaluate(`(()=>{const q=s=>document.querySelector(s);return q('#about-menu-settings').hidden===false&&document.querySelectorAll('#stage7-about-nav button').length===5&&document.querySelectorAll('.stage7-setting-group').length===6&&[...document.querySelectorAll('.stage7-setting-group')].every(d=>!d.open)&&q('#settings-save-all').disabled;})()`),'Settings opens in six folded groups');
+  const originalMenu=await evaluate(`document.querySelector('#sidebar-preview-seconds').value`);
+  const originalMenuRaw=await evaluate(`localStorage.getItem('grace-companion-sidebar-preview-seconds')`);
+  const stage7NewMenu=originalMenu==='7.5'?'6.5':'7.5';
+  await evaluate(`(()=>{const q=s=>document.querySelector(s);q('#stage7-menu').open=true;const e=q('#sidebar-preview-seconds');e.value='-1';e.dispatchEvent(new Event('input',{bubbles:true}));q('#stage7-about-nav [data-about-jump=about-wind-masterdata]').click();})()`);
+  assert.ok(await evaluate(`(()=>{const q=s=>document.querySelector(s);return q('#about-menu-settings').hidden&&!q('#about-wind-masterdata').hidden&&!q('#settings-save-bar').hidden&&!q('#settings-save-all').disabled&&GraceSettingsDraft.dirty()&&q('#stage7-about-nav [aria-current=true]').dataset.aboutJump==='about-wind-masterdata'&&!location.hash;})()`),'Draft and save button persist while consulting master data');
+  assert.equal(await evaluate(`localStorage.getItem('grace-companion-sidebar-preview-seconds')`),originalMenuRaw);
+  await evaluate(`document.querySelector('#settings-save-all').click()`);
+  assert.ok(await evaluate(`(()=>{const q=s=>document.querySelector(s);return !q('#about-menu-settings').hidden&&q('#stage7-menu').open&&q('#settings-save-bar').hasAttribute('data-error')&&document.activeElement===q('#sidebar-preview-seconds');})()`),'Invalid hidden field revealed and focused');
+  assert.equal(await evaluate(`localStorage.getItem('grace-companion-sidebar-preview-seconds')`),originalMenuRaw);
+  await evaluate(`(()=>{const q=s=>document.querySelector(s);const e=q('#sidebar-preview-seconds');e.value='${stage7NewMenu}';e.dispatchEvent(new Event('input',{bubbles:true}));q('#stage7-colors').open=true;q('#stage7-colors [data-about-jump]').click();q('#settings-save-all').click();})()`);
+  assert.equal(await evaluate(`localStorage.getItem('grace-companion-sidebar-preview-seconds')`),stage7NewMenu);
+  assert.ok(await evaluate(`!GraceSettingsDraft.dirty()&&document.querySelector('#settings-save-bar').hidden&&!document.querySelector('#about-wind-masterdata').hidden`),'Save from reference view preserves current section');
+  await evaluate(`(()=>{const q=s=>document.querySelector(s);q('#stage7-about-nav [data-about-jump=about-menu-settings]').click();q('#stage7-menu').open=true;const e=q('#sidebar-preview-seconds');e.value='${originalMenu}';e.dispatchEvent(new Event('input',{bubbles:true}));q('#settings-save-all').click();})()`);
+  await stage4Navigate('safety');
+  await evaluate(`document.querySelector('#safety-settings-link').click()`);
+  assert.ok(await evaluate(`!document.querySelector('#view-help').hidden&&!document.querySelector('#about-menu-settings').hidden&&document.querySelector('#vessel-profile').open`),'Safety link opens vessel settings directly');
+  const stage7Failures=[];
+  for(const [width,height,mobile] of [[320,740,true],[390,844,true],[844,390,true],[768,1024,true],[1024,768,true],[1440,900,false],[1920,1080,false]]){
+   await call('Emulation.setDeviceMetricsOverride',{width,height,mobile,deviceScaleFactor:1});
+   const result=await evaluate(`(async()=>{const failures=[],q=s=>document.querySelector(s),root=q('#view-help'),old=GracePreferences.get(),frame=()=>new Promise(r=>requestAnimationFrame(r)),go=id=>q('#stage7-about-nav [data-about-jump="'+id+'"]').click();
+    const visible=e=>e.getClientRects().length&&getComputedStyle(e).visibility!=='hidden'&&(!e.closest('details:not([open])')||e===e.closest('details:not([open])').querySelector(':scope>summary'));
+    for(const mode of ['normal','contrast','night']){
+     GracePreferences.apply({language:'da',display:mode},{save:false});
+     for(const id of ['about-menu-settings','about-wind-masterdata','about-updates','about-guide','about-technical']){
+      go(id);for(const d of root.querySelectorAll('details'))d.open=true;await frame();
+      const w=document.documentElement.clientWidth,sw=document.documentElement.scrollWidth;
+      const panels=[...root.querySelectorAll('[data-about-section]')].filter(visible);
+      const controls=[...root.querySelectorAll('button:not([disabled]),summary,select,input:not([type=hidden],[type=radio],[type=checkbox],[disabled]),textarea,a.button,label:has(>input[type=radio]),label:has(>input[type=checkbox])')].filter(visible);
+      const small=controls.map(e=>{const r=e.getBoundingClientRect();return {text:e.id||e.textContent.trim().slice(0,40),w:r.width,h:r.height}}).filter(r=>r.w<43.5||r.h<43.5);
+      const out=controls.filter(e=>{const r=e.getBoundingClientRect();return r.left<-2||r.right>w+2;}).map(e=>e.id||e.textContent.trim().slice(0,30));
+      const overflow=[...root.querySelectorAll('table,.table-responsive,.wind-color-grid,.guide-card,.guide-detail-content,pre,.architecture-scroll')].filter(visible).filter(e=>e.scrollWidth>e.clientWidth+2).map(e=>e.id||e.className);
+      const wrongPanels=panels.length!==(id==='about-guide'?2:1)||panels.some(e=>e.dataset.aboutSection!==id);
+      const diagram=id==='about-technical'&&[q('.architecture-scroll'),q('.stage7-architecture-list')].filter(visible).length!==1;
+      if(sw>w+2||small.length||out.length||overflow.length||wrongPanels||diagram)failures.push({id,mode,w,sw,small,out,overflow,wrongPanels,diagram});
+     }
+    }
+    GracePreferences.apply(old,{save:false});go('about-menu-settings');return failures;})()`);
+   stage7Failures.push(...result.map(f=>({...f,width,height})));
+  }
+  for(const f of stage7Failures)console.log('STAGE7 layout '+JSON.stringify(f));
+  assert.equal(stage7Failures.length,0,'Stage 7 five sections at seven sizes and three modes, touch targets, responsive tables and diagrams');
+  await call('Emulation.setDeviceMetricsOverride',{width:390,height:844,mobile:true,deviceScaleFactor:1});
+  await evaluate(`GracePreferences.apply({language:'en',display:'normal'},{save:false});document.querySelector('#stage7-about-nav [data-about-jump=about-wind-masterdata]').click()`);
+  assert.ok(await evaluate(`(()=>{const p=[...document.querySelectorAll('[data-wind-masterdata]')].map(e=>[...e.querySelectorAll('tbody tr')].map(r=>[r.dataset.windKey,r.textContent]));return p.length===4&&p.every(x=>JSON.stringify(x)===JSON.stringify(p[0]))&&document.querySelector('#stage7-about-nav [aria-current=true]').textContent==='Wind master data'&&document.querySelector('#about-alert-heading').textContent==='Weather alerts';})()`),'Master data and new navigation labels in English');
+  await evaluate(`GracePreferences.apply({language:'da',display:'normal'},{save:false});document.querySelector('#stage7-about-nav [data-about-jump=about-menu-settings]').click();document.querySelectorAll('#view-help details').forEach(d=>d.open=false)`);
+  await stage4Navigate('log');
+  assert.deepEqual((await stage4Read()).entries,stage7Before.entries,'Stage 7 preserves voyages');
+  await call('Emulation.clearDeviceMetricsOverride');
+  console.log('PASS Stage 7: five independently selected sections, six folded settings groups, shared drafts, validation from reference, direct vessel settings, 105 size/mode/section combinations, English master data and unchanged voyages');
+
   // Dedicated origin with a normally migrated test logbook, including observed and forecast wind.
   await new Promise(resolve=>drillServer.listen(0,'127.0.0.1',resolve));
   const fixture=(id,date,mean,forecast)=>{
@@ -885,7 +939,7 @@ const eventually=async (fn,msg,timeout=20000)=>{
   await evaluate('document.querySelector("nav [data-view=help]").click()');
   await eventually(()=>evaluate('document.querySelectorAll("#kpi-settings-rows [data-kpi-key]").length===Object.keys(GraceLog.kpiCatalog).length-GraceLog.fixedWindKpiKeys.length'),'KPI settings not rendered');
   // Compact radio fields must contain the entire value without wasting width or restricting longer call signs.
-  await evaluate(`(()=>{const q=s=>document.querySelector(s);window.profileFitBefore=[q('#profile-call').value,q('#profile-mmsi').value];window.setProfileFit=(call,mmsi)=>{for(const [id,value] of [['#profile-call',call],['#profile-mmsi',mmsi]]){const e=q(id);e.value=value;e.dispatchEvent(new Event('input',{bubbles:true}));}};window.setProfileFit('ABC1234','123456789');})()`);
+  await evaluate(`(()=>{const q=s=>document.querySelector(s);q('#vessel-profile').open=true;window.profileFitBefore=[q('#profile-call').value,q('#profile-mmsi').value];window.setProfileFit=(call,mmsi)=>{for(const [id,value] of [['#profile-call',call],['#profile-mmsi',mmsi]]){const e=q(id);e.value=value;e.dispatchEvent(new Event('input',{bubbles:true}));}};window.setProfileFit('ABC1234','123456789');})()`);
   for(const width of [320,768,1440]){
    await call('Emulation.setDeviceMetricsOverride',{width,height:900,deviceScaleFactor:1,mobile:width<800});
    const fit=await evaluate(`(()=>{const a=document.querySelector('#profile-call'),b=document.querySelector('#profile-mmsi'),measure=document.createElement('canvas').getContext('2d'),inspect=e=>{const c=getComputedStyle(e),r=e.getBoundingClientRect();measure.font=c.font||[c.fontStyle,c.fontWeight,c.fontSize,c.fontFamily].join(' ');const text=measure.measureText(e.value).width;return {value:e.value,width:r.width,extra:r.width-text,visible:r.right<=innerWidth+1};};return [inspect(a),inspect(b)];})()`);
@@ -901,11 +955,11 @@ const eventually=async (fn,msg,timeout=20000)=>{
   assert.ok(await evaluate(`(()=>{const p=[...document.querySelectorAll('[data-wind-masterdata]')].map(e=>[...e.querySelectorAll('tbody tr')].map(r=>[r.dataset.windKey,r.textContent]));return p.length===4&&p.every(x=>JSON.stringify(x)===JSON.stringify(p[0]))&&document.querySelectorAll('#about-wind-calculations tbody tr').length===14;})()`),'All three contextual tables must match About master data exactly');
   for(const width of [320,768,1440]){
    await call('Emulation.setDeviceMetricsOverride',{width,height:900,deviceScaleFactor:1,mobile:width<800});
-   assert.ok(await evaluate(`(()=>{const h=document.querySelector('#view-help'),p=document.querySelector('#about-wind-masterdata'),t=p.querySelector('table'),c=document.querySelector('#kpi-source-rows');return t.getBoundingClientRect().right<=p.getBoundingClientRect().right+1&&t.scrollWidth<=t.clientWidth+1&&c.scrollWidth<=c.clientWidth+1&&h.scrollWidth<=h.clientWidth+1;})()`),'About must fit '+width+'px');
+   assert.ok(await evaluate(`(()=>{const q=s=>document.querySelector(s),h=q('#view-help'),p=q('#about-wind-masterdata'),t=p.querySelector('table'),c=q('#kpi-source-rows');q('#stage7-about-nav [data-about-jump=about-wind-masterdata]').click();const master=t.clientWidth>0&&t.getBoundingClientRect().right<=p.getBoundingClientRect().right+1&&t.scrollWidth<=t.clientWidth+1;q('#stage7-about-nav [data-about-jump=about-menu-settings]').click();q('#stage7-colors').open=true;return master&&c.clientWidth>0&&c.scrollWidth<=c.clientWidth+1&&h.scrollWidth<=h.clientWidth+1;})()`),'About must fit '+width+'px');
   }
   await evaluate(`document.querySelector('[data-about-jump="about-wind-masterdata"]').click()`);
   assert.ok(await evaluate(`document.activeElement===document.querySelector('#about-wind-masterdata h2')&&!location.hash`),'About section navigation should focus the destination without URL hash');
-  await evaluate(`(()=>{document.querySelector('#kpi-term-boatMax').value='Min højeste fart';document.querySelector('#kpi-color-measured').value='#123456';document.querySelector('#log-settings-form').requestSubmit();})()`);
+  await evaluate(`(()=>{document.querySelector('#stage7-about-nav [data-about-jump=about-menu-settings]').click();document.querySelector('#stage7-colors').open=true;document.querySelector('.about-other-kpis').open=true;document.querySelector('#kpi-term-boatMax').value='Min højeste fart';document.querySelector('#kpi-color-measured').value='#123456';document.querySelector('#log-settings-form').requestSubmit();})()`);
   await eventually(()=>evaluate('document.querySelector("#settings-save-status").textContent.includes("Gemt.")'),'KPI settings not saved');
   const terminology=await evaluate(`(()=>{const s=JSON.parse(localStorage.getItem('Grace.Companion.LogSettings.v1'));return {label:GraceLog.kpiLabel('boatMax',s),color:getComputedStyle(document.documentElement).getPropertyValue('--start-wind-measured').trim(),terms:s.kpiTerms,colors:s.kpiColors};})()`);
   assert.equal(terminology.label,'Min højeste fart');assert.equal(terminology.color,'#123456');assert.equal(terminology.terms.boatMax,'Min højeste fart');assert.equal(terminology.colors.measured,'#123456');
@@ -942,7 +996,7 @@ const eventually=async (fn,msg,timeout=20000)=>{
   await evaluate(`(()=>{const q=s=>document.querySelector(s);q('#settings-wind-alert-forecast').value=window.settingsTestValues.wind;q('#sidebar-idle-seconds').value=window.settingsTestValues.menu;q('#app-display').value='normal';q('#app-display').dispatchEvent(new Event('change',{bubbles:true}));q('#settings-save-all').click();})()`);
   assert.ok(await evaluate('document.querySelector("#settings-save-all").disabled && document.documentElement.dataset.display==="normal"'));
   await call('Emulation.setDeviceMetricsOverride',{width:390,height:844,deviceScaleFactor:1,mobile:true});
-  await evaluate('document.querySelector("#sidebar-idle-seconds").scrollIntoView({block:"center"})');
+  await evaluate('document.querySelectorAll("#about-menu-settings details").forEach(d=>d.open=true);document.querySelector("#sidebar-idle-seconds").scrollIntoView({block:"center"})');
   assert.ok(await evaluate(`(()=>{const b=document.querySelector('#settings-save-all').getBoundingClientRect();return b.top>=0&&b.bottom<=innerHeight+1&&b.right<=innerWidth+1;})()`),'Sticky common save button must remain visible on mobile');
   await call('Emulation.setDeviceMetricsOverride',{width:1440,height:900,deviceScaleFactor:1,mobile:false});
   await evaluate('document.querySelector("nav [data-view=log]").click()');
@@ -1462,6 +1516,7 @@ const eventually=async (fn,msg,timeout=20000)=>{
   await eventually(()=>evaluate('document.activeElement.id==="settings-save-all"'),'Update warning must focus the save button after the shell is ready');
   assert.equal(await evaluate('localStorage.getItem("grace-companion-sidebar-preview-seconds")'),previousPreview);
   testUpdateVersion='99.0.0';
+  await evaluate(`document.querySelector('#stage7-about-nav [data-about-jump=about-updates]').click()`);
   await click('app-update-check');
   await eventually(()=>evaluate('!document.querySelector("#app-update-apply").hidden && !document.querySelector("#app-update-apply").disabled'),'Synthetic next version not ready',35000);
   await click('app-update-apply');
