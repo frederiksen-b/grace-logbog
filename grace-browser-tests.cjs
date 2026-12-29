@@ -406,6 +406,7 @@ const eventually=async (fn,msg,timeout=20000)=>{
   assert.ok(await evaluate(`!document.querySelector('#gs-season-overview').open&&Boolean(document.querySelector('#gs-plan-rows').compareDocumentPosition(document.querySelector('#gs-season-overview'))&Node.DOCUMENT_POSITION_FOLLOWING)`),'Season overview must begin closed at the bottom');
   await evaluate(`document.querySelector('[data-calendar-jump=gs-season-overview]').click()`);
   assert.ok(await evaluate(`document.querySelector('#gs-season-overview').open`),'Season overview shortcut must open it');
+  assert.ok(await evaluate(`(()=>{const q=s=>document.querySelector(s),fold=q('#gs-season-overview'),map=q('#gs-map-wrap');return ['#gs-detail-region','#gs-count','#gs-month','#gs-jump-map'].every(id=>fold.contains(q(id)))&&Boolean(map.compareDocumentPosition(q('#gs-plan-stats'))&Node.DOCUMENT_POSITION_FOLLOWING)&&Boolean(map.compareDocumentPosition(q('.stage5-calendar-explainer'))&Node.DOCUMENT_POSITION_FOLLOWING);})()`),'Season card stays with the folded overview; map before explanatory text and stats');
   await evaluate(`(()=>{const e=document.querySelector('#gs-month');e.value='5';e.dispatchEvent(new Event('change',{bubbles:true}));document.querySelector('[data-filter=A]').click()})()`);
   assert.equal(await evaluate(`document.querySelectorAll('#gs-month-view [data-compact-region]').length`),21,'All regions in compact calendar');
   assert.ok(await evaluate(`(()=>{const c=[...document.querySelectorAll('#gs-month-view [data-compact-region]')];return c.every(b=>b.querySelector('[data-status]').dataset.status===document.querySelector('#gs-body tr[data-region="'+b.dataset.compactRegion+'"] [data-month="5"]').dataset.status)})()`),'Compact calendar uses same seasonal values as the full year');
@@ -419,16 +420,17 @@ const eventually=async (fn,msg,timeout=20000)=>{
   assert.ok(await evaluate(`!document.querySelector('#gs-selected-leg').hidden&&document.querySelector('#gs-routes .plan-leg.active')!==null`),'Route leg and map highlight');
   const areaSelection=await evaluate(`(()=>{
    const root=document.querySelector('#grace-world-seasons'),q=s=>root.querySelector(s),all=[...root.querySelectorAll('#gs-plan-rows tr[data-leg]')].map(r=>r.dataset.leg),summary=q('#gs-plan-summary-a').textContent,dist=q('#gs-plan-distance').textContent;
-   const choice=q('#gs-plan-area'),leg=root.querySelector('#gs-routes .plan-leg[data-area="pacific"]');leg.dispatchEvent(new MouseEvent('click',{bubbles:true}));
-   const fromMap=choice.value==='pacific'&&root.querySelector('#gs-routes .plan-leg.active')?.dataset.area==='pacific'&&[...root.querySelectorAll('#gs-plan-rows tr[data-leg]')].every(r=>r.dataset.area==='pacific');
+   const reset=q('#gs-plan-area-reset'),leg=root.querySelector('#gs-routes .plan-leg[data-area="pacific"]'),legId=leg.dataset.leg;leg.dispatchEvent(new MouseEvent('click',{bubbles:true}));
+   const fromMap=!reset.hidden&&!q('#gs-plan-area')&&root.querySelector('#gs-routes .plan-leg.active')?.dataset.leg===legId&&[...root.querySelectorAll('#gs-plan-rows tr[data-leg]')].every(r=>r.dataset.area==='pacific');
    const groups=[...root.querySelectorAll('#gs-plan-rows .plan-region-heading')].map(r=>r.dataset.area);
-   choice.value='';choice.dispatchEvent(new Event('change',{bubbles:true}));
+   const other=[...root.querySelectorAll('#gs-routes .plan-leg[data-area="pacific"]')].find(l=>l.dataset.leg!==legId);let precise=false;if(other){const id=other.dataset.leg;other.click?other.click():other.dispatchEvent(new MouseEvent('click',{bubbles:true}));precise=root.querySelector('#gs-routes .plan-leg.active')?.dataset.leg===id;}
+   reset.click();
    const restored=JSON.stringify(all)===JSON.stringify([...root.querySelectorAll('#gs-plan-rows tr[data-leg]')].map(r=>r.dataset.leg))&&q('#gs-plan-summary-a').textContent===summary&&q('#gs-plan-distance').textContent===dist;
    const regionHeadings=root.querySelectorAll('#gs-plan-rows .plan-region-heading').length;
    q('#gs-season-overview').open=false;
-   return {fromMap,groups,restored,regionHeadings};
+   return {fromMap,groups,restored,regionHeadings,precise,resetHidden:reset.hidden};
   })()`);
-  assert.ok(areaSelection.fromMap&&areaSelection.restored&&areaSelection.regionHeadings>1);assert.deepEqual(areaSelection.groups,['pacific']);
+  assert.ok(areaSelection.fromMap&&areaSelection.restored&&areaSelection.precise&&areaSelection.resetHidden&&areaSelection.regionHeadings>1);assert.deepEqual(areaSelection.groups,['pacific']);
   console.log('PASS Stage D calendar: closed overview, region grouping, map selection, restored full itinerary and unchanged A/B calculations');
 
   await stage4Navigate('trim');await evaluate(`document.querySelector('[data-trim-wind="12"]').click();document.querySelector('[data-trim-angle="90"]').click();document.querySelector('input[name=grace-trim-sea][value=waves]').click()`);
@@ -449,8 +451,12 @@ const eventually=async (fn,msg,timeout=20000)=>{
   await stage4Input('spec-search','UniktSøgeord');
   assert.equal(await evaluate(`document.querySelectorAll('#spec-list .spec-section:not([hidden])').length`),1);
   assert.ok(await evaluate(`document.querySelector('#spec-list .spec-section:not([hidden])').open`),'Search expands matching category');
-  await evaluate(`document.querySelector('#spec-list .spec-section:not([hidden]) .spec-actions .button:not(.spec-arrow):not(.stage5-spec-delete)').click()`);
+  await evaluate(`document.querySelector('#spec-list .spec-section:not([hidden]) .spec-actions .spec-menu-trigger').click()`);
+  assert.ok(await evaluate(`document.querySelector('#spec-actions-dialog').open&&document.querySelectorAll('#spec-actions-list .spec-arrow').length===2&&!!document.querySelector('#spec-actions-list .stage5-spec-delete')`),'Compact menu retains edit, move and delete');
+  await evaluate(`document.querySelector('#spec-actions-list .spec-edit-action').click()`);
   assert.equal(await evaluate(`document.querySelector('#spec-value').value`),specValue);
+  // Existing edit, move and delete functions must be available only in the compact action dialog.
+  assert.ok(await evaluate(`(()=>{const row=document.querySelector('.spec-section:not([hidden]) tr:not([hidden])'),trigger=row.querySelector('.spec-menu-trigger');return row.querySelectorAll('button').length===1&&trigger.getBoundingClientRect().width>=44;})()`),'Technical row has exactly one large compact action trigger');
   await stage4Input('spec-value',specValue+' redigeret');await evaluate(`document.querySelector('#spec-form').requestSubmit()`);
   await eventually(async()=>{const d=await stage4Read();return d.boatSpecs?.some(r=>r.group===specGroup&&r.value===specValue+' redigeret');},'Edit technical register');
   await eventually(()=>evaluate(`!document.querySelector('#spec-edit').open`),'Edited register editor closes');
@@ -510,7 +516,7 @@ const eventually=async (fn,msg,timeout=20000)=>{
   await stage4Navigate('boat');await eventually(()=>evaluate(`document.querySelector('#stage5-maintenance-title').textContent==='Maintenance overview'&&document.querySelector('#spec-search-count').textContent.includes('entries')`),'English technical overview');
   assert.ok(await evaluate(`[...document.querySelectorAll('.spec-table td:first-child')].some(e=>e.textContent==='Vind')`),'User-provided spec field must never be translated');
   await evaluate(`GracePreferences.apply({language:'da',display:'normal'},{save:false});window.stage5Confirm=window.confirm;window.confirm=()=>true`);
-  await stage4Input('spec-search','UniktSøgeord');await evaluate(`document.querySelector('.spec-section:not([hidden]) .stage5-spec-delete').click()`);
+  await stage4Input('spec-search','UniktSøgeord');await evaluate(`document.querySelector('.spec-section:not([hidden]) .spec-actions .spec-menu-trigger').click();document.querySelector('#spec-actions-list .stage5-spec-delete').click()`);
   await eventually(async()=>{const d=await stage4Read();return !d.boatSpecs?.some(r=>r.group===specGroup);},'Delete only test technical entry');
   await evaluate(`document.querySelector('#maintenance-items .revision-row button:last-child').click();window.confirm=window.stage5Confirm;delete window.stage5Confirm;document.querySelector('#spec-search').value='';document.querySelector('#spec-search').dispatchEvent(new Event('input',{bubbles:true}))`);
   assert.ok(await evaluate(`!JSON.parse(localStorage.getItem('Grace.Companion.MaintenanceIntervals.v1')).some(r=>r.name==='Testinterval')`),'Delete custom test maintenance interval');
@@ -1280,10 +1286,10 @@ const eventually=async (fn,msg,timeout=20000)=>{
 
   await evaluate(`(()=>{window.alarmSpeed=9;window.alarmLookups=0;GraceDmi.observeCurrentWind=async()=>({speed:window.alarmSpeed,observedAt:new Date(Date.now()-1000).toISOString(),stationName:'Teststation',stationId:'A',distanceKm:5});const original=window.fetch;window.fetch=async(input,init)=>{const response=await original(input,init);if(!String(input).startsWith('https://api.open-meteo.com/v1/forecast?'))return response;window.alarmLookups++;const json=await response.json();json.hourly.wind_speed_10m=json.hourly.time.map(()=>window.alarmSpeed);return new Response(JSON.stringify(json));};document.querySelector('#cockpit-weather-now').click();})()`);
   await eventually(()=>evaluate('!document.querySelector("#cockpit-weather-now").disabled && document.querySelector("#cockpit-wind-alarm-dialog").open'),'New threshold crossings must open an alarm');
-  assert.match(await evaluate('document.querySelector("#cockpit-wind-alarm-rows").textContent'),/DMI-vejrudsigt · middelvind · Aktuel GPS-position.*9,0 m\/s.*DMI-måling.*9,0 m\/s/);
-  assert.ok(await evaluate(`(()=>{const row=[...document.querySelectorAll('#cockpit-wind-alarm-rows tbody tr')].find(r=>r.cells[0].textContent.includes('Aktuel GPS-position'));return row&&!row.cells[1].textContent.includes('Aktuel GPS-position');})()`),'GPS location must occur once, in source only');
+  assert.match(await evaluate('document.querySelector("#cockpit-wind-alarm-rows").textContent'),/DMI-vejrudsigt · middelvind.*9,0 m\/s.*Aktuel GPS-position.*DMI-måling.*9,0 m\/s/);
+  assert.ok(await evaluate(`(()=>{const row=document.querySelector('#cockpit-wind-alarm-rows tr[data-alarm-key=forecast]');return row&&!row.cells[0].textContent.includes('Aktuel GPS-position')&&row.cells[1].textContent.includes('Aktuel GPS-position')&&row.cells[1].textContent.match(/Aktuel GPS-position/g).length===1;})()`),'GPS location must occur once, at the end of the value column');
   await evaluate(`GracePreferences.apply({language:'en',display:'normal'},{save:false})`);
-  await eventually(()=>evaluate(`document.querySelector('#cockpit-wind-alarm-rows').textContent.includes('DMI forecast · mean wind · Current GPS position')`),'English GPS alarm label');
+  await eventually(()=>evaluate(`document.querySelector('#cockpit-wind-alarm-rows tr[data-alarm-key=forecast] th').textContent.includes('DMI forecast · mean wind')&&document.querySelector('#cockpit-wind-alarm-rows tr[data-alarm-key=forecast] td').textContent.includes('Current GPS position')`),'English GPS alarm label');
   await evaluate(`GracePreferences.apply({language:'da',display:'normal'},{save:false})`);
   await evaluate('document.querySelector("#cockpit-wind-alarm-dismiss").click();document.querySelector("#cockpit-weather-now").click()');
   await eventually(()=>evaluate('window.alarmLookups>=2 && !document.querySelector("#cockpit-weather-now").disabled'),'Second high reading not checked');

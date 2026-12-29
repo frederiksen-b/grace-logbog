@@ -3029,7 +3029,7 @@ function alarmPeriod(from,to,en=false){return alarmAt(from,en)+'–'+(alarmDate(
 function alarmTextNode(host,da,en=da){
  // Date/time and number/unit tokens stay together, independent of language.
  // Separate translated spans preserve the app's reversible language switch.
- const re=/\d{1,2}\. (?:jan|feb|mar|apr|maj|jun|jul|aug|sep|okt|nov|dec)(?: kl\. \d{2}[.:]\d{2}(?:–\d{2}[.:]\d{2})?)?|\d{1,2} (?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)(?: at \d{2}[.:]\d{2}(?:–\d{2}[.:]\d{2})?)?|\d{2}[.:]\d{2}(?:–\d{2}[.:]\d{2})?|\d+(?:[.,]\d+)* (?:m\/s|hPa(?: \/ 3 [th])?|m\b|sømil|NM)/g;
+ const re=/Aktuel GPS-position|Current GPS position|\d{1,2}\. (?:jan|feb|mar|apr|maj|jun|jul|aug|sep|okt|nov|dec)(?: kl\. \d{2}[.:]\d{2}(?:–\d{2}[.:]\d{2})?)?|\d{1,2} (?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)(?: at \d{2}[.:]\d{2}(?:–\d{2}[.:]\d{2})?)?|\d{2}[.:]\d{2}(?:–\d{2}[.:]\d{2})?|\d+(?:[.,]\d+)* (?:m\/s|hPa(?: \/ 3 [th])?|m\b|sømil|NM)/g;
  const split=text=>{const parts=[];let cursor=0;for(const m of text.matchAll(re)){parts.push({text:text.slice(cursor,m.index),token:false},{text:m[0],token:true});cursor=m.index+m[0].length;}parts.push({text:text.slice(cursor),token:false});return parts;};
  const a=split(da),b=split(en);
  if(a.length!==b.length){const span=el('span','',da);span.dataset.en=en;host.append(span);return;}
@@ -3115,7 +3115,7 @@ function weatherAlarmRow(check,previous=null,starting=false){
  const source=(en=false)=>{
   if(kind==='wind'){
    if(measured)return en?'DMI observation · 10-min mean wind':GraceLog.dmiWindLabels.current;
-   return (en?'DMI forecast · mean wind':GraceLog.dmiWindLabels.forecastMean)+(reference?(en?' · at departure':' · ved afgang'):starting?'':place(en)?' · '+place(en):(en?' · local forecast lookup':' · lokalt opslag'));
+   return (en?'DMI forecast · mean wind':GraceLog.dmiWindLabels.forecastMean)+(reference?(en?' · at departure':' · ved afgang'):'');
   }
   const base=key==='pressureMeasured'?(en?'DMI observation':'DMI-måling'):(en?'DMI forecast':'DMI-vejrudsigt');
   return base+' · '+(kind==='visibility'?(en?'visibility':'sigtbarhed'):kind==='thunder'?(en?'thunderstorms':'torden'):(en?'air pressure':'lufttryk'));
@@ -3126,9 +3126,9 @@ function weatherAlarmRow(check,previous=null,starting=false){
   if(kind==='wind'){
    if(status==='unknown'){
     const reason=measured?(starting?startMeanReason(forecastState.currentWind,forecastState.currentWindReason):'Ingen brugbar måling'):(check.coverage?(en?'Mean wind: incomplete forecast':'Middelvind: ufuldstændig prognose'):(en?'Mean wind: no usable forecast':'Middelvind: ingen brugbar prognose'));
-    return wasAbove+(en&&measured?(starting?(GracePreferences.t(reason,'cockpit-weather-auto-status')===reason?'No usable 10-minute mean wind observation (within 40 km and the last 60 minutes).':GracePreferences.t(reason,'cockpit-weather-auto-status')):'No usable observation'):reason);
+    return wasAbove+(en&&measured?(starting?(GracePreferences.t(reason,'cockpit-weather-auto-status')===reason?'No usable 10-minute mean wind observation (within 40 km and the last 60 minutes).':GracePreferences.t(reason,'cockpit-weather-auto-status')):'No usable observation'):reason)+location;
    }
-   return (measured?'':en?'Max. next 8 hours: ':'Maks. næste 8 timer: ')+unit1(check.value,'m/s')+' · '+alarmAt(check.at,en)+(measured||reference||starting?location:'');
+   return (measured?'':en?'Max. next 8 hours: ':'Maks. næste 8 timer: ')+unit1(check.value,'m/s')+' · '+alarmAt(check.at,en)+location;
   }
   if(kind==='visibility')return wasAbove+(status==='unknown'?(en?'Visibility/fog: incomplete or missing forecast':'Sigtbarhed/tåge: ufuldstændig eller manglende prognose'):visibilityAlertText(p,en))+location;
   if(kind==='thunder')return wasAbove+(p.active?(en?'Thunderstorms forecast ':'Torden varslet ')+p.storms.map(r=>alarmAt(r.at,en)).join(', '):p.complete?(en?'No thunderstorms forecast in the next 8 hours':'Ingen torden varslet de næste 8 timer'):(en?'Thunderstorm forecast is incomplete or missing':'Tordenprognose mangler helt eller delvist'))+location;
@@ -7197,31 +7197,38 @@ function renderBoatSpecs(focus=null){
   boatSpecs=move.rows;if(editing)specEditing=boatSpecs.indexOf(editing);
   await persist();renderBoatSpecs({...target,delta});
  }
- function arrow(label,delta,disabled,fn,isTarget){
-  const b=el('button','button compact ghost spec-arrow',delta===-1?'↑':'↓');b.type='button';b.disabled=disabled;b.title=label;b.setAttribute('aria-label',label);
-  b.addEventListener('click',fn);if(isTarget&&!disabled)focusButton=b;return b;
+ function action(label,english,disabled,fn,cls=''){
+  const b=bilingualElement('button','button '+cls,label,english);b.type='button';b.disabled=disabled;
+  b.addEventListener('click',()=>{$('spec-actions-dialog').close();fn();});return b;
  }
+ function menu(label,buttons,isTarget,group=false){
+  const b=el('button','button ghost spec-menu-trigger','⋯');b.type='button';b.setAttribute('aria-haspopup','dialog');
+  b.setAttribute('aria-label',(group?'Handlinger for kategori: ':'Handlinger for: ')+label);b.title=b.getAttribute('aria-label');
+  b.addEventListener('click',()=>{const dialog=$('spec-actions-dialog'),title=$('spec-actions-title');title.textContent=label;$('spec-actions-list').replaceChildren(...buttons);dialog.showModal();});
+  if(isTarget)focusButton=b;return b;
+ }
+ function moveAction(delta,disabled,fn){return action(delta===-1?'↑ Flyt op':'↓ Flyt ned',delta===-1?'↑ Move up':'↓ Move down',disabled,fn,'spec-arrow');}
  for(const [gi,group] of groups.entries()){
   const sec=el('details','info-box spec-section'),head=el('summary','stage5-spec-heading'),groupControls=el('div','spec-reorder stage5-spec-group-actions');
   sec.dataset.specGroup=group;sec.open=opened.has(group)||focus?.group===group||(focus?.index!==undefined&&rows[focus.index]?.group===group);
   sec.tabIndex=-1;sec.setAttribute('aria-label',group);
   const title=el('span','',group);title.setAttribute('data-user-text','');head.append(title,el('span','small stage5-spec-group-count',String(rows.filter(r=>r.group===group).length)));
-  for(const delta of [-1,1])groupControls.append(arrow('Flyt '+group+(delta===-1?' op':' ned'),delta,gi+delta<0||gi+delta>=groups.length,()=>applyMove(specMoveGroup(rows,group,delta),{group},delta),focus?.group===group&&focus.delta===delta));
+  groupControls.append(menu(group,[-1,1].map(delta=>moveAction(delta,gi+delta<0||gi+delta>=groups.length,()=>applyMove(specMoveGroup(rows,group,delta),{group},delta))),focus?.group===group,true));
   sec.append(head,groupControls);
   const table=el('table','summary-table spec-table'),body=el('tbody'),indices=rows.map((r,i)=>r.group===group?i:-1).filter(i=>i>=0);
-  indices.forEach((i,ri)=>{const r=rows[i],tr=el('tr'),value=el('td','',r.value),actions=el('td'),controls=el('div','spec-actions'),order=el('div','spec-reorder'),edit=el('button','button compact','Redigér'),del=el('button','button compact ghost','Slet');edit.type=del.type='button';tr.dataset.specSearch=[r.group,r.label,r.value,r.source??''].join(' ').toLocaleLowerCase('da-DK');if(r.source)value.append(el('small','',r.source));
+  indices.forEach((i,ri)=>{const r=rows[i],tr=el('tr'),value=el('td','',r.value),actions=el('td'),controls=el('div','spec-actions');tr.dataset.specSearch=[r.group,r.label,r.value,r.source??''].join(' ').toLocaleLowerCase('da-DK');if(r.source)value.append(el('small','',r.source));
    const manuals=byRow.get(i);
    if(manuals){
     const links=el('ul','spec-manual-links');
     for(const manual of manuals){const item=el('li');item.append(boatManualLink(manual));links.append(item);}
     value.append(links);
    }
-   for(const delta of [-1,1])order.append(arrow('Flyt '+r.label+(delta===-1?' op':' ned'),delta,ri+delta<0||ri+delta>=indices.length,()=>{const move=specMoveRow(rows,i,delta);if(move)applyMove(move,{index:move.index},delta);},focus?.index===i&&focus.delta===delta));
-   edit.addEventListener('click',()=>editSpec(i));
-   del.addEventListener('click',async ()=>{if(!confirm('Slet '+r.label+' fra stamkortet?'))return;
+   const moves=[-1,1].map(delta=>moveAction(delta,ri+delta<0||ri+delta>=indices.length,()=>{const move=specMoveRow(rows,i,delta);if(move)applyMove(move,{index:move.index},delta);}));
+   const edit=action('Redigér','Edit',false,()=>editSpec(i),'spec-edit-action');
+   const del=action('Slet','Delete',false,async()=>{if(!confirm('Slet '+r.label+' fra stamkortet?'))return;
     if($('spec-edit').open&&specEditing!==null){if(specEditing===i){$('spec-edit').close();specEditing=null;}else if(specEditing>i)specEditing--;}
-    boatSpecs=specRecords().filter((_,j)=>i!==j);await persist();renderBoatSpecs();});
-   del.classList.add('stage5-spec-delete');controls.append(order,edit,del);actions.append(controls);tr.append(el('td','',r.label),value,actions);body.append(tr);
+    boatSpecs=specRecords().filter((_,j)=>i!==j);await persist();renderBoatSpecs();},'ghost stage5-spec-delete');
+   controls.append(menu(r.label,[edit,...moves,del],focus?.index===i));actions.append(controls);tr.append(el('td','',r.label),value,actions);body.append(tr);
   });
   table.append(body);sec.append(table);host.append(sec);
  }
@@ -7242,6 +7249,8 @@ $('spec-jump-group').addEventListener('change',()=>{
 });
 function editSpec(i=null){specEditing=i;const r=specRecords()[i]??{};$('spec-title').textContent=i===null?'Tilføj oplysning':'Redigér oplysning';for(const k of ['group','label','value','source'])$('spec-'+k).value=r[k]??'';$('spec-edit').showModal();$('spec-title').focus({preventScroll:true});}
 $('spec-new').addEventListener('click',()=>editSpec());
+$('spec-actions-close').addEventListener('click',()=>$('spec-actions-dialog').close());
+$('spec-actions-done').addEventListener('click',()=>$('spec-actions-dialog').close());
 $('spec-cancel').addEventListener('click',()=>{$('spec-edit').close();});$('spec-close').addEventListener('click',()=>{$('spec-edit').close();});$('spec-edit').addEventListener('close',()=>{specEditing=null;});
 $('spec-form').addEventListener('submit',async ev=>{ev.preventDefault();const record={};for(const k of ['group','label','value','source'])record[k]=$('spec-'+k).value.trim();if(!record.group||!record.label||!record.value)return;const list=specRecords().slice();if(specEditing===null)list.push(record);else list[specEditing]=record;boatSpecs=cleanBoatSpecs(list);const ok=await persist();$('spec-edit').close();renderBoatSpecs({group:record.group});toast(ok?'Stamkort gemt.':'Gem en sikkerhedskopi.',!ok);});
 const isIsefjord=p=>p&&p.lat>=55.60&&p.lat<=56.03&&p.lon>=11.56&&p.lon<=12.20;

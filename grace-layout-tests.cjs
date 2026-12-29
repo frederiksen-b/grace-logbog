@@ -147,6 +147,7 @@ const eventually=async (fn,msg,timeout=20000)=>{
       ['roster-editor',()=>{go('crew');click('#roster-add')},()=>q('#roster-editor').close()],
       ['port-map-dialog',()=>{go('ports');click('#port-map-expand')},()=>click('#port-map-close')],
       ['spec-edit',()=>{go('boat');click('#spec-new')},()=>click('#spec-close')],
+      ['spec-actions-dialog',()=>{go('boat');q('#spec-list .spec-section').open=true;click('#spec-list .spec-actions .spec-menu-trigger')},()=>click('#spec-actions-close')],
       ['gpx-dialog',()=>{go('log');const f=new DataTransfer();f.items.add(new File(['<gpx><trk><trkseg><trkpt lat="55.7" lon="11.7"/><trkpt lat="55.71" lon="11.71"/></trkseg></trk></gpx>'],'test.gpx',{type:'application/gpx+xml'}));q('#gpx-file').files=f.files;q('#gpx-file').dispatchEvent(new Event('change',{bubbles:true}));},()=>click('#gpx-cancel')],
       ['cockpit-wind-alarm-dialog',async()=>{go('sailing');if(q('#cockpit-weather-auto').checked)click('#cockpit-weather-auto');for(let n=0;n<40&&q('#cockpit-alarm-clear').disabled;n++)await new Promise(r=>setTimeout(r,50));click('#cockpit-alarm-clear');},()=>click('#cockpit-wind-alarm-dismiss')],
       ['trip-dialog',()=>{go('sailing');click('#cockpit-finish')},()=>click('#close-form')],
@@ -165,7 +166,7 @@ const eventually=async (fn,msg,timeout=20000)=>{
    await call('Emulation.setDeviceMetricsOverride',{width,height,mobile,deviceScaleFactor:1});
    await call('Emulation.setTouchEmulationEnabled',{enabled:mobile,maxTouchPoints:mobile?5:1});
    // Group evaluations to stay below the browser protocol deadline.
-   for(let i=0;i<16;i+=4){
+   for(let i=0;i<17;i+=4){
     const checked=await evaluate(`(async()=>{const {q,frame,geometry,details}=layoutAudit,results=[];for(const [id,open,close] of auditDialogs.slice(${i},${i+4})){
       GracePreferences.apply({language:'da',display:'normal'},{save:false});await open();await frame();
       const root=q('#'+id);for(let n=0;n<40&&!root.open;n++)await new Promise(r=>setTimeout(r,50));if(!root.open)throw Error('Dialog did not open: '+id);
@@ -185,9 +186,9 @@ const eventually=async (fn,msg,timeout=20000)=>{
      }return results;})()`);
     for(const c of checked){dialogs.push({width,height,...c});if(Object.keys(c.issues).length){dialogIssues.push({width,height,...c});console.log('DIALOG '+JSON.stringify({width,height,...c}));}}
    }
-   console.log('CHECKED '+width+'x'+height+' 48 dialog states');
+   console.log('CHECKED '+width+'x'+height+' 51 dialog states');
   }
-  assert.equal(dialogs.length,336,'Sixteen dialogs at seven screen sizes and three modes');
+  assert.equal(dialogs.length,357,'Seventeen dialogs at seven screen sizes and three modes');
   console.log('TOTAL '+dialogs.length+' dialog states; '+dialogIssues.length+' with findings');
   // The actual content width, not the overall viewport, must determine
   // whether four cockpit actions fit. Exercise wider font metrics as well.

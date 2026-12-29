@@ -126,13 +126,20 @@ if(process.argv.includes('--clock')){
  const exampleAt=Date.parse('2026-12-31T23:15:00Z');
  for(const place of ['Aktuel GPS-position','Holbæk Marina']){
   const row=alarmRowContext.weatherAlarmRow({key:'forecast',kind:'wind',status:'exceeded',place,at:exampleAt,value:9,limit:7});
-  assert.equal(row.source,G.windLabels.forecastMean+' · '+place);assert.ok(!row.value.includes(place));
+  assert.equal(row.source,G.windLabels.forecastMean);assert.ok(row.value.endsWith(' · '+place));assert.equal(row.value.split(place).length,2);
   assert.match(row.value,/1\. jan kl\. 00[.:]15/);assert.doesNotMatch(row.value,/202[67]/);
   assert.match(row.valueEn,/1 Jan at 00[.:]15/);
  }
- assert.equal(alarmRowContext.weatherAlarmRow({key:'forecast',kind:'wind',status:'exceeded',at:exampleAt,value:9,limit:7}).source,G.windLabels.forecastMean+' · lokalt opslag');
+ assert.equal(alarmRowContext.weatherAlarmRow({key:'forecast',kind:'wind',status:'exceeded',at:exampleAt,value:9,limit:7}).source,G.windLabels.forecastMean);
  assert.equal(alarmRowContext.weatherAlarmRow({key:'departure',kind:'wind',status:'exceeded',at:exampleAt,value:9,limit:7,place:'Holbæk Marina'}).source,G.windLabels.forecastMean+' · ved afgang');
  assert.equal(alarmRowContext.weatherAlarmRow({key:'measured',kind:'wind',status:'exceeded',at:exampleAt,value:9,limit:7,place:'Teststation'}).source,G.windLabels.current);
+ // All states and weather sources put the location exactly once in the value.
+ for(const status of ['clear','exceeded','unknown']){
+  for(const [key,kind,detail] of [['forecast','wind',null],['departure','wind',null],['visibility','visibility',{minimum:{at:exampleAt,visibility:1800}}],['thunder','thunder',{active:false,complete:true}],['pressureMeasured','pressure',{active:false,drop:1,from:{at:exampleAt-10800000,pressure:1010},to:{at:exampleAt,pressure:1009}}]]){
+   const place='Aktuel GPS-position',row=alarmRowContext.weatherAlarmRow({key,kind,status,detail,place,at:exampleAt,value:9,limit:7});
+   assert.ok(!row.source.includes(place)&&row.value.endsWith(' · '+place),key+' '+status);assert.ok(row.valueEn.endsWith(' · Current GPS position'));assert.equal(row.value.split(place).length,2);
+  }
+ }
  assert.match(vm.runInContext("alarmPeriod(Date.parse('2026-12-31T21:15:00Z'),Date.parse('2027-01-01T00:15:00Z'))",alarmRowContext),/31\. dec kl\. 22[.:]15–1\. jan kl\. 01[.:]15/);
  assert.equal(G.windLabels.peak,'DMI-måling · 10-min middelvind (maks.)');
  assert.equal(G.windLabels.forecastMean,'DMI-vejrudsigt · middelvind');
