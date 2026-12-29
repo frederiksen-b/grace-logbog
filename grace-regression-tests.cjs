@@ -2,6 +2,80 @@
 // Run with Node.js 20+ : node grace-regression-tests.cjs
 // All fixtures are fictional; no browser, network, or private log data required.
 const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm'),assert=require('node:assert/strict'),{execFileSync}=require('node:child_process'),{webcrypto}=require('node:crypto');
+// Source counts are generated locally as part of the required release test.
+// CI only verifies the committed result; it never silently rewrites a release.
+const countMarker=/<!-- grace-source-counts:start -->[^\r\n]*?<!-- grace-source-counts:end -->/g;
+const countLines=source=>source===''?0:source.split(/\r\n|\n|\r/).length-(/[\r\n]$/.test(source)?1:0);
+const storageFiles=new Set(['grace-local-work.js','grace-primary.js','grace-storage.js','sw.js','grace-register-sync.mjs','trip-sync.mjs']);
+function countCategory(file){
+ const name=path.basename(file);
+ if(/\.(html|css)$/i.test(name))return 'html';
+ if(/\.cjs$/i.test(name)||/[-.]tests?\.(js|mjs)$/i.test(name))return 'tests';
+ if(!/\.(js|mjs)$/i.test(name))return null;
+ if(name==='grace-map-data.js')return 'geo';
+ if(storageFiles.has(name)||/(?:^|[-.])(?:sync|storage|offline)(?:[-.]|$)/i.test(name))return 'storage';
+ return 'app';
+}
+function countSources(dir){
+ const counts={html:0,app:0,storage:0,tests:0,geo:0};
+ function visit(folder){
+  for(const entry of fs.readdirSync(folder,{withFileTypes:true})){
+   if(entry.name.startsWith('.')||['node_modules','coverage','dist','build'].includes(entry.name))continue;
+   const file=path.join(folder,entry.name);
+   if(entry.isDirectory())visit(file);
+   else if(entry.isFile()){const category=countCategory(entry.name);if(category)counts[category]+=countLines(fs.readFileSync(file,'utf8'));}
+  }
+ }
+ visit(dir);return {total:Object.values(counts).reduce((a,b)=>a+b,0),...counts};
+}
+function sourceCountHtml(html,version,counts){
+ assert.match(version,/^\d+\.\d+\.\d+$/,'Release version must be numeric');
+ assert.equal(html.match(/<span id="app-version">([^<]+)<\/span>/)?.[1],version,'Source counts and app must use the current release version');
+ assert.equal([...html.matchAll(countMarker)].length,1,'Expected exactly one single-line source-count section');
+ const labels=[['total','Linjer i alt','Total lines'],['html','HTML og CSS','HTML and CSS'],['app','JavaScript · app og beregninger','JavaScript · app and calculations'],['storage','Synkronisering og offline','Sync and offline'],['tests','Automatiske tests','Automated tests'],['geo','Geografiske data','Geographical data']];
+ const fmt=n=>String(n).replace(/\B(?=(\d{3})+(?!\d))/g,'.');
+ const cards=labels.map(([key,da,en])=>'<div data-source-count="'+key+'"><strong>'+fmt(counts[key])+'</strong><span data-en="'+en+'">'+da+'</span></div>').join('');
+ const block='<!-- grace-source-counts:start --><p id="code-count-version" class="small" data-en="Counted for version '+version+'">Optalt for version '+version+'</p><div id="code-counts" class="code-counts">'+cards+'</div><!-- grace-source-counts:end -->';
+ return html.replace(countMarker,()=>block);
+}
+function prepareSourceCounts(root,{write=false}={}){
+ const file=path.join(root,'index.html'),original=fs.readFileSync(file,'utf8'),version=JSON.parse(fs.readFileSync(path.join(root,'release.json'),'utf8')).version;
+ const counts=countSources(root),expected=sourceCountHtml(original,version,counts);
+ if(write&&expected!==original)fs.writeFileSync(file,expected);
+ else assert.equal(original===expected,true,'Displayed source counts are stale. Run the required local release test to regenerate before uploading.');
+ // The generated section must never itself change the physical line count.
+ assert.deepEqual(countSources(root),counts,'Source count generation changed the line count');
+ return {version,...counts};
+}
+function testSourceCounting(){
+ assert.deepEqual(['','x','x\n','x\r\ny\r\n','\n\n','x\ry'].map(countLines),[0,1,1,2,2,2]);
+ assert.equal(countCategory('trip-sync.mjs'),'storage');assert.equal(countCategory('grace-layout-tests.cjs'),'tests');assert.equal(countCategory('grace-map-data.js'),'geo');assert.equal(countCategory('new-feature.mjs'),'app');assert.equal(countCategory('photo.webp'),null);
+ const dir=fs.mkdtempSync(path.join(require('node:os').tmpdir(),'grace-count-'));
+ try{
+  fs.writeFileSync(path.join(dir,'release.json'),'{"version":"1.2.3"}\n');
+  const stale='<span id="app-version">1.2.3</span><!-- grace-source-counts:start -->old<!-- grace-source-counts:end -->\n';
+  fs.writeFileSync(path.join(dir,'index.html'),stale);
+  fs.writeFileSync(path.join(dir,'trip-sync.mjs'),'a\nb\n');
+  fs.mkdirSync(path.join(dir,'features'));fs.writeFileSync(path.join(dir,'features','new.js'),'// new\n');
+  fs.mkdirSync(path.join(dir,'node_modules'));fs.writeFileSync(path.join(dir,'node_modules','ignored.js'),'// ignored\n');
+  assert.throws(()=>prepareSourceCounts(dir),/source counts are stale/);
+  assert.equal(fs.readFileSync(path.join(dir,'index.html'),'utf8'),stale,'Verification must not write');
+  assert.deepEqual(prepareSourceCounts(dir,{write:true}),{version:'1.2.3',total:4,html:1,app:1,storage:2,tests:0,geo:0});
+  assert.equal(prepareSourceCounts(dir).total,4);
+  fs.appendFileSync(path.join(dir,'features','new.js'),'// another line\n');
+  assert.throws(()=>prepareSourceCounts(dir),/source counts are stale/);
+  assert.equal(prepareSourceCounts(dir,{write:true}).total,5);
+  fs.writeFileSync(path.join(dir,'release.json'),'{"version":"1.2.4"}');
+  assert.throws(()=>prepareSourceCounts(dir),/current release version/);
+ }finally{fs.rmSync(dir,{recursive:true,force:true});}
+}
+if(!process.argv.includes('--clock')){
+ testSourceCounting();
+ const write=!process.env.GITHUB_ACTIONS&&!process.argv.includes('--check-source-counts');
+ const counts=prepareSourceCounts(__dirname,{write});
+ console.log('PASS source counts for '+counts.version+': '+JSON.stringify(counts));
+ if(process.argv.includes('--check-source-counts')||process.argv.includes('--update-source-counts'))process.exit(0);
+}
 const root=__dirname,h=fs.readFileSync(path.join(root,'index.html'),'utf8'),read=name=>fs.readFileSync(path.join(root,name),'utf8'),core=read('grace-core.js'),app=read('grace-app.js');
 const block=(a,b)=>{const start=app.indexOf(a),end=app.indexOf(b,start);assert.ok(start>=0&&end>start,a);return app.slice(start,end);};
 const env={localStorage:{getItem:()=>null}};vm.createContext(env);vm.runInContext(core,env);const G=vm.runInContext('GraceLog',env);
@@ -33,15 +107,20 @@ if(process.argv.includes('--clock')){
  assert.match(G.windMasterdata.find(x=>x.key==='peak').da,/foregående 60 minutter/);
  assert.match(G.windMasterdata.find(x=>x.key==='forecastMean').da,/ikke et gennemsnit/);
  assert.equal((h.match(/data-wind-masterdata>/g)||[]).length,4);
- const alarmRowContext={GraceLog:G,routeDisplayName:v=>v,unit1:(v,u)=>v+' '+u,GraceDmi:{localTime:v=>v}};vm.createContext(alarmRowContext);
- vm.runInContext(block('function windAlarmSource(', 'async function sendPhoneWindAlarm('),alarmRowContext);
+ const alarmRowContext={GraceLog:G,routeDisplayName:v=>v,unit1:(v,u)=>v+' '+u,fmt:(v,n)=>v.toFixed(n).replace('.',','),Intl};vm.createContext(alarmRowContext);
+ vm.runInContext(block('const forecastClock=', 'function renderVisibilityAlert('),alarmRowContext);
+ vm.runInContext(block('function weatherAlarmRow(', 'function startWindAlertTable('),alarmRowContext);
+ const exampleAt=Date.parse('2026-12-31T23:15:00Z');
  for(const place of ['Aktuel GPS-position','Holbæk Marina']){
-  const row=alarmRowContext.windAlarmRow({source:'forecast',place,at:0,value:9,limit:7});
+  const row=alarmRowContext.weatherAlarmRow({key:'forecast',kind:'wind',status:'exceeded',place,at:exampleAt,value:9,limit:7});
   assert.equal(row.source,G.windLabels.forecastMean+' · '+place);assert.ok(!row.value.includes(place));
+  assert.match(row.value,/1\. jan kl\. 00[.:]15/);assert.doesNotMatch(row.value,/202[67]/);
+  assert.match(row.valueEn,/1 Jan at 00[.:]15/);
  }
- assert.equal(alarmRowContext.windAlarmSource('forecast',null),G.windLabels.forecastMean+' · lokalt opslag');
- assert.equal(alarmRowContext.windAlarmSource('departure','Holbæk Marina'),G.windLabels.forecastMean+' · ved afgang');
- assert.equal(alarmRowContext.windAlarmSource('measured','Teststation'),G.windLabels.current);
+ assert.equal(alarmRowContext.weatherAlarmRow({key:'forecast',kind:'wind',status:'exceeded',at:exampleAt,value:9,limit:7}).source,G.windLabels.forecastMean+' · lokalt opslag');
+ assert.equal(alarmRowContext.weatherAlarmRow({key:'departure',kind:'wind',status:'exceeded',at:exampleAt,value:9,limit:7,place:'Holbæk Marina'}).source,G.windLabels.forecastMean+' · ved afgang');
+ assert.equal(alarmRowContext.weatherAlarmRow({key:'measured',kind:'wind',status:'exceeded',at:exampleAt,value:9,limit:7,place:'Teststation'}).source,G.windLabels.current);
+ assert.match(vm.runInContext("alarmPeriod(Date.parse('2026-12-31T21:15:00Z'),Date.parse('2027-01-01T00:15:00Z'))",alarmRowContext),/31\. dec kl\. 22[.:]15–1\. jan kl\. 01[.:]15/);
  assert.equal(G.windLabels.peak,'DMI-måling · 10-min middelvind (maks.)');
  assert.equal(G.windLabels.forecastMean,'DMI-vejrudsigt · middelvind');
  assert.equal(G.windLabels.ownWind,'Grace · sand vindhastighed');
@@ -135,27 +214,24 @@ if(process.argv.includes('--clock')){
  assert.equal(G.addUnderwayDmiWind(readings,{speed:null,gust:gustReading})[0].value,7.2);
  const departure={port:'A',rows:[{at:now-1,wind:100},{at:now+3600000,wind:8},{at:now+9*3600000,wind:100}]};
  const updated={port:'B',rows:[{at:now+3600000,wind:9,gust:20}]};
- const alarmReadings=G.underwayWindAlertReadings(departure,updated,reading,{},now);
- assert.deepEqual(Array.from(alarmReadings,r=>r.source),['departure','forecast','measured']);
- assert.deepEqual(Array.from(alarmReadings,r=>r.value),[8,9,7.2]);
- let alarmState=G.advanceUnderwayWindAlert({},alarmReadings);assert.equal(alarmState.triggered.length,3);
- alarmState=G.advanceUnderwayWindAlert(alarmState.states,alarmReadings);assert.equal(alarmState.triggered.length,0);
- alarmState=G.advanceUnderwayWindAlert(alarmState.states,[]);assert.equal(alarmState.triggered.length,0);
- alarmState=G.advanceUnderwayWindAlert(alarmState.states,alarmReadings);assert.equal(alarmState.triggered.length,0);
- alarmState=G.advanceUnderwayWindAlert(alarmState.states,alarmReadings.map(r=>({...r,value:r.limit})));assert.equal(alarmState.triggered.length,0);
- alarmState=G.advanceUnderwayWindAlert(alarmState.states,alarmReadings);assert.equal(alarmState.triggered.length,3);
+ const checks=G.weatherAlarmAssessment({departure,snapshot:updated,actual:reading,now});
+ assert.deepEqual(Array.from(checks.filter(c=>c.kind==='wind'),r=>r.key),['departure','forecast','measured']);
+ assert.deepEqual(Array.from(checks.filter(c=>c.kind==='wind'),r=>r.value),[8,9,7.2]);
+ let alarmState=G.advanceWeatherAlarms({},checks);
+ assert.deepEqual(Array.from(alarmState.events,e=>e.key),['departure','forecast','measured']);
+ alarmState=G.advanceWeatherAlarms(alarmState.states,checks);assert.equal(alarmState.events.length,0);
+ const unknown=G.weatherAlarmAssessment({now,departure});alarmState=G.advanceWeatherAlarms(alarmState.states,unknown);
+ assert.ok(alarmState.states.forecast.above);assert.equal(alarmState.states.forecast.status,'unknown');
+ assert.equal(alarmState.events.find(e=>e.key==='forecast').event,'unavailable');
+ alarmState=G.advanceWeatherAlarms(alarmState.states,checks);assert.equal(alarmState.events.find(e=>e.key==='forecast').event,'reconfirmed');
  const visRows=Array.from({length:8},(_,i)=>({at:now+(i+1)*3600000,visibility:i===2?1800:i===4?600:5000,weather:0}));
  let vis=G.visibilityAlertStatus(visRows,{},now);assert.equal(vis.limit,2000);assert.equal(vis.first.visibility,1800);assert.equal(vis.minimum.visibility,600);assert.equal(vis.complete,true);
  assert.equal(G.visibilityAlertStatus(visRows,{visibilityAlertMeters:500},now).active,false);
  assert.equal(G.visibilityAlertStatus(visRows.map(r=>({...r,visibility:2000})),{},now).active,false);
- let visLatch=G.advanceVisibilityAlert(null,vis);assert.equal(visLatch.triggered,true);
- assert.equal(G.advanceVisibilityAlert(visLatch.state,vis).triggered,false);
- assert.equal(G.advanceVisibilityAlert(visLatch.state,G.visibilityAlertStatus([],{},now)).state.above,true);
- visLatch=G.advanceVisibilityAlert(visLatch.state,G.visibilityAlertStatus(visRows.map(r=>({...r,visibility:5000})),{},now));assert.equal(visLatch.state.above,false);
  const fog=G.visibilityAlertStatus(visRows.map((r,i)=>({...r,visibility:null,weather:i===1?45:0})),{},now);
- assert.equal(fog.active,true);assert.equal(fog.coverage,0);assert.equal(G.advanceVisibilityAlert(visLatch.state,fog).triggered,true);
+ assert.equal(fog.active,true);assert.equal(fog.coverage,0);
  const thunder=G.thunderAlertStatus(visRows.map((r,i)=>({...r,weather:i===3?95:0})),now);
- assert.equal(thunder.active,true);assert.equal(thunder.storms.length,1);assert.equal(G.advanceVisibilityAlert(null,thunder).triggered,true);
+ assert.equal(thunder.active,true);assert.equal(thunder.storms.length,1);
  assert.equal(G.thunderAlertStatus(visRows.map(r=>({...r,weather:0})),now).complete,true);
  assert.equal(G.thunderAlertStatus([],now).complete,false);
  const cleanRows=visRows.map(r=>({...r,wind:5,gust:8,direction:180,temperature:5,rain:0}));
@@ -173,20 +249,44 @@ if(process.argv.includes('--clock')){
  const severe=G.pressureMeasuredStatus(measured,now);assert.equal(severe.drop,6.1);assert.equal(severe.severe,true);
  assert.equal(G.pressureMeasuredStatus(measured,now+3600001).complete,false);
  assert.equal(G.pressureMeasuredStatus({...measured,from:{...measured.from,at:now-10800001}},now).complete,false);
- const latch=G.advancePressureAlert(null,pStatus);assert.equal(latch.triggered,true);
- assert.equal(G.advancePressureAlert(latch.state,pStatus).triggered,false);
- assert.equal(G.advancePressureAlert(latch.state,severe).triggered,true);
- assert.equal(G.advancePressureAlert(latch.state,{active:false,complete:false}).state.above,true);
- console.log('PASS pressure alarm thresholds, exact three-hour windows, escalation, incomplete and stale data, backward-compatible forecasts');
- const acknowledged=G.acknowledgedDepartureWind({forecastExceeded:true,forecastLimit:7,measuredExceeded:true,measuredLimit:7.1});
- const ongoing=[{source:'departure',value:10.2,limit:7},{source:'forecast',value:10.1,limit:7},{source:'measured',value:9.9,limit:7.1}];
- assert.equal(G.advanceUnderwayWindAlert(acknowledged,ongoing).triggered.length,0);
- const reset=G.advanceUnderwayWindAlert(acknowledged,[{source:'forecast',value:6,limit:7}]);assert.equal(G.advanceUnderwayWindAlert(reset.states,ongoing).triggered.length,1);
- assert.equal(G.advanceUnderwayWindAlert(acknowledged,[{source:'forecast',value:10,limit:8}]).triggered.length,1);
- assert.equal(G.advanceUnderwayWindAlert(G.acknowledgedDepartureWind({forecastExceeded:true,forecastLimit:7}),ongoing).triggered[0].source,'measured');
- console.log('PASS departure acknowledgement prevents repeated wind popup, re-arms on normal conditions or changed limits');
- const gustOnly=G.underwayWindAlertReadings(null,{rows:[{at:now+3600000,wind:5,gust:50}]},{speed:4,observedAt:reading.observedAt,gust:{value:50}}, {},now);
- assert.equal(G.advanceUnderwayWindAlert({},gustOnly).triggered.length,0);
+ // Complete common assessment: six independent checks, identical before
+ // departure and underway. Below/equal wind and visibility limits do not alarm.
+ const badRows=pressureRows.map((r,i)=>({...r,wind:9,visibility:800,weather:i===2?95:0}));
+ const dock={...testForecast,rows:badRows},startChecks=G.weatherAlarmAssessment({starting:true,snapshot:dock,actual:reading,pressure:measured,now});
+ assert.equal(startChecks.length,6);assert.ok(startChecks.every(c=>c.status==='exceeded'));
+ const ack=G.acknowledgeDepartureWeather(startChecks);
+ const same=G.weatherAlarmAssessment({departure:dock,snapshot:dock,actual:reading,pressure:measured,now});
+ assert.equal(same.length,7);assert.equal(G.advanceWeatherAlarms(ack,same).events.length,0);
+ const other=G.weatherAlarmAssessment({departure:dock,snapshot:{...dock,port:'GPS',requested:{lat:55.1,lon:11.2}},actual:reading,pressure:measured,now});
+ const different=G.advanceWeatherAlarms(ack,other);
+ assert.deepEqual(Array.from(different.events,e=>e.key),['forecast','visibility','thunder','pressureForecast']);
+ assert.ok(!different.events.some(e=>e.key==='departure'||e.key==='measured'));
+ assert.equal(G.advanceWeatherAlarms(different.states,other).events.length,0);
+ const worsened=G.weatherAlarmAssessment({departure:dock,snapshot:{...dock,rows:badRows.map(r=>({...r,wind:14,visibility:500}))},actual:{...reading,speed:13},pressure:measured,now});
+ const stepped=G.advanceWeatherAlarms(different.states,worsened);
+ assert.deepEqual(Array.from(stepped.events.filter(e=>e.event==='worse'),e=>e.key),['forecast','measured','visibility']);
+ assert.equal(G.advanceWeatherAlarms(stepped.states,worsened).events.length,0);
+ const normalRows=badRows.map(r=>({...r,wind:7,visibility:2000,weather:0,pressure:1010}));
+ const clearChecks=G.weatherAlarmAssessment({snapshot:{...dock,rows:normalRows},actual:{...reading,speed:7.1},pressure:{...measured,to:{at:now,pressure:1018}},now});
+ assert.ok(clearChecks.every(c=>c.status==='clear'));
+ const recoveredState=G.advanceWeatherAlarms(stepped.states,clearChecks);
+ assert.equal(recoveredState.events.filter(e=>e.event==='resolved').length,6);
+ assert.equal(recoveredState.events.filter(e=>e.event==='expired').length,1);
+ assert.equal(G.advanceWeatherAlarms(recoveredState.states,startChecks).events.filter(e=>e.event==='new').length,6);
+ const missingChecks=G.weatherAlarmAssessment({snapshot:{...dock,rows:normalRows.slice(1)},actual:{...reading,observedAt:new Date(now-3600001).toISOString()},now});
+ assert.ok(missingChecks.every(c=>c.status==='unknown'));
+ const incompleteAlert=G.weatherAlarmAssessment({snapshot:{...dock,rows:badRows.slice(0,4)},now});
+ assert.equal(incompleteAlert.find(c=>c.key==='forecast').status,'exceeded');assert.equal(incompleteAlert.find(c=>c.key==='visibility').status,'exceeded');
+ const gustOnly=G.weatherAlarmAssessment({snapshot:{...dock,rows:normalRows.map(r=>({...r,gust:50}))},actual:{...reading,speed:4,gust:{value:50}},now});
+ assert.ok(gustOnly.every(c=>c.status!=='exceeded'));
+ const wrongHorizon=G.weatherAlarmAssessment({snapshot:{...dock,rows:[...normalRows,{at:now+9*3600000,wind:100,visibility:1,weather:95,pressure:900}]},actual:reading,now});
+ assert.equal(wrongHorizon.find(c=>c.key==='forecast').status,'clear');
+ assert.equal(wrongHorizon.find(c=>c.key==='thunder').status,'clear');
+ const changedLimit=G.weatherAlarmAssessment({snapshot:dock,actual:reading,settings:{windAlertForecast:8},now});
+ assert.equal(G.advanceWeatherAlarms(ack,changedLimit).events.find(e=>e.key==='forecast').event,'new');
+ const repeated=G.advanceWeatherAlarms(ack,G.weatherAlarmAssessment({starting:true,snapshot:dock,actual:reading,pressure:{...measured,to:{at:now,pressure:1010.5}},now}));
+ assert.equal(repeated.events.find(e=>e.key==='pressureMeasured').event,'worse');
+ console.log('PASS unified departure/underway alarms, independent acknowledgement by place and station, all six checks, full horizon, partial data, worsening, recovery, changed limits and no duplicate alerts');
  const dmiEnv={URLSearchParams,Date,Intl,Math,Number,DOMException,fetch:async url=>{
   const u=new URL(url),parameter=u.searchParams.get('parameterId');
   if(u.pathname.includes('/station/'))return {ok:true,json:async()=>({features:[{properties:{stationId:'A',name:'Nær station'}}]})};
@@ -219,8 +319,17 @@ if(process.argv.includes('--clock')){
  assert.equal(G.underwayDmiGaps(missing,null,t0,t0+18*step,step)[0].slots[0],t0+4*step);
  const hourly=G.underwayDmiGaps([readingAt(t0),readingAt(t0+3*3600000)],null,t0,t0+3*3600000,3600000);
  assert.equal(hourly[0].slots.length,2);
- assert.equal(G.cockpitStatusChanges({wind:'exceeded',visibility:'clear'},{wind:'clear',visibility:'unknown'}).length,2);
- assert.equal(G.cockpitStatusChanges({wind:'clear'},{wind:'clear'}).length,0);
+ const long=Array.from({length:2200},(_,i)=>readingAt(t0+i*step));
+ const kept=G.mergeUnderwayDmiSeries([],long);
+ assert.equal(kept.length,2200);assert.equal(kept[0].observedAt,long[0].observedAt);
+ assert.equal(G.addUnderwayDmiWind(kept,{...readingAt(t0+2200*step),speed:5}).length,2201);
+ assert.equal(G.mergeUnderwayDmiSeries(kept,long).length,2200);
+ const longGaps=G.underwayDmiGaps([long[0],long.at(-1)],null,t0,t0+2199*step,step);
+ assert.equal(longGaps.reduce((n,g)=>n+g.slots.length,0),2198);assert.equal(longGaps[0].slots[0],t0+step);
+ const longTrip=G.clean({id:'long-series',from:'Testhavn',to:'Testhavn',depart:G.danishLocalTime(t0),arrive:G.danishLocalTime(t0+2200*step),createdAt:new Date(t0).toISOString(),updatedAt:new Date(t0+2200*step).toISOString(),underwayDmiWind:kept},{imported:true});
+ assert.equal(longTrip.underwayDmiWind.length,2200);
+ assert.equal(G.clean(JSON.parse(JSON.stringify(longTrip)),{imported:true}).underwayDmiWind[0].observedAt,long[0].observedAt);
+ console.log('PASS >15-day DMI series retained and reloadable, complete gap coverage, no rolling eviction');
  dmiEnv.fetch=ordinaryDmiFetch;
  console.log('PASS recovery of 17 missing 10-minute observations after a three-hour gap, station provenance, hourly gust gaps, late arrivals, deduplication and alarm transitions');
 
@@ -283,15 +392,15 @@ if(process.argv.includes('--clock')){
  // Use identical historical records for chart counts and voyage drill-down.
  const histogramContext={GraceLog:G};vm.createContext(histogramContext);
  vm.runInContext(block('function historicWindComparison(', 'function showHistoricWindTrips('),histogramContext);
- const samples=[{...trip,id:'voyage-a'},{...trip,id:'voyage-b',windHistory:{...trip.windHistory,points:points.map(p=>({...p,mean:3.7}))}},{...trip,id:'excluded',windHistory:{...trip.windHistory,points:[]},departureForecast:null},{...trip,id:'ongoing',arrive:''}];
+ const samples=[{...trip,id:'voyage-a'},{...trip,id:'voyage-b',windHistory:{...trip.windHistory,points:points.map(p=>({...p,mean:null,peak:4.7}))}},{...trip,id:'excluded',windHistory:{...trip.windHistory,points:[]},departureForecast:null},{...trip,id:'ongoing',arrive:''}];
  histogramContext.samples=samples;
- const histogram=JSON.parse(vm.runInContext('JSON.stringify(historicWindComparison([{wind:3.5}],samples))',histogramContext));
- assert.deepEqual(histogram.history,[{id:'voyage-a',value:3},{id:'voyage-b',value:3.7}]);
+ const histogram=JSON.parse(vm.runInContext('JSON.stringify(historicWindComparison([{wind:4.5}],samples))',histogramContext));
+ assert.deepEqual(histogram.history,[{id:'voyage-a',value:4},{id:'voyage-b',value:4.7}]);
  assert.deepEqual(histogram.historicalForecasts,[{id:'voyage-a',value:4},{id:'voyage-b',value:4}]);
  assert.deepEqual([histogram.lower,histogram.similar,histogram.higher,histogram.total],[1,0,1,2]);
  histogramContext.records=histogram.history;
- assert.deepEqual(JSON.parse(vm.runInContext('JSON.stringify(historicWindBins(records,6,1)[3])',histogramContext)),histogram.history);
- console.log('PASS historic wind bins use the same eligible voyage IDs, values and counts');
+ assert.deepEqual(JSON.parse(vm.runInContext('JSON.stringify(historicWindBins(records,6,1)[4])',histogramContext)),histogram.history);
+ console.log('PASS historic wind bins use actual highest 10-minute means with peak-specific coverage, matching eligible voyage IDs, values and counts');
  // Run the same label function used by the chart, including a dense bin.
  const windLabelContext={rowHeight:36,fixed1:value=>value.toFixed(1).replace('.',',')};vm.createContext(windLabelContext);
  vm.runInContext(block(' const labelsFor=records=>{',' const allLabels='),windLabelContext);
