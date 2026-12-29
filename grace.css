@@ -3040,3 +3040,33 @@ main summary,dialog summary{align-content:center}
 .wind-graph-disclosures>details>summary{min-height:var(--control-height);align-content:center;font-size:.88rem}
 .wind-comparison-sources.wind-source-compact{padding:0;margin:0;border:0;background:transparent;gap:var(--space-1) var(--space-3);font-size:.84rem;color:var(--muted)}
 .backup-trip-fields{font-size:.88rem;color:var(--muted)}
+
+/* Private seasonal maintenance: one section at a time; large touch targets. */
+#season-checklist{display:grid;gap:10px;min-width:0}
+#season-checklist :is(input,textarea,select,button){min-width:0;max-width:100%}
+#season-checklist .gc-toolbar{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+#season-checklist .gc-buttons{display:flex;align-items:center;flex-wrap:wrap;gap:6px;min-width:0}
+#season-checklist .gc-buttons input[type=search]{flex:1 1 14rem}
+#season-checklist .button,#season-checklist select,#season-checklist input:not([type=checkbox]){min-height:44px}
+#season-checklist .gc-filters{display:grid;grid-template-columns:repeat(2,minmax(0,1fr)) auto auto;gap:8px;align-items:center}
+#season-checklist .gc-list{display:grid;gap:7px;min-width:0}
+#season-checklist .gc-list h3{margin:9px 0 2px;font-size:.95rem;overflow-wrap:anywhere}
+#season-checklist .gc-task,#season-checklist .gc-part,#season-checklist .gc-editor{min-width:0;border:1px solid var(--line);border-radius:8px;padding:8px 10px;background:var(--night-surface-f8fbfc,#f8fbfc);display:grid;gap:7px;overflow-wrap:anywhere}
+#season-checklist .gc-task.gc-remember{border-inline-start:4px solid var(--amber);background:var(--night-surface-fff9e9,#fff9e9)}
+#season-checklist .gc-task-head{display:flex;gap:10px;align-items:center;min-width:0}
+#season-checklist .gc-task-copy{flex:1;min-width:0;overflow-wrap:anywhere}
+#season-checklist input[type=checkbox]{width:44px;height:44px;min-width:44px;min-height:44px;margin:0;flex:0 0 44px;accent-color:var(--blue)}
+#season-checklist .gc-menu{width:44px;min-width:44px;flex:0 0 44px;font-size:1.25rem;padding:0}
+#season-checklist .gc-disclosure{min-width:0;overflow-wrap:anywhere}
+#season-checklist .gc-disclosure>summary{cursor:pointer;min-height:44px;padding:10px 0;align-content:center;color:var(--blueDark);font-size:.84rem;font-weight:600}
+#season-checklist .gc-disclosure[open]>summary{margin-bottom:5px}
+#season-checklist .gc-disclosure>*:not(summary){margin-block:5px}
+#season-checklist .gc-part p,#season-checklist .gc-notice,#season-checklist p.small{margin:0}
+#season-checklist .gc-wrap{white-space:pre-wrap;overflow-wrap:anywhere}
+#season-checklist img{display:block;max-width:min(100%,660px);height:auto;object-fit:contain}
+#season-checklist .gc-check-label{display:flex;align-items:center;gap:8px;min-height:44px;max-width:100%;overflow-wrap:anywhere}
+#season-checklist .gc-editor .field{display:grid;gap:4px;margin:0}
+#season-checklist .gc-editor textarea{width:100%;min-height:68px}
+#season-checklist .gc-notice:empty{display:none}
+@media(max-width:850px){#season-checklist .gc-filters{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:480px){#season-checklist .gc-filters{grid-template-columns:1fr}#season-checklist .gc-task{padding:7px}#season-checklist .gc-task-head{gap:7px}}
