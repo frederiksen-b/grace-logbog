@@ -27,6 +27,16 @@ if(process.argv.includes('--clock')){
  assert.equal(G.kpiLabel('dmiGust',{kpiTerms:{dmiGust:'Højeste målte DMI-vindstød'}}),G.dmiWindLabels.gust+' · højeste');
  assert.equal(G.kpiLabel('dmiMean',{kpiTerms:{dmiMean:'Gammelt navn'}}),G.dmiWindLabels.hourly+' · gennemsnit');
  assert.ok(G.csv([]).includes(G.dmiWindLabels.gust+' ved afgang (m/s)'));
+ assert.equal(Object.keys(G.windLabels).length,8);
+ assert.equal(G.windLabels.peak,'DMI-måling · 10-min middelvind (maks.)');
+ assert.equal(G.windLabels.forecastMean,'DMI-vejrudsigt · middelvind');
+ assert.equal(G.windLabels.ownWind,'Grace · sand vindhastighed');
+ assert.equal(G.windLabels.ownGust,'Grace · højeste egne vindstød');
+ assert.equal(G.kpiLabel('dmiPeak',{kpiTerms:{dmiPeak:'Gammelt navn'}}),G.windLabels.peak);
+ assert.equal(G.kpiLabel('forecastPeakMean',{kpiTerms:{forecastPeakMean:'Gammelt navn'}}),G.windLabels.forecastMean+' · maks. næste 8 timer');
+ assert.ok(G.csv([]).includes(G.windLabels.peak+' · foregående 60 min. ved afgang (m/s)'));
+ assert.ok(G.csv([]).includes(G.windLabels.peak+' · højeste i hele klokketimer (m/s)'));
+ assert.ok(G.csv([]).includes(G.windLabels.ownWind+' (m/s)'));
  console.log('PASS canonical Danish DMI wind labels and CSV headings');
  const motorShare=G.aggregate([{engineHours:2,underway:4},{engineHours:0,underway:6},{engineHours:null,underway:20},{engineHours:3,underway:null}]);
  assert.equal(motorShare.engineShare,20);assert.equal(motorShare.engineShareCount,2);
@@ -232,7 +242,7 @@ if(process.argv.includes('--clock')){
  assert.equal(bias(NaN),'–');
  // The unchanged sync consumer's historical module URL resolves to the current offline asset.
  let dependencyResult;handlers.fetch({request:{method:'GET',mode:'cors',url:scope+'grace-register-sync.mjs?v=20261228-100'},respondWith:p=>dependencyResult=p});
- assert.equal(await dependencyResult,cache);assert.match(fetches.at(-1),/grace-register-sync\.mjs\?v=20261229-018/);
+ assert.equal(await dependencyResult,cache);assert.match(fetches.at(-1),/grace-register-sync\.mjs\?v=20261229-019/);
  console.log('PASS consistent forecast deviation wording and retained register-module offline dependency');
  // Use identical historical records for chart counts and voyage drill-down.
  const histogramContext={GraceLog:G};vm.createContext(histogramContext);
