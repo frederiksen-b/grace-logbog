@@ -225,20 +225,25 @@ const eventually=async (fn,msg,timeout=20000)=>{
   console.log('PASS annual monthly chart baselines aligned with unequal text, expanded details, and mobile wrapping');
   // The actual log rows are reused as cards and resolve to the original voyage.
   await call('Emulation.setDeviceMetricsOverride',{width:390,height:844,deviceScaleFactor:1,mobile:true});
-  const cards=await evaluate(`(async()=>{
-    const go=v=>document.querySelector('nav [data-view='+v+']').click();go('log');await Promise.resolve();
+  await evaluate(`document.querySelector('nav [data-view=log]').click()`);
+  await eventually(()=>evaluate(`document.querySelectorAll('#trip-rows>tr').length===48&&!document.querySelector('#view-log').hidden`),'The 48 logbook cards are ready');
+  const cards=await evaluate(`(()=>{
     const rows=[...document.querySelectorAll('#trip-rows>tr')],first=rows[0],root=document.querySelector('#tablewrap'),rect=root.getBoundingClientRect();
     const fit=rows.every(r=>{const b=r.getBoundingClientRect();return b.left>=rect.left-1&&b.right<=rect.right+1&&r.scrollWidth<=r.clientWidth+1;});
     const primary=first.querySelector('[data-action=view]'),b=primary.getBoundingClientRect(),labels=[...first.querySelectorAll('.log-card-label')].map(e=>e.textContent);
     primary.click();const detail=document.querySelector('#detail-dialog').open;document.querySelector('#finish-detail').click();
-    const search=document.querySelector('#search');search.value='usædvanligt';search.dispatchEvent(new Event('input',{bubbles:true}));const filtered=document.querySelectorAll('#trip-rows>tr').length;
-    search.value='';search.dispatchEvent(new Event('input',{bubbles:true}));
-    GracePreferences.apply({language:'en',display:'normal'},{save:false});await Promise.resolve();
-    const translated=document.querySelector('#trip-rows .log-cell-distance .log-card-label').textContent==='Nautical miles';
-    GracePreferences.apply({language:'da',display:'normal'},{save:false});await Promise.resolve();
-    return {count:rows.length,card:getComputedStyle(document.querySelector('#trip-rows>tr')).display,fit,hit:b.width>=43&&b.height>=43,detail,filtered,translated,labels,time:first.querySelector('.log-cell-underway').textContent,scroll:root.scrollHeight<=root.clientHeight+1};
+    return {count:rows.length,card:getComputedStyle(first).display,fit,hit:b.width>=43&&b.height>=43,detail,labels,time:first.querySelector('.log-cell-underway').textContent,scroll:root.scrollHeight<=root.clientHeight+1};
   })()`);
-  assert.equal(cards.count,48);assert.equal(cards.card,'grid');assert.ok(cards.fit&&cards.hit&&cards.detail&&cards.translated&&cards.scroll,JSON.stringify(cards));assert.equal(cards.filtered,1);assert.ok(cards.labels.includes('Tid undervejs'));assert.match(cards.time,/2 t/);
+  assert.equal(cards.count,48);assert.equal(cards.card,'grid');assert.ok(cards.fit&&cards.hit&&cards.detail&&cards.scroll,JSON.stringify(cards));assert.ok(cards.labels.includes('Tid undervejs'));assert.match(cards.time,/2 t/);
+  await eventually(()=>evaluate(`!document.querySelector('#detail-dialog').open&&!document.querySelector('#view-log').hidden`),'Logbook detail must close before filtering');
+  await evaluate(`(()=>{const search=document.querySelector('#search');search.value='usædvanligt';search.dispatchEvent(new Event('input',{bubbles:true}));})()`);
+  await eventually(()=>evaluate(`document.querySelectorAll('#trip-rows>tr').length===1`),'The long harbour name must match exactly one card');
+  await evaluate(`(()=>{const search=document.querySelector('#search');search.value='';search.dispatchEvent(new Event('input',{bubbles:true}));})()`);
+  await eventually(()=>evaluate(`document.querySelectorAll('#trip-rows>tr').length===48`),'Clearing search must restore all 48 cards');
+  await evaluate(`GracePreferences.apply({language:'en',display:'normal'},{save:false})`);
+  await eventually(()=>evaluate(`document.querySelector('#trip-rows .log-cell-distance .log-card-label')?.textContent==='Nautical miles'`),'English small-screen metric labels');
+  await evaluate(`GracePreferences.apply({language:'da',display:'normal'},{save:false})`);
+  await eventually(()=>evaluate(`document.querySelector('#trip-rows .log-cell-distance .log-card-label')?.textContent==='Sømil'`),'Danish small-screen metric labels restored');
   await evaluate(`document.querySelector('nav [data-view=stats]').click()`);
   const monthPicker=await evaluate(`(()=>{const card=document.querySelector('#year-stats .stat'),picker=card.querySelector('[data-kpi-month-select]'),b=picker.getBoundingClientRect();picker.value='0';picker.dispatchEvent(new Event('change',{bubbles:true}));const selected=card.querySelector('[data-kpi-month="0"]').getAttribute('aria-pressed')==='true';const details=card.querySelector('details');const opened=details.open&&details.dataset.month==='0';details.open=false;return {height:b.height,width:b.width,selected,opened};})()`);
   assert.ok(monthPicker.height>=43&&monthPicker.width>=43&&monthPicker.selected&&monthPicker.opened,JSON.stringify(monthPicker));
