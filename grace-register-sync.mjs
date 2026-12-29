@@ -11,10 +11,26 @@ export async function registerHash(value){
  return Array.from(new Uint8Array(result),n=>n.toString(16).padStart(2,'0')).join('');
 }
 const chunkId=(key,n)=>key+'--'+String(n).padStart(4,'0');
-export async function encodeRegister(key,value){
+const noteIdPattern=/^[-a-zA-Z0-9_]{1,100}$/;
+function cleanDeletedNoteIds(ids){
+ if(!Array.isArray(ids)||ids.length>20000||ids.some(id=>typeof id!=='string'||!noteIdPattern.test(id))||new Set(ids).size!==ids.length)throw Error('Ugyldige slettemarkeringer for notater.');
+ return [...ids].sort();
+}
+function withoutNoteIds(value,ids){
+ if(value!==null&&!Array.isArray(value))throw Error('Ugyldigt notatregister.');
+ const remaining=(value??[]).filter(note=>!ids.has(note.id));
+ return remaining.length?remaining:null;
+}
+export async function encodeRegister(key,value,deletedNoteIds=[]){
  if(!registerNames.includes(key))throw Error('Ukendt register.');
- if(value===null)return new Map([[key,{deleted:true,payload:''}]]);
- const raw=stable(value),parts=[];
+ const ids=cleanDeletedNoteIds(deletedNoteIds),idSet=new Set(ids);
+ if(ids.length&&key!=='standaloneNotes')throw Error('Slettemarkeringer kan kun bruges til notater.');
+ // Keep the manifest even when the last note is deleted. Older readers can
+ // still decode the empty array; updated clients retain and enforce the IDs.
+ if(value===null&&!ids.length)return new Map([[key,{deleted:true,payload:''}]]);
+ const stored=value??[];
+ if(ids.length&&( !Array.isArray(stored)||stored.some(n=>idSet.has(n.id))))throw Error('Et slettet notat kan ikke gemmes igen.');
+ const raw=stable(stored),parts=[];
  // Avoid splitting UTF-16 surrogate pairs; each part is well below Firestore's
  // document limit even for non-ASCII text.
  for(let start=0;start<raw.length;){
@@ -23,7 +39,11 @@ export async function encodeRegister(key,value){
   parts.push(raw.slice(start,end));start=end;
  }
  if(parts.length>150||bytes(raw)>9*1024*1024)throw Error(registerLabels[key]+' er for stort til sikker synkronisering. Gem en ZIP-sikkerhedskopi.');
- const rows=new Map([[key,{deleted:false,payload:JSON.stringify({version:1,chunks:parts.length,hash:await registerHash(value)})}]]);
+ const manifest={version:1,chunks:parts.length,hash:await registerHash(stored)};
+ if(ids.length){manifest.deletedNoteIds=ids;manifest.deletedNoteIdsHash=await registerHash(ids);}
+ const manifestPayload=JSON.stringify(manifest);
+ if(bytes(manifestPayload)>400000)throw Error('Notatregistret har for mange slettemarkeringer til sikker synkronisering.');
+ const rows=new Map([[key,{deleted:false,payload:manifestPayload}]]);
  parts.forEach((payload,i)=>rows.set(chunkId(key,i),{deleted:false,payload}));
  return rows;
 }
@@ -44,7 +64,14 @@ export async function decodeRegisters(documents,clean){
   const raw=parts.join('');if(bytes(raw)>9*1024*1024)throw Error('Registeret er for stort: '+registerLabels[key]);
   const value=JSON.parse(raw);
   if(value===null||await registerHash(value)!==index.hash)throw Error('Registerets kontrolsum stemmer ikke: '+registerLabels[key]);
-  values.set(key,{value:clean(key,value),time:main.time});
+  let cleaned=clean(key,value),deletedNoteIds=[];
+  if(index.deletedNoteIds!==undefined||index.deletedNoteIdsHash!==undefined){
+   if(key!=='standaloneNotes')throw Error('Uventede slettemarkeringer.');
+   deletedNoteIds=cleanDeletedNoteIds(index.deletedNoteIds);const deletedIds=new Set(deletedNoteIds);
+   if(await registerHash(deletedNoteIds)!==index.deletedNoteIdsHash||!Array.isArray(cleaned)||cleaned.some(note=>deletedIds.has(note.id)))throw Error('Kontrolsum eller indhold for slettede notater stemmer ikke.');
+   if(cleaned.length===0)cleaned=null;
+  }
+  values.set(key,{value:cleaned,time:main.time,...(deletedNoteIds.length?{deletedNoteIds}:{})});
  }
  return values;
 }
@@ -56,6 +83,31 @@ export function planRegister(local,remote,baseline){
  if(local===baseline)return 'pull';
  if(remote===baseline)return 'push';
  return 'conflict';
+}
+// Standalone note conflicts use the existing confirmed local/remote choice
+// protocol, but one stable record ID at a time instead of the entire register.
+function noteMap(value){
+ if(value!==null&&!Array.isArray(value))return null;
+ const map=new Map();
+ for(const note of value??[]){
+  if(!note||typeof note.id!=='string'||!noteIdPattern.test(note.id)||map.has(note.id))return null;
+  map.set(note.id,note);
+ }
+ return map;
+}
+async function planNoteConflict(here,there,rawSig,thereTime,existingIds,choices){
+ const local=noteMap(here),remote=noteMap(there);if(!local||!remote)return null;
+ const deleted=new Set(existingIds),merged=[],conflicts=[];
+ for(const id of new Set([...local.keys(),...remote.keys()])){
+  const a=local.get(id)??null,b=remote.get(id)??null;
+  if(valuesEqual(a,b)){if(a)merged.push(a);continue;}
+  const conflictId='register:standaloneNotes:note:'+id,c=choices.get(conflictId);
+  const side=c&&c.hereSig===rawSig&&c.thereTime===thereTime&&['local','remote'].includes(c.side)?c.side:null;
+  if(!side){conflicts.push({id:conflictId,kind:'register',key:'standaloneNotes',recordId:id,local:a?[a]:null,remote:b?[b]:null,hereSig:rawSig,thereTime});continue;}
+  const selected=side==='local'?a:b;
+  if(selected)merged.push(selected);else deleted.add(id);
+ }
+ return {value:merged.length?merged:null,deletedNoteIds:cleanDeletedNoteIds([...deleted]),conflicts};
 }
 export async function planFull({before,cloud,documents,remoteRegisters,tripBaseline,registerBaseline,uid,choices,tripSignature,planTrip}){
  const local=new Map(before.trips.map(t=>[t.id,t])),deletions=new Map([...before.deletions].filter(([id,r])=>r.uid===uid&&!local.has(id)));
@@ -75,22 +127,41 @@ export async function planFull({before,cloud,documents,remoteRegisters,tripBasel
   result.tripBaseline.set(id,action==='pull'?thereSig:hereSig);
  }
  for(const key of registerNames){
-  const here=before.registers[key]??null,row=remoteRegisters.get(key),there=row?.value??null,hereSig=await registerHash(here),thereSig=row?await registerHash(there):undefined;
+  const rawHere=before.registers[key]??null,row=remoteRegisters.get(key),there=row?.value??null,notes=key==='standaloneNotes';
+  const deleted=new Set(notes?(row?.deletedNoteIds??[]):[]);
+  // A stale local record with an acknowledged cloud deletion is never eligible for upload.
+  const here=notes&&deleted.size?withoutNoteIds(rawHere,deleted):rawHere;
+  const rawSig=await registerHash(rawHere),hereSig=await registerHash(here),thereSig=row?await registerHash(there):undefined;
   if(here===null&&!row&&!registerBaseline.has(key))continue;
   let action=planRegister(hereSig,thereSig,registerBaseline.get(key));
-  const choice=matched('register:'+key,hereSig,row?.time);
-  if(action==='conflict'&&choice)action=choice==='local'?'push':'pull';
-  if(action==='conflict'){result.conflicts.push({id:'register:'+key,kind:'register',key,local:here,remote:there,hereSig,thereTime:row?.time});continue;}
-  if(action==='pull')result.registerUpdates.set(key,there);
-  if(action==='push'){
-   const encoded=await encodeRegister(key,here);
+  const choice=matched('register:'+key,rawSig,row?.time);
+  let desired,markerIds=[...deleted];
+  if(action==='conflict'&&notes){
+   const perNote=await planNoteConflict(here,there,rawSig,row?.time,markerIds,choices);
+   if(perNote){
+    if(perNote.conflicts.length){result.conflicts.push(...perNote.conflicts);continue;}
+    desired=perNote.value;markerIds=perNote.deletedNoteIds;action='merge-notes';
+   }else if(choice)action=choice==='local'?'push':'pull';
+  }else if(action==='conflict'&&choice)action=choice==='local'?'push':'pull';
+  if(action==='conflict'){result.conflicts.push({id:'register:'+key,kind:'register',key,local:here,remote:there,hereSig:rawSig,thereTime:row?.time});continue;}
+  if(action!=='merge-notes')desired=action==='pull'?there:here;
+  // A normal confirmed note removal must also leave a durable marker.
+  if(notes&&action==='push'){
+   const a=noteMap(desired),b=noteMap(there);
+   if(a&&b)markerIds=cleanDeletedNoteIds([...new Set([...markerIds,...[...b.keys()].filter(id=>!a.has(id))])]);
+  }
+  if(!valuesEqual(rawHere,desired))result.registerUpdates.set(key,desired);
+  const desiredSig=await registerHash(desired);
+  const markerChanged=notes&&!valuesEqual(markerIds,[...deleted].sort());
+  if(action==='push'||action==='merge-notes'&&(desiredSig!==thereSig||markerChanged)){
+   const encoded=await encodeRegister(key,desired,markerIds);
    for(const [id,value] of encoded)result.writes.push({collection:'registers',id,...value,time:documents.get(id)?.time});
    // Old trailing chunks are tombstoned, never read through the new manifest.
    for(const [id,old] of documents)if(id.startsWith(key+'--')&&!encoded.has(id)&&!old.deleted)result.writes.push({collection:'registers',id,payload:'',deleted:true,time:old.time});
   }
-  result.registerBaseline.set(key,action==='pull'?thereSig:hereSig);
+  result.registerBaseline.set(key,desiredSig);
  }
- try{prepareConflictPresentation(result.conflicts);}catch{} // Display only; never block synchronization.
+ try{prepareConflictPresentation(result.conflicts);}catch{} // Display only; keep original choices in case enhancement is unavailable.
  return result;
 }
 export function commitBody(writes,root){
@@ -215,7 +286,7 @@ export function compareSyncConflict(conflict,taskName=key=>key){
 export function renderSyncConflictList(container,conflicts,onChoose){
  const doc=container.ownerDocument,node=(tag,text,cls)=>{const el=doc.createElement(tag);if(text!==undefined)el.textContent=text;if(cls)el.className=cls;return el;};
  container.replaceChildren();if(!conflicts.length)return;
- const intro=node('p','Vælg, hvilken version du vil beholde for hver konflikt. Valget erstatter hele den anden version – oplysningerne flettes ikke automatisk. Gem en sikkerhedskopi først.','sync-conflict-intro');
+ const intro=node('p','Vælg, hvilken version du vil beholde. Notatkonflikter afklares ét notat ad gangen; øvrige registervalg erstatter hele den anden version. Ændringer gennemføres, når alle konflikter er afklaret. Gem en sikkerhedskopi først.','sync-conflict-intro');
  container.append(intro);
  function appendPaged(parent,items,render,limit){
   let shown=0;const more=node('button','','button compact sync-conflict-more');more.type='button';
@@ -232,7 +303,8 @@ export function renderSyncConflictList(container,conflicts,onChoose){
   for(const [side,label,count,value] of [['local','Denne enhed',comparison.localCount,c.local],['remote','Online',comparison.remoteCount,c.remote]]){
    const version=node('div',undefined,'sync-conflict-version');version.append(node('strong',label));
    version.append(node('span',c.kind==='register'?count+' '+(count===1?'registrering / gruppe':'registreringer / grupper'):value?'Sejlads registreret':'Sejlads mangler eller er slettet'));
-   const button=node('button',value==null?(side==='local'?'Behold tom lokal version':'Behold tom onlineversion'):(side==='local'?'Behold denne enheds version':'Behold onlineversionen'),'button compact');button.type='button';
+   const deleting=!!c.recordId&&c.key==='standaloneNotes'&&value==null;
+   const button=node('button',deleting?'Slet registrering fra alle enheder':value==null?(side==='local'?'Behold tom lokal version':'Behold tom onlineversion'):(side==='local'?'Behold denne enheds version':'Behold onlineversionen'),'button compact'+(deleting?' danger sync-conflict-delete-note':''));button.type='button';
    button.addEventListener('click',()=>onChoose(c,side));actions.append(button);head.append(version);
   }
   section.append(head);
@@ -253,12 +325,15 @@ export function renderSyncConflictList(container,conflicts,onChoose){
     const renderRow=row=>{const el=node('div',undefined,'sync-conflict-field');el.append(node('strong',row.label));for(const [label,value] of [['Denne enhed',row.local],['Online',row.remote]]){const cell=node('div');cell.append(node('small',label),node('span',value));el.append(cell);}return el;};
     if(!rows.length)fields.append(node('p','Ingen yderligere feltforskelle.','small'));else appendPaged(fields,rows,renderRow,25);
     detail.append(fields);
+
    };
    detail.addEventListener('toggle',show);
-   if(group.side==='changed'&&groups.length===1){detail.open=true;show();}
+   if(groups.length===1&&(group.side==='changed'||c.key==='standaloneNotes')){detail.open=true;show();}
    return detail;
   };
-  appendPaged(list,groups,renderGroup,25);section.append(list,actions);container.append(section);
+  appendPaged(list,groups,renderGroup,25);section.append(list,actions);
+  if(c.recordId&&c.key==='standaloneNotes'&&(c.local===null||c.remote===null))section.append(node('p','Sletningen gælder kun dette notat. Andre enheder skal have den nyeste appversion og synkronisere, før notatet fjernes dér.','small'));
+  container.append(section);
  }
 }
 
@@ -305,3 +380,4 @@ function prepareConflictPresentation(conflicts){
  });
  conflictObserver=observer;observer.observe(root,{childList:true});
 }
+

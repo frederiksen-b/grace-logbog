@@ -110,12 +110,31 @@ const eventually=async (fn,msg,timeout=20000)=>{
   await eventually(conflictFits,'Conflict comparison overflows or has undersized buttons at 320px');
   await evaluate('document.querySelector("#trip-sync-conflicts .sync-conflict-choices button:last-child").click()');
   assert.deepEqual(await evaluate('window.graceTestConflictChoice'),['register:portChanges','remote']);
+  await evaluate(`(async()=>{const {planFull}=await import('/grace-register-sync.mjs?v=20261228-100');
+    const root=document.querySelector('#trip-sync-conflicts'),record={id:'note-test',date:'2026-12-25',type:'maintenance',text:'TETS'};
+    const plan=await planFull({before:{trips:[],deletions:new Map(),registers:{}},cloud:new Map(),documents:new Map(),remoteRegisters:new Map([['standaloneNotes',{value:[record],time:'fake'}]]),tripBaseline:new Map(),registerBaseline:new Map([['standaloneNotes','old']]),uid:'fake',choices:new Map(),tripSignature:async()=>null,planTrip:()=>null});
+    const c=plan.conflicts[0],section=document.createElement('details'),title=document.createElement('summary');title.textContent='Vælg version · Notater';section.append(title);section.open=true;
+    for(const [side,value] of [['local',c.local],['remote',c.remote]]){const row=document.createElement('div'),detail=document.createElement('details'),raw=document.createElement('pre'),button=document.createElement('button');raw.textContent=JSON.stringify(value);detail.append(raw);button.textContent=side;button.addEventListener('click',()=>{window.graceTestConflictChoice=[c.id,side]});row.append(detail,button);section.append(row);}root.replaceChildren(section);
+  })()`);
+  await eventually(()=>evaluate('!!document.querySelector("#trip-sync-conflicts .sync-conflict-delete-note")'),'Per-note deletion missing');
+  assert.equal(await evaluate('document.querySelector(".sync-conflict-delete-note").textContent'),'Slet registrering fra alle enheder');
+  assert.ok(await conflictFits(),'Delete control overflows at 320px');
+  await evaluate('document.querySelector(".sync-conflict-delete-note").click()');
+  assert.deepEqual(await evaluate('window.graceTestConflictChoice'),['register:standaloneNotes:note:note-test','local']);
   await evaluate('document.querySelector("#trip-sync-conflicts").replaceChildren();delete window.graceTestConflictChoice;document.querySelector("nav [data-view=log]").click()');
   console.log('PASS real Chromium: readable conflicts at 320px, 390px and desktop; safe text rendering and explicit choice');
   await call('Emulation.setDeviceMetricsOverride',{width:320,height:740,deviceScaleFactor:1,mobile:true});
   await checkBanner('Logbook at 320px');
+  const appSource=fs.readFileSync(path.join(root,'grace-app.js'),'utf8'),gaugeSource=appSource.slice(appSource.indexOf('function renderSpeedGauge('),appSource.indexOf('function tripAverageSpeed('));
+  const instrument=await evaluate(`(()=>{const el=(tag,cls='',text)=>{const n=document.createElement(tag);n.className=cls;if(text!==undefined)n.textContent=text;return n;},fmt=(n,max=1)=>Number.isFinite(n)?n.toLocaleString('da-DK',{maximumFractionDigits:max}):'–';${gaugeSource}const host=document.createElement('div');host.className='speed-gauge';host.style.width='min(240px,100%)';document.body.append(host);renderSpeedGauge(host,2.54,6.3,6.6);const dial=host.querySelector('svg'),labels=[...dial.querySelectorAll('.speed-dial-label')].map(e=>e.textContent),pointers=[...dial.querySelectorAll('[data-speed-value]')].map(e=>Number(e.dataset.speedValue)),rect=dial.getBoundingClientRect(),fit=rect.width<=host.clientWidth,value=dial.querySelector('.speed-dial-value').textContent;renderSpeedGauge(host,null,14.2,17);const range=[...host.querySelectorAll('.speed-dial-label')].at(-1).textContent,missing=host.querySelectorAll('[data-speed-value]').length;host.remove();return {labels,pointers,fit,value,range,missing};})()`);
+  assert.deepEqual(instrument.labels,['0','2','4','6','8','10']);
+  assert.deepEqual(instrument.pointers,[6.6,6.3,2.54]);assert.ok(instrument.fit);assert.equal(instrument.value,'2,54');assert.equal(instrument.range,'20');assert.equal(instrument.missing,2);
+  console.log('PASS graduated speedometer with three original readings, automatic scale and no invented missing value');
   await call('Emulation.setDeviceMetricsOverride',{width:1440,height:900,deviceScaleFactor:1,mobile:false});
   await checkBanner('Logbook at 1440px');
+  const aligned=await evaluate(`(()=>{const host=document.createElement('div');host.className='analysis-wind-metrics';host.style.width='1200px';for(const count of [4,5]){const group=document.createElement('div'),grid=document.createElement('div');group.className='analysis-wind-metric-group';grid.className='analysis-kpis';for(let i=0;i<count;i++){const card=document.createElement('div');card.className='analysis-kpi';card.textContent='Card';grid.append(card);}group.append(grid);host.append(group);}document.body.append(host);const rows=[...host.querySelectorAll('.analysis-kpis')].map(grid=>[...grid.children].map(c=>{const r=c.getBoundingClientRect();return {left:r.left,width:r.width};}));host.remove();return rows;})()`);
+  for(let i=1;i<=2;i++){assert.ok(Math.abs(aligned[0].at(-i).left-aligned[1].at(-i).left)<1);assert.ok(Math.abs(aligned[0].at(-i).width-aligned[1].at(-i).width)<1);assert.ok(aligned[0].at(-i).width>aligned[0][0].width);}
+  console.log('PASS broader equal-width wind comparison cards aligned across rows');
   // The actual browser must preserve select values and local records when changing UI language.
   await evaluate('document.querySelector("nav [data-view=help]").click()');
   await eventually(()=>evaluate('document.querySelector("#update-latest").textContent==="'+version+'"'),'Latest release metadata missing');
@@ -476,6 +495,8 @@ const eventually=async (fn,msg,timeout=20000)=>{
   assert.ok(await evaluate('!document.querySelector(".cockpit-chart-explanation").open'),'Chart explanation must default closed');
   assert.ok(await evaluate('(()=>{const ticks=[...document.querySelectorAll("#cockpit-wind-chart-svg [data-weather-y]")].map(e=>Number(e.dataset.weatherY));return ticks.length>4&&ticks.every((v,i)=>v===i)})()'),'Wind chart ticks must be 1 m/s apart');
   assert.ok(await evaluate('(()=>{const q=s=>[...document.querySelectorAll("#cockpit-wind-chart-svg "+s)],ticks=q("[data-weather-y]").map(e=>Number(e.getAttribute("y"))-4),ys=[...q("rect[data-weather-kind=forecast]").map(e=>Number(e.getAttribute("y"))+3),...q("circle[data-weather-kind=measurement]").map(e=>Number(e.getAttribute("cy"))),...q("[data-alarm-limit]").map(e=>Number(e.getAttribute("y1")))];return ys.length>0&&Math.min(...ys)>=ticks.at(-1)+Math.abs(ticks.at(-2)-ticks.at(-1))-.01})()'),'Wind chart must leave at least one full m/s above its highest value');
+  assert.ok(await evaluate('(()=>{const lines=[...document.querySelectorAll("#cockpit-wind-chart-svg line[stroke-opacity], #cockpit-wind-chart-svg line[data-alarm-limit]")],swatches=[...document.querySelectorAll("#cockpit-wind-chart-sources .cockpit-chart-solid")];return lines.length>0&&lines.every(e=>!e.hasAttribute("stroke-dasharray"))&&swatches.length>0&&swatches.every(e=>getComputedStyle(e).borderTopStyle==="solid")})()'),'Forecast and alarm lines must be solid in chart and legend');
+  assert.ok(await evaluate('(()=>{const q=s=>[...document.querySelectorAll("#cockpit-wind-chart-svg "+s)],labels=q("[data-wind-class]"),ticks=q("[data-weather-y]");return labels.length>3&&new Set(labels.map(e=>e.dataset.windClass)).size===labels.length&&labels.every(e=>{const tick=ticks.find(t=>t.getAttribute("y")===e.getAttribute("y"));return tick&&GraceLog.windClass(Number(tick.dataset.weatherY)).label===e.textContent;})})()'),'Show Danish Beaufort names once per class alongside 1 m/s tick marks');
   assert.match(await evaluate('document.querySelector("#cockpit-wind-chart-sources").textContent'),/MåltHentet/);
   assert.ok(await evaluate('document.querySelector(".cockpit-legend-cell[data-label=Hentet]:not([data-empty])")!==null'),'Forecast retrieval date must be visible');
 
@@ -543,7 +564,7 @@ const eventually=async (fn,msg,timeout=20000)=>{
   await evaluate(`(()=>{window.alarmSpeed=4;window.visibilityValue=800;window.fogCode=0;window.visCalls=0;const original=window.fetch;window.fetch=async(input,init)=>{const response=await original(input,init);if(!String(input).startsWith('https://api.open-meteo.com/v1/forecast?'))return response;window.visCalls++;const json=await response.json();json.hourly_units.visibility='m';json.hourly.visibility=json.hourly.time.map(()=>window.visibilityValue);json.hourly.weather_code=json.hourly.time.map(()=>window.fogCode);return new Response(JSON.stringify(json));};document.querySelector('#cockpit-forecast-btn').click();document.querySelector('#cockpit-weather-now').click();})()`);
   await eventually(()=>evaluate('!document.querySelector("#cockpit-weather-now").disabled && document.querySelector("#cockpit-wind-alarm-dialog").open'),'Low visibility alarm');
   assert.equal(await evaluate('document.querySelector("#cockpit-wind-alarm-rows").dataset.alertMode'),'automatic');
-  assert.equal(await evaluate('getComputedStyle(document.querySelector("#cockpit-wind-alarm-rows")).backgroundColor'),'rgb(252, 233, 229)');
+  assert.equal(await evaluate('getComputedStyle(document.querySelector("#cockpit-wind-alarm-rows")).backgroundColor'),'rgb(255, 237, 171)');
   assert.match(await evaluate('document.querySelector("#cockpit-wind-alarm-title").textContent'),/lav sigtbarhed/);
   assert.match(await evaluate('document.querySelector("#cockpit-wind-alarm-rows").textContent'),/800 m/);
   assert.ok(await evaluate('document.querySelector("#cockpit-forecast-table [data-visibility-warning]")!==null'));
@@ -587,7 +608,7 @@ const eventually=async (fn,msg,timeout=20000)=>{
   assert.match(await evaluate('document.querySelector("#cockpit-wind-alarm-summary").textContent'),/2 aktive alarmer/);
 
   await evaluate(`(()=>{document.querySelector('#cockpit-wind-alarm-dismiss').click();document.querySelector('#cockpit-forecast-close').click();const sel=document.querySelector('#cockpit-wind-chart-metric');sel.value='wind';sel.dispatchEvent(new Event('change',{bubbles:true}));})()`);
-  console.log('PASS visibility thresholds, fog codes, forced green/red/unknown alarms, and threshold chart lines');
+  console.log('PASS visibility thresholds, fog codes, forced green/yellow/unknown alarms, and threshold chart lines');
   await call('Emulation.setDeviceMetricsOverride',{width:390,height:844,deviceScaleFactor:1,mobile:true});
   await evaluate(`(()=>{const q=s=>document.querySelector(s);q('#cockpit-log').click();if(q('#sidebar-toggle').getAttribute('aria-expanded')==='true')q('#sidebar-toggle').click();window.scrollTo(0,800);})()`);
   await eventually(()=>evaluate(`(()=>{const b=document.querySelector('#mobile-sailing-nav'),r=b.getBoundingClientRect();return !b.hidden&&r.width>0&&r.top>=0&&r.bottom<=innerHeight&&r.right<=innerWidth+1;})()`),'Active voyage shortcut must remain in the visible collapsed mobile header');
@@ -752,3 +773,4 @@ const eventually=async (fn,msg,timeout=20000)=>{
   try{fs.rmSync(profile,{recursive:true,force:true});}catch{}
  }
 })().catch(err=>{console.error(err);process.exitCode=1;});
+
