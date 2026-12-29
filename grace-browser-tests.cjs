@@ -438,14 +438,18 @@ const eventually=async (fn,msg,timeout=20000)=>{
       const outside=panels.filter(e=>{const r=e.getBoundingClientRect();return r.left<rect.left-2||r.right>rect.right+2;}).map(e=>e.id||e.className);
       const targets=[...host.querySelectorAll('.stage3-period-picker select,.log-cell-actions button,.annual-kpi-details>summary,.graph-series-controls label,.own-wind-controls label')].filter(visible);
       const small=targets.filter(e=>{const r=e.getBoundingClientRect();return r.width<43||r.height<43;}).map(e=>e.className||e.tagName);
-      results.push({v,mode,outside,small,viewport:document.documentElement.scrollWidth<=document.documentElement.clientWidth+2});
+      const w=document.documentElement.clientWidth,sw=document.documentElement.scrollWidth,viewport=sw<=w+2;
+      const escaped=viewport?[]:[...document.querySelectorAll('body *')].filter(e=>{if(!visible(e)||e.closest('[hidden],svg,canvas,script,style'))return false;const r=e.getBoundingClientRect();if(r.right<=w+2)return false;for(let p=e.parentElement;p&&p!==document.body;p=p.parentElement){const x=getComputedStyle(p);if(['auto','scroll','hidden','clip'].includes(x.overflowX)&&p.getBoundingClientRect().right<=w+2)return false;}return true;}).slice(0,12).map(e=>({node:e.tagName,id:e.id,cls:String(e.className).slice(0,100),right:Math.round(e.getBoundingClientRect().right),width:Math.round(e.getBoundingClientRect().width)}));
+      results.push({v,mode,outside,small,viewport,w,sw,escaped});
      }
     }
     document.documentElement.dataset.display=old;return results;
    })()`);
    responsiveStage3.push(...check.map(c=>({...c,width,height})));
   }
-  for(const c of responsiveStage3)assert.ok(c.viewport&&!c.outside.length&&!c.small.length,'Stage 3 layout: '+JSON.stringify(c));
+  const stage3Failures=responsiveStage3.filter(c=>!c.viewport||c.outside.length||c.small.length);
+  for(const c of stage3Failures)console.log('STAGE3 layout failure '+JSON.stringify(c));
+  assert.equal(stage3Failures.length,0,'Stage 3 layout: '+stage3Failures.length+' failed combinations (see individual diagnostics above)');
   await call('Emulation.setDeviceMetricsOverride',{width:390,height:844,deviceScaleFactor:1,mobile:true});
   const pickerSelection=await evaluate(`(()=>{const section=document.querySelector('#view-analysis .hourly-error-panel'),picker=section.querySelector('.stage3-period-picker select');picker.value='0';picker.dispatchEvent(new Event('change',{bubbles:true}));const selected=section.querySelector('.hourly-error-hour').getAttribute('aria-pressed')==='true'&&document.querySelector('.analysis-hourly-kpis').textContent.includes('Valgt time:');picker.value='';picker.dispatchEvent(new Event('change',{bubbles:true}));return selected&&!section.querySelector('.hourly-error-hour[aria-pressed=true]');})()`);
   assert.ok(pickerSelection,'Touch hour selection must share the exact same comparison detail as chart interaction');

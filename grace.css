@@ -2472,3 +2472,19 @@ button.forecast-reference::before{width:18px;height:0;border-top:2px dashed var(
 @container logpage (max-width:340px){#log-stats{grid-template-columns:minmax(0,1fr)}}
 #view-stats .annual-forecast-chart-scroll,#view-analysis .hourly-error-scroll{overflow-y:hidden}
 #view-stats .annual-range-popup{max-height:calc(100% - 8px);overflow-y:auto}
+/* The available width can be substantially smaller than the tablet screen
+   when the navigation is expanded. Let the individual panels reflow too. */
+#view-log .fuel-overview{grid-template-columns:repeat(auto-fit,minmax(min(100%,14rem),1fr))}
+#view-log .fuel-overview:has(#latest-fuel-panel[hidden]){grid-template-columns:repeat(auto-fit,minmax(min(100%,14rem),1fr))}
+#view-log .fuel-overview .fuel-audit{min-width:0;max-width:100%}
+#view-log .fuel-overview .fuel-audit summary,#view-log .log-wind-guide summary{white-space:normal;overflow-wrap:anywhere}
+#view-log .fuel-line{grid-template-columns:minmax(0,1fr);justify-content:stretch;overflow-wrap:anywhere}
+#view-log .fuel-line :is(#latest-fuel-meter,.fuel-meter){min-width:0;max-width:100%}
+#view-log .log-trip-top .buttons,#view-log .panorama-actions .top-actions{min-width:0;max-width:100%;flex-wrap:wrap}
+#view-log .log-sort-picker>summary{white-space:normal;overflow-wrap:anywhere;min-width:0}
+#view-log .tablewrap{min-width:0;max-width:100%}
+#view-log .trips .wind-combined{min-width:0;max-width:100%}
+#view-log .trips .wind-combined .wind-pair-row{min-width:0}
+#view-analysis .stage3-wind-reading strong{white-space:normal}
+#view-analysis .analysis-legend,#view-analysis .graph-series-controls{min-width:0;overflow-wrap:anywhere}
+#view-stats .annual-kpi-details,#view-stats .stat .value{min-width:0;max-width:100%}
