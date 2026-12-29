@@ -130,6 +130,24 @@ const GraceDmi=(()=>{
    const direction=mean?directions.find(f=>f.properties?.stationId===mean.x.stationId&&f.properties?.parameterId==='wind_dir'&&Date.parse(f.properties.observed)===mean.at&&Number.isFinite(f.properties.value)&&f.properties.value>=0&&f.properties.value<=360)?.properties.value??null:null;
    return {speed:w?.value??null,direction,stationId:w?.stationId??null,stationName:w?.stationName??null,distanceKm:w?.distanceKm??null,observedAt:w?.observedAt??null,fetchedAt:w?.fetchedAt??null,gust:g,meanReason};
  }
+ // Retrieve only missing slots from an identified station, in bounded
+ // day-sized requests (at most 145 ten-minute observations per request).
+ async function observeWindSeries(group,parameter,signal){
+   const {station,slots}=group,step=parameter==='wind_speed'?600000:3600000,max=parameter==='wind_speed'?100:150;
+   if(!['wind_speed','wind_gust_always_past1h'].includes(parameter)||!station?.stationId||!slots?.length)return [];
+   const wanted=new Set(slots),first=Math.min(...slots),last=Math.max(...slots),found=new Map();
+   for(let from=first;from<=last;from+=86400000){
+     const until=Math.min(last,from+86400000-step);
+     if(!slots.some(t=>t>=from&&t<=until))continue;
+     const features=await query('observation',{stationId:station.stationId,parameterId:parameter,datetime:new Date(from).toISOString()+'/'+new Date(until).toISOString(),limit:'1000'},signal);
+     for(const f of features){
+       const x=f.properties??{},at=Date.parse(x.observed);
+       if(x.stationId!==station.stationId||x.parameterId!==parameter||!wanted.has(at)||at<from||at>until||!Number.isFinite(x.value)||x.value<0||x.value>max)continue;
+       found.set(at,{value:x.value,stationId:station.stationId,stationName:station.stationName,distanceKm:station.distanceKm,observedAt:x.observed,fetchedAt:new Date().toISOString()});
+     }
+   }
+   return [...found.values()].sort((a,b)=>Date.parse(a.observedAt)-Date.parse(b.observedAt));
+ }
  // Compare two sea-level readings exactly three hours apart from one station.
  async function observePressureTendency(pos,signal,t=Date.now()){
    const dy=40/111,dx=40/(111*Math.cos(pos.lat*Math.PI/180));
@@ -214,7 +232,7 @@ const GraceDmi=(()=>{
    }
    return null;
  }
- return {defaultPosition,km,select,danishTime,localTime,observe,observeCurrentWind,observePressureTendency,windHistory,classifyWeather,stationCatalogueName};
+ return {defaultPosition,km,select,danishTime,localTime,observe,observeCurrentWind,observeWindSeries,observePressureTendency,windHistory,classifyWeather,stationCatalogueName};
 })();
 
 const GraceWave=(()=>{
