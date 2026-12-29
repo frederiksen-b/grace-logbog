@@ -260,6 +260,12 @@ Kilder og videre læsning|Sources and further reading
 Udskriv vejledningen|Print guide
 Om appen → Indstillinger|About the app → Settings
 Aktuel GPS-position|Current GPS position
+Min position|My position
+Blå prik: din aktuelle GPS-position|Blue dot: your current GPS position
+Din GPS-position er uden for kortudsnittet.|Your GPS position is outside the visible map.
+Henter GPS-position …|Retrieving GPS position …
+GPS-position ikke tilgængelig. Tryk Min position for at prøve igen.|GPS position unavailable. Tap My position to try again.
+Tillad placering i browseren for at vise din position.|Allow location in your browser to show your position.
 Opdatér position|Refresh position
 Indtast position manuelt|Enter position manually
 Breddegrad|Latitude
