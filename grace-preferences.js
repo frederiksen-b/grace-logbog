@@ -179,6 +179,7 @@ Detaljekort|Detailed map
 Vælg position på kort|Select position on map
 Vis også historiske stationer|Also show historical stations
 Kun vindmålestationer|Wind stations only
+Motortimer divideret med registreret tid undervejs for sejladser med begge tider. Tid undervejs kan omfatte ophold.|Engine hours divided by recorded time underway for voyages with both readings. Time underway may include stops.
 Hent igen|Retrieve again
 Opret sted|Create place
 Stedets navn *|Place name *
@@ -1430,6 +1431,9 @@ Delvist skyet|Partly cloudy
   [/^Afgang: (.+)$/,(m,v)=>'Departure: '+v],
  ];
  const dynamicPatterns=[
+  [/^([\d,.]+) % af samlet sejltid$/,(m,v)=>v+'% of total time underway'],
+  [/^([\d,.]+) % af sammenlignelig sejltid \((\d+)\/(\d+) sejladser\)$/,(m,v,n,t)=>v+'% of comparable time underway ('+n+'/'+t+' voyages)'],
+
   [/^Henter vejrudsigt for (.+)…$/,(m,name)=>'Retrieving forecast for '+name+'…'],
   [/^(\d+) af 8 timer med både vind og vindstød\. Manglende værdier vises med –\.$/,(m,n)=>n+' of 8 hours have both wind and gust data. Missing values are shown as –.'],
   [/^(\d+) (sejlads|sejladser) i logbogen$/,(m,n,k)=>n+' '+(k==='sejlads'?'voyage':'voyages')+' in the logbook'],
