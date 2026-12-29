@@ -555,7 +555,6 @@ dialog{border:none;border-radius:16px;padding:0;width:min(760px,calc(100vw - 24p
 .analysis-observation-list{display:grid;grid-template-columns:repeat(2,minmax(0,27rem));column-gap:24px;margin:0}.analysis-own-observations{grid-auto-flow:row dense}.analysis-own-observations .analysis-own-wind-row{grid-column:1}
 .extra-wind-head{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-top:12px;padding-top:12px;border-top:1px solid var(--line)}
 .extra-wind-rows{display:grid;gap:10px}.extra-wind-row{border:1px solid var(--line);border-radius:8px;padding:12px;display:grid;gap:10px;background:var(--night-surface-fff,#fff)}.extra-wind-row .form-grid{margin:0}.extra-wind-row .extra-wind-remove{justify-self:end}.extra-wind-time-field{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1fr);gap:6px;min-width:0}.extra-wind-time-field input[type="datetime-local"]{width:100%;max-width:100%;min-width:0}.extra-wind-time-field .button{justify-self:start;white-space:normal}
-.analysis-observation-time{background:var(--night-surface-edf5f2,#edf5f2);padding:8px 10px;border-radius:6px;margin-top:8px}.analysis-observation-time dt{font-weight:600;color:var(--night-text-245b4b,#245b4b)}
 .analysis-dot-key{width:12px;height:12px;flex:0 0 12px;border:2px solid #287b65;border-radius:50%;background:#287b65}.analysis-dot-key.gust{background:transparent}
 .own-graph-readout{font-weight:600;color:var(--night-text-245b4b,#245b4b);margin:4px 0;min-height:1.25em}
 
@@ -2112,6 +2111,7 @@ button.forecast-reference::before{width:18px;height:0;border-top:2px dashed var(
 #cockpit-wind-alarm-rows[data-alert-status="clear"]{background:#e5f4e7;color:#195c35;border-color:#76aa82}
 #cockpit-wind-alarm-rows[data-alert-status="unknown"]{background:#fff1d9;color:#79541c;border-color:#c5a15e}
 #cockpit-wind-alarm-rows[data-alert-status="exceeded"]{background:#fce9e5;color:#8e2924;border-color:#c87e77}
+#cockpit-wind-alarm-rows[data-alert-status="exceeded"][data-alert-mode="manual"]{background:#ffedab;color:#59420d;border-color:#c49c38}
 #cockpit-wind-alarm-rows[data-alert-status] table{color:inherit}
 #settings-visibility-alert{max-width:28rem}
 
