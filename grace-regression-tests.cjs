@@ -33,6 +33,15 @@ if(process.argv.includes('--clock')){
  assert.match(G.windMasterdata.find(x=>x.key==='peak').da,/foregående 60 minutter/);
  assert.match(G.windMasterdata.find(x=>x.key==='forecastMean').da,/ikke et gennemsnit/);
  assert.equal((h.match(/data-wind-masterdata>/g)||[]).length,3);
+ const alarmRowContext={GraceLog:G,routeDisplayName:v=>v,unit1:(v,u)=>v+' '+u,GraceDmi:{localTime:v=>v}};vm.createContext(alarmRowContext);
+ vm.runInContext(block('function windAlarmSource(', 'async function sendPhoneWindAlarm('),alarmRowContext);
+ for(const place of ['Aktuel GPS-position','Holbæk Marina']){
+  const row=alarmRowContext.windAlarmRow({source:'forecast',place,at:0,value:9,limit:7});
+  assert.equal(row.source,G.windLabels.forecastMean+' · '+place);assert.ok(!row.value.includes(place));
+ }
+ assert.equal(alarmRowContext.windAlarmSource('forecast',null),G.windLabels.forecastMean+' · lokalt opslag');
+ assert.equal(alarmRowContext.windAlarmSource('departure','Holbæk Marina'),G.windLabels.forecastMean+' · ved afgang');
+ assert.equal(alarmRowContext.windAlarmSource('measured','Teststation'),G.windLabels.current);
  assert.equal(G.windLabels.peak,'DMI-måling · 10-min middelvind (maks.)');
  assert.equal(G.windLabels.forecastMean,'DMI-vejrudsigt · middelvind');
  assert.equal(G.windLabels.ownWind,'Grace · sand vindhastighed');
