@@ -2424,6 +2424,7 @@ function drawPortMap(list=shownPorts){
  portStationPins=stations.map(([key,group])=>({key,active:group.active,x:x(group.lon),y:y(group.lat)}))
   .filter(pin=>pin.x>=0&&pin.x<=w&&pin.y>=0&&pin.y<=h)
   .sort((a,b)=>Number(a.key===portStationSelected)-Number(b.key===portStationSelected)||Number(a.active)-Number(b.active));
+ canvas.dataset.portMarkers=String(portPins.length);canvas.dataset.stationMarkers=String(portStationPins.length);
  for(const pin of portStationPins){
   const chosen=pin.key===portStationSelected,r=(chosen?7:4.5)*pixelScale;
   c.beginPath();c.moveTo(pin.x,pin.y-r);c.lineTo(pin.x+r,pin.y);c.lineTo(pin.x,pin.y+r);c.lineTo(pin.x-r,pin.y);c.closePath();

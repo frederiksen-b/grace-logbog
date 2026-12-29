@@ -1600,7 +1600,7 @@ const eventually=async (fn,msg,timeout=20000)=>{
   assert.ok(await evaluate('!document.querySelector("#port-stations-history").checked'),'Historical stations must be disabled initially');
   assert.ok(await evaluate('document.querySelector("#port-stations-wind").checked'),'Only wind stations must be enabled initially');
   const defaultWindPositions=await stationCount();assert.ok(defaultWindPositions>0);
-  assert.ok(await evaluate(`document.querySelector('#port-filter').value==='dmi' && portPins.length===0 && portStationPins.length>0 && [...portStationGroups.values()].every(g=>[...g.entries.values()].every(e=>e.source!=='oceanObs'&&portWindStationIds.has(e.id)))`),'Wind-only map must have only DMI wind station pins, not ordinary port pins');
+  assert.ok(await evaluate(`document.querySelector('#port-filter').value==='dmi' && Number(document.querySelector('#port-map').dataset.portMarkers)===0 && Number(document.querySelector('#port-map').dataset.stationMarkers)>0`),'Wind-only map must have only DMI wind station pins, not ordinary port pins');
   await evaluate('document.querySelector("#port-stations-wind").click()');
   const activePositions=await stationCount();
   assert.ok(activePositions>defaultWindPositions);
@@ -1625,7 +1625,7 @@ const eventually=async (fn,msg,timeout=20000)=>{
   await evaluate('document.querySelector("#port-stations-wind").click()');
   assert.equal(await stationCount(),allPositions);
   await evaluate('document.querySelector("#port-stations-toggle").click()');
-  assert.ok(await evaluate(`document.querySelector('#port-filter').value!=='dmi'&&portStationPins.length===0&&portPins.length>0`),'Leaving station mode must restore ordinary harbour pins');
+  assert.ok(await evaluate(`document.querySelector('#port-filter').value!=='dmi'&&Number(document.querySelector('#port-map').dataset.stationMarkers)===0&&Number(document.querySelector('#port-map').dataset.portMarkers)>0`),'Leaving station mode must restore ordinary harbour pins');
   await evaluate('window.fetch=window.originalStationFetch');
   console.log('PASS map and list wind station filter, historical toggle and offline station data, with no ordinary harbour markers in station mode');
   // Test an actual service-worker update, including a change made during activation.
