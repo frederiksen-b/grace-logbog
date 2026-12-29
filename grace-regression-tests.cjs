@@ -32,7 +32,7 @@ if(process.argv.includes('--clock')){
  for(const item of G.windMasterdata)assert.ok(item.official&&item.da&&item.en&&item.labelEn);
  assert.match(G.windMasterdata.find(x=>x.key==='peak').da,/foregående 60 minutter/);
  assert.match(G.windMasterdata.find(x=>x.key==='forecastMean').da,/ikke et gennemsnit/);
- assert.equal((h.match(/data-wind-masterdata>/g)||[]).length,3);
+ assert.equal((h.match(/data-wind-masterdata>/g)||[]).length,4);
  const alarmRowContext={GraceLog:G,routeDisplayName:v=>v,unit1:(v,u)=>v+' '+u,GraceDmi:{localTime:v=>v}};vm.createContext(alarmRowContext);
  vm.runInContext(block('function windAlarmSource(', 'async function sendPhoneWindAlarm('),alarmRowContext);
  for(const place of ['Aktuel GPS-position','Holbæk Marina']){
@@ -207,7 +207,9 @@ if(process.argv.includes('--clock')){
 
  assert.equal(G.clean({id:'wind-data',from:'Testhavn',to:'Testhavn',depart:d,arrive:a,createdAt:new Date(now).toISOString(),updatedAt:new Date(now).toISOString(),underwayDmiWind:readings},{imported:true}).underwayDmiWind[0].stationId,'A');
  assert.equal(G.validKpiPreferences({mae:'Afvigelse i gennemsnit'}),true);assert.equal(G.validKpiPreferences({wrong:'x'}),false);assert.equal(G.validKpiPreferences({measured:'#123456'},true),true);assert.equal(G.validKpiPreferences({measured:'url()'},true),false);
- assert.equal(G.kpiLabel('mae',{kpiTerms:{mae:'Mit KPI-navn'}}),'Mit KPI-navn');
+ assert.equal(G.kpiLabel('mae',{kpiTerms:{mae:'Mit KPI-navn'}}),'Gns. absolut afvigelse');
+ assert.equal(G.kpiLabel('boatMax',{kpiTerms:{boatMax:'Mit KPI-navn'}}),'Mit KPI-navn');
+ for(const key of G.fixedWindKpiKeys)assert.equal(G.kpiLabel(key,{kpiTerms:{[key]:'Gammelt navn'}}),G.kpiCatalog[key].label);
  assert.equal(G.kpiLabel('mae'),'Gns. absolut afvigelse');
  assert.deepEqual(Array.from(G.filterTrips([{...trip,id:'a',distance:1},{...trip,id:'b',distance:9},{...trip,id:'c',distance:null}],{sort:'distance'}),t=>t.id),['b','a','c']);
  console.log('PASS personal wind thresholds, stale and missing data, DMI measurement preservation, semantic preferences and descending distance');

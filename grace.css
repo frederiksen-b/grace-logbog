@@ -2255,3 +2255,40 @@ button.forecast-reference::before{width:18px;height:0;border-top:2px dashed var(
  .wind-masterdata-table tbody td{margin-top:5px}
  .wind-masterdata-table .wind-masterdata-official{color:var(--muted);font-size:.92em}
 }
+
+/* About: readable sections, a compact introduction, and a single scroll surface. */
+#view-help:not([hidden]){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;align-items:start}
+#view-help>:not(#about-updates):not(#about-getting-started){grid-column:1/-1}
+#view-help>.guide-card{margin:0;min-width:0;padding:clamp(16px,2.4vw,27px);border-radius:14px}
+#view-help>.guide-card>h2{font-size:clamp(1.15rem,1.4vw,1.35rem);margin-bottom:10px}
+#view-help .about-hero{min-height:166px;margin:0}
+#view-help .about-hero-copy{padding:24px clamp(18px,3vw,34px);max-width:640px}
+#view-help .about-hero-copy h1{font-size:clamp(1.6rem,2.6vw,2.15rem);margin-bottom:5px}
+#view-help .about-section-nav{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:0}
+#view-help .about-section-nav .button{min-height:44px;font-weight:600;white-space:normal;flex:0 1 auto}
+#view-help :is(#about-menu-settings,#about-wind-masterdata,#about-updates,#about-guide,#about-technical){scroll-margin-top:12px}
+#view-help .settings-subsection{padding:18px 0 4px;margin:12px 0 0;border-top:1px solid var(--line)}
+#view-help .settings-subsection h3,#view-help .about-form-group h3{font-size:1.04rem;color:var(--heading);margin:0 0 12px}
+#view-help .about-form-group{padding:18px 0 3px;margin-top:18px;border-top:1px solid var(--line);min-width:0}
+#view-help .about-heading-row{display:flex;align-items:baseline;justify-content:space-between;gap:8px;flex-wrap:wrap}
+#view-help .about-heading-row .button{margin:0;align-self:center}
+#view-help .about-heading-row h3{margin:0 0 8px}
+#view-help .wind-color-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:12px;margin:14px 0;align-items:start}
+#view-help .wind-color-group{border:1px solid var(--line);border-radius:10px;overflow:hidden;min-width:0;background:var(--white)}
+#view-help .wind-color-group h4{font-size:.92rem;color:var(--heading);margin:0;padding:12px;background:var(--bg)}
+#view-help .wind-color-row{display:grid;grid-template-columns:minmax(0,1fr) 48px;align-items:center;gap:10px;min-height:54px;padding:8px 12px;border-top:1px solid var(--line)}
+#view-help .wind-color-row label{font-size:.9rem;line-height:1.35;overflow-wrap:anywhere;margin:0}
+#view-help .wind-color-row input[type=color]{width:48px;height:40px;padding:3px;cursor:pointer}
+#view-help .about-other-kpis{margin:14px 0 4px}
+#view-help .about-reference .wind-masterdata-guide{margin:10px 0}
+#view-help .about-reference .wind-masterdata-table{font-size:.9rem}
+#view-help .wind-derived-table thead th:first-child{width:37%}
+#view-help .wind-derived-table thead th:nth-child(2){width:auto}
+#view-help .about-reference .wind-masterdata-table tbody tr:last-child :is(th,td){border-bottom:0}
+#view-help .about-reference .wind-masterdata-links{margin-bottom:0}
+#view-help .about-section-nav .button:focus-visible,#view-help .wind-color-row input:focus-visible{outline:2px solid var(--blue);outline-offset:3px}
+#view-help #about-getting-started .guide-steps{margin-bottom:0}
+#view-help .settings-save-bar{margin-top:0}
+@media(max-width:850px){#view-help:not([hidden]){grid-template-columns:minmax(0,1fr)}#view-help>.guide-card{grid-column:1/-1}}
+@media(max-width:540px){#view-help:not([hidden]){gap:12px}#view-help .about-hero{min-height:156px}#view-help .about-section-nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}#view-help .about-section-nav .button{font-size:.85rem;padding:8px;text-align:center}#view-help .about-section-nav .button:last-child{grid-column:1/-1}#view-help .wind-color-grid{grid-template-columns:minmax(0,1fr)}}
+@media print{#view-help .about-section-nav,#view-help .settings-save-bar{display:none}#view-help:not([hidden]){display:block}}

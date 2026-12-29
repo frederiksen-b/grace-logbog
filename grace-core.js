@@ -334,7 +334,7 @@ const GraceLog = (() => {
   ]);
   // Keep the existing public name for DMI consumers; the registry contains all eight base labels.
   const dmiWindLabels=windLabels;
-  const fixedWindKpiKeys=Object.freeze(['dmiHourMax','dmiMean','dmiGust','dmiPeak','forecastPeakMean','ownWind','ownGust']);
+  const fixedWindKpiKeys=Object.freeze(['measured','forecast','own','mean','gust','dmiHourMax','dmiMean','dmiGust','dmiPeak','forecastPeakMean','ownWind','ownGust','deviation','mae','bias','maxDeviation','over','under']);
   const kpiCatalog={
     deviation:{label:'Vejrudsigtens afvigelse',definition:'DMI-vejrudsigt minus DMI-måling. Enkeltvis, time for time.'},
     mae:{label:'Gns. absolut afvigelse',definition:'Gennemsnit af de absolutte forskelle. Over- og undervurderinger ophæver ikke hinanden.',color:'#a86a1d'},
