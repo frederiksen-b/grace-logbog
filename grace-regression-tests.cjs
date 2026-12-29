@@ -141,6 +141,13 @@ if(process.argv.includes('--clock')){
   }
  }
  assert.match(vm.runInContext("alarmPeriod(Date.parse('2026-12-31T21:15:00Z'),Date.parse('2027-01-01T00:15:00Z'))",alarmRowContext),/31\. dec kl\. 22[.:]15–1\. jan kl\. 01[.:]15/);
+ const timestampEl=(tag,cls='',text='')=>({tag,cls,text,children:[],append(...children){this.children.push(...children);},get textContent(){return this.text+this.children.map(c=>typeof c==='string'?c:c.textContent).join('');}});
+ const timestampCtx={Intl,el:timestampEl,document:{createTextNode:s=>s},bilingualElement:(tag,cls,da,en)=>Object.assign(timestampEl(tag,cls,da),{en})};vm.createContext(timestampCtx);
+ vm.runInContext(block('const forecastClock=','function alarmTextNode(')+block('function startWindTimestamp(','function renderCurrentWind('),timestampCtx);
+ const stampHost=timestampEl('div');timestampCtx.startWindTimestamp(stampHost,Date.parse('2026-12-29T23:20Z'));timestampCtx.startWindTimestamp(stampHost,Date.parse('2026-12-29T23:00Z'),true);timestampCtx.startWindTimestamp(stampHost,Date.parse('2026-12-30T00:00Z'),true);
+ assert.match(stampHost.children[0].textContent,/^Målt 30\. dec kl\. 00[.:]20$/);assert.match(stampHost.children[1].textContent,/^29\. dec kl\. 23[.:]00 – 30\. dec kl\. 00[.:]00$/);assert.match(stampHost.children[2].textContent,/^30\. dec kl\. 00[.:]00 – 01[.:]00$/);assert.equal(stampHost.children[1].children.filter(c=>c.cls==='alarm-token').length,2);
+ console.log('PASS compact start weather date and time groups across midnight and same date');
+
  assert.equal(G.windLabels.peak,'DMI-måling · 10-min middelvind (maks.)');
  assert.equal(G.windLabels.forecastMean,'DMI-vejrudsigt · middelvind');
  assert.equal(G.windLabels.ownWind,'Grace · sand vindhastighed');
