@@ -9,7 +9,7 @@
 <link rel="manifest" href="./app.webmanifest">
 <link rel="apple-touch-icon" href="./ikon-192.png">
 <meta name="theme-color" content="#082e46">
-<link rel="stylesheet" href="./grace.css?v=20261229-023">
+<link rel="stylesheet" href="./grace.css?v=20261229-024">
 </head>
 <body>
 <div class="shell" id="app-shell">
@@ -39,7 +39,7 @@
     <button type="button" data-view="data"><span class="nav-icon" aria-hidden="true">⇩</span><span id="backup-nav-alert" class="backup-nav-alert" aria-label="Sikkerhedskopi anbefales" title="Sikkerhedskopi anbefales" hidden>!</span><span class="nav-label">Sikkerhedskopiering</span></button>
     <button type="button" data-view="help"><span class="nav-icon" aria-hidden="true">ⓘ</span> <span class="nav-label">Om appen</span></button>
   </nav>
-  <button type="button" class="sidefoot" id="sidebar-update" title="Søg efter en opdatering"><strong id="sidebar-companion" data-app-name>Grace Companion</strong><span class="offline"><span>Version <span id="app-version">3.9.47</span></span></span></button>
+  <button type="button" class="sidefoot" id="sidebar-update" title="Søg efter en opdatering"><strong id="sidebar-companion" data-app-name>Grace Companion</strong><span class="offline"><span>Version <span id="app-version">3.9.48</span></span></span></button>
 </aside>
 <main>
   <div id="storage-warning" class="notice error" role="alert" hidden></div>
@@ -53,28 +53,20 @@
           <div class="cockpit-kpi"><span class="small">Tid siden afgang</span><strong id="cockpit-duration">–</strong></div>
           <div class="cockpit-kpi"><span class="small">Personer ombord</span><strong id="cockpit-crew">–</strong></div>
         </div></div>
-      <div class="cockpit-actions">
-        <div class="cockpit-action-group">
-          <button type="button" class="button" id="cockpit-wind-add">＋ Tilføj måling</button>
-          <button type="button" class="button" id="cockpit-forecast-btn" aria-controls="cockpit-forecast-panel" aria-expanded="false">Vis vejrudsigt</button>
-          <button type="button" class="button" id="cockpit-trim">Trimguide</button>
-        </div>
-        <div class="cockpit-action-group">
-          <button type="button" class="button" id="cockpit-point-add">＋ Sted undervejs</button>
-          <button type="button" class="button" id="cockpit-note-add">＋ Notater</button>
-          <button type="button" class="button cockpit-emergency" id="cockpit-safety">Nødkommunikation</button>
-        </div>
-      </div>
       <section class="panel cockpit-wind-chart" id="cockpit-wind-chart" aria-labelledby="cockpit-wind-chart-title">
         <div class="panel-top"><h2 id="cockpit-wind-chart-title">Vind og sigtbarhed under sejladsen</h2><div class="cockpit-wind-chart-options"><select id="cockpit-wind-chart-horizon" aria-label="Vis timer frem"><option value="8" selected>8 timer frem</option><option value="12">12 timer frem</option><option value="24">24 timer frem</option></select><select id="cockpit-wind-chart-metric" aria-label="Vindparameter"><option value="wind" data-kpi-term="mean">Middelvind</option><option value="gust" data-kpi-term="gust">Vindstød</option><option value="visibility">Sigtbarhed</option></select></div></div>
         <div class="cockpit-weather-auto-controls"><div class="cockpit-weather-auto-label"><label class="checkline"><input type="checkbox" id="cockpit-weather-auto" checked> Automatisk GPS og vejrdata</label><span id="cockpit-weather-last-update">Senest opdateret: –</span></div><button type="button" class="button compact" id="cockpit-weather-now">Opdatér nu</button></div>
         <p id="cockpit-weather-auto-status" class="small" role="status"></p>
-        <div class="cockpit-phone-alarm"><button type="button" class="button compact" id="cockpit-alarm-test">Tjek alarmer nu</button><button type="button" class="button compact" id="cockpit-alarm-clear">Vis inden for grænserne</button><button type="button" class="button compact" id="cockpit-phone-alarm-enable" hidden>Aktivér telefonnotifikationer</button><span id="cockpit-phone-alarm-status" class="small" role="status"></span></div>
+        <div class="cockpit-phone-alarm"><button type="button" class="button compact" id="cockpit-alarm-test"><span data-en="Check alerts now">Tjek alarmer nu</span><strong id="cockpit-alert-count" class="alarm-count">–</strong></button><button type="button" class="button compact" id="cockpit-alarm-clear"><span data-en="Show within limits">Vis inden for grænserne</span><strong id="cockpit-clear-count" class="alarm-count">–</strong></button><button type="button" class="button compact" id="cockpit-phone-alarm-enable" hidden>Aktivér telefonnotifikationer</button><span id="cockpit-phone-alarm-status" class="small" role="status"></span></div><p id="cockpit-alarm-missing" class="small cockpit-alarm-feedback" role="status"></p><p id="cockpit-alarm-change" class="small cockpit-alarm-feedback" role="status" hidden></p>
         <svg id="cockpit-wind-chart-svg" role="img"></svg>
         <details id="cockpit-chart-sources-details" class="cockpit-chart-sources"><summary>Kilder og alarmgrænser</summary><div id="cockpit-wind-chart-sources" class="small"></div></details>
         <details class="cockpit-chart-explanation info-box small"><summary>Om grafen og alarmopdateringerne</summary><p>Åbne firkanter viser prognosen ved afgang, åbne ruder den opdaterede prognose; fyldte cirkler viser stationsmålinger, ikke vinden ombord. DMI-modellen via Open-Meteo opdateres hver 3. time med timeværdier. DMI-måling · 10-min middelvind og DMI-måling · vindstød (time-maks.) frigives normalt henholdsvis hvert 10. minut og hver time; forsinkelse kan forekomme. Nye GPS-positioner kan ændre prognoseværdier mellem modelopdateringer. Afgangsprognosen overskrives ikke. Ved automatisk opdatering hentes GPS, DMI-målinger og lokal vejrudsigt hvert 10. minut, mens sejladsen er aktiv og appen synlig, samt når du vender tilbage til Sejlads i gang eller appen igen bliver synlig. Prognosealarmer gælder de næste 8 timer, uanset grafens tidsinterval. Telefonalarmer kan ikke garanteres, når telefonen er låst eller appen er i baggrunden.</p><p data-en="Air pressure alert: a fall of at least 3.6 hPa in 3 hours (very rapid above 6.0 hPa), based on the Met Office marine glossary. Forecast: rolling three-hour windows in the next 8 hours. Observations: two readings from the same DMI station, exactly 3 hours apart. Not an onboard barometer reading or a guarantee of safe weather.">Lufttryksalarm: Fald på mindst 3,6 hPa på 3 timer (meget hurtigt over 6,0 hPa), efter Met Office's maritime skala. Vejrudsigt: 3-timers intervaller i de næste 8 timer. Måling: Samme DMI-station med præcis 3 timers mellemrum. Ikke bådens eget barometer eller en garanti for sikre vejrforhold.</p></details>
         <details id="cockpit-wind-masterdata" class="info-box wind-masterdata-guide"><summary data-en="Wind master data · meaning">Masterdata for vind · betydning</summary><div data-wind-masterdata></div></details>
       </section>
+      <div class="cockpit-actions" aria-label="Handlinger under sejlads">
+        <div class="cockpit-quick-actions"><button type="button" class="button primary" id="cockpit-wind-add">＋ Tilføj måling</button><button type="button" class="button primary" id="cockpit-point-add">＋ Sted undervejs</button></div>
+        <div class="cockpit-secondary-actions"><button type="button" class="button" id="cockpit-forecast-btn" aria-controls="cockpit-forecast-panel" aria-expanded="false">Vis vejrudsigt</button><button type="button" class="button" id="cockpit-trim">Trimguide</button><button type="button" class="button" id="cockpit-note-add">＋ Notater</button><button type="button" class="button cockpit-emergency" id="cockpit-safety">Nødkommunikation</button></div>
+      </div>
       <section class="panel cockpit-forecast" id="cockpit-forecast-panel" aria-labelledby="cockpit-forecast-title" hidden>
         <div class="panel-top"><div class="cockpit-forecast-heading"><h2 id="cockpit-forecast-title" tabindex="-1">Vejrudsigt under sejlads</h2><span id="cockpit-forecast-last-update">Senest opdateret: –</span></div><button type="button" class="button compact" id="cockpit-forecast-close" data-en="Hide forecast">Skjul vejrudsigt</button></div>
         <div class="cockpit-forecast-controls">
@@ -805,7 +797,7 @@
     </article>
     <article class="panel guide-card" id="about-updates">
       <h2 class="guide-icon-heading"><span class="guide-icon" aria-hidden="true">↻︎</span>Appopdateringer</h2>
-      <dl class="release-info"><div><dt  data-en="Installed version">Installeret version</dt><dd id="update-installed">3.9.47</dd></div><div><dt  data-en="Latest available version">Seneste tilgængelige version</dt><dd id="update-latest">Søg efter opdatering</dd></div><div><dt  data-en="Release date">Udgivelsesdato</dt><dd id="update-release-date">29.12.2026</dd></div></dl><button type="button" class="button" id="app-update-check">Søg efter opdatering</button>
+      <dl class="release-info"><div><dt  data-en="Installed version">Installeret version</dt><dd id="update-installed">3.9.48</dd></div><div><dt  data-en="Latest available version">Seneste tilgængelige version</dt><dd id="update-latest">Søg efter opdatering</dd></div><div><dt  data-en="Release date">Udgivelsesdato</dt><dd id="update-release-date">29.12.2026</dd></div></dl><button type="button" class="button" id="app-update-check">Søg efter opdatering</button>
       <button type="button" class="button primary" id="app-update-apply" hidden>Opdatér nu</button>
       <p class="small" id="app-update-status" role="status" hidden></p>
     </article>
@@ -893,7 +885,7 @@ service cloud.firestore {
 <dialog class="app-dialog" id="gpx-dialog" aria-labelledby="gpx-title"><div class="modal-head"><h2 id="gpx-title" data-en="Import GPX track">Importér GPX-spor</h2></div><div class="modal-body"><p id="gpx-result" role="status" style="white-space:pre-line"></p><p class="small" data-en="Distance is calculated from trackpoints, without joining separate segments. Review the route and times before saving. Port names and maximum speed are not inferred.">Distance beregnes ud fra sporpunkterne uden at forbinde separate segmenter. Kontrollér rute og tider før gemning. Havne og maksimal fart udledes ikke automatisk.</p></div><div class="modal-foot"><button type="button" class="button" id="gpx-cancel">Annuller</button><button type="button" class="button primary" id="gpx-apply" data-en="Use in new voyage" disabled>Brug i ny sejlads</button></div></dialog>
 <dialog class="app-dialog" id="cockpit-wind-alarm-dialog" aria-labelledby="cockpit-wind-alarm-title">
   <div class="modal-head"><h2 id="cockpit-wind-alarm-title">Vindgrænse overskredet</h2></div>
-  <div class="modal-body"><div class="start-wind-alert wind-limit-exceeded" id="cockpit-wind-alarm-rows" data-alert-status="exceeded"></div><p class="small" id="cockpit-wind-alarm-summary" role="status" hidden></p><p class="small">Dine personlige vejrgrænser · ikke en vurdering af, om sejladsen er sikker.</p></div>
+  <div class="modal-body"><div class="start-wind-alert wind-limit-exceeded" id="cockpit-wind-alarm-rows" data-alert-status="exceeded"></div><div id="cockpit-wind-alarm-missing" class="alarm-missing-panel" hidden></div><p class="small" id="cockpit-wind-alarm-summary" role="status" hidden></p><p class="small">Dine personlige vejrgrænser · ikke en vurdering af, om sejladsen er sikker.</p></div>
   <div class="modal-foot"><button type="button" class="button primary" id="cockpit-wind-alarm-dismiss">Kvittér alarm</button></div>
 </dialog>
 <dialog class="app-dialog" id="trip-dialog" aria-labelledby="form-title">
@@ -943,14 +935,14 @@ service cloud.firestore {
               <div id="start-current-wind" class="start-current-wind" role="status" hidden></div>
               <div id="start-forecast-wind" class="start-forecast-wind" role="status" hidden></div>
             </div>
-            <div id="start-wind-history" class="start-wind-history" aria-live="polite" hidden></div>
-          </div>
-          <div id="forecast-scroll" class="forecast-scroll" hidden tabindex="0" aria-label="Vejrudsigt time for time, kan rulles vandret"><table id="forecast-table" class="forecast-table" aria-label="Lokal modelbaseret vejrudsigt time for time"></table></div>
+            </div><details id="departure-forecast-detail" class="info-box"><summary data-en="Hourly forecast and historical comparison">Timeudsigt og historisk sammenligning</summary><div id="start-wind-history" class="start-wind-history" aria-live="polite" hidden></div>
+          
+          <div id="forecast-scroll" class="forecast-scroll" hidden tabindex="0" aria-label="Vejrudsigt time for time, kan rulles vandret"><table id="forecast-table" class="forecast-table" aria-label="Lokal modelbaseret vejrudsigt time for time"></table></div></details>
           <div class="forecast-foot"><div id="forecast-source" class="forecast-source"></div><button id="forecast-refresh" type="button" class="button compact">Opdatér</button></div>
-          <p class="forecast-safety">Lokal vejrudsigt ved afgangshavnen – ikke for hele sejlruten. Vindstød og nedbør gælder timen frem til det viste klokkeslæt. Tjek også <a href="https://www.dmi.dk/farvandsudsigter" target="_blank" rel="noopener noreferrer">DMI’s farvandsudsigter</a> og varsler. <a href="https://forecast.predictwind.com/table/" target="_blank" rel="noopener noreferrer">Åbn PredictWind</a> <span id="predictwind-context"></span></p>
+          <details class="info-box"><summary data-en="About the forecast">Om vejrudsigten</summary><p class="forecast-safety">Lokal vejrudsigt ved afgangshavnen – ikke for hele sejlruten. Vindstød og nedbør gælder timen frem til det viste klokkeslæt. Tjek også <a href="https://www.dmi.dk/farvandsudsigter" target="_blank" rel="noopener noreferrer">DMI’s farvandsudsigter</a> og varsler. <a href="https://forecast.predictwind.com/table/" target="_blank" rel="noopener noreferrer">Åbn PredictWind</a> <span id="predictwind-context"></span></p></details>
         </div>
       </details>
-      <section id="start-safety" class="panel" hidden><h3>Varsler og sejladsområde</h3><p id="start-lightning" role="status">Afventer søgning efter registrerede lyn.</p><p class="small">Søgningen efter registrerede lyn bruger din aktuelle position, hvis den er tilgængelig nær afgangshavnen. Ellers bruges den valgte havns koordinater. Det viser registrerede lyn, ikke tordenvejrets bevægelsesretning.</p><p id="start-marine-check" class="small"></p><div class="buttons"><a class="button compact" href="https://www.dmi.dk/varsler" target="_blank" rel="noopener noreferrer">Se aktuelle varsler hos DMI</a><a class="button compact" href="https://www.dmi.dk/farvandsudsigter" target="_blank" rel="noopener noreferrer">DMI’s farvandsudsigter</a><a class="button compact" href="https://app.fcoo.dk/ifm-maps/index.html#domain=denmark&amp;zoom=8.75&amp;lat=55.868&amp;lon=11.216&amp;overlays=Navigation%20and%20Safety.Firing%20Areas%20and%20Warnings" target="_blank" rel="noopener noreferrer">FCOO · Skydeområder og varsler</a><a class="button compact" href="https://nautiskinformation.soefartsstyrelsen.dk/index.html#/messages/map" target="_blank" rel="noopener noreferrer">Nautiske varsler</a><a id="start-bredetved" class="button compact" href="https://www.forsvaret.dk/da/oevelsesaktiviteter/region-sjaelland/bredetved-skydeterran-og-skydebaner/" target="_blank" rel="noopener noreferrer">Bredetved · skydeøvelser</a></div></section>
+      <section id="start-safety" class="panel" hidden><h3>Varsler og sejladsområde</h3><p id="start-lightning" role="status">Afventer søgning efter registrerede lyn.</p><p class="small" id="start-marine-check"></p><details class="info-box"><summary data-en="About warnings and sailing area">Om varsler og sejladsområde</summary><p class="small">Søgningen efter registrerede lyn bruger din aktuelle position, hvis den er tilgængelig nær afgangshavnen. Ellers bruges den valgte havns koordinater. Det viser registrerede lyn, ikke tordenvejrets bevægelsesretning.</p><p id="start-marine-check" class="small"></p><div class="buttons"><a class="button compact" href="https://www.dmi.dk/varsler" target="_blank" rel="noopener noreferrer">Se aktuelle varsler hos DMI</a><a class="button compact" href="https://www.dmi.dk/farvandsudsigter" target="_blank" rel="noopener noreferrer">DMI’s farvandsudsigter</a><a class="button compact" href="https://app.fcoo.dk/ifm-maps/index.html#domain=denmark&amp;zoom=8.75&amp;lat=55.868&amp;lon=11.216&amp;overlays=Navigation%20and%20Safety.Firing%20Areas%20and%20Warnings" target="_blank" rel="noopener noreferrer">FCOO · Skydeområder og varsler</a><a class="button compact" href="https://nautiskinformation.soefartsstyrelsen.dk/index.html#/messages/map" target="_blank" rel="noopener noreferrer">Nautiske varsler</a><a id="start-bredetved" class="button compact" href="https://www.forsvaret.dk/da/oevelsesaktiviteter/region-sjaelland/bredetved-skydeterran-og-skydebaner/" target="_blank" rel="noopener noreferrer">Bredetved · skydeøvelser</a></div></details></section>
       <section class="form-section" id="trip-motor-section"><h3>Distance og motor</h3>
         <div class="form-grid three distance-motor-grid">
           <div class="field trip-distance"><label for="distance">Distance (sømil)</label><input id="distance" name="distance" type="text" data-number-field min="0" max="50000" step="any" inputmode="decimal" enterkeyhint="next"></div>
@@ -1146,13 +1138,13 @@ service cloud.firestore {
       <div class="field"><label for="quick-wind-at">Måletidspunkt (valgfrit)</label><div class="own-wind-time"><input id="quick-wind-at" type="datetime-local"><button type="button" class="button compact" id="quick-wind-now">Nu</button><button type="button" class="button compact" id="quick-wind-clear">Ryd</button><button type="button" class="button compact" id="quick-wind-copy" title="Kopiér dato og tid fra forrige måling" disabled>Kopiér forrige</button></div></div>
       <details class="recent-places" id="quick-wind-recent-place" hidden><summary>Senest anvendte steder</summary><div class="recent-list"></div></details>
     </div>
-    <div class="field"><label for="quick-wind-speed">Grace · sand vindhastighed</label><input id="quick-wind-speed" type="text" data-number-field min="0" max="200" step="any" inputmode="decimal"></div>
-    <div class="field"><label for="quick-wind-gust">Grace · højeste egne vindstød (m/s)</label><input id="quick-wind-gust" type="text" data-number-field min="0" max="150" step="any" inputmode="decimal"></div>
-    <div class="field"><label for="quick-wind-unit">Enhed på instrumentet</label><select id="quick-wind-unit"><option value="ms">m/s</option><option value="kn">knob</option></select></div>
+    <div class="field full"><h3 data-en="Wind">Vind</h3></div><div class="field"><label for="quick-wind-speed">Grace · sand vindhastighed</label><input id="quick-wind-speed" type="text" data-number-field min="0" max="200" step="any" inputmode="decimal"></div>
+    <div class="field"><label for="quick-wind-unit">Enhed på instrumentet</label><select id="quick-wind-unit"><option value="ms">m/s</option><option value="kn">knob</option></select></div><div class="field"><label for="quick-wind-gust">Grace · højeste egne vindstød (m/s)</label><input id="quick-wind-gust" type="text" data-number-field min="0" max="150" step="any" inputmode="decimal"></div>
+    
     <div class="field"><label for="quick-wind-direction">Vindretning (vind fra)</label><select id="quick-wind-direction"><option value="">Ikke angivet</option><option>N</option><option>NØ</option><option>Ø</option><option>SØ</option><option>S</option><option>SV</option><option>V</option><option>NV</option><option>Skiftende</option></select></div>
-    <div class="field"><label for="quick-wind-pressure">Lufttryk (hPa)</label><input id="quick-wind-pressure" type="text" data-number-field min="800" max="1100" step="any" inputmode="decimal"></div>
+    <div class="field full"><h3 data-en="Pressure and boat speed">Lufttryk og bådens fart</h3></div><div class="field"><label for="quick-wind-pressure">Lufttryk (hPa)</label><input id="quick-wind-pressure" type="text" data-number-field min="800" max="1100" step="any" inputmode="decimal"></div>
     <div class="field"><label for="quick-boat-speed">Bådens fart (kn)</label><input id="quick-boat-speed" type="text" data-number-field min="0" max="100" step="any" inputmode="decimal"><span class="help">Kan aflæses manuelt i Skippo.</span></div>
-  </div><p class="small">Indtast én eller flere egne målinger. Sted og tidspunkt gælder alle værdier i registreringen. Uden måletidspunkt registreres fartværdien som sejladsens maksimum.</p><p id="quick-wind-error" class="notice error" role="alert" hidden></p></div>
+  </div><details class="info-box"><summary data-en="About your observations">Om egne målinger</summary><p class="small">Indtast én eller flere egne målinger. Sted og tidspunkt gælder alle værdier i registreringen. Uden måletidspunkt registreres fartværdien som sejladsens maksimum.</p></details><p id="quick-wind-error" class="notice error" role="alert" hidden></p></div>
   <div class="modal-foot"><button type="button" class="button" id="quick-wind-cancel">Annuller</button><button type="submit" class="button primary">Gem observation</button></div></form>
 </dialog>
 <dialog class="app-dialog" id="cockpit-entry-dialog" aria-labelledby="cockpit-entry-title"><form class="app-dialog-form" id="cockpit-entry-form"><div class="modal-head"><h2 id="cockpit-entry-title"></h2><button type="button" class="button ghost close" id="cockpit-entry-close" aria-label="Luk">×</button></div><div class="modal-body"><div class="cockpit-point-fields place-time-row" id="cockpit-point-fields"><div class="field obs-place-field point-place-field" id="cockpit-entry-place-field"><label for="cockpit-entry-place">Sted (navn og/eller position)</label><input id="cockpit-entry-place" maxlength="160" autocomplete="off" placeholder="Søg eller indtast sted"><div id="cockpit-place-options" class="port-options" hidden></div><div class="port-tools"><button type="button" class="button compact" id="cockpit-use-gps">Brug min position</button><button type="button" class="button compact" id="cockpit-clear-gps" hidden>Fjern GPS-position</button></div><p class="port-hint" id="cockpit-position-status" role="status"></p><details id="cockpit-recent-point" class="recent-places" hidden><summary>Senest anvendte steder undervejs</summary><div class="recent-list"></div></details></div><div class="field" id="cockpit-entry-time-field"><label for="cockpit-entry-time">Dato og klokkeslæt</label><input id="cockpit-entry-time" type="datetime-local" required></div></div><div class="field" id="cockpit-entry-note-field"><label for="cockpit-entry-note">Logbogsnotat</label><textarea id="cockpit-entry-note" maxlength="15000" rows="5"></textarea><label class="checkline"><input id="cockpit-entry-followup" type="checkbox"> Følg op senere</label><label for="cockpit-entry-maintenance">Tekniske observationer / opgaver</label><textarea id="cockpit-entry-maintenance" maxlength="15000" rows="5"></textarea><label class="checkline"><input id="cockpit-maintenance-followup" type="checkbox"> Følg op senere</label></div><p id="cockpit-entry-error" class="notice error" hidden role="alert"></p></div><div class="modal-foot"><button type="button" class="button" id="cockpit-entry-cancel">Annuller</button><button type="submit" class="button primary">Gem</button></div></form></dialog>
@@ -1170,22 +1162,22 @@ service cloud.firestore {
   <form method="dialog" class="modal-foot"><button type="submit" class="button primary" autofocus>OK</button></form>
 </dialog>
 <dialog class="app-dialog" id="settings-unsaved-dialog" aria-labelledby="settings-unsaved-title"><div class="modal-head"><h2 id="settings-unsaved-title" data-en="Unsaved settings">Ikke-gemte indstillinger</h2></div><div class="modal-body settings-unsaved-body"><p data-en="You have changed one or more settings. Would you like to save them before leaving?">Du har ændret en eller flere indstillinger. Vil du gemme dem, inden du forlader siden?</p></div><div class="modal-foot settings-unsaved-actions"><button type="button" class="button primary" id="settings-save-leave" data-en="Save and continue">Gem og fortsæt</button><button type="button" class="button" id="settings-discard-leave" data-en="Continue without saving">Fortsæt uden at gemme</button><button type="button" class="button" id="settings-stay" data-en="Stay in settings">Bliv i Indstillinger</button></div></dialog>
-<script src="./grace-preferences.js?v=20261229-023"></script>
-<script id="vessel-identity" src="./vessel-identity.js?v=20261229-023"></script>
-<script id="grace-core" src="./grace-core.js?v=20261229-023"></script>
-<script id="grace-dmi" src="./grace-dmi.js?v=20261229-023"></script>
-<script id="grace-ports" src="./grace-ports.js?v=20261229-023"></script>
-<script src="./grace-storage.js?v=20261229-023"></script>
-<script src="./grace-map-data.js?v=20261229-023"></script>
-<script src="./grace-gpx.js?v=20261229-023"></script>
-<script src="./grace-local-work.js?v=20261229-023"></script>
-<script src="./grace-insights.js?v=20261229-023"></script>
-<script src="./grace-maintenance.js?v=20261229-023"></script>
-<script src="./grace-primary.js?v=20261229-023"></script>
-<script id="grace-app" src="./grace-app.js?v=20261229-023"></script>
-<script id="grace-trim" src="./grace-trim.js?v=20261229-023"></script>
-<script id="grace-calendar" src="./grace-calendar.js?v=20261229-023"></script>
-<script src="./webapp.js?v=20261229-023" defer></script>
-<script type="module" src="./trip-sync.mjs?v=20261229-023"></script>
+<script src="./grace-preferences.js?v=20261229-024"></script>
+<script id="vessel-identity" src="./vessel-identity.js?v=20261229-024"></script>
+<script id="grace-core" src="./grace-core.js?v=20261229-024"></script>
+<script id="grace-dmi" src="./grace-dmi.js?v=20261229-024"></script>
+<script id="grace-ports" src="./grace-ports.js?v=20261229-024"></script>
+<script src="./grace-storage.js?v=20261229-024"></script>
+<script src="./grace-map-data.js?v=20261229-024"></script>
+<script src="./grace-gpx.js?v=20261229-024"></script>
+<script src="./grace-local-work.js?v=20261229-024"></script>
+<script src="./grace-insights.js?v=20261229-024"></script>
+<script src="./grace-maintenance.js?v=20261229-024"></script>
+<script src="./grace-primary.js?v=20261229-024"></script>
+<script id="grace-app" src="./grace-app.js?v=20261229-024"></script>
+<script id="grace-trim" src="./grace-trim.js?v=20261229-024"></script>
+<script id="grace-calendar" src="./grace-calendar.js?v=20261229-024"></script>
+<script src="./webapp.js?v=20261229-024" defer></script>
+<script type="module" src="./trip-sync.mjs?v=20261229-024"></script>
 </body>
 </html>
