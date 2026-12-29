@@ -23,7 +23,7 @@ const server=http.createServer((req,res)=>{
  }
  fs.createReadStream(file).pipe(res);
 });
-const drillServer=http.createServer(server.listeners("request")[0]),sleepServer=http.createServer(server.listeners("request")[0]);
+const drillServer=http.createServer(server.listeners("request")[0]),sleepServer=http.createServer(server.listeners("request")[0]),stationServer=http.createServer(server.listeners("request")[0]);
 const eventually=async (fn,msg,timeout=20000)=>{
  const deadline=Date.now()+timeout;
  let error;
@@ -1118,17 +1118,18 @@ const eventually=async (fn,msg,timeout=20000)=>{
   console.log('PASS common settings save, pending edit warning, stay, discard, validation before writes, save and continue, mobile sticky action');
   await evaluate(`(()=>{window.gpsWeatherCalls=0;window.stationWeatherCalls=0;window.pressureDrop=0;GraceDmi.observePressureTendency=async()=>{const at=Date.now()-1000;return {stationId:"A",stationName:"Teststation",distanceKm:5,from:{at:at-10800000,pressure:1015},to:{at,pressure:1015-window.pressureDrop}};};Object.defineProperty(navigator,'geolocation',{configurable:true,value:{getCurrentPosition(ok){window.gpsWeatherCalls++;ok({timestamp:Date.now(),coords:{latitude:55.72,longitude:11.76}});}}});const stamp=new Date(Date.now()-1000).toISOString();GraceDmi.observeCurrentWind=async()=>{window.stationWeatherCalls++;return {speed:4.7,observedAt:stamp,stationName:'Teststation',stationId:'A',distanceKm:5,direction:180,gust:{value:8.6,observedAt:new Date(Math.floor(Date.now()/3600000)*3600000).toISOString(),stationName:'Teststation',stationId:'A',distanceKm:5}};};document.querySelector('#quick-trip-btn').click();})()`);
   await eventually(()=>evaluate('!document.querySelector("#forecast-refresh").disabled && document.querySelector("#start-current-wind").textContent.includes("4,7 m/s") && document.querySelector("#start-forecast-wind").textContent.includes("6,0 m/s")'),'Live cockpit fixture did not load');
-  assert.equal(await evaluate('document.querySelector("#start-current-wind .current-gust-value strong").textContent'),'8,6 m/s');
-  assert.equal(await evaluate('document.querySelector("#start-current-wind .current-gust-title").textContent'),'DMI-måling · vindstød (time-maks.)');
-  assert.equal(await evaluate('document.querySelectorAll("#start-current-wind .start-weather-place").length'),1,'Same station must be shown once');
+  assert.equal(await evaluate('document.querySelector("#start-current-gust .current-gust-value strong").textContent'),'8,6 m/s');
+  assert.equal(await evaluate('document.querySelector("#start-current-gust .current-gust-title").textContent'),'DMI-måling · vindstød (time-maks.)');
+  assert.equal(await evaluate('document.querySelectorAll("#start-current-wind .start-weather-place, #start-current-gust .start-weather-place").length'),1,'Same station must be shown once');
   assert.match(await evaluate('document.querySelector("#start-current-wind .start-weather-place").textContent'),/Teststation · 5 km væk/);
   assert.match(await evaluate('document.querySelector("#start-forecast-wind .start-weather-place").textContent'),/ · næste 8 timer/);
   await evaluate(`(()=>{const lookup=GraceDmi.observeCurrentWind;window.startWindLookup=lookup;GraceDmi.observeCurrentWind=async(...args)=>{const w=await lookup(...args);return {...w,gust:{...w.gust,stationId:'B',stationName:'Anden station',distanceKm:8}};};document.querySelector('#forecast-refresh').click();})()`);
-  await eventually(()=>evaluate('!document.querySelector("#forecast-refresh").disabled && document.querySelectorAll("#start-current-wind .start-weather-place").length===2'),'Different measurement sources must remain visible');
+  await eventually(()=>evaluate('!document.querySelector("#forecast-refresh").disabled && document.querySelectorAll("#start-current-wind .start-weather-place, #start-current-gust .start-weather-place").length===2'),'Different measurement sources must remain visible');
   await evaluate('GraceDmi.observeCurrentWind=window.startWindLookup;document.querySelector("#forecast-refresh").click()');
-  await eventually(()=>evaluate('!document.querySelector("#forecast-refresh").disabled && document.querySelectorAll("#start-current-wind .start-weather-place").length===1'),'Original station fixture must be restored');
+  await eventually(()=>evaluate('!document.querySelector("#forecast-refresh").disabled && document.querySelectorAll("#start-current-wind .start-weather-place, #start-current-gust .start-weather-place").length===1'),'Original station fixture must be restored');
 
-  assert.equal(await evaluate('getComputedStyle(document.querySelector("#start-current-wind .current-gust-value strong")).fontSize'),await evaluate('getComputedStyle(document.querySelector("#start-current-wind .current-wind-value strong")).fontSize'));
+  assert.equal(await evaluate('getComputedStyle(document.querySelector("#start-current-gust .current-gust-value strong")).fontSize'),await evaluate('getComputedStyle(document.querySelector("#start-current-wind .current-wind-value strong")).fontSize'));
+  assert.ok(await evaluate(`(()=>{const mean=document.querySelector('#start-current-wind'),forecast=document.querySelector('#start-forecast-wind'),gust=document.querySelector('#start-current-gust'),r=el=>el.getBoundingClientRect(),m=r(mean),f=r(forecast),g=r(gust);return mean.parentElement===forecast.parentElement&&f.top>=m.bottom-1&&(g.left>m.left+20?Math.abs(g.top-m.top)<3:g.top>=f.bottom-1);})()`),'Keep current and forecast mean wind together; gust next to them on wider screens or below on phones');
 
   await evaluate('document.querySelector("#trip-save").click()');
   await eventually(()=>evaluate('!document.querySelector("#trip-dialog").open && !document.querySelector("#view-sailing").hidden'),'Live cockpit fixture did not start');
@@ -1140,9 +1141,6 @@ const eventually=async (fn,msg,timeout=20000)=>{
   assert.equal(await evaluate('document.querySelector("#cockpit-wind-chart-horizon").value'),'8');
   assert.ok(await evaluate(`(()=>{const ticks=[...document.querySelectorAll('#cockpit-wind-chart-svg [data-weather-hour]')];return ticks.length>=2&&ticks.every(t=>Number(t.dataset.weatherHour)%3600000===0&&t.textContent.endsWith(':00'));})()`),'Cockpit x-axis must display whole hours');
   await evaluate(`(()=>{const field=document.querySelector('#cockpit-wind-chart-metric');field.value='gust';field.dispatchEvent(new Event('change',{bubbles:true}));})()`);
-  const simultaneous=await evaluate(`(()=>{const t=activeQuickTrip(),at=new Date(Date.now()-600000).toISOString(),a={stationId:'A',stationName:'Station A',distanceKm:5,value:4.8,observedAt:at,fetchedAt:at},b={...a,stationId:'B',stationName:'Station B',value:5.8},select=document.querySelector('#cockpit-wind-chart-metric'),old=select.value;select.value='wind';renderCockpitWindChart({...t,departureWeather:{...a,speed:a.value},underwayDmiWind:[b],manualMeasurements:[]});const root=document.querySelector('#cockpit-wind-chart-svg'),nodes=[...root.querySelectorAll('circle[data-station-id]')],detail=document.querySelector('.cockpit-simultaneous-stations');const distinct=nodes.map(n=>[n.dataset.stationId,n.dataset.weatherOrigin,n.getAttribute('cx')]),text=detail?.textContent;renderCockpitWindChart({...t,departureWeather:{...a,speed:a.value},underwayDmiWind:[a],manualMeasurements:[]});const dedup=root.querySelectorAll('circle[data-station-id]').length;select.value=old;renderCockpitWindChart(t);return {distinct,text,dedup};})()`);
-  assert.equal(simultaneous.distinct.length,2);assert.deepEqual(simultaneous.distinct.map(r=>r.slice(0,2)),[['A','departure'],['B','underway']]);assert.equal(simultaneous.distinct[0][2],simultaneous.distinct[1][2]);assert.match(simultaneous.text,/Station A.*4,8 m\/s.*Station B.*5,8 m\/s/);assert.equal(simultaneous.dedup,1);
-  console.log('PASS cockpit distinguishes simultaneous different stations from true duplicates without deleting observations');
   assert.match(await evaluate('document.querySelector("#cockpit-wind-chart-sources").textContent'),/DMI-måling.*8,6 m\/s.*Teststation/);
   assert.ok(await evaluate(`['DMI-måling · vindstød (time-maks.)','DMI-vejrudsigt · vindstød (time-maks.)'].every(label=>document.querySelector('#cockpit-wind-chart-sources').textContent.includes(label))`));
   assert.ok(await evaluate('!document.querySelector(".cockpit-chart-explanation").open'),'Chart explanation must default closed');
@@ -1394,6 +1392,18 @@ const eventually=async (fn,msg,timeout=20000)=>{
   // observations, and a restoration after the app has been reopened.
   await new Promise(resolve=>sleepServer.listen(0,'127.0.0.1',resolve));
   const sleepSeed=await evaluate(`(async()=>{const old=JSON.parse((await GracePrimary.create(indexedDB).read()).raw),end=Math.floor(Date.now()/600000)*600000,start=end-18*600000,active=old.entries.find(e=>e.quickActive),first={stationId:'A',stationName:'Teststation',distanceKm:5,value:4.5,observedAt:new Date(start).toISOString(),fetchedAt:new Date(start+1000).toISOString()};return {raw:JSON.stringify({...old,entries:[{...active,depart:GraceLog.danishLocalTime(start),departureWeather:null,underwayDmiWind:[first],underwayDmiGust:[]}]}),id:active.id,end,first};})()`);
+  // Test simultaneous station observations through a persisted voyage, not private app functions.
+  const stationBackup=JSON.parse(sleepSeed.raw),stationTrip=stationBackup.entries[0],a={...sleepSeed.first,value:4.8,stationName:'Station A'},b={...a,stationId:'B',stationName:'Station B',value:5.8};
+  stationTrip.departureWeather={...a,speed:a.value,source:'DMI Open Data',from:stationTrip.from,depart:stationTrip.depart};
+  stationTrip.underwayDmiWind=[b,b];stationTrip.manualMeasurements=[];
+  await new Promise(resolve=>stationServer.listen(0,'127.0.0.1',resolve));
+  const stationInit=await call('Page.addScriptToEvaluateOnNewDocument',{source:'if(location.search==="?stations=1"){localStorage.setItem("Grace.Companion.Logbog.v1",'+JSON.stringify(JSON.stringify(stationBackup))+');localStorage.setItem("Grace.Companion.CockpitWeatherAuto.v1","off");}'});
+  await call('Page.navigate',{url:'http://127.0.0.1:'+stationServer.address().port+'/?stations=1'});
+  await eventually(()=>evaluate('document.readyState==="complete" && !document.querySelector("#app-shell").inert && !document.querySelector("#view-sailing").hidden && document.querySelectorAll("#cockpit-wind-chart-svg circle[data-station-id]").length===2'),'Simultaneous station fixture did not initialize');
+  await call('Page.removeScriptToEvaluateOnNewDocument',{identifier:stationInit.identifier});
+  const simultaneous=await evaluate(`(()=>{const nodes=[...document.querySelectorAll('#cockpit-wind-chart-svg circle[data-station-id]')],detail=document.querySelector('.cockpit-simultaneous-stations');return {distinct:nodes.map(n=>[n.dataset.stationId,n.dataset.weatherOrigin,n.getAttribute('cx')]),text:detail?.textContent};})()`);
+  assert.equal(simultaneous.distinct.length,2);assert.deepEqual(simultaneous.distinct.map(r=>r.slice(0,2)),[['A','departure'],['B','underway']]);assert.equal(simultaneous.distinct[0][2],simultaneous.distinct[1][2]);assert.match(simultaneous.text,/Station A.*4,8 m\/s.*Station B.*5,8 m\/s/);
+  console.log('PASS cockpit distinguishes simultaneous different stations from true duplicates without deleting observations');
   const seed=await call('Page.addScriptToEvaluateOnNewDocument',{source:'if(location.search==="?sleep=1"){localStorage.setItem("Grace.Companion.Logbog.v1",'+JSON.stringify(sleepSeed.raw)+');localStorage.setItem("Grace.Companion.CockpitWeatherAuto.v1","off");}'});
   await call('Page.navigate',{url:'http://127.0.0.1:'+sleepServer.address().port+'/?sleep=1'});
   await eventually(()=>evaluate('document.readyState==="complete" && !document.querySelector("#app-shell").inert && !document.querySelector("#view-sailing").hidden'),'Sleep fixture did not initialize');
@@ -1683,7 +1693,7 @@ const eventually=async (fn,msg,timeout=20000)=>{
   assert.deepEqual(exceptions,[],'Uncaught browser errors');assert.deepEqual(localFailures,[],'Missing local assets');
   console.log('PASS real Chromium: fresh app, desktop/mobile banner, navigation, all '+count+' offline assets and offline reload');
  }finally{
-  socket?.close();child?.kill();server.close();drillServer.close();sleepServer.close();await delay(250);
+  socket?.close();child?.kill();server.close();drillServer.close();sleepServer.close();stationServer.close();await delay(250);
   try{fs.rmSync(profile,{recursive:true,force:true});}catch{}
  }
 })().catch(err=>{console.error(err);process.exitCode=1;});

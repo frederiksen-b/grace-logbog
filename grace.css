@@ -1648,13 +1648,16 @@ dialog{border:none;border-radius:var(--dialog-radius);padding:0;width:min(760px,
 /* One compact comparison panel, no repeated readings. */
 :root{--start-wind-measured:#237084;--start-wind-forecast:#ab4824;--start-wind-number:#fff}
 .start-wind-overview{margin:6px 0 10px;padding:12px;border:1px solid #c9dde4;border-radius:8px;background:var(--night-surface-edf5f8,#edf5f8)}
-.start-wind-overview:not(:has(#start-current-wind:not([hidden]),#start-forecast-wind:not([hidden]),#start-wind-history:not([hidden]))){display:none}
+.start-wind-overview:not(:has(#start-current-wind:not([hidden]),#start-forecast-wind:not([hidden]),#start-current-gust:not([hidden]),#start-wind-history:not([hidden]))){display:none}
 .start-wind-overview-values{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,205px),1fr));gap:7px 18px}
-.start-wind-overview-values>div{padding:1px 5px 5px;margin:0;border:0;border-radius:0;background:transparent;min-width:0}
-.start-wind-overview-values>div[hidden],.start-wind-overview #start-wind-history[hidden]{display:none}
+.start-wind-mean-values{display:grid;align-content:start;gap:7px}
+.start-wind-mean-values:not(:has(>div:not([hidden]))){display:none}
+.start-wind-overview-values :is(#start-current-wind,#start-forecast-wind,#start-current-gust){padding:1px 5px 5px;margin:0;border:0;border-radius:0;background:transparent;min-width:0}
+.start-wind-overview-values [hidden],.start-wind-overview #start-wind-history[hidden]{display:none}
 .start-wind-overview .current-wind-value,.forecast-wind-value{font-size:1.04rem;line-height:1.35;margin-top:3px}
 .forecast-wind-value{color:var(--start-wind-forecast);font-weight:700;font-size:1.22rem}
-.start-forecast-wind p{margin:4px 0 0}
+.start-forecast-wind p,.start-current-gust p{margin:4px 0 0}
+.start-wind-overview .current-gust-title{margin-top:0}
 .start-wind-overview #start-wind-history{padding:8px 0 0;margin:5px 0 0;border:0;border-top:1px solid #c9dde4;border-radius:0;background:transparent}
 .start-wind-overview .start-wind-distribution{margin-top:5px}
 .start-wind-counts{margin-top:4px}

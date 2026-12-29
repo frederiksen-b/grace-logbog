@@ -3191,7 +3191,7 @@ function renderStartWindAlert(){
 function renderCurrentWind(actual,message=''){
  forecastState.currentWindReason=message||actual?.meanReason||'';
  renderStartWindAlert();
- const host=$('start-current-wind');host.hidden=!actual&&!message;host.replaceChildren();
+ const host=$('start-current-wind'),gustHost=$('start-current-gust');host.hidden=!actual&&!message;host.replaceChildren();gustHost.hidden=true;gustHost.replaceChildren();
  if(!actual){if(message)host.append(el('strong','','Aktuel '+term('measured')),el('p','small',message));return;}
  host.append(el('strong','','Aktuel '+term('measured')));
  const hasMean=Number.isFinite(actual.speed),sameStation=hasMean&&actual.gust&&actual.stationId&&actual.stationId===actual.gust.stationId&&actual.stationName===actual.gust.stationName&&actual.distanceKm===actual.gust.distanceKm;
@@ -3210,9 +3210,10 @@ function renderCurrentWind(actual,message=''){
   const g=actual.gust,gustValue=el('div','current-wind-value current-gust-value'),time=shortWindHour(Date.parse(g.observedAt)),detail=el('p','small','Højeste 3-sekunders værdi i timen · '+time);
   detail.dataset.en='Highest 3-second value in the hour · '+time;
   gustValue.append(el('strong','',unit1(g.value,'m/s')));
-  host.append(el('strong','current-gust-title',GraceLog.dmiWindLabels.gust));
-  if(!sameStation)host.append(stationPlace(g));
-  host.append(gustValue,detail);
+  gustHost.hidden=false;
+  gustHost.append(el('strong','current-gust-title',GraceLog.dmiWindLabels.gust));
+  if(!sameStation)gustHost.append(stationPlace(g));
+  gustHost.append(gustValue,detail);
  }
 
 }
