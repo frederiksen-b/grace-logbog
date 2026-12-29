@@ -1244,6 +1244,8 @@ Tjek alarmer nu|Check alerts now
 Vejrstatus ændret · manglende data|Weather status changed · missing data
 Vejrstatus ændret · fortsat overskridelse|Weather status changed · limit still exceeded
 Vejrstatus forbedret · inden for grænserne|Weather status improved · within limits
+Afgangsprognosen er udløbet|Departure forecast has expired
+Vejrdata hentes stadig. Vil du starte sejladsen, før kontrollen er færdig?|Weather data is still loading. Do you want to start the voyage before the checks are complete?
 Afventer kontrol af vejrgrænser.|Awaiting weather limit checks.
 Manglende stationsmålinger forsøges efterhentet igen.|Missing station readings will be requested again.
 Vis inden for grænserne|Show within limits

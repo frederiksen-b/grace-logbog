@@ -43,11 +43,11 @@ dialog{border:none;border-radius:var(--dialog-radius);padding:0;width:min(760px,
  .app-dialog .app-dialog-form{display:block;max-height:none}
  .app-dialog .modal-body{overflow:visible}
 }
+#trip-dialog.app-dialog[open]:has(#start-wind-alert:not([hidden])){display:block;overflow:auto}
+#trip-dialog:has(#start-wind-alert:not([hidden])) .app-dialog-form{display:block;max-height:none}
+#trip-dialog:has(#start-wind-alert:not([hidden])) .modal-body{overflow:visible}
 @media(max-width:760px){
  :root{--panel-padding:var(--space-4);--dialog-padding:var(--space-4);--font-page:1.65rem}
- #trip-dialog.app-dialog[open]:has(#start-wind-alert:not([hidden])){display:block;overflow:auto}
- #trip-dialog:has(#start-wind-alert:not([hidden])) .app-dialog-form{display:block;max-height:none}
- #trip-dialog:has(#start-wind-alert:not([hidden])) .modal-body{overflow:visible}
  .modal-head h2[tabindex="-1"]:focus:not(:focus-visible){outline:none}
 }
 @media(pointer:coarse){
@@ -1916,7 +1916,7 @@ button.forecast-reference::before{width:18px;height:0;border-top:2px dashed var(
 .start-wind-axis-grid{min-width:calc(var(--wind-min-plot-width,0px) + 2em + 5px);grid-template-rows:var(--wind-plot-height,108px) 23px auto auto}
 .start-wind-bin-value{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:space-evenly;align-items:center;text-align:center;pointer-events:none;color:var(--start-wind-number);font-size:.72rem;font-weight:700;line-height:1;font-variant-numeric:tabular-nums;white-space:nowrap;padding-block:2px}
 .start-wind-bin.short-bin .start-wind-bin-value{top:auto;bottom:calc(100% + 3px);padding:0;gap:2px;color:var(--ink)}
-.start-wind-counts>button.start-wind-count{border:0;padding:3px 6px;border-radius:4px;background:var(--night-surface-fff,#fff);color:var(--ink);font:inherit}
+.start-wind-counts>button.start-wind-count{min-height:var(--control-height);min-width:var(--control-height);border:0;padding:var(--space-2);border-radius:4px;background:var(--night-surface-fff,#fff);color:var(--ink);font:inherit}
 .start-wind-counts>button.start-wind-count:hover{text-decoration:underline}
 #start-wind-trips-dialog{--dialog-width:580px}
 #start-wind-trips-list{display:grid;gap:8px}
@@ -2018,13 +2018,14 @@ button.forecast-reference::before{width:18px;height:0;border-top:2px dashed var(
 @media(max-width:480px){.sync-conflict-card{padding:9px}.sync-conflict-version{padding:7px}.sync-conflict-stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
 
 /* Personal departure wind limits and live-cockpit comparison. */
-.start-wind-alert{flex:1 0 100%;width:100%;padding:10px 12px;border:1px solid #c5d5d9;border-radius:8px;background:#f2f7f8;color:#284b59;text-align:left}
+.start-wind-alert{flex:1 0 100%;width:100%;padding:var(--space-3);border:1px solid var(--line);border-radius:var(--control-radius);background:var(--white);color:var(--ink);text-align:left;min-width:0}
 .start-wind-alert.wind-limit-exceeded{border-color:#b86b36;background:#fff2df;color:#803d21}
 /* Only the source actually exceeding its limit gets the departure alarm colour. */
 #start-wind-alert.wind-limit-exceeded{border-color:var(--line);background:var(--night-surface-f2f7f8,#f2f7f8);color:var(--ink)}
-#start-wind-alert.wind-limit-exceeded .start-wind-alert-heading{color:var(--night-text-803d21,#803d21)}
-#start-wind-alert .start-wind-alert-table tbody tr[data-wind-status="exceeded"]{background:var(--night-surface-fff0b3,#ffedab);color:var(--night-text-803d21,#803d21)}
-#start-wind-alert .start-wind-alert-table tbody tr[data-wind-status="within"]{background:var(--night-surface-e5f2e9,#e5f2e9);color:var(--night-text-245b4b,#245b4b)}
+#start-wind-alert.wind-limit-exceeded .start-wind-alert-heading{color:var(--amber)}
+:root[data-display=night] #forecast-source a{color:var(--blueDark)}
+#start-wind-alert .start-wind-alert-table tbody tr[data-wind-status="exceeded"]{background:var(--amberbg);color:var(--amber)}
+#start-wind-alert .start-wind-alert-table tbody tr[data-wind-status="clear"]{background:var(--greenbg);color:var(--green)}
 #start-wind-alert .start-wind-alert-table tbody tr[data-wind-status] > *{padding-block:6px}
 #start-wind-alert .start-wind-alert-table tbody tr[data-wind-status] > :first-child{padding-left:6px}
 
@@ -2037,7 +2038,20 @@ button.forecast-reference::before{width:18px;height:0;border-top:2px dashed var(
 .start-wind-alert-table th:nth-child(2){width:53%}
 .start-wind-alert-table th:last-child,.start-wind-alert-table td:last-child{padding-right:0}
 .start-wind-alert-table tbody td:last-child{font-variant-numeric:tabular-nums}
-@media(max-width:480px){.start-wind-alert-table{font-size:.84rem}.start-wind-alert-table th:first-child{width:28%}.start-wind-alert-table th:nth-child(2){width:48%}.start-wind-alert-table th,.start-wind-alert-table td{padding-right:4px}}
+.alarm-token{white-space:nowrap;overflow-wrap:normal;word-break:normal;font-variant-numeric:tabular-nums}
+.alarm-new{display:block;font-size:.8rem;font-weight:700;margin-top:var(--space-1);color:inherit}
+.alarm-missing-panel:where(details){background:var(--white);color:var(--ink)}
+/* Give date/time tokens the full card width on phones, rather than forcing
+   them to wrap inside a narrow three-column table. Retain the semantic table. */
+@media(max-width:760px){
+ .start-wind-alert-table,.start-wind-alert-table tbody{display:block;width:100%}
+ .start-wind-alert-table thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+ .start-wind-alert-table tbody tr{display:grid;grid-template-columns:minmax(0,1fr);padding:var(--space-2);margin-bottom:var(--space-2);border-bottom:1px solid currentColor}
+ .start-wind-alert-table tbody tr:last-child{margin-bottom:0;border-bottom:0}
+ .start-wind-alert-table tbody :is(th,td){display:block;width:100%;min-width:0;padding:var(--space-1) 0}
+ .start-wind-alert-table tbody tr td:last-child::before{content:'Grænse: ';font-weight:600}
+ :root[lang=en] .start-wind-alert-table tbody tr td:last-child::before{content:'Limit: '}
+}
 .cockpit-wind-chart svg{display:block;width:100%;height:auto;overflow:visible}
 .cockpit-chart-axis{font-size:11px;fill:currentColor}
 .cockpit-chart-wind-class{font-size:10px;fill:var(--muted)}
@@ -2383,7 +2397,7 @@ body:has(dialog[open]) #view-help .settings-save-bar{visibility:hidden}
 .cockpit-alarm-feedback:empty{display:none}
 .cockpit-alarm-feedback{margin-block:var(--space-1)}
 #cockpit-alarm-change{color:var(--deep)}
-.alarm-missing-panel{margin-top:var(--space-3);padding:var(--space-3);border:1px solid var(--line);border-radius:var(--control-radius);background:var(--amberbg);color:var(--ink)}
+.alarm-missing-panel{margin-top:var(--space-3);padding:var(--space-3);border:1px solid var(--line);border-radius:var(--control-radius);background:var(--white);color:var(--ink)}
 .alarm-missing-panel h3{margin-bottom:var(--space-2);font-size:1rem}
 #trip-form[data-quick-phase="start"] #departure-forecast-detail{margin:var(--space-2) 0}
 #trip-form[data-quick-phase="start"] #start-safety{padding:var(--space-4);margin-bottom:var(--space-2)}

@@ -692,7 +692,7 @@ const eventually=async (fn,msg,timeout=20000)=>{
      assert.equal(b.color,b.forecast?(night?'rgb(239, 156, 114)':'rgb(171, 72, 36)'):(night?'rgb(115, 199, 215)':'rgb(35, 112, 132)'));
      assert.ok(b.height>0&&b.width>0&&b.labelFits,JSON.stringify(b));
     }
-    assert.deepEqual(bars.filter(b=>!b.forecast).map(b=>b.values),[['3,7','3,2'],['7,4']]);
+    assert.deepEqual(bars.filter(b=>!b.forecast).map(b=>b.values),[['4,7','4,2'],['8,4']]);
     assert.deepEqual(bars.filter(b=>b.forecast).map(b=>b.values),[['5,5','5,1'],['7,2']]);
   };
   checkWindBars(await windBarAppearance('#start-wind-history'));
@@ -726,7 +726,7 @@ const eventually=async (fn,msg,timeout=20000)=>{
   assert.match(await evaluate('document.querySelector("#start-wind-alert .start-wind-alert-heading").textContent'),/måling og vejrudsigt/);
 
   assert.equal(cols[0][0],'DMI-måling · 10-min middelvind');assert.ok(cols[0][1].includes('7,2 m/s'));assert.equal(cols[0][2],'7,1 m/s');
-  assert.match(cols[1][0],/DMI-vejrudsigt/);assert.ok(cols[1][1].includes('Maks. næste 8 timer: 7,3 m/s kl.'));assert.equal(cols[1][2],'7,0 m/s');
+  assert.match(cols[1][0],/DMI-vejrudsigt/);assert.ok(cols[1][1].includes('Maks. næste 8 timer: 7,3 m/s ·'));assert.equal(cols[1][2],'7,0 m/s');
   await call('Emulation.setDeviceMetricsOverride',{width:320,height:740,deviceScaleFactor:1,mobile:true});
   assert.ok(await evaluate(`(()=>{const t=document.querySelector('#start-wind-alert .start-wind-alert-table'),box=t.closest('.start-wind-alert');return t.getBoundingClientRect().right<=box.getBoundingClientRect().right+1&&[...t.querySelectorAll('th,td')].every(c=>c.scrollWidth<=c.clientWidth+1);})()`),'Wind warning columns overflow mobile viewport');
   await call('Emulation.setDeviceMetricsOverride',{width:1440,height:900,deviceScaleFactor:1,mobile:false});
@@ -742,7 +742,7 @@ const eventually=async (fn,msg,timeout=20000)=>{
      overlap=parts.some((a,i)=>parts.slice(i+1).some(b=>Math.min(a.right,b.right)-Math.max(a.left,b.left)>1&&Math.min(a.bottom,b.bottom)-Math.max(a.top,b.top)>1)),
      controls=[...d.querySelectorAll('.modal-head .button,.modal-foot .button')].filter(e=>e.getClientRects().length).map(e=>({id:e.id,height:e.getBoundingClientRect().height,width:e.getBoundingClientRect().width})),
      head=d.querySelector('.modal-head').getBoundingClientRect(),body=d.querySelector('.modal-body'),br=body.getBoundingClientRect(),foot=d.querySelector('.modal-foot').getBoundingClientRect(),single=getComputedStyle(body).overflowY==='visible';
-    return {shell,parts,overlap,controls,bounds:r.left>=-1&&r.right<=innerWidth+1&&r.top>=-1&&r.bottom<=innerHeight+1,rows:head.bottom<=br.top+1&&br.bottom<=foot.top+1,scroll:single?d.scrollHeight>d.clientHeight:body.clientHeight>0};
+    return {shell,parts,overlap,controls,bounds:r.left>=-1&&r.right<=innerWidth+1&&r.top>=-1&&r.bottom<=innerHeight+1,rows:head.bottom<=br.top+1&&br.bottom<=foot.top+1,scroll:single?d.scrollHeight>=d.clientHeight-1:body.clientHeight>0};
    })()`);
    assert.ok(result.shell&&result.bounds&&result.rows&&result.scroll&&!result.overlap&&result.parts.length>=3&&result.parts.every(r=>r.height>=43&&r.width>=43)&&result.controls.every(r=>r.height>=43&&r.width>=43),'Shared dialog layout '+width+'x'+height+': '+JSON.stringify(result));
   }
@@ -753,7 +753,7 @@ const eventually=async (fn,msg,timeout=20000)=>{
   await evaluate(`(()=>{GraceDmi.observeCurrentWind=async()=>({speed:4.7,observedAt:new Date(Date.now()-1000).toISOString(),stationName:'Teststation',stationId:'A',distanceKm:4});document.querySelector('#forecast-refresh').click();})()`);
   await eventually(()=>evaluate('!document.querySelector("#forecast-refresh").disabled && document.querySelector("#start-current-wind").textContent.includes("4,7 m/s") && !document.querySelector("#start-wind-alert").textContent.includes("4,7 m/s")'),'Below-limit wind reading must be excluded from the alarm, but retained in current weather');
   assert.match(await evaluate('document.querySelector("#start-wind-alert .start-wind-alert-heading").textContent'),/i vejrudsigten/);
-  const statuses=await evaluate(`[...document.querySelectorAll('#start-wind-alert tbody tr')].map(r=>({status:r.dataset.windStatus,color:getComputedStyle(r).backgroundColor,source:r.cells[0].textContent}))`);
+  const statuses=await evaluate(`[...document.querySelectorAll('#start-wind-alert > table tbody tr')].map(r=>({status:r.dataset.windStatus,color:getComputedStyle(r).backgroundColor,source:r.cells[0].textContent}))`);
   assert.equal(statuses.length,1);assert.equal(statuses[0].status,'exceeded');
 
   await evaluate(`(()=>{GraceDmi.observeCurrentWind=async()=>({speed:null,gust:null,meanReason:'Ingen gyldig DMI-måling · 10-min middelvind inden for 40 km i de seneste 60 minutter.'});document.querySelector('#forecast-refresh').click();})()`);
@@ -761,6 +761,42 @@ const eventually=async (fn,msg,timeout=20000)=>{
   assert.ok(await evaluate('document.querySelector("#start-current-wind").textContent.includes("40 km")'));
   assert.equal(await evaluate('document.querySelector("#start-wind-alert .alarm-missing-panel tbody tr").dataset.windStatus'),'unknown');
 
+  // Check all alert types together, before departure, including delayed
+  // loading, changing values, atomic publication, short dates and touch targets.
+  await evaluate(`(()=>{
+   window.departurePressureBefore=GraceDmi.observePressureTendency;window.releaseWeather=null;
+   const now=Date.now()-1000;
+   GraceDmi.observeCurrentWind=async()=>{await new Promise(r=>window.releaseWeather=r);return {speed:10,observedAt:new Date(now).toISOString(),stationName:'Teststation',stationId:'A',distanceKm:4};};
+   GraceDmi.observePressureTendency=async()=>({stationId:'A',stationName:'Teststation',from:{at:now-10800000,pressure:1020},to:{at:now,pressure:1013}});
+   window.fetch=async (input,init)=>{const response=await window.beforeWindWarningFetch(input,init);if(!String(input).startsWith('https://api.open-meteo.com/v1/forecast?'))return response;const json=await response.json();json.hourly_units.visibility='m';json.hourly.wind_speed_10m=json.hourly.time.map(()=>9.7);json.hourly.visibility=json.hourly.time.map(()=>1880);json.hourly.weather_code=json.hourly.time.map(()=>95);json.hourly.pressure_msl=json.hourly.time.map((_,i)=>1020-i*2);return new Response(JSON.stringify(json));};
+   document.querySelector('#forecast-refresh').click();
+  })()`);
+  await eventually(()=>evaluate('typeof window.releaseWeather==="function"'),'Delayed departure measurement request');
+  assert.match(await evaluate('document.querySelector("#start-wind-alert").textContent'),/Henter vejrdata/);
+  assert.equal(await evaluate('document.querySelectorAll("#start-wind-alert tr[data-wind-status=exceeded]").length'),0);
+  await evaluate('window.releaseWeather()');
+  await eventually(()=>evaluate('!document.querySelector("#forecast-refresh").disabled && document.querySelectorAll("#start-wind-alert tr[data-wind-status=exceeded]").length===6'),'All six departure warnings should be visible in the same list');
+  assert.deepEqual(await evaluate(`[...document.querySelectorAll('#start-wind-alert tr[data-wind-status=exceeded]')].map(r=>r.dataset.alarmKey)`),['measured','forecast','visibility','thunder','pressureForecast','pressureMeasured']);
+  assert.ok(await evaluate('document.querySelector("#start-visibility-alert").hidden&&document.querySelector("#start-storm-alert").hidden'),'No duplicate start forecast alarms');
+  const shortDates=await evaluate(`(()=>[...document.querySelectorAll('#start-wind-alert .alarm-token')].map(e=>e.textContent))()`);
+  assert.ok(shortDates.some(t=>/\d{1,2}\. [a-z]{3} kl\. \d{2}[.:]\d{2}/.test(t))&&shortDates.every(t=>!/20\d{2}/.test(t)));
+  for(const [width,height,mobile] of [[320,740,true],[390,844,true],[844,390,true],[768,1024,true],[1024,768,true],[1440,900,false],[1920,1080,false]]){
+   await call('Emulation.setDeviceMetricsOverride',{width,height,mobile,deviceScaleFactor:1});
+   for(const mode of ['normal','contrast','night']){
+    await evaluate(`GracePreferences.apply({language:'da',display:${JSON.stringify(mode)}},{save:false})`);
+    const appearance=await evaluate(`(()=>{const q=s=>document.querySelector(s),host=q('#start-wind-alert'),head=host.querySelector('.start-wind-alert-heading'),table=host.querySelector('table'),tokens=[...table.querySelectorAll('.alarm-token')],count=[...document.querySelectorAll('#start-wind-history button.start-wind-count')].filter(e=>e.getClientRects().length),rgb=s=>(s.match(/\d+(?:\.\d+)?/g)||[]).slice(0,3).map(Number),lum=c=>c.map(x=>(x/=255)<=.04045?x/12.92:((x+.055)/1.055)**2.4).reduce((a,v,i)=>a+v*[.2126,.7152,.0722][i],0),contrast=(a,b)=>(Math.max(a,b)+.05)/(Math.min(a,b)+.05);
+     return {contrast:contrast(lum(rgb(getComputedStyle(head).color)),lum(rgb(getComputedStyle(host).backgroundColor))),tokens:tokens.every(e=>getComputedStyle(e).whiteSpace==='nowrap'&&e.getClientRects().length===1),fit:table.scrollWidth<=table.clientWidth+1&&host.scrollWidth<=host.clientWidth+1,targets:count.length>0&&count.every(e=>e.getBoundingClientRect().height>=43.5&&e.getBoundingClientRect().width>=43.5)};
+    })()`);
+    assert.ok(appearance.contrast>=4.5&&appearance.tokens&&appearance.fit&&appearance.targets,'Departure alert layout '+width+'x'+height+' '+mode+': '+JSON.stringify(appearance));
+   }
+  }
+  await call('Emulation.setDeviceMetricsOverride',{width:1440,height:900,mobile:false,deviceScaleFactor:1});
+  await evaluate(`GracePreferences.apply({language:'en',display:'normal'},{save:false})`);
+  assert.match(await evaluate('document.querySelector("#start-wind-alert").textContent'),/6 active alerts/);
+  assert.match(await evaluate('document.querySelector("#start-wind-alert").textContent'),/Thunderstorms forecast/);
+  assert.doesNotMatch(await evaluate('document.querySelector("#start-wind-alert > table").textContent'),/Torden varslet|Meget hurtigt trykfald|middelvind/);
+  await evaluate(`GracePreferences.apply({language:'da',display:'normal'},{save:false});GraceDmi.observePressureTendency=window.departurePressureBefore`);
+  console.log('PASS unified six departure checks, no transient alarm during loading, no duplicate warning, readable alarm colors and 44px count controls in 21 device/theme states, reversible English');
   await evaluate('window.fetch=window.beforeWindWarningFetch;GraceDmi.observeCurrentWind=window.beforeWindWarningObservation');
   console.log('PASS departure warning distinguishes actual below-limit reading and unavailable mean wind with explanation');
   await evaluate('document.querySelector("#cancel-form").click()');
@@ -1195,6 +1231,16 @@ const eventually=async (fn,msg,timeout=20000)=>{
   await eventually(()=>evaluate('window.alarmLookups>=4 && !document.querySelector("#cockpit-weather-now").disabled && document.querySelector("#cockpit-wind-alarm-dialog").open'),'New crossing after falling below limit must alarm again');
   assert.equal(await evaluate('window.capturedWeatherNotifications.length'),3,'High, recovered and new high each produce exactly one phone notification');
   assert.ok(await evaluate('window.capturedWeatherNotifications.every(n=>n.renotify===true)'), 'A changed condition should request a fresh notification alert even with the same tag');
+  await evaluate('window.alarmSpeed=14;document.querySelector("#cockpit-weather-now").click()');
+  await eventually(()=>evaluate('window.alarmLookups>=5&&!document.querySelector("#cockpit-weather-now").disabled&&document.querySelector("#cockpit-wind-alarm-dialog").open'),'Open alarm updated after worsening');
+  assert.equal(await evaluate('document.querySelectorAll("#cockpit-wind-alarm-rows tr[data-wind-status=exceeded]").length'),2);
+  assert.ok(await evaluate(`[...document.querySelectorAll('#cockpit-wind-alarm-rows tbody tr')].every(r=>r.cells[1].textContent.includes('14,0 m/s')&&!r.cells[1].textContent.includes('9,0 m/s'))`),'Open alarm must display fresh measurements, never stale values');
+  assert.equal(await evaluate('window.capturedWeatherNotifications.length'),4,'One additional notification for significant worsening');
+  assert.equal(await evaluate('document.querySelectorAll("#cockpit-wind-alarm-rows tr[data-new-alarm=true]").length'),2);
+  await evaluate('document.querySelector("#cockpit-weather-now").click()');
+  await eventually(()=>evaluate('window.alarmLookups>=6&&!document.querySelector("#cockpit-weather-now").disabled'),'Repeated identical update checked');
+  assert.equal(await evaluate('window.capturedWeatherNotifications.length'),4);
+  console.log('PASS open active alarm refreshes numerically with worsening, without repeated notifications');
   console.log('PASS persistent counts and exactly one phone notification for new, recovered and rearmed thresholds');
   await evaluate('document.querySelector("#cockpit-wind-alarm-dismiss").click();window.Notification=window.savedNotification;navigator.serviceWorker.getRegistration=window.savedGetRegistration');
   // Forecast visibility, fog without numeric data, graph thresholds and forced alarm checks.

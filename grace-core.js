@@ -347,8 +347,8 @@ const GraceLog = (() => {
     mean:{label:'Middelvind',definition:'DMI-måling · 10-min middelvind eller DMI-måling · time-middelvind angives særskilt. I sammenligningen bruges modellens forventede vind.',color:'#1b7186'},
     gust:{label:'Vindstød',definition:'Vindstød; måleperiode og kilde angives i den enkelte visning.',color:'#95611f'},
     dmiPeak:{label:windLabels.peak,definition:'Historik: maksimum i en hel klokketime (max_wind_speed_10min). Ved afgang/ankomst: appens maksimum af 10-min målinger med sluttid i de foregående 60 minutter (wind_speed). Perioderne er ikke nødvendigvis ens.',color:'#ce8616'},
-    dmiHourMax:{label:dmiWindLabels.hourly+' · højeste',definition:'Højeste af DMI-stationens tilgængelige timemidler (60 minutter), ikke 10-minutters maksimum.'},
-    dmiMean:{label:dmiWindLabels.hourly+' · gennemsnit',definition:'Gennemsnit af DMI-stationens timemidler under sejladsen.'},
+    dmiHourMax:{label:dmiWindLabels.hourly+' · højeste',definition:'Højeste time-middelvind målt på DMI-stationen under sejladsen. Kun dækkede hele klokketimer; ikke 10-minutters maksimum.'},
+    dmiMean:{label:dmiWindLabels.hourly+' · gennemsnit',definition:'Gennemsnit af DMI-stationens time-middelvind under sejladsen. Kun dækkede hele klokketimer.'},
     dmiGust:{label:dmiWindLabels.gust+' · højeste',definition:'Største registrerede DMI-vindstød i de dækkede hele timer.'},
     ownGust:{label:windLabels.ownGust+' · højeste i perioden',definition:'Største vindstød blandt egne registreringer.'},
     ownWind:{label:windLabels.ownWind+' · højeste i perioden',definition:'Største registrerede sande vindhastighed (TWS), ikke vindstød.'},
@@ -374,24 +374,25 @@ const GraceLog = (() => {
   const visibilityAlertDefault=2000;
   function validVisibilityAlertLimit(v){return Number.isInteger(v)&&v>=100&&v<=20000;}
   function forecastHasFog(code){return code===45||code===48;}
+  function alertHours(rows,now){
+    return [...new Map((rows??[]).filter(r=>Number.isFinite(r?.at)&&r.at>=now&&r.at<=now+8*3600000).map(r=>[r.at,r])).values()].sort((a,b)=>a.at-b.at).slice(0,8);
+  }
+  function fullAlertHours(rows,now){
+    return rows.length===8&&rows[0].at-now<=3600000&&rows.every((r,i)=>!i||r.at-rows[i-1].at===3600000);
+  }
   function visibilityAlertStatus(rows,settings,now=Date.now()){
     const limit=settings?.visibilityAlertMeters??visibilityAlertDefault;
-    const future=(rows??[]).filter(r=>r.at>=now&&r.at<=now+8*3600000).sort((a,b)=>a.at-b.at);
+    const future=alertHours(rows,now);
     const valid=future.filter(r=>Number.isFinite(r.visibility)&&r.visibility>=0);
     const minimum=valid.reduce((best,row)=>!best||row.visibility<best.visibility?row:best,null);
     const low=valid.find(r=>r.visibility<limit)??null,fog=future.find(r=>forecastHasFog(r.weather))??null;
     const first=[low,fog].filter(Boolean).sort((a,b)=>a.at-b.at)[0]??null;
-    return {limit,coverage:valid.length,minimum,low,fog,first,active:!!first,complete:valid.length===8&&future.length===8};
-  }
-  function advanceVisibilityAlert(previous,status){
-    if(!status.active&&!status.complete)return {state:previous??null,triggered:false};
-    const triggered=status.active&&(!previous?.above||previous.limit!==status.limit);
-    return {state:{above:status.active,limit:status.limit},triggered};
+    return {limit,coverage:valid.length,minimum,low,fog,first,active:!!first,complete:valid.length===8&&fullAlertHours(future,now)};
   }
   function thunderAlertStatus(rows,now=Date.now()){
-    const future=(rows??[]).filter(r=>r.at>=now&&r.at<=now+8*3600000).sort((a,b)=>a.at-b.at);
+    const future=alertHours(rows,now);
     const valid=future.filter(r=>Number.isFinite(r.weather)),storms=valid.filter(r=>[95,96,99].includes(r.weather));
-    return {limit:null,coverage:valid.length,storms,active:storms.length>0,complete:valid.length===8&&future.length===8};
+    return {limit:null,coverage:valid.length,storms,active:storms.length>0,complete:valid.length===8&&fullAlertHours(future,now)};
   }
   const pressureAlertLimit=3.6;
   function pressurePairStatus(from,to){
@@ -401,33 +402,28 @@ const GraceLog = (() => {
     return {limit:pressureAlertLimit,active:drop>=pressureAlertLimit,complete:true,drop,from,to,severe:drop>6};
   }
   function pressureForecastStatus(rows,now=Date.now()){
-    const hours=(rows??[]).filter(r=>r.at>=now&&r.at<=now+8*3600000).sort((a,b)=>a.at-b.at);
+    const hours=alertHours(rows,now);
     const valid=new Map(hours.map(r=>[r.at,r]));
     const pairs=hours.map(r=>pressurePairStatus(r,valid.get(r.at+10800000))).filter(r=>r.complete);
     const best=pairs.reduce((a,b)=>!a||b.drop>a.drop?b:a,null);
-    return {...(best??{limit:pressureAlertLimit,active:false}),complete:hours.length===8&&valid.size===8&&pairs.length===5&&hours.every((r,i)=>i===0||r.at-hours[i-1].at===3600000)};
+    return {...(best??{limit:pressureAlertLimit,active:false}),complete:fullAlertHours(hours,now)&&valid.size===8&&pairs.length===5};
   }
   function pressureMeasuredStatus(data,now=Date.now()){
     if(!data||now-data.to?.at>3600000||now-data.to?.at<0||!data.stationId)return {limit:pressureAlertLimit,active:false,complete:false};
     return pressurePairStatus(data.from,data.to);
-  }
-  function advancePressureAlert(previous,status){
-    if(!status.active&&!status.complete)return {state:previous??null,triggered:false};
-    const triggered=status.active&&(!previous?.above||status.severe&&!previous.severe);
-    return {state:{above:status.active,severe:!!status.severe},triggered};
   }
   function validWindAlertLimit(v){return Number.isFinite(v)&&v>=0&&v<=100;}
   function windAlertStatus(actual,rows,settings,now=Date.now()){
     const measuredLimit=settings?.windAlertMeasured??windAlertDefaults.measured,forecastLimit=settings?.windAlertForecast??windAlertDefaults.forecast;
     const age=now-Date.parse(actual?.observedAt);
     const measured=Number.isFinite(actual?.speed)&&age>=0&&age<=3600000?actual.speed:null;
-    const future=(rows??[]).filter(r=>r.at>=now&&Number.isFinite(r.wind));
+    const future=alertHours(rows,now).filter(r=>Number.isFinite(r.wind));
     const peak=future.length?future.reduce((a,b)=>a.wind>=b.wind?a:b):null;
     return {measured,measuredLimit,peak,forecastLimit,coverage:future.length,measuredExceeded:measured!==null&&measured>measuredLimit,forecastExceeded:!!peak&&peak.wind>forecastLimit};
   }
   function cleanUnderwayDmiWind(rows,max=100){
     if(rows===undefined||rows===null)return [];
-    if(!Array.isArray(rows)||rows.length>1000)throw Error('Ugyldige DMI-målinger undervejs.');
+    if(!Array.isArray(rows))throw Error('Ugyldige DMI-målinger undervejs.');
     const unique=new Map();
     for(const row of rows){
       const m=cleanMeasurement(row,0,max);if(!m)throw Error('Ugyldig DMI-måling undervejs.');
@@ -442,7 +438,7 @@ const GraceLog = (() => {
     const same=previous.find(r=>r.stationId===next.stationId&&Date.parse(r.observedAt)===Date.parse(next.observedAt));
     // Re-reading the same station observation does not create a new point or change its original provenance.
     if(same&&same.value===next.value)return previous;
-    return cleanUnderwayDmiWind([...previous.filter(r=>r!==same).slice(-999),next],max);
+    return cleanUnderwayDmiWind([...previous.filter(r=>r!==same),next],max);
   }
   function addUnderwayDmiWind(rows,actual){
     return mergeUnderwayReading(rows,Number.isFinite(actual?.speed)?{...actual,value:actual.speed}:null,100);
@@ -450,13 +446,13 @@ const GraceLog = (() => {
   function cleanUnderwayDmiGust(rows){return cleanUnderwayDmiWind(rows,150);}
   function addUnderwayDmiGust(rows,actual){return mergeUnderwayReading(rows,actual?.gust??null,150);}
   // Missing measurement slots use the station actually known before the gap.
-  // Never infer a vessel track between GPS fixes. Preserve the existing
-  // maximum of 1,000 observations for each series.
+  // Never infer a vessel track between GPS fixes. Retain all observations;
+  // request missing slots in bounded batches (oldest gap first).
   function underwayDmiGaps(rows, fallback, start, end, step){
     if(!Number.isFinite(start)||!Number.isFinite(end)||end<start||![600000,3600000].includes(step))return [];
     const valid=(rows??[]).filter(r=>r?.stationId&&Number.isFinite(Date.parse(r.observedAt))).sort((a,b)=>Date.parse(a.observedAt)-Date.parse(b.observedAt));
     const slots=new Set(valid.map(r=>Math.round(Date.parse(r.observedAt)/step)*step));
-    const first=Math.max(Math.ceil(start/step)*step,Math.floor(end/step)*step-999*step),last=Math.floor(end/step)*step;
+    const first=Math.ceil(start/step)*step,last=Math.floor(end/step)*step;
     const groups=new Map();let cursor=0,prior=null;
     for(let at=first;at<=last;at+=step){
       while(cursor<valid.length&&Date.parse(valid[cursor].observedAt)<=at){prior=valid[cursor++];}
@@ -476,51 +472,85 @@ const GraceLog = (() => {
       const key=reading.stationId+'|'+Date.parse(reading.observedAt),old=map.get(key);
       if(!old||old.value!==reading.value)map.set(key,reading);
     }
-    return cleanUnderwayDmiWind([...map.values()].sort((a,b)=>Date.parse(a.observedAt)-Date.parse(b.observedAt)).slice(-1000),max);
+    return cleanUnderwayDmiWind([...map.values()],max);
   }
-  // Current status and change detection are separate from the alarm latch.
-  // Missing observations are never equivalent to confirmed normal conditions.
-  function cockpitStatusChanges(previous,next,acknowledged={}){
-    const changes=[];
-    for(const [key,status] of Object.entries(next)){
-      const old=previous?.[key];
-      if(old&&old!==status)changes.push({key,from:old,to:status});
-      else if(!old&&status==='clear'&&acknowledged[key]?.above)changes.push({key,from:'exceeded',to:'clear'});
+  // The same assessment is used at departure and every underway update. A
+  // partial forecast can prove an exceedance but cannot prove a clear status.
+  function weatherAlarmAssessment({departure=null,snapshot=null,actual=null,pressure=null,settings={},now=Date.now(),starting=false}={}){
+    const checks=[];
+    const origin=f=>f?.requested&&Number.isFinite(f.requested.lat)&&Number.isFinite(f.requested.lon)?f.requested.lat.toFixed(5)+','+f.requested.lon.toFixed(5):null;
+    const add=(key,kind,status,fields)=>checks.push({key,kind,status,...fields});
+    const wind=windAlertStatus(actual,snapshot?.rows,settings,now);
+    const forecastCheck=(key,f,reference=false)=>{
+      const hours=alertHours(f?.rows,now),a=windAlertStatus(null,hours,settings,now);
+      const complete=reference?hours.length>0&&hours.every(r=>Number.isFinite(r.wind)):fullAlertHours(hours,now)&&hours.every(r=>Number.isFinite(r.wind));
+      add(key,'wind',a.forecastExceeded?'exceeded':complete?'clear':'unknown',{value:a.peak?.wind??null,limit:a.forecastLimit,at:a.peak?.at??null,place:f?.port??'',origin:origin(f),coverage:a.coverage,reference});
+    };
+    const dep=departure?.kind==='archive'?null:departure;
+    if(!starting&&alertHours(dep?.rows,now).length)forecastCheck('departure',dep,true);
+    // Keep source order stable during an active voyage; the start view puts the actual observation first.
+    const measured=()=>add('measured','wind',wind.measured===null?'unknown':wind.measuredExceeded?'exceeded':'clear',{value:wind.measured,limit:wind.measuredLimit,at:wind.measured===null?null:Date.parse(actual.observedAt),place:actual?.stationName??'',origin:actual?.stationId??null,reason:actual?.meanReason??''});
+    if(starting)measured();
+    forecastCheck('forecast',snapshot);
+    if(!starting)measured();
+    const vis=visibilityAlertStatus(snapshot?.rows,settings,now),thunder=thunderAlertStatus(snapshot?.rows,now);
+    add('visibility','visibility',vis.active?'exceeded':vis.complete&&thunder.complete?'clear':'unknown',{detail:vis,value:vis.minimum?.visibility??null,limit:vis.limit,at:vis.first?.at??null,fog:!!vis.fog,origin:origin(snapshot),place:snapshot?.port??''});
+    add('thunder','thunder',thunder.active?'exceeded':thunder.complete?'clear':'unknown',{detail:thunder,limit:null,at:thunder.storms[0]?.at??null,origin:origin(snapshot),place:snapshot?.port??''});
+    for(const [key,p,place,id] of [['pressureForecast',pressureForecastStatus(snapshot?.rows,now),snapshot?.port??'',origin(snapshot)],['pressureMeasured',pressureMeasuredStatus(pressure,now),pressure?.stationName??'',pressure?.stationId??null]]){
+      add(key,'pressure',p.active?'exceeded':p.complete?'clear':'unknown',{detail:p,value:p.drop??null,limit:p.limit,at:p.to?.at??null,severe:!!p.severe,place,origin:id});
     }
-    return changes;
+    return checks;
   }
-  // Three independent sources, two existing thresholds. Gusts never use mean-wind limits.
-  function underwayWindAlertReadings(departure,updated,actual,settings,now=Date.now()){
-    const hour=3600000;
-    const readings=[];
-    function forecast(source,forecast){
-      if(!forecast||forecast.kind==='archive')return;
-      const rows=(forecast.rows??[]).filter(row=>row.at>=now&&row.at<=now+8*hour);
-      const a=windAlertStatus(null,rows,settings,now);
-      if(a.peak)readings.push({source,value:a.peak.wind,limit:a.forecastLimit,at:a.peak.at,place:forecast.port});
-    }
-    forecast('departure',departure);forecast('forecast',updated);
-    const a=windAlertStatus(actual,[],settings,now);
-    if(a.measured!==null)readings.push({source:'measured',value:a.measured,limit:a.measuredLimit,at:Date.parse(actual.observedAt),place:actual.stationName});
-    return readings;
+  // Alerts acknowledge only the displayed episode. A first live lookup may
+  // reuse the acknowledgement only at the identical forecast point/station.
+  function weatherAlarmState(check,fromDeparture=false){
+    return {above:check.status==='exceeded',status:check.status,limit:check.limit,anchor:check.value??null,at:check.at??null,fog:!!check.fog,severe:!!check.severe,origin:check.origin??null,fromDeparture};
   }
-  // Acknowledging an already displayed departure warning starts the active
-  // alarm latch at the acknowledged threshold, not at an imaginary normal state.
-  function acknowledgedDepartureWind(a){
+  function acknowledgeDepartureWeather(checks){
     const states={};
-    if(a?.forecastExceeded){states.departure={above:true,limit:a.forecastLimit};states.forecast={above:true,limit:a.forecastLimit};}
-    if(a?.measuredExceeded)states.measured={above:true,limit:a.measuredLimit};
+    for(const c of checks){
+      if(c.status==='unknown')continue;
+      states[c.key]=weatherAlarmState(c,true);
+      if(c.key==='forecast')states.departure=weatherAlarmState(c);
+    }
     return states;
   }
-  function advanceUnderwayWindAlert(previous,readings){
-    const states={...previous},triggered=[];
-    for(const reading of readings){
-      if(!Number.isFinite(reading.value)||!validWindAlertLimit(reading.limit))continue;
-      const above=reading.value>reading.limit,old=states[reading.source];
-      if(above&&(!old?.above||old.limit!==reading.limit))triggered.push(reading);
-      states[reading.source]={above,limit:reading.limit};
+  function advanceWeatherAlarms(previous,checks){
+    const states={},events=[];
+    for(const c of checks){
+      const old=previous?.[c.key],next=weatherAlarmState(c),from=old?.status;
+      const differentStart=old?.fromDeparture&&(!old.origin||!c.origin||old.origin!==c.origin);
+      const sameThreshold=old?.limit===c.limit;
+      const numeric=Number.isFinite(c.value)&&Number.isFinite(old?.anchor);
+      // Notification hysteresis: an additional 2 m/s, 1 hPa/3 h or a
+      // material fall in visibility (25%, at least 100 m) is a new worsening.
+      const sooner=Number.isFinite(c.at)&&Number.isFinite(old?.at)&&c.at<=old.at-3600000;
+      const worsened=c.status==='exceeded'&&old?.above&&(
+        c.kind==='wind'&&numeric&&c.value>=old.anchor+2||
+        c.kind==='pressure'&&(c.severe&&!old.severe||numeric&&c.value>=old.anchor+1)||
+        c.kind==='visibility'&&(c.fog&&!old.fog||numeric&&old.anchor-c.value>=Math.max(100,old.anchor*.25)||sooner)||
+        c.kind==='thunder'&&sooner);
+      let event=null;
+      if(c.status==='exceeded'){
+        if(!old?.above||!sameThreshold||differentStart)event='new';
+        else if(worsened)event='worse';
+        else if(from==='unknown')event='reconfirmed';
+        // Keep a notification anchor, rather than resetting it at every
+        // small change; gradual worsening is detected as well.
+        if(!event&&old){next.anchor=old.anchor;next.at=old.at;next.fog=old.fog;next.severe=old.severe;}
+      }else if(c.status==='clear'){
+        if(from==='exceeded'||old?.above)event='resolved';
+        else if(from==='unknown')event='available';
+      }else{
+        if(from&&from!=='unknown')event='unavailable';
+        // Missing data never cancels a previous exceeded condition.
+        if(old){Object.assign(next,old,{status:'unknown'});}
+      }
+      states[c.key]=next;
+      if(event)events.push({key:c.key,event});
     }
-    return {states,triggered};
+    if(previous?.departure?.above&&!Object.hasOwn(states,'departure'))events.push({key:'departure',event:'expired'});
+    return {states,events};
   }
   function cleanStationId(v){if(v===undefined||v===null||v==='')return '';if(typeof v!=='string'||!/^[-a-zA-Z0-9_]{1,30}$/.test(v))throw Error('Ugyldig vindstation.');return v;}
   function cleanPeakWind(m){
@@ -1122,5 +1152,5 @@ const GraceLog = (() => {
   }
   csvColumns.push(['Steder undervejs','routePointsText'],['Højeste loggede bådfart (kn)','topBoatSpeed'],['Egne målinger (alle felter)','allManualMeasurements']);
   function csv(list){return '\uFEFF'+[csvColumns.map(c=>csvCell(c[0])).join(';'),...list.map(e=>csvColumns.map(c=>csvCell(csvValue(e,c[1]))).join(';'))].join('\r\n');}
-  return {underwayDmiGaps,mergeUnderwayDmiSeries,cockpitStatusChanges,fields,textFields,numFields,clean,topBoatSpeed,manualRows,projectManualRows,cleanManualRows,measurementRecords,withoutMeasurement,cleanRoutePoints,cleanDepartureChecks,departureCheckKeys,cleanRefuels,refuelLedger,cleanDepartureForecast,kpiCatalog,validKpiPreferences,kpiLabel,dmiWindLabels,windLabels,windMasterdata,fixedWindKpiKeys,windAlertDefaults,pressureAlertLimit,pressureForecastStatus,pressureMeasuredStatus,advancePressureAlert,validWindAlertLimit,windAlertStatus,visibilityAlertDefault,validVisibilityAlertLimit,forecastHasFog,visibilityAlertStatus,advanceVisibilityAlert,thunderAlertStatus,cleanUnderwayDmiWind,addUnderwayDmiWind,cleanUnderwayDmiGust,addUnderwayDmiGust,underwayWindAlertReadings,acknowledgedDepartureWind,advanceUnderwayWindAlert,forecastComparison,comparableForecast,forecastAccuracy,periodWindObservations,periodForecastMetric,sameSingleHourlyMean,forecastRankingRows,forecastSortMetric,forecastSortSpec,archiveRunAt,archiveForecastCutoff,archiveForecastCycle,cleanWindHistory,windHistoryBounds,fullTripHourBounds,isFullTripHour,tripHistoryPoints,windHistoryMax,tripMeanWind,ownWindMs,observationMs,ownWindObservations,maximumObservation,cleanWindObservation,plottedObservations,danishUtc,danishUtcChoices,danishLocalTime,fullEndBalance,tripFuelBalance,fuelCalibration,tripQuality,decode,backup,merge,aggregate,filterTrips,logDateSearch,tripSortValue,csv,localDateValid,elapsedHours,cleanRoster,cleanStandaloneNotes,cleanHarbourPosition,nameKey,calculatedFuel,tankBalance,windClass,latestMeterTrip,latestFuelTrip,latestSavedTrip,chronological,previousTrip,fuelCarry,inferCarry,recalculate};
+  return {weatherAlarmAssessment,acknowledgeDepartureWeather,advanceWeatherAlarms,underwayDmiGaps,mergeUnderwayDmiSeries,fields,textFields,numFields,clean,topBoatSpeed,manualRows,projectManualRows,cleanManualRows,measurementRecords,withoutMeasurement,cleanRoutePoints,cleanDepartureChecks,departureCheckKeys,cleanRefuels,refuelLedger,cleanDepartureForecast,kpiCatalog,validKpiPreferences,kpiLabel,dmiWindLabels,windLabels,windMasterdata,fixedWindKpiKeys,windAlertDefaults,pressureAlertLimit,pressureForecastStatus,pressureMeasuredStatus,validWindAlertLimit,windAlertStatus,visibilityAlertDefault,validVisibilityAlertLimit,forecastHasFog,visibilityAlertStatus,thunderAlertStatus,cleanUnderwayDmiWind,addUnderwayDmiWind,cleanUnderwayDmiGust,addUnderwayDmiGust,forecastComparison,comparableForecast,forecastAccuracy,periodWindObservations,periodForecastMetric,sameSingleHourlyMean,forecastRankingRows,forecastSortMetric,forecastSortSpec,archiveRunAt,archiveForecastCutoff,archiveForecastCycle,cleanWindHistory,windHistoryBounds,fullTripHourBounds,isFullTripHour,tripHistoryPoints,windHistoryMax,tripMeanWind,ownWindMs,observationMs,ownWindObservations,maximumObservation,cleanWindObservation,plottedObservations,danishUtc,danishUtcChoices,danishLocalTime,fullEndBalance,tripFuelBalance,fuelCalibration,tripQuality,decode,backup,merge,aggregate,filterTrips,logDateSearch,tripSortValue,csv,localDateValid,elapsedHours,cleanRoster,cleanStandaloneNotes,cleanHarbourPosition,nameKey,calculatedFuel,tankBalance,windClass,latestMeterTrip,latestFuelTrip,latestSavedTrip,chronological,previousTrip,fuelCarry,inferCarry,recalculate};
 })();
