@@ -145,7 +145,7 @@ function fillKpiSettings(v){
   const item=GraceLog.kpiCatalog[key];used.add(key);
   const label=el('label','kpi-matrix-label',item.label),input=document.createElement('input');
   input.id='kpi-term-'+key;input.type='text';input.maxLength=80;input.minLength=2;input.required=true;
-  input.value=GraceLog.kpiLabel(key,v);if(['dmiHourMax','dmiMean','dmiGust'].includes(key))input.readOnly=true;input.dataset.kpiKey=key;label.htmlFor=input.id;
+  input.value=GraceLog.kpiLabel(key,v);if(GraceLog.fixedWindKpiKeys.includes(key))input.readOnly=true;input.dataset.kpiKey=key;label.htmlFor=input.id;
   const controls=el('div','kpi-matrix-controls');controls.append(input);
   if(item.color){const picker=document.createElement('input');picker.type='color';picker.id='kpi-color-'+key;picker.value=v.kpiColors?.[key]??item.color;picker.dataset.kpiColorKey=key;picker.setAttribute('aria-label','Farve: '+item.label);controls.append(picker);}
   return {label,controls,description:el('div','small',item.definition)};
@@ -172,9 +172,9 @@ function fillKpiSettings(v){
  };
  const fixedLabels=(names,description='')=>{const td=el('td','kpi-matrix-cell');for(const name of names)td.append(el('div','',name));if(description)td.append(el('div','small',description));return td;};
  row('Kilde · navn og farve',cell('measured'),cell('forecast'),cell('own'));
- row(cell('mean'),fixedLabels([GraceLog.dmiWindLabels.current,GraceLog.dmiWindLabels.hourly]),preview(['forecast','mean'],'Modellens forventede vind'),preview(['own'],'Sand vind (TWS), ikke nødvendigvis middelvind'));
- row(cell('gust'),fixedLabels([GraceLog.dmiWindLabels.gust],'DMI-stationens faktiske vindstød'),fixedLabels([GraceLog.dmiWindLabels.forecastGust],'Modellens forventede vindstød'),preview(['own','gust'],'Registreret ombord'));
- row('Gennemsnit under sejlads',cell('dmiMean'),preview(['forecast','mean'],'Gennemsnit for sammenlignelige timer'),cell(null));
+ row(cell('mean'),fixedLabels([GraceLog.dmiWindLabels.current,GraceLog.dmiWindLabels.hourly]),fixedLabels([GraceLog.dmiWindLabels.forecastMean],'Modellens forventede vind'),fixedLabels([GraceLog.windLabels.ownWind],'Sand vind (TWS), ikke nødvendigvis middelvind'));
+ row(cell('gust'),fixedLabels([GraceLog.dmiWindLabels.gust],'DMI-stationens faktiske vindstød'),fixedLabels([GraceLog.dmiWindLabels.forecastGust],'Modellens forventede vindstød'),fixedLabels([GraceLog.windLabels.ownGust],'Registreret ombord'));
+ row('Gennemsnit under sejlads',cell('dmiMean'),fixedLabels([GraceLog.dmiWindLabels.forecastMean+' · gennemsnit'],'Gennemsnit for sammenlignelige timer'),cell(null));
  row('Højeste middelvind',cell('dmiHourMax'),cell('forecastPeakMean'),cell(null));
  row('Højeste vindstød',cell('dmiGust'),fixedLabels([GraceLog.dmiWindLabels.forecastGust+' · højeste i perioden'],'Forventede vindstød vises for den relevante periode'),cell('ownGust'));
  section('Kildespecifikke vindberegninger',['dmiPeak','ownWind']);
@@ -928,7 +928,7 @@ function renderPrintDetails(){
  if(list.length){print.append(el('h2','','Detaljer og observationer'));for(const e of list){const a=el('article');a.append(el('h3','',dformat(e.depart)+' · '+routeText(e)));
   a.append(el('p','', 'Afgang: '+dtformat(e.depart)+' | Ankomst: '+dtformat(e.arrive)+' | Besætning: '+(e.crew||'–')));
   a.append(el('p','','Distance: '+unit(e.distance,'sm')+' | Tid: '+formatHours(e.underway)+' | Motor: '+unit(e.engineHours,'t')+' | Tæller: '+fmt(e.meterStart)+' → '+fmt(e.meterEnd)+' t'));
-  a.append(el('p','','Egen registrering · Vind: '+tripWeather(e)+' | Højeste egne vindstød: '+unit(GraceLog.tripSortValue(e,'own-gust'),'m/s')+(e.weather&&e.weatherMode!=='auto'?' | Egen vejrobservation: '+e.weather:'')+' | Sø: '+(e.sea||'–')+' | Eget lufttryk ved afgang: '+unit(e.pressure,'hPa')+' | Eget lufttryk ved ankomst: '+arrivalPressureText(e)));
+  a.append(el('p','','Egen registrering · Vind: '+tripWeather(e)+' | '+GraceLog.windLabels.ownGust+' · højeste i sejladsen: '+unit(GraceLog.tripSortValue(e,'own-gust'),'m/s')+(e.weather&&e.weatherMode!=='auto'?' | Egen vejrobservation: '+e.weather:'')+' | Sø: '+(e.sea||'–')+' | Eget lufttryk ved afgang: '+unit(e.pressure,'hPa')+' | Eget lufttryk ved ankomst: '+arrivalPressureText(e)));
   for(const [label,w] of [['Afgang',e.departureWeather],['Ankomst',e.arrivalWeather]])if(w){
     a.append(el('p','','DMI '+label+' · '+w.from));
     for(const [name,m,value,period] of dmiRows(w))if(m)a.append(el('p','',name+': '+value+' | '+dmiProvenance(m)+(period?' | '+period:'')));
@@ -1329,7 +1329,7 @@ function renderWindSpeedPairs(list){
   const point=el('button','wind-speed-point');point.type='button';point.title=label;point.setAttribute('aria-label',label);
   point.style.left=(100*r.wind/maxX)+'%';point.style.bottom=(100*r.speed/maxY)+'%';point.addEventListener('click',()=>info.textContent=label);plot.append(point);
  }
- chart.append(el('p','small','Bådfart (kn)'),plot,el('p','small wind-speed-axis','Sand vind (m/s)'));host.append(chart,info);
+ chart.append(el('p','small','Bådfart (kn)'),plot,el('p','small wind-speed-axis',GraceLog.windLabels.ownWind+' (m/s)'));host.append(chart,info);
 }
 function annualForecastQuality(list){
  const accuracy=list.filter(trip=>trip.arrive).map(trip=>({trip,accuracy:forecastAccuracy(trip)}));
@@ -1677,7 +1677,7 @@ function renderAnnualSpeed(list,year){
  const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');svg.setAttribute('viewBox','0 0 1000 100');svg.setAttribute('preserveAspectRatio','none');
  let segment=[];const flush=()=>{if(segment.length>1){const line=document.createElementNS(svg.namespaceURI,'polyline');line.setAttribute('points',segment.join(' '));svg.append(line);}segment=[];};
  for(const [i,p] of periods.entries()){if(p.wind.value===null){flush();continue;}const x=(i+.5)/periods.length*1000,y=100-p.wind.value/windMax*100;segment.push(x+','+y);const dot=el('span','annual-speed-wind-dot');dot.style.left=x/10+'%';dot.style.top=y+'%';windLine.append(dot);}flush();windLine.prepend(svg);
- $('annual-speed-wind-key').hidden=!hasWind;
+ $('annual-speed-wind-key').hidden=!hasWind;$('annual-speed-wind-key').textContent=GraceLog.dmiWindLabels.peak+' · højeste (højre akse)';
  $('annual-speed-reference').style.setProperty('--speed-hull-ratio',String(boatHullSpeed/max));
  bars.style.setProperty('--period-count',String(periods.length));
  bars.toggleAttribute('data-by-year',!year);
@@ -1687,7 +1687,7 @@ function renderAnnualSpeed(list,year){
   for(const [i,button] of buttons.entries())button.setAttribute('aria-pressed',String(period===periods[i]));
   reset.hidden=!period;
   detail.textContent=(period?period.caption+(year?' '+year:''):'Hele perioden')+' · '+(subset.length?term('boatMax')+' '+unit(subset[0].speed,'kn',2)+' · '+term('boatMeanMax')+' '+unit(annualSpeedMean(subset),'kn',2)+' · '+sejladsCount(subset.length)+' med fartmålinger.':'Ingen registrerede fartmålinger.');
-  const wind=annualSpeedWind(subset);if(wind.count)detail.append(el('span','annual-speed-wind-detail','DMI-måling · højeste 10-min. middelvind: '+unit1(wind.value,'m/s')+' · '+wind.count+' af '+subset.length+' sejladser · '+wind.stations.join(', ')));else detail.append(el('span','annual-speed-wind-detail','Ingen sammenlignelige DMI-målinger for sejladserne med fartmåling.'));
+  const wind=annualSpeedWind(subset);if(wind.count)detail.append(el('span','annual-speed-wind-detail',GraceLog.dmiWindLabels.peak+' · højeste i perioden: '+unit1(wind.value,'m/s')+' · '+wind.count+' af '+subset.length+' sejladser · '+wind.stations.join(', ')));else detail.append(el('span','annual-speed-wind-detail','Ingen sammenlignelige DMI-målinger for sejladserne med fartmåling.'));
   const panel=el('details','forecast-ranking');panel.open=selectedOnce&&ranking.querySelector('details')?.open===true;selectedOnce=true;
   const summary=el('summary');summary.append(el('strong','',term('boatMax')+' · sejladser'+(period?' · '+period.caption:'')));panel.append(summary);
   const body=el('div','forecast-ranking-body');
@@ -2823,7 +2823,7 @@ function dmiRows(w){
  const wx=GraceDmi.classifyWeather(w);
  return [
    [GraceLog.dmiWindLabels.current,w?.speed===null||w?.speed===undefined?null:w,dmiSummary(w),dmiWindPeriod(w,'mean')],
-   ['Højeste 10-minutters middelvind · foregående 60 min.',w?.peakWind,w?.peakWind?unit(w.peakWind.value,'m/s',1)+' · '+w.peakWind.sampleCount+'/6 målinger':'–',dmiWindPeriod(w,'peak')],
+   [GraceLog.dmiWindLabels.peak,w?.peakWind,w?.peakWind?unit(w.peakWind.value,'m/s',1)+' · '+w.peakWind.sampleCount+'/6 målinger':'–',dmiWindPeriod(w,'peak')],
    [GraceLog.dmiWindLabels.gust,w?.gust,unit(w?.gust?.value,'m/s',1),dmiWindPeriod(w,'gust')],
    ['Lufttryk (havniveau)',w?.pressure,unit(w?.pressure?.value,'hPa',1)],
    ['Lufttemperatur',w?.temperature,unit(w?.temperature?.value,'°C',1)],
@@ -2922,7 +2922,7 @@ function startWindAlert(){
 function startWindAlertRows(a){
  const rows=[];
  if(a.measuredExceeded)rows.push({source:GraceLog.dmiWindLabels.current,value:unit1(a.measured,'m/s'),limit:unit1(a.measuredLimit,'m/s')});
- if(a.forecastExceeded)rows.push({source:term('forecast'),value:term('forecastPeakMean').charAt(0).toUpperCase()+term('forecastPeakMean').slice(1).toLowerCase()+': '+unit1(a.peak.wind,'m/s')+' kl. '+GraceLog.danishLocalTime(a.peak.at).slice(11),limit:unit1(a.forecastLimit,'m/s')});
+ if(a.forecastExceeded)rows.push({source:GraceLog.dmiWindLabels.forecastMean,value:'Maks. næste 8 timer: '+unit1(a.peak.wind,'m/s')+' kl. '+GraceLog.danishLocalTime(a.peak.at).slice(11),limit:unit1(a.forecastLimit,'m/s')});
  return rows;
 }
 function startWindAlertLines(a){
@@ -2945,7 +2945,7 @@ function startWindComparisonRows(a,reason){
  const rowStatus=(value,limit,complete=true)=>value===null||value===undefined?'unknown':value>limit?'exceeded':!complete?'unknown':value===limit?'at-limit':'within';
  return [
   {source:GraceLog.dmiWindLabels.current,value:(a.measured===null?'Ikke tilgængelig. '+reason:unit1(a.measured,'m/s')+' · '+status(a.measured,a.measuredLimit)),limit:unit1(a.measuredLimit,'m/s'),status:rowStatus(a.measured,a.measuredLimit)},
-  {source:term('forecast'),value:term('forecastPeakMean').charAt(0).toUpperCase()+term('forecastPeakMean').slice(1).toLowerCase()+': '+(a.peak?unit1(a.peak.wind,'m/s')+' kl. '+GraceLog.danishLocalTime(a.peak.at).slice(11)+' · '+status(a.peak.wind,a.forecastLimit):'Ingen brugbar vejrudsigt endnu.'),limit:unit1(a.forecastLimit,'m/s'),status:rowStatus(a.peak?.wind,a.forecastLimit,a.coverage===8)}
+  {source:GraceLog.dmiWindLabels.forecastMean,value:'Maks. næste 8 timer: '+(a.peak?unit1(a.peak.wind,'m/s')+' kl. '+GraceLog.danishLocalTime(a.peak.at).slice(11)+' · '+status(a.peak.wind,a.forecastLimit):'Ingen brugbar vejrudsigt endnu.'),limit:unit1(a.forecastLimit,'m/s'),status:rowStatus(a.peak?.wind,a.forecastLimit,a.coverage===8)}
  ];
 }
 function renderStartWindAlert(){
@@ -3001,7 +3001,7 @@ function renderHistoricWindComparison(rows,annualHost=null,trips=entries){
   forecast.hidden=false;
   const port=routeDisplayName(dmiPort(dmiStates.dep)),place=el('p','small start-weather-place',(port||'Afgangshavn')+' · næste 8 timer'+(coverage<8?' · Vinddata i '+coverage+' af 8 timer.':''));
   place.dataset.en=(port||'Departure port')+' · next 8 hours'+(coverage<8?' · Wind data in '+coverage+' of 8 hours.':'');
-  forecast.append(el('strong','',term('forecast')+' · '+term('forecastPeakMean').toLowerCase()),place,el('div','forecast-wind-value',unit1(peak,'m/s')));
+  forecast.append(el('strong','',GraceLog.dmiWindLabels.forecastMean+' · maks.'),place,el('div','forecast-wind-value',unit1(peak,'m/s')));
  }
  if(!total&&!historicalForecasts.length){host.append(el('p','','Ingen tidligere sejladser med dækkende DMI-vindmålinger eller vejrudsigter.'));return;}
  const highest=Math.max(peak??0,actual?.speed??0,...history.map(r=>r.value),...historicalForecasts.map(r=>r.value)),step=Math.max(1,Math.ceil((highest+0.001)/12)),max=Math.max(4*step,(Math.floor(highest/step)+1)*step);
@@ -3036,7 +3036,7 @@ function renderHistoricWindComparison(rows,annualHost=null,trips=entries){
  frequencies.forEach((count,index)=>{
   const group=el('div','start-wind-bin-group');
   const range=fmt(index*step,0)+'–<'+fmt((index+1)*step,0)+' m/s';
-  for(const [records,kind,cls,da,en] of [[measuredBins[index],'measured','start-wind-bin',term('dmiHourMax'),'Highest observed hourly mean (DMI)'],[forecastBins[index],'forecast','start-wind-bin historical-forecast',term('forecast')+' · '+term('forecastPeakMean').toLowerCase(),'Highest expected wind (historical DMI forecast)']]){
+  for(const [records,kind,cls,da,en] of [[measuredBins[index],'measured','start-wind-bin',term('dmiHourMax'),'Highest observed hourly mean (DMI)'],[forecastBins[index],'forecast','start-wind-bin historical-forecast',GraceLog.dmiWindLabels.forecastMean+' · højeste i sejladsen','DMI forecast · mean wind · highest during voyage']]){
    const bar=el(records.length?'button':'span',cls);
    bar.style.height=(records.length/yMax*100)+'%';
    const english=document.documentElement.lang==='en';
@@ -3060,7 +3060,7 @@ function renderHistoricWindComparison(rows,annualHost=null,trips=entries){
   pin.style.left=(value/max*100)+'%';pin.title=label+' · '+unit1(value,'m/s');pin.setAttribute('aria-label',pin.title);
   markerBand.append(pin);
  };
- if(peak!==null)addMarker(peak,'forecast',term('forecast')+' · '+term('forecastPeakMean').toLowerCase());
+ if(peak!==null)addMarker(peak,'forecast',term('forecastPeakMean'));
  if(actual)addMarker(actual.speed,'measured',GraceLog.dmiWindLabels.current);
  markerBand.hidden=peak===null&&!actual;
  for(let index=0;index<=frequencies.length;index++){
@@ -3073,9 +3073,9 @@ function renderHistoricWindComparison(rows,annualHost=null,trips=entries){
  const past=el('div','wind-key-group'),current=el('div','wind-key-group');
  const item=(cls,da,en)=>{const span=el('span',cls,da);span.dataset.en=en;return span;};
  const voyageLabel=(n,en=false)=>en?n+' '+(annualHost?(n===1?'voyage in period':'voyages in period'):(n===1?'previous voyage':'previous voyages')):n+' '+(annualHost?(n===1?'sejlads i perioden':'sejladser i perioden'):(n===1?'tidligere sejlads':'tidligere sejladser'));
- past.append(item('',GraceLog.dmiWindLabels.hourly+' · højeste · '+voyageLabel(total),'DMI observation · hourly mean wind · highest · '+voyageLabel(total,true)),item('historic-forecast-key','DMI-vejrudsigter · højeste forventede middelvind · '+voyageLabel(historicalForecasts.length),'DMI forecasts · highest expected mean wind · '+voyageLabel(historicalForecasts.length,true)));
+ past.append(item('',GraceLog.dmiWindLabels.hourly+' · højeste · '+voyageLabel(total),'DMI observation · hourly mean wind · highest · '+voyageLabel(total,true)),item('historic-forecast-key',GraceLog.dmiWindLabels.forecastMean+' · højeste i sejladsen · '+voyageLabel(historicalForecasts.length),'DMI forecast · mean wind · highest during voyage · '+voyageLabel(historicalForecasts.length,true)));
  if(actual)current.append(item('measured-key',GraceLog.dmiWindLabels.current+' · '+unit1(actual.speed,'m/s'),'DMI observation · 10-min mean wind · '+unit1(actual.speed,'m/s')));
- if(peak!==null)current.append(item('forecast-key','DMI-vejrudsigt · højeste forventede middelvind · '+unit1(peak,'m/s'),'Highest expected mean wind · DMI · '+unit1(peak,'m/s')));
+ if(peak!==null)current.append(item('forecast-key',term('forecastPeakMean')+' · '+unit1(peak,'m/s'),'DMI forecast · mean wind · max. next 8 hours · '+unit1(peak,'m/s')));
  legends.append(past);if(!annualHost)legends.append(current);
  const counts=el('div','start-wind-counts');
  for(const [count,label,en,records] of [[lower,'med lavere vind','with lower wind',history.filter(r=>r.value<peak)],[similar,'med samme vind','with equal wind',history.filter(r=>r.value===peak)],[higher,'med højere vind','with higher wind',history.filter(r=>r.value>peak)]]){
@@ -3165,7 +3165,7 @@ function fillForecastTable(t,rows,trip=null){
  for(const row of rows){const th=el('th');th.setAttribute('scope','col');if(forecastHasThunder(row.weather))th.dataset.storm='';th.append(el('span','forecast-date',forecastDay.format(row.at)),el('span','',forecastClock.format(row.at)));mark(th,row,true);head.append(th);}
  thead.append(head);const tbody=el('tbody');
  const maxGust=Math.max(-Infinity,...rows.map(r=>r.gust).filter(Number.isFinite));
- for(const [key,label] of [['weather','Vejr'],['visibility','Sigtbarhed (m)'],['direction','Vind fra'],['wind','Middelvind (m/s)'],['gust',GraceLog.dmiWindLabels.forecastGust+' (m/s)'],['rain','Nedbør (mm)'],['temperature','Temp. (°C)'],['pressure','Lufttryk (hPa)']]){
+ for(const [key,label] of [['weather','Vejr'],['visibility','Sigtbarhed (m)'],['direction','Vind fra'],['wind',GraceLog.dmiWindLabels.forecastMean+' (m/s)'],['gust',GraceLog.dmiWindLabels.forecastGust+' (m/s)'],['rain','Nedbør (mm)'],['temperature','Temp. (°C)'],['pressure','Lufttryk (hPa)']]){
   const tr=el('tr'),th=el('th','',label);th.setAttribute('scope','row');tr.append(th);
   for(const r of rows){
    const td=el('td',key==='wind'?'forecast-wind':key==='gust'?'forecast-gust':'');
@@ -3504,9 +3504,9 @@ function renderDmi(state){
  refreshWindHistoryComparison();
  renderFormWindComparison();
 }
-const historySeries=[['mean',GraceLog.dmiWindLabels.hourly,'#156d87'],['peak','Højeste 10-minutters middelvind i timen','#ce8616'],['gust',GraceLog.dmiWindLabels.gust,'#be4646']];
-const forecastHistorySeries=[['forecastWind','Middelvind',historySeries[0][2],true],['forecastGust',GraceLog.dmiWindLabels.forecastGust,historySeries[2][2],true]];
- for(const [row,key,label] of [[historySeries[0],'mean',()=>GraceLog.dmiWindLabels.hourly],[historySeries[1],'dmiPeak',()=>term('dmiPeak')+' i timen'],[historySeries[2],'gust',()=>GraceLog.dmiWindLabels.gust],[forecastHistorySeries[0],'mean',()=>term('mean')],[forecastHistorySeries[1],'gust',()=>GraceLog.dmiWindLabels.forecastGust]]){Object.defineProperty(row,1,{get:label});Object.defineProperty(row,2,{get:()=>termColor(key)});}
+const historySeries=[['mean',GraceLog.dmiWindLabels.hourly,'#156d87'],['peak',GraceLog.dmiWindLabels.peak,'#ce8616'],['gust',GraceLog.dmiWindLabels.gust,'#be4646']];
+const forecastHistorySeries=[['forecastWind',GraceLog.dmiWindLabels.forecastMean,historySeries[0][2],true],['forecastGust',GraceLog.dmiWindLabels.forecastGust,historySeries[2][2],true]];
+ for(const [row,key,label] of [[historySeries[0],'mean',()=>GraceLog.dmiWindLabels.hourly],[historySeries[1],'dmiPeak',()=>GraceLog.dmiWindLabels.peak],[historySeries[2],'gust',()=>GraceLog.dmiWindLabels.gust],[forecastHistorySeries[0],'mean',()=>GraceLog.dmiWindLabels.forecastMean],[forecastHistorySeries[1],'gust',()=>GraceLog.dmiWindLabels.forecastGust]]){Object.defineProperty(row,1,{get:label});Object.defineProperty(row,2,{get:()=>termColor(key)});}
 function validWindBar(v){return Number.isFinite(v)&&v>=0;}
 function windBarScale(values){
  const max=Math.max(0,...values.filter(validWindBar)),step=max<=30?5:max<=60?10:20;
@@ -3551,7 +3551,7 @@ function windBarData(dep,arr,history,own,selected='',forecastRows=[]){
   const stations=[...new Set(measures.filter(Boolean).map(windBarStation).filter(Boolean))],sharedStation=stations.length===1;
   const rawRows=[
    row(GraceLog.dmiWindLabels.current,w.speed,'mean',rawWindBarDetail(w,measures[0],'mean',sharedStation),measures[0]?dmiProvenance(w)+' · '+dmiWindPeriod(w,'mean'):''),
-   row(term('dmiPeak'),w.peakWind?.value,'peak',rawWindBarDetail(w,measures[1],'peak',sharedStation),measures[1]?dmiProvenance(w.peakWind)+' · '+dmiWindPeriod(w,'peak'):''),
+   row(GraceLog.dmiWindLabels.peak,w.peakWind?.value,'peak',rawWindBarDetail(w,measures[1],'peak',sharedStation),measures[1]?dmiProvenance(w.peakWind)+' · '+dmiWindPeriod(w,'peak'):''),
    row(GraceLog.dmiWindLabels.gust,w.gust?.value,'gust',rawWindBarDetail(w,measures[2],'gust',sharedStation),measures[2]?dmiProvenance(w.gust)+' · '+dmiWindPeriod(w,'gust'):'')
   ];
   if(rawRows.some(r=>r.value!==null))groups.push({role,source:'DMI-målinger',title:role+' · DMI · Observationer',subtitle:[sharedStation?stations[0]:stations.length>1?'Flere målestationer (vist under målingerne)':'',dtformat(w.depart)].filter(Boolean).join(' · '),rows:rawRows});
@@ -3564,7 +3564,7 @@ function windBarData(dep,arr,history,own,selected='',forecastRows=[]){
   const title=history.stationName+' · '+(p?windTimeRange(Date.parse(p.from),Date.parse(p.to)):'Hele sejladsen · højeste værdier');
   groups.push({short:p?'Valgt time':'Hele sejladsen (maks.)',source:'DMI-målinger',title:'Historik · DMI · Vindmålinger',subtitle:title+(distance?' · '+distance:''),rows:[
    historicalRow('mean',GraceLog.dmiWindLabels.hourly),
-   historicalRow('peak',term('dmiPeak')),
+   historicalRow('peak',GraceLog.dmiWindLabels.peak),
    historicalRow('gust',GraceLog.dmiWindLabels.gust)
   ]});
  }
@@ -3574,9 +3574,9 @@ function windBarData(dep,arr,history,own,selected='',forecastRows=[]){
  const ownMs=GraceLog.observationMs(speed),ownGust=gust?.gust??null;
  if(ownMs!==null||ownGust!==null){
   const rows=[],detail=o=>'Egen registrering'+(o?.at?' · Målt '+dtformat(o.at):'');
-  if(ownMs!==null)rows.push(row(obs.length>1?'Højeste egen vindhastighed':'Sand vindhastighed',ownMs,'mean',detail(speed)));
-  if(ownGust!==null)rows.push(row('Højeste egne vindstød',ownGust,'gust',detail(gust)));
-  groups.push({short:'Egne målinger (maks.)',source:'Målt ombord',title:obs.length>1||speed?.origin==='legacy'||ownMs===null?GraceVessel.name+' · egne vindobservationer':GraceVessel.name+' · B&G TWS',subtitle:obs.length>1?obs.length+' observationer · højeste værdier':ownMs!==null&&speed?.unit==='kn'?unit(speed.sample,'kn',1):'',rows});
+  if(ownMs!==null)rows.push(row(speed?.origin==='legacy'?'Typisk vind (arkiv)':GraceLog.windLabels.ownWind,ownMs,'mean',(obs.length>1?'Seneste registrerede værdi · ':'')+detail(speed)));
+  if(ownGust!==null)rows.push(row(GraceLog.windLabels.ownGust,ownGust,'gust',(obs.length>1?'Højeste registrerede værdi · ':'')+detail(gust)));
+  groups.push({short:'Egne målinger',source:'Målt ombord',title:obs.length>1||speed?.origin==='legacy'||ownMs===null?GraceVessel.name+' · egne vindobservationer':GraceVessel.name+' · B&G TWS',subtitle:obs.length>1?obs.length+' observationer · seneste vindhastighed, højeste vindstød':ownMs!==null&&speed?.unit==='kn'?unit(speed.sample,'kn',1):'',rows});
  }
  const forecast=selected?(p?forecastRows.filter(r=>r.at===Date.parse(p.to)):[]):forecastRows;
  const forecastMax=key=>{const values=forecast.map(r=>r[key]).filter(validWindBar);return values.length?Math.max(...values):null;};
@@ -3585,7 +3585,7 @@ function windBarData(dep,arr,history,own,selected='',forecastRows=[]){
   const count=forecast.filter(r=>validWindBar(r.wind)||validWindBar(r.gust)).length;
   const coverage=p?windTimeRange(Date.parse(p.from),Date.parse(p.to)):count+' '+(count===1?'prognosetime':'prognosetimer')+' med vinddata i turens hele klokketimer. Maksimum for de tilgængelige timer.';
   groups.push({short:p?'Valgt time · vejrudsigt':'Sejladsens vejrudsigt (maks.)',source:term('forecast'),forecast:true,title:'DMI-vejrudsigt · '+(p?'valgt time':'maksimum i tilgængelige prognosetimer'),subtitle:coverage,rows:[
-   row('Forventet vindhastighed',windForecast,'mean',p?'Prognoseværdi ved periodens sluttidspunkt':'Højeste forventede vindhastighed i de gemte prognosetimer'),
+   row(GraceLog.dmiWindLabels.forecastMean+(p?'':' · højeste i perioden'),windForecast,'mean',p?'Prognoseværdi ved periodens sluttidspunkt':'Højeste forventede vindhastighed i de gemte prognosetimer'),
    row(GraceLog.dmiWindLabels.forecastGust+(p?'':' · højeste i perioden'),gustForecast,'gust',p?'Forventet maksimum i den foregående time':'Højeste forventede vindstød i de gemte prognosetimer')
   ]});
  }
@@ -4139,8 +4139,8 @@ function appendWindHistoryInfo(extras,w,dep=null,arr=null,withForecast=false,opt
   thead.append(header);
   for(const [key,label,actual,predicted] of [
    ['gust',term('gust'),GraceLog.dmiWindLabels.gust+': højeste målte 3-sekunders vindstød i timen.',GraceLog.dmiWindLabels.forecastGust+': højeste forventede vindstød 10 m over overfladen i den foregående time (ikke et målt 3-sekunders vindstød).'],
-   ['mean',GraceLog.dmiWindLabels.hourly,'Gennemsnit af typisk seks 10-minutters målinger i den foregående time.','Forventet vind 10 m over overfladen ved klokkeslættet, ikke et gennemsnit af den foregående time.'],
-   ['peak','Højeste 10-minutters middelvind','Højeste 10-minutters middelvind i timen.','Har ingen tilsvarende kurve i vejrudsigten.']
+   ['mean',GraceLog.dmiWindLabels.hourly,'Gennemsnit af typisk seks 10-minutters målinger i den foregående time.',GraceLog.dmiWindLabels.forecastMean+': forventet vind 10 m over overfladen ved klokkeslættet, ikke et gennemsnit af den foregående time.'],
+   ['peak',GraceLog.dmiWindLabels.peak,'Højeste 10-minutters middelvind i timen.','Har ingen tilsvarende kurve i vejrudsigten.']
   ]){
    const row=el('tr'),th=el('th','',label);
    th.setAttribute('scope','row');
@@ -4250,7 +4250,7 @@ async function fetchWindHistory(){
 }
 function ownObservationSpeed(o){return unit(o.sample,o.unit==='kn'?'kn':'m/s',1)+(o.unit==='kn'?' · '+unit(GraceLog.observationMs(o),'m/s',1):'');}
 function windLocationText(location,recordAt=null){if(!location)return '';return [location.position?routeDisplayName(location.name):displayPlaceCoordinates(location.name),location.position?portCoordinatesText(location.position):'',location.positionAt&&!(recordAt&&Math.floor(Date.parse(location.positionAt)/60000)===Math.floor((GraceLog.danishUtc(recordAt)??NaN)/60000))?'GPS '+GraceDmi.localTime(location.positionAt):'',Number.isFinite(location.accuracy)?'ca. '+fmt(location.accuracy,0)+' m':''].filter(Boolean).join(' · ');}
-function ownObservationText(o){return [Number.isFinite(o.sample)?'Sand vind '+ownObservationSpeed(o):'',Number.isFinite(o.gust)?'Vindstød '+unit(o.gust,'m/s',1):'',o.direction?'Vind fra '+o.direction:'',Number.isFinite(o.pressure)?'Lufttryk '+unit(o.pressure,'hPa',1):'',windLocationText(o.location)].filter(Boolean).join(' · ');}
+function ownObservationText(o){return [Number.isFinite(o.sample)?(o.origin==='legacy'?'Typisk vind (arkiv)':GraceLog.windLabels.ownWind)+': '+ownObservationSpeed(o):'',Number.isFinite(o.gust)?GraceLog.windLabels.ownGust+': '+unit(o.gust,'m/s',1):'',o.direction?'Vind fra '+o.direction:'',Number.isFinite(o.pressure)?'Lufttryk '+unit(o.pressure,'hPa',1):'',windLocationText(o.location)].filter(Boolean).join(' · ');}
 function extraWindField(label,input){const box=el('label','field');box.append(el('span','',label),input);return box;}
 function validWindTime(at){return GraceLog.localDateValid(at)&&GraceLog.danishUtc(at)!==null;}
 function previousExtraWindTime(row){
@@ -4271,7 +4271,7 @@ function addExtraWindRow(o={},focus=false){
  const copy=el('button','button compact extra-wind-copy','Kopiér forrige');copy.type='button';copy.title='Kopiér dato og tid fra forrige måling';
  const timeField=el('div','extra-wind-time-field');timeField.append(extraWindField('Måletidspunkt',at),copy);
  row.windFields={at,sample,unit:windUnit,gust,copy,location:o.location??null,observationId:o.observationId};
- grid.append(timeField,extraWindField('Sand vindhastighed',sample),extraWindField('Enhed på instrumentet',windUnit),extraWindField('Højeste vindstød (m/s)',gust));
+ grid.append(timeField,extraWindField(GraceLog.windLabels.ownWind,sample),extraWindField('Enhed på instrumentet',windUnit),extraWindField(GraceLog.windLabels.ownGust+' (m/s)',gust));
  row.append(grid);if(o.location)row.append(el('p','small',windLocationText(o.location)));row.append(remove);host.append(row);refreshWindTimeCopies();
  copy.addEventListener('click',()=>{const previous=previousExtraWindTime(row);if(previous){at.value=previous;refreshOwnWindForm();}});
  for(const input of [at,sample,windUnit,gust]){input.addEventListener('input',refreshOwnWindForm);input.addEventListener('change',refreshOwnWindForm);}
@@ -5756,7 +5756,7 @@ function windGraphTimingText(history,series){
 }
 function appendOwnWindLegend(legend,observations=null){
  const group=el('div','analysis-legend-group');group.append(el('strong','',GraceVessel.name+' · egne observationer'));
- for(const [label,kind] of [['Sand vindhastighed',''],['Højeste vindstød','gust']]){if(observations&&!observations.some(o=>Number.isFinite(kind?o.gust:o.speed)))continue;const line=el('div','analysis-legend-item'),dot=el('i','analysis-dot-key'+(kind?' '+kind:''));dot.setAttribute('aria-hidden','true');line.append(dot,el('span','',label));group.append(line);}
+ for(const [label,kind] of [[GraceLog.windLabels.ownWind,''],[GraceLog.windLabels.ownGust,'gust']]){if(observations&&!observations.some(o=>Number.isFinite(kind?o.gust:o.speed)))continue;const line=el('div','analysis-legend-item'),dot=el('i','analysis-dot-key'+(kind?' '+kind:''));dot.setAttribute('aria-hidden','true');line.append(dot,el('span','',label));group.append(line);}
  legend.append(group);return group;
 }
 function attachOwnWindPointReadout(canvas){
@@ -5816,7 +5816,7 @@ function renderCombinedWindGraph(host,e,rows,priorHour=''){
   const name=GraceVessel.name+' · egne observationer',heading=el('strong','',name);
   heading.dataset.en=GraceVessel.name+' · own observations';
   toggle(source,'own','windSource',true,'Vis '+name);source.append(heading);group.append(source);
-  for(const [key,field,kind,label,en] of [['ownMean','speed','','Sand vindhastighed','True wind speed'],['ownGust','gust','gust','Højeste vindstød','Highest gust']]){
+  for(const [key,field,kind,label,en] of [['ownMean','speed','',GraceLog.windLabels.ownWind,'Grace · true wind speed'],['ownGust','gust','gust',GraceLog.windLabels.ownGust,'Grace · highest onboard gusts']]){
    if(!data.history.ownObservations.some(o=>Number.isFinite(o[field])))continue;
    const line=el('label','analysis-legend-item'),dot=el('i','analysis-dot-key'+(kind?' '+kind:'')),text=el('span','',label);
    text.dataset.en=en;dot.setAttribute('aria-hidden','true');
@@ -5880,7 +5880,7 @@ function renderHourlyErrorDetail(host,e,r,mode='signed'){
  for(const label of ['Vindparameter',term('forecast'),term('measured'),mode==='absolute'?'Absolut afvigelse':term('deviation')]){const th=el('th','',label);th.scope='col';header.append(th);}head.append(header);table.append(head);
  const body=el('tbody');for(const [label,predicted,measured,diff] of [[term('mean'),r.predictedWind,r.measuredWind,r.wind],[term('gust'),r.predictedGust,r.measuredGust,r.gust]]){
   const row=el('tr'),th=el('th','',label);th.scope='row';row.append(th);
-  for(const [i,value] of [unit1(predicted,'m/s'),unit1(measured,'m/s'),mode==='absolute'?(Number.isFinite(diff)?unit1(Math.abs(diff),'m/s'):'–'):signedHour(diff)].entries()){const cell=el('td',i===2?'hourly-difference':'',value);if(i<2){const metricLabel=label===term('mean')?(i===1?GraceLog.dmiWindLabels.hourly:null):(i===1?GraceLog.dmiWindLabels.gust:GraceLog.dmiWindLabels.forecastGust);if(metricLabel){cell.title=metricLabel;cell.setAttribute('aria-label',metricLabel+': '+value);cell.prepend(el('span','small hourly-measured-label',metricLabel));}}row.append(cell);}
+  for(const [i,value] of [unit1(predicted,'m/s'),unit1(measured,'m/s'),mode==='absolute'?(Number.isFinite(diff)?unit1(Math.abs(diff),'m/s'):'–'):signedHour(diff)].entries()){const cell=el('td',i===2?'hourly-difference':'',value);if(i<2){const metricLabel=label===term('mean')?(i===1?GraceLog.dmiWindLabels.hourly:GraceLog.dmiWindLabels.forecastMean):(i===1?GraceLog.dmiWindLabels.gust:GraceLog.dmiWindLabels.forecastGust);if(metricLabel){cell.title=metricLabel;cell.setAttribute('aria-label',metricLabel+': '+value);cell.prepend(el('span','small hourly-measured-label',metricLabel));}}row.append(cell);}
   body.append(row);
  }table.append(body);
  host.replaceChildren(heading,table);
@@ -5992,8 +5992,8 @@ function appendAnalysisObservations(body,e){
  const observations=GraceLog.manualRows(e);
  for(const o of observations){
   if(o.at||observations.length>1)add(own,'Måletidspunkt',o.at?dtformat(o.at):'Ikke angivet');
-  if(Number.isFinite(o.sample))add(own,o.origin==='legacy'?'Egen vindobservation':'B&G · sand vind',ownObservationSpeed(o));
-  if(Number.isFinite(o.gust))add(own,'Højeste vindstød',unit(o.gust,'m/s',1));
+  if(Number.isFinite(o.sample))add(own,o.origin==='legacy'?'Egen vindobservation':GraceLog.windLabels.ownWind,ownObservationSpeed(o));
+  if(Number.isFinite(o.gust))add(own,GraceLog.windLabels.ownGust,unit(o.gust,'m/s',1));
   if(o.direction)add(own,'Vindretning (vind fra)',o.direction);
   if(Number.isFinite(o.pressure))add(own,'Lufttryk',unit(o.pressure,'hPa',1));
   if(Number.isFinite(o.knots))add(own,o.at?'Bådens fart':'Maks. fart',unit(o.knots,'kn',2));
@@ -6014,7 +6014,7 @@ function appendAnalysisObservations(body,e){
   if(!rows.length)continue;
   const section=el('section','analysis-observations'),list=el('dl','analysis-observation-list'+(rows===own?' analysis-own-observations':''));
   section.append(el('h3','',title));
-  for(const [label,value] of rows){const windRow=rows===own&&['Vindretning (vind fra)','Måletidspunkt','Egen vindobservation','B&G · sand vind','Højeste vindstød','Tidligere typisk vind (arkiv)'].includes(label);const row=el('div','analysis-observation-row'+(windRow?' analysis-own-wind-row':'')+(label==='Måletidspunkt'?' analysis-observation-time':''));row.append(el('dt','',label),el('dd','',value));list.append(row);}
+  for(const [label,value] of rows){const windRow=rows===own&&['Vindretning (vind fra)','Måletidspunkt','Egen vindobservation',GraceLog.windLabels.ownWind,GraceLog.windLabels.ownGust,'Tidligere typisk vind (arkiv)'].includes(label);const row=el('div','analysis-observation-row'+(windRow?' analysis-own-wind-row':'')+(label==='Måletidspunkt'?' analysis-observation-time':''));row.append(el('dt','',label),el('dd','',value));list.append(row);}
   section.append(list);body.append(section);
  }
 }
@@ -7283,9 +7283,9 @@ function addTripMeasurementRow(record={}){
   const n=el('input');n.type='text';n.inputMode='decimal';n.dataset.numberField='';n.setAttribute('min',min);n.setAttribute('max',max);n.setAttribute('step','any');n.value=value??'';
   return [n,extraWindField(label,n)];
  }
- const [sample,sampleField]=numeric('Sand vindhastighed (TWS)',wind?.sample,200);
+ const [sample,sampleField]=numeric(GraceLog.windLabels.ownWind,wind?.sample,200);
  const unit=el('select');unit.append(new Option('m/s','ms'),new Option('knob','kn'));unit.value=wind?.unit||getLogSettings().windUnit;
- const [gust,gustField]=numeric('Højeste vindstød (m/s)',wind?.gust,150);
+ const [gust,gustField]=numeric(GraceLog.windLabels.ownGust+' (m/s)',wind?.gust,150);
  const gustError=el('span','help gust-validation');gustError.id='gust-'+id();gustError.hidden=true;gustError.setAttribute('role','status');gustField.append(gustError);gust.setAttribute('aria-describedby',gustError.id);
  const validateGust=()=>showGustValidation(sample,gust,unit,gustError,wind);validateGust();
  for(const input of [sample,gust,unit])for(const event of ['input','change'])input.addEventListener(event,validateGust);
@@ -7386,8 +7386,8 @@ async function enablePhoneWindAlarm(){
 }
 function windAlarmRow(reading){
  const measured=reading.source==='measured';
- const source=measured?GraceLog.dmiWindLabels.current:term('forecast')+(reading.source==='departure'?' ved afgang':' opdateret');
- const type=measured?'':term('forecastPeakMean').toLowerCase();
+ const source=measured?GraceLog.dmiWindLabels.current:GraceLog.dmiWindLabels.forecastMean+(reading.source==='departure'?' · ved afgang':' · opdateret');
+ const type=measured?'':'Maks. næste 8 timer';
  return {source,value:(type?type.charAt(0).toUpperCase()+type.slice(1)+': ':'')+unit1(reading.value,'m/s')+' · '+GraceDmi.localTime(new Date(reading.at).toISOString())+(reading.place?' · '+routeDisplayName(reading.place):''),limit:unit1(reading.limit,'m/s')};
 }
 async function sendPhoneWindAlarm(trip,rows,title='Vindgrænse overskredet'){
@@ -7446,7 +7446,7 @@ function checkCockpitWindAlarm(trip,snapshot,actual,now=Date.now(),manual=false,
   const required=[...(liveDeparture?['departure']:[]),'forecast','measured'];
   const completeWind=source=>source==='forecast'?currentHours.length===8&&currentHours.every(r=>Number.isFinite(r.wind)):source==='departure'?liveDeparture&&departureHours.every(r=>Number.isFinite(r.wind)):true;
   const normal=[],missing=[];
-  const sourceName=source=>source==='measured'?GraceLog.dmiWindLabels.current:term('forecast')+(source==='departure'?' ved afgang':' opdateret');
+  const sourceName=source=>source==='measured'?GraceLog.dmiWindLabels.current:GraceLog.dmiWindLabels.forecastMean+(source==='departure'?' · ved afgang':' · opdateret');
   for(const source of required){
    const reading=readings.find(r=>r.source===source);
    if(reading&&reading.value>reading.limit)continue;
@@ -7553,7 +7553,7 @@ function trimWindUnderway(trip,now=Date.now()){
  const ownWind=measurements.find(row=>Number.isFinite(row.sample));
  const ownGust=measurements.find(row=>Number.isFinite(row.gust));
  const forecast=currentForecastWind(trip,now);
- return {wind:ownWind?GraceLog.observationMs(ownWind):forecast?.wind??null,gust:ownGust?.gust??forecast?.gust??null,gustFromForecast:!ownGust&&Number.isFinite(forecast?.gust)};
+ return {wind:ownWind?GraceLog.observationMs(ownWind):forecast?.wind??null,gust:ownGust?.gust??forecast?.gust??null,gustFromForecast:!ownGust&&Number.isFinite(forecast?.gust),windFromForecast:!ownWind&&Number.isFinite(forecast?.wind),windOrigin:ownWind?.origin??null};
 }
 function currentForecastWind(trip,now=Date.now()){
  const candidates=[trip?.underwayForecast,trip?.departureForecast];
@@ -7575,22 +7575,22 @@ function cockpitWindAxis(first,now,hours,width){
 function renderCockpitWindChart(trip,now=Date.now()){
  const host=$('cockpit-wind-chart'),source=$('cockpit-wind-chart-sources'),chart=$('cockpit-wind-chart-svg');
  const metric=$('cockpit-wind-chart-metric').value,mean=metric==='wind',visibility=metric==='visibility',field=visibility?'visibility':mean?'wind':'gust',units=visibility?'m':'m/s',settings=getLogSettings();
- const limits=visibility?[{label:'Sigtbarhedsgrænse · DMI-vejrudsigt',value:settings.visibilityAlertMeters??GraceLog.visibilityAlertDefault,color:'#8b3c70'}]:mean?[{label:'Alarmgrænse · DMI-vejrudsigt (middelvind)',value:settings.windAlertForecast??GraceLog.windAlertDefaults.forecast,color:'#a04431'},{label:'Alarmgrænse · '+GraceLog.dmiWindLabels.current,value:settings.windAlertMeasured??GraceLog.windAlertDefaults.measured,color:'#17697d'}]:[];
+ const limits=visibility?[{label:'Sigtbarhedsgrænse · DMI-vejrudsigt',value:settings.visibilityAlertMeters??GraceLog.visibilityAlertDefault,color:'#8b3c70'}]:mean?[{label:'Alarmgrænse · '+GraceLog.dmiWindLabels.forecastMean,value:settings.windAlertForecast??GraceLog.windAlertDefaults.forecast,color:'#a04431'},{label:'Alarmgrænse · '+GraceLog.dmiWindLabels.current,value:settings.windAlertMeasured??GraceLog.windAlertDefaults.measured,color:'#17697d'}]:[];
  const departure=GraceLog.danishUtc(trip.depart);
  const series=[];
  const forecast=(f,label,color,kind='departure')=>{
   if(f)series.push({label,place:routeDisplayName(f.port),fetchedAt:f.capturedAt,color,line:true,kind,opacity:kind==='departure'?.65:1,points:f.rows.map(r=>({time:r.at,value:r[field]}))});
  };
  const departureForecast=trip.originalDepartureForecast??(trip.departureForecast?.kind==='archive'?null:trip.departureForecast);
- forecast(departureForecast,(mean||visibility?term('forecast'):GraceLog.dmiWindLabels.forecastGust)+' ved afgang',termColor('forecast'));
+ forecast(departureForecast,(visibility?term('forecast'):mean?GraceLog.dmiWindLabels.forecastMean:GraceLog.dmiWindLabels.forecastGust)+' ved afgang',termColor('forecast'));
  const extended=cockpitWeatherAuto.extendedForecast,localForecast=extended?.capturedAt===trip.underwayForecast?.capturedAt?extended:trip.underwayForecast;
- forecast(localForecast,(mean||visibility?term('forecast'):GraceLog.dmiWindLabels.forecastGust)+' opdateret',termColor('forecast'),'updated');
+ forecast(localForecast,(visibility?term('forecast'):mean?GraceLog.dmiWindLabels.forecastMean:GraceLog.dmiWindLabels.forecastGust)+' opdateret',termColor('forecast'),'updated');
  const observed=visibility?[]:mean?GraceLog.cleanUnderwayDmiWind([...(Number.isFinite(trip.departureWeather?.speed)?[{...trip.departureWeather,value:trip.departureWeather.speed}]:[]),...(trip.underwayDmiWind??[]).slice(-999)]):
   GraceLog.cleanUnderwayDmiGust([...(trip.departureWeather?.gust?[trip.departureWeather.gust]:[]),...(trip.underwayDmiGust??[]).slice(-999)]);
  const measured=observed.map(m=>({time:Date.parse(m.observedAt),value:m.value,fetchedAt:m.fetchedAt,place:m.stationName+' · '+fmt(m.distanceKm,1)+' km fra opslagspunkt',name:m.stationName+' · '+fmt(m.distanceKm,1)+' km fra opslagspunkt'+(!mean?' · '+shortWindHour(Date.parse(m.observedAt)):'')}));
  const own=visibility?[]:GraceLog.plottedObservations(trip,nowLocal()).map(o=>({time:o.time,value:mean?o.speed:o.gust,name:'Egen måling'}));
  if(measured.length)series.push({label:mean?GraceLog.dmiWindLabels.current:GraceLog.dmiWindLabels.gust,color:termColor('measured'),points:measured});
- if(own.some(p=>Number.isFinite(p.value)))series.push({label:mean?term('own')+' · sand vind':term('own')+' · '+term('gust').toLowerCase(),color:termColor('own'),points:own});
+ if(own.some(p=>Number.isFinite(p.value)))series.push({label:mean?GraceLog.windLabels.ownWind:GraceLog.windLabels.ownGust,color:termColor('own'),points:own});
  const width=Math.max(300,Math.round(host.clientWidth||600)),left=visibility?56:width<440?102:124,right=12,top=15,bottom=29,hours=cockpitWindHorizon();
  const endLimit=now+hours*3600000;
  for(const s of series)s.points=s.points.filter(p=>Number.isFinite(p.time)&&p.time<=endLimit);
@@ -7625,7 +7625,7 @@ function renderCockpitWindChart(trip,now=Date.now()){
  function legendRow(label,color,kind,values){
   const row=el('div','cockpit-chart-legend'),swatch=el('span',kind==='dot'?'cockpit-chart-dot':'cockpit-chart-solid '+kind),name=el('span','cockpit-legend-name');
   swatch.style.setProperty('--series-color',color);
-  const qualifier=kind==='limit'?label.match(/ (\([^()]+\)|· 10-min middelvind)$/):null;
+  const qualifier=kind==='limit'?label.match(/ (\([^()]+\)|· 10-min middelvind|· middelvind)$/):null;
   const nameText=el('span','',qualifier?label.slice(0,-qualifier[0].length):label);
   if(qualifier)nameText.append(el('span','cockpit-legend-qualifier',' '+qualifier[1]));
   name.append(swatch,nameText);row.append(name);
@@ -7908,15 +7908,17 @@ $('cockpit-more').addEventListener('keydown',event=>{if(event.key==='Escape'&&$(
 $('cockpit-edit').addEventListener('click',()=>{const e=activeQuickTrip();if(e)openForm(e);});
 for(const v of ['safety','log'])$('cockpit-'+v).addEventListener('click',()=>navigate(v));
 $('cockpit-trim').addEventListener('click',()=>{
- const {wind,gust,gustFromForecast}=trimWindUnderway(activeQuickTrip());
+ const {wind,gust,gustFromForecast,windFromForecast,windOrigin}=trimWindUnderway(activeQuickTrip());
  navigate('trim');
  const slider=$('trim-wind');
  if(Number.isFinite(wind))slider.value=String(Math.min(Number(slider.max),wind));
  $('trim-gust').value=Number.isFinite(gust)?String(gust):'';
- $('trim-gust-source').textContent=gustFromForecast?GraceLog.dmiWindLabels.forecastGust:'';$('trim-gust-source').hidden=!gustFromForecast;
+ $('trim-gust-source').textContent=Number.isFinite(gust)?(gustFromForecast?GraceLog.dmiWindLabels.forecastGust:GraceLog.windLabels.ownGust):'';$('trim-gust-source').hidden=!Number.isFinite(gust);
  slider.dispatchEvent(new Event('input'));
+ $('trim-wind-source').textContent=Number.isFinite(wind)?(windFromForecast?GraceLog.dmiWindLabels.forecastMean:windOrigin==='legacy'?'Typisk vind (arkiv)':GraceLog.windLabels.ownWind):'';$('trim-wind-source').hidden=!Number.isFinite(wind);
  if(wind===null)toast('Ingen egen vindstyrke eller aktuel timeprognose. Vælg vindhastighed i Trimguide.');
 });
+$('trim-wind').addEventListener('input',()=>{$('trim-wind-source').hidden=true;$('trim-wind-source').textContent='';});
 $('trim-gust').addEventListener('input',()=>{$('trim-gust-source').hidden=true;$('trim-gust-source').textContent='';});
 $('cockpit-forecast-position').addEventListener('click',()=>refreshCockpitForecast(true));
 $('cockpit-forecast-place').addEventListener('click',()=>refreshCockpitForecast(false));
@@ -8004,7 +8006,7 @@ function renderPeriodWindMetrics(host,list,quality,year,scopeLabel=''){
  const portSummary=names=>'Model: DMI HARMONIE AROME'+(names.length===1?' · '+routeDisplayName(names[0]):names.length?' · '+names.length+' steder':'');
  const timeDetail=at=>[at?dtformat(at):'Målingen har ikke et registreret tidspunkt'];
  const value=record=>record?unit1(record.value,'m/s'):'Ingen data';
- const ownCard=(key,record)=>({kind:'own',label:term(key==='gust'?'ownGust':'ownWind'),en:key==='gust'?'Maximum onboard observed gust':'Maximum onboard observed wind speed',value:value(record),
+ const ownCard=(key,record)=>({kind:'own',label:term(key==='gust'?'ownGust':'ownWind'),en:key==='gust'?'Grace · highest onboard gusts · highest in period':'Grace · true wind speed · highest in period',value:value(record),
   details:[[term('own')+' · '+GraceVessel.name],...(record?[timeDetail(record.observation.at),annualWindRouteDetail(record.trip,record.observation.at?[record.observation.at.slice(0,10)]:[])]:[])],trip:record?.trip,
   explanation:key==='gust'?'Største af egne registrerede vindstød på afsluttede sejladser i perioden.':'Højeste registrerede sande vindhastighed (TWS) på afsluttede sejladser i perioden. Målinger i knob omregnes til m/s. Egne vindstød indgår ikke.'});
  const dmiRecordCard=(kind,label,en,record,period,explanation)=>({kind,label:term(label),en,value:value(record),trip:record?.trip,
@@ -8012,7 +8014,7 @@ function renderPeriodWindMetrics(host,list,quality,year,scopeLabel=''){
  const dmiCards={
   gust:dmiRecordCard('dmi','dmiGust','DMI observation · gust (hourly max.) · highest',o.dmiGust,'Hele klokketimer','Det højeste registrerede 3-sekunders vindstød på en DMI-målestation i alle hele klokketimer inden for afsluttede sejladser i perioden. Ikke en måling ombord.'),
   wind:dmiRecordCard('dmi','dmiHourMax','Maximum observed DMI hourly mean wind',o.dmiMeanMax,GraceLog.dmiWindLabels.hourly,'Det højeste af DMI-stationernes målte timemidler i alle hele klokketimer inden for afsluttede sejladser i perioden. Ikke gennemsnittet af hele perioden og ikke et vindstød.'),
-  peak:dmiRecordCard('dmi-peak','dmiPeak','Maximum observed DMI 10-minute mean wind',o.dmiPeak,'10-minutters middelvind','Den højeste 10-minutters middelvind rapporteret af DMI for én hel klokketime inden for afsluttede sejladser i perioden. Klokkeslættet angiver den time, hvor maksimum blev målt, ikke det præcise 10-minutters interval. Ikke vindstød eller timemiddelvind.')
+  peak:dmiRecordCard('dmi-peak','dmiPeak','DMI observation · 10-min mean wind (max.)',o.dmiPeak,'Hele klokketimer','Den højeste 10-minutters middelvind rapporteret af DMI for én hel klokketime inden for afsluttede sejladser i perioden. Klokkeslættet angiver den time, hvor maksimum blev målt, ikke det præcise 10-minutters interval. Ikke vindstød eller timemiddelvind.')
  };
  section.append(el('p','small',(scopeLabel||(year?'Hele '+year:'Hele den valgte periode'))+' · '+sejladsCount(o.voyages)+' (afsluttede, grupperet efter afgangstidspunkt).'));
  for(const [key,name] of [['gust',term('gust')],['wind',term('mean')]]){
@@ -8020,7 +8022,7 @@ function renderPeriodWindMetrics(host,list,quality,year,scopeLabel=''){
   const forecastDetail=[portSummary(m.ports)],stationDetail=[stationSummary(m.stations)];
   const comparisonDetails=m.count?[
    ...comparisonErrorDetails(m),
-   [(key==='gust'?GraceLog.dmiWindLabels.forecastGust:term('forecast'))+(m.count===1?': ':' (gns.): ')+unit1(m.predictedMean,'m/s'),null,forecastDetail],
+   [(key==='gust'?GraceLog.dmiWindLabels.forecastGust:GraceLog.dmiWindLabels.forecastMean)+(m.count===1?': ':' (gns.): ')+unit1(m.predictedMean,'m/s'),null,forecastDetail],
    [(key==='wind'?GraceLog.dmiWindLabels.hourly:GraceLog.dmiWindLabels.gust)+(m.count===1?': ':' (gns.): ')+unit1(m.actualMean,'m/s'),null,stationDetail],
    ...(duplicate?[[shortWindHour(max.maxAt)],annualWindRouteDetail(max.trip,annualWindHourDates(max.maxAt))]:[]),
    ...(m.count>1?[comparisonRoundingDetail]:[]),
@@ -8028,7 +8030,7 @@ function renderPeriodWindMetrics(host,list,quality,year,scopeLabel=''){
   ]:[['Mangler sammenlignelige data']];
   const maxDetails=max?[
    [forecastBiasText(max.maxError,false),forecastBiasText(max.maxError,false,true)],
-   [(key==='gust'?GraceLog.dmiWindLabels.forecastGust:term('forecast'))+': '+unit1(max.maxPredicted,'m/s'),null,[portSummary([max.trip.departureForecast.port])]],
+   [(key==='gust'?GraceLog.dmiWindLabels.forecastGust:GraceLog.dmiWindLabels.forecastMean)+': '+unit1(max.maxPredicted,'m/s'),null,[portSummary([max.trip.departureForecast.port])]],
    [(key==='wind'?GraceLog.dmiWindLabels.hourly:GraceLog.dmiWindLabels.gust)+': '+unit1(max.maxActual,'m/s'),null,[stationSummary([max.trip.windHistory.stationName])]],
    [shortWindHour(max.maxAt)],annualWindRouteDetail(max.trip,annualWindHourDates(max.maxAt))
   ]:[['Mangler sammenlignelige data']];
@@ -8058,12 +8060,12 @@ function renderAnalysisWindMetrics(host,e,rows,selectedAt=null,showAnnualLinks=t
  const measurements={
   gust:[
    {kind:'dmi',label:term('dmiGust'),en:'DMI observation · gust (hourly max.) · highest',value:maxPoint?unit1(maxPoint.gust,'m/s'):'Ingen data',details:[stationDetail,...(maxPoint?[[shortWindHour(Date.parse(maxPoint.to))]]:[])],explanation:'Det højeste registrerede 3-sekunders vindstød på DMI’s faste station i de hele klokketimer, der ligger helt inden for afgang og ankomst. Delvise timer udelades. Ikke en måling ombord.'},
-   {kind:'own',label:term('ownGust'),en:'Maximum onboard observed gust',value:gust?unit1(gust.gust,'m/s'):'Ingen data',details:[vesselDetail,...(gust?.at?[[dtformat(gust.at)]]:[])],explanation:'Det største vindstød blandt dine egne registrerede vindobservationer ombord på '+GraceVessel.name+' under sejladsen. Vises kun, hvis du har registreret vindstød.'}
+   {kind:'own',label:term('ownGust'),en:'Grace · highest onboard gusts · highest in period',value:gust?unit1(gust.gust,'m/s'):'Ingen data',details:[vesselDetail,...(gust?.at?[[dtformat(gust.at)]]:[])],explanation:'Det største vindstød blandt dine egne registrerede vindobservationer ombord på '+GraceVessel.name+' under sejladsen. Vises kun, hvis du har registreret vindstød.'}
   ],
   wind:[
    {kind:'dmi',label:term('dmiHourMax'),en:'Maximum observed DMI hourly mean wind',value:meanMax?unit1(meanMax.value,'m/s'):'Ingen data',details:[[GraceLog.dmiWindLabels.hourly,'DMI observation · hourly mean wind'],stationDetail,...(meanMax?[[shortWindHour(Date.parse(meanMax.point.to))]]:[])],explanation:'Det højeste af DMI-stationens timemidler (60 minutter) i de hele klokketimer, der ligger inden for afgang og ankomst. Ikke gennemsnittet af hele sejladsen og ikke et vindstød.'},
-   {kind:'dmi-peak',label:term('dmiPeak'),en:'Maximum observed DMI 10-minute mean wind',value:peakMax?unit1(peakMax.value,'m/s'):'Ingen data',details:[['10-minutters middelvind','10-minute mean wind'],stationDetail,...(peakMax?[[shortWindHour(Date.parse(peakMax.point.to))]]:[])],explanation:'Den højeste 10-minutters middelvind rapporteret af DMI for én hel klokketime inden for afgang og ankomst. Måleperioden viser klokketimen, hvor maksimum forekom, ikke det præcise 10-minutters interval. Det er ikke et vindstød eller et timemiddel.'},
-   {kind:'own',label:term('ownWind'),en:'Maximum onboard observed wind speed',value:ownMax?unit1(GraceLog.observationMs(ownMax),'m/s'):'Ingen data',details:[vesselDetail,...(ownMax?.at?[[dtformat(ownMax.at)]]:[])],explanation:'Højeste registrerede sande vindhastighed (TWS) ombord. Målinger i knob omregnes til m/s. Egne vindstød indgår ikke i dette maksimum.'}
+   {kind:'dmi-peak',label:term('dmiPeak'),en:'DMI observation · 10-min mean wind (max.)',value:peakMax?unit1(peakMax.value,'m/s'):'Ingen data',details:[['Hele klokketimer','Complete clock hours'],stationDetail,...(peakMax?[[shortWindHour(Date.parse(peakMax.point.to))]]:[])],explanation:'Den højeste 10-minutters middelvind rapporteret af DMI for én hel klokketime inden for afgang og ankomst. Måleperioden viser klokketimen, hvor maksimum forekom, ikke det præcise 10-minutters interval. Det er ikke et vindstød eller et timemiddel.'},
+   {kind:'own',label:term('ownWind'),en:'Grace · true wind speed · highest in period',value:ownMax?unit1(GraceLog.observationMs(ownMax),'m/s'):'Ingen data',details:[vesselDetail,...(ownMax?.at?[[dtformat(ownMax.at)]]:[])],explanation:'Højeste registrerede sande vindhastighed (TWS) ombord. Målinger i knob omregnes til m/s. Egne vindstød indgår ikke i dette maksimum.'}
   ]
  };
  const section=el('div','analysis-wind-metrics');
@@ -8073,14 +8075,14 @@ function renderAnalysisWindMetrics(host,e,rows,selectedAt=null,showAnnualLinks=t
   const m=accuracy[key],duplicate=key==='wind'&&GraceLog.sameSingleHourlyMean(observed,m),group=el('section','analysis-wind-metric-group'),kpis=el('div','analysis-kpis');kpis.dataset.metric=key;
   const comparisonDetails=m.count?[
    ...comparisonErrorDetails(m),
-   [(key==='gust'?GraceLog.dmiWindLabels.forecastGust:term('forecast'))+(m.count===1?': ':' (gns.): ')+unit1(m.predictedMean,'m/s'),((key==='gust'?'DMI forecast · gust (hourly max.)':'DMI forecast')+(m.count===1?': ':' (avg.): '))+unit1(m.predictedMean,'m/s'),forecastDetail],
+   [(key==='gust'?GraceLog.dmiWindLabels.forecastGust:GraceLog.dmiWindLabels.forecastMean)+(m.count===1?': ':' (gns.): ')+unit1(m.predictedMean,'m/s'),((key==='gust'?'DMI forecast · gust (hourly max.)':'DMI forecast · mean wind')+(m.count===1?': ':' (avg.): '))+unit1(m.predictedMean,'m/s'),forecastDetail],
    [(key==='wind'?GraceLog.dmiWindLabels.hourly:GraceLog.dmiWindLabels.gust)+(m.count===1?': ':' (gns.): ')+unit1(m.actualMean,'m/s'),(key==='wind'?'DMI observation · hourly mean wind'+(m.count===1?': ':' (avg.): '):('DMI observation · gust (hourly max.)'+(m.count===1?': ':' (avg.): ')))+unit1(m.actualMean,'m/s'),stationDetail],
    ...(duplicate?[[shortWindHour(m.maxAt)]]:[]),
    ...(m.count>1?[comparisonRoundingDetail]:[])
   ]:[stationDetail,['Mangler sammenlignelige data','Missing comparable data']];
   const maxDetails=Number.isFinite(m.maxAt)?[
    [forecastBiasText(m.maxError,false),forecastBiasText(m.maxError,false,true)],
-   [(key==='gust'?GraceLog.dmiWindLabels.forecastGust:term('forecast'))+': '+unit1(m.maxPredicted,'m/s'),(key==='gust'?'DMI forecast · gust (hourly max.)':'DMI forecast')+': '+unit1(m.maxPredicted,'m/s'),forecastDetail],
+   [(key==='gust'?GraceLog.dmiWindLabels.forecastGust:GraceLog.dmiWindLabels.forecastMean)+': '+unit1(m.maxPredicted,'m/s'),(key==='gust'?'DMI forecast · gust (hourly max.)':'DMI forecast · mean wind')+': '+unit1(m.maxPredicted,'m/s'),forecastDetail],
    [(key==='wind'?GraceLog.dmiWindLabels.hourly:GraceLog.dmiWindLabels.gust)+': '+unit1(m.maxActual,'m/s'),(key==='wind'?'DMI observation · hourly mean wind: ':'DMI observation · gust (hourly max.): ')+unit1(m.maxActual,'m/s'),stationDetail],
    [shortWindHour(m.maxAt)]
   ]:[stationDetail,['Mangler sammenlignelige data','Missing comparable data']];
