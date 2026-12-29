@@ -20,6 +20,16 @@ Grace Companion er en webapp til sejlbåden Grace. Den bruges på iPhone, iPad o
 - **Teknik og Nødkommunikation:** bådens stamkort, vedligeholdelse og nødskabeloner.
 - **Sikkerhedskopiering og Om appen:** databeskyttelse, indstillinger, vinddefinitioner og hjælp.
 
+## Vedligeholdelsesplan
+
+Under **Teknik → Vedligeholdelsesplan** kan ejeren importere sin private, særskilt leverede JSON-fil. Excel-arket, servicehistorikken og referencebillederne udgives ikke på GitHub. Importér filen én gang på din enhed; senere import af samme fil tilføjer kun manglende poster og historik og bevarer lokale rettelser.
+
+- Vælg fase, afsnit og status, søg efter opgaver, eller vis indkøbslisten og momentopslag.
+- Afkryds opgaver med dagens danske dato; tilføj en kommentar, redigér, arkivér eller genåbn punkter. Sæsonstart genåbner relevante opgaver og bevarer historikken.
+- Billeder og Excel-kildeoplysninger findes under det relevante punkt og gemmes offline. De importerede links til indkøbslisten kan tilpasses; reservedelsstatus kan ændres uden at bestille noget. Excel-oplysninger er ejerens egne noter, ikke nye producentanvisninger.
+- Sæsonplanen ligger adskilt fra Volvo Penta-servicebogen og de eksisterende motortimeintervaller og følger med i JSON og ZIP. Den synkroniseres som et privat register på samme vilkår som de øvrige registre.
+- **Firebase:** Hvis projektet bruger den tidligere adgangsregel med en liste over tilladte registernavne, skal den opdateres med `maintenancePlan`. Den opdaterede, ejerbegrænsede skabelon findes under Om appen og i ZIP-sikkerhedskopien. Kontrollér synkroniseringsstatus på begge enheder, når adgangsreglen er opdateret.
+
 ## Beskyt og flyt dine oplysninger
 
 - **Lokalt lager:** Under arbejdet gemmes registreringerne på den aktuelle enhed, så appen kan bruges uden internet.

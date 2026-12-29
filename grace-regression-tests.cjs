@@ -536,3 +536,20 @@ if(process.argv.includes('--clock')){
  assert.throws(()=>M.clean({version:1,items:{oil:{history:[{...record,link:'javascript:alert(1)'}]}}}));
  console.log('PASS Volvo Penta intervals, calendar clamping, first service, incomplete drafts, full completion, legacy import and unsafe links');
 }
+
+{
+ require('./grace-maintenance.js');const M=globalThis.GraceChecklist;
+ const task={id:'synthetic-task',kind:'task',phase:'water',section:'Testafsnit',subsection:'Test',title:'Test af punkt',instruction:'Fiktiv vejledning',status:'open',remember:true,history:[{id:'old',date:'2026-01-02',status:'done',comment:'Fiktiv kommentar',sourceStatus:'02-01-2026'}],note:'',parts:['part-1'],images:['pic-1'],source:{sheet:'Testark',row:2},cells:[{cell:'A2',value:'Fiktiv tekst',formula:'=1+1',highlight:true}],highlight:true};
+ const part={id:'part-1',name:'Testdel',number:'123',application:'Test',note:'',price:'12',statusText:'',purchased:false,needed:true,source:null,cells:[]};
+ const picture={id:'pic-1',name:'Testbillede',source:null,data:'data:image/png;base64,iVBORw0KGgo='};
+ const plan={version:1,season:'2026/27',rows:[task],parts:[part],pictures:[picture]};
+ assert.deepEqual(M.parseImport(JSON.stringify({type:'grace-maintenance-plan',version:1,plan})),plan);
+ assert.deepEqual(M.stats(plan),{tasks:1,references:0,parts:1,pictures:1,history:1});
+ const done=M.setTaskState(plan,task.id,'done','Ny testkommentar','2026-12-30');assert.equal(done.rows[0].history.length,2);assert.equal(done.rows[0].history[1].date,'2026-12-30');
+ const changed=M.merge(done,plan);assert.deepEqual(changed,done,'Repeat import preserves local edits and exact historical dates');
+ const reopened=M.setTaskState(done,task.id,'open','','2026-12-31');assert.equal(reopened.rows[0].history.length,3);
+ const next=M.newSeason(done,'2027/28');assert.equal(next.rows[0].status,'open');assert.deepEqual(next.rows[0].history,done.rows[0].history);
+ assert.deepEqual(M.merge(done,undefined,'replace'),done,'Old backups must not erase the new register');
+ for(const bad of [{...plan,rows:[task,task]},{...plan,parts:[]},{...plan,pictures:[{...picture,data:'data:image/svg+xml;base64,abc'}]},{...plan,rows:[{...task,history:[{...task.history[0],date:'2026-02-31'}]}]}])assert.throws(()=>M.clean(bad));
+ console.log('PASS seasonal checklist exact round-trip, historical dates and comments, reference pictures, parts, idempotent import, validation, new season and old backups');
+}

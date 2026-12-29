@@ -478,6 +478,25 @@ const eventually=async (fn,msg,timeout=20000)=>{
   await eventually(()=>evaluate(`document.querySelector('[data-service-item="oil"] .maintenance-history')!==null`),'Service history visible');
   assert.ok(await evaluate(`document.querySelector('.stage5-maintenance-state[data-state=due] .stage5-count').textContent!=='0'`),'Known overdue service shown separately from missing history');
 
+  // Private seasonal-import fixture: never use the owner's workbook.
+  await evaluate(`(()=>{const row={id:'season-test',kind:'task',phase:'water',section:'Testafsnit',subsection:'Fiktiv kategori',title:'Fiktivt kontrolpunkt',instruction:'Testvejledning',status:'open',remember:true,history:[{id:'seed-old',date:'2025-11-07',status:'done',comment:'Historisk testkommentar',sourceStatus:'07-11-2025'}],note:'',parts:['test-part'],images:['test-picture'],source:{sheet:'Fiktivt ark',row:4},cells:[{cell:'A4',value:'Original testtekst',highlight:true}],highlight:true};
+   const plan={version:1,season:'2026/27',rows:[row,{...row,id:'land-test',phase:'land',section:'Landtest',history:[],parts:[],images:[]}],parts:[{id:'test-part',name:'Fiktiv reservedel',number:'123',application:'Test',note:'',price:'',statusText:'',purchased:false,needed:false,source:null,cells:[]}],pictures:[{id:'test-picture',name:'Fiktivt foto',source:null,data:'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+aL1sAAAAASUVORK5CYII='}]};
+   window.seasonFixture={version:1,type:'grace-maintenance-plan',plan};const files=new DataTransfer();files.items.add(new File([JSON.stringify(window.seasonFixture)],'synthetic-season.json',{type:'application/json'}));const input=document.querySelector('#checklist-import-file');input.files=files.files;input.dispatchEvent(new Event('change',{bubbles:true}));})()`);
+  await eventually(()=>evaluate(`[...document.querySelectorAll('#season-checklist button')].some(b=>b.textContent==='Importér og gem')`),'Season import preview');
+  await evaluate(`[...document.querySelectorAll('#season-checklist button')].find(b=>b.textContent==='Importér og gem').click()`);
+  await eventually(async()=>{const d=await stage4Read();return d.maintenancePlan?.rows.length===2;},'Season import preserved in primary database');
+  await eventually(()=>evaluate(`!!document.querySelector('[data-checklist-id=season-test]')`),'Season task visible');
+  assert.equal(await evaluate(`document.querySelectorAll('[data-checklist-id=land-test]').length`),0,'Phase filter hides land task');
+  assert.ok(await evaluate(`(()=>{const c=document.querySelector('[data-checklist-id=season-test] input[type=checkbox]');return c.getBoundingClientRect().width>=44&&c.getBoundingClientRect().height>=44})()`),'Large touch target');
+  await evaluate(`(()=>{let d=document.querySelector('[data-checklist-id=season-test] details');d.open=true;const c=d.querySelector('textarea');c.value='Ny fiktiv kommentar';c.dispatchEvent(new Event('input',{bubbles:true}));document.querySelector('[data-checklist-id=season-test] input[type=checkbox]').click()})()`);
+  await eventually(async()=>{const r=(await stage4Read()).maintenancePlan.rows[0];return r.status==='done'&&r.note==='Ny fiktiv kommentar'&&r.history.length===2;},'Complete task, local date, note and prior history');
+  await eventually(()=>evaluate(`document.querySelector('[data-checklist-id=season-test] input[type=checkbox]').checked`),'Completion visible');
+  await evaluate(`document.querySelector('[data-checklist-id=season-test] details').open=true`);
+  await eventually(()=>evaluate(`document.querySelector('[data-checklist-id=season-test] img')?.src.startsWith('data:image/png')`),'Local reference image');
+  await evaluate(`document.querySelector('[data-checklist-id=season-test] .gc-part input[type=checkbox]').click()`);
+  await eventually(async()=>{const d=await stage4Read();return d.maintenancePlan.parts[0].needed;},'Linked item on shopping list');
+  assert.ok(await evaluate(`GraceTripSyncStore.fullSnapshot().registers.maintenancePlan.rows.length===2`),'Season register in full private sync snapshot');
+  console.log('PASS seasonal maintenance import, phase filter, touch target, completion, original history, offline image, shopping list and private sync registration');
   const stage5Failures=[];
   for(const [width,height,mobile] of [[320,740,true],[390,844,true],[844,390,true],[768,1024,true],[1024,768,true],[1440,900,false],[1920,1080,false]]){
    await call('Emulation.setDeviceMetricsOverride',{width,height,mobile,deviceScaleFactor:1});
@@ -558,6 +577,7 @@ const eventually=async (fn,msg,timeout=20000)=>{
   const stage6JsonFile=await eventually(()=>fs.readdirSync(stage6DownloadDir).find(f=>f.endsWith('.json')),'Actual synthetic JSON download');
   const stage6Json=JSON.parse(fs.readFileSync(path.join(stage6DownloadDir,stage6JsonFile),'utf8'));
   assert.equal(stage6Json.entries.length,stage6Before.entries.length,'Downloaded logbook contains synthetic voyages');
+  assert.deepEqual(stage6Json.maintenancePlan,stage6Before.maintenancePlan,'JSON backup retains the entire seasonal checklist');
   await evaluate(`window.stage6Confirm=window.confirm;window.confirm=()=>true`);await stage4Click('backup-confirm-json');
   await eventually(()=>evaluate(`document.querySelector('#stage6-json-pending').hidden&&document.querySelector('#stage6-json-verified').dataset.confirmed==='true'`),'JSON confirmation and top status agree');
   assert.notEqual((await stage4Read()).backupMeta.lastConfirmedAt,stage6Before.backupMeta.lastConfirmedAt);
@@ -566,6 +586,8 @@ const eventually=async (fn,msg,timeout=20000)=>{
   assert.equal(await evaluate(`document.querySelector('#stage6-zip-verified').dataset.confirmed`),'false');
   const stage6ZipFile=await eventually(()=>fs.readdirSync(stage6DownloadDir).find(f=>f.endsWith('.zip')),'Actual synthetic ZIP download');
   assert.equal(fs.readFileSync(path.join(stage6DownloadDir,stage6ZipFile)).subarray(0,2).toString(),'PK','ZIP file has archive signature');
+  const zipChecklist=JSON.parse(require('node:child_process').execFileSync('python3',['-c','import sys,zipfile;sys.stdout.buffer.write(zipfile.ZipFile(sys.argv[1]).read("privat/logbog.json"))',path.join(stage6DownloadDir,stage6ZipFile)],{maxBuffer:10*1024*1024})).maintenancePlan;
+  assert.deepEqual(zipChecklist,stage6Before.maintenancePlan,'ZIP retains seasonal checklist, history and pictures');
   await stage4Click('backup-confirm-zip');
   await eventually(()=>evaluate(`document.querySelector('#stage6-zip-pending').hidden&&document.querySelector('#stage6-zip-verified').dataset.confirmed==='true'`),'ZIP confirmation and top status agree');
   assert.ok(await evaluate(`localStorage.getItem('grace-companion-backup-receipt-v1-zip-confirmed')`),'ZIP confirmation stored independently');

@@ -287,3 +287,16 @@ async function testConflictComparison(){
  console.log('PASS readable conflict comparison: one-sided records, edits, deleted port, order, registers, trips, photos, no input mutation');
 }
 (async()=>{await testPrimary();await testArchive();await testSync();await testFullSync();await testPortRecordSync();await testConflictComparison();})().catch(err=>{console.error(err);process.exitCode=1;});
+
+;(async()=>{
+ const {encodeRegister,decodeRegisters,commitBody,compareSyncConflict}=await import('./grace-register-sync.mjs');
+ require('./grace-maintenance.js');const C=globalThis.GraceChecklist;
+ const p={version:1,season:'2026/27',rows:[],parts:[],pictures:[{id:'synthetic-large-pic',name:'Test',source:null,data:'data:image/jpeg;base64,'+'A'.repeat(160000)}]};
+ const encoded=await encodeRegister('maintenancePlan',C.clean(p));assert.ok(encoded.size>2);
+ const docs=new Map([...encoded].map(([key,v])=>[key,{...v,time:'test'}]));
+ const decoded=await decodeRegisters(docs,(key,v)=>C.clean(v));assert.deepEqual(decoded.get('maintenancePlan').value,p);
+ assert.ok(commitBody([...encoded].map(([id,v])=>({collection:'registers',id,...v})),'projects/fake/databases/(default)/documents/users/fake'));
+ const changed={...p,season:'2027/28'};assert.equal(compareSyncConflict({kind:'register',key:'maintenancePlan',local:p,remote:changed}).counts.changed,1);
+ docs.delete('maintenancePlan--0001');await assert.rejects(()=>decodeRegisters(docs,(key,v)=>C.clean(v)));
+ console.log('PASS private seasonal maintenance register chunks, checksum, photo and season conflict, bounded commit');
+})().catch(error=>{console.error(error);process.exitCode=1;});

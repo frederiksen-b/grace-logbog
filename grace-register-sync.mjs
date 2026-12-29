@@ -1,8 +1,8 @@
 // A full-register snapshot is split into bounded documents, with a hash-checked
 // manifest. Every changed trip and register is written in one Firestore Commit.
 // The local version is checked before and after the network round trip.
-export const registerNames=['crewNames','standaloneNotes','refuels','portChanges','hiddenRecentDestinations','boatSpecs','maintenanceBook','boatProfile','logSettings','maintenanceIntervals'];
-export const registerLabels={crewNames:'Besætning',standaloneNotes:'Notater',refuels:'Selvstændige optankninger',portChanges:'Havne og steder',hiddenRecentDestinations:'Skjulte ruteforslag',boatSpecs:'Teknisk stamkort',maintenanceBook:'Vedligeholdelsesbog',boatProfile:'Bådprofil',logSettings:'Logbogsindstillinger',maintenanceIntervals:'Egne serviceintervaller'};
+export const registerNames=['crewNames','standaloneNotes','refuels','portChanges','hiddenRecentDestinations','boatSpecs','maintenanceBook','boatProfile','logSettings','maintenanceIntervals','maintenancePlan'];
+export const registerLabels={crewNames:'Besætning',standaloneNotes:'Notater',refuels:'Selvstændige optankninger',portChanges:'Havne og steder',hiddenRecentDestinations:'Skjulte ruteforslag',boatSpecs:'Teknisk stamkort',maintenanceBook:'Vedligeholdelsesbog',boatProfile:'Bådprofil',logSettings:'Logbogsindstillinger',maintenanceIntervals:'Egne serviceintervaller',maintenancePlan:'Vedligeholdelsesplan'};
 const bytes=value=>new TextEncoder().encode(value).length;
 export function stable(value){return JSON.stringify(value,(_,v)=>v&&typeof v==='object'&&!Array.isArray(v)?Object.fromEntries(Object.keys(v).sort().map(k=>[k,v[k]])):v);}
 export async function registerHash(value){
@@ -378,6 +378,9 @@ export function compareSyncConflict(conflict,taskName=key=>key){
  let left,right;
  if(conflict.kind==='register'&&key==='maintenanceBook'){
   const taskMap=value=>new Map(Object.entries(value?.items??{}).map(([id,v])=>[id,{value:v,name:taskName(id)}]));
+  left=taskMap(local);right=taskMap(remote);
+ }else if(conflict.kind==='register'&&key==='maintenancePlan'){
+  const taskMap=value=>new Map(value==null?[]:[['season',{value:value.season,name:'Sæson'}],...['rows','parts','pictures'].flatMap(k=>(value[k]??[]).map(r=>[k+':'+r.id,{value:r,name:r.title||r.name||r.id}]))]);
   left=taskMap(local);right=taskMap(remote);
  }else if(conflict.kind==='register'&&(Array.isArray(local)||Array.isArray(remote))){
   left=listRecords(key,Array.isArray(local)?local:[]);right=listRecords(key,Array.isArray(remote)?remote:[]);
