@@ -357,6 +357,22 @@ const eventually=async (fn,msg,timeout=20000)=>{
   await eventually(()=>evaluate('!document.querySelector("#trip-dialog").open'),'Wind comparison fixture start form did not close');
   await evaluate('document.querySelector("#analysis-btn").click()');
   await eventually(()=>evaluate('document.querySelectorAll("#view-analysis .analysis-wind-metrics .analysis-kpi").length===9'),'Wind analysis cards missing');
+  const ownControls=await evaluate(`(()=>{
+   const root=document.createElement('div'),trip=entries.find(x=>x.id==='chart-c');
+   document.querySelector('#view-analysis').append(root);
+   const synthetic={...trip,manualMeasurements:[{at:'2026-08-14T11:00',sample:4.2,unit:'ms',gust:7,origin:'manual'}]};
+   renderCombinedWindGraph(root,synthetic,GraceLog.comparableForecast(trip).rows);
+   const canvas=root.historyCanvas,own=root.querySelector('[data-wind-source=own]'),mean=root.querySelector('[data-wind-own-metric=ownMean]'),gust=root.querySelector('[data-wind-own-metric=ownGust]'),dmi=root.querySelector('[data-wind-metric=mean]');
+   const before=canvas.windCurveData.ownObservations.length,series=canvas.windCurveSeries.length;
+   own.click();const off=canvas.windCurveData.ownObservations.length,stillVisible=!own.closest('.analysis-legend').hidden,unchangedDmi=canvas.windCurveSeries.length===series;
+   own.click();mean.click();const gustOnly=canvas.windCurveData.ownObservations.every(o=>o.speed===null&&o.gust===7);
+   gust.click();const noPoints=canvas.windCurveData.ownObservations.length===0;mean.click();gust.click();
+   dmi.click();const independent=canvas.windCurveData.ownObservations[0]?.speed===4.2;dmi.click();
+   root.remove();return {before,off,stillVisible,unchangedDmi,gustOnly,noPoints,independent};
+  })()`);
+  assert.deepEqual(ownControls,{before:1,off:0,stillVisible:true,unchangedDmi:true,gustOnly:true,noPoints:true,independent:true});
+  console.log('PASS own wind source and individual metric toggles, independent of DMI curves');
+
   const metrics=await evaluate(`(()=>{
     const get=(metric,kind)=>document.querySelector('#view-analysis .analysis-kpis[data-metric="'+metric+'"] [data-kind="'+kind+'"]')?.innerText??'';
     const first=document.querySelector('.hourly-error-hour');const graphAbove=Boolean(document.querySelector('.hourly-error-panel').compareDocumentPosition(document.querySelector('.analysis-hourly-kpis'))&Node.DOCUMENT_POSITION_FOLLOWING);const all={dmiWind:get('wind','dmi'),dmiPeak:get('wind','dmi-peak'),ownWind:get('wind','own'),comparisonWind:get('wind','comparison'),maxWind:get('wind','max-error'),dmiGust:get('gust','dmi'),ownGust:get('gust','own'),comparisonGust:get('gust','comparison'),maxGust:get('gust','max-error'),redundantSummary:document.querySelectorAll('.hourly-error-summary-card').length};first.click();const graph=document.querySelector('.hourly-error-detail')?.innerText??'',scoped=document.querySelector('.analysis-hourly-kpis').textContent.includes('Valgt time:');return {...all,graph,graphAbove,scoped,selectedDmiWind:get("wind","dmi"),selectedComparisonWind:get("wind","comparison"),selectedComparisonGust:get("gust","comparison")};
@@ -529,7 +545,7 @@ const eventually=async (fn,msg,timeout=20000)=>{
   await eventually(()=>evaluate('!document.querySelector("#forecast-refresh").disabled && document.querySelector("#start-current-wind").textContent.includes("4,7 m/s") && document.querySelector("#start-forecast-wind").textContent.includes("6,0 m/s")'),'Live cockpit fixture did not load');
   assert.equal(await evaluate('document.querySelector("#start-current-wind .current-gust-value strong").textContent'),'8,6 m/s');
   assert.equal(await evaluate('document.querySelectorAll("#start-current-wind .start-weather-place").length'),1,'Same station must be shown once');
-  assert.match(await evaluate('document.querySelector("#start-current-wind .start-weather-place").textContent'),/Teststation · 5,0 km væk/);
+  assert.match(await evaluate('document.querySelector("#start-current-wind .start-weather-place").textContent'),/Teststation · 5 km væk/);
   assert.match(await evaluate('document.querySelector("#start-forecast-wind .start-weather-place").textContent'),/ · næste 8 timer/);
   await evaluate(`(()=>{const w=forecastState.currentWind;renderCurrentWind({...w,gust:{...w.gust,stationId:'B',stationName:'Anden station',distanceKm:8}});})()`);
   assert.equal(await evaluate('document.querySelectorAll("#start-current-wind .start-weather-place").length'),2,'Different measurement sources must remain visible');
