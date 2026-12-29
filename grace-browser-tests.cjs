@@ -497,6 +497,94 @@ const eventually=async (fn,msg,timeout=20000)=>{
   await call('Emulation.clearDeviceMetricsOverride');
   console.log('PASS Stage 5: matching calendar data, routes and filters, trim controls and guidance, searchable technical register and modal edits, service draft/history and interval operations, seven sizes and all display modes, English labels and unchanged voyages');
 
+  // Stage 6: emergency guide and backup workflow. Only temporary synthetic records and
+  // simulated device positions are used. Do not follow any phone or external links.
+  await call('Emulation.setDeviceMetricsOverride',{width:390,height:844,deviceScaleFactor:1,mobile:true});
+  await evaluate(`window.stage6Geo=Object.getOwnPropertyDescriptor(navigator,'geolocation');Object.defineProperty(navigator,'geolocation',{configurable:true,value:{getCurrentPosition(ok,fail){fail({code:1})}}});`);
+  await stage4Navigate('safety');await stage4Click('safety-locate');
+  await eventually(()=>evaluate(`document.querySelector('#safety-gps-value').hidden&&document.querySelector('#safety-gps-status').textContent.includes('Adgang')`),'Denied GPS leaves no trusted position');
+  await evaluate(`document.querySelector('#safety-manual').open=true;document.querySelector('#safety-map-box').open=true;document.querySelector('.stage6-routine-vhf').open=false`);
+  await stage4Input('safety-manual-lat','93');await stage4Input('safety-manual-lon','11.76');await stage4Click('safety-manual-use');
+  assert.ok(await evaluate(`!document.querySelector('#safety-manual-error').hidden&&document.querySelector('#safety-gps-value').hidden`),'Invalid manual position must not be used');
+  await stage4Input('safety-manual-lat','55.72');await stage4Click('safety-manual-use');
+  assert.ok(await evaluate(`document.querySelector('#safety-pos-mayday').textContent.includes('55 grader 43 komma')&&document.querySelector('#safety-pos-panpan').textContent===document.querySelector('#safety-pos-mayday').textContent&&document.querySelector('#safety-map').dataset.position==='55.720000,11.760000'`),'Manual fix populates both emergency templates and map');
+  const stage6MapWidth=await evaluate(`Number(document.querySelector('#safety-map').dataset.mapWidth)`);
+  await stage4Click('safety-map-zoom-in');assert.ok(await evaluate(`Number(document.querySelector('#safety-map').dataset.mapWidth)<${stage6MapWidth}`));
+  const stage6MapPalette=await evaluate(`(async()=>{const canvas=document.querySelector('#safety-map'),read=()=>Array.from(canvas.getContext('2d').getImageData(1,1,1,1).data),old=GracePreferences.get(),colors=[];for(const display of ['normal','contrast','night']){GracePreferences.apply({language:'da',display},{save:false});await new Promise(r=>requestAnimationFrame(r));colors.push(read());}GracePreferences.apply(old,{save:false});return colors;})()`);
+  assert.notDeepEqual(stage6MapPalette[0],stage6MapPalette[2],'Position map must redraw for night mode');
+  assert.ok(await evaluate(`[...document.querySelectorAll('#view-safety a[href^="tel:"]')].length>=3`),'Telephone links preserved without placing calls');
+  await evaluate(`window.stage6Print=window.print;window.print=()=>{window.dispatchEvent(new Event('beforeprint'));window.stage6Printed=document.querySelector('.stage6-routine-vhf').open;window.dispatchEvent(new Event('afterprint'));};document.querySelector('#safety-print').click();window.print=window.stage6Print;delete window.stage6Print;`);
+  assert.ok(await evaluate(`window.stage6Printed&&!document.querySelector('.stage6-routine-vhf').open`),'Print includes routine example and restores folded state');
+  await evaluate(`if(window.stage6Geo)Object.defineProperty(navigator,'geolocation',window.stage6Geo);else delete navigator.geolocation;delete window.stage6Geo;`);
+
+  await stage4Navigate('data');
+  assert.equal(await evaluate(`document.querySelector('#import-mode').value`),'merge');
+  assert.ok(await evaluate(`document.querySelector('#stage6-restore-warning').hidden`));
+  await evaluate(`{const e=document.querySelector('#import-mode');e.value='replace';e.dispatchEvent(new Event('change',{bubbles:true}));}`);
+  assert.ok(await evaluate(`!document.querySelector('#stage6-restore-warning').hidden`),'Full restore warning is visible before a file is opened');
+  const stage6Before=await stage4Read();
+  const stage6DownloadDir=path.join(profile,'stage6-downloads');fs.mkdirSync(stage6DownloadDir);
+  await call('Page.setDownloadBehavior',{behavior:'allow',downloadPath:stage6DownloadDir});
+  await stage4Click('backup-btn');
+  await eventually(()=>evaluate(`!document.querySelector('#backup-confirm-json').hidden&&!document.querySelector('#stage6-json-pending').hidden`),'JSON prepared, not yet confirmed');
+  assert.equal((await stage4Read()).backupMeta.lastConfirmedAt,stage6Before.backupMeta.lastConfirmedAt,'Preparing JSON must not count as confirmation');
+  const stage6JsonFile=await eventually(()=>fs.readdirSync(stage6DownloadDir).find(f=>f.endsWith('.json')),'Actual synthetic JSON download');
+  const stage6Json=JSON.parse(fs.readFileSync(path.join(stage6DownloadDir,stage6JsonFile),'utf8'));
+  assert.equal(stage6Json.entries.length,stage6Before.entries.length,'Downloaded logbook contains synthetic voyages');
+  await evaluate(`window.stage6Confirm=window.confirm;window.confirm=()=>true`);await stage4Click('backup-confirm-json');
+  await eventually(()=>evaluate(`document.querySelector('#stage6-json-pending').hidden&&document.querySelector('#stage6-json-verified').dataset.confirmed==='true'`),'JSON confirmation and top status agree');
+  assert.notEqual((await stage4Read()).backupMeta.lastConfirmedAt,stage6Before.backupMeta.lastConfirmedAt);
+  await stage4Click('project-backup-btn');
+  await eventually(()=>evaluate(`!document.querySelector('#backup-confirm-zip').hidden&&!document.querySelector('#stage6-zip-pending').hidden`),'ZIP prepared, not yet confirmed');
+  assert.equal(await evaluate(`document.querySelector('#stage6-zip-verified').dataset.confirmed`),'false');
+  const stage6ZipFile=await eventually(()=>fs.readdirSync(stage6DownloadDir).find(f=>f.endsWith('.zip')),'Actual synthetic ZIP download');
+  assert.equal(fs.readFileSync(path.join(stage6DownloadDir,stage6ZipFile)).subarray(0,2).toString(),'PK','ZIP file has archive signature');
+  await stage4Click('backup-confirm-zip');
+  await eventually(()=>evaluate(`document.querySelector('#stage6-zip-pending').hidden&&document.querySelector('#stage6-zip-verified').dataset.confirmed==='true'`),'ZIP confirmation and top status agree');
+  assert.ok(await evaluate(`localStorage.getItem('grace-companion-backup-receipt-v1-zip-confirmed')`),'ZIP confirmation stored independently');
+  await evaluate(`(()=>{window.confirm=message=>{window.stage6RestorePreview=message;return false;};const raw=${JSON.stringify(stage6Json)};raw.entries=[];const input=document.querySelector('#import-input'),files=new DataTransfer();files.items.add(new File([JSON.stringify(raw)],'synthetic-empty.json',{type:'application/json'}));input.files=files.files;input.dispatchEvent(new Event('change',{bubbles:true}));})()`);
+  await eventually(()=>evaluate(`document.querySelector('#import-result').textContent.includes('annulleret')`),'Restore preview can be cancelled');
+  assert.match(await evaluate(`window.stage6RestorePreview`),/Erstat alle registreringer/);
+  assert.deepEqual((await stage4Read()).entries,stage6Before.entries,'Cancelled full restore must not change voyages');
+  await evaluate(`window.confirm=window.stage6Confirm;delete window.stage6Confirm;const e=document.querySelector('#import-mode');e.value='merge';e.dispatchEvent(new Event('change',{bubbles:true}));`);
+  assert.ok(await evaluate(`document.querySelector('#stage6-restore-warning').hidden`));
+  await evaluate(`(()=>{window.stage6ConfirmMerge=window.confirm;window.confirm=()=>true;const raw=${JSON.stringify(stage6Json)},input=document.querySelector('#import-input'),files=new DataTransfer();raw.standaloneNotes=[...(raw.standaloneNotes||[]),{id:'stage6-merge-note',date:'2026-03-01',text:'Fiktivt importnotat til kvalitetstest',type:'maintenance'}];files.items.add(new File([JSON.stringify(raw)],'synthetic-merge.json',{type:'application/json'}));input.files=files.files;input.dispatchEvent(new Event('change',{bubbles:true}));})()`);
+  await eventually(async()=>{const d=await stage4Read();return d.standaloneNotes.some(n=>n.id==='stage6-merge-note');},'Merge from a synthetic JSON adds a note');
+  await evaluate(`window.confirm=window.stage6ConfirmMerge;delete window.stage6ConfirmMerge;`);
+  assert.ok(await evaluate(`document.querySelector('#trip-sync-panel').hidden||document.querySelector('#stage6-sync-status').textContent===document.querySelector('#trip-sync-status').textContent`),'Sync summary mirrors real status, no simulated login');
+
+  const stage6Failures=[];
+  for(const [width,height,mobile] of [[320,740,true],[390,844,true],[844,390,true],[768,1024,true],[1024,768,true],[1440,900,false],[1920,1080,false]]){
+   await call('Emulation.setDeviceMetricsOverride',{width,height,mobile,deviceScaleFactor:1});
+   const result=await evaluate(`(async()=>{const failures=[],old=GracePreferences.get(),frame=()=>new Promise(r=>requestAnimationFrame(r)),go=v=>document.querySelector('nav [data-view='+v+']').click();
+    const visible=e=>e.getClientRects().length&&getComputedStyle(e).visibility!=='hidden'&&(!e.closest('details:not([open])')||e===e.closest('details:not([open])').querySelector(':scope>summary'));
+    for(const mode of ['normal','contrast','night']){
+     GracePreferences.apply({language:'da',display:mode},{save:false});
+     for(const v of ['safety','data']){go(v);await frame();const root=document.querySelector('#view-'+v);
+      for(const d of root.querySelectorAll('details'))d.open=true;
+      if(v==='safety'){document.querySelector('#safety-manual-lat').value='55.72';document.querySelector('#safety-manual-lon').value='11.76';document.querySelector('#safety-manual-use').click();}
+      await frame();
+      const w=document.documentElement.clientWidth,sw=document.documentElement.scrollWidth;
+      const controls=[...root.querySelectorAll('button:not([disabled]),summary,select,input:not([type=hidden],[type=radio],[type=checkbox],[type=file],[disabled]),textarea,a.button,a[href^="tel:"],.safety-choices a,#safety-map-link')].filter(visible);
+      const small=controls.map(e=>{const r=e.getBoundingClientRect();return {text:e.id||e.textContent.trim().slice(0,40),w:r.width,h:r.height}}).filter(r=>r.w<43.5||r.h<43.5);
+      const out=controls.filter(e=>{const r=e.getBoundingClientRect();return r.left<-2||r.right>w+2;}).map(e=>e.id||e.textContent.trim().slice(0,30));
+      const tables=[...root.querySelectorAll('.backup-matrix-wrap,.routine-dialog')].filter(visible).filter(e=>e.scrollWidth>e.clientWidth+2).map(e=>e.className);
+      const maps=[...root.querySelectorAll('canvas')].filter(visible).filter(e=>{const r=e.getBoundingClientRect();return r.left<-2||r.right>w+2||r.width<=0||r.height<=0;}).map(e=>e.id);
+      if(sw>w+2||small.length||out.length||tables.length||maps.length)failures.push({v,mode,w,sw,small,out,tables,maps});
+     }
+    }
+    GracePreferences.apply(old,{save:false});return failures;})()`);
+   stage6Failures.push(...result.map(f=>({...f,width,height})));
+  }
+  for(const f of stage6Failures)console.log('STAGE6 layout '+JSON.stringify(f));
+  assert.equal(stage6Failures.length,0,'Stage 6 touch targets, responsive layout, maps and tables');
+  await stage4Navigate('data');await evaluate(`GracePreferences.apply({language:'en',display:'normal'},{save:false})`);
+  await eventually(()=>evaluate(`document.querySelector('#stage6-status-heading').textContent==='Backup and sync status'&&document.querySelector('#stage6-json-verified').textContent.startsWith('Confirmed: ')`),'Stage 6 English backup labels');
+  await evaluate(`GracePreferences.apply({language:'da',display:'normal'},{save:false})`);
+  assert.deepEqual((await stage4Read()).entries,stage6Before.entries,'Stage 6 preserves voyages');
+  await call('Emulation.clearDeviceMetricsOverride');
+  console.log('PASS Stage 6: GPS denial and manual fix, themed offline map, print, real JSON and ZIP downloads and independent confirmations, cancelled restore, mirrored sync status, seven sizes and three modes, English labels and unchanged voyages');
+
   // Dedicated origin with a normally migrated test logbook, including observed and forecast wind.
   await new Promise(resolve=>drillServer.listen(0,'127.0.0.1',resolve));
   const fixture=(id,date,mean,forecast)=>{

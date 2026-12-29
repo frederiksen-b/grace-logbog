@@ -72,28 +72,28 @@ if(process.argv.includes('--clock')){
  console.log('PASS scoped offline navigation and query strings');
  // Real backup functions, with a fake DOM and fake local storage.
  const storage=new Map(),elements=new Map([['app-version',{textContent:'3.7.1'}]]);let payload={entries:[{id:'sample'}],backupMeta:{changes:3},exportedAt:''},saved=false;
- const mock={crypto:webcrypto,TextEncoder,Uint8Array,localStorage:{getItem:k=>storage.get(k)||null,setItem:(k,v)=>storage.set(k,String(v)),removeItem:k=>storage.delete(k)},$:(id)=>{if(!elements.has(id))elements.set(id,{addEventListener(){}});return elements.get(id)},GraceVessel:{filename:'test'},GraceDmi:{localTime:x=>x},confirm:()=>true,download(){},toast(){},projectBackupSettings:()=>({example:true}),renderLastProjectBackup(){},renderBackupReminder(){},backupPayload:()=>({...payload,exportedAt:new Date().toISOString()}),persist:()=>{saved=true;return true}};
+ const mock={crypto:webcrypto,TextEncoder,Uint8Array,localStorage:{getItem:k=>storage.get(k)||null,setItem:(k,v)=>storage.set(k,String(v)),removeItem:k=>storage.delete(k)},$:(id)=>{if(!elements.has(id))elements.set(id,{dataset:{},addEventListener(){}});return elements.get(id)},GracePreferences:{get:()=>({language:'da'})},GraceVessel:{filename:'test'},GraceDmi:{localTime:x=>x},confirm:()=>true,download(){},toast(){},projectBackupSettings:()=>({example:true}),renderLastProjectBackup(){},renderBackupReminder(){},backupPayload:()=>({...payload,exportedAt:new Date().toISOString()}),persist:()=>{saved=true;return true}};
  vm.createContext(mock);
  vm.runInContext("let backupMeta={changes:3,lastExportAt:null,lastConfirmedAt:null};const emptyBackupMeta=(lastExportAt,lastConfirmedAt)=>({lastExportAt,lastConfirmedAt,changes:0});"+block("const backupReceiptPrefix=", "function mergeRecords("),mock);
  const run=code=>vm.runInContext(code,mock);
  // Run real export; successful return means the receipt and button are ready.
- const receipt=await run('exportBackup()');assert.equal(receipt,run('backupReceipts.json'));assert.equal(elements.get('backup-confirm-json').hidden,false);assert.equal(run('backupMeta.changes'),3);assert.equal(run('backupMeta.lastConfirmedAt'),null);
+ const receipt=await run('exportBackup()');assert.equal(receipt,run('backupReceipts.json'));assert.equal(elements.get('backup-confirm-json').hidden,false);assert.equal(run('backupMeta.changes'),3);assert.equal(run('backupMeta.lastConfirmedAt'),null);assert.equal(elements.get('stage6-json-verified').dataset.confirmed,'false');assert.equal(elements.get('stage6-json-pending').hidden,false);
  run("let view='data'");let focused=false,jumped=false;elements.get('backup-confirm-json').focus=()=>{focused=true;};elements.get('backup-confirm-json').scrollIntoView=()=>{jumped=true;};await run('prepareUserJsonBackup()');assert.ok(focused&&jumped);assert.equal(run('backupMeta.changes'),3);assert.equal(run('backupMeta.lastConfirmedAt'),null);
  assert.match(run('backupReceipts.json.name'),/^test-Companion-sikkerhedskopi-v3\.7\.1-.*\.json$/);assert.equal(run("backupFilename('test-projektbackup','zip','2026-12-28T10:00:00Z')"),'test-projektbackup-v3.7.1-2026-12-28T10-00-00.zip');assert.ok(run('backupReceipts.json.digest'));assert.ok(storage.get('grace-companion-backup-receipt-v1-json'));
  payload={...payload,entries:[{id:'sample'},{id:'new'}]};
  saved=false;await run("confirmPreparedBackup('json')");assert.equal(run('backupMeta.changes'),3);assert.equal(saved,false);
  assert.match(elements.get('backup-confirm-json-status').textContent,/ændret data/);
  await run("rememberPreparedBackup('json','new.json','2026-12-28T10:00:00Z',currentBackupContent('json'))");
- await run("confirmPreparedBackup('json')");assert.equal(run('backupMeta.changes'),0);assert.equal(run('backupMeta.lastConfirmedAt'),'2026-12-28T10:00:00Z');assert.equal(saved,true);
+ await run("confirmPreparedBackup('json')");assert.equal(run('backupMeta.changes'),0);assert.equal(run('backupMeta.lastConfirmedAt'),'2026-12-28T10:00:00Z');assert.equal(saved,true);assert.equal(elements.get('stage6-json-verified').dataset.confirmed,'true');assert.equal(elements.get('stage6-json-pending').hidden,true);
  run('backupMeta.changes=2');
  await run("rememberPreparedBackup('zip','new.zip','2026-12-28T10:00:00Z',currentBackupContent('zip'))");
  await run("confirmPreparedBackup('zip')");assert.equal(run('backupMeta.changes'),2);assert.ok(JSON.parse(storage.get('grace-companion-backup-receipt-v1-zip-confirmed')).settingsDigest);
  console.log('PASS backup preparation does not reset journal; changed content blocks confirmation; valid confirmation clears JSON journal only');
- const riskNodes=new Map(),riskContext={storageOk:true,backupMeta:{changes:0},settingsBackupDirty:false,$:id=>{if(!riskNodes.has(id))riskNodes.set(id,{open:false});return riskNodes.get(id)}};vm.createContext(riskContext);vm.runInContext(block('function renderLocalStorageWarning','function renderBackupReminder'),riskContext);
+ const riskNodes=new Map(),riskContext={GracePreferences:{get:()=>({language:"da"})},storageOk:true,backupMeta:{changes:0},settingsBackupDirty:false,$:id=>{if(!riskNodes.has(id))riskNodes.set(id,{open:false,dataset:{}});return riskNodes.get(id)}};vm.createContext(riskContext);vm.runInContext(block('function renderLocalStorageWarning','function renderBackupReminder'),riskContext);
  vm.runInContext('renderLocalStorageWarning()',riskContext);assert.equal(riskNodes.get('backup-storage-warning').hidden,true);assert.equal(riskNodes.get('backup-risk-info').hidden,false);
  riskContext.backupMeta.changes=1;vm.runInContext('renderLocalStorageWarning()',riskContext);assert.equal(riskNodes.get('backup-storage-warning').hidden,false);assert.equal(riskNodes.get('backup-risk-info').hidden,true);
  riskContext.backupMeta.changes=0;riskContext.settingsBackupDirty=true;vm.runInContext('renderLocalStorageWarning()',riskContext);assert.equal(riskNodes.get('backup-storage-warning').hidden,false);
- riskContext.settingsBackupDirty=false;riskContext.storageOk=false;vm.runInContext('renderLocalStorageWarning()',riskContext);assert.equal(riskNodes.get('backup-storage-warning').hidden,false);
+ riskContext.settingsBackupDirty=false;riskContext.storageOk=false;vm.runInContext('renderLocalStorageWarning()',riskContext);assert.equal(riskNodes.get('backup-storage-warning').hidden,false);assert.equal(riskNodes.get('stage6-storage-warning-details').open,true);assert.match(riskNodes.get('stage6-storage-warning-message').textContent,/kan ikke gemme/);
  console.log('PASS local data warning for actual unbacked-up changes and storage failure');
  const gpsContext={GracePorts:{norm:s=>String(s??'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim(),records:[{name:'GPS-position · 55° 27′',label:'GPS-position · 55° 27′',lat:55.45,lon:11.6},{name:'Navngiven havn',label:'Navngiven havn',lat:55.7,lon:11.6}],nearby:(pos,places)=>places.filter(p=>Math.abs(p.lat-pos.lat)<=.09).map(p=>({...p,distance:0}))},GraceDmi:{km:(pos,p)=>Math.abs(pos.lat-p.lat)*111},rememberedPorts:()=>[]};vm.createContext(gpsContext);vm.runInContext(block('function isNamedGpsPlace','function findNearbyPorts'),gpsContext);
  const gpsNoPort=gpsContext.gpsTripPlaces({lat:55.45,lon:11.6});assert.equal(gpsNoPort.nearby.length,0);assert.equal(gpsNoPort.closest.label,'Navngiven havn');assert.ok(gpsNoPort.closest.distance>10);assert.equal(gpsContext.gpsTripPlaces({lat:55.7,lon:11.6}).nearby.length,1);
@@ -353,7 +353,7 @@ if(process.argv.includes('--clock')){
  assert.ok(swSource.includes("cachePrefix + '"+tag+"'"));
  console.log('PASS all assets present, versioned and included in both offline cache and project backup');
  execFileSync(process.execPath,[path.join(root,'grace-sync-storage-tests.cjs')],{stdio:'inherit'});
- if(process.env.GITHUB_ACTIONS==='true'||process.env.GRACE_BROWSER_TEST==='1')execFileSync(process.execPath,[path.join(root,'grace-browser-tests.cjs')],{stdio:'inherit',timeout:120000});
+ if(process.env.GITHUB_ACTIONS==='true'||process.env.GRACE_BROWSER_TEST==='1')execFileSync(process.execPath,[path.join(root,'grace-browser-tests.cjs')],{stdio:'inherit',timeout:180000});
 })().catch(err=>{console.error(err);process.exitCode=1;});
 
 {
