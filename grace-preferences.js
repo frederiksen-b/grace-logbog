@@ -1402,6 +1402,8 @@ Delvist skyet|Partly cloudy
  const cockpitDirection=dir=>({NØ:'NE',Ø:'E',SØ:'SE',SV:'SW',V:'W',NV:'NW'}[dir]||dir);
  const cockpitWeekday=day=>({Mandag:'Monday',Tirsdag:'Tuesday',Onsdag:'Wednesday',Torsdag:'Thursday',Fredag:'Friday',Lørdag:'Saturday',Søndag:'Sunday'}[day]||day);
  const cockpitPatterns=[
+  [/^Højeste 3-sekunders værdi i timen · (.*)$/,(m)=>m.replace('Højeste 3-sekunders værdi i timen','Highest 3-second value in the hour').replace('km fra afgangshavnen','km from departure port')],
+
   [/^(Meget hurtigt trykfald|Hurtigt trykfald|Største trykfald): (.*)$/,(m)=>m.replace('Meget hurtigt trykfald','Very rapid pressure drop').replace('Hurtigt trykfald','Rapid pressure drop').replace('Største trykfald','Largest pressure drop').replace(' / 3 t',' / 3 h')],
 
   [/^Sejlads i gang · (.+)$/,(m,v)=>'Voyage underway · '+v],

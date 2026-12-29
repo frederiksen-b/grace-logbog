@@ -2967,7 +2967,11 @@ function renderCurrentWind(actual,message=''){
   const headline=el('div','current-wind-value');headline.append(el('strong','',unit1(actual.speed,'m/s')),el('span','',' · Vind fra '),forecastDirection(actual.direction,actual.speed));
   host.append(headline,el('p','small','10-minutters '+term('mean').toLowerCase()+' · '+actual.stationName+' · '+fmt(actual.distanceKm,1)+' km fra afgangshavnen · Målt '+GraceDmi.localTime(actual.observedAt)));
  }else host.append(el('p','small',startMeanReason(actual,forecastState.currentWindReason)));
- if(actual.gust){const g=actual.gust;host.append(el('p','',term('gust')+' (højeste 3-sekunders værdi i timen) · '+unit1(g.value,'m/s')),el('p','small',g.stationName+' · '+fmt(g.distanceKm,1)+' km fra afgangshavnen · '+shortWindHour(Date.parse(g.observedAt))));}
+ if(actual.gust){
+  const g=actual.gust,gustValue=el('div','current-wind-value current-gust-value'),detail=el('p','small','Højeste 3-sekunders værdi i timen · '+g.stationName+' · '+fmt(g.distanceKm,1)+' km fra afgangshavnen · '+shortWindHour(Date.parse(g.observedAt)));
+  gustValue.append(el('strong','',unit1(g.value,'m/s')));
+  host.append(el('strong','current-gust-title',term('gust')),gustValue,detail);
+ }
 
 }
 function renderHistoricWindComparison(rows,annualHost=null,trips=entries){
