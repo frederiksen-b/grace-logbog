@@ -475,6 +475,7 @@ const eventually=async (fn,msg,timeout=20000)=>{
   assert.match(await evaluate('document.querySelector("#cockpit-wind-chart-sources").textContent'),/DMI-måling.*8,6 m\/s.*Teststation/);
   assert.ok(await evaluate('!document.querySelector(".cockpit-chart-explanation").open'),'Chart explanation must default closed');
   assert.ok(await evaluate('(()=>{const ticks=[...document.querySelectorAll("#cockpit-wind-chart-svg [data-weather-y]")].map(e=>Number(e.dataset.weatherY));return ticks.length>4&&ticks.every((v,i)=>v===i)})()'),'Wind chart ticks must be 1 m/s apart');
+  assert.ok(await evaluate('(()=>{const q=s=>[...document.querySelectorAll("#cockpit-wind-chart-svg "+s)],ticks=q("[data-weather-y]").map(e=>Number(e.getAttribute("y"))-4),ys=[...q("rect[data-weather-kind=forecast]").map(e=>Number(e.getAttribute("y"))+3),...q("circle[data-weather-kind=measurement]").map(e=>Number(e.getAttribute("cy"))),...q("[data-alarm-limit]").map(e=>Number(e.getAttribute("y1")))];return ys.length>0&&Math.min(...ys)>=ticks.at(-1)+Math.abs(ticks.at(-2)-ticks.at(-1))-.01})()'),'Wind chart must leave at least one full m/s above its highest value');
   assert.match(await evaluate('document.querySelector("#cockpit-wind-chart-sources").textContent'),/MåltHentet/);
   assert.ok(await evaluate('document.querySelector(".cockpit-legend-cell[data-label=Hentet]:not([data-empty])")!==null'),'Forecast retrieval date must be visible');
 
@@ -541,6 +542,8 @@ const eventually=async (fn,msg,timeout=20000)=>{
   // Forecast visibility, fog without numeric data, graph thresholds and forced alarm checks.
   await evaluate(`(()=>{window.alarmSpeed=4;window.visibilityValue=800;window.fogCode=0;window.visCalls=0;const original=window.fetch;window.fetch=async(input,init)=>{const response=await original(input,init);if(!String(input).startsWith('https://api.open-meteo.com/v1/forecast?'))return response;window.visCalls++;const json=await response.json();json.hourly_units.visibility='m';json.hourly.visibility=json.hourly.time.map(()=>window.visibilityValue);json.hourly.weather_code=json.hourly.time.map(()=>window.fogCode);return new Response(JSON.stringify(json));};document.querySelector('#cockpit-forecast-btn').click();document.querySelector('#cockpit-weather-now').click();})()`);
   await eventually(()=>evaluate('!document.querySelector("#cockpit-weather-now").disabled && document.querySelector("#cockpit-wind-alarm-dialog").open'),'Low visibility alarm');
+  assert.equal(await evaluate('document.querySelector("#cockpit-wind-alarm-rows").dataset.alertMode'),'automatic');
+  assert.equal(await evaluate('getComputedStyle(document.querySelector("#cockpit-wind-alarm-rows")).backgroundColor'),'rgb(252, 233, 229)');
   assert.match(await evaluate('document.querySelector("#cockpit-wind-alarm-title").textContent'),/lav sigtbarhed/);
   assert.match(await evaluate('document.querySelector("#cockpit-wind-alarm-rows").textContent'),/800 m/);
   assert.ok(await evaluate('document.querySelector("#cockpit-forecast-table [data-visibility-warning]")!==null'));
@@ -551,6 +554,8 @@ const eventually=async (fn,msg,timeout=20000)=>{
   assert.equal(await evaluate('document.querySelector("#cockpit-wind-chart-svg [data-alarm-limit]").getAttribute("data-alarm-limit")'),'2000');
   await evaluate('document.querySelector("#cockpit-alarm-test").click()');
   await eventually(()=>evaluate('window.visCalls>=2 && !document.querySelector("#cockpit-alarm-test").disabled && document.querySelector("#cockpit-wind-alarm-dialog").open'),'Forced test must show even during continuous low visibility');
+  assert.equal(await evaluate('document.querySelector("#cockpit-wind-alarm-rows").dataset.alertMode'),'manual');
+  assert.equal(await evaluate('getComputedStyle(document.querySelector("#cockpit-wind-alarm-rows")).backgroundColor'),'rgb(255, 237, 171)');
   assert.equal(await evaluate('document.querySelector("#cockpit-wind-alarm-rows").dataset.alertStatus'),'exceeded');
   assert.equal(await evaluate('document.querySelectorAll("#cockpit-wind-alarm-rows tbody tr").length'),1,'Only the active visibility alarm should be shown');
   assert.match(await evaluate('document.querySelector("#cockpit-wind-alarm-rows").textContent'),/800 m/);

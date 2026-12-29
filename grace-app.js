@@ -7265,7 +7265,7 @@ function checkCockpitWindAlarm(trip,snapshot,actual,now=Date.now(),manual=false)
  const dialog=$('cockpit-wind-alarm-dialog'),host=$('cockpit-wind-alarm-rows');
  const summary=$('cockpit-wind-alarm-summary'),dismiss=$('cockpit-wind-alarm-dismiss');
  const show=(title,rows,status,message='',notify=true)=>{
-  $('cockpit-wind-alarm-title').textContent=title;host.dataset.alertStatus=status;
+  $('cockpit-wind-alarm-title').textContent=title;host.dataset.alertStatus=status;host.dataset.alertMode=manual==='exceeded'?'manual':'status';
   host.replaceChildren(rows.length?startWindAlertTable(rows,true):el('p','',message||'Ingen værdier at vise.'));
   summary.textContent=rows.length?message:'';summary.hidden=!rows.length||!message;dismiss.textContent=status==='exceeded'?'Kvittér alarm':'Luk';
   if(!dialog.open)dialog.showModal();if(notify)void sendPhoneWindAlarm(trip,rows.length?rows:[{source:'Alarmtest',value:message||title,limit:'–'}],title);
@@ -7313,7 +7313,7 @@ function checkCockpitWindAlarm(trip,snapshot,actual,now=Date.now(),manual=false)
  const hasVisibility=cockpitWindAlarmRows.has('visibility'),hasThunder=cockpitWindAlarmRows.has('thunder'),hasWind=[...cockpitWindAlarmRows.keys()].some(k=>k!=='visibility'&&k!=='thunder');
  const types=[...(hasWind?['vind']:[]),...(hasVisibility?['sigtbarhed']:[]),...(hasThunder?['torden']:[])];
  const title=types.length>1?'Vejralarm: '+types.join(', '):hasThunder?'Advarsel: torden på vej':hasVisibility?(visibility.fog?'Advarsel: tåge på vej':'Advarsel: lav sigtbarhed på vej'):'Vindgrænse overskredet';
- $('cockpit-wind-alarm-title').textContent=title;host.dataset.alertStatus='exceeded';summary.hidden=true;summary.textContent='';dismiss.textContent='Kvittér alarm';
+ $('cockpit-wind-alarm-title').textContent=title;host.dataset.alertStatus='exceeded';host.dataset.alertMode='automatic';summary.hidden=true;summary.textContent='';dismiss.textContent='Kvittér alarm';
  host.replaceChildren(startWindAlertTable([...cockpitWindAlarmRows.values()],hasVisibility||hasThunder));if(!dialog.open)dialog.showModal();
  void sendPhoneWindAlarm(trip,[...triggered.map(windAlarmRow),...(visResult.triggered?[visRow]:[]),...(thunderResult.triggered?[thunderRow]:[])],title);
 }
@@ -7424,7 +7424,7 @@ function renderCockpitWindChart(trip,now=Date.now()){
  for(const s of series)s.points=s.points.filter(p=>Number.isFinite(p.time)&&p.time<=endLimit);
  const visible=series.flatMap(s=>s.points).filter(p=>Number.isFinite(p.value));
  const {start,end,ticks,days}=cockpitWindAxis(Math.min(departure??now,...visible.map(p=>p.time)),now,hours,width);
- const step=visibility?4000:1,max=Math.max(visibility?step:4,Math.ceil(Math.max(0,...visible.map(p=>p.value),...limits.map(l=>l.value))/step)*step),height=visibility?204:Math.max(204,top+bottom+max*17);
+ const step=visibility?4000:1,roundedMax=Math.ceil(Math.max(0,...visible.map(p=>p.value),...limits.map(l=>l.value))/step)*step,max=Math.max(visibility?step:4,roundedMax+(visibility?0:1)),height=visibility?204:Math.max(204,top+bottom+max*17);
  const x=t=>left+(t-start)/(end-start)*(width-left-right),y=v=>height-bottom-v/max*(height-top-bottom);
  const ns='http://www.w3.org/2000/svg';
  function svg(tag,attrs={},content){const node=document.createElementNS(ns,tag);for(const [k,v] of Object.entries(attrs))node.setAttribute(k,String(v));if(content!==undefined)node.textContent=content;return node;}

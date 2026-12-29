@@ -2111,6 +2111,7 @@ button.forecast-reference::before{width:18px;height:0;border-top:2px dashed var(
 #cockpit-wind-alarm-rows[data-alert-status="clear"]{background:#e5f4e7;color:#195c35;border-color:#76aa82}
 #cockpit-wind-alarm-rows[data-alert-status="unknown"]{background:#fff1d9;color:#79541c;border-color:#c5a15e}
 #cockpit-wind-alarm-rows[data-alert-status="exceeded"]{background:#fce9e5;color:#8e2924;border-color:#c87e77}
+#cockpit-wind-alarm-rows[data-alert-status="exceeded"][data-alert-mode="manual"]{background:#ffedab;color:#59420d;border-color:#c49c38}
 #cockpit-wind-alarm-rows[data-alert-status] table{color:inherit}
 #settings-visibility-alert{max-width:28rem}
 
