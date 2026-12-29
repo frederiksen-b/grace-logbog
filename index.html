@@ -9,7 +9,7 @@
 <link rel="manifest" href="./app.webmanifest">
 <link rel="apple-touch-icon" href="./ikon-192.png">
 <meta name="theme-color" content="#082e46">
-<link rel="stylesheet" href="./grace.css?v=20261229-026">
+<link rel="stylesheet" href="./grace.css?v=20261229-027">
 </head>
 <body>
 <div class="shell" id="app-shell">
@@ -39,7 +39,7 @@
     <button type="button" data-view="data"><span class="nav-icon" aria-hidden="true">⇩</span><span id="backup-nav-alert" class="backup-nav-alert" aria-label="Sikkerhedskopi anbefales" title="Sikkerhedskopi anbefales" hidden>!</span><span class="nav-label">Sikkerhedskopiering</span></button>
     <button type="button" data-view="help"><span class="nav-icon" aria-hidden="true">ⓘ</span> <span class="nav-label">Om appen</span></button>
   </nav>
-  <button type="button" class="sidefoot" id="sidebar-update" title="Søg efter en opdatering"><strong id="sidebar-companion" data-app-name>Grace Companion</strong><span class="offline"><span>Version <span id="app-version">3.9.50</span></span></span></button>
+  <button type="button" class="sidefoot" id="sidebar-update" title="Søg efter en opdatering"><strong id="sidebar-companion" data-app-name>Grace Companion</strong><span class="offline"><span>Version <span id="app-version">3.9.51</span></span></span></button>
 </aside>
 <main>
   <div id="storage-warning" class="notice error" role="alert" hidden></div>
@@ -371,9 +371,11 @@
   </section>
   <section id="view-calendar" hidden>
     <header class="topline panoramic-topline"><div class="section-banner"><img class="section-photo" src="./grace-photo-84ebe8846428.webp" alt="" decoding="async" loading="lazy"><div class="section-heading-copy"><h1>Verdens sejlerkalender</h1><p>Se sæsonerne for sejlads i 21 områder verden over.</p></div></div></header>
-    <div id="grace-world-seasons" class="panel">
+    <div id="grace-world-seasons">
+ <div class="stage5-calendar-nav" role="group" aria-label="Sejlerkalender"><button type="button" class="button" data-calendar-jump="gs-season-title" data-en="Sailing seasons">Sejladssæsoner</button><button type="button" class="button" data-calendar-jump="gs-plan-title" data-en="Circumnavigation">Jordomsejling</button><button type="button" class="button" data-calendar-jump="gs-map-wrap" data-en="World map">Verdenskort</button></div>
+ <section class="panel stage5-season-panel" aria-labelledby="gs-season-title">
   <div class="heading">
-    <h2>Sejladsområder efter sæson</h2>
+    <h2 id="gs-season-title">Sejladsområder efter sæson</h2>
     <div class="month-picker">
       <label for="gs-month">Periode</label>
       <select class="calendar-select" id="gs-month" aria-label="Vælg måned"></select>
@@ -386,8 +388,22 @@
     <button type="button" class="button compact" data-filter="R" aria-pressed="false"><span class="swatch" data-status="R" aria-hidden="true">−</span> Helst undgå</button>
   </div>
   <div aria-live="polite" id="gs-count" class="small"></div>
-  <section class="world-planner" aria-labelledby="gs-plan-title">
-    <h3 id="gs-plan-title">Sammenlign jordomsejlinger</h3>
+    
+  <div class="selection" aria-live="polite">
+    <strong id="gs-detail-region"></strong><span id="gs-detail-status"></span><span id="gs-detail-note" class="small"></span><button type="button" class="button" id="gs-jump-map" data-en="Show on map">Vis på kortet</button>
+  </div>
+  <div id="gs-month-view" class="stage5-month-list"></div>
+  <div id="gs-year-view" class="table-responsive" role="region" aria-label="Månedsoversigt – rul vandret på mindre skærme" tabindex="0">
+    <table class="calendar" aria-label="Månedsvis sejlerkalender, nummererede områder på kortet">
+      <thead id="gs-head"></thead>
+      <tbody id="gs-body"></tbody>
+    </table>
+  </div>
+
+ </section>
+ <section class="panel stage5-world-panel" aria-labelledby="gs-plan-title">
+  <div class="world-planner">
+    <h2 id="gs-plan-title">Sammenlign jordomsejlinger</h2>
     <details id="gs-route-choices" class="small">
       <summary>Hvorfor netop disse fire ruter?</summary>
       <p>De fire planer gør det muligt at sammenligne tempo, afgang fra Nordeuropa, et langt ophold og en alternativ passage fra Atlanterhavet til Stillehavet.</p>
@@ -416,14 +432,15 @@
       </div>
       <button type="button" class="button compact" id="gs-best-start">Find grønneste måned til B</button>
     </div>
-    <p class="small" id="gs-date-a-rule"></p>
-    <p class="small" id="gs-date-rule">Til B foreslår appen den måned, der giver flest grønne etaper, blandt A’s måned og de 11 følgende måneder. Du kan også vælge B selv eller bruge knappen til at få et nyt forslag.</p>
+    <details class="info-box stage5-calendar-explainer"><summary data-en="About the suggested departure dates">Om forslag til afgangstidspunkt</summary><p class="small" id="gs-date-a-rule"></p>
+    <p class="small" id="gs-date-rule">Til B foreslår appen den måned, der giver flest grønne etaper, blandt A’s måned og de 11 følgende måneder. Du kan også vælge B selv eller bruge knappen til at få et nyt forslag.</p></details>
     <div id="gs-plan-stats" aria-live="polite">
       <p class="small" id="gs-plan-summary-a"></p>
       <p class="small" id="gs-plan-summary-b"></p>
       <p class="small" id="gs-plan-distance"></p>
     </div>
-  </section>
+  </div>
+  <h3 data-en="World map">Verdenskort</h3>
   <div class="map-wrap" id="gs-map-wrap">
     <div id="gs-selected-leg" role="status" hidden></div>
     <svg id="gs-map" role="group" aria-label="Verdenskort med den valgte afgang og valgfrie sæsonområder.">
@@ -439,35 +456,28 @@
     <table class="calendar plan-table"><colgroup><col class="plan-etape"><col><col></colgroup><thead><tr><th scope="col">Etape</th><th scope="col">Afgang A</th><th scope="col">Afgang B</th></tr></thead><tbody id="gs-plan-rows"></tbody></table>
   </div>
   <p class="small">Hver etape får farven for den mindst gunstige måned, den berører. Farverne er en vejledende klimatologisk vurdering under sejlads. Ophold undervejs indgår ikke i farvevurderingen. Ved lige mange grønne etaper vælger appen færrest røde, derefter den tidligste måned. Ruterne er skitser til planlægning. Brug søkort og aktuelle vejrudsigter til navigation.</p>
-  <p class="small" id="gs-plan-source"></p>
-  <p class="small">Sæsoner og cykloner. <a href="https://www.bom.gov.au/resources/learn-and-explore/tropical-cyclone-knowledge-centre/what-is-a-tropical-cyclone" target="_blank" rel="noopener noreferrer">Australiens Bureau of Meteorology</a> · <a href="https://www.nhc.noaa.gov/climo/index.php" target="_blank" rel="noopener noreferrer">NOAA National Hurricane Center</a></p>
-  <h3>Sæsoner i sejladskområderne</h3>
-  <div class="selection" aria-live="polite">
-    <strong id="gs-detail-region"></strong><span id="gs-detail-status"></span><span id="gs-detail-note" class="small"></span>
-  </div>
-  <div class="table-responsive" role="region" aria-label="Månedsoversigt – rul vandret på mindre skærme" tabindex="0">
-    <table class="calendar" aria-label="Månedsvis sejlerkalender, nummererede områder på kortet">
-      <thead id="gs-head"></thead>
-      <tbody id="gs-body"></tbody>
-    </table>
-  </div>
+  <details class="info-box"><summary data-en="Sources and route basis">Kilder og rutegrundlag</summary><p class="small" id="gs-plan-source"></p>
+  <p class="small">Sæsoner og cykloner. <a href="https://www.bom.gov.au/resources/learn-and-explore/tropical-cyclone-knowledge-centre/what-is-a-tropical-cyclone" target="_blank" rel="noopener noreferrer">Australiens Bureau of Meteorology</a> · <a href="https://www.nhc.noaa.gov/climo/index.php" target="_blank" rel="noopener noreferrer">NOAA National Hurricane Center</a></p></details>
+ </section>
   <p class="small">Vejledende sæsonoversigt for langturssejlere – ikke en aktuel vejrudsigt eller et navigationskort. Kontrollér altid aktuelle vejrudsigter og lokale sejladsvilkår før afgang. Punkterne viser repræsentative områder, ikke præcise vejrzoner. Kystlinje: Natural Earth 1:110m.</p>
 </div>
   </section>
   <section id="view-boat" hidden>
     <header class="topline panoramic-topline">
-      <div class="section-banner"><img class="section-photo" src="./grace-photo-0c1c198fedfe.webp" alt="Teknisk sidetegning af Hanse 315 med køl, ror og sejldrev" decoding="async" loading="lazy"><div class="section-heading-copy"><h1><span data-vessel-name>Grace</span> · teknisk stamkort</h1><p>Brug pilene til at flytte oplysninger og kategorier. Rækkefølgen gemmes automatisk.</p></div></div>
+      <div class="section-banner"><img class="section-photo" src="./grace-photo-0c1c198fedfe.webp" alt="Teknisk sidetegning af Hanse 315 med køl, ror og sejldrev" decoding="async" loading="lazy"><div class="section-heading-copy"><h1><span data-vessel-name>Grace</span> · teknisk stamkort</h1><p>Stamoplysninger, serviceplan og vedligeholdelse.</p></div></div>
       <div class="panorama-actions"><button type="button" class="button primary" id="spec-new">＋ Tilføj oplysning</button></div>
     </header>
-    <div class="panel" id="spec-edit" hidden><h2 id="spec-title">Tilføj oplysning</h2><form id="spec-form"><div class="form-grid"><div class="field"><label for="spec-group">Kategori</label><input id="spec-group" required maxlength="100" list="spec-groups"><datalist id="spec-groups"></datalist></div><div class="field"><label for="spec-label">Betegnelse</label><input id="spec-label" required maxlength="160"></div><div class="field full"><label for="spec-value">Oplysning</label><textarea id="spec-value" required maxlength="1000" rows="2"></textarea></div><div class="field full"><label for="spec-source">Kilde / usikkerhed</label><input id="spec-source" maxlength="400"></div></div><div class="buttons"><button type="button" id="spec-cancel" class="button">Annuller</button><button type="submit" class="button primary">Gem</button></div></form></div>
-    <p class="small">Grundlag: teknisk stamkort og ejerens oplysninger. Referenceværdier: <a href="https://sailboatdata.com/sailboat/hanse-315/" target="_blank" rel="noopener noreferrer">Sailboatdata, Hanse 315</a>. Referenceværdier er ikke nødvendigvis målt på <span data-vessel-name>Grace</span>.</p><div class="spec-jump screen-only" id="spec-jump" hidden>
-      <div class="field"><select id="spec-jump-group" aria-label="Hop til afsnit"></select></div>
+    <dialog class="app-dialog" id="spec-edit" aria-labelledby="spec-title"><form id="spec-form" class="app-dialog-form"><div class="modal-head"><h2 id="spec-title" tabindex="-1">Tilføj oplysning</h2><button type="button" class="button ghost close" id="spec-close" aria-label="Luk">×</button></div><div class="modal-body"><div class="form-grid"><div class="field"><label for="spec-group">Kategori</label><input id="spec-group" required maxlength="100" list="spec-groups"><datalist id="spec-groups"></datalist></div><div class="field"><label for="spec-label">Betegnelse</label><input id="spec-label" required maxlength="160"></div><div class="field full"><label for="spec-value">Oplysning</label><textarea id="spec-value" required maxlength="1000" rows="2"></textarea></div><div class="field full"><label for="spec-source">Kilde / usikkerhed</label><input id="spec-source" maxlength="400"></div></div></div><footer class="modal-foot"><button type="button" id="spec-cancel" class="button">Annuller</button><button type="submit" class="button primary">Gem</button></footer></form></dialog>
+    <section class="panel stage5-maintenance-overview" aria-labelledby="stage5-maintenance-title"><h2 id="stage5-maintenance-title" data-en="Maintenance overview">Vedligeholdelsesoverblik</h2><div id="stage5-maintenance-summary" class="stage5-maintenance-summary" aria-live="polite"></div><div class="buttons"><a class="button" href="#maintenance-plan" data-stage5-jump="maintenance-plan" data-en="Service plan and history">Serviceplan og historik</a><a class="button" href="#maintenance-intervals" data-stage5-jump="maintenance-intervals" data-en="Own intervals">Egne intervaller</a></div></section>
+    <section class="panel stage5-spec-register" aria-labelledby="stage5-spec-title"><h2 id="stage5-spec-title" data-en="Technical register">Teknisk stamkort</h2><div class="stage5-spec-search"><div class="field"><label for="spec-search" data-en="Search technical register">Søg i stamkort</label><input id="spec-search" type="search" autocomplete="off" placeholder="Fx motor, rig, impeller"></div>    <details class="info-box stage5-spec-info"><summary data-en="About the technical information">Om stamoplysningerne</summary><p class="small">Grundlag: teknisk stamkort og ejerens oplysninger. Referenceværdier: <a href="https://sailboatdata.com/sailboat/hanse-315/" target="_blank" rel="noopener noreferrer">Sailboatdata, Hanse 315</a>. Referenceværdier er ikke nødvendigvis målt på <span data-vessel-name>Grace</span>.</p></details><div class="spec-jump screen-only" id="spec-jump" hidden>
+      <div class="field"><label for="spec-jump-group" data-en="Jump to category">Hop til kategori</label><select id="spec-jump-group" aria-label="Hop til afsnit"></select></div>
     </div>
+</div><p id="spec-search-count" class="small" aria-live="polite"></p><div id="spec-list"></div></section>
     <section class="panel" id="maintenance-plan"><h2 data-en="Service plan · Volvo Penta D1-20F and 130S-C">Serviceplan · Volvo Penta D1-20F og 130S-C</h2>
-<p class="small" data-en="Source: Volvo Penta D1-20F Service Protocol, page 1; Operator’s Manual 47711262, maintenance schedule. Service is due at the first of the specified engine-hour or calendar limits. S is the one-time 50-hour service. No past service is assumed.">Kilde: Volvo Penta D1-20F Service Protocol, side 1; instruktionsbog 47711262, vedligeholdelsesplan. Service forfalder ved det første af de angivne motortime- og kalenderintervaller. S er engangsservice ved 50 timer. Tidligere service antages ikke udført.</p>
+<details class="info-box"><summary data-en="Source and intervals">Kilde og serviceintervaller</summary><p class="small" data-en="Source: Volvo Penta D1-20F Service Protocol, page 1; Operator’s Manual 47711262, maintenance schedule. Service is due at the first of the specified engine-hour or calendar limits. S is the one-time 50-hour service. No past service is assumed.">Kilde: Volvo Penta D1-20F Service Protocol, side 1; instruktionsbog 47711262, vedligeholdelsesplan. Service forfalder ved det første af de angivne motortime- og kalenderintervaller. S er engangsservice ved 50 timer. Tidligere service antages ikke udført.</p></details>
 <p class="small" data-en="The ashore/afloat classification is a practical recommendation, not an instruction. Some work requires a qualified workshop. Follow the exact component manual and isolate the engine and seawater supply as required.">Opdelingen land/vand er en praktisk anbefaling, ikke en arbejdsinstruks. Nogle arbejder kræver et kvalificeret værksted. Følg den konkrete komponentmanual og sørg for sikker afbrydelse af motor og søvand efter behov.</p>
 <p><a href="https://www.volvopenta.com/service-and-support/" target="_blank" rel="noopener noreferrer" data-en="Volvo Penta · manuals and support">Volvo Penta · manualer og support</a></p><div id="maintenance-book"></div></section>
-<section class="panel" id="maintenance-intervals"><h2 data-en="Engine-hour maintenance">Vedligeholdelse efter motortimer</h2><p class="small" data-en="Enter hour intervals from your own maintenance plan or equipment documentation. These reminders do not replace calendar intervals or manufacturer instructions.">Indtast timeintervaller fra din vedligeholdelsesplan eller udstyrsvejledning. Påmindelser erstatter ikke kalenderintervaller eller producentens anvisninger.</p><p id="maintenance-meter" class="small"></p><div id="maintenance-items"></div><form id="maintenance-interval-form" class="form-grid"><div class="field"><label for="maintenance-task" data-en="Task">Opgave</label><input id="maintenance-task" maxlength="100" required placeholder="Fx motorservice"></div><div class="field"><label for="maintenance-last" data-en="Engine-hour reading at last service">Motortæller ved sidste service (t)</label><input id="maintenance-last" type="number" step="0.1" min="0" max="100000" required></div><div class="field"><label for="maintenance-period" data-en="Interval (hours)">Interval (timer)</label><input id="maintenance-period" type="number" step="0.1" min="0.1" max="100000" required></div><div class="field"><button type="submit" class="button compact" data-en="Save interval">Gem interval</button><button type="button" class="button compact" id="maintenance-cancel" hidden>Annuller</button></div></form><p id="maintenance-status" class="small" role="status"></p></section><div id="spec-list"></div>
+<section class="panel" id="maintenance-intervals"><h2 data-en="Engine-hour maintenance">Vedligeholdelse efter motortimer</h2><p class="small" data-en="Enter hour intervals from your own maintenance plan or equipment documentation. These reminders do not replace calendar intervals or manufacturer instructions.">Indtast timeintervaller fra din vedligeholdelsesplan eller udstyrsvejledning. Påmindelser erstatter ikke kalenderintervaller eller producentens anvisninger.</p><p id="maintenance-meter" class="small"></p><div id="maintenance-items"></div><details id="maintenance-interval-editor" class="info-box"><summary data-en="Add or edit maintenance interval">Tilføj eller redigér interval</summary><form id="maintenance-interval-form" class="form-grid"><div class="field"><label for="maintenance-task" data-en="Task">Opgave</label><input id="maintenance-task" maxlength="100" required placeholder="Fx motorservice"></div><div class="field"><label for="maintenance-last" data-en="Engine-hour reading at last service">Motortæller ved sidste service (t)</label><input id="maintenance-last" type="number" step="0.1" min="0" max="100000" required></div><div class="field"><label for="maintenance-period" data-en="Interval (hours)">Interval (timer)</label><input id="maintenance-period" type="number" step="0.1" min="0.1" max="100000" required></div><div class="field"><button type="submit" class="button compact" data-en="Save interval">Gem interval</button><button type="button" class="button compact" id="maintenance-cancel" hidden>Annuller</button></div></form></details><p id="maintenance-status" class="small" role="status"></p></section>
   </section>
   <section id="view-trim" hidden>
  <header class="topline panoramic-topline"><div class="section-banner"><img class="section-photo" src="./grace-photo-54cc68a5fba6.webp" alt="AI-udvidet illustration baseret på foto af Hanse 315 under sejl" width="2172" height="724" style="object-position:right 70%" decoding="async" loading="lazy"><div class="section-heading-copy"><h1>Trimguide · <span data-vessel-name>Grace</span></h1><p>Hanse 315 · rullesejl, selvslående fok og Code 0.</p></div></div></header>
@@ -498,13 +508,23 @@
   </details>
  </div>
  <div class="trim-station" id="trim-station">
- <section class="panel trim-lines" id="trim-lines" aria-labelledby="trim-lines-title">
-   <h2 id="trim-lines-title" tabindex="-1">Trimning af <span data-vessel-name>Grace</span></h2>
-   <div id="trim-lines-layout" class="trim-lines-layout">
-   <section class="trim-upper-guidance" aria-labelledby="trim-guidance-title">
+   <section class="panel trim-upper-guidance" aria-labelledby="trim-guidance-title">
      <div class="trim-result-head"><div><h3 id="trim-guidance-title">Anbefalet grundtrim</h3><p class="small" id="trim-selection-summary">6,5 m/s · Bidevind / kryds · Fladt vand</p></div><span id="trim-priority" class="trim-priority">Balance og fremdrift</span></div>
      <div class="trim-callout" id="trim-advice" role="status" aria-live="polite"></div>
    </section>
+   <section class="panel trim-reef-section" aria-label="Vejledende rebning af storsejl og fok">
+     <div class="trim-reef"><div><h4>Vejledende rebning af storsejlet</h4><strong id="trim-reef-recommendation" class="trim-reef-recommendation" aria-live="polite">Fuldt storsejl</strong><p class="small" id="trim-reef-reason"></p><p class="small">De angivne cm viser indrulning af storsejlet, målt fra bomnokken. Tallene er fra eksemplets Hanse 315. Brug dine egne rebmærker, og følg bådens og sejlmagerens anvisninger.</p></div><div class="trim-reef-marks"><div data-reef-stage="0"><strong>Fuldt</strong><span>0 %</span></div><div data-reef-stage="1"><strong>1. reb</strong><span>47 cm indrulning · ca. 20 %</span></div><div data-reef-stage="2"><strong>2. reb</strong><span>101 cm indrulning · ca. 40 %</span></div><div data-reef-stage="3"><strong>3. reb</strong><span>163 cm indrulning · ca. 60 %</span></div></div></div>
+     <div class="trim-jib-reef">
+       <h4>Vejledende rebning af fokken</h4>
+       <strong id="trim-jib-recommendation" aria-live="polite"></strong>
+       <p id="trim-jib-reason" class="small"></p>
+     </div>
+     <p class="small">Brug grundtrimmet som udgangspunkt, ikke som en sikker grænse for at sejle ud. Reb efter pustene, havets tilstand og besætningens erfaring. Hold øje med ændringer i vejr og sø, og følg Seldéns instruktion om rulning.</p>
+   </section>
+
+ <section class="panel trim-lines" id="trim-lines" aria-labelledby="trim-lines-title">
+   <h2 id="trim-lines-title" tabindex="-1">Trimning af <span data-vessel-name>Grace</span></h2>
+   <div id="trim-lines-layout" class="trim-lines-layout">
    <div class="trim-lines-intro">
      <h3 id="trim-diagram-heading">Trimliner</h3>
      <p class="small">Vælg en line på tegningen eller med knapperne for at se trimrådet for dine sejlforhold.</p>
@@ -528,8 +548,6 @@
        </div>
      </div>
    </div>
- </section>
- </div>
        <div id="trim-line-result" class="trim-line-result" aria-live="polite" hidden>
          <h3 id="trim-line-name"></h3>
          <div id="trim-line-recommendation" hidden>
@@ -540,17 +558,10 @@
          <p id="trim-line-effect"></p>
          <p id="trim-line-note" class="small"></p>
        </div>
-   <section class="panel trim-reef-section" aria-label="Vejledende rebning af storsejl og fok">
-     <div class="trim-reef"><div><h4>Vejledende rebning af storsejlet</h4><strong id="trim-reef-recommendation" class="trim-reef-recommendation" aria-live="polite">Fuldt storsejl</strong><p class="small" id="trim-reef-reason"></p><p class="small">De angivne cm viser indrulning af storsejlet, målt fra bomnokken. Tallene er fra eksemplets Hanse 315. Brug dine egne rebmærker, og følg bådens og sejlmagerens anvisninger.</p></div><div class="trim-reef-marks"><div data-reef-stage="0"><strong>Fuldt</strong><span>0 %</span></div><div data-reef-stage="1"><strong>1. reb</strong><span>47 cm indrulning · ca. 20 %</span></div><div data-reef-stage="2"><strong>2. reb</strong><span>101 cm indrulning · ca. 40 %</span></div><div data-reef-stage="3"><strong>3. reb</strong><span>163 cm indrulning · ca. 60 %</span></div></div></div>
-     <div class="trim-jib-reef">
-       <h4>Vejledende rebning af fokken</h4>
-       <strong id="trim-jib-recommendation" aria-live="polite"></strong>
-       <p id="trim-jib-reason" class="small"></p>
-     </div>
-     <p class="small">Brug grundtrimmet som udgangspunkt, ikke som en sikker grænse for at sejle ud. Reb efter pustene, havets tilstand og besætningens erfaring. Hold øje med ændringer i vejr og sø, og følg Seldéns instruktion om rulning.</p>
-   </section>
+ </section>
  </div>
- <div class="panel trim-feedback"><h2>Sejlenes feedback</h2><p class="small">Brug ticklers (uldtråde) og rortryk til at kontrollere trimmet.</p><h3 class="trim-feedback-heading">Fokkens ticklers</h3><p class="small">De små snit viser den tilsyneladende vind i forhold til fokkens profil. Vinklen ændres både af kursen og af skødningen.</p><div class="trim-feedback-grid"><article><svg class="trim-jib-illustration" viewBox="0 0 320 128" role="img" aria-label="Fok med begge ticklers strømmende bagud. Grøn på læsiden, rød på luvsiden. Snit set ovenfra viser en passende angrebsvinkel for den tilsyneladende vind." xmlns="http://www.w3.org/2000/svg">
+ </div>
+ <details class="panel info-box trim-feedback"><summary data-en="Sail feedback and telltales">Sejlenes feedback og ticklers</summary><p class="small">Brug ticklers (uldtråde) og rortryk til at kontrollere trimmet.</p><h3 class="trim-feedback-heading">Fokkens ticklers</h3><p class="small">De små snit viser den tilsyneladende vind i forhold til fokkens profil. Vinklen ændres både af kursen og af skødningen.</p><div class="trim-feedback-grid"><article><svg class="trim-jib-illustration" viewBox="0 0 320 128" role="img" aria-label="Fok med begge ticklers strømmende bagud. Grøn på læsiden, rød på luvsiden. Snit set ovenfra viser en passende angrebsvinkel for den tilsyneladende vind." xmlns="http://www.w3.org/2000/svg">
   <path class="jib-sail" d="M92 8 Q63 58 18 115 Q110 119 207 115 Q154 69 92 8 Z"/>
   <path class="jib-seam" d="M66 54 Q106 64 145 62 M40 87 Q114 101 182 91"/>
   <path class="jib-luff" d="M92 8 Q63 58 18 115"/>
@@ -654,9 +665,9 @@
  </svg><h3>Tråden blafrer uroligt eller hænger ned (For meget twist / undertrimmet)</h3><p><strong>Årsag:</strong> Bommen løfter sig for meget (ofte på halvvind og rum skøder), så toppen af storsejlet mister facon og spilder kraft.</p><p><strong>Handling:</strong> Stram kickstrap (eller hal lidt hjem i skødet), så agterliget bliver mere ret og tråden falder til ro.</p></article>
  </div>
  <p class="small trim-leech-note">Illustrationerne viser den øverste agterligstråd skematisk. På Grace bruges især storskødet og kickstrap til at styre twist. Hækstagets virkning afhænger af riggen; justér kun inden for riggens tilladte belastning.</p>
- </section><details class="trim-details"><summary>Hvis <span data-vessel-name>Grace</span> bliver luvgirig eller krænger for meget</summary><ol class="trim-action-steps"><li><strong>Slæk storskødet lidt i pustet.</strong> Lad bommen gå kontrolleret mod læ, så krængningen og rortrykket aftager. Undgå ukontrolleret bomning på rum kurs.</li><li><strong>Hal bomudhalet hjem.</strong> Gør storsejlet fladere, især nederst. På bidevind: slæk om nødvendigt kicking strap lidt, så agterliget kan åbne. På rum kurs: hold bomløftet under kontrol med kicking strap; lad ikke bommen slå op.</li><li><strong>Reb, hvis båden fortsat krænger eller er tung på roret.</strong> Brug det foreslåede reb som udgangspunkt og gå til næste mærke ved behov. Find en sikker kurs, aflast storsejlet, og rul det ind med kontrolleret modhold i udhalet efter Seldéns anvisning. Tving aldrig rullesystemet.</li><li><strong>Afbalancér fokken.</strong> Slæk fokkeskødet lidt, så ticklers igen står roligt. Hvis sejlarealet stadig er for stort, reducér fokken efter Furlex-instruktionen og kontrollér balancen igen.</li><li><strong>Kontrollér resultatet.</strong> Båden skal kunne holde kursen med let rortryk og håndterbar krængning. Hvis ikke, reducér sejl yderligere eller afbryd sejladsen, når det kan ske sikkert.</li></ol></details><details class="trim-details"><summary>Trimfunktioner ombord på <span data-vessel-name>Grace</span></summary><p><strong>Rullestorsejl:</strong> Udhalet regulerer især dybden nederst. Skødet styrer sejlets vinkel, og kicking strap (rodvang) styrer bomløft og dermed twist, især når skødet er slækket. Faldet kan kun bruges til fintrim af facon med sejlet helt ude; følg mastens manual. Ingen løjgang.</p><p><strong>Selvslående fok:</strong> Brug skødet og moderat faldtrim. Hvis skødebarmen har flere huller, kan et lavere/forreste hul åbne toppen mere og et højere/agterste hul lukke den; kontrollér det konkrete beslag. Ændr kun placering, når sejlet er aflastet. Ingen justerbar skødevogn. Hækstag justeres kun, hvis det kan reguleres på båden, inden for riggens tilladte belastning.</p><p><strong>Code 0:</strong> Separat rullesejl til egnede kurser i lettere vind. Følg sejlmagerens vind- og kursgrænser for netop dette sejl og dets rullesystem. Guiden fastsætter ikke en grænse.</p></details></div>
- <div class="panel">
-  <h2>Kilder og videre læsning</h2>
+ </section><details class="trim-details"><summary>Hvis <span data-vessel-name>Grace</span> bliver luvgirig eller krænger for meget</summary><ol class="trim-action-steps"><li><strong>Slæk storskødet lidt i pustet.</strong> Lad bommen gå kontrolleret mod læ, så krængningen og rortrykket aftager. Undgå ukontrolleret bomning på rum kurs.</li><li><strong>Hal bomudhalet hjem.</strong> Gør storsejlet fladere, især nederst. På bidevind: slæk om nødvendigt kicking strap lidt, så agterliget kan åbne. På rum kurs: hold bomløftet under kontrol med kicking strap; lad ikke bommen slå op.</li><li><strong>Reb, hvis båden fortsat krænger eller er tung på roret.</strong> Brug det foreslåede reb som udgangspunkt og gå til næste mærke ved behov. Find en sikker kurs, aflast storsejlet, og rul det ind med kontrolleret modhold i udhalet efter Seldéns anvisning. Tving aldrig rullesystemet.</li><li><strong>Afbalancér fokken.</strong> Slæk fokkeskødet lidt, så ticklers igen står roligt. Hvis sejlarealet stadig er for stort, reducér fokken efter Furlex-instruktionen og kontrollér balancen igen.</li><li><strong>Kontrollér resultatet.</strong> Båden skal kunne holde kursen med let rortryk og håndterbar krængning. Hvis ikke, reducér sejl yderligere eller afbryd sejladsen, når det kan ske sikkert.</li></ol></details><details class="trim-details"><summary>Trimfunktioner ombord på <span data-vessel-name>Grace</span></summary><p><strong>Rullestorsejl:</strong> Udhalet regulerer især dybden nederst. Skødet styrer sejlets vinkel, og kicking strap (rodvang) styrer bomløft og dermed twist, især når skødet er slækket. Faldet kan kun bruges til fintrim af facon med sejlet helt ude; følg mastens manual. Ingen løjgang.</p><p><strong>Selvslående fok:</strong> Brug skødet og moderat faldtrim. Hvis skødebarmen har flere huller, kan et lavere/forreste hul åbne toppen mere og et højere/agterste hul lukke den; kontrollér det konkrete beslag. Ændr kun placering, når sejlet er aflastet. Ingen justerbar skødevogn. Hækstag justeres kun, hvis det kan reguleres på båden, inden for riggens tilladte belastning.</p><p><strong>Code 0:</strong> Separat rullesejl til egnede kurser i lettere vind. Følg sejlmagerens vind- og kursgrænser for netop dette sejl og dets rullesystem. Guiden fastsætter ikke en grænse.</p></details></details>
+ <details class="panel info-box stage5-trim-sources">
+  <summary data-en="Sources and further reading">Kilder og videre læsning</summary>
   <p class="small">Sejlmagernes vejledninger beskriver trim efter vind, kurs og sø. Brug producentens manual til rulning og betjening. Appens rebmærker og vindgrænser er bådens vejledende udgangspunkter.</p>
   <ul class="trim-source-list">
    <li><a href="https://www.quantumsails.com/en/resources-and-expertise/articles/series-the-ultimate-cruising-trim-guide" target="_blank" rel="noopener noreferrer">Quantum Sails · Cruising Sail Trim Guide</a><p class="small">Trim af tursejl efter kurs og tilsyneladende vind. Serien forklarer, hvad de enkelte liner gør.</p></li>
@@ -670,7 +681,7 @@
    <li><a href="https://support.seldenmast.com/files/597-132-E.pdf#page=26" target="_blank" rel="noopener noreferrer">Seldén · Furlex 204S og 304S</a><p class="small">Kontrolleret ind- og udrulning samt rebning af forsejlet.</p></li>
    <li><a href="https://www.bartels.eu/en/unsere-produkte/rollsysteme-fuer-code0-und-gennaker/a1-rollsysteme-fuer-code0" target="_blank" rel="noopener noreferrer">Bartels · Rullesystemer til Code 0</a><p class="small">Producentens beskrivelse af systemet og forskellen på Code 0 og gennaker.</p></li>
   </ul>
- </div>
+ </details>
 </section>
 
   <section id="view-safety" hidden>
@@ -804,7 +815,7 @@
     </article>
     <article class="panel guide-card" id="about-updates">
       <h2 class="guide-icon-heading"><span class="guide-icon" aria-hidden="true">↻︎</span>Appopdateringer</h2>
-      <dl class="release-info"><div><dt  data-en="Installed version">Installeret version</dt><dd id="update-installed">3.9.50</dd></div><div><dt  data-en="Latest available version">Seneste tilgængelige version</dt><dd id="update-latest">Søg efter opdatering</dd></div><div><dt  data-en="Release date">Udgivelsesdato</dt><dd id="update-release-date">29.12.2026</dd></div></dl><button type="button" class="button" id="app-update-check">Søg efter opdatering</button>
+      <dl class="release-info"><div><dt  data-en="Installed version">Installeret version</dt><dd id="update-installed">3.9.51</dd></div><div><dt  data-en="Latest available version">Seneste tilgængelige version</dt><dd id="update-latest">Søg efter opdatering</dd></div><div><dt  data-en="Release date">Udgivelsesdato</dt><dd id="update-release-date">29.12.2026</dd></div></dl><button type="button" class="button" id="app-update-check">Søg efter opdatering</button>
       <button type="button" class="button primary" id="app-update-apply" hidden>Opdatér nu</button>
       <p class="small" id="app-update-status" role="status" hidden></p>
     </article>
@@ -1169,22 +1180,22 @@ service cloud.firestore {
   <form method="dialog" class="modal-foot"><button type="submit" class="button primary" autofocus>OK</button></form>
 </dialog>
 <dialog class="app-dialog" id="settings-unsaved-dialog" aria-labelledby="settings-unsaved-title"><div class="modal-head"><h2 id="settings-unsaved-title" data-en="Unsaved settings">Ikke-gemte indstillinger</h2></div><div class="modal-body settings-unsaved-body"><p data-en="You have changed one or more settings. Would you like to save them before leaving?">Du har ændret en eller flere indstillinger. Vil du gemme dem, inden du forlader siden?</p></div><div class="modal-foot settings-unsaved-actions"><button type="button" class="button primary" id="settings-save-leave" data-en="Save and continue">Gem og fortsæt</button><button type="button" class="button" id="settings-discard-leave" data-en="Continue without saving">Fortsæt uden at gemme</button><button type="button" class="button" id="settings-stay" data-en="Stay in settings">Bliv i Indstillinger</button></div></dialog>
-<script src="./grace-preferences.js?v=20261229-026"></script>
-<script id="vessel-identity" src="./vessel-identity.js?v=20261229-026"></script>
-<script id="grace-core" src="./grace-core.js?v=20261229-026"></script>
-<script id="grace-dmi" src="./grace-dmi.js?v=20261229-026"></script>
-<script id="grace-ports" src="./grace-ports.js?v=20261229-026"></script>
-<script src="./grace-storage.js?v=20261229-026"></script>
-<script src="./grace-map-data.js?v=20261229-026"></script>
-<script src="./grace-gpx.js?v=20261229-026"></script>
-<script src="./grace-local-work.js?v=20261229-026"></script>
-<script src="./grace-insights.js?v=20261229-026"></script>
-<script src="./grace-maintenance.js?v=20261229-026"></script>
-<script src="./grace-primary.js?v=20261229-026"></script>
-<script id="grace-app" src="./grace-app.js?v=20261229-026"></script>
-<script id="grace-trim" src="./grace-trim.js?v=20261229-026"></script>
-<script id="grace-calendar" src="./grace-calendar.js?v=20261229-026"></script>
-<script src="./webapp.js?v=20261229-026" defer></script>
-<script type="module" src="./trip-sync.mjs?v=20261229-026"></script>
+<script src="./grace-preferences.js?v=20261229-027"></script>
+<script id="vessel-identity" src="./vessel-identity.js?v=20261229-027"></script>
+<script id="grace-core" src="./grace-core.js?v=20261229-027"></script>
+<script id="grace-dmi" src="./grace-dmi.js?v=20261229-027"></script>
+<script id="grace-ports" src="./grace-ports.js?v=20261229-027"></script>
+<script src="./grace-storage.js?v=20261229-027"></script>
+<script src="./grace-map-data.js?v=20261229-027"></script>
+<script src="./grace-gpx.js?v=20261229-027"></script>
+<script src="./grace-local-work.js?v=20261229-027"></script>
+<script src="./grace-insights.js?v=20261229-027"></script>
+<script src="./grace-maintenance.js?v=20261229-027"></script>
+<script src="./grace-primary.js?v=20261229-027"></script>
+<script id="grace-app" src="./grace-app.js?v=20261229-027"></script>
+<script id="grace-trim" src="./grace-trim.js?v=20261229-027"></script>
+<script id="grace-calendar" src="./grace-calendar.js?v=20261229-027"></script>
+<script src="./webapp.js?v=20261229-027" defer></script>
+<script type="module" src="./trip-sync.mjs?v=20261229-027"></script>
 </body>
 </html>

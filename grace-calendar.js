@@ -327,6 +327,33 @@
         return chunks.map(({start,end})=>short[start]+(start===end?'':'–'+short[end%12])).join(', ');
       }
       const showPeriods=()=>filter!=='A';
+      // Mobile and year views use exactly the same rows, filters and selected area.
+      const compact=root.querySelector('#gs-month-view');
+      const compactStatus={G:'Gunstig',Y:'Overgang / krævende',R:'Helst undgå'};
+      const compactEnglish={G:'Favourable',Y:'Transition / challenging',R:'Best avoided'};
+      function compactRender(visible){
+        const focused=compact.contains(document.activeElement)?document.activeElement?.dataset.compactRegion:null;
+        compact.replaceChildren();
+        const make=(tag,cls,text,english)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(text!==undefined)n.textContent=text;if(english)n.dataset.en=english;return n;};
+        let group='';
+        for(const i of visible){
+          const r=rows[i];
+          if(r[0]!==group){group=r[0];compact.append(make('h3','stage5-season-group',group));}
+          const card=make('button','button stage5-season-card');card.type='button';card.dataset.compactRegion=i;card.setAttribute('aria-pressed',String(i===selected));
+          const title=make('strong','stage5-season-name');title.append(make('span','num',String(i+1)),make('span','',r[1]));card.append(title);
+          const labels=make('span','stage5-season-labels');
+          for(const k of month===-1?['G','Y','R']:[r[2][month]]){
+            if(month===-1&&!r[2].includes(k))continue;
+            const period=month===-1?' · '+periods(r[2],k):'';
+            const englishPeriod=period.replaceAll('Hele året','All year').replaceAll('Maj','May').replaceAll('Okt','Oct');
+            const badge=make('span','stage5-season-badge',symbol[k]+' '+compactStatus[k]+period,symbol[k]+' '+compactEnglish[k]+englishPeriod);badge.dataset.status=k;
+            labels.append(badge);
+          }
+          card.append(labels);card.addEventListener('click',()=>{selected=i;showAreas.checked=true;layer.style.display='';update();});compact.append(card);
+        }
+        if(!visible.length)compact.append(make('p','small','Ingen områder matcher filteret','No areas match the filter'));
+        if(focused!==null&&focused!==undefined)compact.querySelector('[data-compact-region="'+focused+'"]')?.focus({preventScroll:true});
+      }
       function update(){
         const visible=rows.map((r,i)=>i).filter(isVisible);
         if(!visible.includes(selected)) selected=visible[0]??-1;
@@ -337,6 +364,7 @@
           const i=Number(x.dataset.region);x.hidden=!isVisible(i);x.classList.toggle('active-row',i===selected);
         });
         body.querySelectorAll('tr.group').forEach(x=>{x.hidden=!visible.some(i=>rows[i][0]===x.dataset.group);});
+        compactRender(visible);
         marks.forEach(({i,g,tip,t,main,label,circle})=>{
           const s=filter!=='A'?filter:month===-1?'A':rows[i][2][month];
           const show=showPeriods()&&main&&isVisible(i);
@@ -382,6 +410,8 @@
           m.t.setAttribute('x',x);m.t.setAttribute('y',y);
         }
       }
+      root.querySelectorAll('[data-calendar-jump]').forEach(button=>button.addEventListener('click',()=>root.querySelector('#'+button.dataset.calendarJump)?.scrollIntoView({block:'start'})));
+      root.querySelector('#gs-jump-map').addEventListener('click',()=>{showAreas.checked=true;layer.style.display='';resize();wrap.scrollIntoView({block:'start'});});
       picker.addEventListener('change',()=>{month=Number(picker.value);update();});
       filterButtons.forEach(b=>b.addEventListener('click',()=>{filter=b.dataset.filter;update();}));
       update();
