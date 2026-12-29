@@ -349,6 +349,25 @@ const eventually=async (fn,msg,timeout=20000)=>{
   assert.ok(await evaluate(`(()=>{const t=document.querySelector('#start-wind-alert .start-wind-alert-table'),box=t.closest('.start-wind-alert');return t.getBoundingClientRect().right<=box.getBoundingClientRect().right+1&&[...t.querySelectorAll('th,td')].every(c=>c.scrollWidth<=c.clientWidth+1);})()`),'Wind warning columns overflow mobile viewport');
   await call('Emulation.setDeviceMetricsOverride',{width:1440,height:900,deviceScaleFactor:1,mobile:false});
   console.log('PASS independent departure alerts in three columns with mobile wrapping');
+  // The shared layout is measured with the actual departure form, including
+  // a visible warning. The full page-by-page matrix is a later release gate.
+  for(const [width,height,mobile] of [[320,740,true],[390,844,true],[844,390,true],[768,1024,true],[1024,768,true],[1440,900,false],[1920,1080,false]]){
+   await call('Emulation.setDeviceMetricsOverride',{width,height,deviceScaleFactor:1,mobile});
+   const result=await evaluate(`(()=>{
+    const d=document.querySelector('#trip-dialog'),r=d.getBoundingClientRect(),
+     parts=['#depart-date','#depart-hour','#depart-minute','#depart-now'].map(id=>document.querySelector(id)).filter(e=>e&&e.getClientRects().length).map(e=>{const b=e.getBoundingClientRect();return {id:e.id,left:b.left,right:b.right,top:b.top,bottom:b.bottom,width:b.width,height:b.height};}),
+     shell=[...document.querySelectorAll('dialog.app-dialog')].every(e=>{const c=e.querySelector(':scope>.app-dialog-form')||e;return ['.modal-head','.modal-body','.modal-foot'].every(sel=>c.querySelector(':scope>'+sel));}),
+     overlap=parts.some((a,i)=>parts.slice(i+1).some(b=>Math.min(a.right,b.right)-Math.max(a.left,b.left)>1&&Math.min(a.bottom,b.bottom)-Math.max(a.top,b.top)>1)),
+     controls=[...d.querySelectorAll('.modal-head .button,.modal-foot .button')].filter(e=>e.getClientRects().length).map(e=>({id:e.id,height:e.getBoundingClientRect().height,width:e.getBoundingClientRect().width})),
+     head=d.querySelector('.modal-head').getBoundingClientRect(),body=d.querySelector('.modal-body'),br=body.getBoundingClientRect(),foot=d.querySelector('.modal-foot').getBoundingClientRect(),single=getComputedStyle(body).overflowY==='visible';
+    return {shell,parts,overlap,controls,bounds:r.left>=-1&&r.right<=innerWidth+1&&r.top>=-1&&r.bottom<=innerHeight+1,rows:head.bottom<=br.top+1&&br.bottom<=foot.top+1,scroll:single?d.scrollHeight>d.clientHeight:body.clientHeight>0};
+   })()`);
+   assert.ok(result.shell&&result.bounds&&result.rows&&result.scroll&&!result.overlap&&result.parts.length>=3&&result.parts.every(r=>r.height>=43&&r.width>=43)&&result.controls.every(r=>r.height>=43&&r.width>=43),'Shared dialog layout '+width+'x'+height+': '+JSON.stringify(result));
+  }
+  await call('Emulation.setDeviceMetricsOverride',{width:1440,height:900,deviceScaleFactor:1,mobile:false});
+  assert.ok(await evaluate(`(()=>{const root=document.documentElement,d=document.querySelector('#trip-dialog'),old=root.getAttribute('data-display'),colors=[];try{for(const mode of ['normal','contrast','night']){root.dataset.display=mode;const head=getComputedStyle(d.querySelector('.modal-head')),foot=getComputedStyle(d.querySelector('.modal-foot'));colors.push(head.backgroundColor);if(head.backgroundColor!==foot.backgroundColor)return false;}return colors[0]!==colors[2]&&colors[1]!==colors[2];}finally{if(old===null)root.removeAttribute('data-display');else root.setAttribute('data-display',old);}})()`),'Shared modal surfaces must follow the display theme');
+  console.log('PASS shared dialog structure, responsive date/time controls, touch targets and modal layout across seven viewport sizes and three display modes');
+
   await evaluate(`(()=>{GraceDmi.observeCurrentWind=async()=>({speed:4.7,observedAt:new Date(Date.now()-1000).toISOString(),stationName:'Teststation',stationId:'A',distanceKm:4});document.querySelector('#forecast-refresh').click();})()`);
   await eventually(()=>evaluate('!document.querySelector("#forecast-refresh").disabled && document.querySelector("#start-wind-alert").textContent.includes("4,7 m/s") && document.querySelector("#start-wind-alert").textContent.includes("under grænsen")'),'Below-limit wind reading not included with exceeded forecast');
   assert.match(await evaluate('document.querySelector("#start-wind-alert .start-wind-alert-heading").textContent'),/i vejrudsigten/);
