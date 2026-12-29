@@ -138,54 +138,50 @@ function getLogSettings(){
 let kpiSettingsRaw,kpiSettingsCache=null;
 function term(key){try{const raw=localStorage.getItem(logSettingsKey);if(raw!==kpiSettingsRaw){kpiSettingsRaw=raw;const v=JSON.parse(raw||'null');kpiSettingsCache=validLogSettings(v)?v:null;}}catch{kpiSettingsCache=null;}return GraceLog.kpiLabel(key,kpiSettingsCache);}
 function termColor(key){return getComputedStyle(document.documentElement).getPropertyValue('--kpi-'+key).trim()||GraceLog.kpiCatalog[key]?.color||'#526e75';}
+// Wind terminology is a reference, not a user-editable setting. Only colour
+// preferences and unrelated KPI names are editable here.
+function bilingualElement(tag,cls,da,en){const n=el(tag,cls,da);if(en)n.dataset.en=en;return n;}
 function fillKpiSettings(v){
- const host=$('kpi-source-rows'),general=$('kpi-general-settings');host.replaceChildren();general.replaceChildren();
- const used=new Set();
- const editor=(key)=>{
-  const item=GraceLog.kpiCatalog[key];used.add(key);
-  const label=el('label','kpi-matrix-label',item.label),input=document.createElement('input');
-  input.id='kpi-term-'+key;input.type='text';input.maxLength=80;input.minLength=2;input.required=true;
-  input.value=GraceLog.kpiLabel(key,v);if(GraceLog.fixedWindKpiKeys.includes(key))input.readOnly=true;input.dataset.kpiKey=key;label.htmlFor=input.id;
-  const controls=el('div','kpi-matrix-controls');controls.append(input);
-  if(item.color){const picker=document.createElement('input');picker.type='color';picker.id='kpi-color-'+key;picker.value=v.kpiColors?.[key]??item.color;picker.dataset.kpiColorKey=key;picker.setAttribute('aria-label','Farve: '+item.label);controls.append(picker);}
-  return {label,controls,description:el('div','small',item.definition)};
+ const colors=$('kpi-source-rows'),general=$('kpi-general-settings');colors.replaceChildren();general.replaceChildren();
+ const bi=bilingualElement;
+ const colorPicker=(key,label)=>{
+  const item=GraceLog.kpiCatalog[key],picker=document.createElement('input');
+  picker.type='color';picker.id='kpi-color-'+key;picker.value=v.kpiColors?.[key]??item.color;picker.dataset.kpiColorKey=key;label.htmlFor=picker.id;
+  return picker;
  };
- const cell=(key)=>{
-  const td=el('td','kpi-matrix-cell');
-  if(!key){td.append(el('span','small','–'));return td;}
-  const {label,controls,description}=editor(key);td.append(label,controls,description);return td;
- };
- const preview=(keys,description,separator=' · ')=>{
-  const td=el('td','kpi-matrix-cell'),name=el('strong','kpi-matrix-preview');name.dataset.kpiPreview=keys.join('|');name.dataset.kpiSeparator=separator;
-  td.append(name,el('div','small',description));return td;
- };
- const heading=(title,desc='')=>{const td=el('th','',title);td.scope='row';if(desc)td.append(el('div','small',desc));return td;};
- const row=(title,...cells)=>{const tr=el('tr');tr.append(typeof title==='string'?heading(title):title,...cells);host.append(tr);};
- const section=(title,keys)=>{
-  if(!keys.length)return;
-  const panel=el('section','kpi-general-section');panel.append(el('h4','',title));
-  for(const key of keys){
-   const {label,controls,description}=editor(key),r=el('div','kpi-general-row'),definition=el('div','kpi-general-definition');
-   definition.append(label,description);r.append(definition,controls);panel.append(r);
+ const group=(title,en,items)=>{
+  const section=el('section','wind-color-group');section.append(bi('h4','',title,en));
+  for(const [key,name,nameEn] of items){
+   const row=el('div','wind-color-row'),label=bi('label','',name,nameEn);
+   row.append(label,colorPicker(key,label));section.append(row);
   }
-  general.append(panel);
+  colors.append(section);
  };
- const fixedLabels=(names,description='')=>{const td=el('td','kpi-matrix-cell');for(const name of names)td.append(el('div','',name));if(description)td.append(el('div','small',description));return td;};
- row('Kilde · navn og farve',cell('measured'),cell('forecast'),cell('own'));
- row(cell('mean'),fixedLabels([GraceLog.dmiWindLabels.current,GraceLog.dmiWindLabels.hourly]),fixedLabels([GraceLog.dmiWindLabels.forecastMean],'Modellens forventede vind'),fixedLabels([GraceLog.windLabels.ownWind],'Sand vind (TWS), ikke nødvendigvis middelvind'));
- row(cell('gust'),fixedLabels([GraceLog.dmiWindLabels.gust],'DMI-stationens faktiske vindstød'),fixedLabels([GraceLog.dmiWindLabels.forecastGust],'Modellens forventede vindstød'),fixedLabels([GraceLog.windLabels.ownGust],'Registreret ombord'));
- row('Gennemsnit under sejlads',cell('dmiMean'),fixedLabels([GraceLog.dmiWindLabels.forecastMean+' · gennemsnit'],'Gennemsnit for sammenlignelige timer'),cell(null));
- row('Højeste middelvind',cell('dmiHourMax'),cell('forecastPeakMean'),cell(null));
- row('Højeste vindstød',cell('dmiGust'),fixedLabels([GraceLog.dmiWindLabels.forecastGust+' · højeste i perioden'],'Forventede vindstød vises for den relevante periode'),cell('ownGust'));
- section('Kildespecifikke vindberegninger',['dmiPeak','ownWind']);
- section('Sammenligning af DMI-vejrudsigt og DMI-måling',['deviation','mae','bias','maxDeviation','over','under']);
- section('Sejlads, fart, motor og brændstof',Object.keys(GraceLog.kpiCatalog).filter(key=>!used.has(key)));
- updateKpiMatrixPreviews();
+ group('Datakilder','Data sources',[
+  ['measured',GraceLog.kpiCatalog.measured.label,'DMI observation'],
+  ['forecast',GraceLog.kpiCatalog.forecast.label,'DMI forecast'],
+  ['own',GraceLog.kpiCatalog.own.label,'Own observations']
+ ]);
+ group('Vindtyper','Wind metrics',[
+  ['mean',GraceLog.kpiCatalog.mean.label,'Mean wind'],
+  ['gust',GraceLog.kpiCatalog.gust.label,'Gusts'],
+  ['dmiPeak',GraceLog.windLabels.peak,'DMI observation · 10-min mean wind (max.)']
+ ]);
+ group('Vejrudsigtens afvigelser','Forecast errors',[
+  ['mae',GraceLog.kpiCatalog.mae.label,'Mean absolute error'],
+  ['over',GraceLog.kpiCatalog.over.label,'Overestimated'],
+  ['under',GraceLog.kpiCatalog.under.label,'Underestimated']
+ ]);
+ const panel=el('section','kpi-general-section');panel.append(bi('h4','','Sejlads, fart, motor og brændstof','Voyages, speed, engine and fuel'));
+ for(const [key,item] of Object.entries(GraceLog.kpiCatalog)){
+  if(GraceLog.fixedWindKpiKeys.includes(key))continue;
+  const r=el('div','kpi-general-row'),definition=el('div','kpi-general-definition'),label=el('label','kpi-matrix-label',item.label),input=document.createElement('input'),controls=el('div','kpi-matrix-controls');
+  input.id='kpi-term-'+key;input.type='text';input.maxLength=80;input.minLength=2;input.required=true;input.value=GraceLog.kpiLabel(key,v);input.dataset.kpiKey=key;label.htmlFor=input.id;
+  controls.append(input);if(item.color){const picker=colorPicker(key,document.createElement('label'));picker.setAttribute('aria-label','Farve: '+item.label);controls.append(picker);}
+  definition.append(label,el('div','small',item.definition));r.append(definition,controls);panel.append(r);
+ }
+ general.append(panel);
 }
-function updateKpiMatrixPreviews(){
- for(const node of $('kpi-settings-rows').querySelectorAll('[data-kpi-preview]'))node.textContent=node.dataset.kpiPreview.split('|').map(k=>$('kpi-term-'+k)?.value.trim()||GraceLog.kpiCatalog[k].label).join(node.dataset.kpiSeparator);
-}
-$('kpi-settings-rows').addEventListener('input',updateKpiMatrixPreviews);
 function readKpiSettings(){
  const terms={},colors={};
  for(const input of $('kpi-settings-rows').querySelectorAll('[data-kpi-key]')){const key=input.dataset.kpiKey,v=input.value.trim();if(v!==GraceLog.kpiCatalog[key].label)terms[key]=v;}
@@ -482,7 +478,7 @@ function el(tag,cls='',text){
 }
 // Every location uses the same definitions and canonical labels, including offline.
 function mountWindMasterdata(){
- const bilingual=(tag,cls,da,en)=>{const n=el(tag,cls,da);n.dataset.en=en;return n;};
+ const bilingual=bilingualElement;
  for(const host of document.querySelectorAll('[data-wind-masterdata]')){
   const table=el('table','wind-masterdata-table'),head=el('thead'),body=el('tbody'),row=el('tr');
   table.setAttribute('aria-label','Masterdata for vind');
@@ -509,6 +505,42 @@ function mountWindMasterdata(){
  }
 }
 mountWindMasterdata();
+function mountWindCalculations(){
+ const bi=bilingualElement,table=el('table','wind-masterdata-table wind-derived-table'),head=el('thead'),body=el('tbody'),header=el('tr');
+ for(const [da,en] of [['Beregning','Calculation'],['Fortolkning og forståelse','Meaning and interpretation']]){
+  const th=bi('th','',da,en);th.scope='col';header.append(th);
+ }
+ head.append(header);
+ const baseEn=Object.fromEntries(GraceLog.windMasterdata.map(m=>[m.key,m.labelEn]));
+ const rows=[
+  ['dmiMean',baseEn.hourly+' · average','Average of the station’s hourly means during the voyage.'],
+  ['dmiHourMax',baseEn.hourly+' · highest','Highest available hourly mean (60 minutes), not the maximum 10-minute mean.'],
+  ['dmiGust',baseEn.gust+' · highest','Highest observed DMI gust in the covered complete hours.'],
+  ['forecastPeakMean',baseEn.forecastMean+' · max. next 8 hours','Highest predicted model wind speed among available hourly values in the next 8 hours.'],
+  [null,baseEn.forecastMean+' · average','Average of forecast values for the comparable complete hours.',GraceLog.windLabels.forecastMean+' · gennemsnit','Gennemsnit af prognoseværdierne for de sammenlignelige hele klokketimer.'],
+  [null,baseEn.forecastGust+' · highest in period','Highest predicted gust among the saved forecast hours.',GraceLog.windLabels.forecastGust+' · højeste i perioden','Højeste forventede vindstød i de gemte prognosetimer.'],
+  ['ownWind',baseEn.ownWind+' · highest in period','Highest recorded true wind speed (TWS), not a gust.'],
+  ['ownGust',baseEn.ownGust+' · highest in period','Highest gust among the onboard records.'],
+  ['deviation','Forecast error','Forecast minus observation for each comparable complete hour.'],
+  ['mae','Mean absolute error','Average of absolute differences; positive and negative errors do not cancel out.'],
+  ['bias','Mean signed error','Average forecast minus observation; positive = overestimated, negative = underestimated.'],
+  ['maxDeviation','Largest absolute error','Largest absolute difference in one complete clock hour.'],
+  ['over','Overestimated','Positive error: forecast exceeds observation.'],
+  ['under','Underestimated','Negative error: forecast is lower than observation.']
+ ];
+ for(const [key,en,meaningEn,extraLabel,extraMeaning] of rows){
+  const r=el('tr'),item=GraceLog.kpiCatalog[key],th=bi('th','wind-masterdata-name',item?.label??extraLabel,en);
+  th.scope='row';r.append(th,bi('td','wind-masterdata-meaning',item?.definition??extraMeaning,meaningEn));body.append(r);
+ }
+ table.append(head,body);$('about-wind-calculations').replaceChildren(table);
+}
+mountWindCalculations();
+// Local section navigation does not change the app route or URL hash.
+for(const button of document.querySelectorAll('[data-about-jump]'))button.addEventListener('click',()=>{
+ const target=$(button.dataset.aboutJump),heading=target.querySelector('h2,h3');
+ if(heading){heading.tabIndex=-1;heading.focus({preventScroll:true});}
+ target.scrollIntoView({block:'start',behavior:'auto'});
+});
 function stat(label,value,unitText,desc){
  const card=el('div','stat');card.append(el('div','label',label));
  const amount=el('div','value mono',value);if(unitText){const u=el('span','unit',' '+unitText);amount.append(u);}card.append(amount,el('div','description',desc));return card;
