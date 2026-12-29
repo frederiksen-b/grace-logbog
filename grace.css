@@ -2949,3 +2949,60 @@ main summary,dialog summary{align-content:center}
 #grace-world-seasons .plan-leg-hit{stroke:transparent;stroke-width:20;fill:none;vector-effect:non-scaling-stroke;pointer-events:stroke;cursor:pointer}
 #grace-world-seasons .plan-leg:focus-visible{outline:none;stroke-width:7;opacity:1}
 @media print{#grace-world-seasons .stage5-season-overview:not([open])>#gs-year-view{display:block!important}}
+
+/* Shared weather comparison: two equal-width cards with compact record rows. */
+.wind-comparison-sources{display:flex;flex-wrap:wrap;gap:var(--space-2) var(--space-4);padding:var(--space-3);border:1px solid var(--line);border-radius:var(--radius);background:var(--bg);margin-block:var(--space-2);min-width:0}
+.wind-comparison-source{flex:1 1 200px;min-width:0;display:grid;gap:var(--space-1);overflow-wrap:anywhere}
+.wind-comparison-cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--space-3);align-items:stretch}
+.wind-comparison-cards>:not(.analysis-wind-metric-group){grid-column:1/-1}
+.wind-comparison-cards>.analysis-wind-metric-group{min-width:0;padding:var(--space-3);border:1px solid var(--line);border-radius:var(--radius);background:var(--bg);margin:0;display:flex;flex-direction:column;gap:var(--space-2)}
+.wind-comparison-cards .analysis-wind-metric-group h3{margin:0}
+.wind-comparison-cards .analysis-wind-metric-group .analysis-kpis{display:flex;flex-direction:column;gap:0;align-items:stretch}
+.wind-comparison-cards .analysis-kpis>.analysis-kpi{padding:var(--space-2) calc(var(--control-height) + var(--space-2)) var(--space-2) 0;border:0;border-bottom:1px solid var(--line);border-radius:0;background:transparent;min-width:0;min-height:var(--control-height);overflow-wrap:anywhere}
+.wind-comparison-cards .analysis-kpis>.analysis-kpi:last-child{border-bottom:0}
+.wind-comparison-cards .analysis-kpi>span:first-child{font-size:.87rem;font-weight:600;color:var(--ink)}
+.wind-comparison-cards .analysis-kpi>strong{font-size:1.04rem;line-height:1.4}
+.wind-comparison-cards .analysis-kpi[data-kind="dmi-peak"]>strong{color:var(--kpi-dmiPeak)}
+.wind-comparison-cards .analysis-kpi[data-kind="own"]>strong{color:var(--kpi-own)}
+.wind-comparison-cards .analysis-kpi[data-kind="own"]:has(>strong:empty)>strong{color:var(--muted)}
+.wind-comparison-cards .analysis-kpi .metric-explanation summary{top:0;right:0}
+.wind-comparison-cards .analysis-kpi .metric-explanation[open]{margin-right:calc(-1 * var(--control-height))}
+.wind-comparison-cards .analysis-kpi .analysis-kpi-detail,.wind-comparison-cards .analysis-kpi .source-value,.wind-comparison-cards .analysis-kpi .source-meta{overflow-wrap:anywhere}
+.wind-comparison-cards .analysis-kpi[data-kind="comparison"]>span:first-child{display:none}
+.wind-comparison-cards .analysis-kpi[data-kind="comparison"] .comparison-secondary-value{margin-top:var(--space-2)}
+.wind-comparison-cards .analysis-kpi .analysis-source-pair{background:none;border:0;padding:0;margin:var(--space-1) 0}
+.wind-card-folded{display:grid;gap:var(--space-1);margin-block:var(--space-2)}
+.wind-comparison-key{display:flex;flex-wrap:wrap;gap:var(--space-1) var(--space-3);font-size:.83rem;margin-block:var(--space-2)}
+.wind-comparison-key>span{display:inline-flex;align-items:center;gap:var(--space-1);min-width:0}
+.wind-comparison-key>span::before{content:'';flex:0 0 15px;height:4px;background:var(--swatch);border-radius:3px}
+.wind-comparison-key>.wind-key-gust::before{width:3px;height:14px;flex-basis:3px;margin-inline:6px}
+.wind-comparison-key>.wind-key-own::before{height:9px;flex-basis:9px;border-radius:50%}
+.wind-comparison-key>:is(.wind-key-over,.wind-key-under)::before{height:12px;opacity:.5}
+.wind-chart-options{margin:var(--space-2) 0}
+.wind-label-options{border-top:1px solid var(--line);margin-top:var(--space-2);display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:var(--space-1)}
+.wind-label-options label{min-height:var(--control-height);display:flex;align-items:center;gap:var(--space-2);font-size:.85rem;cursor:pointer}
+.wind-label-options label input{flex:0 0 auto;accent-color:var(--blue)}
+.wind-error-details{margin-block:var(--space-3)}
+.wind-limit-transfer{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:var(--space-2);margin-block:var(--space-2);padding:var(--space-2);background:var(--bg);border:1px solid var(--line);border-radius:var(--radius)}
+.wind-limit-transfer button{white-space:normal}
+:root[data-display=night] .analysis-chart canvas{background:var(--white)}
+:root{--speed-pointer-average:#087080;--speed-pointer-peak:#a85c00;--speed-pointer-log:#5c36b5}
+:root[data-display=night]{--speed-pointer-average:#7ad2dc;--speed-pointer-peak:#f1ad50;--speed-pointer-log:#cea8ff;--kpi-dmiPeak:#f3b643}
+.speed-pointer--average{stroke:var(--speed-pointer-average)}
+.speed-pointer--peak{stroke:var(--speed-pointer-peak)}
+.speed-pointer--log{stroke:var(--speed-pointer-log)}
+.speed-pointer-tip--average,.speed-legend::before{fill:var(--speed-pointer-average);background:var(--speed-pointer-average)}
+.speed-pointer-tip--peak,.speed-legend--peak::before{fill:var(--speed-pointer-peak);background:var(--speed-pointer-peak)}
+.speed-pointer-tip--log,.speed-legend--log::before{fill:var(--speed-pointer-log);background:var(--speed-pointer-log)}
+@media(max-width:700px){.wind-comparison-cards{grid-template-columns:1fr}}
+@media screen and (min-width:1051px) and (hover:hover) and (pointer:fine){
+ .shell>aside{gap:12px;padding-block:12px}
+ .shell>aside>.navigation{gap:2px}
+ .shell>aside>.navigation button{min-height:36px;padding-block:5px}
+ .shell>aside>.sidefoot{padding-block:6px}
+}
+.wind-comparison-cards .analysis-kpis[data-metric="wind"] .analysis-kpi[data-kind="dmi-peak"]>strong{color:var(--kpi-dmiPeak)}
+.wind-comparison-cards .analysis-kpis[data-metric] .analysis-kpi[data-kind="own"]>strong{color:var(--kpi-own)}
+.wind-comparison-cards .analysis-kpis[data-metric] .analysis-kpi[data-missing]>strong{color:var(--muted)}
+.wind-limit-transfer .wind-transfer-note{flex:1 0 100%;margin:0}
+@media (max-height:599px) and (pointer:coarse){.wind-comparison-cards{grid-template-columns:1fr}}
