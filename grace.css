@@ -2233,3 +2233,23 @@ button.forecast-reference::before{width:18px;height:0;border-top:2px dashed var(
 #port-map-gps-status[data-state=visible]::before{content:"";display:inline-block;width:11px;height:11px;vertical-align:-1px;margin-right:7px;border-radius:50%;background:#0878f1;border:1px solid #fff;box-shadow:0 0 0 1px #0878f1}
 
 .hourly-measured-label{display:block;font-weight:400;margin-bottom:0.2rem}
+
+/* One master-data table, readable at desktop, tablet and phone widths without horizontal scrolling. */
+.wind-masterdata-guide{min-width:0;margin:8px 0;container:wind-masterdata / inline-size}
+.wind-masterdata-guide [data-wind-masterdata]{min-width:0}
+.wind-masterdata-table{width:100%;table-layout:fixed;border-collapse:collapse;font-size:.84rem;line-height:1.55;text-align:left;background:var(--night-surface-fff,#fff);margin:7px 0 2px}
+.wind-masterdata-table :is(th,td){min-width:0;padding:9px 10px;vertical-align:top;border-bottom:1px solid var(--line);white-space:normal;overflow-wrap:anywhere;text-align:left}
+.wind-masterdata-table thead th{background:var(--night-surface-eaf2f4,#eaf2f4);color:var(--ink);font-weight:650}
+.wind-masterdata-table thead th:first-child{width:28%}
+.wind-masterdata-table thead th:nth-child(2){width:29%}
+.wind-masterdata-name{color:var(--ink);font-weight:650}
+.wind-masterdata-api{display:block;font-size:.82em;line-height:1.5;color:var(--muted);overflow-wrap:anywhere;white-space:normal;margin-top:3px}
+.wind-masterdata-links{overflow-wrap:anywhere}
+@container wind-masterdata (max-width:640px){
+ .wind-masterdata-table,.wind-masterdata-table tbody,.wind-masterdata-table tbody tr,.wind-masterdata-table tbody :is(th,td){display:block;width:100%}
+ .wind-masterdata-table thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+ .wind-masterdata-table tbody tr{padding:10px;border-bottom:1px solid var(--line)}
+ .wind-masterdata-table tbody :is(th,td){border:0;padding:0}
+ .wind-masterdata-table tbody td{margin-top:5px}
+ .wind-masterdata-table .wind-masterdata-official{color:var(--muted);font-size:.92em}
+}
