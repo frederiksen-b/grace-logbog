@@ -866,19 +866,28 @@ const eventually=async (fn,msg,timeout=20000)=>{
   // Map/list wind filter must exclude other station sources and preserve the
   // independent historical toggle. Force catalogue network failure to test offline data.
   await evaluate(`(()=>{window.originalStationFetch=window.fetch;window.fetch=(input,init)=>String(input).includes('opendataapi.dmi.dk/v2/')&&String(input).includes('/station/items')?Promise.reject(new Error('offline test')):window.originalStationFetch(input,init);document.querySelector('nav [data-view=ports]').click();const filter=document.querySelector('#port-filter');filter.value='dmi';filter.dispatchEvent(new Event('change',{bubbles:true}));})()`);
-  await eventually(()=>evaluate(`!document.querySelector('#port-stations-wind-label').hidden && !portStationsPending`),'Station filter did not appear');
-  const allPositions=await evaluate('portStationGroups.size');
+  await eventually(()=>evaluate(`!document.querySelector('#port-stations-wind-label').hidden && !document.querySelector('#port-stations-status').textContent.includes('Opdaterer fra DMI')`),'Station filter did not appear');
+  const stationCount=()=>evaluate('parseInt(document.querySelector("#port-stations-status").textContent,10)');
+  const stationSearch=async text=>evaluate(`(()=>{const q=document.querySelector('#port-search');q.value=${JSON.stringify(text)};q.dispatchEvent(new Event('input',{bubbles:true}));return {count:parseInt(document.querySelector('#port-list-count').textContent,10),text:document.querySelector('#port-list').textContent};})()`);
+  const allPositions=await stationCount();
+  assert.ok(allPositions>1000);
+  assert.match((await stationSearch('Holbæk Havn I')).text,/Holbæk Havn I/);
+  await stationSearch('');
   await evaluate('document.querySelector("#port-stations-wind").click()');
-  const windPositions=await evaluate('portStationGroups.size');
+  const windPositions=await stationCount();
   assert.ok(windPositions>0&&windPositions<allPositions/2,'Wind-only filter must reduce clutter');
-  assert.ok(await evaluate(`[...portStationGroups.values()].every(g=>[...g.entries.values()].every(e=>e.source!=='oceanObs'&&portWindStationIds.has(e.id)))`));
-  assert.ok(await evaluate(`[...portStationGroups.values()].some(g=>g.label.includes('Holbæk Flyveplads'))&&[...portStationGroups.values()].some(g=>g.label.includes('Roskilde Lufthavn'))`));
+  assert.equal((await stationSearch('Holbæk Havn I')).count,0,'Ocean-only station must be excluded');
+  assert.ok((await stationSearch('Holbæk Flyveplads')).count>0);
+  assert.ok((await stationSearch('Roskilde Lufthavn')).count>0);
+  await stationSearch('');
+  assert.equal(await evaluate('parseInt(document.querySelector("#port-list-count").textContent,10)'),windPositions);
   await evaluate('document.querySelector("#port-stations-history").click()');
-  assert.ok(await evaluate('portStationGroups.size>0&&portStationGroups.size<'+windPositions+' && [...portStationGroups.values()].every(g=>g.active)'));
+  const activeWindPositions=await stationCount();
+  assert.ok(activeWindPositions>0&&activeWindPositions<windPositions);
   await evaluate('document.querySelector("#port-stations-history").click()');
-  assert.equal(await evaluate('portStationGroups.size'),windPositions);
+  assert.equal(await stationCount(),windPositions);
   await evaluate('document.querySelector("#port-stations-wind").click()');
-  assert.equal(await evaluate('portStationGroups.size'),allPositions);
+  assert.equal(await stationCount(),allPositions);
   await evaluate('window.fetch=window.originalStationFetch');
   console.log('PASS map and list wind station filter, historical toggle and offline station data');
   // Test an actual service-worker update, including a change made during activation.
