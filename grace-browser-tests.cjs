@@ -756,7 +756,7 @@ const eventually=async (fn,msg,timeout=20000)=>{
   await eventually(()=>evaluate('!document.querySelector("#cockpit-weather-now").disabled && document.querySelector("#cockpit-wind-alarm-dialog").open'),'Measured pressure drop must trigger an alarm');
   assert.match(await evaluate('document.querySelector("#cockpit-wind-alarm-rows").textContent'),/Meget hurtigt trykfald: 6,1 hPa/);
   assert.match(await evaluate('document.querySelector("#cockpit-forecast-table").textContent'),/Lufttryk \(hPa\)/);
-  assert.match(await evaluate('document.querySelector("#cockpit-weather-auto-status").textContent'),/Opdateret: vejrudsigt, middelvind/);
+  assert.match(await evaluate('document.querySelector("#cockpit-weather-auto-status").textContent'),/Opdateret: vejrudsigt, DMI-måling · 10-min middelvind/);
   await evaluate(`document.querySelector('#cockpit-wind-alarm-dismiss').click();window.pressureDrop=0;window.fogCode=95;document.querySelector('#cockpit-weather-now').click()`);
   await eventually(()=>evaluate('!document.querySelector("#cockpit-weather-now").disabled && document.querySelector("#cockpit-wind-alarm-dialog").open'),'Restore thunderstorm fixture');
   await evaluate(`GracePreferences.apply({language:'en',display:'normal'},{save:false})`);
