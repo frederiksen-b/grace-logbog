@@ -9,7 +9,7 @@
 <link rel="manifest" href="./app.webmanifest">
 <link rel="apple-touch-icon" href="./ikon-192.png">
 <meta name="theme-color" content="#082e46">
-<link rel="stylesheet" href="./grace.css?v=20261229-017">
+<link rel="stylesheet" href="./grace.css?v=20261229-018">
 </head>
 <body>
 <div class="shell" id="app-shell">
@@ -39,7 +39,7 @@
     <button type="button" data-view="data"><span class="nav-icon" aria-hidden="true">⇩</span><span id="backup-nav-alert" class="backup-nav-alert" aria-label="Sikkerhedskopi anbefales" title="Sikkerhedskopi anbefales" hidden>!</span><span class="nav-label">Sikkerhedskopiering</span></button>
     <button type="button" data-view="help"><span class="nav-icon" aria-hidden="true">ⓘ</span> <span class="nav-label">Om appen</span></button>
   </nav>
-  <button type="button" class="sidefoot" id="sidebar-update" title="Søg efter en opdatering"><strong id="sidebar-companion" data-app-name>Grace Companion</strong><span class="offline"><span>Version <span id="app-version">3.9.41</span></span></span></button>
+  <button type="button" class="sidefoot" id="sidebar-update" title="Søg efter en opdatering"><strong id="sidebar-companion" data-app-name>Grace Companion</strong><span class="offline"><span>Version <span id="app-version">3.9.42</span></span></span></button>
 </aside>
 <main>
   <div id="storage-warning" class="notice error" role="alert" hidden></div>
@@ -72,7 +72,7 @@
         <div class="cockpit-phone-alarm"><button type="button" class="button compact" id="cockpit-alarm-test">Tjek alarmer nu</button><button type="button" class="button compact" id="cockpit-alarm-clear">Vis inden for grænserne</button><button type="button" class="button compact" id="cockpit-phone-alarm-enable" hidden>Aktivér telefonnotifikationer</button><span id="cockpit-phone-alarm-status" class="small" role="status"></span></div>
         <svg id="cockpit-wind-chart-svg" role="img"></svg>
         <details id="cockpit-chart-sources-details" class="cockpit-chart-sources"><summary>Kilder og alarmgrænser</summary><div id="cockpit-wind-chart-sources" class="small"></div></details>
-        <details class="cockpit-chart-explanation info-box small"><summary>Om grafen og alarmopdateringerne</summary><p>Åbne firkanter viser prognosen ved afgang, åbne ruder den opdaterede prognose; fyldte cirkler viser stationsmålinger, ikke vinden ombord. DMI-modellen via Open-Meteo opdateres hver 3. time med timeværdier. DMI-måling · 10-min middelvind og højeste vindstød i timen frigives normalt henholdsvis hvert 10. minut og hver time; forsinkelse kan forekomme. Nye GPS-positioner kan ændre prognoseværdier mellem modelopdateringer. Afgangsprognosen overskrives ikke. Ved automatisk opdatering hentes GPS, DMI-målinger og lokal vejrudsigt hvert 10. minut, mens sejladsen er aktiv og appen synlig, samt når du vender tilbage til Sejlads i gang eller appen igen bliver synlig. Prognosealarmer gælder de næste 8 timer, uanset grafens tidsinterval. Telefonalarmer kan ikke garanteres, når telefonen er låst eller appen er i baggrunden.</p><p data-en="Air pressure alert: a fall of at least 3.6 hPa in 3 hours (very rapid above 6.0 hPa), based on the Met Office marine glossary. Forecast: rolling three-hour windows in the next 8 hours. Observations: two readings from the same DMI station, exactly 3 hours apart. Not an onboard barometer reading or a guarantee of safe weather.">Lufttryksalarm: Fald på mindst 3,6 hPa på 3 timer (meget hurtigt over 6,0 hPa), efter Met Office's maritime skala. Vejrudsigt: 3-timers intervaller i de næste 8 timer. Måling: Samme DMI-station med præcis 3 timers mellemrum. Ikke bådens eget barometer eller en garanti for sikre vejrforhold.</p></details>
+        <details class="cockpit-chart-explanation info-box small"><summary>Om grafen og alarmopdateringerne</summary><p>Åbne firkanter viser prognosen ved afgang, åbne ruder den opdaterede prognose; fyldte cirkler viser stationsmålinger, ikke vinden ombord. DMI-modellen via Open-Meteo opdateres hver 3. time med timeværdier. DMI-måling · 10-min middelvind og DMI-måling · vindstød (time-maks.) frigives normalt henholdsvis hvert 10. minut og hver time; forsinkelse kan forekomme. Nye GPS-positioner kan ændre prognoseværdier mellem modelopdateringer. Afgangsprognosen overskrives ikke. Ved automatisk opdatering hentes GPS, DMI-målinger og lokal vejrudsigt hvert 10. minut, mens sejladsen er aktiv og appen synlig, samt når du vender tilbage til Sejlads i gang eller appen igen bliver synlig. Prognosealarmer gælder de næste 8 timer, uanset grafens tidsinterval. Telefonalarmer kan ikke garanteres, når telefonen er låst eller appen er i baggrunden.</p><p data-en="Air pressure alert: a fall of at least 3.6 hPa in 3 hours (very rapid above 6.0 hPa), based on the Met Office marine glossary. Forecast: rolling three-hour windows in the next 8 hours. Observations: two readings from the same DMI station, exactly 3 hours apart. Not an onboard barometer reading or a guarantee of safe weather.">Lufttryksalarm: Fald på mindst 3,6 hPa på 3 timer (meget hurtigt over 6,0 hPa), efter Met Office's maritime skala. Vejrudsigt: 3-timers intervaller i de næste 8 timer. Måling: Samme DMI-station med præcis 3 timers mellemrum. Ikke bådens eget barometer eller en garanti for sikre vejrforhold.</p></details>
       </section>
       <section class="panel cockpit-forecast" id="cockpit-forecast-panel" aria-labelledby="cockpit-forecast-title" hidden>
         <div class="panel-top"><div class="cockpit-forecast-heading"><h2 id="cockpit-forecast-title" tabindex="-1">Vejrudsigt under sejlads</h2><span id="cockpit-forecast-last-update">Senest opdateret: –</span></div><button type="button" class="button compact" id="cockpit-forecast-close" data-en="Hide forecast">Skjul vejrudsigt</button></div>
@@ -124,7 +124,7 @@
       <div class="filters">
         <div class="field search"><label for="search">Søg</label><input id="search" type="search" placeholder="Dato, havn, besætning eller noter..." autocomplete="off"></div>
         <div class="field"><label for="year-filter">År</label><select id="year-filter"><option value="">Alle år</option></select></div>
-        <div class="field log-sort-field"><span id="sort-filter-label">Sortering</span><select id="sort-filter" aria-labelledby="sort-filter-label"><option value="desc">Nyeste først</option><option value="asc">Ældste først</option><optgroup label="Vind – højeste først"><option value="dmi-gust">DMI · Højeste vindstød</option><option value="dmi-peak">DMI · Højeste 10-min. middelvind</option><option value="dmi-mean">DMI-måling · middelvind (timemiddel) · højeste</option><option value="dmi-mean-average">DMI-måling · middelvind (timemiddel) · gennemsnit</option><option value="own-gust">Egne vindstød</option><option value="own-wind">Egen vindaflæsning</option></optgroup><optgroup label="Vejrudsigt – gns. absolut afvigelse"><option value="forecast-gust-max">Vindstød · størst fejl</option><option value="forecast-gust-min">Vindstød · mindst fejl</option><option value="forecast-wind-max">Middelvind · størst fejl</option><option value="forecast-wind-min">Middelvind · mindst fejl</option></optgroup><optgroup label="Vejrudsigt – i gns. for høj / lav"><option value="forecast-gust-bias-max">Vindstød · for høj → for lav</option><option value="forecast-gust-bias-min">Vindstød · for lav → for høj</option><option value="forecast-wind-bias-max">Middelvind · for høj → for lav</option><option value="forecast-wind-bias-min">Middelvind · for lav → for høj</option></optgroup><optgroup label="Sejlads – største først"><option value="distance">Længste distance</option><option value="underway">Længste sejltid</option><option value="engineHours">Mest motorsejlads</option><option value="average-speed">Højeste gennemsnitsfart</option><option value="top-speed">Bådens fart · højeste registrerede</option><option value="fuelUsed">Største dieselforbrug</option></optgroup></select>
+        <div class="field log-sort-field"><span id="sort-filter-label">Sortering</span><select id="sort-filter" aria-labelledby="sort-filter-label"><option value="desc">Nyeste først</option><option value="asc">Ældste først</option><optgroup label="Vind – højeste først"><option value="dmi-gust">DMI-måling · vindstød (time-maks.) · højeste</option><option value="dmi-peak">DMI · Højeste 10-min. middelvind</option><option value="dmi-mean">DMI-måling · time-middelvind · højeste</option><option value="dmi-mean-average">DMI-måling · time-middelvind · gennemsnit</option><option value="own-gust">Egne vindstød</option><option value="own-wind">Egen vindaflæsning</option></optgroup><optgroup label="Vejrudsigt – gns. absolut afvigelse"><option value="forecast-gust-max">Vindstød · størst fejl</option><option value="forecast-gust-min">Vindstød · mindst fejl</option><option value="forecast-wind-max">Middelvind · størst fejl</option><option value="forecast-wind-min">Middelvind · mindst fejl</option></optgroup><optgroup label="Vejrudsigt – i gns. for høj / lav"><option value="forecast-gust-bias-max">Vindstød · for høj → for lav</option><option value="forecast-gust-bias-min">Vindstød · for lav → for høj</option><option value="forecast-wind-bias-max">Middelvind · for høj → for lav</option><option value="forecast-wind-bias-min">Middelvind · for lav → for høj</option></optgroup><optgroup label="Sejlads – største først"><option value="distance">Længste distance</option><option value="underway">Længste sejltid</option><option value="engineHours">Mest motorsejlads</option><option value="average-speed">Højeste gennemsnitsfart</option><option value="top-speed">Bådens fart · højeste registrerede</option><option value="fuelUsed">Største dieselforbrug</option></optgroup></select>
           <details id="log-sort-picker" class="log-sort-picker" hidden>
             <summary class="button" aria-labelledby="sort-filter-label log-sort-current"><span id="log-sort-current">Nyeste først</span></summary>
             <div id="log-sort-options" class="log-sort-options" role="group" aria-labelledby="sort-filter-label"></div>
@@ -192,7 +192,7 @@
       <p class="small">Vælg en måned i grafen ovenfor eller en ugedag herunder.</p>
       <div id="annual-weekdays"></div>
     </section>
-    <section class="panel annual-wind-panel"><h2 data-en="Wind during voyages">Vind under sejladserne</h2><p class="small" data-en="DMI observation · mean wind (hourly mean) · highest per voyage, compared with DMI forecast.">DMI-måling · middelvind (timemiddel) · højeste pr. sejlads, sammenlignet med DMI-vejrudsigt</p><div id="annual-wind-history"></div></section>
+    <section class="panel annual-wind-panel"><h2 data-en="Wind during voyages">Vind under sejladserne</h2><p class="small" data-en="DMI observation · hourly mean wind · highest per voyage, compared with DMI forecast.">DMI-måling · time-middelvind · højeste pr. sejlads, sammenlignet med DMI-vejrudsigt</p><div id="annual-wind-history"></div></section>
     <section class="panel" id="annual-speed" aria-labelledby="annual-speed-title">
       <h2 id="annual-speed-title" data-kpi-term="boatMax">Højeste registrerede fart</h2>
       <p class="small">Baseret på højeste registrerede fart på hver sejlads, også målinger uden tidspunkt.</p>
@@ -479,7 +479,7 @@
    <div class="trim-scale"><span>0</span><span>10</span><span>20</span><span>30</span><span>34 m/s</span></div>
    <div class="trim-wind-presets" aria-label="Vælg hurtigt vindstyrke"><button type="button" data-trim-wind="3">3 m/s</button><button type="button" data-trim-wind="6.5">6,5 m/s</button><button type="button" data-trim-wind="9">9 m/s</button><button type="button" data-trim-wind="12">12 m/s</button><button type="button" data-trim-wind="16">16 m/s</button></div>
    <p id="trim-bft" class="trim-beaufort">Jævn vind · 4 Bft</p>
-   <div class="field trim-gust-field"><label for="trim-gust">Vindstød (m/s)</label><input id="trim-gust" type="text" data-number-field min="0" max="60" step="0.5" inputmode="decimal" placeholder="Valgfrit" aria-describedby="trim-gust-hint"><p class="small" id="trim-gust-hint" hidden></p></div>
+   <div class="field trim-gust-field"><label for="trim-gust">Vindstød (m/s)</label><input id="trim-gust" type="text" data-number-field min="0" max="60" step="0.5" inputmode="decimal" placeholder="Valgfrit" aria-describedby="trim-gust-hint"><p class="small" id="trim-gust-hint" hidden></p><p class="small" id="trim-gust-source" hidden></p></div>
    <div class="trim-speed-head trim-twa-head"><label for="trim-twa">Kurs i forhold til sand vind (TWA)</label><output id="trim-twa-value" for="trim-twa">45°</output></div>
    <input type="range" id="trim-twa" min="45" max="170" step="5" value="45">
    <div class="trim-scale" aria-hidden="true"><span>45°</span><span>90°</span><span>135°</span><span>170°</span></div>
@@ -776,7 +776,7 @@
     </article>
     <article class="panel guide-card" id="about-updates">
       <h2 class="guide-icon-heading"><span class="guide-icon" aria-hidden="true">↻︎</span>Appopdateringer</h2>
-      <dl class="release-info"><div><dt  data-en="Installed version">Installeret version</dt><dd id="update-installed">3.9.41</dd></div><div><dt  data-en="Latest available version">Seneste tilgængelige version</dt><dd id="update-latest">Søg efter opdatering</dd></div><div><dt  data-en="Release date">Udgivelsesdato</dt><dd id="update-release-date">29.12.2026</dd></div></dl><button type="button" class="button" id="app-update-check">Søg efter opdatering</button>
+      <dl class="release-info"><div><dt  data-en="Installed version">Installeret version</dt><dd id="update-installed">3.9.42</dd></div><div><dt  data-en="Latest available version">Seneste tilgængelige version</dt><dd id="update-latest">Søg efter opdatering</dd></div><div><dt  data-en="Release date">Udgivelsesdato</dt><dd id="update-release-date">29.12.2026</dd></div></dl><button type="button" class="button" id="app-update-check">Søg efter opdatering</button>
       <button type="button" class="button primary" id="app-update-apply" hidden>Opdatér nu</button>
       <p class="small" id="app-update-status" role="status" hidden></p>
     </article>
@@ -1057,8 +1057,8 @@ service cloud.firestore {
             <section class="wind-comparison" id="wind-comparison" aria-label="Grafisk sammenligning af vindstyrker" hidden></section>
           </section>
           <details class="info-box full wind-source-info"><summary>Kilder til vinddata</summary><dl>
-            <dt>DMI · Observationer · afgang/ankomst</dt><dd>DMI-måling · 10-min middelvind: seneste tilgængelige 10-minutters måling. Højeste 10-minutters middel: appen finder maksimum blandt målinger med sluttid i de sidste 60 minutter før turens afgang eller ankomst. Vindstød: DMI's maksimum for den seneste målte time. Under hvert vindtal vises det tilhørende tidsinterval. Vindretningen hører til middelvindens måletid.</dd>
-            <dt>DMI · Vindmålinger · historisk vindgraf</dt><dd>DMI's historiske værdier for hele klokketimer. Et punkt ved kl. 21 viser perioden kl. 20–21. DMI-måling · middelvind (timemiddel) er ikke det samme som DMI-måling · 10-min middelvind. Maksimum for vind og vindstød kan først sammenlignes retvisende, når station, måleperiode og måletype er ens. Historiske værdier kan desuden være kvalitetssikrede eller senere korrigerede.</dd>
+            <dt>DMI · Observationer · afgang/ankomst</dt><dd>DMI-måling · 10-min middelvind: seneste tilgængelige 10-minutters måling. Højeste 10-minutters middel: appen finder maksimum blandt målinger med sluttid i de sidste 60 minutter før turens afgang eller ankomst. DMI-måling · vindstød (time-maks.): højeste målte 3-sekunders middelvind i den seneste målte time. Under hvert vindtal vises det tilhørende tidsinterval. Vindretningen hører til middelvindens måletid.</dd>
+            <dt>DMI · Vindmålinger · historisk vindgraf</dt><dd>DMI's historiske værdier for hele klokketimer. Et punkt ved kl. 21 viser perioden kl. 20–21. DMI-måling · time-middelvind er ikke det samme som DMI-måling · 10-min middelvind. Maksimum for vind og vindstød kan først sammenlignes retvisende, når station, måleperiode og måletype er ens. Historiske værdier kan desuden være kvalitetssikrede eller senere korrigerede.</dd>
             <dt>Egne observationer og B&amp;G TWS</dt><dd>Indtastet af besætningen. Kan være meget mere lokale eller kortvarige end DMI's stationsmålinger. Højeste egne vindstød registreres i m/s, uanset TWS-enheden.</dd>
           </dl><p>DMI’s observationer og egne målinger er ikke vejrmodeldata. Når en gemt DMI-vejrudsigt vises, er den tydeligt markeret som prognose. Bølgemodellen anvendes kun til søforhold.</p></details>
           <div class="field full">
@@ -1140,22 +1140,22 @@ service cloud.firestore {
   <form method="dialog" class="modal-foot"><button type="submit" class="button primary" autofocus>OK</button></form>
 </dialog>
 <dialog id="settings-unsaved-dialog" aria-labelledby="settings-unsaved-title"><div class="modal-head"><h2 id="settings-unsaved-title" data-en="Unsaved settings">Ikke-gemte indstillinger</h2></div><div class="settings-unsaved-body"><p data-en="You have changed one or more settings. Would you like to save them before leaving?">Du har ændret en eller flere indstillinger. Vil du gemme dem, inden du forlader siden?</p></div><div class="modal-foot settings-unsaved-actions"><button type="button" class="button primary" id="settings-save-leave" data-en="Save and continue">Gem og fortsæt</button><button type="button" class="button" id="settings-discard-leave" data-en="Continue without saving">Fortsæt uden at gemme</button><button type="button" class="button" id="settings-stay" data-en="Stay in settings">Bliv i Indstillinger</button></div></dialog>
-<script src="./grace-preferences.js?v=20261229-017"></script>
-<script id="vessel-identity" src="./vessel-identity.js?v=20261229-017"></script>
-<script id="grace-core" src="./grace-core.js?v=20261229-017"></script>
-<script id="grace-dmi" src="./grace-dmi.js?v=20261229-017"></script>
-<script id="grace-ports" src="./grace-ports.js?v=20261229-017"></script>
-<script src="./grace-storage.js?v=20261229-017"></script>
-<script src="./grace-map-data.js?v=20261229-017"></script>
-<script src="./grace-gpx.js?v=20261229-017"></script>
-<script src="./grace-local-work.js?v=20261229-017"></script>
-<script src="./grace-insights.js?v=20261229-017"></script>
-<script src="./grace-maintenance.js?v=20261229-017"></script>
-<script src="./grace-primary.js?v=20261229-017"></script>
-<script id="grace-app" src="./grace-app.js?v=20261229-017"></script>
-<script id="grace-trim" src="./grace-trim.js?v=20261229-017"></script>
-<script id="grace-calendar" src="./grace-calendar.js?v=20261229-017"></script>
-<script src="./webapp.js?v=20261229-017" defer></script>
-<script type="module" src="./trip-sync.mjs?v=20261229-017"></script>
+<script src="./grace-preferences.js?v=20261229-018"></script>
+<script id="vessel-identity" src="./vessel-identity.js?v=20261229-018"></script>
+<script id="grace-core" src="./grace-core.js?v=20261229-018"></script>
+<script id="grace-dmi" src="./grace-dmi.js?v=20261229-018"></script>
+<script id="grace-ports" src="./grace-ports.js?v=20261229-018"></script>
+<script src="./grace-storage.js?v=20261229-018"></script>
+<script src="./grace-map-data.js?v=20261229-018"></script>
+<script src="./grace-gpx.js?v=20261229-018"></script>
+<script src="./grace-local-work.js?v=20261229-018"></script>
+<script src="./grace-insights.js?v=20261229-018"></script>
+<script src="./grace-maintenance.js?v=20261229-018"></script>
+<script src="./grace-primary.js?v=20261229-018"></script>
+<script id="grace-app" src="./grace-app.js?v=20261229-018"></script>
+<script id="grace-trim" src="./grace-trim.js?v=20261229-018"></script>
+<script id="grace-calendar" src="./grace-calendar.js?v=20261229-018"></script>
+<script src="./webapp.js?v=20261229-018" defer></script>
+<script type="module" src="./trip-sync.mjs?v=20261229-018"></script>
 </body>
 </html>
