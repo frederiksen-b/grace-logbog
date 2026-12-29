@@ -7477,7 +7477,10 @@ function renderCockpitWindChart(trip,now=Date.now()){
  function legendRow(label,color,kind,values){
   const row=el('div','cockpit-chart-legend'),swatch=el('span',kind==='dot'?'cockpit-chart-dot':'cockpit-chart-solid '+kind),name=el('span','cockpit-legend-name');
   swatch.style.setProperty('--series-color',color);
-  name.append(swatch,el('span','',label));row.append(name);
+  const qualifier=kind==='limit'?label.match(/ (\([^()]+\))$/):null;
+  const nameText=el('span','',qualifier?label.slice(0,-qualifier[0].length):label);
+  if(qualifier)nameText.append(el('span','cockpit-legend-qualifier',' '+qualifier[1]));
+  name.append(swatch,nameText);row.append(name);
   for(const [i,value] of values.entries()){const cell=el('span','cockpit-legend-cell',value?.text??value??'');cell.dataset.label=headers[i+1];if(value?.title)cell.title=value.title;if(!value)cell.dataset.empty='true';row.append(cell);}
   legend.append(row);
  }
@@ -7491,7 +7494,7 @@ function renderCockpitWindChart(trip,now=Date.now()){
    dot.append(svg('title',{},(s.line?'Forventet: ':'Målt: ')+GraceLog.danishLocalTime(p.time)+' · '+(visibility?fmt(p.value,0)+' m':unit1(p.value,units))+(p.name?' · '+p.name:'')));chart.append(dot);
   }
   const last=valid.at(-1),label=s.label+(s.line&&last.time<now?' · prognoseperioden udløbet':'');
-  if(s.line)legendRow(label,s.color,'forecast-'+s.kind,['',s.place,'',clockLabel(s.fetchedAt),s.kind==='departure'?'Gemt ved afgang · model hver 3. time':'Model hver 3. time']);
+  if(s.line)legendRow(label,s.color,'forecast-'+s.kind,['',s.place,'',clockLabel(s.fetchedAt),s.kind==='departure'?'Gemt ved afgang':'Model hver 3. time']);
   else legendRow(label,s.color,'dot',[unit1(last.value,units),last.place||last.name,clockLabel(last.time),last.place?(clockLabel(last.fetchedAt)||'Ikke registreret'):'',last.place?(mean?'Hvert 10. minut':'Hver time'):'Ved egen måling']);
  }
  for(const limit of limits)legendRow(limit.label,limit.color,'limit',[visibility?'under '+fmt(limit.value,0)+' m':unit1(limit.value,units),'','','','Ved ændring i Indstillinger']);
