@@ -395,7 +395,7 @@ const eventually=async (fn,msg,timeout=20000)=>{
   assert.match(metrics.comparisonWind,/Fejlens gennemsnitlige størrelse, uanset fortegn/);assert.match(metrics.comparisonWind,/Over- og undervurderinger kan udligne hinanden/);assert.match(metrics.comparisonWind,/Gennemsnittene er afrundet hver for sig/);
   for(const kind of ['Wind','Gust']){
    assert.doesNotMatch(metrics['comparison'+kind],/\d+ sammenlignelige? time/);
-   assert.match(metrics['max'+kind],/DMI-vejrudsigten var \d+,\d m\/s for (høj|lav)/);assert.ok(metrics['max'+kind].indexOf('DMI-vejrudsigten var')<metrics['max'+kind].indexOf('DMI-vejrudsigt:'),'Direction of maximum error belongs immediately below the KPI');
+   assert.match(metrics['max'+kind],/DMI-vejrudsigten var \d+,\d m\/s for (høj|lav)/);assert.ok(metrics['max'+kind].indexOf('DMI-vejrudsigten var')<metrics['max'+kind].indexOf(kind==='Gust'?'DMI-vejrudsigt · vindstød (time-maks.):':'DMI-vejrudsigt:'),'Direction of maximum error belongs immediately below the KPI');
   }
   assert.match(await evaluate('document.querySelector(".analysis-comparison-coverage").textContent'),/Sammenlignede timer:/);
   assert.equal(metrics.redundantSummary,0);assert.ok(metrics.graphAbove&&metrics.scoped);assert.ok(await evaluate('!document.querySelector(".hourly-error-panel .hourly-source-pairs") && !document.querySelector(".analysis-comparison-coverage").open && document.querySelector(".analysis-comparison-coverage").textContent.includes("Se Om målingerne") && document.querySelector("[data-measurement-guide]").textContent.includes("Grafen viser afvigelser, ikke årsager") && !document.querySelector("[data-measurement-guide]").open'));assert.ok(await evaluate('!document.querySelector(".graph-notes").open'));
