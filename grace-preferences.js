@@ -259,6 +259,7 @@ Kilder og videre læsning|Sources and further reading
 Udskriv vejledningen|Print guide
 Om appen → Indstillinger|About the app → Settings
 Aktuel GPS-position|Current GPS position
+Masterdata for vind|Wind master data
 Min position|My position
 Blå prik: din aktuelle GPS-position|Blue dot: your current GPS position
 Din GPS-position er uden for kortudsnittet.|Your GPS position is outside the visible map.
@@ -1512,7 +1513,7 @@ Delvist skyet|Partly cloudy
   if(target)return value.replace(key,target);
   if(dynamic||statusIds.has(field)){
    const windNames=key.split('DMI-måling · 10-min middelvind (maks.)').join('DMI observation · 10-min mean wind (max.)').split('DMI-vejrudsigt · middelvind').join('DMI forecast · mean wind').split('Grace · sand vindhastighed').join('Grace · true wind speed').split('Grace · højeste egne vindstød').join('Grace · highest onboard gusts').replace(/DMI-måling · 10-min middelvind/g,'DMI observation · 10-min mean wind').replace(/DMI-måling · time-middelvind/g,'DMI observation · hourly mean wind').split('DMI-måling · vindstød (time-maks.)').join('DMI observation · gust (hourly max.)').split('DMI-vejrudsigt · vindstød (time-maks.)').join('DMI forecast · gust (hourly max.)');
-   if(windNames!==key&&/^(?:DMI-måling|DMI-vejrudsigt · (?:vindstød|middelvind)|Grace · (?:sand vindhastighed|højeste egne vindstød)|Alarmgrænse · DMI-(?:måling|vejrudsigt))/.test(key))return value.replace(key,windNames.replace(/^Alarmgrænse/,'Alert limit').replace(/ · maks\. næste 8 timer/g,' · max. next 8 hours').replace(/ · maks\./g,' · max.').replace(/ · højeste i sejladsen/g,' · highest during voyage').replace(/ · højeste i perioden/g,' · highest in period').replace(/ · foregående 60 min\./g,' · preceding 60 min.').replace(/ · højeste/g,' · highest').replace(/ ved afgang/g,' at departure').replace(/ · afgang/g,' · departure').replace(/ · ankomst/g,' · arrival').replace(/ opdateret/g,' updated').replace(/ · gennemsnit/g,' · average').replace(/\(gns\.\)/g,'(avg.)').replace(/ · Målt /g,' · Measured ').replace(/ · (\d+) tidligere sejladser/g,' · $1 previous voyages'));
+   if(windNames!==key&&/^(?:DMI-måling|DMI-vejrudsigt · (?:vindstød|middelvind)|Grace · (?:sand vindhastighed|højeste egne vindstød)|Alarmgrænse · DMI-(?:måling|vejrudsigt))/.test(key))return value.replace(key,windNames.replace(/^Alarmgrænse/,'Alert limit').replace(/ · maks\. næste 8 timer/g,' · max. next 8 hours').replace(/ · maks\./g,' · max.').replace(/ · højeste i sejladsen/g,' · highest during voyage').replace(/ · højeste i perioden/g,' · highest in period').replace(/ · foregående 60 min\./g,' · preceding 60 min.').replace(/ · højeste/g,' · highest').replace(/ ved afgang/g,' at departure').replace(/ · afgang/g,' · departure').replace(/ · ankomst/g,' · arrival').replace(/ opdateret/g,' updated').replace(/ · Aktuel GPS-position/g,' · Current GPS position').replace(/ · lokalt opslag/g,' · local forecast lookup').replace(/ · gennemsnit/g,' · average').replace(/\(gns\.\)/g,'(avg.)').replace(/ · Målt /g,' · Measured ').replace(/ · (\d+) tidligere sejladser/g,' · $1 previous voyages'));
    for(const [pattern,replacement] of [...cockpitPatterns,...dynamicPatterns])if(pattern.test(key))return value.replace(key,key.replace(pattern,replacement));
   }
   if(field.startsWith('cockpit-')||field==='quick-wind-position-status'){
