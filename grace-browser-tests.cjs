@@ -522,6 +522,19 @@ const eventually=async (fn,msg,timeout=20000)=>{
 
   await eventually(()=>evaluate('window.gpsWeatherCalls>=1 && window.stationWeatherCalls>=2 && !document.querySelector("#cockpit-weather-now").disabled'),'Automatic local weather lookup did not complete');
   assert.ok(await evaluate(`(()=>{const cells=[...document.querySelectorAll('#cockpit-wind-chart-sources [data-label=Målt]:not([data-empty]),#cockpit-wind-chart-sources [data-label=Hentet]:not([data-empty])')].filter(e=>e.title);return cells.length>=2&&cells.every(e=>/^\\d{2}[.:]\\d{2}$/.test(e.textContent)&&e.title.includes(','));})()`),'Measured and retrieved times show only the clock, with the full timestamp available');
+  // Tablet layouts: the compact time columns must give room to the source and station.
+  await evaluate(`(()=>{const metric=document.querySelector('#cockpit-wind-chart-metric');metric.value='wind';metric.dispatchEvent(new Event('change',{bubbles:true}));})()`);
+  for(const [width,height] of [[1366,1024],[1194,834],[1024,768],[834,1194],[768,1024],[390,844]]){
+   await call('Emulation.setDeviceMetricsOverride',{width,height,deviceScaleFactor:1,mobile:width<1000});
+   await delay(80);
+   const layout=await evaluate(`(()=>{const host=document.querySelector('#cockpit-wind-chart-sources'),header=host.querySelector('.cockpit-chart-legend-head'),rows=[...host.querySelectorAll('.cockpit-chart-legend')],bounds=host.getBoundingClientRect(),h=[...header.children].map(c=>c.getBoundingClientRect()),table=getComputedStyle(header).display!=='none';return {width:bounds.width,table,rows:rows.length,overflow:rows.some(r=>r.scrollWidth>r.clientWidth+1),columns:table?h.map(c=>c.width):[],aligned:!table||rows.every(row=>[...row.children].every((c,i)=>Math.abs(c.getBoundingClientRect().left-h[i].left)<1)),mobileLabels:table||rows.every(row=>[...row.querySelectorAll('.cockpit-legend-cell:not([data-empty])')].every(c=>getComputedStyle(c,'::before').content!=='none'))};})()`);
+   assert.ok(layout.rows>=4&&!layout.overflow&&layout.aligned&&layout.mobileLabels,'Weather-source layout at '+width+'px: '+JSON.stringify(layout));
+   if(layout.table){assert.ok(layout.columns[0]>=layout.columns[3]*2&&layout.columns[0]>=layout.columns[4]*2&&layout.columns[3]<80&&layout.columns[4]<80,'Short timestamps must not take up source space: '+JSON.stringify(layout));}
+   else assert.ok(layout.width<700,'Wide tablets should retain aligned columns');
+  }
+  await call('Emulation.setDeviceMetricsOverride',{width:1440,height:900,deviceScaleFactor:1,mobile:false});
+  await evaluate(`(()=>{const metric=document.querySelector('#cockpit-wind-chart-metric');metric.value='gust';metric.dispatchEvent(new Event('change',{bubbles:true}));})()`);
+  console.log('PASS responsive weather source list on tablet portrait, landscape and phone');
   const beforeReturn=await evaluate('window.gpsWeatherCalls');
   await evaluate(`document.querySelector('nav [data-view=log]').click();document.querySelector('nav [data-view=sailing]').click();`);
   await eventually(()=>evaluate('window.gpsWeatherCalls>'+beforeReturn+' && !document.querySelector("#cockpit-weather-now").disabled'),'Returning to active voyage must refresh immediately');
