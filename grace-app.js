@@ -2159,10 +2159,11 @@ let detailedPortMap=false,portTileFrame=0;
 // Map-only GPS session: no storage, no network transmission and no location
 // requests while the map is not the active, visible view. The browser
 // controls permission. Do not pan or zoom automatically on refresh.
-let portGpsActive=false,portGpsFix=null,portGpsTimer=null,portGpsRequest=0,portGpsPending=false,portGpsCenter=false,portGpsError='';
+let portGpsActive=false,portGpsFix=null,portGpsTimer=null,portGpsRequest=0,portGpsPending=false,portGpsCenter=false,portGpsError='',portGpsOfferCreate=false;
 function portGpsFresh(){return portGpsFix&&Date.now()-portGpsFix.at<=60000?portGpsFix:null;}
 function portGpsStatus(state){
  const status=$('port-map-gps-status');
+ $('port-map-create-position').hidden=!(portGpsOfferCreate&&portGpsFresh());
  if(status.dataset.state===state)return;
  status.dataset.state=state;
  status.hidden=!state;
@@ -2179,12 +2180,13 @@ function drawPortGps(c,canvas,projection,pixelScale){
 }
 function stopPortGps(){
  portGpsActive=false;portGpsRequest++;clearTimeout(portGpsTimer);portGpsTimer=null;
- portGpsFix=null;portGpsPending=false;portGpsCenter=false;portGpsError='';
+ portGpsFix=null;portGpsPending=false;portGpsCenter=false;portGpsError='';portGpsOfferCreate=false;
  portGpsStatus('');
 }
 function refreshPortGps(center=false){
  if(view!=='ports'||document.hidden)return;
  if(center){
+  portGpsOfferCreate=true;
   const fix=portGpsFresh();if(fix){portView.lat=fix.lat;portView.lon=fix.lon;drawPortMap();}
   portGpsCenter=true;
  }
@@ -2254,7 +2256,7 @@ const portStationSnapshot={"metObs":[{"lat":55.4749,"lon":10.3305,"id":"05408","
 // is used by Grace. Keep the documented snapshot available offline.
 const portWindStationIds=new Set('04202 04203 04205 04208 04211 04213 04214 04219 04220 04221 04224 04228 04231 04234 04241 04242 04250 04253 04254 04260 04266 04270 04271 04272 04273 04285 04301 04312 04313 04320 04330 04339 04341 04351 04360 04361 04373 04382 04390 04416 05005 05009 05015 05081 05269 06007 06008 06009 06011 06012 06013 06014 06018 06019 06021 06023 06029 06030 06031 06032 06033 06034 06038 06039 06041 06042 06043 06044 06048 06049 06052 06055 06056 06058 06060 06062 06063 06065 06066 06068 06069 06070 06071 06072 06073 06074 06079 06080 06081 06082 06088 06089 06093 06096 06102 06104 06108 06109 06110 06111 06116 06118 06119 06120 06123 06124 06126 06132 06134 06135 06136 06138 06139 06141 06142 06143 06147 06149 06150 06151 06153 06154 06156 06159 06160 06165 06168 06169 06170 06174 06179 06180 06181 06183 06184 06186 06187 06188 06190 06191 06193 06197 20012 20105 20155 20501 21075 21108 23155 24025 24427 25192 26471 26485 29271 30383 30421 31215 31378 32082 32299'.split(' '));
 const portStationCatalog=new Map();
-let portStationsVisible=false,portStationsPending=false,portStationsFailed=[],portStationGroups=new Map(),portStationPins=[],portStationSelected='';
+let portStationsVisible=false,portStationsPending=false,portStationsFailed=[],portStationGroups=new Map(),portStationPins=[],portStationSelected='',portPlaceFilter='';
 function normalizePortStations(features,now){
  return features.flatMap(({geometry,properties:p})=>{
   const [lon,lat]=Array.isArray(geometry?.coordinates)?geometry.coordinates:[];
@@ -2356,10 +2358,9 @@ async function loadPortStations(){
  portStationsPending=false;renderPortStationControls();
 }
 $('port-stations-toggle').addEventListener('click',()=>{
- portStationsVisible=!portStationsVisible;
- if(!portStationsVisible&&$('port-filter').value==='dmi'){$('port-filter').value='';renderPortStationControls();applyPortFilter();return;}
- renderPortStationControls();
- if(portStationsVisible)void loadPortStations();
+ if(portStationsVisible){$('port-filter').value=portPlaceFilter;applyPortFilter();return;}
+ portPlaceFilter=$('port-filter').value==='dmi'?'':$('port-filter').value;
+ $('port-filter').value='dmi';applyPortFilter();
 });
 $('port-stations-retry').addEventListener('click',()=>void loadPortStations());
 $('port-stations-history').addEventListener('change',renderPortStationControls);
@@ -2415,13 +2416,15 @@ function drawPortMap(list=shownPorts){
  c.font='13px system-ui';c.fillStyle=color('label');c.textAlign='left';
  for(const [name,lat,lon] of [['JYLLAND',56.25,9.25],['FYN',55.28,10.25],['SJÆLLAND',55.53,11.75],['BORNHOLM',55.05,14.95],['KATTEGAT',56.7,11.8]]){c.fillText(name,x(lon),y(lat));}
  drawPortDetails(c,canvas,projection);
- portPins=list.filter(p=>Number.isFinite(p.lat)&&Number.isFinite(p.lon)).map(p=>({p,x:x(p.lon),y:y(p.lat)})).filter(a=>a.x>=0&&a.x<=w&&a.y>=0&&a.y<=h);
+ const stationMode=$('port-filter').value==='dmi';
+ portPins=(stationMode?[]:list).filter(p=>Number.isFinite(p.lat)&&Number.isFinite(p.lon)).map(p=>({p,x:x(p.lon),y:y(p.lat)})).filter(a=>a.x>=0&&a.x<=w&&a.y>=0&&a.y<=h);
  for(const a of portPins){if(String(a.p.id)===portSelected)continue;c.beginPath();c.arc(a.x,a.y,3.8,0,Math.PI*2);c.fillStyle=a.p.deleted?color('hidden'):a.p.edited?color('edited'):color('port');c.fill();c.strokeStyle=color('outline');c.lineWidth=.7;c.stroke();}
  const pixelScale=w/Math.max(1,canvas.clientWidth||w);
  const stations=$('port-filter').value==='dmi'?matchingPortStations():[...portStationGroups];
  portStationPins=stations.map(([key,group])=>({key,active:group.active,x:x(group.lon),y:y(group.lat)}))
   .filter(pin=>pin.x>=0&&pin.x<=w&&pin.y>=0&&pin.y<=h)
   .sort((a,b)=>Number(a.key===portStationSelected)-Number(b.key===portStationSelected)||Number(a.active)-Number(b.active));
+ canvas.dataset.portMarkers=String(portPins.length);canvas.dataset.stationMarkers=String(portStationPins.length);
  for(const pin of portStationPins){
   const chosen=pin.key===portStationSelected,r=(chosen?7:4.5)*pixelScale;
   c.beginPath();c.moveTo(pin.x,pin.y-r);c.lineTo(pin.x+r,pin.y);c.lineTo(pin.x,pin.y+r);c.lineTo(pin.x-r,pin.y);c.closePath();
@@ -2430,7 +2433,7 @@ function drawPortMap(list=shownPorts){
  }
  const selected=GracePorts.allRecords().find(p=>String(p.id)===portSelected);
  const lat=Number($('port-edit-lat').value.replace(',','.')),lon=Number($('port-edit-lon').value.replace(',','.'));
- if($('port-edit-lat').value&&$('port-edit-lon').value&&Number.isFinite(lat)&&Number.isFinite(lon)){
+ if(!stationMode&&$('port-edit-lat').value&&$('port-edit-lon').value&&Number.isFinite(lat)&&Number.isFinite(lon)){
   const px=x(lon),py=y(lat);c.beginPath();c.arc(px,py,7,0,Math.PI*2);c.fillStyle=color('selected');c.fill();c.strokeStyle=color('outline');c.lineWidth=2;c.stroke();
   const label=$('port-edit-name').value||selected?.name||'Ny position';c.font='bold 14px system-ui';const tw=Math.min(w-4,c.measureText(label).width+14),tx=Math.max(2,Math.min(w-tw-2,px+12)),ty=Math.max(20,py-10);
   c.fillStyle=color('callout');c.fillRect(tx,ty-17,tw,23);c.fillStyle=color('callout-text');c.fillText(label,tx+7,ty-1,Math.max(1,tw-14));
@@ -2521,6 +2524,8 @@ const applyPortFilter=()=>{
   else renderPorts();
   return;
  }
+ portPlaceFilter=$('port-filter').value;
+ if(portStationsVisible){portStationsVisible=false;renderPortStationControls();}
  const list=portFiltered();fitPortMap(list);renderPorts(list);
 };
 $('port-search').addEventListener('input',()=>{applyPortFilter();if($('port-search').value.trim())stage4PortPane('list');});$('port-filter').addEventListener('change',applyPortFilter);$('port-region').addEventListener('change',applyPortFilter);
@@ -2568,6 +2573,18 @@ $('port-zoom-in').addEventListener('click',()=>{const p=GracePorts.allRecords().
 $('port-zoom-out').addEventListener('click',()=>{portView.zoom=Math.max(1,portView.zoom/1.6);if(portView.zoom===1)portView={lat:55.8,lon:11.85,zoom:1};drawPortMap();});
 $('port-map-reset').addEventListener('click',()=>{portView={lat:55.8,lon:11.85,zoom:1};drawPortMap();});
 $('port-map-position').addEventListener('click',()=>refreshPortGps(true));
+$('port-map-create-position').addEventListener('click',()=>{
+ const fix=portGpsFresh();
+ if(!fix){refreshPortGps(true);return;}
+ let pos;try{pos=GraceLog.cleanHarbourPosition({lat:fix.lat,lon:fix.lon});}
+ catch(e){toast(e.message,true);return;}
+ if(!$('port-editor').hidden&&!$('port-save').disabled&&!confirm('Du har ikke-gemte ændringer til et sted. Vil du oprette et nyt sted i stedet?'))return;
+ $('port-search').value='';$('port-region').value='';$('port-filter').value='';applyPortFilter();
+ selectRegistryPort(null);setRegistryCoordinates(pos);markPortEdited();
+ portView.lat=pos.lat;portView.lon=pos.lon;portGpsOfferCreate=false;
+ $('port-map-status').textContent='GPS-position valgt. Indtast et stednavn og tryk Gem sted.';
+ stage4ShowPortEditor();drawPortMap();
+});
 document.addEventListener('visibilitychange',()=>{if(view==='ports'){if(document.hidden)stopPortGps();else refreshPortGps();}});
 window.addEventListener('pagehide',stopPortGps);
 window.addEventListener('pageshow',event=>{if(event.persisted&&view==='ports')refreshPortGps();});

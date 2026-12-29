@@ -2936,3 +2936,16 @@ main summary,dialog summary{align-content:center}
 @media(max-width:600px){.settings-save-bar>div{flex:1 0 100%}.settings-save-bar>button{flex:1 1 0;min-width:0}.night-settings-actions .button{flex:1 1 auto}}
 
 .night-offset-fields{display:grid;grid-template-columns:minmax(4.5rem,6rem) minmax(0,1fr);gap:var(--space-2);align-items:center}.night-offset-fields select{min-width:0;width:100%}
+
+/* Quality pass D · place and calendar navigation. */
+#grace-world-seasons .stage5-map-heading{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:var(--space-2);min-width:0}
+#grace-world-seasons .stage5-map-heading .field{flex:0 1 19rem;min-width:0;max-width:100%;margin:0}
+#grace-world-seasons .stage5-map-heading select{width:100%;min-height:var(--control-height)}
+#grace-world-seasons .stage5-season-overview{min-width:0;scroll-margin-top:var(--space-3)}
+#grace-world-seasons .stage5-season-overview>summary{min-height:var(--control-height);align-content:center;color:var(--heading);font-weight:650;cursor:pointer}
+#grace-world-seasons .stage5-season-overview[open]>summary{margin-bottom:var(--space-2)}
+#grace-world-seasons .plan-region-heading th{background:var(--bg);color:var(--heading);font-weight:650;text-align:left;padding:var(--space-2);position:static}
+#grace-world-seasons .plan-leg.outside-region,#grace-world-seasons .plan-direction.outside-region{opacity:.32}
+#grace-world-seasons .plan-leg-hit{stroke:transparent;stroke-width:20;fill:none;vector-effect:non-scaling-stroke;pointer-events:stroke;cursor:pointer}
+#grace-world-seasons .plan-leg:focus-visible{outline:none;stroke-width:7;opacity:1}
+@media print{#grace-world-seasons .stage5-season-overview:not([open])>#gs-year-view{display:block!important}}

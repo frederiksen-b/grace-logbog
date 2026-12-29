@@ -1,14 +1,40 @@
-# Grace Logbog på GitHub Pages
+# Grace Companion på GitHub Pages
 
-Dette er den statiske iPhone-prøve. Pak ZIP-filen ud, og læg filerne direkte i roden af et offentligt GitHub-repository. Vælg **Settings → Pages → Deploy from a branch**, og brug **main** og **/ (root)**. GitHub viser derefter adressen under Pages.
+[Åbn Grace Companion](https://frederiksen-b.github.io/grace-logbog/) · [Aktuel udgivelsesversion](release.json) · [Automatiske tests](https://github.com/frederiksen-b/grace-logbog/actions)
 
-Åbn adressen på iPhone i Safari. Vælg **Del → Føj til hjemmeskærm**, slå **Åbn som webapp** til, og start appen fra ikonet.
+Grace Companion er en webapp til sejlbåden Grace. Den bruges på iPhone, iPad og PC: i cockpittet under sejlads og til logbog, planlægning og vedligeholdelse hjemme. Appen er ikke et navigationssystem eller en vurdering af, om en sejlads er sikker.
 
-1. Åbn **Sikkerhedskopiering** med internet, og vent på, at appfilerne er gemt til brug uden internet.
-2. Slå flytilstand til, luk appen, og genåbn den fra ikonet. Gem en prøvesejlads og kontrollér efter endnu en genåbning, at den stadig ligger der.
-3. Gem en JSON-sikkerhedskopi fra pc-versionen. Overfør den til iPhonen og importér fra webappens ikon. Gem også en prøvebackup fra webappen, og test GPS, mens du har mulighed for at sammenligne positionen.
-4. Indtast bådens oplysninger under **Nødkommunikation → Bådens oplysninger til nødskabelonerne**. Kontrollér de viste oplysninger. Bådprofilen gemmes på enheden og indtastes igen ved skift af enhed.
+## Kom godt i gang
 
-Den offentlige kode indeholder tom logbog, tomt stamkort og ingen forudfyldt besætning. Gem JSON-sikkerhedskopier og private logbogsdata separat fra repository. Sejladser på pc og telefon synkroniseres ikke automatisk. Nye vejr- og bølgeopslag kræver internet.
+1. Åbn appens adresse i Safari, Chrome eller Edge. På iPhone og iPad kan du vælge **Del → Føj til hjemmeskærm** og åbne den som webapp. 
+2. Under **Om appen** findes de fælles indstillinger, vinddefinitioner, versionsnummer og hjælp til appen. Under **Sikkerhedskopiering** vises status for lokal lagring, synkronisering og sikkerhedskopier.
+3. Åbn appen med internet første gang, og kontrollér, at appfilerne er tilgængelige offline. Nye DMI-opslag, vejrprognoser, detaljerede internetkort og Firebase-synkronisering kræver internet.
+4. Appen kan opdateres ved at trykke på versionsnummeret i menuen eller bruge opdateringskontrollen under **Om appen**.
 
-Når en ny webappversion publiceres, skal versionen i `cacheName` i `sw.js` ændres sammen med appfilerne. Den nye version aktiveres, når den gamle version er lukket.
+## Indhold
+
+- **Sejlads i gang og Logbog:** afgang, ankomst, undervejsmålinger, rute, besætning, motortimer, diesel, GPS og personlige vejralarmer.
+- **Vejranalyse og Årsoversigt:** DMI-observationer, DMI-vejrudsigt, egne observationer, vindgrafer, prognosesammenligning og nøgletal.
+- **Notater, Besætning, Havne og steder:** egne registre, som kan bruges offline; kort med DMI-målestationer.
+- **Sejlerkalender og Trimguide:** vejledende sæsonplanlægning, ruteskitser og vejledning til sejltrim.
+- **Teknik og Nødkommunikation:** bådens stamkort, vedligeholdelse og nødskabeloner.
+- **Sikkerhedskopiering og Om appen:** databeskyttelse, indstillinger, vinddefinitioner og hjælp.
+
+## Beskyt og flyt dine oplysninger
+
+- **Lokalt lager:** Under arbejdet gemmes registreringerne på den aktuelle enhed, så appen kan bruges uden internet.
+- **JSON:** sikkerhedskopi af logbog og registre.
+- **ZIP:** samlet projektbackup med appfiler, logbog og indstillinger; kan også bruges til at overføre indstillinger.
+- **Firebase:** når ejeren har aktiveret adgang, og du er logget ind med samme konto på enhederne, synkroniseres afsluttede sejladser, optankninger, notater, besætning, havne, stamdata, vedligeholdelse, bådprofil og logbogsstandarder. Igangværende sejladser, ikke-gemte kladder, lokal revisionshistorik, sprog og visning forbliver lokale. Konflikter kræver et valg frem for automatisk overskrivning.
+
+Gem og bekræft sikkerhedskopier løbende. Ved gendannelse kan data flettes eller erstattes; appen viser ændringerne inden import. CSV er til analyse, ikke til gendannelse. Kontrollér synkroniseringsstatus, før du skifter enhed, og behold egne sikkerhedskopier.
+
+GitHub indeholder den offentlige appkode, ikke dine private logbogsdata. Gem aldrig private JSON- og ZIP-sikkerhedskopier i repositoryet.
+
+## Udgivelse og kvalitetskontrol
+
+Appen er bygget som en statisk webapp (HTML, CSS og JavaScript) og udgives fra den fælles GitHub Pages-version. Versionsoplysningerne fremgår af [release.json](release.json); de skal følge appens cacheversion.
+
+Projektets aftalte fremgangsmåde står i [AGENTS.md](AGENTS.md). Hver godkendt ændringsetape samles, afprøves med automatiske Node.js- og Chromium-tests og udgives først, når GitHubs tests er grønne. Tests omfatter appens sider og pop-up-vinduer på flere skærmstørrelser samt Normal, Høj kontrast og Nattilstand. Der anvendes syntetiske testdata, ikke ejerens private logbog.
+
+Tidligere godkendte udgivelser bevares i tydeligt navngivne [gendannelsesgrene](https://github.com/frederiksen-b/grace-logbog/branches). Ejeren kan bede om at få en tidligere version gendannet. En appopdatering og en gendannelse af private logbogsdata er to forskellige handlinger.

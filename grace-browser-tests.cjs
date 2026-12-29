@@ -275,7 +275,7 @@ const eventually=async (fn,msg,timeout=20000)=>{
       function blend(layers){let color=[255,255,255];for(const l of layers.reverse()){const a=l[3]??1;color=color.map((v,i)=>v*(1-a)+l[i]*a);}return color;}
       function luminance(rgb){return rgb.slice(0,3).map(v=>(v/=255)<=.04045?v/12.92:((v+.055)/1.055)**2.4).reduce((a,v,i)=>a+v*[.2126,.7152,.0722][i],0);}
       function contrast(a,b){const x=luminance(a),y=luminance(b);return (Math.max(x,y)+.05)/(Math.min(x,y)+.05);}
-      for(const name of views){navigate(name);await Promise.resolve();const root=document.querySelector('#view-'+name);for(const d of root.querySelectorAll('details'))d.open=true;await Promise.resolve();
+      for(const name of views){navigate(name);await Promise.resolve();const root=document.querySelector('#view-'+name),calendarFold=root.querySelector('#gs-season-overview'),calendarWasOpen=calendarFold?.open;if(calendarFold)results.seasonOverviewInitiallyClosed=!calendarWasOpen;for(const d of root.querySelectorAll('details'))d.open=true;await Promise.resolve();
         const fails=new Map();for(const e of root.querySelectorAll('*')){
           if(e.closest('[hidden],svg,canvas,.section-banner,.about-hero,[disabled],script,style')||!e.getBoundingClientRect().width||!e.getBoundingClientRect().height||getComputedStyle(e).visibility==='hidden')continue;
           const own=[...e.childNodes].filter(n=>n.nodeType===3).map(n=>n.nodeValue.trim()).filter(Boolean).join(' ');if(!own||!/[A-Za-zÆØÅæøå]/.test(own))continue;
@@ -283,7 +283,7 @@ const eventually=async (fn,msg,timeout=20000)=>{
           if(!bg||fg.length<3||Number(style.opacity)<.65)continue;const r=contrast(fg,bg);const limit=parseFloat(style.fontSize)>=24||parseFloat(style.fontSize)>=18.66&&Number(style.fontWeight)>=700?3:4.5;
           if(r<limit){const key=e.tagName+' '+(e.id||e.className||'');if(!fails.has(key))fails.set(key,{selector:key,text:own.slice(0,80),ratio:+r.toFixed(2),fg:style.color,bg:bg.slice(0,3)});}
         }
-        checks.push({view:name,failures:[...fails.values()].slice(0,18),count:fails.size});
+        checks.push({view:name,failures:[...fails.values()].slice(0,18),count:fails.size});if(calendarFold)calendarFold.open=calendarWasOpen;
       }
       results.contrast=checks;
       return results;
@@ -294,7 +294,7 @@ const eventually=async (fn,msg,timeout=20000)=>{
   console.log('QUALITY benchmark 48 synthetic voyages, render+layout median (7 runs): '+JSON.stringify({version,records:quality.records,medianMs:quality.medianMs,samples:quality.renderLogMs}));
   console.log('QUALITY preserved private display text: '+JSON.stringify({note:quality.userNote,crew:quality.crewNames}));
   for(const item of quality.contrast)console.log('QUALITY night '+item.view+' '+item.count+' possible text contrast issues: '+JSON.stringify(item.failures));
-  assert.equal(quality.records,48);if(version!=='3.9.1'){assert.equal(quality.contrast.reduce((n,r)=>n+r.count,0),0,'Night display text contrast checks');assert.equal(quality.userNote,'Vind','User note must never be translated');assert.ok(quality.crewNames.includes('Vind'),'User name must never be translated');
+  assert.ok(quality.seasonOverviewInitiallyClosed,'Season overview defaults to closed before the expanded contrast audit');assert.equal(quality.records,48);if(version!=='3.9.1'){assert.equal(quality.contrast.reduce((n,r)=>n+r.count,0),0,'Night display text contrast checks');assert.equal(quality.userNote,'Vind','User note must never be translated');assert.ok(quality.crewNames.includes('Vind'),'User name must never be translated');
   assert.equal(await evaluate('document.querySelector("#print-details").children.length'),0,'Print-only details must not be built during regular display');
   await evaluate('window.dispatchEvent(new Event("beforeprint"))');
   assert.equal(await evaluate('document.querySelectorAll("#print-details article").length'),48,'Printing must still show all matching voyages');
@@ -403,6 +403,9 @@ const eventually=async (fn,msg,timeout=20000)=>{
   // register and service operations. The existing synthetic log is the only data used.
   await call('Emulation.setDeviceMetricsOverride',{width:390,height:844,deviceScaleFactor:1,mobile:true});
   await stage4Navigate('calendar');
+  assert.ok(await evaluate(`!document.querySelector('#gs-season-overview').open&&Boolean(document.querySelector('#gs-plan-rows').compareDocumentPosition(document.querySelector('#gs-season-overview'))&Node.DOCUMENT_POSITION_FOLLOWING)`),'Season overview must begin closed at the bottom');
+  await evaluate(`document.querySelector('[data-calendar-jump=gs-season-overview]').click()`);
+  assert.ok(await evaluate(`document.querySelector('#gs-season-overview').open`),'Season overview shortcut must open it');
   await evaluate(`(()=>{const e=document.querySelector('#gs-month');e.value='5';e.dispatchEvent(new Event('change',{bubbles:true}));document.querySelector('[data-filter=A]').click()})()`);
   assert.equal(await evaluate(`document.querySelectorAll('#gs-month-view [data-compact-region]').length`),21,'All regions in compact calendar');
   assert.ok(await evaluate(`(()=>{const c=[...document.querySelectorAll('#gs-month-view [data-compact-region]')];return c.every(b=>b.querySelector('[data-status]').dataset.status===document.querySelector('#gs-body tr[data-region="'+b.dataset.compactRegion+'"] [data-month="5"]').dataset.status)})()`),'Compact calendar uses same seasonal values as the full year');
@@ -414,6 +417,19 @@ const eventually=async (fn,msg,timeout=20000)=>{
   assert.ok(await evaluate(`document.querySelector('#gs-map-b').getAttribute('aria-pressed')==='true'&&document.querySelector('#gs-plan-rows').children.length>0&&document.querySelector('#gs-routes .plan-leg')!==null`),'Route choice, best departure and map comparison');
   await evaluate(`document.querySelector('#gs-plan-rows button').click()`);
   assert.ok(await evaluate(`!document.querySelector('#gs-selected-leg').hidden&&document.querySelector('#gs-routes .plan-leg.active')!==null`),'Route leg and map highlight');
+  const areaSelection=await evaluate(`(()=>{
+   const root=document.querySelector('#grace-world-seasons'),q=s=>root.querySelector(s),all=[...root.querySelectorAll('#gs-plan-rows tr[data-leg]')].map(r=>r.dataset.leg),summary=q('#gs-plan-summary-a').textContent,dist=q('#gs-plan-distance').textContent;
+   const choice=q('#gs-plan-area'),leg=root.querySelector('#gs-routes .plan-leg[data-area="pacific"]');leg.dispatchEvent(new MouseEvent('click',{bubbles:true}));
+   const fromMap=choice.value==='pacific'&&root.querySelector('#gs-routes .plan-leg.active')?.dataset.area==='pacific'&&[...root.querySelectorAll('#gs-plan-rows tr[data-leg]')].every(r=>r.dataset.area==='pacific');
+   const groups=[...root.querySelectorAll('#gs-plan-rows .plan-region-heading')].map(r=>r.dataset.area);
+   choice.value='';choice.dispatchEvent(new Event('change',{bubbles:true}));
+   const restored=JSON.stringify(all)===JSON.stringify([...root.querySelectorAll('#gs-plan-rows tr[data-leg]')].map(r=>r.dataset.leg))&&q('#gs-plan-summary-a').textContent===summary&&q('#gs-plan-distance').textContent===dist;
+   const regionHeadings=root.querySelectorAll('#gs-plan-rows .plan-region-heading').length;
+   q('#gs-season-overview').open=false;
+   return {fromMap,groups,restored,regionHeadings};
+  })()`);
+  assert.ok(areaSelection.fromMap&&areaSelection.restored&&areaSelection.regionHeadings>1);assert.deepEqual(areaSelection.groups,['pacific']);
+  console.log('PASS Stage D calendar: closed overview, region grouping, map selection, restored full itinerary and unchanged A/B calculations');
 
   await stage4Navigate('trim');await evaluate(`document.querySelector('[data-trim-wind="12"]').click();document.querySelector('[data-trim-angle="90"]').click();document.querySelector('input[name=grace-trim-sea][value=waves]').click()`);
   assert.equal(await evaluate(`document.querySelector('#trim-wind').value`),'12');assert.equal(await evaluate(`document.querySelector('#trim-twa').value`),'90');
@@ -474,7 +490,11 @@ const eventually=async (fn,msg,timeout=20000)=>{
      for(const v of ['calendar','trim','boat']){go(v);await frame();const root=document.querySelector('#view-'+v);
       for(const selector of ['.spec-section:not([hidden])','.maintenance-card','#maintenance-interval-editor','.trim-condition-more','.trim-rose','.trim-feedback']){const d=root.querySelector(selector);if(d)d.open=true}
       await frame();check(v,mode,'page',root);
-      if(v==='calendar'){const list=document.querySelector('#gs-month-view'),year=document.querySelector('#gs-year-view');if(visible(list)===visible(year))failures.push({v,mode,reason:'Exactly one calendar layout should be visible'});}
+      if(v==='calendar'){const fold=document.querySelector('#gs-season-overview'),list=document.querySelector('#gs-month-view'),year=document.querySelector('#gs-year-view');
+       if(fold.open||visible(list)||visible(year))failures.push({v,mode,reason:'Calendar overview must be closed by default'});
+       fold.open=true;await frame();check(v,mode,'expanded calendar overview',root);
+       if(visible(list)===visible(year))failures.push({v,mode,reason:'Exactly one expanded calendar layout should be visible'});fold.open=false;
+      }
       if(v==='boat'){document.querySelector('#spec-new').click();await frame();check(v,mode,'dialog',document.querySelector('#spec-edit'));document.querySelector('#spec-close').click();}
      }
     }
@@ -1558,21 +1578,29 @@ const eventually=async (fn,msg,timeout=20000)=>{
   assert.ok(await evaluate(`(()=>{const c=document.querySelector('#port-map'),d=c.getContext('2d').getImageData(0,0,c.width,c.height).data;for(let i=0;i<d.length;i+=4)if(d[i]===8&&d[i+1]===120&&d[i+2]===241)return true;return false;})()`),'Blue current-position marker not drawn');
   await evaluate('document.querySelector("#port-map-position").click()');
   assert.equal(await gpsBlueCenter(),true,'My position must center the GPS dot on demand');
+  assert.ok(await evaluate('!document.querySelector("#port-map-create-position").hidden'),'Explicit GPS lookup must offer creation');
+  const gpsDraft=await evaluate(`(()=>{document.querySelector('#port-map-create-position').click();return {lat:Number(document.querySelector('#port-edit-lat').value),lon:Number(document.querySelector('#port-edit-lon').value),name:document.querySelector('#port-edit-name').value,visible:!document.querySelector('#port-editor').hidden,canSave:!document.querySelector('#port-save').disabled};})()`);
+  assert.deepEqual(gpsDraft,{lat:57.1,lon:10.05,name:'',visible:true,canSave:true});
+  await evaluate('document.querySelector("#port-cancel").click()');
+  assert.ok(await evaluate('document.querySelector("#port-editor").hidden'),'Cancelling GPS place creation discards the draft');
+  console.log('PASS Stage D GPS place creation requires explicit action, preserves coordinates, and can be cancelled');
   await evaluate('window.portPositionDenied=true;document.querySelector("#port-map-position").click()');
   assert.equal(await evaluate('document.querySelector("#port-map-gps-status").dataset.state'),'denied');
+  assert.ok(await evaluate('document.querySelector("#port-map-create-position").hidden'),'Denied GPS must not allow creation from a stale location');
   assert.equal(await gpsBlueCenter(),false,'Denied location must remove the old marker');
   await evaluate(`(()=>{document.querySelector('nav [data-view=log]').click();if(window.originalPortGeo)Object.defineProperty(navigator,'geolocation',window.originalPortGeo);else delete navigator.geolocation;})()`);
   assert.ok(await evaluate('document.querySelector("#port-map-gps-status").hidden'),'GPS session must end when leaving map');
   console.log('PASS default GPS dot, stable map, explicit centering, permission denial and map exit');
   // Map/list wind filter must exclude other station sources and preserve the
   // independent historical toggle. Force catalogue network failure to test offline data.
-  await evaluate(`(()=>{window.originalStationFetch=window.fetch;window.fetch=(input,init)=>String(input).includes('opendataapi.dmi.dk/v2/')&&String(input).includes('/station/items')?Promise.reject(new Error('offline test')):window.originalStationFetch(input,init);document.querySelector('nav [data-view=ports]').click();const filter=document.querySelector('#port-filter');filter.value='dmi';filter.dispatchEvent(new Event('change',{bubbles:true}));})()`);
+  await evaluate(`(()=>{window.originalStationFetch=window.fetch;window.fetch=(input,init)=>String(input).includes('opendataapi.dmi.dk/v2/')&&String(input).includes('/station/items')?Promise.reject(new Error('offline test')):window.originalStationFetch(input,init);document.querySelector('nav [data-view=ports]').click();const filter=document.querySelector('#port-filter');filter.value='';filter.dispatchEvent(new Event('change',{bubbles:true}));if(document.querySelector('#port-stations-toggle').getAttribute('aria-pressed')!=='true')document.querySelector('#port-stations-toggle').click();})()`);
   await eventually(()=>evaluate(`!document.querySelector('#port-stations-wind-label').hidden && !document.querySelector('#port-stations-status').textContent.includes('Opdaterer fra DMI')`),'Station filter did not appear');
   const stationCount=()=>evaluate('parseInt(document.querySelector("#port-stations-status").textContent,10)');
   const stationSearch=async text=>evaluate(`(()=>{const q=document.querySelector('#port-search');q.value=${JSON.stringify(text)};q.dispatchEvent(new Event('input',{bubbles:true}));return {count:parseInt(document.querySelector('#port-list-count').textContent,10),text:document.querySelector('#port-list').textContent};})()`);
   assert.ok(await evaluate('!document.querySelector("#port-stations-history").checked'),'Historical stations must be disabled initially');
   assert.ok(await evaluate('document.querySelector("#port-stations-wind").checked'),'Only wind stations must be enabled initially');
   const defaultWindPositions=await stationCount();assert.ok(defaultWindPositions>0);
+  assert.ok(await evaluate(`document.querySelector('#port-filter').value==='dmi' && Number(document.querySelector('#port-map').dataset.portMarkers)===0 && Number(document.querySelector('#port-map').dataset.stationMarkers)>0`),'Wind-only map must have only DMI wind station pins, not ordinary port pins');
   await evaluate('document.querySelector("#port-stations-wind").click()');
   const activePositions=await stationCount();
   assert.ok(activePositions>defaultWindPositions);
@@ -1596,8 +1624,10 @@ const eventually=async (fn,msg,timeout=20000)=>{
   assert.equal(await stationCount(),windPositions);
   await evaluate('document.querySelector("#port-stations-wind").click()');
   assert.equal(await stationCount(),allPositions);
+  await evaluate('document.querySelector("#port-stations-toggle").click()');
+  assert.ok(await evaluate(`document.querySelector('#port-filter').value!=='dmi'&&Number(document.querySelector('#port-map').dataset.stationMarkers)===0&&Number(document.querySelector('#port-map').dataset.portMarkers)>0`),'Leaving station mode must restore ordinary harbour pins');
   await evaluate('window.fetch=window.originalStationFetch');
-  console.log('PASS map and list wind station filter, historical toggle and offline station data');
+  console.log('PASS map and list wind station filter, historical toggle and offline station data, with no ordinary harbour markers in station mode');
   // Test an actual service-worker update, including a change made during activation.
   // Never update with an uncommitted settings edit, and keep saved device settings after reload.
   await call('Network.emulateNetworkConditions',{offline:false,latency:0,downloadThroughput:-1,uploadThroughput:-1});

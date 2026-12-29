@@ -204,9 +204,38 @@
       const fmtNumber=new Intl.NumberFormat('da-DK');
       const monthValue=date=>date.toISOString().slice(0,7);
       const currentPlan=()=>plans[Number(planner.value)];
+      // Display groups only: the original sailing seasons, route order, dates
+      // and calculation of the A/B scenarios are deliberately unchanged.
+      const planArea=root.querySelector('#gs-plan-area');
+      const areaNames={
+        europe:['Europa','Europe'],atlantic:['Nordatlanten','North Atlantic'],
+        caribbean:['Caribien og Mellemamerika','Caribbean and Central America'],
+        southAmerica:['Sydamerika','South America'],pacific:['Stillehavet og Oceanien','Pacific and Oceania'],
+        asia:['Asien og Det Indiske Ocean','Asia and Indian Ocean'],
+        africa:['Afrika og Det Indiske Ocean','Africa and Indian Ocean'],
+        southAtlantic:['Sydatlanten','South Atlantic']
+      };
+      const zoneAreas={north:'europe',biscay:'europe',iberia:'europe',atlantic:'atlantic',northReturn:'atlantic',
+        caribbean:'caribbean',panama:'caribbean',brazilSouth:'southAmerica',patagonia:'southAmerica',
+        southernPassage:'southAmerica',eastPacific:'pacific',polynesia:'pacific',southPacific:'pacific',australia:'pacific',
+        indonesia:'asia',indian:'asia',reunionCape:'africa',cape:'africa',southAtlantic:'southAtlantic'};
+      const areaFor=leg=>zoneAreas[leg[5]];
+      let selectedArea='';
+      function setPlanAreas(){
+        const all=new Option('Alle havområder','');all.dataset.en='All sailing regions';
+        planArea.replaceChildren(all);
+        for(const key of new Set(currentPlan().legs.map(areaFor))){
+          const [name,english]=areaNames[key],option=new Option(name,key);option.dataset.en=english;planArea.append(option);
+        }
+        planArea.value=selectedArea;
+      }
+      function selectArea(key){
+        selectedArea=key;markedLeg=-1;planArea.value=key;showRoute.checked=true;updatePlanner();
+      }
+      planArea.addEventListener('change',()=>selectArea(planArea.value));
       const validPlanMonth=date=>Number.isFinite(date.getTime())&&date.getUTCFullYear()>=2000;
       let markedLeg=-1,mapChoice='A';
-      plans.forEach((plan,i)=>planner.append(new Option(plan.name,String(i))));
+      plans.forEach((plan,i)=>planner.append(new Option(plan.name,String(i))));setPlanAreas();
       function setPlanDates(){
         const plan=currentPlan(),now=new Date();
         const a=new Date(Date.UTC(now.getFullYear()+Number(plan.start<now.getMonth()),plan.start,1));
@@ -236,21 +265,31 @@
         mapB.setAttribute('aria-pressed',String(mapChoice==='B'));
         svg.setAttribute('aria-label','Verdenskort med afgang '+mapChoice+' · '+dateLabel.format(shown.start));
         let distance=0;
-        const arrows=[];
+        const arrows=[];let previousArea='';
         for(const [i,leg] of plan.legs.entries()){
           const left=resultA.legs[i],right=resultB.legs[i],onMap=shown.legs[i];
           distance+=routeDistance(onMap.points);
           const paths=projectRoute(onMap.points),arrow=routeDirection(paths);
-          const line=el('path',{d:mapRoutePath(paths),class:'plan-leg'+(markedLeg===i?' active':''),'data-risk':onMap.risk});
-          const tooltip=el('title');tooltip.textContent=leg[0]+' · Afgang '+mapChoice+': '+status[onMap.risk];line.append(tooltip);
-          line.addEventListener('click',()=>selectLeg(i));
-          routeLayer.append(line);
-          if(arrow)arrows.push(el('path',{d:'M9 0 L-7 -5.5 L-3 0 L-7 5.5 Z',transform:'translate('+arrow.x+' '+arrow.y+') rotate('+arrow.angle+')',class:'plan-direction','data-risk':onMap.risk,'aria-hidden':'true'}));
+          const area=areaFor(leg),outside=!!selectedArea&&area!==selectedArea;
+          const line=el('path',{d:mapRoutePath(paths),class:'plan-leg'+(markedLeg===i?' active':'')+(outside?' outside-region':''),'data-risk':onMap.risk,'data-area':area,'data-leg':i,role:'button',tabindex:'0','aria-pressed':String(markedLeg===i)});
+          const tip=leg[0]+' · '+areaNames[area][0]+' · Afgang '+mapChoice+': '+status[onMap.risk];
+          const tooltip=el('title');tooltip.textContent=tip;line.append(tooltip);line.setAttribute('aria-label',tip);
+          const hit=el('path',{d:mapRoutePath(paths),class:'plan-leg-hit','aria-hidden':'true','data-leg-hit':i});
+          const fromMap=keyboard=>{selectLeg(i,true);if(keyboard)routeLayer.querySelector('.plan-leg[data-leg="'+i+'"]')?.focus();};
+          line.addEventListener('click',()=>fromMap(false));hit.addEventListener('click',()=>fromMap(false));
+          line.addEventListener('keydown',event=>{if(event.key==='Enter'||event.key===' '){event.preventDefault();fromMap(true);}});
+          routeLayer.append(hit,line);
+          if(arrow)arrows.push(el('path',{d:'M9 0 L-7 -5.5 L-3 0 L-7 5.5 Z',transform:'translate('+arrow.x+' '+arrow.y+') rotate('+arrow.angle+')',class:'plan-direction'+(outside?' outside-region':''),'data-risk':onMap.risk,'aria-hidden':'true'}));
+          if(outside)continue;
+          if(area!==previousArea){
+            previousArea=area;const group=document.createElement('tr');group.className='plan-region-heading';group.dataset.area=area;
+            const label=document.createElement('th');label.colSpan=3;label.scope='rowgroup';label.textContent=areaNames[area][0];label.dataset.en=areaNames[area][1];group.append(label);planRows.append(group);
+          }
           const row=document.createElement('tr'),heading=document.createElement('th');
-          heading.scope='row';row.classList.toggle('active-row',markedLeg===i);
+          row.dataset.leg=i;row.dataset.area=area;heading.scope='row';row.classList.toggle('active-row',markedLeg===i);
           const button=document.createElement('button');button.type='button';button.className='button compact';
           button.textContent=leg[0];button.setAttribute('aria-pressed',String(markedLeg===i));
-          button.addEventListener('click',()=>{selectLeg(i);planRows.querySelectorAll('button')[i]?.focus();});
+          button.addEventListener('click',()=>{selectLeg(i);planRows.querySelector('tr[data-leg="'+i+'"] button')?.focus();});
           heading.append(button);row.append(heading);
           for(const result of [left,right]){
             const cell=document.createElement('td');cell.className='plan-season';cell.dataset.risk=result.risk;
@@ -265,8 +304,8 @@
         const start=plan.legs[0][1][0],point=routeProjection(...plannerPlaces[start].slice(1)),pin=el('circle',{cx:point[0],cy:point[1],r:6,class:'plan-origin'});
         const tip=el('title');tip.textContent='Start og mål: '+plannerPlaces[start][0];pin.append(tip);routeLayer.append(pin);
         routeLayer.style.display=showRoute.checked?'':'none';
-        selectedLegCaption.hidden=!showRoute.checked||markedLeg<0;
-        selectedLegCaption.textContent=markedLeg<0?'':'Valgt etape: '+plan.legs[markedLeg][0]+' · Afgang '+mapChoice;
+        selectedLegCaption.hidden=!showRoute.checked||(markedLeg<0&&!selectedArea);
+        selectedLegCaption.textContent=[selectedArea?areaNames[selectedArea][0]:'',markedLeg<0?'':'Valgt etape: '+plan.legs[markedLeg][0], 'Afgang '+mapChoice].filter(Boolean).join(' · ');
         appendSummary(summaryA,'A',plan,resultA);
         appendSummary(summaryB,'B',plan,resultB);
         if(dateA.value===dateB.value)summaryB.append(document.createTextNode(' · Samme afgang som A.'));
@@ -274,7 +313,10 @@
         const link=document.createElement('a');link.href=plan.url;link.target='_blank';link.rel='noopener noreferrer';link.textContent=plan.source;
         planSource.append(document.createTextNode(plan.note+' '),link);
       }
-      function selectLeg(i){markedLeg=markedLeg===i?-1:i;showRoute.checked=true;updatePlanner();}
+      function selectLeg(i,fromMap=false){
+        if(fromMap){selectedArea=areaFor(currentPlan().legs[i]);planArea.value=selectedArea;}
+        markedLeg=markedLeg===i?-1:i;showRoute.checked=true;updatePlanner();
+      }
       function selectMap(choice){mapChoice=choice;showRoute.checked=true;updatePlanner();}
       mapA.addEventListener('click',()=>selectMap('A'));
       mapB.addEventListener('click',()=>selectMap('B'));
@@ -283,7 +325,7 @@
         if(!validPlanMonth(a))return;
         dateB.value=monthValue(bestPlanDeparture(currentPlan(),a).start);selectMap('B');
       });
-      planner.addEventListener('change',()=>{markedLeg=-1;mapChoice='A';setPlanDates();updatePlanner();});
+      planner.addEventListener('change',()=>{markedLeg=-1;selectedArea='';mapChoice='A';setPlanAreas();setPlanDates();updatePlanner();});
       for(const field of [dateA,dateB,showRoute])field.addEventListener('change',updatePlanner);
       const showAreas=root.querySelector('#gs-show-areas');
       showAreas.addEventListener('change',()=>{layer.style.display=showAreas.checked?'':'none';});
@@ -410,7 +452,10 @@
           m.t.setAttribute('x',x);m.t.setAttribute('y',y);
         }
       }
-      root.querySelectorAll('[data-calendar-jump]').forEach(button=>button.addEventListener('click',()=>root.querySelector('#'+button.dataset.calendarJump)?.scrollIntoView({block:'start'})));
+      root.querySelectorAll('[data-calendar-jump]').forEach(button=>button.addEventListener('click',()=>{
+        const target=root.querySelector('#'+button.dataset.calendarJump);if(target?.tagName==='DETAILS')target.open=true;
+        target?.scrollIntoView({block:'start'});
+      }));
       root.querySelector('#gs-jump-map').addEventListener('click',()=>{showAreas.checked=true;layer.style.display='';resize();wrap.scrollIntoView({block:'start'});});
       picker.addEventListener('change',()=>{month=Number(picker.value);update();});
       filterButtons.forEach(b=>b.addEventListener('click',()=>{filter=b.dataset.filter;update();}));
