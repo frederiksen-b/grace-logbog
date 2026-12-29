@@ -585,6 +585,11 @@ dialog{border:none;border-radius:16px;padding:0;width:min(760px,calc(100vw - 24p
 .analysis-legend-group{flex:1 1 270px;display:grid;align-content:start;gap:7px;min-width:0}
 .analysis-legend-group strong{font-size:.89rem;color:var(--heading)}
 .analysis-legend-item{display:flex;gap:9px;align-items:center}
+.own-wind-controls .analysis-legend-item{cursor:pointer;min-height:25px;gap:8px}
+.own-wind-controls input{width:18px;height:18px;flex:0 0 18px;margin:0;accent-color:var(--blue)}
+.own-wind-controls .own-wind-source{padding-bottom:7px;border-bottom:1px solid var(--line);margin-bottom:3px}
+.own-wind-controls .analysis-legend-item.inactive :is(.analysis-dot-key,span){opacity:.55}
+
 .analysis-line-key{width:26px;height:0;border-top:3px solid currentColor;flex-shrink:0;border-radius:1px}
 .analysis-line-key.forecast{border-top-style:dashed}
 .analysis-hour{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:end}
@@ -1317,8 +1322,15 @@ dialog{border:none;border-radius:16px;padding:0;width:min(760px,calc(100vw - 24p
 #stats-year-note{margin:-5px 0 11px}
 #year-stats{align-items:start}
 #year-stats:not(:has(.annual-kpi-details[open])){grid-auto-rows:1fr;align-items:stretch}
-#year-stats .stat{position:relative;min-width:0}
+#year-stats .stat{position:relative;min-width:0;display:flex;flex-direction:column}
 #year-stats .stat .label{margin-inline-end:25px}
+#year-stats:not(:has(.annual-kpi-details[open])) .annual-stat-chart{margin-top:auto}
+#year-stats .annual-stat-heading{min-width:0}
+@supports(grid-template-rows:subgrid){
+ #year-stats,#year-stats:not(:has(.annual-kpi-details[open])){grid-auto-rows:auto;align-items:stretch}
+ #year-stats>.stat{display:grid;grid-row:span 3;grid-template-rows:subgrid;row-gap:0;align-items:start}
+ #year-stats:not(:has(.annual-kpi-details[open])) .annual-stat-chart{margin-top:8px}
+}
 .annual-stat-chart{margin:8px 0 0;padding-top:7px;border-top:1px solid var(--line);min-width:0}
 .annual-stat-bars{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:2px;min-width:0}
 .annual-stat-bars>button{display:grid;grid-template-rows:36px 15px;gap:3px;min-width:0;padding:0;border:0;border-radius:4px;background:transparent;color:var(--muted);font:inherit;cursor:pointer;text-align:center}
