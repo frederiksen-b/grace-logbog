@@ -513,11 +513,19 @@ const eventually=async (fn,msg,timeout=20000)=>{
   assert.ok(await evaluate('(()=>{const q=s=>[...document.querySelectorAll("#cockpit-wind-chart-svg "+s)],labels=q("[data-wind-class]"),ticks=q("[data-weather-y]");return labels.length>3&&new Set(labels.map(e=>e.dataset.windClass)).size===labels.length&&labels.every(e=>{const tick=ticks.find(t=>t.getAttribute("y")===e.getAttribute("y"));return tick&&GraceLog.windClass(Number(tick.dataset.weatherY)).label===e.textContent;})})()'),'Show Danish Beaufort names once per class alongside 1 m/s tick marks');
   assert.match(await evaluate('document.querySelector("#cockpit-wind-chart-sources").textContent'),/MåltHentetNye data/);
   assert.match(await evaluate('document.querySelector("#cockpit-wind-chart-sources").textContent'),/Model hver 3. time/i);
+  assert.match(await evaluate('document.querySelector("#cockpit-wind-chart-sources").textContent'),/Hver time/);
+  await evaluate(`(()=>{const metric=document.querySelector('#cockpit-wind-chart-metric');metric.value='wind';metric.dispatchEvent(new Event('change',{bubbles:true}));})()`);
   assert.match(await evaluate('document.querySelector("#cockpit-wind-chart-sources").textContent'),/Hvert 10. minut/);
+  assert.match(await evaluate('document.querySelector("#cockpit-wind-chart-sources").textContent'),/Alarmgrænse · DMI-vejrudsigt \(middelvind\)/);
+  await evaluate(`(()=>{const metric=document.querySelector('#cockpit-wind-chart-metric');metric.value='gust';metric.dispatchEvent(new Event('change',{bubbles:true}));})()`);
   assert.ok(await evaluate('document.querySelector(".cockpit-legend-cell[data-label=Hentet]:not([data-empty])")!==null'),'Forecast retrieval date must be visible');
 
   await eventually(()=>evaluate('window.gpsWeatherCalls>=1 && window.stationWeatherCalls>=2 && !document.querySelector("#cockpit-weather-now").disabled'),'Automatic local weather lookup did not complete');
   assert.ok(await evaluate(`(()=>{const cells=[...document.querySelectorAll('#cockpit-wind-chart-sources [data-label=Målt]:not([data-empty]),#cockpit-wind-chart-sources [data-label=Hentet]:not([data-empty])')].filter(e=>e.title);return cells.length>=2&&cells.every(e=>/^\\d{2}[.:]\\d{2}$/.test(e.textContent)&&e.title.includes(','));})()`),'Measured and retrieved times show only the clock, with the full timestamp available');
+  for(const mode of ['exceeded','clear']){
+   const absent=await evaluate(`(()=>{const trip={...activeQuickTrip(),originalDepartureForecast:null,departureForecast:null};checkCockpitWindAlarm(trip,null,null,Date.now(),${JSON.stringify(mode)});const host=document.querySelector('#cockpit-wind-alarm-rows'),summary=document.querySelector('#cockpit-wind-alarm-summary');const result={status:host.dataset.alertStatus,rows:[...host.querySelectorAll('tbody tr')].map(row=>[...row.cells].map(cell=>cell.textContent)),summary:summary.textContent};document.querySelector('#cockpit-wind-alarm-dismiss').click();return result;})()`);
+   assert.equal(absent.status,'unknown');assert.equal(absent.rows.length,4);assert.ok(absent.rows.every(row=>row.length===3&&row[0]&&row[1]&&row[2]));assert.match(absent.rows[0][1],/Middelvind/);assert.match(absent.rows[1][1],/10-minutters middelvind/);assert.match(absent.rows[2][1],/Sigtbarhed/);assert.match(absent.rows[3][1],/Torden/);assert.match(absent.summary,/Manglende data er ikke en godkendelse/);
+  }
   const beforeReturn=await evaluate('window.gpsWeatherCalls');
   await evaluate("navigate('log');navigate('sailing')");
   await eventually(()=>evaluate('window.gpsWeatherCalls>'+beforeReturn+' && !document.querySelector("#cockpit-weather-now").disabled'),'Returning to active voyage must refresh immediately');

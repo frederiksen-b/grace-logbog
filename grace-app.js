@@ -7305,22 +7305,23 @@ function checkCockpitWindAlarm(trip,snapshot,actual,now=Date.now(),manual=false)
   for(const source of required){
    const reading=readings.find(r=>r.source===source);
    if(reading&&reading.value>reading.limit)continue;
-   if(reading&&completeWind(source))normal.push(windAlarmRow(reading));else missing.push(sourceName(source));
+   if(reading&&completeWind(source))normal.push(windAlarmRow(reading));else missing.push({source:sourceName(source),value:source==='measured'?'10-minutters middelvind: ingen brugbar måling':'Middelvind: '+(reading?'ufuldstændig prognose':'ingen brugbar prognose'),limit:unit1(source==='measured'?settings.windAlertMeasured??GraceLog.windAlertDefaults.measured:settings.windAlertForecast??GraceLog.windAlertDefaults.forecast,'m/s')});
   }
-  if(!visibility.active){if(visibility.complete&&thunder.complete)normal.push(visRow);else missing.push('sigtbarhed/tåge');}
-  if(!thunder.active){if(thunder.complete)normal.push(thunderRow);else missing.push('torden');}
-  const missingMessage=missing.length?' Utilstrækkelige data: '+missing.join(', ')+'. Manglende data er ikke en godkendelse.':'';
+  if(!visibility.active){if(visibility.complete&&thunder.complete)normal.push(visRow);else missing.push({...visRow,value:'Sigtbarhed/tåge: ufuldstændig eller manglende prognose'});}
+  if(!thunder.active){if(thunder.complete)normal.push(thunderRow);else missing.push(thunderRow);}
+  const missingWarning='Manglende data er ikke en godkendelse.';
+  const missingMessage=missing.length?' Utilstrækkelige data: '+missing.map(row=>row.source).join(', ')+'. '+missingWarning:'';
   if(manual==='clear'){
    const note=(alarms.length?alarms.length+(alarms.length===1?' aktiv alarm. ':' aktive alarmer. ')+'Se den gule knap for overskridelser. ':'')+missingMessage.trim();
    // This is a status view, not a notification of an alarm. New threshold
    // crossings still send a real phone alert instead of being consumed silently.
-   show(normal.length?'Vejrdata inden for dine grænser':'Ingen værdier inden for grænserne',normal,normal.length?'clear':'unknown',note.trim()||'Ingen værdier at vise.',false);
+   show(normal.length?'Vejrdata inden for dine grænser':missing.length?'Manglende vejrdata':'Ingen værdier inden for grænserne',normal.length?normal:missing,normal.length?'clear':'unknown',normal.length?note.trim():((alarms.length?alarms.length+' aktive alarmer. Se den gule knap for overskridelser. ':'')+(missing.length?missingWarning:'Ingen værdier at vise.')).trim(),false);
    const newRows=[...triggered.map(windAlarmRow),...(visResult.triggered?[visRow]:[]),...(thunderResult.triggered?[thunderRow]:[])];
    if(newRows.length)void sendPhoneWindAlarm(trip,newRows,'Vejralarm: vejrgrænse overskredet');
    return;
   }
   if(alarms.length){show('Alarmtest: vejrgrænse overskredet',alarms,'exceeded',missingMessage.trim());return;}
-  show(missing.length?'Alarmtest: manglende vejrdata':'Alarmtest: ingen aktive alarmer',[],missing.length?'unknown':'clear','Ingen overskridelse fundet i de tilgængelige data. '+(missing.length?missingMessage.trim():'Se den grønne knap for værdierne inden for grænserne.'));
+  show(missing.length?'Alarmtest: manglende vejrdata':'Alarmtest: ingen aktive alarmer',missing,missing.length?'unknown':'clear','Ingen overskridelse fundet i de tilgængelige data. '+(missing.length?missingWarning:'Se den grønne knap for værdierne inden for grænserne.'));
   return;
  }
  if(!triggered.length&&!visResult.triggered&&!thunderResult.triggered)return;
