@@ -2761,3 +2761,81 @@ button.forecast-reference::before{width:18px;height:0;border-top:2px dashed var(
 #view-boat :is(.spec-section[open]>.stage5-spec-heading,.stage5-maintenance-state[open]>summary)::before,#view-trim .trim-feedback[open]>summary::before{transform:rotate(225deg);margin-block:4px 0}
 #view-boat .stage5-maintenance-overview a.button{text-decoration:none}
 @media print{#grace-world-seasons .stage5-calendar-nav,#grace-world-seasons #gs-jump-map{display:none!important}}
+
+/* Etape 6 · safety and backup use the same controls and spacing as the rest of the app. */
+:is(#view-safety,#view-data){container:stage6-page / inline-size;min-width:0;max-width:100%}
+:is(#view-safety,#view-data) :is(button,.button,summary,input:not([type=hidden]),select,a[href^="tel:"]){min-height:var(--control-height);min-width:var(--control-height);max-width:100%}
+:is(#view-safety,#view-data) :is(.panel,.field,details,form){min-width:0;overflow-wrap:anywhere}
+:is(#view-safety,#view-data) details>summary{cursor:pointer;align-items:center}
+#view-safety .safety-overview{grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:var(--space-3);border-color:var(--line)}
+#view-safety .safety-overview>.safety-gps-block{border:0;padding:0;min-width:0}
+#view-safety .stage6-identity{border-inline-start:1px solid var(--line);padding-inline-start:var(--space-3);min-width:0}
+#view-safety .stage6-identity .safety-strip{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,8rem),1fr));gap:var(--space-2);background:transparent;padding:0;border:0;margin:0}
+#view-safety .stage6-identity .safety-strip>div{min-width:0;overflow-wrap:anywhere}
+#view-safety .safety-gps-position{overflow-wrap:anywhere}
+#view-safety .safety-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--space-2);margin-top:var(--space-2)}
+#view-safety .safety-choices{grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--space-2);margin-block:var(--space-2)}
+#view-safety .safety-choices a{min-height:var(--control-height);min-width:0;overflow-wrap:anywhere}
+#view-safety a[href^="tel:"]{display:inline-flex;align-items:center;padding:var(--space-1) var(--space-2);border:1px solid currentColor;border-radius:var(--control-radius);text-decoration:none;font-weight:650;overflow-wrap:anywhere}
+#view-safety #safety-map{background:var(--port-map-water);border-color:var(--line);max-width:100%;height:auto}
+#view-safety .safety-map-toolbar{flex-wrap:wrap}
+#view-safety #safety-map-link:not([hidden]){display:inline-flex;align-items:center;min-height:var(--control-height)}
+#view-safety .stage6-routine-vhf{margin-top:var(--space-2)}
+#view-safety .routine-dialog{table-layout:fixed;width:100%;min-width:0}
+#view-safety .routine-dialog th:first-child{width:28%}
+#view-safety .routine-dialog :is(th,td){overflow-wrap:anywhere;padding:var(--space-1)}
+#view-safety .stage6-print{display:flex;justify-content:flex-end;margin-block:var(--space-2)}
+#view-data .stage6-status-grid,#view-data .stage6-backup-cards,#view-data .stage6-secondary-data{display:grid;gap:var(--space-2);grid-template-columns:repeat(auto-fit,minmax(min(100%,18rem),1fr));align-items:stretch}
+#view-data .stage6-status-grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,12rem),1fr))}
+#view-data .stage6-status-card{display:flex;flex-direction:column;align-items:flex-start;gap:var(--space-1);border:1px solid var(--line);border-radius:var(--control-radius);padding:var(--space-2);min-width:0}
+#view-data .stage6-status-card p{margin:0;overflow-wrap:anywhere}
+#view-data .stage6-status-card button{margin-top:auto;align-self:stretch}
+#view-data .stage6-status-card [data-confirmed=true]{color:var(--green)}
+#view-data .stage6-pending{color:var(--muted)}
+#view-data .stage6-backup-cards .panel{display:grid;align-content:start;margin-bottom:0}
+#view-data :is(.stage6-backup-cards,.stage6-secondary-data){margin-block:var(--space-2)}
+#view-data :is(#stage6-json-panel,#stage6-zip-panel,#trip-sync-panel){scroll-margin-block-start:var(--space-3)}
+#view-data #trip-sync-login .form-grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,14rem),1fr))}
+#view-data #trip-sync-actions{display:flex;flex-wrap:wrap;gap:var(--space-1)}
+#view-data #trip-sync-actions[hidden]{display:none}
+#view-data .stage6-restore-warning{border-inline-start:3px solid var(--red);padding:var(--space-1) var(--space-2);color:var(--red)}
+#view-data :is(.backup-matrix-wrap,.backup-matrix){max-width:100%;min-width:0;width:100%;overflow:visible}
+#view-data .backup-matrix{table-layout:fixed}
+#view-data .backup-matrix :is(th,td){min-width:0;white-space:normal;overflow-wrap:anywhere;padding:var(--space-1)}
+#view-data .backup-matrix thead th:first-child{width:40%}
+#view-data .backup-matrix-wrap{margin-block:var(--space-2)}
+#view-data .backup-matrix tbody td{font-variant-numeric:tabular-nums}
+#view-data .stage6-storage,#view-data .stage6-data-guide{margin-block:var(--space-2)}
+#view-data .storage-warning .info-box{margin-block:var(--space-1) 0}
+#view-data #backup-reminder{flex-wrap:wrap}
+@container stage6-page (max-width:800px){
+ #view-safety .safety-overview,#view-safety .safety-grid{grid-template-columns:minmax(0,1fr)}
+ #view-safety .stage6-identity{border-inline-start:0;border-block-start:1px solid var(--line);padding:var(--space-2) 0 0}
+}
+@container stage6-page (max-width:600px){
+ #view-safety .safety-choices{grid-template-columns:minmax(0,1fr)}
+ #view-data .backup-matrix:not([hidden]),#view-data .backup-matrix tbody{display:block;width:100%}
+ #view-data .backup-matrix thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+ #view-data .backup-matrix tbody tr{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--space-1);padding:var(--space-2) 0;border-bottom:1px solid var(--line)}
+ #view-data .backup-matrix tbody th{grid-column:1/-1;text-align:left;font-weight:650}
+ #view-data .backup-matrix tbody :is(th,td){display:block;width:100%;border:0}
+ #view-data .backup-matrix tbody td{display:grid;gap:4px;text-align:left;justify-items:start;background:var(--surface-2,var(--panel));border:1px solid var(--line);border-radius:var(--control-radius)}
+ #view-data .backup-matrix tbody td::before{font-weight:500;color:var(--ink);font-size:.8rem}
+ #view-data .backup-matrix tbody td:nth-child(2)::before{content:'Lokalt lager'}
+ :root[lang=en] #view-data .backup-matrix tbody td:nth-child(2)::before{content:'Local storage'}
+ #view-data .backup-matrix tbody td:nth-child(3)::before{content:'JSON'}
+ #view-data .backup-matrix tbody td:nth-child(4)::before{content:'ZIP'}
+ #view-data .backup-matrix tbody td:nth-child(5)::before{content:'Firebase'}
+}
+@media print{
+ #view-safety .stage6-print,#view-safety .safety-choices{display:none!important}
+ #view-safety .safety-overview,#view-safety .safety-grid{display:block}
+ #view-safety .stage6-identity{border:0;padding:0;margin-top:var(--space-2)}
+ #view-safety a[href^="tel:"]{border:0;padding:0;min-height:0}
+}
+#view-data .stage6-status-card .button{margin-top:0;width:100%;justify-content:center;white-space:normal}
+#view-data .stage6-status-card>strong{color:var(--heading);font-size:1rem}
+#view-data .stage6-status-card .stage6-backup-details{width:100%;margin-top:var(--space-1)}
+#view-data .stage6-status-card p:empty{display:none}
+#view-data .stage6-status-card .stage6-backup-details>summary{min-height:var(--control-height)}
+#view-data .stage6-status-card .stage6-backup-details :is(.small,p){margin-block:var(--space-1)}

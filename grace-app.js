@@ -6245,10 +6245,20 @@ async function backupDigest(content){
  if(!globalThis.crypto?.subtle)return null;
  try{return Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(content))),b=>b.toString(16).padStart(2,'0')).join('');}catch{return null;}
 }
+// Backup overview reports confirmed copies, independently of prepared downloads.
+function stage6BackupStatus(kind){
+ const node=$('stage6-'+kind+'-verified'),pending=$('stage6-'+kind+'-pending');
+ let stamp=kind==='json'?backupMeta.lastConfirmedAt:null;
+ if(kind==='zip')try{stamp=JSON.parse(localStorage.getItem(backupReceiptPrefix+'zip-confirmed')||'null')?.stamp;}catch{}
+ const valid=!!stamp&&Number.isFinite(Date.parse(stamp)),en=GracePreferences.get().language==='en';
+ node.dataset.userText='';node.dataset.confirmed=String(valid);
+ node.textContent=valid?(en?'Confirmed: ':'Bekræftet: ')+GraceDmi.localTime(stamp):en?'None confirmed on this device':'Ingen bekræftet på denne enhed';
+ pending.hidden=!backupReceipts[kind];
+}
 function renderBackupReceipt(kind){
  const button=$('backup-confirm-'+kind),receipt=backupReceipts[kind];
  button.hidden=!receipt;button.disabled=!!receipt?.busy;
- button.title=receipt?receipt.name:'';
+ button.title=receipt?receipt.name:'';stage6BackupStatus(kind);
 }
 async function rememberPreparedBackup(kind,name,stamp,content){
  const generation=++backupReceiptGenerations[kind];
@@ -6833,8 +6843,31 @@ $('season-months').addEventListener('click',event=>{
 $('print-btn').addEventListener('click',()=>{renderPrintDetails();window.print();});
 let notesOpenedForPrint=[];
 let stage5OpenedForPrint=[];
+let stage6OpenedForPrint=false;
+window.addEventListener('beforeprint',()=>{const routine=document.querySelector('.stage6-routine-vhf');if(view==='safety'&&!routine.open){stage6OpenedForPrint=true;routine.open=true;}});
+window.addEventListener('afterprint',()=>{if(stage6OpenedForPrint){document.querySelector('.stage6-routine-vhf').open=false;stage6OpenedForPrint=false;}});
 window.addEventListener('beforeprint',()=>{if(view==='log')renderPrintDetails();if(view==='notes'){notesOpenedForPrint=[...document.querySelectorAll('.stage4-note-details:not([open])')];notesOpenedForPrint.forEach(detail=>detail.open=true);}if(view==='boat'||view==='trim'){stage5OpenedForPrint=[...document.querySelectorAll((view==='boat'?'#spec-list .spec-section':'#view-trim .trim-feedback,#view-trim .stage5-trim-sources').split(',').map(s=>s+':not([open])').join(','))];stage5OpenedForPrint.forEach(detail=>detail.open=true);}});
 window.addEventListener('afterprint',()=>{$('print-details').replaceChildren();notesOpenedForPrint.forEach(detail=>detail.open=false);notesOpenedForPrint=[];stage5OpenedForPrint.forEach(detail=>detail.open=false);stage5OpenedForPrint=[];});
+function stage6SyncStatus(){
+ const panel=$('trip-sync-panel'),node=$('stage6-sync-status'),en=GracePreferences.get().language==='en';
+ const source=$('trip-sync-status').textContent.trim();
+ node.dataset.userText='';
+ node.textContent=panel.hidden?(en?'Sync is unavailable here':'Synkronisering er ikke tilgængelig her'):source;
+ document.querySelector('[data-stage6-jump="trip-sync-panel"]').disabled=panel.hidden;
+}
+const stage6SyncObserver=new MutationObserver(stage6SyncStatus);
+stage6SyncObserver.observe($('trip-sync-status'),{childList:true,subtree:true,characterData:true});
+stage6SyncObserver.observe($('trip-sync-panel'),{attributes:true,attributeFilter:['hidden']});
+stage6SyncStatus();
+for(const button of document.querySelectorAll('[data-stage6-jump]'))button.addEventListener('click',()=>{
+ const target=$(button.dataset.stage6Jump);if(target.hidden)return;
+ target.scrollIntoView({block:'start'});const heading=target.querySelector('h2');if(heading){heading.tabIndex=-1;heading.focus({preventScroll:true});}
+});
+$('import-mode').addEventListener('change',()=>{$('stage6-restore-warning').hidden=$('import-mode').value!=='replace';});
+new MutationObserver(()=>{
+ for(const kind of ['json','zip'])stage6BackupStatus(kind);
+ stage6SyncStatus();renderLocalStorageWarning();
+}).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
 $('backup-btn').addEventListener('click',prepareUserJsonBackup);
 $('project-backup-btn').addEventListener('click',exportProjectBackup);
 $('csv-btn').addEventListener('click',()=>download(GraceVessel.filename+'-Companion-sejladser-'+csvTimestamp()+'.csv','text/csv;charset=utf-8',GraceLog.csv(GraceLog.filterTrips(entries))));
@@ -7191,31 +7224,33 @@ function drawSafetyMap(p,accuracy,manual,good){
  canvas.hidden=false;canvas.setAttribute('data-position',p.lat.toFixed(6)+','+p.lon.toFixed(6));canvas.setAttribute('data-map-width',String(kmsWide));
  $('safety-map-toolbar').hidden=false;$('safety-map-scale').textContent='Kortbredde '+kmsWide+' km';
  $('safety-map-zoom-out').disabled=safetyMapZoom===0;$('safety-map-zoom-in').disabled=safetyMapZoom===safetyMapWidths.length-1;
+ const palette=getComputedStyle(document.documentElement),color=(name,fallback)=>palette.getPropertyValue('--port-map-'+name).trim()||fallback;
  const w=canvas.width,h=canvas.height,centerX=w/2,centerY=h/2,pxPerKm=w/kmsWide,latScale=111.2*pxPerKm,lonScale=latScale*Math.cos(p.lat*Math.PI/180);
  const x=v=>centerX+(v-p.lon)*lonScale,y=v=>centerY-(v-p.lat)*latScale;
- c.clearRect(0,0,w,h);c.fillStyle='#dceef2';c.fillRect(0,0,w,h);
- c.fillStyle='#f6f3e7';c.strokeStyle='#a5b4ac';c.lineWidth=1;
+ c.clearRect(0,0,w,h);c.fillStyle=color('water','#dceef2');c.fillRect(0,0,w,h);
+ c.fillStyle=color('land','#f6f3e7');c.strokeStyle=color('coast','#a5b4ac');c.lineWidth=1;
  for(const poly of DenmarkLand){
   c.beginPath();for(const ring of poly){if(!ring.length)continue;c.moveTo(x(ring[0][0]),y(ring[0][1]));for(const q of ring.slice(1))c.lineTo(x(q[0]),y(q[1]));c.closePath();}c.fill('evenodd');c.stroke();
  }
  const west=Math.max(0,Math.min(w,x(6.7))),east=Math.max(0,Math.min(w,x(17.1))),north=Math.max(0,Math.min(h,y(58.4))),south=Math.max(0,Math.min(h,y(53.0)));
  const partialCoverage=west>0||east<w||north>0||south<h;
- if(partialCoverage){c.fillStyle='#e2e7e9';c.fillRect(0,0,west,h);c.fillRect(east,0,w-east,h);c.fillRect(west,0,east-west,north);c.fillRect(west,south,east-west,h-south);}
+ if(partialCoverage){c.fillStyle=document.documentElement.dataset.display==='night'?'#514740':'#e2e7e9';c.fillRect(0,0,west,h);c.fillRect(east,0,w-east,h);c.fillRect(west,0,east-west,north);c.fillRect(west,south,east-west,h-south);}
  const used=[];c.font='15px system-ui';c.textAlign='left';c.textBaseline='middle';
  const ports=GracePorts.allRecords().filter(q=>!q.deleted&&Number.isFinite(q.lat)&&Number.isFinite(q.lon)).map(q=>({q,x:x(q.lon),y:y(q.lat),d:GraceDmi.km(p,q)})).filter(a=>a.x>12&&a.x<w-12&&a.y>18&&a.y<h-35).sort((a,b)=>a.d-b.d);
  for(const a of ports.slice(0,14)){
   if(Math.hypot(a.x-centerX,a.y-centerY)<34||used.some(v=>Math.abs(v.x-a.x)<35&&Math.abs(v.y-a.y)<24))continue;
-  c.beginPath();c.arc(a.x,a.y,3.8,0,Math.PI*2);c.fillStyle='#477583';c.fill();used.push(a);
+  c.beginPath();c.arc(a.x,a.y,3.8,0,Math.PI*2);c.fillStyle=color('port','#477583');c.fill();used.push(a);
   if(used.length<=5){const label=String(a.q.label||'').slice(0,30),tw=c.measureText(label).width,tx=Math.max(4,Math.min(w-tw-5,a.x+8)),ty=a.y-8;
-   if(Math.abs(ty-centerY)>28&&!used.slice(0,-1).some(v=>Math.abs(v.y-ty)<20&&Math.abs(v.x-tx)<tw+18)){c.fillStyle='#244b56';c.fillText(label,tx,ty);}
+   if(Math.abs(ty-centerY)>28&&!used.slice(0,-1).some(v=>Math.abs(v.y-ty)<20&&Math.abs(v.x-tx)<tw+18)){c.fillStyle=color('label','#244b56');c.fillText(label,tx,ty);}
   }
  }
  if(!manual&&Number.isFinite(accuracy)&&accuracy>0){c.beginPath();c.arc(centerX,centerY,Math.max(3,accuracy/1000*pxPerKm),0,Math.PI*2);c.fillStyle='rgba(20,105,143,.16)';c.fill();c.strokeStyle='#16769c';c.lineWidth=1.5;c.stroke();}
- c.beginPath();c.arc(centerX,centerY,8,0,Math.PI*2);c.fillStyle=good?'#006a8d':'#b26c15';c.fill();c.strokeStyle='white';c.lineWidth=3;c.stroke();
- c.fillStyle='#173c4b';c.font='bold 15px system-ui';c.fillText('N ↑',12,18);c.textAlign='center';c.fillStyle='#fff';c.fillRect(centerX-60,centerY+13,120,23);c.fillStyle='#124253';c.fillText(manual?'Manuel position':'GPS-position',centerX,centerY+24);c.textAlign='left';
- const km=[50,20,10,5,2,1,.5].find(v=>v<=kmsWide*.2)??.5,bar=km*pxPerKm;c.fillStyle='#fff';c.fillRect(8,h-32,bar+18,25);c.strokeStyle='#244b56';c.lineWidth=2;c.beginPath();c.moveTo(16,h-13);c.lineTo(16+bar,h-13);c.stroke();c.font='12px system-ui';c.fillStyle='#244b56';c.fillText(String(km).replace('.',',')+' km',16,h-23);
+ c.beginPath();c.arc(centerX,centerY,8,0,Math.PI*2);c.fillStyle=good?color('port','#006a8d'):color('selected','#b26c15');c.fill();c.strokeStyle=color('outline','white');c.lineWidth=3;c.stroke();
+ c.fillStyle=color('label','#173c4b');c.font='bold 15px system-ui';c.fillText('N ↑',12,18);c.textAlign='center';c.fillStyle=color('callout','#fff');c.fillRect(centerX-60,centerY+13,120,23);c.fillStyle=color('callout-text','#124253');c.fillText(manual?(GracePreferences.get().language==='en'?'Manual position':'Manuel position'):(GracePreferences.get().language==='en'?'GPS position':'GPS-position'),centerX,centerY+24);c.textAlign='left';
+ const km=[50,20,10,5,2,1,.5].find(v=>v<=kmsWide*.2)??.5,bar=km*pxPerKm;c.fillStyle=color('callout','#fff');c.fillRect(8,h-32,bar+18,25);c.strokeStyle=color('callout-text','#244b56');c.lineWidth=2;c.beginPath();c.moveTo(16,h-13);c.lineTo(16+bar,h-13);c.stroke();c.font='12px system-ui';c.fillStyle=color('callout-text','#244b56');c.fillText(String(km).replace('.',',')+' km',16,h-23);
  status.textContent=(manual?'Viser manuelt indtastet position.':good?'Viser den aktuelle GPS-position.':'GPS-positionen er usikker – kontrollér bådens GPS.')+(partialCoverage?' Grå områder er uden kortdata.':'');
 }
+new MutationObserver(()=>{if(safetyMapFix&&!$('safety-map').hidden){const {p,accuracy,manual,good}=safetyMapFix;drawSafetyMap(p,accuracy,manual,good);}}).observe(document.documentElement,{attributes:true,attributeFilter:['data-display','lang']});
 function clearSafetyPosition(message){
  clearTimeout(safetyExpireTimer);safetyExpireTimer=null;setSafetyTemplates(blankSafetyPosition);
  $('safety-gps-value').hidden=true;$('safety-gps-value').textContent='';
@@ -8436,6 +8471,18 @@ function renderLocalStorageWarning(){
  $('backup-storage-warning').hidden=!show;
  $('backup-risk-info').hidden=show;
  if(show)$('backup-risk-info').open=false;
+ const heading=$('stage6-storage-warning-heading'),message=$('stage6-storage-warning-message'),en=GracePreferences.get().language==='en';
+ heading.dataset.userText='';message.dataset.userText='';
+ heading.textContent=!storageOk?(en?'Local storage is unavailable':'Lokal lagring er ikke tilgængelig'):(en?'Backup needs updating':'Sikkerhedskopi bør opdateres');
+ const reasons=[];
+ if(!storageOk)reasons.push(en?'The browser cannot save the logbook. Save a separate copy now.':'Browseren kan ikke gemme logbogen. Gem en separat kopi nu.');
+ if(backupMeta.changes>0)reasons.push(en?'Changes since the last confirmed JSON copy.':'Ændringer siden seneste bekræftede JSON-kopi.');
+ if(settingsBackupDirty)reasons.push(en?'Settings changed since the confirmed ZIP copy.':'Indstillinger ændret siden den bekræftede ZIP-kopi.');
+ message.textContent=reasons.join(' ');
+ const detail=$('stage6-storage-warning-details');
+ if(!storageOk&&detail.dataset.storageFailed!=='true')detail.open=true;
+ detail.dataset.storageFailed=String(!storageOk);
+ if(!show)detail.open=false;
 }
 function renderBackupReminder(){
  renderLocalStorageWarning();
