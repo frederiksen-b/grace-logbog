@@ -353,7 +353,10 @@ if(process.argv.includes('--clock')){
  assert.ok(swSource.includes("cachePrefix + '"+tag+"'"));
  console.log('PASS all assets present, versioned and included in both offline cache and project backup');
  execFileSync(process.execPath,[path.join(root,'grace-sync-storage-tests.cjs')],{stdio:'inherit'});
- if(process.env.GITHUB_ACTIONS==='true'||process.env.GRACE_BROWSER_TEST==='1')execFileSync(process.execPath,[path.join(root,'grace-browser-tests.cjs')],{stdio:'inherit',timeout:180000});
+ if(process.env.GITHUB_ACTIONS==='true'||process.env.GRACE_BROWSER_TEST==='1'){
+  execFileSync(process.execPath,[path.join(root,'grace-browser-tests.cjs')],{stdio:'inherit',timeout:210000});
+  execFileSync(process.execPath,[path.join(root,'grace-layout-tests.cjs')],{stdio:'inherit',timeout:150000});
+ }
 })().catch(err=>{console.error(err);process.exitCode=1;});
 
 {
