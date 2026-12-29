@@ -43,7 +43,7 @@ const backupChangeAreas={
  hiddenRecentDestinations:'Skjulte ruteforslag',boatSpecs:'Teknisk stamkort',maintenanceBook:'Vedligeholdelsesbog',portChanges:'Havne og steder'
 };
 const emptyBackupMeta=(lastExportAt=null,lastConfirmedAt=null)=>({lastExportAt,lastConfirmedAt,tripChanges:[],deletedTripLabels:[],otherGroups:[],otherChanges:0,changes:0});
-let backupMeta=emptyBackupMeta(),lastBackupData=null,settingsBackupDirty=false;
+let backupMeta=emptyBackupMeta(),lastBackupData=null,settingsBackupDirty=false,settingsBackupChanges=[];
 const fmt=(n,max=1)=>n===null||n===undefined||!Number.isFinite(n)?'–':n.toLocaleString('da-DK',{maximumFractionDigits:max});
 const dformat=s=>s?s.slice(8,10)+'.'+s.slice(5,7)+'.'+s.slice(0,4):'–';
 const dtformat=s=>s?dformat(s)+' '+s.slice(11,16):'–';
@@ -204,6 +204,7 @@ function applyKpiSettings(){
  }
 }
 $('kpi-settings-reset').addEventListener('click',()=>{fillKpiSettings({});updateSettingsDraftStatus();});
+$('kpi-colors-reset').addEventListener('click',()=>{for(const picker of $('kpi-settings-rows').querySelectorAll('[data-kpi-color-key]'))picker.value=GraceLog.kpiCatalog[picker.dataset.kpiColorKey].color;updateSettingsDraftStatus();});
 function configuredFuelCalibration(list,cutoff=null){const cal=GraceLog.fuelCalibration(list,cutoff);return cal.periods?cal:{...cal,rate:getLogSettings().rate};}
 function configuredHomePort(v=getLogSettings()){
  return (v.homeId&&GracePorts.records.find(p=>String(p.id)===v.homeId))||GracePorts.resolve(v.home)||null;
@@ -235,7 +236,7 @@ let settingsBaseline=null,settingsBaselineRaw=null,pendingSettingsNavigation=nul
 let activeAboutSection='about-menu-settings';
 function stage7SaveVisibility(){
  const bar=$('settings-save-bar');
- bar.hidden=activeAboutSection!=='about-menu-settings'&&!bar.hasAttribute('data-dirty')&&!bar.hasAttribute('data-error');
+ bar.hidden=!bar.hasAttribute('data-dirty')&&!bar.hasAttribute('data-error');
 }
 function selectAboutSection(id,{focus=false,scroll=false}={}){
  const target=$(id);if(!target||target.dataset.aboutSection!==id)return;
@@ -253,9 +254,13 @@ function revealSettingsField(field){
  for(let node=field?.parentElement;node&&node!==$('about-menu-settings');node=node.parentElement)if(node.tagName==='DETAILS')node.open=true;
 }
 const settingsProfileFields=['vessel','type','call','mmsi'];
+const autoNightKey='Grace.Companion.AutoNight.v1';
+function readAutoNight(){try{const v=JSON.parse(localStorage.getItem(autoNightKey));if(GraceLog.validAutoNight(v))return {enabled:v.enabled,offset:v.offset};}catch{}return {...GraceLog.autoNightDefault};}
+function draftAutoNight(){return {enabled:$('auto-night-enabled').checked,offset:$('auto-night-offset').valueAsNumber*($('auto-night-relative').value==='before'?-1:1)};}
+
 function settingsDraftFields(){
  const fields=form=>[...$(form).querySelectorAll('input,select,textarea')].filter(e=>!e.readOnly&&!e.disabled).map(e=>[e.id||e.name+':'+e.value,e.type==='radio'||e.type==='checkbox'?e.checked:e.value]);
- return {log:fields('log-settings-form'),profile:fields('vessel-profile-form'),display:[['language',$('app-language').value],['display',$('app-display').value]],menu:[['preview',$('sidebar-preview-seconds').value],['idle',$('sidebar-idle-seconds').value]]};
+ return {log:fields('log-settings-form'),profile:fields('vessel-profile-form'),display:[['language',$('app-language').value],['display',$('app-display').value]],night:[['enabled',$('auto-night-enabled').checked],['offset',$('auto-night-offset').value],['relative',$('auto-night-relative').value]],menu:[['preview',$('sidebar-preview-seconds').value],['idle',$('sidebar-idle-seconds').value]]};
 }
 function settingsChangedGroups(){
  if(!settingsBaseline||view!=='help')return [];
@@ -270,16 +275,16 @@ function settingsBeforeUnload(event){if(settingsDraftDirty()){event.preventDefau
 function updateSettingsDraftStatus(message='',error=false){
  const dirty=settingsDraftDirty(),bar=$('settings-save-bar');
  bar.toggleAttribute('data-dirty',dirty);bar.toggleAttribute('data-error',error);stage7SaveVisibility();
- $('settings-save-all').disabled=!dirty;
+ $('settings-save-all').disabled=!dirty;$('settings-discard-all').disabled=!dirty&&!error;
  $('settings-save-status').textContent=message||(dirty?'Du har ikke-gemte ændringer.':'Ingen ikke-gemte ændringer.');
  if(dirty!==settingsUnloadAttached){settingsUnloadAttached=dirty;if(dirty)window.addEventListener('beforeunload',settingsBeforeUnload);else window.removeEventListener('beforeunload',settingsBeforeUnload);}
 }
-function settingsStorageKeys(){return [logSettingsKey,GraceVessel.profileKey,'Grace.Companion.Display.v1',sidebarPreviewKey,sidebarIdleKey];}
+function settingsStorageKeys(){return [logSettingsKey,GraceVessel.profileKey,'Grace.Companion.Display.v1',sidebarPreviewKey,sidebarIdleKey,autoNightKey];}
 function resetSettingsDraft(message=''){
  settingsBaseline=null;settingsBaselineRaw=null;
  fillLogSettings();window.dispatchEvent(new Event('grace-vessel-profile-restored'));
  const prefs=GracePreferences.get();$('app-language').value=prefs.language;$('app-display').value=prefs.display;
- $('sidebar-preview-seconds').value=String(sidebarPreviewSeconds);$('sidebar-idle-seconds').value=String(sidebarIdleSeconds);
+ $('sidebar-preview-seconds').value=String(sidebarPreviewSeconds);$('sidebar-idle-seconds').value=String(sidebarIdleSeconds);const night=readAutoNight();$('auto-night-enabled').checked=night.enabled;$('auto-night-offset').value=String(Math.abs(night.offset));$('auto-night-relative').value=night.offset<=0?'before':'after';renderAutoNightStatus();
  settingsBaseline=settingsDraftFields();
  try{settingsBaselineRaw=new Map(settingsStorageKeys().map(key=>[key,localStorage.getItem(key)]));}catch{}
  updateSettingsDraftStatus(message);
@@ -292,7 +297,7 @@ function saveAllSettings(){
  const changed=settingsChangedGroups();if(!changed.length)return true;
  if(storageWrites)return reportSettingsInvalid(null,'Logbogen gemmes netop nu. Vent et øjeblik, og prøv igen.');
  const includes=group=>changed.includes(group),updates=new Map();
- let profile=null,prefs=null,seconds=null,idle=null;
+ let profile=null,prefs=null,seconds=null,idle=null,night=null;
  // Validate all changed sections before writing any setting. An untouched,
  // incomplete vessel profile must not prevent saving unrelated log settings.
  for(const group of ['log','profile'])if(includes(group)){
@@ -317,6 +322,10 @@ function saveAllSettings(){
   if(!GracePreferences.valid(prefs))return reportSettingsInvalid(null,'Kontrollér sprog og visning. Ingen ændringer er gemt.');
   updates.set('Grace.Companion.Display.v1',JSON.stringify(prefs));
  }
+ if(includes('night')){
+  night=draftAutoNight();if(!GraceLog.validAutoNight(night))return reportSettingsInvalid($('auto-night-offset'),'Kontrollér tiden for automatisk nattilstand. Ingen ændringer er gemt.');
+  updates.set(autoNightKey,JSON.stringify(night));
+ }
  if(includes('menu')){
   const preview=$('sidebar-preview-seconds'),idleField=$('sidebar-idle-seconds');
   seconds=preview.valueAsNumber;idle=idleField.valueAsNumber;
@@ -337,18 +346,21 @@ function saveAllSettings(){
   return reportSettingsInvalid(null,restored?(error.message?.startsWith('Indstillingerne er ændret')?error.message:'Indstillingerne kunne ikke gemmes. Dine ændringer står stadig i felterne.'):'Nogle indstillinger kunne ikke gendannes efter en lagerfejl. Kontrollér indstillingerne.');
  }
  settingsBaseline=null;
- if(prefs)GracePreferences.apply(prefs,{save:false});
+ if(prefs){if(prefs.display!==GracePreferences.get().display)endAutoNight(true);GracePreferences.apply(prefs,{save:false});}
+ if(night&&!night.enabled)endAutoNight(true);
  if(seconds!==null){sidebarPreviewSeconds=seconds;sidebarIdleSeconds=idle;clearSidebarIdle();markSidebarActivity();}
  resetSettingsDraft('Gemt. Alle ændringer er gemt.');
- if(activeAboutSection!=='about-menu-settings')toast('Gemt. Alle ændringer er gemt.');
+ toast('Gemt. Alle ændringer er gemt.');
  renderAll();
- if(prefs)window.dispatchEvent(new Event('grace:preferences-changed'));
+ if(prefs||night)window.dispatchEvent(new Event('grace:preferences-changed'));
+ if(night||prefs)void autoNightTick();
  if(includes('log')||includes('profile'))window.dispatchEvent(new Event('grace:trip-storage-changed'));
  return true;
 }
 $('about-menu-settings').addEventListener('input',()=>updateSettingsDraftStatus());
 $('about-menu-settings').addEventListener('change',()=>updateSettingsDraftStatus());
 $('settings-save-all').addEventListener('click',saveAllSettings);
+$('settings-discard-all').addEventListener('click',()=>{resetSettingsDraft();toast('Ændringer annulleret.');});
 for(const id of ['log-settings-form','vessel-profile-form']){
  $(id).addEventListener('submit',event=>{event.preventDefault();saveAllSettings();});
  $(id).addEventListener('invalid',event=>revealSettingsField(event.target),true);
@@ -2804,7 +2816,7 @@ function navigate(next,{fromMenu=false,after=null}={}){
  if(next==='help'&&previousView!=='help'){selectAboutSection('about-menu-settings');for(const group of document.querySelectorAll('#about-menu-settings details'))group.open=false;resetSettingsDraft();}if(next==='log')renderLog();if(next==='sailing'){renderCockpit();if(previousView!=='sailing')resumeCockpitWeather();}if(next==='analysis')renderWeatherAnalysis();if(next==='stats')renderStats();if(next==='notes')renderNotes();if(next==='crew')renderRoster();if(next==='data')renderData();if(next==='ports'){renderPorts();if(previousView!=='ports')refreshPortGps();}if(next==='calendar'){window.GraceSejlerkalender?.show();window.scrollTo?.({top:0,behavior:'auto'});}if(next==='boat'){renderBoatSpecs();renderMaintenance();}if(next==='safety'){renderSafetyCrew();locateSafety();}
  if(fromMenu||next==='trim')setSidebarCollapsed(true);
  if(fromMenu)window.scrollTo({top:0,left:0,behavior:'instant'});
- after?.();return true;
+ after?.();void autoNightTick({requestPosition:false});return true;
 }
 const form=$('trip-form');
 const tripFoldIds=['trip-route-section','trip-waypoint-section','trip-motor-section','trip-fuel-section','trip-weather-section','trip-notes-section'];
@@ -6376,11 +6388,11 @@ async function confirmPreparedBackup(kind){
    if(!await persist(false)){backupMeta=old;renderBackupReminder();status.textContent='Bekræftelsen kunne ikke gemmes lokalt. Ændringerne er ikke nulstillet.';return;}
   }else{
    // ZIP contains log and settings; JSON confirmation remains independent.
-   const settingsContent=JSON.stringify(projectBackupSettings()),settingsDigest=await backupDigest(settingsContent);
+   const projectSettings=projectBackupSettings(),settingsContent=JSON.stringify(projectSettings),settingsDigest=await backupDigest(settingsContent),groupDigests=await backupSettingDigests(projectSettings);
    if(backupReceipts[kind]!==receipt||currentBackupContent(kind)!==current||JSON.stringify(projectBackupSettings())!==settingsContent){
     status.textContent='Der er ændret data efter klargøringen. Gem en ny kopi.';return;
    }
-   localStorage.setItem(backupReceiptPrefix+'zip-confirmed',JSON.stringify({stamp:receipt.stamp,digest:receipt.digest,settingsDigest}));
+   localStorage.setItem(backupReceiptPrefix+'zip-confirmed',JSON.stringify({stamp:receipt.stamp,digest:receipt.digest,settingsDigest,groupDigests}));
    renderLastProjectBackup();
   }
   backupReceipts[kind]=null;try{localStorage.removeItem(backupReceiptPrefix+kind);}catch{}
@@ -6550,6 +6562,16 @@ const projectProfileFields=['vessel','type','call','mmsi'];
 const lastProjectBackupKey='grace-companion-last-project-backup';
 let lastProjectBackup='';
 try{lastProjectBackup=localStorage.getItem(lastProjectBackupKey)??'';}catch{}
+const backupSettingLabels={profile:['Bådprofil','Vessel profile'],log:['Logbogsstandarder','Logbook defaults'],limits:['Personlige vejrgrænser','Personal weather limits'],colors:['Farver','Colours'],terms:['Nøgletalsnavne','Metric names'],display:['Sprog og visning','Language and display'],night:['Automatisk nattilstand','Automatic night mode'],menu:['Menuvisning','Menu display'],maintenance:['Serviceintervaller','Service intervals']};
+async function backupSettingDigests(settings){
+ const {windAlertMeasured,windAlertForecast,visibilityAlertMeters,kpiColors,kpiTerms,homeId,...log}=settings.logSettings??{};
+ const port=typeof configuredHomePort==='function'?configuredHomePort(settings.logSettings):null;
+ if(port||homeId)log.homeId=String(port?.id??homeId);
+ const values={profile:settings.boatProfile,log,limits:{windAlertMeasured:windAlertMeasured??GraceLog.windAlertDefaults.measured,windAlertForecast:windAlertForecast??GraceLog.windAlertDefaults.forecast,visibilityAlertMeters:visibilityAlertMeters??GraceLog.visibilityAlertDefault},colors:kpiColors??{},terms:kpiTerms??{},display:settings.displayPreferences,night:settings.autoNight??GraceLog.autoNightDefault,menu:[settings.sidebarPreviewSeconds,settings.sidebarIdleSeconds],maintenance:settings.maintenanceIntervals};
+ const ordered=v=>Array.isArray(v)?v.map(ordered):v&&typeof v==='object'?Object.fromEntries(Object.keys(v).sort().map(key=>[key,ordered(v[key])])):v;
+ const hashes=await Promise.all(Object.entries(values).map(async([key,value])=>[key,await backupDigest(JSON.stringify(ordered(value??null)))]));
+ return Object.fromEntries(hashes);
+}
 let settingsBackupGeneration=0;
 function renderLastProjectBackup(){
  let confirmed=null;
@@ -6558,15 +6580,17 @@ function renderLastProjectBackup(){
  const verified=confirmed&&Number.isFinite(Date.parse(confirmed.stamp))?' · Seneste bekræftede ZIP: '+GraceDmi.localTime(confirmed.stamp):' · Ingen ZIP bekræftet.';
  $('project-backup-last').textContent=prepared+verified;
  const status=$('settings-backup-status'),generation=++settingsBackupGeneration;
- if(!confirmed?.settingsDigest){settingsBackupDirty=false;renderLocalStorageWarning();status.textContent='Indstillinger: ingen bekræftet ZIP med registreret indstillingsstatus.';}
+ if(!confirmed?.settingsDigest){settingsBackupDirty=false;settingsBackupChanges=[];renderLocalStorageWarning();status.textContent='Indstillinger: ingen bekræftet ZIP med registreret indstillingsstatus.';}
  else{
-  const content=JSON.stringify(projectBackupSettings());
+  const settings=projectBackupSettings(),content=JSON.stringify(settings);
   status.textContent='Kontrollerer indstillinger …';
-  void backupDigest(content).then(digest=>{
+  void Promise.all([backupDigest(content),backupSettingDigests(settings)]).then(([digest,groups])=>{
    if(generation!==settingsBackupGeneration)return;
    if(JSON.stringify(projectBackupSettings())!==content){renderLastProjectBackup();return;}
-   settingsBackupDirty=!!digest&&digest!==confirmed.settingsDigest;renderLocalStorageWarning();
-   status.textContent=!digest?'Indstillinger: status kan ikke kontrolleres.':digest===confirmed.settingsDigest?'Indstillinger: uændrede siden den bekræftede ZIP.':'Indstillinger: ændret siden den bekræftede ZIP. Gem en ny projektbackup.';
+   const comparable=Object.keys(backupSettingLabels).every(key=>groups[key]&&confirmed.groupDigests?.[key]);
+   settingsBackupChanges=comparable?Object.keys(backupSettingLabels).filter(key=>groups[key]!==confirmed.groupDigests[key]):[];
+   settingsBackupDirty=comparable?settingsBackupChanges.length>0:!!digest&&digest!==confirmed.settingsDigest;renderLocalStorageWarning();
+   status.textContent=!digest?'Indstillinger: status kan ikke kontrolleres.':!settingsBackupDirty?'Indstillinger: uændrede siden den bekræftede ZIP.':'Indstillinger: ændret siden den bekræftede ZIP. Gem en ny projektbackup.';
   });
  }
  renderBackupReceipt('zip');
@@ -6635,7 +6659,8 @@ function projectBackupSettings(){
  let stored={};
  try{stored=JSON.parse(localStorage.getItem(GraceVessel.profileKey)||'{}')??{};}catch{}
  const boatProfile=Object.fromEntries(projectProfileFields.map(key=>[key,typeof stored[key]==='string'?stored[key]:'']));
- return {type:'grace-project-settings',version:1,boatProfile:boatProfile.vessel?boatProfile:null,sidebarPreviewSeconds,sidebarIdleSeconds,logSettings:getLogSettings(),displayPreferences:GracePreferences.get(),maintenanceIntervals:maintenanceRows()};
+ const night=readAutoNight(),defaultNight=night.enabled===GraceLog.autoNightDefault.enabled&&night.offset===GraceLog.autoNightDefault.offset;
+ return {type:'grace-project-settings',version:1,boatProfile:boatProfile.vessel?boatProfile:null,sidebarPreviewSeconds,sidebarIdleSeconds,logSettings:getLogSettings(),displayPreferences:GracePreferences.get(),maintenanceIntervals:maintenanceRows(),...(!defaultNight?{autoNight:night}:{})};
 }
 function projectRecoveryGuide({version,address}){
  return `# Gendan Grace Companion
@@ -6727,6 +6752,7 @@ async function importProjectSettings(file,result){
  const profile=settings.boatProfile,seconds=settings.sidebarPreviewSeconds,idle=settings.sidebarIdleSeconds,logSettings=settings.logSettings;
  if(settings.maintenanceIntervals!==undefined&&!validMaintenanceRows(settings.maintenanceIntervals))throw Error('Vedligeholdelsesintervallerne er ugyldige.');
  if(settings.displayPreferences!==undefined&&!GracePreferences.valid(settings.displayPreferences))throw Error('Visningsindstillingerne er ugyldige.');
+ if(settings.autoNight!==undefined&&!GraceLog.validAutoNight(settings.autoNight))throw Error('Indstillingerne for automatisk nattilstand er ugyldige.');
  if(logSettings!==undefined&&!validLogSettings(logSettings))throw Error('Logbogsindstillingerne er ugyldige.');
  if(idle!==undefined&&!validSidebarIdleSeconds(idle))throw Error('Menuens inaktivitetstid er ugyldig.');
  if(!Number.isFinite(seconds)||seconds<.5||seconds>15||!Number.isInteger(seconds*2))throw Error('Menuens visningstid er ugyldig.');
@@ -6735,7 +6761,7 @@ async function importProjectSettings(file,result){
   throw Error('Bådprofilen er ugyldig.');
  }
  if(!confirm('Gendan de tilgængelige båd-, logbogs- og menuindstillinger fra projektbackuppen?')){result.textContent='Gendannelse annulleret.';return;}
- const updates=new Map([[sidebarPreviewKey,String(seconds)]]);
+ const updates=new Map([[sidebarPreviewKey,String(seconds)],[autoNightKey,JSON.stringify(settings.autoNight??GraceLog.autoNightDefault)]]);
  if(idle!==undefined)updates.set(sidebarIdleKey,String(idle));
  if(logSettings!==undefined)updates.set(logSettingsKey,JSON.stringify(logSettings));
  if(profile)updates.set(GraceVessel.profileKey,JSON.stringify(Object.fromEntries(projectProfileFields.map(key=>[key,profile[key]]))));
@@ -6748,11 +6774,11 @@ async function importProjectSettings(file,result){
   for(const key of written.reverse())try{const value=old.get(key);if(value===null)localStorage.removeItem(key);else localStorage.setItem(key,value);}catch{}
   throw error;
  }
- if(settings.displayPreferences!==undefined)GracePreferences.apply(settings.displayPreferences,{save:false});
+ endAutoNight(true);if(settings.displayPreferences!==undefined)GracePreferences.apply(settings.displayPreferences,{save:false});
  sidebarPreviewSeconds=seconds;sidebarPreviewInput.value=String(seconds);
  if(idle!==undefined){sidebarIdleSeconds=idle;sidebarIdleInput.value=String(idle);clearSidebarIdle();markSidebarActivity();}
  if(profile)window.dispatchEvent(new Event('grace-vessel-profile-restored'));
- fillLogSettings();renderMaintenance();renderLastProjectBackup();
+ fillLogSettings();renderMaintenance();renderLastProjectBackup();void autoNightTick();
  result.textContent='Indstillingerne i projektbackuppen er gendannet.';window.dispatchEvent(new Event('grace:trip-storage-changed'));
 }
 
@@ -7810,7 +7836,7 @@ function cockpitGpsPosition(){
   try{geo.getCurrentPosition(g=>{
    const lat=g.coords?.latitude,lon=g.coords?.longitude;
    if(!Number.isFinite(lat)||!Number.isFinite(lon)||Math.abs(lat)>90||Math.abs(lon)>180||!Number.isFinite(g.timestamp)||Date.now()-g.timestamp>120000){complete(reject,gpsError(2,'GPS-positionen er ugyldig eller for gammel.'));return;}
-   complete(resolve,{port:'Aktuel GPS-position',pos:{lat,lon},timestamp:Math.min(g.timestamp,Date.now())});
+   const timestamp=Math.min(g.timestamp,Date.now());nightFix={lat,lon,timestamp};complete(resolve,{port:'Aktuel GPS-position',pos:{lat,lon},timestamp});
   },error=>complete(reject,error),{enableHighAccuracy:false,maximumAge:30000,timeout:12000});}catch(error){complete(reject,error);}
  });
 }
@@ -8493,63 +8519,75 @@ $('refuel-export').addEventListener('click',()=>{
  download(GraceVessel.filename+'-Companion-optankninger-'+csvTimestamp()+'.csv','text/csv;charset=utf-8','\uFEFF'+rows.map(r=>r.map(cell).join(';')).join('\r\n'));
 });
 function backupTripLabel(trip){return [tripDateWithCrew(trip,trip.depart,dtformat),routeText(trip)].filter(Boolean).join(' · ');}
+function backupNeeds(){
+ const last=backupMeta.lastConfirmedAt,changes=backupMeta.changes;
+ const first=!last&&entries.length>0,needJson=!!changes||first||!storageOk;
+ return {needJson,needZip:settingsBackupDirty,first,changes,last};
+}
+function backupChangeElement(tag,da,en){const n=el(tag,'',da);n.dataset.en=en;return n;}
 function renderBackupChanges(){
- const panel=$('backup-change-list');
- if(!$('backup-change-details').open)return;
- panel.replaceChildren();
- const trips=new Map(entries.map(trip=>[trip.id,trip])),deleted=new Map(backupMeta.deletedTripLabels);
- const changes=el('ul','');
- for(const [id,status] of backupMeta.tripChanges){
-  const trip=trips.get(id);
-  const label=trip?backupTripLabel(trip):deleted.get(id)||(pendingTripDeletions.has(id)?backupTripLabel(pendingTripDeletions.get(id).trip):'Rute og dato er ikke registreret i ændringsoversigten.');
-  const action=!trip?'Slettet sejlads':status==='new'?'Ny sejlads':'Ændret sejlads';
-  changes.append(el('li','',action+' · '+label));
+ const panel=$('backup-change-list'),need=backupNeeds();panel.replaceChildren();if(!$('backup-change-details').open)return;
+ if(need.needJson){
+  panel.append(backupChangeElement('h3','Logbog · JSON','Logbook · JSON'));
+  const trips=new Map(entries.map(trip=>[trip.id,trip])),deleted=new Map(backupMeta.deletedTripLabels),changes=el('ul');
+  for(const [id,status] of backupMeta.tripChanges){
+   const trip=trips.get(id),label=trip?backupTripLabel(trip):deleted.get(id)||(pendingTripDeletions.has(id)?backupTripLabel(pendingTripDeletions.get(id).trip):'Rute og dato er ikke registreret.');
+   const action=!trip?['Slettet sejlads','Deleted voyage']:status==='new'?['Ny sejlads','New voyage']:['Ændret sejlads','Changed voyage'];
+   changes.append(backupChangeElement('li',action[0]+' · '+label,action[1]+' · '+label));
+  }
+  const enAreas={crewNames:'Crew',standaloneNotes:'Standalone notes and technical notes',refuels:'Standalone refuelling',hiddenRecentDestinations:'Hidden route suggestions',boatSpecs:'Technical record',maintenanceBook:'Maintenance log',portChanges:'Harbours and places'};
+  let described=0;
+  for(const [group,count] of backupMeta.otherGroups){
+   changes.append(backupChangeElement('li',count+' '+(count===1?'ændring':'ændringer')+' · '+group.split('|').map(k=>backupChangeAreas[k]).join(' og '),count+' '+(count===1?'change':'changes')+' · '+group.split('|').map(k=>enAreas[k]).join(' and ')));described+=count;
+  }
+  const earlier=backupMeta.otherChanges-described;
+  if(earlier>0)changes.append(backupChangeElement('li',earlier+' tidligere ændringer · Typen blev ikke gemt.',earlier+' earlier changes · Type was not recorded.'));
+  if(changes.children.length)panel.append(changes);
+  else if(need.first)panel.append(backupChangeElement('p','Der er logbogsdata, men ingen bekræftet JSON-kopi på denne enhed.','Logbook data exists, but no confirmed JSON copy on this device.'));
+  if(!storageOk)panel.append(backupChangeElement('p','Lokal lagring er ikke tilgængelig. Gem en separat kopi nu.','Local storage is unavailable. Save a separate copy now.'));
  }
- let described=0;
- for(const [group,count] of backupMeta.otherGroups){
-  const labels=group.split('|').map(key=>backupChangeAreas[key]).join(' og ');
-  changes.append(el('li','',count+' '+(count===1?'ændring':'ændringer')+' · '+labels));
-  described+=count;
+ if(need.needZip){
+  panel.append(backupChangeElement('h3','Indstillinger · ZIP','Settings · ZIP'));
+  const list=el('ul');
+  for(const key of settingsBackupChanges){const [da,en]=backupSettingLabels[key];list.append(backupChangeElement('li',da,en));}
+  if(!list.children.length)list.append(backupChangeElement('li','Indstillinger er ændret; den tidligere kopi registrerede ikke, hvilke områder.','Settings changed; the earlier copy did not record which areas.'));
+  panel.append(list);
  }
- const earlier=backupMeta.otherChanges-described;
- if(earlier>0)changes.append(el('li','',earlier+' '+(earlier===1?'tidligere ændring':'tidligere ændringer')+' · Typen blev ikke gemt.'));
- if(changes.childElementCount)panel.append(changes);
- else panel.append(el('p','','Der er ingen ændringer i oversigten.'));
 }
 function renderLocalStorageWarning(){
- const show=!storageOk||backupMeta.changes>0||settingsBackupDirty;
- $('backup-storage-warning').hidden=!show;
- $('backup-risk-info').hidden=show;
+ const need=backupNeeds(),show=need.needJson||need.needZip;
+ $('backup-storage-warning').hidden=!show;$('backup-risk-info').hidden=show;$('backup-reminder').hidden=!show;
+ $('backup-reminder-button').hidden=!need.needJson;$('backup-reminder-zip').hidden=!need.needZip;
  if(show)$('backup-risk-info').open=false;
  const heading=$('stage6-storage-warning-heading'),message=$('stage6-storage-warning-message'),en=GracePreferences.get().language==='en';
  heading.dataset.userText='';message.dataset.userText='';
  heading.textContent=!storageOk?(en?'Local storage is unavailable':'Lokal lagring er ikke tilgængelig'):(en?'Backup needs updating':'Sikkerhedskopi bør opdateres');
  const reasons=[];
- if(!storageOk)reasons.push(en?'The browser cannot save the logbook. Save a separate copy now.':'Browseren kan ikke gemme logbogen. Gem en separat kopi nu.');
- if(backupMeta.changes>0)reasons.push(en?'Changes since the last confirmed JSON copy.':'Ændringer siden seneste bekræftede JSON-kopi.');
- if(settingsBackupDirty)reasons.push(en?'Settings changed since the confirmed ZIP copy.':'Indstillinger ændret siden den bekræftede ZIP-kopi.');
+ if(!storageOk)reasons.push(en?'The browser cannot save the logbook.':'Browseren kan ikke gemme logbogen.');
+ if(need.changes)reasons.push(need.changes+(en?(need.changes===1?' change since confirmed JSON copy.':' changes since confirmed JSON copy.'):(need.changes===1?' ændring siden bekræftet JSON-kopi.':' ændringer siden bekræftet JSON-kopi.')));
+ else if(need.first)reasons.push(en?'No confirmed JSON copy.':'Ingen bekræftet JSON-kopi.');
+ if(need.needZip)reasons.push(en?'Settings changed since confirmed ZIP copy.':'Indstillinger ændret siden bekræftet ZIP-kopi.');
  message.textContent=reasons.join(' ');
  const detail=$('stage6-storage-warning-details');
  if(!storageOk&&detail.dataset.storageFailed!=='true')detail.open=true;
  detail.dataset.storageFailed=String(!storageOk);
- if(!show)detail.open=false;
+ if(!show){detail.open=false;$('backup-change-details').open=false;}
+ renderBackupChanges();
+ const days=need.last?(Date.now()-Date.parse(need.last))/86400000:Infinity;
+ // Page status is always accurate; the navigation reminder only asks
+ // for attention after the established 5-change / 30-day threshold.
+ const due=need.changes>=5||need.changes>0&&days>=30||need.first||need.needZip||!storageOk;
+ $('backup-nav-alert').hidden=!due;$('backup-nav-alert').title=reasons.join(' ');
 }
 function renderBackupReminder(){
  renderLocalStorageWarning();
- const last=backupMeta.lastConfirmedAt,prepared=backupMeta.lastExportAt,days=last?(Date.now()-Date.parse(last))/86400000:Infinity,changes=backupMeta.changes;
- $('backup-last').textContent=(prepared?'Seneste JSON klargjort: '+GraceDmi.localTime(prepared):'Ingen JSON klargjort.')+(last?' · Seneste bekræftede JSON: '+GraceDmi.localTime(last):' · Ingen JSON bekræftet.');
+ const last=backupMeta.lastConfirmedAt,prepared=backupMeta.lastExportAt;
+ $('backup-last').textContent=(prepared?'Seneste JSON klargjort: '+GraceDmi.localTime(prepared):'Ingen JSON klargjort.')+(last?' · Seneste bekræftet JSON: '+GraceDmi.localTime(last):' · Ingen JSON bekræftet.');
  renderBackupReceipt('json');
- const due=changes>=5||changes>0&&days>=30||!last&&entries.length>0||!storageOk;
- $('backup-reminder').hidden=!due;$('backup-nav-alert').hidden=!due;
- const pending=changes===1?'1 ændring':changes+' ændringer';
- const detail=last?pending+' siden sidste bekræftede JSON-kopi':changes?pending+' uden bekræftet JSON-kopi':'Ingen bekræftet JSON-kopi';
- $('backup-nav-alert').title=!storageOk?'Browserlagring er ikke tilgængelig. Gem en sikkerhedskopi.':detail+'. Gem en sikkerhedskopi.';
- $('backup-reminder-text').textContent=!storageOk?'Browseren kan ikke gemme logbogen. Gem en sikkerhedskopi.':detail+'. Gem en kopi uden for browseren.';
- if(!due)$('backup-change-details').open=false;
- else renderBackupChanges();
 }
 $('backup-change-details').addEventListener('toggle',renderBackupChanges);
 $('backup-reminder-button').addEventListener('click',prepareUserJsonBackup);
+$('backup-reminder-zip').addEventListener('click',()=>$('project-backup-btn').click());
 function planIncomingTrips(changes){
  const next=entries.filter(trip=>trip.quickActive||!changes.has(trip.id));
  const activeIds=new Set(entries.filter(trip=>trip.quickActive).map(trip=>trip.id));
@@ -8673,13 +8711,111 @@ window.GraceTripSyncStore={
   }
 };
 setSavingState(true);
+// Automatic night mode is a local, temporary display override. It never
+// modifies the saved daytime display, voyage data, or ZIP settings digest.
+const autoNightSessionKey='Grace.Companion.AutoNightSession.v1';
+let nightSession=null,nightFix=null,nightWindow=null,nightGpsPending=false,nightGpsLast=0,nightGpsMessage='';
+function readNightSession(){
+ try{const v=JSON.parse(localStorage.getItem(autoNightSessionKey));if(v&&/^\d{4}-\d{2}-\d{2}$/.test(v.day)&&['asked','yes','no'].includes(v.decision)&&Number.isFinite(v.end)&&Number.isFinite(v.askedAt))return v;}catch{}
+ return nightSession;
+}
+function saveNightSession(v){
+ nightSession=v;try{localStorage.setItem(autoNightSessionKey,JSON.stringify(v));}catch{}
+}
+function nightText(node,da,en){node.dataset.en=en;node.textContent=da;}
+function renderAutoNightStatus(){
+ const config=readAutoNight(),status=$('auto-night-status'),active=GracePreferences.autoNight();
+ $('auto-night-stop').hidden=!active;
+ if(!config.enabled){nightText(status,'Automatisk nattilstand er slået fra.','Automatic night mode is off.');return;}
+ if(active){nightText(status,'Nattilstand er aktiv automatisk.','Automatic night mode is active.');return;}
+ if(GracePreferences.get().display==='night'){nightText(status,'Nattilstand er valgt manuelt.','Night mode is selected manually.');return;}
+ if(nightGpsMessage){nightText(status,nightGpsMessage,'Current position is unavailable. Use My position to try again.');return;}
+ if(!nightPosition()){nightText(status,'Afventer aktuel GPS-position.','Waiting for current GPS position.');return;}
+ if(!nightWindow){nightText(status,'Ingen beregnelig solnedgang og solopgang ved positionen.','No calculable sunset and sunrise at this position.');return;}
+ const time=GraceDmi.localTime(new Date(nightWindow.start).toISOString());
+ nightText(status,'Næste aften: '+time+' (dansk tid).','Next evening: '+time+' (Danish time).');
+}
+function nightPosition(){
+ const fix=freshDevicePosition(15*60000);
+ if(fix&&fix.timestamp<=Date.now()&&(!nightFix||fix.timestamp>nightFix.timestamp))return {lat:fix.coords.latitude,lon:fix.coords.longitude,timestamp:fix.timestamp};
+ return nightFix&&Date.now()-nightFix.timestamp<=15*60000&&nightFix.timestamp<=Date.now()?nightFix:null;
+}
+function redrawNightView(){
+ if(view==='sailing'){const trip=activeQuickTrip();if(trip)renderCockpitWindChart(trip);}
+ else if(view==='analysis')renderWeatherAnalysis();else if(view==='stats')renderStats();
+}
+function setNightOverlay(active){
+ if(GracePreferences.autoNight()===active)return;
+ GracePreferences.setAutoNight(active);redrawNightView();
+}
+function endAutoNight(manual=false){
+ const current=readNightSession();
+ if(manual&&current&&current.decision!=='no'&&Date.now()<current.end)saveNightSession({...current,decision:'no'});
+ $('auto-night-prompt').hidden=true;setNightOverlay(false);renderAutoNightStatus();
+}
+async function refreshAutoNightPosition(explicit=false){
+ if(nightGpsPending)return;
+ nightGpsPending=true;nightGpsLast=Date.now();
+ try{
+  if(!explicit){const permission=await navigator.permissions?.query({name:'geolocation'});if(permission?.state!=='granted')return;}
+  const fix=await cockpitGpsPosition();nightFix={...fix.pos,timestamp:fix.timestamp};nightGpsMessage='';
+ }catch{if(explicit)nightGpsMessage='Aktuel position kunne ikke hentes. Prøv Brug min position igen.';}
+ finally{nightGpsPending=false;renderAutoNightStatus();}
+}
+async function autoNightTick({requestPosition=true}={}){
+ if(!startupComplete||document.hidden)return;
+ const config=readAutoNight(),now=Date.now();
+ if(!config.enabled||GracePreferences.get().display==='night'){endAutoNight(false);return;}
+ let current=readNightSession(),pos=nightPosition();
+ if(requestPosition&&!pos&&now-nightGpsLast>=10*60000&&!nightGpsPending){await refreshAutoNightPosition(false);pos=nightPosition();}
+ nightWindow=pos?GraceLog.solarNightWindow(now,pos.lat,pos.lon,config.offset):null;
+ current=readNightSession();const inWindow=nightWindow&&now>=nightWindow.start&&now<nightWindow.end;
+ if(current?.decision==='yes'&&now<current.end){
+  // If a valid new position shows dawn has passed, restore daytime mode;
+  // otherwise retain the approved evening and its known sunrise.
+  if(pos&&(!inWindow||nightWindow.day!==current.day)){endAutoNight(false);saveNightSession({...current,decision:'no'});}
+  else{setNightOverlay(true);$('auto-night-prompt').hidden=true;renderAutoNightStatus();return;}
+ }
+ if(GracePreferences.autoNight())setNightOverlay(false);
+ const prompt=$('auto-night-prompt');
+ if(!inWindow){prompt.hidden=true;renderAutoNightStatus();return;}
+ current=readNightSession();
+ if(current?.day===nightWindow.day){
+  if(current.decision!=='asked'||view==='safety'||document.querySelector('dialog[open]'))prompt.hidden=true;
+  else if(nightSession?.day===current.day&&nightSession.decision==='asked')prompt.hidden=false;
+  renderAutoNightStatus();return;
+ }
+ // Do not cover an open form or emergency communications. When the
+ // operator returns to an ordinary view the same check can offer consent.
+ if(view==='safety'||document.querySelector('dialog[open]')){prompt.hidden=true;renderAutoNightStatus();return;}
+ saveNightSession({day:nightWindow.day,decision:'asked',end:nightWindow.end,askedAt:now});
+ const time=GraceDmi.localTime(new Date(nightWindow.sunset).toISOString());
+ nightText($('auto-night-prompt-text'),'Solnedgang: '+time+' (dansk tid). Skift tilbage ved solopgang.','Sunset: '+time+' (Danish time). Return to normal display at sunrise.');
+ prompt.hidden=false;renderAutoNightStatus();
+}
+function answerNightPrompt(yes){
+ const current=readNightSession(),now=Date.now();
+ if(!current||current.decision!=='asked'||now>=current.end||$('auto-night-prompt').hidden)return;
+ saveNightSession({...current,decision:yes?'yes':'no'});$('auto-night-prompt').hidden=true;
+ if(yes&&readAutoNight().enabled&&GracePreferences.get().display!=='night')setNightOverlay(true);
+ renderAutoNightStatus();
+}
+$('auto-night-no').addEventListener('click',()=>answerNightPrompt(false));
+$('auto-night-yes').addEventListener('click',()=>answerNightPrompt(true));
+$('auto-night-stop').addEventListener('click',()=>endAutoNight(true));
+$('auto-night-position').addEventListener('click',async()=>{const b=$('auto-night-position');b.disabled=true;try{await refreshAutoNightPosition(true);await autoNightTick({requestPosition:false});}finally{b.disabled=false;}});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)void autoNightTick();});
+window.addEventListener('pageshow',()=>void autoNightTick());
+window.addEventListener('storage',e=>{if(e.key===autoNightKey||e.key===autoNightSessionKey)void autoNightTick({requestPosition:false});});
+setInterval(()=>void autoNightTick(),60000);
+window.GraceAutoNight={check:()=>autoNightTick({requestPosition:false})};
 async function bootLogbook(){
  try{
   await initializePrimary();
   const recoveryInitialRaw=lastStored;
   await startRecoveryArchive(recoveryInitialRaw,localReadVerified);
   if(storageOk&&rememberPlaces(entries,refuels))await persist(false,false);
-  startupComplete=true;renderAll();navigate(activeQuickTrip()?'sailing':'log');retryQuickWeather();scheduleArchiveForecasts();
+  startupComplete=true;renderAll();navigate(activeQuickTrip()?'sailing':'log');retryQuickWeather();scheduleArchiveForecasts();void autoNightTick();
   window.dispatchEvent(new Event('grace:trip-storage-changed'));
  }catch(error){warning('Logbogen kunne ikke åbnes sikkert. '+error.message);}
  finally{setSavingState(false);}

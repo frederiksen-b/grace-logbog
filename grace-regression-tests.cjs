@@ -92,6 +92,19 @@ if(process.argv.includes('--clock')){
 }
 (async()=>{
  for(const t of ['Europe/Copenhagen','UTC','America/New_York'])process.stdout.write(execFileSync(process.execPath,[__filename,'--clock'],{env:{...process.env,TZ:t}}));
+ const solarAt=Date.parse('2026-12-29T12:00:00Z'),winter=G.solarNightWindow(solarAt,55.72,11.76,-30),winterLater=G.solarNightWindow(solarAt,55.72,11.76,30);
+ assert.equal(G.autoNightDefault.offset,-30);assert.ok(G.autoNightDefault.enabled);
+ assert.ok(G.validAutoNight({enabled:false,offset:120}));assert.ok(!G.validAutoNight({enabled:true,offset:121}));assert.ok(!G.validAutoNight({enabled:true,offset:1.5}));
+ assert.ok(Math.abs(winter.sunset-Date.parse('2026-12-29T14:46:00Z'))<5*60000);
+ assert.equal(winterLater.start-winter.start,3600000);
+ assert.equal(G.solarNightWindow(Date.parse('2026-12-30T00:00:00Z'),55.72,11.76,-30).day,'2026-12-29');
+ assert.equal(G.solarNightWindow(winter.end+1000,55.72,11.76,-30).day,'2026-12-30');
+ const summer=G.solarNightWindow(Date.parse('2026-06-21T12:00:00Z'),55.72,11.76,-30);
+ assert.ok(Math.abs(summer.sunset-Date.parse('2026-06-21T20:01:00Z'))<5*60000);
+ assert.equal(G.solarNightWindow(solarAt,89,0,-30),null);
+ assert.equal(G.solarNightWindow(solarAt,NaN,0,-30),null);
+ const internationalDate=G.solarNightWindow(Date.parse('2026-12-29T20:00:00Z'),-17.5,179,-30);assert.ok(internationalDate&&internationalDate.end>internationalDate.start);
+ console.log('PASS automatic night schedule: offsets, midnight, sunrise, seasons, polar regions and longitude');
  for(const m of h.matchAll(/<script(?: [^>]*)?>([\s\S]*?)<\/script>/g))if(m[1].trim())new vm.Script(m[1]);
  for(const m of h.matchAll(/<script[^>]+src="\.\/([^"?]+\.js)\?v=[^"]+"/g))new vm.Script(read(m[1]),{filename:m[1]});
  console.log('PASS syntax of all classic scripts');
@@ -151,9 +164,10 @@ if(process.argv.includes('--clock')){
  console.log('PASS scoped offline navigation and query strings');
  // Real backup functions, with a fake DOM and fake local storage.
  const storage=new Map(),elements=new Map([['app-version',{textContent:'3.7.1'}]]);let payload={entries:[{id:'sample'}],backupMeta:{changes:3},exportedAt:''},saved=false;
- const mock={crypto:webcrypto,TextEncoder,Uint8Array,localStorage:{getItem:k=>storage.get(k)||null,setItem:(k,v)=>storage.set(k,String(v)),removeItem:k=>storage.delete(k)},$:(id)=>{if(!elements.has(id))elements.set(id,{dataset:{},addEventListener(){}});return elements.get(id)},GracePreferences:{get:()=>({language:'da'})},GraceVessel:{filename:'test'},GraceDmi:{localTime:x=>x},confirm:()=>true,download(){},toast(){},projectBackupSettings:()=>({example:true}),renderLastProjectBackup(){},renderBackupReminder(){},backupPayload:()=>({...payload,exportedAt:new Date().toISOString()}),persist:()=>{saved=true;return true}};
+ const mock={GraceLog:G,crypto:webcrypto,TextEncoder,Uint8Array,localStorage:{getItem:k=>storage.get(k)||null,setItem:(k,v)=>storage.set(k,String(v)),removeItem:k=>storage.delete(k)},$:(id)=>{if(!elements.has(id))elements.set(id,{dataset:{},addEventListener(){}});return elements.get(id)},GracePreferences:{get:()=>({language:'da'})},GraceVessel:{filename:'test'},GraceDmi:{localTime:x=>x},confirm:()=>true,download(){},toast(){},projectBackupSettings:()=>({example:true}),renderLastProjectBackup(){},renderBackupReminder(){},backupPayload:()=>({...payload,exportedAt:new Date().toISOString()}),persist:()=>{saved=true;return true}};
  vm.createContext(mock);
  vm.runInContext("let backupMeta={changes:3,lastExportAt:null,lastConfirmedAt:null};const emptyBackupMeta=(lastExportAt,lastConfirmedAt)=>({lastExportAt,lastConfirmedAt,changes:0});"+block("const backupReceiptPrefix=", "function mergeRecords("),mock);
+ vm.runInContext(block('async function backupSettingDigests(', 'let settingsBackupGeneration=0;'),mock);
  const run=code=>vm.runInContext(code,mock);
  // Run real export; successful return means the receipt and button are ready.
  const receipt=await run('exportBackup()');assert.equal(receipt,run('backupReceipts.json'));assert.equal(elements.get('backup-confirm-json').hidden,false);assert.equal(run('backupMeta.changes'),3);assert.equal(run('backupMeta.lastConfirmedAt'),null);assert.equal(elements.get('stage6-json-verified').dataset.confirmed,'false');assert.equal(elements.get('stage6-json-pending').hidden,false);
@@ -166,9 +180,9 @@ if(process.argv.includes('--clock')){
  await run("confirmPreparedBackup('json')");assert.equal(run('backupMeta.changes'),0);assert.equal(run('backupMeta.lastConfirmedAt'),'2026-12-28T10:00:00Z');assert.equal(saved,true);assert.equal(elements.get('stage6-json-verified').dataset.confirmed,'true');assert.equal(elements.get('stage6-json-pending').hidden,true);
  run('backupMeta.changes=2');
  await run("rememberPreparedBackup('zip','new.zip','2026-12-28T10:00:00Z',currentBackupContent('zip'))");
- await run("confirmPreparedBackup('zip')");assert.equal(run('backupMeta.changes'),2);assert.ok(JSON.parse(storage.get('grace-companion-backup-receipt-v1-zip-confirmed')).settingsDigest);
+ await run("confirmPreparedBackup('zip')");assert.equal(run('backupMeta.changes'),2);const confirmedZip=JSON.parse(storage.get('grace-companion-backup-receipt-v1-zip-confirmed'));assert.ok(confirmedZip.settingsDigest);assert.ok(Object.values(confirmedZip.groupDigests).every(x=>typeof x==='string'&&x.length===64));
  console.log('PASS backup preparation does not reset journal; changed content blocks confirmation; valid confirmation clears JSON journal only');
- const riskNodes=new Map(),riskContext={GracePreferences:{get:()=>({language:"da"})},storageOk:true,backupMeta:{changes:0},settingsBackupDirty:false,$:id=>{if(!riskNodes.has(id))riskNodes.set(id,{open:false,dataset:{}});return riskNodes.get(id)}};vm.createContext(riskContext);vm.runInContext(block('function renderLocalStorageWarning','function renderBackupReminder'),riskContext);
+ const riskNodes=new Map(),riskContext={GracePreferences:{get:()=>({language:"da"})},storageOk:true,entries:[],renderBackupChanges(){},backupMeta:{changes:0},settingsBackupDirty:false,$:id=>{if(!riskNodes.has(id))riskNodes.set(id,{open:false,dataset:{}});return riskNodes.get(id)}};vm.createContext(riskContext);vm.runInContext(block('function backupNeeds','function backupChangeElement')+block('function renderLocalStorageWarning','function renderBackupReminder'),riskContext);
  vm.runInContext('renderLocalStorageWarning()',riskContext);assert.equal(riskNodes.get('backup-storage-warning').hidden,true);assert.equal(riskNodes.get('backup-risk-info').hidden,false);
  riskContext.backupMeta.changes=1;vm.runInContext('renderLocalStorageWarning()',riskContext);assert.equal(riskNodes.get('backup-storage-warning').hidden,false);assert.equal(riskNodes.get('backup-risk-info').hidden,true);
  riskContext.backupMeta.changes=0;riskContext.settingsBackupDirty=true;vm.runInContext('renderLocalStorageWarning()',riskContext);assert.equal(riskNodes.get('backup-storage-warning').hidden,false);

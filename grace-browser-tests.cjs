@@ -603,6 +603,45 @@ const eventually=async (fn,msg,timeout=20000)=>{
   assert.equal(await evaluate(`localStorage.getItem('grace-companion-sidebar-preview-seconds')`),stage7NewMenu);
   assert.ok(await evaluate(`!GraceSettingsDraft.dirty()&&document.querySelector('#settings-save-bar').hidden&&!document.querySelector('#about-wind-masterdata').hidden`),'Save from reference view preserves current section');
   await evaluate(`(()=>{const q=s=>document.querySelector(s);q('#stage7-about-nav [data-about-jump=about-menu-settings]').click();q('#stage7-menu').open=true;const e=q('#sidebar-preview-seconds');e.value='${originalMenu}';e.dispatchEvent(new Event('input',{bubbles:true}));q('#settings-save-all').click();})()`);
+  // Stage B: actionable save bar; revert a colour draft; reset only colours;
+  // independently explain JSON and ZIP needs without reporting unchanged fields.
+  assert.ok(await evaluate(`document.querySelector('#settings-save-bar').hidden&&!GraceSettingsDraft.dirty()`),'No save bar when every setting is saved');
+  const stageBColor=await evaluate(`(()=>{const q=s=>document.querySelector(s),p=q('#kpi-color-measured');q('#stage7-colors').open=true;const original=p.value;p.value=original==='#123456'?'#345678':'#123456';p.dispatchEvent(new Event('input',{bubbles:true}));return {original,changed:p.value,raw:localStorage.getItem('Grace.Companion.LogSettings.v1')};})()`);
+  assert.ok(await evaluate(`!document.querySelector('#settings-save-bar').hidden&&!document.querySelector('#settings-discard-all').disabled`));
+  await evaluate(`document.querySelector('#settings-discard-all').click()`);
+  assert.equal(await evaluate(`document.querySelector('#kpi-color-measured').value`),stageBColor.original);
+  assert.equal(await evaluate(`localStorage.getItem('Grace.Companion.LogSettings.v1')`),stageBColor.raw);
+  assert.ok(await evaluate(`document.querySelector('#settings-save-bar').hidden&&!GraceSettingsDraft.dirty()`));
+  await evaluate(`(()=>{const p=document.querySelector('#kpi-color-measured');p.value=${JSON.stringify(stageBColor.changed)};p.dispatchEvent(new Event('input',{bubbles:true}));document.querySelector('#settings-save-all').click()})()`);
+  await stage4Navigate('data');
+  await eventually(()=>evaluate(`!document.querySelector('#backup-reminder-zip').hidden&&document.querySelector('#stage6-storage-warning-message').textContent.includes('ZIP')`),'Saved colour change identifies ZIP backup need');
+  await evaluate(`document.querySelector('#backup-change-details').open=true`);
+  await eventually(()=>evaluate(`document.querySelector('#backup-change-list').textContent.includes('Farver')&&document.querySelector('#backup-change-list').textContent.includes('JSON')&&document.querySelector('#backup-change-list').textContent.includes('notater')`),'Single change list distinguishes actual JSON and ZIP changes');
+  await evaluate(`document.querySelector('#backup-change-details').open=false`);
+  await stage4Navigate('help');
+  await evaluate(`document.querySelector('#stage7-colors').open=true;document.querySelector('#kpi-colors-reset').click()`);
+  assert.equal(await evaluate(`document.querySelector('#kpi-color-measured').value`),'#237084');
+  await evaluate(`document.querySelector('#settings-discard-all').click()`);
+  assert.equal(await evaluate(`document.querySelector('#kpi-color-measured').value`),stageBColor.changed);
+  await evaluate(`(()=>{const p=document.querySelector('#kpi-color-measured');p.value=${JSON.stringify(stageBColor.original)};p.dispatchEvent(new Event('input',{bubbles:true}));document.querySelector('#settings-save-all').click()})()`);
+  // Check setting offset and direction, and a real evening prompt using a
+  // fictional device position and date. No physical GPS is read by this test.
+  await evaluate(`(()=>{const q=s=>document.querySelector(s);q('#stage7-display').open=true;q('#auto-night-offset').value='20';q('#auto-night-relative').value='after';q('#auto-night-relative').dispatchEvent(new Event('change',{bubbles:true}));q('#settings-save-all').click()})()`);
+  assert.deepEqual(await evaluate(`JSON.parse(localStorage.getItem('Grace.Companion.AutoNight.v1'))`),{enabled:true,offset:20});
+  await evaluate(`(()=>{const q=s=>document.querySelector(s);q('#auto-night-offset').value='30';q('#auto-night-relative').value='before';q('#auto-night-relative').dispatchEvent(new Event('change',{bubbles:true}));q('#settings-save-all').click();window.stageBNativeNow=Date.now;window.stageBGeo=Object.getOwnPropertyDescriptor(navigator,'geolocation');window.stageBSavedDisplay=localStorage.getItem('Grace.Companion.Display.v1');window.stageBSession=localStorage.getItem('Grace.Companion.AutoNightSession.v1');Date.now=()=>Date.parse('2027-01-05T16:00:00Z');Object.defineProperty(navigator,'geolocation',{configurable:true,value:{getCurrentPosition(ok){ok({coords:{latitude:55.72,longitude:11.76,accuracy:10},timestamp:Date.now()});}}});q('#auto-night-position').click()})()`);
+  await eventually(()=>evaluate(`!document.querySelector('#auto-night-prompt').hidden`),'Evening prompt displayed at the selected offset');
+  assert.equal(await evaluate(`document.documentElement.dataset.display`),'normal','No night display before explicit consent');
+  await evaluate(`document.querySelector('#auto-night-no').click();GraceAutoNight.check()`);
+  assert.ok(await evaluate(`document.querySelector('#auto-night-prompt').hidden&&document.documentElement.dataset.display==='normal'`),'Declining prevents another prompt that evening');
+  await evaluate(`Date.now=()=>Date.parse('2027-01-06T16:00:00Z');document.querySelector('#auto-night-position').click()`);
+  await eventually(()=>evaluate(`!document.querySelector('#auto-night-prompt').hidden`),'Next evening may ask again');
+  await evaluate(`document.querySelector('#auto-night-yes').click()`);
+  assert.ok(await evaluate(`document.documentElement.dataset.display==='night'&&GracePreferences.get().display==='normal'&&localStorage.getItem('Grace.Companion.Display.v1')===window.stageBSavedDisplay`),'Automatic night display is temporary and does not change saved preferences');
+  await evaluate(`Date.now=()=>Date.parse('2027-01-07T09:00:00Z');GraceAutoNight.check()`);
+  assert.ok(await evaluate(`document.documentElement.dataset.display==='normal'&&document.querySelector('#auto-night-prompt').hidden`),'Wake after sunrise restores preferred display');
+  await evaluate(`(()=>{Date.now=window.stageBNativeNow;if(window.stageBGeo)Object.defineProperty(navigator,'geolocation',window.stageBGeo);else delete navigator.geolocation;if(window.stageBSession===null)localStorage.removeItem('Grace.Companion.AutoNightSession.v1');else localStorage.setItem('Grace.Companion.AutoNightSession.v1',window.stageBSession);})()`);
+  console.log('PASS Stage B: save bar only for drafts, discard and restore colours, concrete independent backup changes, automatic night consent, next evening and sunrise without preference writes');
+
   await stage4Navigate('safety');
   await evaluate(`document.querySelector('#safety-settings-link').click()`);
   assert.ok(await evaluate(`!document.querySelector('#view-help').hidden&&!document.querySelector('#about-menu-settings').hidden&&document.querySelector('#vessel-profile').open`),'Safety link opens vessel settings directly');
