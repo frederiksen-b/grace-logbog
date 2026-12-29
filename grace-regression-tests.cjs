@@ -21,6 +21,13 @@ if(process.argv.includes('--clock')){
  for(const m of h.matchAll(/<script(?: [^>]*)?>([\s\S]*?)<\/script>/g))if(m[1].trim())new vm.Script(m[1]);
  for(const m of h.matchAll(/<script[^>]+src="\.\/([^"?]+\.js)\?v=[^"]+"/g))new vm.Script(read(m[1]),{filename:m[1]});
  console.log('PASS syntax of all classic scripts');
+ assert.equal(G.dmiWindLabels.hourly,'DMI-måling · time-middelvind');
+ assert.equal(G.dmiWindLabels.gust,'DMI-måling · vindstød (time-maks.)');
+ assert.equal(G.dmiWindLabels.forecastGust,'DMI-vejrudsigt · vindstød (time-maks.)');
+ assert.equal(G.kpiLabel('dmiGust',{kpiTerms:{dmiGust:'Højeste målte DMI-vindstød'}}),G.dmiWindLabels.gust+' · højeste');
+ assert.equal(G.kpiLabel('dmiMean',{kpiTerms:{dmiMean:'Gammelt navn'}}),G.dmiWindLabels.hourly+' · gennemsnit');
+ assert.ok(G.csv([]).includes(G.dmiWindLabels.gust+' ved afgang (m/s)'));
+ console.log('PASS canonical Danish DMI wind labels and CSV headings');
  const motorShare=G.aggregate([{engineHours:2,underway:4},{engineHours:0,underway:6},{engineHours:null,underway:20},{engineHours:3,underway:null}]);
  assert.equal(motorShare.engineShare,20);assert.equal(motorShare.engineShareCount,2);
  assert.equal(G.aggregate([{engineHours:0,underway:5}]).engineShare,0);
@@ -225,7 +232,7 @@ if(process.argv.includes('--clock')){
  assert.equal(bias(NaN),'–');
  // The unchanged sync consumer's historical module URL resolves to the current offline asset.
  let dependencyResult;handlers.fetch({request:{method:'GET',mode:'cors',url:scope+'grace-register-sync.mjs?v=20261228-100'},respondWith:p=>dependencyResult=p});
- assert.equal(await dependencyResult,cache);assert.match(fetches.at(-1),/grace-register-sync\.mjs\?v=20261229-017/);
+ assert.equal(await dependencyResult,cache);assert.match(fetches.at(-1),/grace-register-sync\.mjs\?v=20261229-018/);
  console.log('PASS consistent forecast deviation wording and retained register-module offline dependency');
  // Use identical historical records for chart counts and voyage drill-down.
  const histogramContext={GraceLog:G};vm.createContext(histogramContext);
