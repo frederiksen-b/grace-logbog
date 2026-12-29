@@ -2571,11 +2571,25 @@ function collapseSidebarOnMainActivity(event){
 for(const type of ['pointermove','click','keydown','input','wheel','touchmove','scroll']){
  appShell.querySelector('main').addEventListener(type,collapseSidebarOnMainActivity,{capture:true,passive:true});
 }
+// The emergency buttons jump within the same app view, not to another page.
+const safetyFragmentIds=new Set(['#safety-mayday','#safety-panpan','#safety-assist']);
+function clearSafetyFragment(){
+ if(safetyFragmentIds.has(location.hash))history.replaceState(history.state,'',location.pathname+location.search);
+}
+for(const link of document.querySelectorAll('.safety-choices a[href^="#"]')){
+ link.addEventListener('click',event=>{
+  if(event.defaultPrevented||event.button!==0||event.ctrlKey||event.metaKey||event.shiftKey||event.altKey)return;
+  const fragment=link.getAttribute('href');
+  if(!safetyFragmentIds.has(fragment))return;
+  const target=$(fragment.slice(1));if(!target)return;
+  event.preventDefault();clearSafetyFragment();target.focus({preventScroll:true});target.scrollIntoView({block:'start',behavior:'instant'});
+ });
+}
 function navigate(next,{fromMenu=false,after=null}={}){
  if(view==='help'&&next!=='help'&&settingsDraftDirty()){promptSettingsNavigation(next,{fromMenu,after});return false;}
  const previousView=view;
  if(pendingPortField&&next!=='ports'){returnFromRegistry();return;}
- if(next==='sailing'&&!activeQuickTrip())next='log';$('cockpit-more').open=false;view=next;for(const k of ['sailing','log','analysis','stats','notes','crew','data','ports','calendar','boat','trim','safety','help'])$('view-'+k).hidden=k!==next;
+ if(next==='sailing'&&!activeQuickTrip())next='log';if(next!=='safety')clearSafetyFragment();$('cockpit-more').open=false;view=next;for(const k of ['sailing','log','analysis','stats','notes','crew','data','ports','calendar','boat','trim','safety','help'])$('view-'+k).hidden=k!==next;
  document.querySelectorAll('nav [data-view]').forEach(n=>{if(n.dataset.view===next)n.setAttribute('aria-current','page');else n.removeAttribute('aria-current');});
  if(next==='sailing')$('mobile-sailing-nav').setAttribute('aria-current','page');else $('mobile-sailing-nav').removeAttribute('aria-current');
  if(next==='help'&&previousView!=='help')resetSettingsDraft();if(next==='log')renderLog();if(next==='sailing'){renderCockpit();if(previousView!=='sailing')resumeCockpitWeather();}if(next==='analysis')renderWeatherAnalysis();if(next==='stats')renderStats();if(next==='notes')renderNotes();if(next==='crew')renderRoster();if(next==='data')renderData();if(next==='ports')renderPorts();if(next==='calendar'){window.GraceSejlerkalender?.show();window.scrollTo?.({top:0,behavior:'auto'});}if(next==='boat'){renderBoatSpecs();renderMaintenance();}if(next==='safety'){renderSafetyCrew();locateSafety();}

@@ -85,6 +85,14 @@ const eventually=async (fn,msg,timeout=20000)=>{
    await eventually(()=>evaluate('!document.querySelector("#view-'+name+'").hidden'),name+' view did not open');
    await checkBanner(name+' at 390px');
   }
+  // Internal emergency guide jumps must still focus the correct section,
+  // but must not leave a stale URL fragment when returning to other views.
+  await evaluate(`document.querySelector('nav [data-view=safety]').click();document.querySelector('.safety-choices a[href="#safety-mayday"]').click()`);
+  assert.equal(await evaluate('location.hash'),'');
+  assert.equal(await evaluate('document.activeElement.id'),'safety-mayday');
+  await evaluate(`history.replaceState(history.state,'','#safety-panpan');document.querySelector('nav [data-view=log]').click()`);
+  assert.equal(await evaluate('location.hash'),'');
+  console.log('PASS emergency guide internal scroll without stale URL fragment');
   // Render the actual conflict comparison with synthetic data (no Firebase reads/writes).
   // Use the same historical import URL as the unchanged sync consumer. Exercise
   // the plan -> original renderer -> enhanced renderer path and original buttons.
