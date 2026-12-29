@@ -429,7 +429,7 @@ dialog{border:none;border-radius:16px;padding:0;width:min(760px,calc(100vw - 24p
 /* Direction is drawn as wind FLOW, opposite the meteorological "from" bearing. */
 .trips .wind-combined{min-width:142px}
 .wind-measure-row{display:flex;align-items:center;gap:7px;min-height:28px;margin-bottom:3px}
-.wind-measure-row .wind-measure{margin:0;white-space:nowrap}.wind-arrow-empty{flex:0 0 25px;width:25px;height:25px}.wind-combined .small{margin-bottom:4px}
+.wind-measure-row .wind-measure{margin:0;white-space:normal;overflow-wrap:anywhere}.wind-arrow-empty{flex:0 0 25px;width:25px;height:25px}.wind-combined .small{margin-bottom:4px}
 .wind-direction-arrow{display:inline-flex;align-items:center;justify-content:center;flex:0 0 25px;width:25px;height:25px;border-radius:50%;font-family:Arial,"Segoe UI Symbol",sans-serif;font-size:1.4rem;line-height:1;font-weight:700;color:var(--night-text-17647b,#17647b);background:var(--night-surface-e6f1f5,#e6f1f5)}
 .wind-direction-arrow.own{color:var(--night-text-765016,#765016);background:var(--night-surface-f4ead7,#f4ead7)}
 .wind-direction-glyph{display:inline-block;line-height:1;transform-origin:center}
@@ -502,7 +502,7 @@ dialog{border:none;border-radius:16px;padding:0;width:min(760px,calc(100vw - 24p
 .forecast-scroll{overflow:auto;max-width:100%;border:1px solid #d5e0e3;border-radius:8px;background:white}
 .forecast-table{width:100%;min-width:552px;table-layout:fixed;border-collapse:separate;border-spacing:0;font-size:.82rem;text-align:center}
 .forecast-table th,.forecast-table td{padding:7px 3px;border-bottom:1px solid #e6eaec;white-space:nowrap;vertical-align:middle}
-.forecast-table th:first-child{width:106px;text-align:left;padding-left:9px;position:sticky;left:0;background:var(--night-surface-f7fafb,#f7fafb);z-index:1;font-weight:600}
+.forecast-table th:first-child{width:106px;white-space:normal;overflow-wrap:anywhere;text-align:left;padding-left:9px;position:sticky;left:0;background:var(--night-surface-f7fafb,#f7fafb);z-index:1;font-weight:600}
 .forecast-table thead th{background:var(--night-surface-f7fafb,#f7fafb);color:var(--heading);font-size:.77rem;line-height:1.15}
 .forecast-table tbody tr:last-child>*{border-bottom:0}
 .forecast-table td{font-variant-numeric:tabular-nums}
