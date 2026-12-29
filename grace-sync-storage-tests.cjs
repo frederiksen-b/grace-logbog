@@ -176,6 +176,44 @@ async function testFullSync(){
  assert.ok(JSON.parse(commitBody(resolved.writes,'fake')).writes.every(w=>w.currentDocument.updateTime==='t1'));
  assert.equal((await planFull({...changed,choices:new Map([['register:standaloneNotes',{...choose,thereTime:'stale'}]])})).conflicts.length,1);
  assert.throws(()=>commitBody(Array(451).fill(first.writes[0]),'fake'),/For mange data/);
+ const target={id:'note-test',date:'2026-12-25',type:'maintenance',text:'TETS'},keep={id:'keep-common',text:'Preserve'},extra={id:'keep-local',text:'Local only'};
+ const localNotes=[keep],cloudNotes=[keep,target];
+ const noteDocuments=new Map([...await encodeRegister('standaloneNotes',cloudNotes)].map(([id,row])=>[id,{...row,time:'t2'}]));
+ const noteRemote=await decodeRegisters(noteDocuments,(_key,v)=>v);
+ const fixture={...base,before:{...base.before,registers:{standaloneNotes:localNotes}},documents:noteDocuments,remoteRegisters:noteRemote,registerBaseline:new Map([['standaloneNotes','old']])};
+ const conflictPlan=await planFull(fixture);assert.equal(conflictPlan.conflicts.length,1);assert.equal(conflictPlan.writes.length,0);
+ const c=conflictPlan.conflicts[0];assert.equal(c.recordId,target.id);assert.equal(c.local,null);assert.deepEqual(c.remote,[target]);
+ const choice={...c,side:'local'},selection=new Map([[c.id,choice]]);
+ const deletion=await planFull({...fixture,choices:selection});
+ assert.equal(deletion.conflicts.length,0);assert.equal(deletion.registerUpdates.size,0);
+ assert.deepEqual(localNotes,[keep]);assert.deepEqual(cloudNotes,[keep,target]);
+ assert.ok(JSON.parse(commitBody(deletion.writes,'fake')).writes.every(w=>w.currentDocument.updateTime==='t2'));
+ const staleChoice=await planFull({...fixture,choices:new Map([[c.id,{...choice,thereTime:'stale'}]])});assert.equal(staleChoice.conflicts.length,1);assert.equal(staleChoice.writes.length,0);
+ const mixed={...fixture,before:{...fixture.before,registers:{standaloneNotes:[keep,extra]}}};
+ const mixedPlan=await planFull(mixed);assert.equal(mixedPlan.conflicts.length,2);
+ const mixedDelete=mixedPlan.conflicts.find(c=>c.recordId===target.id);
+ const unresolved=await planFull({...mixed,choices:new Map([[mixedDelete.id,{...mixedDelete,side:'local'}]])});assert.equal(unresolved.conflicts.length,1);assert.equal(unresolved.writes.length,0);
+ const keepExtra=mixedPlan.conflicts.find(c=>c.recordId===extra.id);
+ const merged=await planFull({...mixed,choices:new Map([[mixedDelete.id,{...mixedDelete,side:'local'}],[keepExtra.id,{...keepExtra,side:'local'}]])});
+ assert.equal(merged.conflicts.length,0);const mergedRemote=await decodeRegisters(new Map(merged.writes.map(w=>[w.id,{...w,time:'t3'}])),(_key,v)=>v);
+ assert.deepEqual(mergedRemote.get('standaloneNotes').value,[keep,extra]);assert.deepEqual(mergedRemote.get('standaloneNotes').deletedNoteIds,[target.id]);
+ const afterDocs=new Map(deletion.writes.map(w=>[w.id,{...w,time:'t3'}])),afterRemote=await decodeRegisters(afterDocs,(_key,v)=>v);
+ assert.deepEqual(afterRemote.get('standaloneNotes').value,[keep]);assert.deepEqual(afterRemote.get('standaloneNotes').deletedNoteIds,[target.id]);
+ const stale={...base,before:{...base.before,registers:{standaloneNotes:cloudNotes}},documents:afterDocs,remoteRegisters:afterRemote,registerBaseline:new Map([['standaloneNotes',await registerHash(cloudNotes)]])};
+ const cleanup=await planFull(stale);assert.equal(cleanup.conflicts.length,0);assert.deepEqual(cleanup.registerUpdates.get('standaloneNotes'),[keep]);assert.equal(cleanup.writes.length,0);
+ const updated={...stale,before:{...stale.before,registers:{standaloneNotes:[keep,extra]}},registerBaseline:new Map([['standaloneNotes',await registerHash([keep])]])};
+ const push=await planFull(updated);assert.equal(push.conflicts.length,0);
+ const pushed=await decodeRegisters(new Map(push.writes.map(w=>[w.id,{...w,time:'t4'}])),(_key,v)=>v);
+ assert.deepEqual(pushed.get('standaloneNotes').deletedNoteIds,[target.id]);assert.deepEqual(pushed.get('standaloneNotes').value,[keep,extra]);
+ const singleDocs=new Map([...await encodeRegister('standaloneNotes',[target])].map(([id,row])=>[id,{...row,time:'t2'}]));
+ const singleRemote=await decodeRegisters(singleDocs,(_key,v)=>v);
+ const onlyFixture={...fixture,before:{...fixture.before,registers:{}},documents:singleDocs,remoteRegisters:singleRemote};
+ const onlyConflict=(await planFull(onlyFixture)).conflicts[0];assert.equal(onlyConflict.recordId,target.id);
+ const only=await planFull({...onlyFixture,choices:new Map([[onlyConflict.id,{...onlyConflict,side:'local'}]])});
+ assert.equal(only.conflicts.length,0);const empty=await decodeRegisters(new Map(only.writes.map(w=>[w.id,{...w,time:'t3'}])),(_key,v)=>v);
+ assert.equal(empty.get('standaloneNotes').value,null);assert.deepEqual(empty.get('standaloneNotes').deletedNoteIds,[target.id]);
+  console.log('PASS individual note deletion, other notes preserved, stale choice rejection and offline deletion propagation');
+
  console.log('PASS full sync: Unicode chunks, checksum and missing chunks, first upload/download, conflict fencing, deletion confirmation and atomic commit limits');
 }
 async function testConflictComparison(){
