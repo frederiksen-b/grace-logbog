@@ -9,7 +9,7 @@
 <link rel="manifest" href="./app.webmanifest">
 <link rel="apple-touch-icon" href="./ikon-192.png">
 <meta name="theme-color" content="#082e46">
-<link rel="stylesheet" href="./grace.css?v=20261229-025">
+<link rel="stylesheet" href="./grace.css?v=20261229-026">
 </head>
 <body>
 <div class="shell" id="app-shell">
@@ -39,7 +39,7 @@
     <button type="button" data-view="data"><span class="nav-icon" aria-hidden="true">⇩</span><span id="backup-nav-alert" class="backup-nav-alert" aria-label="Sikkerhedskopi anbefales" title="Sikkerhedskopi anbefales" hidden>!</span><span class="nav-label">Sikkerhedskopiering</span></button>
     <button type="button" data-view="help"><span class="nav-icon" aria-hidden="true">ⓘ</span> <span class="nav-label">Om appen</span></button>
   </nav>
-  <button type="button" class="sidefoot" id="sidebar-update" title="Søg efter en opdatering"><strong id="sidebar-companion" data-app-name>Grace Companion</strong><span class="offline"><span>Version <span id="app-version">3.9.49</span></span></span></button>
+  <button type="button" class="sidefoot" id="sidebar-update" title="Søg efter en opdatering"><strong id="sidebar-companion" data-app-name>Grace Companion</strong><span class="offline"><span>Version <span id="app-version">3.9.50</span></span></span></button>
 </aside>
 <main>
   <div id="storage-warning" class="notice error" role="alert" hidden></div>
@@ -279,19 +279,19 @@
       <div class="section-banner"><img class="section-photo" src="./grace-photo-200f6a116b91.webp" alt="AI-illustration baseret på foto: Hanse 315 set fra siden under sejlads" width="2172" height="724" style="object-position:right 58%" decoding="async" loading="lazy"><div class="section-heading-copy"><h1>Notater</h1><p>Notater fra sejladser og selvstændige observationer.</p></div></div>
       <div class="panorama-actions"><button type="button" class="button primary" id="standalone-note-add">＋ Nyt notat</button></div>
     </header>
-    <div id="standalone-note-panel" class="panel" hidden>
-      <h2 id="standalone-note-heading">Nyt notat</h2>
-      <form id="standalone-note-form">
-        <div class="form-grid"><div class="field"><label for="standalone-note-date">Dato</label><input id="standalone-note-date" type="date" required></div>
+    <dialog id="standalone-note-panel" class="app-dialog" aria-labelledby="standalone-note-heading">
+      <form id="standalone-note-form" class="app-dialog-form">
+        <header class="modal-head"><h2 id="standalone-note-heading" tabindex="-1">Nyt notat</h2><button type="button" class="button ghost close" id="standalone-note-close" aria-label="Luk">×</button></header>
+        <div class="modal-body"><div class="form-grid"><div class="field"><label for="standalone-note-date">Dato</label><input id="standalone-note-date" type="date" required></div>
         <div class="field"><label for="standalone-note-type">Type</label><select id="standalone-note-type"><option value="maintenance" selected>Teknisk observation / opgave</option><option value="notes">Logbogsnotat</option></select></div>
-        <div class="field full"><label for="standalone-note-text">Notat</label><textarea id="standalone-note-text" required maxlength="15000" rows="4" placeholder="Skriv dit notat..."></textarea><label class="checkline note-followup-check"><input type="checkbox" id="standalone-note-followup"> Følg op senere</label></div></div>
-        <p id="standalone-note-error" class="form-error" role="alert" hidden></p>
-        <div class="buttons"><button id="standalone-note-cancel" type="button" class="button">Annuller</button><button type="submit" class="button primary">Gem notat</button></div>
+        <div class="field full"><label for="standalone-note-text">Notat</label><textarea id="standalone-note-text" required maxlength="15000" rows="6" placeholder="Skriv dit notat..."></textarea><label class="checkline note-followup-check"><input type="checkbox" id="standalone-note-followup"> Følg op senere</label></div></div>
+        <p id="standalone-note-error" class="form-error" role="alert" hidden></p></div>
+        <footer class="modal-foot"><button id="standalone-note-cancel" type="button" class="button">Annuller</button><button type="submit" class="button primary">Gem notat</button></footer>
       </form>
-    </div>
-    <div class="panel">
-      <div class="filters"><div class="field search"><label for="notes-search">Søg</label><input id="notes-search" type="search" placeholder="Søg fx motor, impeller eller havn" autocomplete="off"></div><fieldset class="note-filter"><legend>Filtrér notattype</legend><label class="crew-check"><input id="filter-note-log" type="checkbox"> Logbogsnotater</label><label class="crew-check"><input id="filter-note-tech" type="checkbox" checked> Tekniske observationer / opgaver</label><select id="notes-type" hidden aria-label="Notattype"><option value="">Alle</option><option value="notes">Logbogsnotater</option><option value="maintenance" selected>Tekniske observationer / opgaver</option><option value="none">Ingen</option></select></fieldset><div class="field"><label for="notes-year">År</label><select id="notes-year"><option value="">Alle år</option></select></div></div>
-      <div class="note-followup-filter"><label class="crew-check"><input type="checkbox" id="filter-note-followup"> Vis åbne opgaver <span id="notes-followup-count"></span></label></div>
+    </dialog>
+    <div class="panel stage4-notes-panel">
+      <div class="filters stage4-notes-filters"><div class="field search"><label for="notes-search">Søg</label><input id="notes-search" type="search" placeholder="Søg fx motor, impeller eller havn" autocomplete="off"></div><fieldset class="note-filter"><legend>Filtrér notattype</legend><label class="crew-check"><input id="filter-note-log" type="checkbox"> Logbogsnotater</label><label class="crew-check"><input id="filter-note-tech" type="checkbox" checked> Tekniske observationer / opgaver</label><select id="notes-type" hidden aria-label="Notattype"><option value="">Alle</option><option value="notes">Logbogsnotater</option><option value="maintenance" selected>Tekniske observationer / opgaver</option><option value="none">Ingen</option></select></fieldset><div class="field"><label for="notes-year">År</label><select id="notes-year"><option value="">Alle år</option></select></div>
+      <div class="note-followup-filter"><label class="crew-check"><input type="checkbox" id="filter-note-followup"> Vis åbne opgaver <span id="notes-followup-count"></span></label></div></div>
       <p class="result-count" id="notes-count"></p><div id="notes-list" class="notes-list"></div>
       <p class="empty" id="notes-empty" hidden>Ingen notater eller tekniske observationer matcher.</p>
     </div>
@@ -299,47 +299,50 @@
   <section id="view-crew" hidden>
     <header class="topline panoramic-topline">
       <div class="section-banner"><img class="section-photo" src="./grace-photo-61c8c199babf.webp" alt="AI-illustration baseret på foto: Besætning ved roret på en Hanse 315" width="2172" height="724" style="object-position:right 60%" decoding="async" loading="lazy"><div class="section-heading-copy"><h1>Besætning</h1><p>Gem faste besætningsmedlemmer og gæster til hurtig afkrydsning ved nye sejladser.</p></div></div>
+      <div class="panorama-actions"><button type="button" class="button primary" id="roster-add" data-en="＋ Add crew member">＋ Tilføj besætningsmedlem</button></div>
     </header>
-    <div class="panel">
-      <h2 id="roster-title">Nyt besætningsmedlem</h2>
-      <form class="roster-form" id="roster-form" style="margin-top:12px">
-        <div class="field"><label for="roster-name">Navn</label><input id="roster-name" required maxlength="80" placeholder="Navn på besætningsmedlem" autocomplete="off"></div>
-        <button type="button" class="button" id="roster-cancel" hidden>Annuller</button>
-        <button class="button primary" id="roster-save" type="submit">＋ Tilføj</button>
+    <dialog id="roster-editor" class="app-dialog" aria-labelledby="roster-title">
+      <form class="app-dialog-form" id="roster-form">
+        <header class="modal-head"><h2 id="roster-title" tabindex="-1">Nyt besætningsmedlem</h2><button type="button" class="button ghost close" id="roster-close" aria-label="Luk">×</button></header>
+        <div class="modal-body"><div class="field"><label for="roster-name">Navn</label><input id="roster-name" required maxlength="80" placeholder="Navn på besætningsmedlem" autocomplete="off"></div><p class="form-error" id="roster-error" role="alert" hidden></p></div>
+        <footer class="modal-foot"><button type="button" class="button" id="roster-cancel">Annuller</button><button class="button primary" id="roster-save" type="submit">＋ Tilføj</button></footer>
       </form>
-      <p class="form-error" id="roster-error" role="alert" hidden></p>
-      <fieldset class="crew-sort" id="crew-sort"><legend>Sortér besætning</legend><div class="crew-sort-options"><label><input id="crew-sort-trips" type="radio" name="crew-sort" value="trips" checked> Flest afsluttede sejladser</label><label><input id="crew-sort-name" type="radio" name="crew-sort" value="name"> Alfabetisk</label><label><input id="crew-sort-distance" type="radio" name="crew-sort" value="distance"> Flest sejlede sømil</label></div></fieldset><div class="crew-list" id="roster-list"></div>
-      <p class="small" style="margin-top:12px">Ændring eller fjernelse af et navn ændrer ikke tidligere sejladser.</p>
+    </dialog>
+    <div class="panel stage4-roster-panel">
+      <div class="panel-top"><h2 data-en="Crew members">Besætningsmedlemmer</h2><div class="field stage4-crew-sort"><label for="crew-sort" data-en="Sort crew">Sortér besætning</label><select id="crew-sort"><option value="trips">Flest afsluttede sejladser</option><option value="name">Alfabetisk</option><option value="distance">Flest sejlede sømil</option></select></div></div>
+      <div class="crew-list" id="roster-list"></div>
+      <details class="info-box"><summary data-en="About the crew list">Om besætningslisten</summary><p class="small">Ændring eller fjernelse af et navn ændrer ikke tidligere sejladser.</p></details>
     </div>
   </section>
   <section id="view-ports" hidden>
     <header class="topline panoramic-topline"><div class="section-banner"><img class="section-photo" src="./grace-photo-e9a8efb0c49c.webp" alt="AI-udvidet illustration baseret på ejerens foto af en Hanse 315 i havn" width="2172" height="724" style="object-position:right 89%" decoding="async" loading="lazy"><div class="section-heading-copy"><h1>Havne og steder</h1><p>Find, ret eller tilføj havne, turbøjer og andre steder.</p></div></div><div class="panorama-actions"><button type="button" class="button primary" id="port-new">＋ Nyt sted</button></div></header>
     <div id="port-return-wrap" class="notice" hidden><span>Du er ved at registrere en sejlads. Vælg 'Gem sted' for at vende tilbage til din tur.</span> <button type="button" class="button compact" id="port-return">Tilbage uden at oprette</button></div>
-    <div class="panel port-buoy-map" id="port-buoy-map">
-      <div><h2>Turbøjer</h2><p class="small">Google My Maps åbner i en ny fane og kræver internet.</p></div>
-      <a class="button" href="https://www.google.com/maps/d/embed?mid=1un4l3A30cF-To-LfJ-rQFxKTzm4&amp;ehbc=2E312F" target="_blank" rel="noopener noreferrer">Åbn turbøjekort ↗</a>
-    </div>
-    <div class="ports-layout">
-      <div class="panel">
-        <div class="ports-toolbar"><div class="field"><label for="port-search" id="port-search-label">Søg sted eller område</label><input id="port-search" type="search" autocomplete="off" placeholder="Fx Holbæk, Falster, Sjælland"></div><div class="field"><label for="port-filter">Vis steder</label><select id="port-filter"><option value="">Alle aktive</option><option value="used">Anvendt på registrerede ruter</option><option value="edited">Tilpassede og egne</option><option value="hidden">Skjulte</option><option value="dmi">DMI-målestationer</option></select></div><div class="field" id="port-region-field"><label for="port-region">Landsdel / ø</label><select id="port-region"><option value="">Hele Danmark</option><option>Jylland</option><option>Fyn</option><option>Sjælland</option><option>Falster</option><option>Lolland</option><option>Møn</option><option>Bornholm</option><option>Langeland</option><option>Ærø</option><option>Samsø</option></select></div></div>
-        <p id="port-list-count" class="result-count"></p><button type="button" id="restore-recent" class="button compact" hidden>Vis skjulte ruteforslag igen</button><div id="port-list" class="ports-list"></div>
-      </div>
-      <div class="panel"><div id="port-map-home"><div id="port-map-panel"><div class="panel-top"><h2 id="port-map-title">Danmark</h2><span class="small" id="port-map-selected"></span></div>
-        <p class="small" id="port-map-detail" hidden></p><canvas id="port-map" class="port-map" width="840" height="520" aria-label="Danmarkskort med steder og DMI-målestationer. Vælg et resultat på listen for at se positionen."></canvas>
-        <div class="map-controls"><button type="button" class="button compact" id="port-zoom-in" aria-label="Zoom ind">＋</button><button type="button" class="button compact" id="port-zoom-out" aria-label="Zoom ud">−</button><button type="button" class="button compact" id="port-map-reset">Hele Danmark</button><button type="button" class="button compact" id="port-map-position">Min position</button><button type="button" class="button compact" id="port-map-layer" aria-pressed="false">Detaljekort</button><button type="button" class="button compact" id="port-map-pick">Vælg position på kort</button><button type="button" class="button compact" id="port-map-expand" aria-haspopup="dialog">Fuld skærm</button></div>
-        <p class="small" id="port-map-gps-status" role="status" hidden></p><p class="small" id="port-map-status">Træk med to fingre for at flytte kortet, eller knib for at zoome. Brug søkort til navigation.</p>
-        <div class="map-controls">
+    <div class="panel stage4-port-search" id="port-search-panel">
+      <div class="ports-toolbar"><div class="field"><label for="port-search" id="port-search-label">Søg sted eller område</label><input id="port-search" type="search" autocomplete="off" placeholder="Fx Holbæk, Falster, Sjælland"></div><div class="field"><label for="port-filter">Vis steder</label><select id="port-filter"><option value="">Alle aktive</option><option value="used">Anvendt på registrerede ruter</option><option value="edited">Tilpassede og egne</option><option value="hidden">Skjulte</option><option value="dmi">DMI-målestationer</option></select></div><div class="field" id="port-region-field"><label for="port-region">Landsdel / ø</label><select id="port-region"><option value="">Hele Danmark</option><option>Jylland</option><option>Fyn</option><option>Sjælland</option><option>Falster</option><option>Lolland</option><option>Møn</option><option>Bornholm</option><option>Langeland</option><option>Ærø</option><option>Samsø</option></select></div></div>
+      <div id="port-station-home"><div id="port-station-controls">
+        <div class="map-controls port-station-options">
           <button type="button" class="button compact" id="port-stations-toggle" aria-pressed="false">DMI-målestationer</button>
           <label id="port-stations-history-label" class="small" hidden><input type="checkbox" id="port-stations-history"> Vis også historiske stationer</label>
-          <label id="port-stations-wind-label" class="small" hidden><input type="checkbox" id="port-stations-wind"> Kun vindmålestationer</label>
+          <label id="port-stations-wind-label" class="small" hidden><input type="checkbox" id="port-stations-wind" checked> Kun vindmålestationer</label>
           <button type="button" class="button compact" id="port-stations-retry" hidden>Hent igen</button>
         </div>
         <p id="port-stations-status" class="small" role="status" hidden></p>
+      </div></div>
+      <div class="stage4-port-tabs" role="group" aria-label="Visning"><button type="button" id="port-show-list" class="button" aria-pressed="false" data-en="List">Liste</button><button type="button" id="port-show-map" class="button" aria-pressed="true" data-en="Map">Kort</button></div>
+    </div>
+    <div class="ports-layout" id="ports-layout" data-pane="map">
+      <div class="panel stage4-port-list-panel" id="port-list-panel">
+        <p id="port-list-count" class="result-count"></p><button type="button" id="restore-recent" class="button compact" hidden>Vis skjulte ruteforslag igen</button><div id="port-list" class="ports-list"></div>
+      </div>
+      <div class="panel stage4-port-map-panel" id="port-map-column"><div id="port-map-home"><div id="port-map-panel"><div class="panel-top"><h2 id="port-map-title">Danmark</h2><span class="small" id="port-map-selected"></span></div>
+        <div class="stage4-port-selection"><p class="small" id="port-map-detail" hidden></p><div class="buttons" id="port-selection-actions" hidden><button type="button" class="button" id="port-edit-selected" data-en="Edit place">Redigér sted</button><button type="button" class="button primary" id="port-use-existing" hidden>Brug dette sted på turen</button></div></div><canvas id="port-map" class="port-map" width="840" height="520" aria-label="Danmarkskort med steder og DMI-målestationer. Vælg et resultat på listen for at se positionen."></canvas>
+        <div class="map-controls stage4-map-navigation"><button type="button" class="button compact" id="port-zoom-in" aria-label="Zoom ind">＋</button><button type="button" class="button compact" id="port-zoom-out" aria-label="Zoom ud">−</button><button type="button" class="button compact" id="port-map-reset">Hele Danmark</button></div><div class="map-controls stage4-map-actions"><button type="button" class="button compact" id="port-map-position">Min position</button><button type="button" class="button compact" id="port-map-layer" aria-pressed="false">Detaljekort</button><button type="button" class="button compact" id="port-map-pick">Vælg position på kort</button><button type="button" class="button compact" id="port-map-expand" aria-haspopup="dialog">Fuld skærm</button></div>
+        <p class="small" id="port-map-gps-status" role="status" hidden></p><p class="small" id="port-map-status">Træk med to fingre for at flytte kortet, eller knib for at zoome. Brug søkort til navigation.</p>
         <div id="port-stations-detail" class="small" aria-live="polite" hidden></div>
         <p class="small" id="port-map-attribution" hidden>© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap-bidragydere</a>. Detaljekortet kræver internet.</p>
         </div></div>
         <dialog id="port-map-dialog" aria-labelledby="port-map-title"><button type="button" class="button compact" id="port-map-close">Luk fuld skærm</button></dialog>
-        <div class="ports-editor"><h2 id="port-editor-title">Opret sted</h2>
+        <div class="ports-editor" id="port-editor" hidden><h2 id="port-editor-title" tabindex="-1">Opret sted</h2>
           <form id="port-edit-form"><div class="form-grid">
             <div class="field"><label for="port-edit-name">Stedets navn *</label><input id="port-edit-name" required maxlength="160" placeholder="Fx Holbæk Marina"></div>
             <div class="field"><label for="port-edit-area">Område</label><input id="port-edit-area" maxlength="120" placeholder="Fx Isefjord"></div>
@@ -355,10 +358,14 @@
               <div class="field"><label for="port-lon-decimal">Længdegrad (Ø)</label><input id="port-lon-decimal" inputmode="decimal" pattern="[0-9]{1,2}([.,][0-9]+)?" placeholder="11,75955" disabled></div>
               <p class="help full">Brug komma eller punktum som decimaltegn.</p>
             </div>
-          </div><div class="buttons"><button type="submit" class="button" id="port-save" disabled>Gem sted</button><button type="button" class="button" id="port-cancel">Annuller</button><button type="button" class="button" id="port-use-existing" hidden>Brug dette sted på turen</button><button type="button" class="button" id="port-hide" hidden>Skjul sted</button><button type="button" class="button danger" id="port-delete" hidden>Slet eget sted</button><button type="button" class="button" id="port-restore" hidden>Gendan original</button></div></form>
-          <p id="port-saved" class="port-hint" data-kind="ok" role="status" hidden></p><p id="port-error" class="form-error" role="alert" hidden></p><p class="help">Havneændringer bruges ved nye opslag og gemmes i sikkerhedskopien. Tidligere sejladser og deres gemte koordinater ændres ikke. Skjulte havne kan gendannes.</p>
-        </div>
+          </div><div class="buttons"><button type="button" class="button" id="port-cancel">Annuller</button><button type="submit" class="button primary" id="port-save" disabled>Gem sted</button><button type="button" class="button" id="port-hide" hidden>Skjul sted</button><button type="button" class="button danger" id="port-delete" hidden>Slet eget sted</button><button type="button" class="button" id="port-restore" hidden>Gendan original</button></div></form>
+          <details class="info-box"><summary data-en="About changes to places">Om ændringer af steder</summary><p class="help">Havneændringer bruges ved nye opslag og gemmes i sikkerhedskopien. Tidligere sejladser og deres gemte koordinater ændres ikke. Skjulte havne kan gendannes.</p></details>
+        </div><p id="port-saved" class="port-hint" data-kind="ok" role="status" hidden></p><p id="port-error" class="form-error" role="alert" hidden></p>
       </div>
+    </div>
+    <div class="panel port-buoy-map" id="port-buoy-map">
+      <div><h2>Turbøjer</h2><p class="small">Google My Maps åbner i en ny fane og kræver internet.</p></div>
+      <a class="button" href="https://www.google.com/maps/d/embed?mid=1un4l3A30cF-To-LfJ-rQFxKTzm4&amp;ehbc=2E312F" target="_blank" rel="noopener noreferrer">Åbn turbøjekort ↗</a>
     </div>
     <details class="info-box full"><summary>Havne og steder</summary><p class="help full">Havneopslag fungerer offline. Grundregistret omfatter danske havne, men ikke alle lystbådehavne. Tilføj også turbøjer, ankerpladser og andre steder, hvis du kender koordinaterne. Søg på Isefjord for at finde havne og steder i fjordområdet. Områdebetegnelsen er til søgning, ikke navigation. Koordinater er omtrentlige og kun beregnet til vejropslag. Søg på en landsdel eller ø; nærliggende øer kan være grupperet med deres landsdel. GPS bruges til stedforslag. Vælger du at gemme en GPS-position som sted, gemmes koordinaterne i registret. Kilde: <a href="https://www.geonames.org/" target="_blank" rel="noopener noreferrer">GeoNames</a> (<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">CC BY 4.0</a>) og lokalt supplerede havneoplysninger.</p></details>
   </section>
@@ -797,7 +804,7 @@
     </article>
     <article class="panel guide-card" id="about-updates">
       <h2 class="guide-icon-heading"><span class="guide-icon" aria-hidden="true">↻︎</span>Appopdateringer</h2>
-      <dl class="release-info"><div><dt  data-en="Installed version">Installeret version</dt><dd id="update-installed">3.9.49</dd></div><div><dt  data-en="Latest available version">Seneste tilgængelige version</dt><dd id="update-latest">Søg efter opdatering</dd></div><div><dt  data-en="Release date">Udgivelsesdato</dt><dd id="update-release-date">29.12.2026</dd></div></dl><button type="button" class="button" id="app-update-check">Søg efter opdatering</button>
+      <dl class="release-info"><div><dt  data-en="Installed version">Installeret version</dt><dd id="update-installed">3.9.50</dd></div><div><dt  data-en="Latest available version">Seneste tilgængelige version</dt><dd id="update-latest">Søg efter opdatering</dd></div><div><dt  data-en="Release date">Udgivelsesdato</dt><dd id="update-release-date">29.12.2026</dd></div></dl><button type="button" class="button" id="app-update-check">Søg efter opdatering</button>
       <button type="button" class="button primary" id="app-update-apply" hidden>Opdatér nu</button>
       <p class="small" id="app-update-status" role="status" hidden></p>
     </article>
@@ -1162,22 +1169,22 @@ service cloud.firestore {
   <form method="dialog" class="modal-foot"><button type="submit" class="button primary" autofocus>OK</button></form>
 </dialog>
 <dialog class="app-dialog" id="settings-unsaved-dialog" aria-labelledby="settings-unsaved-title"><div class="modal-head"><h2 id="settings-unsaved-title" data-en="Unsaved settings">Ikke-gemte indstillinger</h2></div><div class="modal-body settings-unsaved-body"><p data-en="You have changed one or more settings. Would you like to save them before leaving?">Du har ændret en eller flere indstillinger. Vil du gemme dem, inden du forlader siden?</p></div><div class="modal-foot settings-unsaved-actions"><button type="button" class="button primary" id="settings-save-leave" data-en="Save and continue">Gem og fortsæt</button><button type="button" class="button" id="settings-discard-leave" data-en="Continue without saving">Fortsæt uden at gemme</button><button type="button" class="button" id="settings-stay" data-en="Stay in settings">Bliv i Indstillinger</button></div></dialog>
-<script src="./grace-preferences.js?v=20261229-025"></script>
-<script id="vessel-identity" src="./vessel-identity.js?v=20261229-025"></script>
-<script id="grace-core" src="./grace-core.js?v=20261229-025"></script>
-<script id="grace-dmi" src="./grace-dmi.js?v=20261229-025"></script>
-<script id="grace-ports" src="./grace-ports.js?v=20261229-025"></script>
-<script src="./grace-storage.js?v=20261229-025"></script>
-<script src="./grace-map-data.js?v=20261229-025"></script>
-<script src="./grace-gpx.js?v=20261229-025"></script>
-<script src="./grace-local-work.js?v=20261229-025"></script>
-<script src="./grace-insights.js?v=20261229-025"></script>
-<script src="./grace-maintenance.js?v=20261229-025"></script>
-<script src="./grace-primary.js?v=20261229-025"></script>
-<script id="grace-app" src="./grace-app.js?v=20261229-025"></script>
-<script id="grace-trim" src="./grace-trim.js?v=20261229-025"></script>
-<script id="grace-calendar" src="./grace-calendar.js?v=20261229-025"></script>
-<script src="./webapp.js?v=20261229-025" defer></script>
-<script type="module" src="./trip-sync.mjs?v=20261229-025"></script>
+<script src="./grace-preferences.js?v=20261229-026"></script>
+<script id="vessel-identity" src="./vessel-identity.js?v=20261229-026"></script>
+<script id="grace-core" src="./grace-core.js?v=20261229-026"></script>
+<script id="grace-dmi" src="./grace-dmi.js?v=20261229-026"></script>
+<script id="grace-ports" src="./grace-ports.js?v=20261229-026"></script>
+<script src="./grace-storage.js?v=20261229-026"></script>
+<script src="./grace-map-data.js?v=20261229-026"></script>
+<script src="./grace-gpx.js?v=20261229-026"></script>
+<script src="./grace-local-work.js?v=20261229-026"></script>
+<script src="./grace-insights.js?v=20261229-026"></script>
+<script src="./grace-maintenance.js?v=20261229-026"></script>
+<script src="./grace-primary.js?v=20261229-026"></script>
+<script id="grace-app" src="./grace-app.js?v=20261229-026"></script>
+<script id="grace-trim" src="./grace-trim.js?v=20261229-026"></script>
+<script id="grace-calendar" src="./grace-calendar.js?v=20261229-026"></script>
+<script src="./webapp.js?v=20261229-026" defer></script>
+<script type="module" src="./trip-sync.mjs?v=20261229-026"></script>
 </body>
 </html>

@@ -267,7 +267,7 @@ const eventually=async (fn,msg,timeout=20000)=>{
       const times=[];for(let i=0;i<9;i++){let start=performance.now();search.dispatchEvent(new Event("input",{bubbles:true}));await Promise.resolve();document.body.offsetHeight;const elapsed=performance.now()-start;if(i>1)times.push(elapsed);}
       times.sort((a,b)=>a-b);results.renderLogMs=times.map(v=>+v.toFixed(1));results.medianMs=+times[Math.floor(times.length/2)].toFixed(1);
       results.records=document.querySelectorAll("#trip-rows>tr").length;
-      GracePreferences.apply({language:'en',display:'night'},{save:false});navigate('notes');document.querySelector('#filter-note-log').click();await Promise.resolve();
+      GracePreferences.apply({language:'en',display:'night'},{save:false});navigate('notes');results.noteDefaults=[document.querySelector('#filter-note-log').checked,document.querySelector('#filter-note-tech').checked];document.querySelector('#filter-note-log').click();await Promise.resolve();
       results.userNote=document.querySelector('.note-body')?.textContent;
       navigate('crew');await Promise.resolve();results.crewNames=[...document.querySelectorAll('.crew-row strong')].map(e=>e.textContent);
       const checks=[];
@@ -298,6 +298,106 @@ const eventually=async (fn,msg,timeout=20000)=>{
   await evaluate('window.dispatchEvent(new Event("beforeprint"))');
   assert.equal(await evaluate('document.querySelectorAll("#print-details article").length'),48,'Printing must still show all matching voyages');
   await evaluate('window.dispatchEvent(new Event("afterprint"))');}
+  // Stage 4: real operations on the synthetic quality logbook. The profile is
+  // temporary; production logbook data is not used.
+  const stage4Navigate=async v=>{await evaluate(`document.querySelector('nav [data-view=${v}]').click()`);await eventually(()=>evaluate(`!document.querySelector('#view-${v}').hidden`),'Stage 4 view '+v);};
+  const stage4Read=()=>evaluate(`(async()=>JSON.parse((await GracePrimary.create(indexedDB).read()).raw))()`);
+  const stage4Input=(id,value)=>evaluate(`(()=>{const e=document.getElementById(${JSON.stringify(id)});e.value=${JSON.stringify(value)};e.dispatchEvent(new Event('input',{bubbles:true}));})()`);
+  const stage4Click=id=>evaluate(`document.getElementById(${JSON.stringify(id)}).click()`);
+  const stage4LongNote='Testnotat · '+('En meget lang teknisk observation om motor, filter og vedligeholdelse. '.repeat(12))+'Søgeord-unik-slutning';
+  const stage4Crew='Testperson med usædvanligt langt navn og mange dele i besætningen';
+  const stage4Place='Testhavn med usædvanligt langt navn og et alternativt stednavn';
+  await call('Emulation.setDeviceMetricsOverride',{width:390,height:844,deviceScaleFactor:1,mobile:true});
+  await stage4Navigate('notes');
+  assert.deepEqual(quality.noteDefaults,[false,true],'Default note filter is preserved');
+  await evaluate(`if(document.querySelector('#filter-note-log').checked)document.querySelector('#filter-note-log').click()`);
+  await stage4Click('standalone-note-add');assert.ok(await evaluate(`document.querySelector('#standalone-note-panel').open`));
+  await stage4Input('standalone-note-text',stage4LongNote);await stage4Click('standalone-note-followup');
+  await evaluate(`document.querySelector('#standalone-note-form').requestSubmit()`);
+  await eventually(async()=>{const d=await stage4Read();return d.standaloneNotes?.some(n=>n.text===stage4LongNote&&n.followUp);},'Save long standalone note');
+  await eventually(()=>evaluate(`!document.querySelector('#standalone-note-panel').open&&!!document.querySelector('#notes-list .stage4-note-details')`),'Saved note is visible');
+  assert.ok(await evaluate(`(()=>{const d=document.querySelector('#notes-list .stage4-note-details'),p=d.previousElementSibling;return !d.open&&p.textContent.length<d.querySelector('.note-body').textContent.length;})()`),'Long note shows a short preview');
+  await evaluate(`document.querySelector('#notes-list .stage4-note-details summary').click()`);
+  assert.ok(await evaluate(`document.querySelector('#notes-list .stage4-note-details').open&&getComputedStyle(document.querySelector('.stage4-note-preview')).display==='none'`),'Full text is readable without duplicate preview');
+  await stage4Input('notes-search','Søgeord-unik-slutning');
+  assert.equal(await evaluate(`document.querySelectorAll('#notes-list article').length`),1,'Search includes hidden end of long note');
+  await evaluate(`document.querySelector('#notes-list [data-action=note-edit]').click()`);
+  assert.equal(await evaluate(`document.querySelector('#standalone-note-text').value`),stage4LongNote);
+  await stage4Input('standalone-note-text',stage4LongNote+' Redigeret.');await evaluate(`document.querySelector('#standalone-note-form').requestSubmit()`);
+  await eventually(async()=>{const d=await stage4Read();return d.standaloneNotes?.some(n=>n.text===stage4LongNote+' Redigeret.');},'Edit long standalone note');
+  await eventually(()=>evaluate(`!document.querySelector('#standalone-note-panel').open&&!!document.querySelector('#notes-list [data-action=standalone-followup]')`),'Updated note is visible');
+  await evaluate(`document.querySelector('#notes-list [data-action=standalone-followup]').click()`);
+  await eventually(async()=>{const d=await stage4Read();return d.standaloneNotes?.some(n=>n.text===stage4LongNote+' Redigeret.'&&!n.followUp);},'Finish note follow-up');
+  await stage4Click('filter-note-followup');assert.equal(await evaluate(`document.querySelectorAll('#notes-list article').length`),0);await stage4Click('filter-note-followup');
+  await stage4Navigate('crew');assert.ok(await evaluate(`!document.querySelector('#roster-editor').open`));
+  await stage4Click('roster-add');await stage4Input('roster-name',stage4Crew);await evaluate(`document.querySelector('#roster-form').requestSubmit()`);
+  await eventually(async()=>{const d=await stage4Read();return d.crewNames.includes(stage4Crew);},'Save long crew name');
+  await eventually(()=>evaluate(`!document.querySelector('#roster-editor').open&&[...document.querySelectorAll('.stage4-crew-person strong')].some(e=>e.textContent===${JSON.stringify(stage4Crew)})`),'New crew card visible');
+  await evaluate(`(()=>{const e=document.querySelector('#crew-sort');e.value='name';e.dispatchEvent(new Event('change',{bubbles:true}));})()`);
+  await evaluate(`([...document.querySelectorAll('.crew-row')].find(e=>e.querySelector('.stage4-crew-person').textContent===${JSON.stringify(stage4Crew)})).querySelector('button').click()`);
+  assert.equal(await evaluate(`document.querySelector('#roster-name').value`),stage4Crew);await stage4Input('roster-name',stage4Crew+' X');await evaluate(`document.querySelector('#roster-form').requestSubmit()`);
+  await eventually(async()=>{const d=await stage4Read();return d.crewNames.includes(stage4Crew+' X');},'Edit crew name');
+  await eventually(()=>evaluate(`!document.querySelector('#roster-editor').open`),'Crew edit dialog closed');
+  await stage4Navigate('ports');await stage4Click('port-new');assert.ok(await evaluate(`!document.querySelector('#port-editor').hidden`),'New place opens editor');
+  await stage4Input('port-edit-name',stage4Place);await stage4Input('port-edit-aliases','Testalias-unik');
+  await evaluate(`if(document.querySelector('#port-decimal-fields').hidden)document.querySelector('#port-coordinate-switch').click()`);
+  await stage4Input('port-lat-decimal','55,72');await stage4Input('port-lon-decimal','11,76');await evaluate(`document.querySelector('#port-edit-form').requestSubmit()`);
+  await eventually(async()=>{const d=await stage4Read();return d.portChanges?.some(p=>p.name===stage4Place&&p.lat===55.72&&p.lon===11.76);},'Save place and exact coordinates');
+  await eventually(()=>evaluate(`document.querySelector('#port-editor').hidden&&!document.querySelector('#port-saved').hidden`),'Saved place hides editor and shows confirmation');
+  await stage4Input('port-search','Testalias-unik');assert.equal(await evaluate(`document.querySelectorAll('#port-list .port-record').length`),1);
+  assert.equal(await evaluate(`document.querySelector('#ports-layout').dataset.pane`),'list');
+  await evaluate(`document.querySelector('#port-list .port-record').click()`);
+  assert.ok(await evaluate(`document.querySelector('#ports-layout').dataset.pane==='map'&&document.querySelector('#port-editor').hidden&&!document.querySelector('#port-selection-actions').hidden`),'Select place reveals map without editor');
+  await stage4Click('port-edit-selected');await stage4Input('port-edit-area','Isefjord');await evaluate(`document.querySelector('#port-edit-form').requestSubmit()`);
+  await eventually(async()=>{const d=await stage4Read();return d.portChanges?.some(p=>p.name===stage4Place&&p.area==='Isefjord');},'Edit saved place');
+  await eventually(()=>evaluate(`document.querySelector('#port-editor').hidden`),'Place editor closes after change');
+  // 3 pages, 7 emulated screens, 3 display modes. The map and list are tested
+  // separately wherever the screen uses tabs, including the actual editor.
+  const stage4Failures=[];
+  for(const [width,height,mobile] of [[320,740,true],[390,844,true],[844,390,true],[768,1024,true],[1024,768,true],[1440,900,false],[1920,1080,false]]){
+   await call('Emulation.setDeviceMetricsOverride',{width,height,deviceScaleFactor:1,mobile});
+   const check=await evaluate(`(async()=>{
+    const result=[],old=GracePreferences.get(),go=v=>document.querySelector('nav [data-view='+v+']').click(),frame=()=>new Promise(r=>requestAnimationFrame(r));
+    const visible=e=>e.getClientRects().length&&getComputedStyle(e).visibility!=='hidden';
+    const examine=(v,mode,which,root)=>{const w=document.documentElement.clientWidth,sw=document.documentElement.scrollWidth;const selectors='button:not([disabled]),a.button,input:not([type=hidden],[type=checkbox],[type=radio],[disabled]),select:not([disabled]),summary,label:has(>input[type=checkbox])';
+     const targets=[...root.querySelectorAll(selectors)].filter(visible);const small=targets.filter(e=>{const r=e.getBoundingClientRect();return r.width<43||r.height<43;}).map(e=>({id:e.id,cls:String(e.className),text:e.textContent.trim().slice(0,40),w:Math.round(e.getBoundingClientRect().width),h:Math.round(e.getBoundingClientRect().height)}));
+     const out=targets.filter(e=>{const r=e.getBoundingClientRect();return r.left<-2||r.right>w+2;}).map(e=>e.id||e.className);
+     if(sw>w+2||small.length||out.length)result.push({v,mode,which,w,sw,small,out});};
+    for(const mode of ['normal','contrast','night']){GracePreferences.apply({language:'da',display:mode},{save:false});
+     for(const v of ['notes','crew','ports']){go(v);await frame();const root=document.querySelector('#view-'+v);
+      if(v==='ports'){for(const pane of ['list','map']){document.querySelector('#port-show-'+pane).click();await frame();examine(v,mode,pane,root);}document.querySelector('#port-new').click();await frame();examine(v,mode,'editor',root);document.querySelector('#port-cancel').click();}
+      else{examine(v,mode,'page',root);document.querySelector(v==='notes'?'#standalone-note-add':'#roster-add').click();await frame();const d=document.querySelector(v==='notes'?'#standalone-note-panel':'#roster-editor');examine(v,mode,'dialog',d);d.querySelector('.close').click();}
+     }
+    }
+    GracePreferences.apply(old,{save:false});return result;
+   })()`);
+   stage4Failures.push(...check.map(c=>({...c,width,height})));
+  }
+  for(const f of stage4Failures)console.log('STAGE4 layout '+JSON.stringify(f));
+  assert.equal(stage4Failures.length,0,'Stage 4 layout and touch targets');
+  await call('Emulation.setDeviceMetricsOverride',{width:390,height:844,deviceScaleFactor:1,mobile:true});
+  await stage4Navigate('ports');await stage4Click('port-show-map');
+  const palettes=await evaluate(`(async()=>{const old=GracePreferences.get(),data=[];for(const display of ['normal','contrast','night']){GracePreferences.apply({language:'da',display},{save:false});await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));const c=document.querySelector('#port-map');data.push([...c.getContext('2d').getImageData(3,3,1,1).data]);}GracePreferences.apply(old,{save:false});return data;})()`);
+  assert.notDeepEqual(palettes[0],palettes[2]);assert.ok(palettes[2].slice(0,3).every(n=>n<80),'Night map background is actually dark, not merely a dark frame');
+  await stage4Click('port-map-expand');await eventually(()=>evaluate(`document.querySelector('#port-map-dialog').open&&document.querySelector('#port-map-dialog #port-station-controls')!==null`),'Full screen map retains station controls');
+  for(const [width,height] of [[390,844],[844,390],[768,1024],[1024,768]]){await call('Emulation.setDeviceMetricsOverride',{width,height,deviceScaleFactor:1,mobile:true});const g=await evaluate(`(()=>{const d=document.querySelector('#port-map-dialog'),c=document.querySelector('#port-map'),r=c.getBoundingClientRect();return {width:r.width,height:r.height,fit:d.scrollWidth<=d.clientWidth+2&&r.right<=document.documentElement.clientWidth+2};})()`);assert.ok(g.width>100&&g.height>=140&&g.fit,JSON.stringify({width,height,g}));}
+  await stage4Click('port-map-close');await eventually(()=>evaluate(`document.querySelector('#port-station-home #port-station-controls')!==null&&!document.querySelector('#port-map-dialog').open`),'Full screen map returns shared controls');
+  await stage4Navigate('notes');await evaluate(`GracePreferences.apply({language:'en',display:'normal'},{save:false})`);await eventually(()=>evaluate(`document.querySelector('.stage4-open-note')?.textContent==='Read full note'`),'English note preview');
+  await stage4Navigate('crew');await eventually(()=>evaluate(`document.querySelector('.stage4-crew-metrics .small')?.textContent==='Completed voyages'`),'English crew statistics');
+  await stage4Navigate('ports');await eventually(()=>evaluate(`document.querySelector('#port-show-list').textContent==='List'`),'English map tabs');
+  await evaluate(`GracePreferences.apply({language:'da',display:'normal'},{save:false})`);
+  // Deletion is confirmed and operates on the isolated fixture only.
+  await evaluate(`window.stage4Confirm=window.confirm;window.confirm=()=>true`);
+  await stage4Input('port-search','Testalias-unik');await evaluate(`document.querySelector('#port-list .port-record').click()`);await stage4Click('port-edit-selected');await stage4Click('port-delete');
+  await eventually(async()=>{const d=await stage4Read();return !d.portChanges?.some(p=>p.name===stage4Place);},'Delete unused custom place');
+  await stage4Navigate('crew');await evaluate(`([...document.querySelectorAll('.crew-row')].find(e=>e.querySelector('.stage4-crew-person').textContent===${JSON.stringify(stage4Crew+' X')})).querySelector('.stage4-crew-remove').click()`);
+  await eventually(async()=>{const d=await stage4Read();return !d.crewNames.includes(stage4Crew+' X');},'Remove only added crew member');
+  await stage4Navigate('notes');await evaluate(`document.querySelector('#notes-list [data-action=note-delete]').click()`);
+  await eventually(async()=>{const d=await stage4Read();return !d.standaloneNotes?.some(n=>n.text===stage4LongNote+' Redigeret.');},'Delete only added standalone note');
+  await evaluate(`window.confirm=window.stage4Confirm;delete window.stage4Confirm`);
+  const stage4Final=await stage4Read();assert.equal(stage4Final.entries.length,48);assert.ok(stage4Final.entries.every(e=>e.crew==='Testperson'&&e.notes==='Vind'));assert.deepEqual(stage4Final.crewNames,['Testperson','Vind']);
+  await call('Emulation.clearDeviceMetricsOverride');
+  console.log('PASS Stage 4: note preview/search/add/edit/follow-up/delete, crew add/sort/edit/remove, custom harbour coordinates and search, map/list/editor/fullscreen, seven device sizes, all display modes, English labels and unchanged historic voyages');
   // Dedicated origin with a normally migrated test logbook, including observed and forecast wind.
   await new Promise(resolve=>drillServer.listen(0,'127.0.0.1',resolve));
   const fixture=(id,date,mean,forecast)=>{
@@ -1136,8 +1236,11 @@ const eventually=async (fn,msg,timeout=20000)=>{
   const stationCount=()=>evaluate('parseInt(document.querySelector("#port-stations-status").textContent,10)');
   const stationSearch=async text=>evaluate(`(()=>{const q=document.querySelector('#port-search');q.value=${JSON.stringify(text)};q.dispatchEvent(new Event('input',{bubbles:true}));return {count:parseInt(document.querySelector('#port-list-count').textContent,10),text:document.querySelector('#port-list').textContent};})()`);
   assert.ok(await evaluate('!document.querySelector("#port-stations-history").checked'),'Historical stations must be disabled initially');
+  assert.ok(await evaluate('document.querySelector("#port-stations-wind").checked'),'Only wind stations must be enabled initially');
+  const defaultWindPositions=await stationCount();assert.ok(defaultWindPositions>0);
+  await evaluate('document.querySelector("#port-stations-wind").click()');
   const activePositions=await stationCount();
-  assert.ok(activePositions>0);
+  assert.ok(activePositions>defaultWindPositions);
   await evaluate('document.querySelector("#port-stations-history").click()');
   const allPositions=await stationCount();
   assert.ok(allPositions>1000&&allPositions>activePositions);

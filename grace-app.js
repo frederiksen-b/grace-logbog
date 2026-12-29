@@ -1043,15 +1043,22 @@ function renderNotes(){
   else{const n=item.note;text.append(el('div','note-kind',kind.label),el('h3','',dformat(n.date)),el('p','small','Selvstændigt notat'));buttons.append(buildButton('Redigér','note-edit',n.id),buildButton('Slet','note-delete',n.id,'button danger compact'));}
   if(item.followUp)text.append(el('div','note-followup-status','Til opfølgning'));
   const follow=buildButton(item.followUp?'Afslut opfølgning':'Følg op senere',item.trip?'trip-followup':'standalone-followup',(item.trip??item.note).id,'button compact'+(item.followUp?' followup-action':''));follow.dataset.noteType=item.type;buttons.append(follow);
-  head.append(text,buttons);card.append(head,el('div','note-body',item.content));parent.append(card);
+  head.append(text);card.append(head);
+  const lines=item.content.split('\n'),preview=Array.from(lines.slice(0,4).join('\n')).slice(0,320).join('');
+  if(preview.length<item.content.length){
+   const body=el('div','stage4-note-content'),short=el('div','note-body stage4-note-preview',preview+'…'),detail=el('details','stage4-note-details'),summary=el('summary');
+   summary.append(bilingualElement('span','stage4-open-note','Vis hele notatet','Read full note'),bilingualElement('span','stage4-close-note','Vis mindre','Show less'));
+   detail.append(summary,el('div','note-body',item.content));body.append(short,detail);card.append(body);
+  }else card.append(el('div','note-body',item.content));
+  buttons.classList.add('stage4-note-actions');card.append(buttons);parent.append(card);
  }
  $('notes-count').textContent=records.length+' '+(records.length===1?'registrering':'registreringer');$('notes-empty').hidden=records.length!==0;$('notes-empty').textContent=onlyFollowUp?'Ingen notater til opfølgning matcher filtrene.':'Ingen notater eller tekniske observationer matcher.';
 }
 function standaloneNoteError(msg){$('standalone-note-error').textContent=msg;$('standalone-note-error').hidden=!msg;}
 function openStandaloneNote(note=null){
- standaloneEditing=note?.id??null;$('standalone-note-heading').textContent=note?'Redigér notat':'Nyt notat';$('standalone-note-date').value=note?.date??nowLocal().slice(0,10);$('standalone-note-type').value=note?.type??'maintenance';$('standalone-note-text').value=note?.text??'';$('standalone-note-followup').checked=note?.followUp===true;standaloneNoteError('');$('standalone-note-panel').hidden=false;const editor=$('standalone-note-text');editor.focus({preventScroll:true});editor.scrollIntoView({block:'center',behavior:'smooth'});
+ standaloneEditing=note?.id??null;$('standalone-note-heading').textContent=note?'Redigér notat':'Nyt notat';$('standalone-note-date').value=note?.date??nowLocal().slice(0,10);$('standalone-note-type').value=note?.type??'maintenance';$('standalone-note-text').value=note?.text??'';$('standalone-note-followup').checked=note?.followUp===true;standaloneNoteError('');const dialog=$('standalone-note-panel');if(!dialog.open)dialog.showModal();$('standalone-note-heading').focus({preventScroll:true});
 }
-function closeStandaloneNote(){standaloneEditing=null;$('standalone-note-panel').hidden=true;standaloneNoteError('');}
+function closeStandaloneNote(){standaloneEditing=null;if($('standalone-note-panel').open)$('standalone-note-panel').close();standaloneNoteError('');}
 async function saveStandaloneNote(event){
  event.preventDefault();
  try{
@@ -1969,6 +1976,20 @@ function renderData(){ if($('trip-revision-details').open)renderTripRevisionList
 
 let pendingPortField=null;
 let portSelected=null,portPicking=false,portView={lat:55.8,lon:11.85,zoom:1},portPins=[];
+let portRecordsLimit=40;
+function stage4PortPane(pane,{scroll=false}={}){
+ $('ports-layout').dataset.pane=pane;$('port-show-list').setAttribute('aria-pressed',String(pane==='list'));$('port-show-map').setAttribute('aria-pressed',String(pane==='map'));
+ if(pane==='map')queuePortMap();
+ if(scroll&&$('port-show-map').getClientRects().length)$('port-search-panel').scrollIntoView({block:'start',behavior:'instant'});
+}
+function stage4ShowPortEditor({scroll=true}={}){
+ $('port-editor').hidden=false;stage4PortPane('map');
+ if($('port-map-dialog').open)$('port-map-dialog').close();
+ if(scroll)requestAnimationFrame(()=>{if(view==='ports'&&!$('port-editor').hidden){$('port-editor-title').focus({preventScroll:true});$('port-editor').scrollIntoView({block:'start',behavior:'instant'});}});
+}
+$('port-show-list').addEventListener('click',()=>stage4PortPane('list'));
+$('port-show-map').addEventListener('click',()=>stage4PortPane('map'));
+$('port-edit-selected').addEventListener('click',()=>stage4ShowPortEditor());
 function portError(msg){$('port-error').textContent=msg;$('port-error').hidden=!msg;}
 function markPortEdited(){
  $('port-saved').hidden=true;
@@ -2180,7 +2201,14 @@ function drawPortDetails(context,canvas,projection){
  const firstY=Math.max(0,Math.floor(-originY/size)),lastY=Math.min(count-1,Math.floor((canvas.height-originY-1)/size));
  for(let x=firstX;x<=lastX;x++)for(let y=firstY;y<=lastY;y++){
   const tile=requestPortTile(z,x,y);
-  if(tile.ready)context.drawImage(tile.image,Math.round(originX+x*size),Math.round(originY+y*size),Math.ceil(size),Math.ceil(size));
+  if(tile.ready){
+   const left=Math.round(originX+x*size),top=Math.round(originY+y*size),edge=Math.ceil(size),display=document.documentElement.dataset.display;
+   context.save();const supportsFilter='filter' in context;
+   if(supportsFilter)context.filter=getComputedStyle(document.documentElement).getPropertyValue('--port-map-tile-filter').trim()||'none';
+   context.drawImage(tile.image,left,top,edge,edge);
+   if(!supportsFilter&&display==='night'){context.fillStyle='rgba(29,17,13,.68)';context.fillRect(left,top,edge,edge);}
+   context.restore();
+  }
  }
 }
 const portStationSources={metObs:'Vejrobservationer',climateData:'Klimadata',oceanObs:'Havobservationer'};
@@ -2320,7 +2348,7 @@ function renderPortStationList(parent){
   const sources=[...new Set([...group.entries.values()].map(entry=>portStationSources[entry.source]))];
   button.append(el('strong','',(group.active?'◆ ':'◇ ')+group.label),el('small','port-record-position',portCoordinatesText(group)),
    el('small','',sources.join(' · ')));
-  button.addEventListener('click',()=>showPortStation(key,true));parent.append(button);
+  button.addEventListener('click',()=>{stage4PortPane('map',{scroll:true});showPortStation(key,true);});parent.append(button);
  }
  if(stations.length>portStationListLimit){
   const more=el('button','button compact','Vis flere målestationer');more.type='button';
@@ -2341,21 +2369,22 @@ function drawPortMap(list=shownPorts){
  if(canvas.width!==width)canvas.width=width;
  if(canvas.height!==height)canvas.height=height;
  const projection=portProjection(canvas),{x,y}=projection,w=canvas.width,h=canvas.height;
- c.clearRect(0,0,w,h);c.fillStyle='#dceef2';c.fillRect(0,0,w,h);
- c.strokeStyle='#c1d9df';c.lineWidth=1;
+ const theme=getComputedStyle(document.documentElement),color=name=>theme.getPropertyValue('--port-map-'+name).trim();
+ c.clearRect(0,0,w,h);c.fillStyle=color('water');c.fillRect(0,0,w,h);
+ c.strokeStyle=color('grid');c.lineWidth=1;
  for(let a=7;a<=17;a++){c.beginPath();c.moveTo(x(a),0);c.lineTo(x(a),h);c.stroke();}
  for(let a=53;a<=59;a++){c.beginPath();c.moveTo(0,y(a));c.lineTo(w,y(a));c.stroke();}
- c.fillStyle='#f6f3e7';c.strokeStyle='#a9b5ae';c.lineWidth=.85;
+ c.fillStyle=color('land');c.strokeStyle=color('coast');c.lineWidth=.85;
  for(const poly of DenmarkLand){
   c.beginPath();for(const ring of poly){if(!ring.length)continue;c.moveTo(x(ring[0][0]),y(ring[0][1]));for(const p of ring.slice(1))c.lineTo(x(p[0]),y(p[1]));c.closePath();}
   c.fill('evenodd');c.stroke();
  }
- c.font='13px system-ui';c.fillStyle='#546e75';c.textAlign='left';
+ c.font='13px system-ui';c.fillStyle=color('label');c.textAlign='left';
  for(const [name,lat,lon] of [['JYLLAND',56.25,9.25],['FYN',55.28,10.25],['SJÆLLAND',55.53,11.75],['BORNHOLM',55.05,14.95],['KATTEGAT',56.7,11.8]]){c.fillText(name,x(lon),y(lat));}
  drawPortDetails(c,canvas,projection);
  portPins=list.filter(p=>Number.isFinite(p.lat)&&Number.isFinite(p.lon)).map(p=>({p,x:x(p.lon),y:y(p.lat)})).filter(a=>a.x>=0&&a.x<=w&&a.y>=0&&a.y<=h);
- for(const a of portPins){if(String(a.p.id)===portSelected)continue;c.beginPath();c.arc(a.x,a.y,3.8,0,Math.PI*2);c.fillStyle=a.p.deleted?'#8f999b':a.p.edited?'#d18b25':'#176a82';c.fill();c.strokeStyle='#fff';c.lineWidth=.7;c.stroke();}
- const pixelScale=w/Math.max(1,canvas.clientWidth);
+ for(const a of portPins){if(String(a.p.id)===portSelected)continue;c.beginPath();c.arc(a.x,a.y,3.8,0,Math.PI*2);c.fillStyle=a.p.deleted?color('hidden'):a.p.edited?color('edited'):color('port');c.fill();c.strokeStyle=color('outline');c.lineWidth=.7;c.stroke();}
+ const pixelScale=w/Math.max(1,canvas.clientWidth||w);
  const stations=$('port-filter').value==='dmi'?matchingPortStations():[...portStationGroups];
  portStationPins=stations.map(([key,group])=>({key,active:group.active,x:x(group.lon),y:y(group.lat)}))
   .filter(pin=>pin.x>=0&&pin.x<=w&&pin.y>=0&&pin.y<=h)
@@ -2363,18 +2392,18 @@ function drawPortMap(list=shownPorts){
  for(const pin of portStationPins){
   const chosen=pin.key===portStationSelected,r=(chosen?7:4.5)*pixelScale;
   c.beginPath();c.moveTo(pin.x,pin.y-r);c.lineTo(pin.x+r,pin.y);c.lineTo(pin.x,pin.y+r);c.lineTo(pin.x-r,pin.y);c.closePath();
-  c.fillStyle=pin.active?'#61317d':'#fff';c.fill();
-  c.strokeStyle=chosen?'#1d1030':pin.active?'#fff':'#61317d';c.lineWidth=(chosen?2:1.2)*pixelScale;c.stroke();
+  c.fillStyle=pin.active?color('station'):color('outline');c.fill();
+  c.strokeStyle=chosen?color('station-selected'):pin.active?color('outline'):color('station');c.lineWidth=(chosen?2:1.2)*pixelScale;c.stroke();
  }
  const selected=GracePorts.allRecords().find(p=>String(p.id)===portSelected);
  const lat=Number($('port-edit-lat').value.replace(',','.')),lon=Number($('port-edit-lon').value.replace(',','.'));
  if($('port-edit-lat').value&&$('port-edit-lon').value&&Number.isFinite(lat)&&Number.isFinite(lon)){
-  const px=x(lon),py=y(lat);c.beginPath();c.arc(px,py,7,0,Math.PI*2);c.fillStyle='#d06c1a';c.fill();c.strokeStyle='white';c.lineWidth=2;c.stroke();
-  const label=$('port-edit-name').value||selected?.name||'Ny position';c.font='bold 14px system-ui';const tw=c.measureText(label).width+14,tx=Math.max(2,Math.min(w-tw-2,px+12)),ty=Math.max(20,py-10);
-  c.fillStyle='rgba(255,255,255,.95)';c.fillRect(tx,ty-17,tw,23);c.fillStyle='#173c4b';c.fillText(label,tx+7,ty-1);
+  const px=x(lon),py=y(lat);c.beginPath();c.arc(px,py,7,0,Math.PI*2);c.fillStyle=color('selected');c.fill();c.strokeStyle=color('outline');c.lineWidth=2;c.stroke();
+  const label=$('port-edit-name').value||selected?.name||'Ny position';c.font='bold 14px system-ui';const tw=Math.min(w-4,c.measureText(label).width+14),tx=Math.max(2,Math.min(w-tw-2,px+12)),ty=Math.max(20,py-10);
+  c.fillStyle=color('callout');c.fillRect(tx,ty-17,tw,23);c.fillStyle=color('callout-text');c.fillText(label,tx+7,ty-1,Math.max(1,tw-14));
  }
  drawPortGps(c,canvas,projection,pixelScale);
- c.fillStyle='#33606d';c.font='12px system-ui';c.fillText('N ↑',12,20);
+ c.fillStyle=color('label');c.font='12px system-ui';c.fillText('N ↑',12,20);
 }
 function fitPortMap(list){
  list=list.filter(p=>Number.isFinite(p.lat)&&Number.isFinite(p.lon));
@@ -2389,24 +2418,28 @@ function renderPorts(list=portFiltered()){
  $('port-delete').hidden=!canDeletePort(selected);
  const stationMode=$('port-filter').value==='dmi';
  $('port-region-field').hidden=stationMode;
+ $('port-selection-actions').hidden=stationMode||!selected;
+ $('port-map-detail').hidden=stationMode||!Number.isFinite(selected?.lat);
+ if(stationMode)$('port-editor').hidden=true;
  $('port-search-label').textContent=stationMode?'Søg målestation':'Søg sted eller område';
  $('port-search').placeholder=stationMode?'Fx Holbæk Flyveplads eller 29038':'Fx Holbæk, Falster, Sjælland';
  $('restore-recent').hidden=stationMode||!hiddenRecentDestinations.length;
  if(stationMode){renderPortStationList(parent);drawPortMap();return;}
  $('port-list-count').textContent=list.length+' '+(list.length===1?'sted':'steder');
  if(!list.length)parent.append(el('p','small','Ingen steder matcher søgningen.'));
- for(const place of list){
+ for(const place of list.slice(0,portRecordsLimit)){
   const button=el('button','port-record');button.type='button';
   button.setAttribute('aria-pressed',String(String(place.id)===portSelected));
   button.append(el('strong','',displayPlaceCoordinates(place.label,place)),el('small','port-record-position',portCoordinatesText(place)||'Position mangler'));
   const detail=[place.area,portRegionTags(place).join(' / '),place.deleted?'Skjult':place.edited?'Tilpasset':''].filter(Boolean).join(' · ');
   if(detail)button.append(el('small','',detail));
-  button.addEventListener('click',()=>selectRegistryPort(place));parent.append(button);
+  button.addEventListener('click',()=>{selectRegistryPort(place);stage4PortPane('map',{scroll:true});});parent.append(button);
  }
+ if(list.length>portRecordsLimit){const more=bilingualElement('button','button','Vis flere steder ('+(list.length-portRecordsLimit)+')','Show more places ('+(list.length-portRecordsLimit)+')');more.type='button';more.addEventListener('click',()=>{const next=portRecordsLimit;portRecordsLimit+=40;renderPorts();$('port-list').children[next]?.focus();});parent.append(more);}
  drawPortMap();
 }
 function selectRegistryPort(p){
- portSelected=p?String(p.id):null;portPicking=false;portError('');
+ portSelected=p?String(p.id):null;portPicking=false;portError('');$('port-editor').hidden=true;
  $('port-editor-title').textContent=p?'Redigér sted':'Opret sted';
  $('port-map-selected').textContent=p?p.label:'';
  const detail=$('port-map-detail');detail.replaceChildren();detail.hidden=!Number.isFinite(p?.lat);
@@ -2430,11 +2463,11 @@ function openRegistryFromTrip(field,gpsPosition=null){
  pendingPortField=field;$('trip-dialog').close();navigate('ports');$('port-return-wrap').hidden=false;
  $('port-search').value='';$('port-filter').value='';$('port-region').value='';selectRegistryPort(gpsPosition?null:GracePorts.resolve(name));$('port-edit-name').value=name;
  if(pos)setRegistryCoordinates(pos);
- drawPortMap();markPortEdited();$('port-edit-name').focus();
+ drawPortMap();markPortEdited();stage4ShowPortEditor();
 }
 function returnFromRegistry(p=null){
  const field=pendingPortField;if(!field)return;
- pendingPortField=null;$('port-return-wrap').hidden=true;navigate(weatherOnly?'analysis':'log');renderRecents();$('trip-dialog').showModal();
+ pendingPortField=null;$('port-return-wrap').hidden=true;$('port-editor').hidden=true;if($('port-map-dialog').open)$('port-map-dialog').close();navigate(weatherOnly?'analysis':'log');renderRecents();$('trip-dialog').showModal();
  if(p)applyPort(field,p);else updatePortHints();
  Object.values(dmiStates).forEach(scheduleDmi);
 }
@@ -2447,9 +2480,9 @@ async function commitPortChanges(next,selected){
  toast(saved?'Stedregistret er gemt.':'Stedregistret er opdateret i denne session. Gem en sikkerhedskopi.',!saved);
  return saved;
 }
-$('port-new').addEventListener('click',()=>{selectRegistryPort(null);$('port-edit-name').focus();});
+$('port-new').addEventListener('click',()=>{if($('port-filter').value==='dmi'){$('port-filter').value='';applyPortFilter();}selectRegistryPort(null);stage4ShowPortEditor();});
 const applyPortFilter=()=>{
- portStationListLimit=80;
+ portStationListLimit=80;portRecordsLimit=40;
  if($('port-filter').value==='dmi'){
   if(!portStationsVisible){portStationsVisible=true;renderPortStationControls();void loadPortStations();}
   else renderPorts();
@@ -2457,7 +2490,7 @@ const applyPortFilter=()=>{
  }
  const list=portFiltered();fitPortMap(list);renderPorts(list);
 };
-$('port-search').addEventListener('input',applyPortFilter);$('port-filter').addEventListener('change',applyPortFilter);$('port-region').addEventListener('change',applyPortFilter);
+$('port-search').addEventListener('input',()=>{applyPortFilter();if($('port-search').value.trim())stage4PortPane('list');});$('port-filter').addEventListener('change',applyPortFilter);$('port-region').addEventListener('change',applyPortFilter);
 $('restore-recent').addEventListener('click',async ()=>{hiddenRecentDestinations=[];await persist();renderPorts();renderRecents();});
 $('port-cancel').addEventListener('click',()=>{selectRegistryPort(null);if(pendingPortField)returnFromRegistry();else{fitPortMap(portFiltered());renderPorts();}});
 $('port-edit-form').addEventListener('input',markPortEdited);
@@ -2516,21 +2549,23 @@ $('port-map-layer').addEventListener('click',()=>{
 });
 window.addEventListener('online',()=>{if(view==='ports'&&detailedPortMap)drawPortMap();});
 window.addEventListener('offline',()=>{if(view==='ports'&&detailedPortMap)drawPortMap();});
-$('port-map-pick').addEventListener('click',()=>{portPicking=!portPicking;$('port-map-pick').setAttribute('aria-pressed',String(portPicking));$('port-map-status').textContent=portPicking?'Klik på kortet for at indsætte koordinater; tryk derefter \'Gem sted\'.':'Vælg et sted på listen eller klik på dens position. Oversigtskort – ikke til navigation.';});
+$('port-map-pick').addEventListener('click',()=>{if($('port-filter').value==='dmi'){$('port-filter').value='';applyPortFilter();}portPicking=!portPicking;$('port-map-pick').setAttribute('aria-pressed',String(portPicking));$('port-map-status').textContent=portPicking?'Klik på kortet for at indsætte koordinater; tryk derefter \'Gem sted\'.':'Vælg et sted på listen eller klik på dens position. Oversigtskort – ikke til navigation.';});
 const portCanvas=$('port-map'),portDialog=$('port-map-dialog'),portTouches=new Map();
 let portGesture=null,portGestureUsed=false,portMapFrame=0;
 function queuePortMap(){
  if(!portMapFrame)portMapFrame=requestAnimationFrame(()=>{portMapFrame=0;drawPortMap();});
 }
 $('port-map-expand').addEventListener('click',()=>{
- portDialog.append($('port-map-panel'));portDialog.showModal();queuePortMap();
+ portDialog.append($('port-map-panel'));$('port-map-panel').append($('port-station-controls'));portDialog.showModal();queuePortMap();
 });
 $('port-map-close').addEventListener('click',()=>portDialog.close());
 portDialog.addEventListener('close',()=>{
- $('port-map-home').append($('port-map-panel'));portTouches.clear();portGesture=null;
- $('port-map-expand').focus();queuePortMap();
+ $('port-map-home').append($('port-map-panel'));$('port-station-home').append($('port-station-controls'));portTouches.clear();portGesture=null;
+ if(view==='ports'&&$('port-editor').hidden)$('port-map-expand').focus();queuePortMap();
 });
-window.addEventListener('resize',()=>{if(portDialog.open)queuePortMap();});
+window.addEventListener('resize',()=>{if(view==='ports')queuePortMap();});
+if(typeof ResizeObserver==='function')new ResizeObserver(()=>{if(view==='ports'&&portCanvas.clientWidth)queuePortMap();}).observe(portCanvas);
+new MutationObserver(()=>{if(view==='ports')queuePortMap();}).observe(document.documentElement,{attributes:true,attributeFilter:['data-display']});
 function portCanvasPoint(clientX,clientY){
  const bounds=portCanvas.getBoundingClientRect();
  return {x:(clientX-bounds.left)*portCanvas.width/bounds.width,y:(clientY-bounds.top)*portCanvas.height/bounds.height};
@@ -2573,7 +2608,7 @@ for(const type of ['pointerup','pointercancel','lostpointercapture'])portCanvas.
 portCanvas.addEventListener('click',e=>{
  if(portGestureUsed)return;
  const canvas=portCanvas,{x:px,y:py}=portCanvasPoint(e.clientX,e.clientY);
- if(portPicking){const proj=portProjection(canvas),pos={lat:Number(proj.lat(py).toFixed(5)),lon:Number(proj.lon(px).toFixed(5))};try{GraceLog.cleanHarbourPosition(pos);setRegistryCoordinates(pos);markPortEdited();portPicking=false;$('port-map-pick').setAttribute('aria-pressed','false');$('port-map-status').textContent='Position valgt. Kontrollér koordinaterne og tryk \'Gem sted\'.';portError('');if(portDialog.open)portDialog.close();else drawPortMap();}catch(e){if(portDialog.open)portDialog.close();portError(e.message);}return;}
+ if(portPicking){const proj=portProjection(canvas),pos={lat:Number(proj.lat(py).toFixed(5)),lon:Number(proj.lon(px).toFixed(5))};try{GraceLog.cleanHarbourPosition(pos);setRegistryCoordinates(pos);markPortEdited();portPicking=false;$('port-map-pick').setAttribute('aria-pressed','false');$('port-map-status').textContent='Position valgt. Kontrollér koordinaterne og tryk \'Gem sted\'.';portError('');stage4ShowPortEditor();queuePortMap();}catch(e){if(portDialog.open)portDialog.close();portError(e.message);}return;}
  let near=null,station=null,dist=13;
  for(const a of portPins){const d=Math.hypot(a.x-px,a.y-py);if(d<dist){near=a.p;dist=d;}}
  for(const pin of portStationPins){
@@ -4966,7 +5001,8 @@ function balanceCrewChoices(){
 }
 if(typeof ResizeObserver==='function')new ResizeObserver(balanceCrewChoices).observe($('crew-choices'));
 function rosterError(msg){$('roster-error').textContent=msg;$('roster-error').hidden=!msg;}
-function resetRosterForm(){crewEditing=null;$('roster-name').value='';$('roster-title').textContent='Nyt besætningsmedlem';$('roster-save').textContent='＋ Tilføj';$('roster-cancel').hidden=true;rosterError('');}
+function resetRosterForm(){crewEditing=null;$('roster-name').value='';$('roster-title').textContent='Nyt besætningsmedlem';$('roster-save').textContent='＋ Tilføj';rosterError('');if($('roster-editor').open)$('roster-editor').close();}
+function stage4OpenRoster(i=null){resetRosterForm();crewEditing=i;if(i!==null){$('roster-name').value=crewNames[i];$('roster-title').textContent='Redigér navn';$('roster-save').textContent='Gem navn';}$('roster-editor').showModal();$('roster-title').focus({preventScroll:true});}
 let crewSortOrder='trips';
 function renderRoster(){
  const list=$('roster-list');list.replaceChildren();
@@ -4977,13 +5013,16 @@ function renderRoster(){
  });
  const order=crewSortOrder;stats.sort((a,b)=>(order==='name'?0:order==='distance'?b.distance-a.distance:b.trips-a.trips)||a.name.localeCompare(b.name,'da-DK'));
  for(const {name,i,trips,distance,withDistance} of stats){
-  const row=el('div','crew-row'),data=el('div');data.append(el('strong','',name),el('p','small',trips+' '+(trips===1?'sejlads':'sejladser')+' · '+fmt(distance,1)+' sømil'+(withDistance<trips?' ('+withDistance+' med distance)':'')));row.append(data);const actions=el('div','buttons');
-  const edit=el('button','button compact','Redigér');edit.type='button';edit.addEventListener('click',()=>{crewEditing=i;$('roster-name').value=name;$('roster-title').textContent='Redigér navn';$('roster-save').textContent='Gem navn';$('roster-cancel').hidden=false;rosterError('');$('roster-name').focus();});
-  const remove=el('button','button compact danger','Fjern');remove.type='button';remove.addEventListener('click',async ()=>{if(confirm('Fjern '+name+' fra besætningslisten? Tidligere sejladser ændres ikke.')){crewNames=crewNames.filter((_,idx)=>idx!==i);const saved=await persist();resetRosterForm();renderAll();toast(saved?'Navn fjernet.':'Navn fjernet i denne session. Gem en sikkerhedskopi.',!saved);}});
+  const row=el('article','crew-row'),data=el('div','stage4-crew-person');const heading=el('h3');heading.append(el('strong','',name));data.append(heading);row.append(data);
+  const metrics=el('div','stage4-crew-metrics');for(const [caption,en,value] of [['Afsluttede sejladser','Completed voyages',String(trips)],['Sejlede sømil','Nautical miles',fmt(distance,1)]]){const cell=el('div');cell.append(bilingualElement('span','small',caption,en),el('span','mono stage4-crew-value',value));metrics.append(cell);}
+  if(withDistance<trips)metrics.append(bilingualElement('p','small stage4-crew-coverage',withDistance+' af '+trips+' sejladser med distance',withDistance+' of '+trips+' voyages with distance'));
+  row.append(metrics);const actions=el('div','buttons stage4-crew-actions');
+  const edit=el('button','button compact','Redigér');edit.type='button';edit.addEventListener('click',()=>stage4OpenRoster(i));
+  const remove=el('button','button ghost compact stage4-crew-remove','Fjern');remove.type='button';remove.addEventListener('click',async ()=>{if(confirm('Fjern '+name+' fra besætningslisten? Tidligere sejladser ændres ikke.')){crewNames=crewNames.filter((_,idx)=>idx!==i);const saved=await persist();resetRosterForm();renderAll();toast(saved?'Navn fjernet.':'Navn fjernet i denne session. Gem en sikkerhedskopi.',!saved);}});
   actions.append(edit,remove);row.append(actions);list.append(row);
  }
 }
-for(const key of ['trips','name','distance'])$('crew-sort-'+key).addEventListener('change',()=>{if($('crew-sort-'+key).checked){crewSortOrder=key;renderRoster();}});
+$('crew-sort').addEventListener('change',()=>{crewSortOrder=$('crew-sort').value;renderRoster();});
 function putName(name,at=null){
  const [clean]=GraceLog.cleanRoster([name]);
  if(crewNames.some((n,i)=>i!==at&&GraceLog.nameKey(n)===GraceLog.nameKey(clean)))throw Error('Navnet findes allerede på besætningslisten.');
@@ -6703,7 +6742,7 @@ $('roster-form').addEventListener('submit',async e=>{
  try{putName($('roster-name').value,crewEditing);const saved=await persist();resetRosterForm();renderAll();toast(saved?'Besætningslisten er gemt.':'Listen er opdateret i denne session. Gem en sikkerhedskopi.',!saved);}
  catch(err){rosterError(err.message);}
 });
-$('roster-cancel').addEventListener('click',resetRosterForm);
+$('roster-add').addEventListener('click',()=>stage4OpenRoster());$('roster-cancel').addEventListener('click',resetRosterForm);$('roster-close').addEventListener('click',resetRosterForm);$('roster-editor').addEventListener('cancel',e=>{e.preventDefault();resetRosterForm();});
 async function toggleNoteFollowUp(b){
  let active;
  if(b.dataset.action==='standalone-followup'){
@@ -6722,7 +6761,7 @@ $('filter-note-log').checked=false;$('filter-note-tech').checked=true;$('notes-t
 function filterNoteTypes(){const a=$('filter-note-log').checked,b=$('filter-note-tech').checked;$('notes-type').value=a&&b?'':a?'notes':b?'maintenance':'none';renderNotes();}
 $('filter-note-log').addEventListener('change',filterNoteTypes);$('filter-note-tech').addEventListener('change',filterNoteTypes);
 $('filter-note-followup').addEventListener('change',()=>{if($('filter-note-followup').checked){$('filter-note-log').checked=true;$('filter-note-tech').checked=true;}filterNoteTypes();});
-$('standalone-note-add').addEventListener('click',()=>openStandaloneNote());$('standalone-note-cancel').addEventListener('click',closeStandaloneNote);$('standalone-note-form').addEventListener('submit',saveStandaloneNote);
+$('standalone-note-add').addEventListener('click',()=>openStandaloneNote());$('standalone-note-cancel').addEventListener('click',closeStandaloneNote);$('standalone-note-close').addEventListener('click',closeStandaloneNote);$('standalone-note-panel').addEventListener('cancel',e=>{e.preventDefault();closeStandaloneNote();});$('standalone-note-form').addEventListener('submit',saveStandaloneNote);
 $('notes-search').addEventListener('input',renderNotes);$('notes-type').addEventListener('change',renderNotes);$('notes-year').addEventListener('change',renderNotes);
 for(const id of ['start-wind-trips-close','start-wind-trips-done'])$(id).addEventListener('click',()=>$('start-wind-trips-dialog').close());
 $('close-detail').addEventListener('click',()=>$('detail-dialog').close());$('finish-detail').addEventListener('click',()=>$('detail-dialog').close());
@@ -6767,8 +6806,9 @@ $('season-months').addEventListener('click',event=>{
  renderStats();
 });
 $('print-btn').addEventListener('click',()=>{renderPrintDetails();window.print();});
-window.addEventListener('beforeprint',()=>{if(view==='log')renderPrintDetails();});
-window.addEventListener('afterprint',()=>$('print-details').replaceChildren());
+let notesOpenedForPrint=[];
+window.addEventListener('beforeprint',()=>{if(view==='log')renderPrintDetails();if(view==='notes'){notesOpenedForPrint=[...document.querySelectorAll('.stage4-note-details:not([open])')];notesOpenedForPrint.forEach(detail=>detail.open=true);}});
+window.addEventListener('afterprint',()=>{$('print-details').replaceChildren();notesOpenedForPrint.forEach(detail=>detail.open=false);notesOpenedForPrint=[];});
 $('backup-btn').addEventListener('click',prepareUserJsonBackup);
 $('project-backup-btn').addEventListener('click',exportProjectBackup);
 $('csv-btn').addEventListener('click',()=>download(GraceVessel.filename+'-Companion-sejladser-'+csvTimestamp()+'.csv','text/csv;charset=utf-8',GraceLog.csv(GraceLog.filterTrips(entries))));
