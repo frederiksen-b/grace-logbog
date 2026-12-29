@@ -216,6 +216,50 @@ async function testFullSync(){
 
  console.log('PASS full sync: Unicode chunks, checksum and missing chunks, first upload/download, conflict fencing, deletion confirmation and atomic commit limits');
 }
+async function testPortRecordSync(){
+ const {encodeRegister,decodeRegisters,planFull,registerHash}=await import('./grace-register-sync.mjs');
+ const make=(id,name,lat=55.7,lon=11.75,area='')=>({id,name,lat,lon,area,aliases:[],deleted:false});
+ const local=make('custom-local','Servicekaj'),online=make('custom-online','Servicekaj'),other=make('custom-other','Servicekaj',55.9,11.8);
+ const same=make('custom-common','Fælles sted');
+ const settings={capacity:100,home:'Servicekaj',homeId:local.id,windUnit:'ms'},remoteSettings={...settings,homeId:online.id};
+ const input={before:{trips:[],deletions:new Map(),registers:{portChanges:[local,same],logSettings:settings}},cloud:new Map(),documents:new Map(),remoteRegisters:new Map([['portChanges',{value:[same,online],time:'t1'}],['logSettings',{value:remoteSettings,time:'t1'}]]),tripBaseline:new Map(),registerBaseline:new Map([['portChanges','old'],['logSettings','old']]),uid:'fake',choices:new Map(),tripSignature:async()=>null,planTrip:()=>null};
+ const merged=await planFull(input);assert.equal(merged.conflicts.length,0);
+ assert.deepEqual(merged.registerUpdates.get('portChanges'),[same,online]);
+ assert.equal(merged.registerUpdates.get('logSettings').homeId,online.id);
+ const docs=new Map(merged.writes.map(w=>[w.id,{...w,time:'t2'}])),decoded=await decodeRegisters(docs,(_key,v)=>v);
+ assert.equal(decoded.get('portChanges').portAliases[0][0],local.id);assert.equal(decoded.get('portChanges').portAliases[0][1],online.id);
+ assert.deepEqual(decoded.get('portChanges').value,[same,online]);
+ const remoteRow={...decoded.get('portChanges'),time:'t2'};
+ const oldDevice={...input,remoteRegisters:new Map([['portChanges',remoteRow],['logSettings',{value:remoteSettings,time:'t2'}]]),documents:docs};
+ const healed=await planFull(oldDevice);assert.equal(healed.conflicts.length,0);assert.deepEqual(healed.registerUpdates.get('portChanges'),[same,online]);assert.equal(healed.registerUpdates.get('logSettings').homeId,online.id);assert.equal(healed.writes.length,0);
+ const changedOther=make('custom-later','Ny havn');
+ const changedCloud=make('custom-cloud','Andet sted');
+ const concurrent={...input,before:{...input.before,registers:{portChanges:[online,same,changedOther]}},remoteRegisters:new Map([['portChanges',{...remoteRow,value:[same,online,changedCloud],time:'t3'}]]),registerBaseline:new Map(merged.registerBaseline),documents:docs};
+ // Remove unrelated home-settings from the fixture's baseline (these are not part of this test).
+ concurrent.registerBaseline.delete('logSettings');
+ const independent=await planFull(concurrent);assert.equal(independent.conflicts.length,0);
+ assert.deepEqual(independent.registerUpdates.get('portChanges').map(p=>p.id),[same.id,online.id,changedCloud.id,changedOther.id]);
+ const changedLocal={...online,area:'Lokal rettelse'},changedRemote={...online,area:'Online rettelse'};
+ const conflictFixture={...concurrent,before:{...input.before,registers:{portChanges:[same,changedLocal]}},remoteRegisters:new Map([['portChanges',{...remoteRow,value:[same,changedRemote],time:'t4'}]])};
+ const conflict=await planFull(conflictFixture);assert.equal(conflict.conflicts.length,1);const c=conflict.conflicts[0];assert.equal(c.recordId,online.id);
+ assert.equal(c.kind,'register');assert.equal(c.key,'portChanges');assert.equal(conflict.writes.length,0);
+ const selected=await planFull({...conflictFixture,choices:new Map([[c.id,{...c,side:'local'}]])});assert.equal(selected.conflicts.length,0);assert.deepEqual(selected.registerUpdates.get('portChanges')??[same,changedLocal],[same,changedLocal]);
+ const raced=await planFull({...conflictFixture,remoteRegisters:new Map([['portChanges',{...remoteRow,value:[same,changedRemote],time:'t5'}]]),choices:new Map([[c.id,{...c,side:'local'}]])});assert.equal(raced.conflicts.length,1);
+ const firstDifferent={...input,before:{...input.before,registers:{portChanges:[local]}},remoteRegisters:new Map([['portChanges',{value:[other],time:'t1'}]]),registerBaseline:new Map()};
+ const kept=await planFull(firstDifferent);assert.equal(kept.conflicts.length,0);assert.equal(kept.registerUpdates.get('portChanges').length,2,'Same name with different positions must never be merged');
+ const unknownDeletion={...firstDifferent,registerBaseline:new Map([['portChanges','legacy']])};
+ const unknown=await planFull(unknownDeletion);assert.equal(unknown.conflicts.length,2,'Old baseline cannot infer deletion vs new registration');
+ assert.ok(unknown.conflicts.every(c=>c.recordId));assert.equal(unknown.writes.length,0);
+ const legacyReorder={...input,before:{...input.before,registers:{boatSpecs:[{group:'A',label:'1',value:'x'},{group:'B',label:'2',value:'y'}]}},remoteRegisters:new Map([['boatSpecs',{value:[{group:'B',label:'2',value:'y'},{group:'A',label:'1',value:'x'}],time:'t1'}]]),registerBaseline:new Map([['boatSpecs','old']])};
+ const order=await planFull(legacyReorder);assert.equal(order.conflicts.length,0);assert.deepEqual(order.registerUpdates.get('boatSpecs'),legacyReorder.remoteRegisters.get('boatSpecs').value);
+ const oneSided=await planFull({...legacyReorder,registerBaseline:new Map([['boatSpecs',await registerHash(legacyReorder.remoteRegisters.get('boatSpecs').value)]])});assert.equal(oneSided.conflicts.length,0);assert.ok(oneSided.writes.some(w=>w.id==='boatSpecs'));
+ const noAliasChange={...oldDevice,remoteRegisters:new Map([['portChanges',{...remoteRow,value:[same,{...online,area:'Ny online placering'}],time:'t6'}],['logSettings',{value:remoteSettings,time:'t2'}]])};
+ const stale=await planFull(noAliasChange);assert.equal(stale.conflicts.length,0);assert.equal(stale.registerUpdates.get('portChanges')[1].area,'Ny online placering');
+ const editAlias={...oldDevice,before:{...input.before,registers:{portChanges:[same,{...local,area:'Ændret offline'}],logSettings:settings}},remoteRegisters:noAliasChange.remoteRegisters};
+ const aliasConflict=await planFull(editAlias);assert.equal(aliasConflict.conflicts.length,1);assert.equal(aliasConflict.conflicts[0].recordId,online.id);
+ const bad=new Map(docs),manifest=JSON.parse(bad.get('portChanges').payload);manifest.portAliases[0][2]='a'.repeat(64);bad.set('portChanges',{...bad.get('portChanges'),payload:JSON.stringify(manifest)});await assert.rejects(decodeRegisters(bad,(_k,v)=>v),/kontrolsum/i);
+ console.log('PASS exact place identity deduplication, home port remapping, alias persistence, distinct positions, independent edits, stale choices and order-only synchronization');
+}
 async function testConflictComparison(){
  const {compareSyncConflict,conflictFields}=await import('./grace-register-sync.mjs');
  const a={id:'a',name:'Holbæk Marina',lat:55.7,lon:11.75,deleted:false},b={id:'b',name:'Test',lat:55.8,lon:11.8,deleted:false};
@@ -230,7 +274,7 @@ async function testConflictComparison(){
  assert.deepEqual(conflictFields(changed.groups[0].local,changed.groups[0].remote),[
   {label:'Breddegrad',local:'55,7',remote:'55,71'},{label:'Fjernet fra registeret',local:'Nej',remote:'Ja'}
  ]);
- assert.equal(diff([a,b],[b,a]).groups[0].name,'Rækkefølge af fælles registreringer');
+ assert.deepEqual(diff([a,b],[b,a]).groups,[],'Order alone is not a displayed content conflict');
  assert.equal(diff([a],null).counts.local,1);
  assert.equal(diff(['Brian'],['Brian','Malene'],'crewNames').groups[0].name,'Malene');
  assert.equal(diff([{group:'Motor',label:'Olie',value:'A'}],[{group:'Motor',label:'Olie',value:'B'}],'boatSpecs').counts.changed,1);
@@ -242,4 +286,4 @@ async function testConflictComparison(){
  assert.deepEqual(before,[a]);assert.deepEqual(online,[unchanged,b]);
  console.log('PASS readable conflict comparison: one-sided records, edits, deleted port, order, registers, trips, photos, no input mutation');
 }
-(async()=>{await testPrimary();await testArchive();await testSync();await testFullSync();await testConflictComparison();})().catch(err=>{console.error(err);process.exitCode=1;});
+(async()=>{await testPrimary();await testArchive();await testSync();await testFullSync();await testPortRecordSync();await testConflictComparison();})().catch(err=>{console.error(err);process.exitCode=1;});

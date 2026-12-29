@@ -21,13 +21,36 @@ function withoutNoteIds(value,ids){
  const remaining=(value??[]).filter(note=>!ids.has(note.id));
  return remaining.length?remaining:null;
 }
-export async function encodeRegister(key,value,deletedNoteIds=[]){
+const customPortId=/^custom-[a-zA-Z0-9-]{1,80}$/;
+const coverageKey='port-baseline-coverage',portBaselineKey=id=>'pbase-'+id;
+function portContent(port){
+ const {id,...content}=port;
+ if(Array.isArray(content.aliases))content.aliases=[...content.aliases].sort();
+ return content;
+}
+function portContentEqual(a,b){return !!a&&!!b&&valuesEqual(portContent(a),portContent(b));}
+function validatePortAliases(rows){
+ if(!Array.isArray(rows)||rows.length>3000)throw Error('Ugyldige sammenførte sted-ID’er.');
+ const map=new Map();
+ for(const entry of rows){
+  if(!Array.isArray(entry)||entry.length!==3||!customPortId.test(entry[0])||!customPortId.test(entry[1])||entry[0]===entry[1]||!/^[a-f0-9]{64}$/.test(entry[2])||map.has(entry[0]))throw Error('Ugyldig sammenføring af steder.');
+  map.set(entry[0],{id:entry[1],hash:entry[2]});
+ }
+ // Alias chains are flattened by the writer; an invalid/cyclic manifest is not applied.
+ if([...map.values()].some(entry=>map.has(entry.id)))throw Error('Ugyldig kæde af sammenførte steder.');
+ return map;
+}
+const aliasRows=map=>[...map].sort(([a],[b])=>a<b?-1:a>b?1:0).map(([id,e])=>[id,e.id,e.hash]);
+export async function encodeRegister(key,value,deletedNoteIds=[],portAliases=[]){
  if(!registerNames.includes(key))throw Error('Ukendt register.');
  const ids=cleanDeletedNoteIds(deletedNoteIds),idSet=new Set(ids);
  if(ids.length&&key!=='standaloneNotes')throw Error('Slettemarkeringer kan kun bruges til notater.');
  // Keep the manifest even when the last note is deleted. Older readers can
  // still decode the empty array; updated clients retain and enforce the IDs.
- if(value===null&&!ids.length)return new Map([[key,{deleted:true,payload:''}]]);
+ const aliases=validatePortAliases(portAliases);
+ if(aliases.size&&key!=='portChanges')throw Error('Sted-ID’er må kun gemmes i stedregistret.');
+ if(aliases.size&&value!==null&&(!Array.isArray(value)||value.some(r=>aliases.has(r.id))))throw Error('Sammenført sted-ID må ikke genoprettes.');
+ if(value===null&&!ids.length&&!aliases.size)return new Map([[key,{deleted:true,payload:''}]]);
  const stored=value??[];
  if(ids.length&&( !Array.isArray(stored)||stored.some(n=>idSet.has(n.id))))throw Error('Et slettet notat kan ikke gemmes igen.');
  const raw=stable(stored),parts=[];
@@ -41,8 +64,9 @@ export async function encodeRegister(key,value,deletedNoteIds=[]){
  if(parts.length>150||bytes(raw)>9*1024*1024)throw Error(registerLabels[key]+' er for stort til sikker synkronisering. Gem en ZIP-sikkerhedskopi.');
  const manifest={version:1,chunks:parts.length,hash:await registerHash(stored)};
  if(ids.length){manifest.deletedNoteIds=ids;manifest.deletedNoteIdsHash=await registerHash(ids);}
+ if(aliases.size){manifest.portAliases=aliasRows(aliases);manifest.portAliasesHash=await registerHash(manifest.portAliases);}
  const manifestPayload=JSON.stringify(manifest);
- if(bytes(manifestPayload)>400000)throw Error('Notatregistret har for mange slettemarkeringer til sikker synkronisering.');
+ if(bytes(manifestPayload)>400000)throw Error(registerLabels[key]+' har for mange sammenførings- eller slettemarkeringer til sikker synkronisering.');
  const rows=new Map([[key,{deleted:false,payload:manifestPayload}]]);
  parts.forEach((payload,i)=>rows.set(chunkId(key,i),{deleted:false,payload}));
  return rows;
@@ -64,14 +88,20 @@ export async function decodeRegisters(documents,clean){
   const raw=parts.join('');if(bytes(raw)>9*1024*1024)throw Error('Registeret er for stort: '+registerLabels[key]);
   const value=JSON.parse(raw);
   if(value===null||await registerHash(value)!==index.hash)throw Error('Registerets kontrolsum stemmer ikke: '+registerLabels[key]);
-  let cleaned=clean(key,value),deletedNoteIds=[];
+  let cleaned=clean(key,value),deletedNoteIds=[],portAliases=[];
   if(index.deletedNoteIds!==undefined||index.deletedNoteIdsHash!==undefined){
    if(key!=='standaloneNotes')throw Error('Uventede slettemarkeringer.');
    deletedNoteIds=cleanDeletedNoteIds(index.deletedNoteIds);const deletedIds=new Set(deletedNoteIds);
    if(await registerHash(deletedNoteIds)!==index.deletedNoteIdsHash||!Array.isArray(cleaned)||cleaned.some(note=>deletedIds.has(note.id)))throw Error('Kontrolsum eller indhold for slettede notater stemmer ikke.');
    if(cleaned.length===0)cleaned=null;
   }
-  values.set(key,{value:cleaned,time:main.time,...(deletedNoteIds.length?{deletedNoteIds}:{})});
+  if(index.portAliases!==undefined||index.portAliasesHash!==undefined){
+   if(key!=='portChanges')throw Error('Uventede sammenførte sted-ID’er.');
+   const aliases=validatePortAliases(index.portAliases);portAliases=aliasRows(aliases);
+   if(await registerHash(portAliases)!==index.portAliasesHash||!Array.isArray(cleaned)||cleaned.some(p=>aliases.has(p.id)))throw Error('Kontrolsum eller indhold for sammenførte steder stemmer ikke.');
+   if(cleaned.length===0)cleaned=null;
+  }
+  values.set(key,{value:cleaned,time:main.time,...(deletedNoteIds.length?{deletedNoteIds}:{}),...(portAliases.length?{portAliases}:{})});
  }
  return values;
 }
@@ -109,9 +139,86 @@ async function planNoteConflict(here,there,rawSig,thereTime,existingIds,choices)
  }
  return {value:merged.length?merged:null,deletedNoteIds:cleanDeletedNoteIds([...deleted]),conflicts};
 }
+function sameArrayContents(a,b){
+ return Array.isArray(a)&&Array.isArray(b)&&a.length===b.length&&valuesEqual(a.map(stable).sort(),b.map(stable).sort());
+}
+function portMap(value){
+ if(value!==null&&!Array.isArray(value))throw Error('Ugyldigt stedregister.');
+ const map=new Map();
+ for(const p of value??[]){if(!p||typeof p.id!=='string'||!noteIdPattern.test(p.id)||map.has(p.id))throw Error('Ugyldigt eller gentaget sted-ID.');map.set(p.id,p);}
+ return map;
+}
+async function planPortRegister(here,there,rawSig,thereSig,row,registerBaseline,choices){
+ const local=portMap(here),remote=portMap(there),aliases=validatePortAliases(row?.portAliases??[]),beforeAliases=aliasRows(aliases);
+ const base=registerBaseline.get('portChanges'),action=planRegister(rawSig,thereSig,base),trusted=registerBaseline.has(coverageKey)&&registerBaseline.get(coverageKey)===base&&!!row;
+ const forced=new Set(),conflicts=[];
+ // Apply previously confirmed ID equivalences. A stale copy can be retired;
+ // an actual edit made on an offline copy must be compared, not discarded.
+ for(const [id,entry] of aliases){
+  const old=local.get(id);if(!old)continue;
+  const canonical=local.get(entry.id),online=remote.get(entry.id),hash=await registerHash(portContent(old));
+  if(hash===entry.hash||portContentEqual(old,online)){
+   if(!canonical&&online)local.set(entry.id,online);
+  }else if(canonical&&!portContentEqual(old,canonical)){
+   throw Error('Et tidligere sammenført sted er ændret under to ID’er på denne enhed. Kontrollér stedregistret. Ingen ændringer er sendt.');
+  }else if(!canonical){
+   local.set(entry.id,{...old,id:entry.id});forced.add(entry.id);
+  }
+  local.delete(id);
+ }
+ // Pair only unambiguous exact matches across the two devices, excluding
+ // hidden places and distinct coordinates or other user-entered attributes.
+ const unmatched=(a,b)=>{
+  const byContent=new Map();
+  for(const [id,p] of a)if(!b.has(id)&&customPortId.test(id)&&!p.deleted){
+   const key=stable(portContent(p)),list=byContent.get(key)??[];list.push(p);byContent.set(key,list);
+  }
+  return byContent;
+ };
+ const left=unmatched(local,remote),right=unmatched(remote,local);
+ for(const [key,a] of left){
+  const b=right.get(key);
+  if(a.length!==1||b?.length!==1)continue;
+  const from=a[0].id,to=b[0].id;
+  for(const entry of aliases.values())if(entry.id===from)entry.id=to;
+  aliases.set(from,{id:to,hash:await registerHash(portContent(a[0]))});
+  local.delete(from);local.set(to,b[0]);
+ }
+ const selected=new Map();
+ for(const id of new Set([...local.keys(),...remote.keys()])){
+  const a=local.get(id)??null,b=remote.get(id)??null;
+  if(valuesEqual(a,b)||portContentEqual(a,b)){if(b??a)selected.set(id,b??a);continue;}
+  let side=null;
+  if(!forced.has(id)&&action!=='conflict')side=action==='pull'?'remote':'local';
+  else if(!forced.has(id)&&trusted&&here!==null){
+   const old=registerBaseline.get(portBaselineKey(id))??null;
+   const aHash=await registerHash(a),bHash=await registerHash(b);
+   if(aHash===old)side='remote';else if(bHash===old)side='local';
+  }else if(!forced.has(id)&&base===undefined&&(!a||!b)){
+   // First sync of independent additions: retain both. An older checkpoint
+   // without record-level history cannot distinguish absence from deletion.
+   side=a?'local':'remote';
+  }
+  const conflictId='register:portChanges:record:'+id,c=choices.get(conflictId);
+  if(!side&&c&&c.hereSig===rawSig&&c.thereTime===row?.time&&['local','remote'].includes(c.side))side=c.side;
+  if(!side){conflicts.push({id:conflictId,kind:'register',key:'portChanges',recordId:id,local:a?[a]:null,remote:b?[b]:null,hereSig:rawSig,thereTime:row?.time});continue;}
+  const value=side==='local'?a:b;if(value)selected.set(id,value);
+ }
+ // Respect one-sided changes to order; when both devices have reordered,
+ // preserve the already-shared online order, followed by new local rows.
+ const order=action==='push'?[...local.keys(),...remote.keys()]:[...remote.keys(),...local.keys()];
+ const values=[...new Set(order)].filter(id=>selected.has(id)).map(id=>selected.get(id));
+ const mergedAliases=aliasRows(aliases);validatePortAliases(mergedAliases);
+ return {value:values.length?values:null,aliases,portAliases:mergedAliases,aliasChanged:!valuesEqual(beforeAliases,mergedAliases),conflicts};
+}
+function remapHome(value,aliases){
+ if(!value?.homeId||!aliases.has(value.homeId))return value;
+ return {...value,homeId:aliases.get(value.homeId).id};
+}
 export async function planFull({before,cloud,documents,remoteRegisters,tripBaseline,registerBaseline,uid,choices,tripSignature,planTrip}){
  const local=new Map(before.trips.map(t=>[t.id,t])),deletions=new Map([...before.deletions].filter(([id,r])=>r.uid===uid&&!local.has(id)));
  const result={tripUpdates:new Map(),registerUpdates:new Map(),tripBaseline:new Map(),registerBaseline:new Map(),acknowledged:new Set(),writes:[],conflicts:[]};
+ let portAliasesForSettings=new Map();
  const matched=(id,hereSig,thereTime)=>{const c=choices.get(id);return c&&c.hereSig===hereSig&&c.thereTime===thereTime?c.side:null;};
  for(const id of new Set([...local.keys(),...cloud.keys(),...tripBaseline.keys(),...deletions.keys()])){
   const here=local.get(id)??null,row=cloud.get(id),there=row?.trip??null;
@@ -130,13 +237,29 @@ export async function planFull({before,cloud,documents,remoteRegisters,tripBasel
   const rawHere=before.registers[key]??null,row=remoteRegisters.get(key),there=row?.value??null,notes=key==='standaloneNotes';
   const deleted=new Set(notes?(row?.deletedNoteIds??[]):[]);
   // A stale local record with an acknowledged cloud deletion is never eligible for upload.
-  const here=notes&&deleted.size?withoutNoteIds(rawHere,deleted):rawHere;
-  const rawSig=await registerHash(rawHere),hereSig=await registerHash(here),thereSig=row?await registerHash(there):undefined;
+  const localValue=notes&&deleted.size?withoutNoteIds(rawHere,deleted):rawHere;
+  const here=key==='logSettings'?remapHome(localValue,portAliasesForSettings):localValue;
+  const remoteValue=key==='logSettings'?remapHome(there,portAliasesForSettings):there;
+  const rawSig=await registerHash(rawHere),hereSig=await registerHash(localValue),thereSig=row?await registerHash(there):undefined;
   if(here===null&&!row&&!registerBaseline.has(key))continue;
   let action=planRegister(hereSig,thereSig,registerBaseline.get(key));
   const choice=matched('register:'+key,rawSig,row?.time);
-  let desired,markerIds=[...deleted];
-  if(action==='conflict'&&notes){
+  let desired,markerIds=[...deleted],portAliases=[],aliasChanged=false;
+  if(key==='portChanges'){
+   const ports=await planPortRegister(here,there,rawSig,thereSig,row,registerBaseline,choices);
+   portAliasesForSettings=ports.aliases;
+   if(ports.conflicts.length){result.conflicts.push(...ports.conflicts);continue;}
+   desired=ports.value;portAliasesForSettings=ports.aliases;portAliases=ports.portAliases;aliasChanged=ports.aliasChanged;action='merge-ports';
+   const desiredHash=await registerHash(desired),present=new Set((desired??[]).map(p=>portBaselineKey(p.id)));
+   for(const id of registerBaseline.keys())if(id.startsWith('pbase-')&&!present.has(id))result.registerBaseline.set(id,undefined);
+   for(const p of desired??[])result.registerBaseline.set(portBaselineKey(p.id),await registerHash(p));
+   result.registerBaseline.set(coverageKey,desiredHash);
+  }else if(key==='logSettings'&&valuesEqual(here,remoteValue)&&!valuesEqual(rawHere,there)){
+   desired=here;action='merge-settings';
+  }else if(action==='conflict'&&sameArrayContents(here,remoteValue)){
+   // A concurrent/order-only change is not a content conflict. Keep online order.
+   desired=remoteValue;action='pull';
+  }else if(action==='conflict'&&notes){
    const perNote=await planNoteConflict(here,there,rawSig,row?.time,markerIds,choices);
    if(perNote){
     if(perNote.conflicts.length){result.conflicts.push(...perNote.conflicts);continue;}
@@ -144,7 +267,7 @@ export async function planFull({before,cloud,documents,remoteRegisters,tripBasel
    }else if(choice)action=choice==='local'?'push':'pull';
   }else if(action==='conflict'&&choice)action=choice==='local'?'push':'pull';
   if(action==='conflict'){result.conflicts.push({id:'register:'+key,kind:'register',key,local:here,remote:there,hereSig:rawSig,thereTime:row?.time});continue;}
-  if(action!=='merge-notes')desired=action==='pull'?there:here;
+  if(!['merge-notes','merge-ports','merge-settings'].includes(action))desired=action==='pull'?remoteValue:here;
   // A normal confirmed note removal must also leave a durable marker.
   if(notes&&action==='push'){
    const a=noteMap(desired),b=noteMap(there);
@@ -153,8 +276,8 @@ export async function planFull({before,cloud,documents,remoteRegisters,tripBasel
   if(!valuesEqual(rawHere,desired))result.registerUpdates.set(key,desired);
   const desiredSig=await registerHash(desired);
   const markerChanged=notes&&!valuesEqual(markerIds,[...deleted].sort());
-  if(action==='push'||action==='merge-notes'&&(desiredSig!==thereSig||markerChanged)){
-   const encoded=await encodeRegister(key,desired,markerIds);
+  if(action==='push'||(['merge-notes','merge-ports','merge-settings'].includes(action)&&(desiredSig!==thereSig||markerChanged||aliasChanged))||(key==='logSettings'&&desiredSig!==thereSig&&!valuesEqual(there,remoteValue))){
+   const encoded=await encodeRegister(key,desired,markerIds,portAliases);
    for(const [id,value] of encoded)result.writes.push({collection:'registers',id,...value,time:documents.get(id)?.time});
    // Old trailing chunks are tombstoned, never read through the new manifest.
    for(const [id,old] of documents)if(id.startsWith(key+'--')&&!encoded.has(id)&&!old.deleted)result.writes.push({collection:'registers',id,payload:'',deleted:true,time:old.time});
@@ -271,13 +394,8 @@ export function compareSyncConflict(conflict,taskName=key=>key){
   counts[side]++;
   groups.push({side,name:a?.name??b?.name,local:a?.value,remote:b?.value});
  }
- // Order is itself synchronised; do not silently hide order-only conflicts.
- const localOrder=[...left.keys()].filter(id=>right.has(id)),remoteOrder=[...right.keys()].filter(id=>left.has(id));
- if(!valuesEqual(localOrder,remoteOrder)){
-  counts.changed++;
-  groups.push({side:'changed',name:'Rækkefølge af fælles registreringer',local:localOrder.map(id=>left.get(id).name),remote:remoteOrder.map(id=>right.get(id).name)});
- }
- if(!groups.length&&!valuesEqual(local,remote)){
+ // Changes in display order are not record-content conflicts.
+ if(!groups.length&&!valuesEqual(local,remote)&&!sameArrayContents(local,remote)){
   counts.changed++;groups.push({side:'changed',name:'Registerets format eller øvrige oplysninger',local,remote});
  }
  return {groups,counts,localCount:left.size,remoteCount:right.size};
@@ -286,7 +404,7 @@ export function compareSyncConflict(conflict,taskName=key=>key){
 export function renderSyncConflictList(container,conflicts,onChoose){
  const doc=container.ownerDocument,node=(tag,text,cls)=>{const el=doc.createElement(tag);if(text!==undefined)el.textContent=text;if(cls)el.className=cls;return el;};
  container.replaceChildren();if(!conflicts.length)return;
- const intro=node('p','Vælg, hvilken version du vil beholde. Notatkonflikter afklares ét notat ad gangen; øvrige registervalg erstatter hele den anden version. Ændringer gennemføres, når alle konflikter er afklaret. Gem en sikkerhedskopi først.','sync-conflict-intro');
+ const intro=node('p','Vælg, hvilken version du vil beholde. Notater og steder afklares enkeltvis; øvrige registervalg erstatter hele den anden version. Ændringer gennemføres, når alle konflikter er afklaret. Gem en sikkerhedskopi først.','sync-conflict-intro');
  container.append(intro);
  function appendPaged(parent,items,render,limit){
   let shown=0;const more=node('button','','button compact sync-conflict-more');more.type='button';
@@ -304,7 +422,8 @@ export function renderSyncConflictList(container,conflicts,onChoose){
    const version=node('div',undefined,'sync-conflict-version');version.append(node('strong',label));
    version.append(node('span',c.kind==='register'?count+' '+(count===1?'registrering / gruppe':'registreringer / grupper'):value?'Sejlads registreret':'Sejlads mangler eller er slettet'));
    const deleting=!!c.recordId&&c.key==='standaloneNotes'&&value==null;
-   const button=node('button',deleting?'Slet registrering fra alle enheder':value==null?(side==='local'?'Behold tom lokal version':'Behold tom onlineversion'):(side==='local'?'Behold denne enheds version':'Behold onlineversionen'),'button compact'+(deleting?' danger sync-conflict-delete-note':''));button.type='button';
+   const portChoice=c.recordId&&c.key==='portChanges';
+   const button=node('button',portChoice?(value==null?'Fjern stedregistreringen':side==='local'?'Behold stedet fra denne enhed':'Behold stedet online'):deleting?'Slet registrering fra alle enheder':value==null?(side==='local'?'Behold tom lokal version':'Behold tom onlineversion'):(side==='local'?'Behold denne enheds version':'Behold onlineversionen'),'button compact'+(deleting?' danger sync-conflict-delete-note':''));button.type='button';
    button.addEventListener('click',()=>onChoose(c,side));actions.append(button);head.append(version);
   }
   section.append(head);
@@ -328,10 +447,11 @@ export function renderSyncConflictList(container,conflicts,onChoose){
 
    };
    detail.addEventListener('toggle',show);
-   if(groups.length===1&&(group.side==='changed'||c.key==='standaloneNotes')){detail.open=true;show();}
+   if(groups.length===1&&(group.side==='changed'||c.key==='standaloneNotes'||!!c.recordId&&c.key==='portChanges')){detail.open=true;show();}
    return detail;
   };
   appendPaged(list,groups,renderGroup,25);section.append(list,actions);
+  if(c.recordId&&c.key==='portChanges')section.append(node('p','Valget gælder kun dette sted. Tidligere sejladser ændres ikke.','small'));
   if(c.recordId&&c.key==='standaloneNotes'&&(c.local===null||c.remote===null))section.append(node('p','Sletningen gælder kun dette notat. Andre enheder skal have den nyeste appversion og synkronisere, før notatet fjernes dér.','small'));
   container.append(section);
  }

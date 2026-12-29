@@ -95,13 +95,17 @@ const eventually=async (fn,msg,timeout=20000)=>{
     const plan=await planFull({before:{trips:[],deletions:new Map(),registers:{portChanges:local}},
      cloud:new Map(),documents:new Map(),remoteRegisters:new Map([['portChanges',{value:remote,time:'fake'}]]),
      tripBaseline:new Map(),registerBaseline:new Map([['portChanges','old']]),uid:'fake',choices:new Map(),tripSignature:async()=>null,planTrip:()=>null});
-    if(plan.conflicts.length!==1)throw Error('Missing fixture conflict');
-    const section=document.createElement('details'),title=document.createElement('summary');title.textContent='Vælg version · Havne og steder';section.append(title);section.open=true;
+    if(plan.conflicts.length!==2)throw Error('Missing individual fixture conflicts');
     window.graceTestConflictChoice=null;
-    for(const [side,value] of [['local',local],['remote',remote]]){
-     const row=document.createElement('div'),detail=document.createElement('details'),raw=document.createElement('pre'),button=document.createElement('button');raw.textContent=JSON.stringify(value);detail.append(raw);button.textContent=side;button.addEventListener('click',()=>{window.graceTestConflictChoice=[plan.conflicts[0].id,side]});row.append(detail,button);section.append(row);
+    const sections=[];
+    for(const c of plan.conflicts){
+     const section=document.createElement('details'),title=document.createElement('summary');title.textContent='Vælg version · Havne og steder';section.append(title);section.open=true;
+     for(const [side,value] of [['local',c.local],['remote',c.remote]]){
+      const row=document.createElement('div'),detail=document.createElement('details'),raw=document.createElement('pre'),button=document.createElement('button');raw.textContent=JSON.stringify(value);detail.append(raw);button.textContent=side;button.addEventListener('click',()=>{window.graceTestConflictChoice=[c.id,side]});row.append(detail,button);section.append(row);
+     }
+     sections.push(section);
     }
-    root.replaceChildren(section);
+    root.replaceChildren(...sections);
   })()`);
   await eventually(()=>evaluate('document.querySelectorAll("#trip-sync-conflicts .sync-conflict-record").length===2'),'Conflict display integration did not enhance original renderer');
   await evaluate('document.querySelectorAll("#trip-sync-conflicts .sync-conflict-record").forEach(d=>d.open=true)');
@@ -117,7 +121,7 @@ const eventually=async (fn,msg,timeout=20000)=>{
   await call('Emulation.setDeviceMetricsOverride',{width:320,height:740,deviceScaleFactor:1,mobile:true});
   await eventually(conflictFits,'Conflict comparison overflows or has undersized buttons at 320px');
   await evaluate('document.querySelector("#trip-sync-conflicts .sync-conflict-choices button:last-child").click()');
-  assert.deepEqual(await evaluate('window.graceTestConflictChoice'),['register:portChanges','remote']);
+  assert.deepEqual(await evaluate('window.graceTestConflictChoice'),['register:portChanges:record:port','remote']);
   await evaluate(`(async()=>{const {planFull}=await import('/grace-register-sync.mjs?v=20261228-100');
     const root=document.querySelector('#trip-sync-conflicts'),record={id:'note-test',date:'2026-12-25',type:'maintenance',text:'TETS'};
     const plan=await planFull({before:{trips:[],deletions:new Map(),registers:{}},cloud:new Map(),documents:new Map(),remoteRegisters:new Map([['standaloneNotes',{value:[record],time:'fake'}]]),tripBaseline:new Map(),registerBaseline:new Map([['standaloneNotes','old']]),uid:'fake',choices:new Map(),tripSignature:async()=>null,planTrip:()=>null});
@@ -371,6 +375,8 @@ const eventually=async (fn,msg,timeout=20000)=>{
   })()`);
   for(const result of [annualLinks.average,annualLinks.maximum]){assert.equal(result.year,'2026');assert.equal(result.month,'08');assert.ok(result.visible&&result.negative&&result.trip&&result.hour&&result.duplicateHidden);assert.match(result.detail,/[-−]1,9 m\/s/);}
   assert.ok(await evaluate('Boolean(document.querySelector("#annual-forecast-details").compareDocumentPosition(document.querySelector("#annual-wind-metrics"))&Node.DOCUMENT_POSITION_FOLLOWING)'),'Ranking panels must precede the annual KPI cards');
+  assert.ok(await evaluate(`(()=>{const q=s=>document.querySelector(s),legend=[...q('#annual-forecast-chart-legend').children],titles=['gust','wind'].map(metric=>q('#annual-forecast-details [data-metric='+metric+'] summary strong'));return legend.length===2&&titles.every((t,i)=>t&&getComputedStyle(t).color===getComputedStyle(legend[i],'::before').backgroundColor);})()`),'Wind ranking headings must match the series colors');
+
   assert.equal(annualLinks.average.mode,'signed');assert.equal(annualLinks.average.metric,'wind');assert.equal(annualLinks.maximum.mode,'max-signed');assert.equal(annualLinks.maximum.metric,'gust');
   console.log('PASS analysis links select voyage year, month and signed mean or signed maximum, retaining the direction of the largest error');
   const rankings=await evaluate(`(()=>{
@@ -505,10 +511,19 @@ const eventually=async (fn,msg,timeout=20000)=>{
   assert.ok(await evaluate('(()=>{const q=s=>[...document.querySelectorAll("#cockpit-wind-chart-svg "+s)],ticks=q("[data-weather-y]").map(e=>Number(e.getAttribute("y"))-4),ys=[...q("rect[data-weather-kind=forecast]").map(e=>Number(e.getAttribute("y"))+3),...q("circle[data-weather-kind=measurement]").map(e=>Number(e.getAttribute("cy"))),...q("[data-alarm-limit]").map(e=>Number(e.getAttribute("y1")))];return ys.length>0&&Math.min(...ys)>=ticks.at(-1)+Math.abs(ticks.at(-2)-ticks.at(-1))-.01})()'),'Wind chart must leave at least one full m/s above its highest value');
   assert.ok(await evaluate('(()=>{const lines=[...document.querySelectorAll("#cockpit-wind-chart-svg line[stroke-opacity], #cockpit-wind-chart-svg line[data-alarm-limit]")],swatches=[...document.querySelectorAll("#cockpit-wind-chart-sources .cockpit-chart-solid")];return lines.length>0&&lines.every(e=>!e.hasAttribute("stroke-dasharray"))&&swatches.length>0&&swatches.every(e=>getComputedStyle(e).borderTopStyle==="solid")})()'),'Forecast and alarm lines must be solid in chart and legend');
   assert.ok(await evaluate('(()=>{const q=s=>[...document.querySelectorAll("#cockpit-wind-chart-svg "+s)],labels=q("[data-wind-class]"),ticks=q("[data-weather-y]");return labels.length>3&&new Set(labels.map(e=>e.dataset.windClass)).size===labels.length&&labels.every(e=>{const tick=ticks.find(t=>t.getAttribute("y")===e.getAttribute("y"));return tick&&GraceLog.windClass(Number(tick.dataset.weatherY)).label===e.textContent;})})()'),'Show Danish Beaufort names once per class alongside 1 m/s tick marks');
-  assert.match(await evaluate('document.querySelector("#cockpit-wind-chart-sources").textContent'),/MåltHentet/);
+  assert.match(await evaluate('document.querySelector("#cockpit-wind-chart-sources").textContent'),/MåltHentetNye data/);
+  assert.match(await evaluate('document.querySelector("#cockpit-wind-chart-sources").textContent'),/Model hver 3. time/i);
+  assert.match(await evaluate('document.querySelector("#cockpit-wind-chart-sources").textContent'),/Hvert 10. minut/);
   assert.ok(await evaluate('document.querySelector(".cockpit-legend-cell[data-label=Hentet]:not([data-empty])")!==null'),'Forecast retrieval date must be visible');
 
   await eventually(()=>evaluate('window.gpsWeatherCalls>=1 && window.stationWeatherCalls>=2 && !document.querySelector("#cockpit-weather-now").disabled'),'Automatic local weather lookup did not complete');
+  assert.ok(await evaluate(`(()=>{const cells=[...document.querySelectorAll('#cockpit-wind-chart-sources [data-label=Målt]:not([data-empty]),#cockpit-wind-chart-sources [data-label=Hentet]:not([data-empty])')].filter(e=>e.title);return cells.length>=2&&cells.every(e=>/^\\d{2}[.:]\\d{2}$/.test(e.textContent)&&e.title.includes(','));})()`),'Measured and retrieved times show only the clock, with the full timestamp available');
+  const beforeReturn=await evaluate('window.gpsWeatherCalls');
+  await evaluate("navigate('log');navigate('sailing')");
+  await eventually(()=>evaluate('window.gpsWeatherCalls>'+beforeReturn+' && !document.querySelector("#cockpit-weather-now").disabled'),'Returning to active voyage must refresh immediately');
+  const beforeVisibility=await evaluate('window.gpsWeatherCalls');
+  await evaluate(`(()=>{Object.defineProperty(document,'visibilityState',{configurable:true,value:'hidden'});document.dispatchEvent(new Event('visibilitychange'));delete document.visibilityState;document.dispatchEvent(new Event('visibilitychange'));})()`);
+  await eventually(()=>evaluate('window.gpsWeatherCalls>'+beforeVisibility+' && !document.querySelector("#cockpit-weather-now").disabled'),'Returning to the visible app must refresh immediately');
   const weatherStamp=await evaluate(`(()=>({text:document.querySelector('#cockpit-weather-last-update').textContent,stored:JSON.parse(localStorage.getItem('Grace.Companion.CockpitWeatherLastSuccess.v1'))}))()`);
   assert.ok(weatherStamp.stored?.at>0);assert.ok(Date.now()-weatherStamp.stored.at<60000);assert.match(weatherStamp.text,/Senest opdateret: [0-9]/);
   assert.ok(await evaluate(`getComputedStyle(document.querySelector('#cockpit-weather-last-update')).fontSize===getComputedStyle(document.querySelector('.cockpit-weather-auto-label label')).fontSize`),'Last weather update and checkbox text must have the same size');
@@ -529,6 +544,10 @@ const eventually=async (fn,msg,timeout=20000)=>{
   await evaluate('document.querySelector("#cockpit-forecast-close").click()');assert.ok(await evaluate('document.querySelector("#cockpit-forecast-panel").hidden&&document.querySelector("#cockpit-forecast-btn").getAttribute("aria-expanded")==="false"&&document.querySelector("#cockpit-forecast-btn").textContent==="Vis vejrudsigt"'));
   await evaluate('document.querySelector("#cockpit-weather-auto").click()');
   assert.match(await evaluate('document.querySelector("#cockpit-weather-auto-status").textContent'),/sat på pause/);
+  const pausedCalls=await evaluate('window.gpsWeatherCalls');
+  await evaluate("navigate('log');navigate('sailing')");
+  assert.equal(await evaluate('window.gpsWeatherCalls'),pausedCalls,'Returning must respect disabled automatic GPS/weather');
+
   await evaluate(`(()=>{window.originalWeatherLookup=GraceDmi.observeCurrentWind;window.originalWeatherFetch=window.fetch;GraceDmi.observeCurrentWind=async()=>{throw Error('DMI unavailable');};window.fetch=async (input,init)=>String(input).startsWith('https://api.open-meteo.com/v1/forecast?')?new Response('{}',{status:500}):window.originalWeatherFetch(input,init);document.querySelector('#cockpit-weather-now').click();})()`);
   await eventually(()=>evaluate('!document.querySelector("#cockpit-weather-now").disabled && document.querySelector("#cockpit-weather-auto-status").textContent.includes("Vejrudsigt kunne ikke opdateres")'),'Failed manual weather lookup not reported');
   assert.equal(await evaluate('JSON.parse(localStorage.getItem("Grace.Companion.CockpitWeatherLastSuccess.v1")).at'),weatherStamp.stored.at);
