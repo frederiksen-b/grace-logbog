@@ -1,5 +1,5 @@
 
-:root{--heading:#102d40;--ink:#172e3c;--nav:#102d40;--nav2:#19475b;--blue:#16637a;--blueDark:#104c60;--deep:#244e60;--muted:#607681;--line:#dbe5e8;--bg:#f4f7f8;--white:#fff;--green:#19734e;--greenbg:#e9f5ee;--amber:#9a5904;--amberbg:#fff5e0;--red:#a22828;--radius:13px;--space-1:4px;--space-2:8px;--space-3:12px;--space-4:16px;--space-6:24px;--space-8:32px;--control-height:44px;--control-radius:8px;--dialog-radius:16px;--panel-padding:var(--space-6);--dialog-padding:var(--space-6);--font-help:.875rem;--font-label:.875rem;--font-page:2rem;--font-dialog:1.35rem;--field-border:#c9d9df;--focus-ring:#368ca9;--primary-bg:var(--blue);--primary-hover:var(--blueDark);--primary-text:#fff;--safe-top:env(safe-area-inset-top,0px);--safe-right:env(safe-area-inset-right,0px);--safe-bottom:env(safe-area-inset-bottom,0px);--safe-left:env(safe-area-inset-left,0px);font:15px/1.48 "Segoe UI",system-ui,-apple-system,sans-serif;color:var(--ink);background:var(--bg)}
+:root{--heading:#102d40;--ink:#172e3c;--nav:#102d40;--nav2:#19475b;--blue:#16637a;--blueDark:#104c60;--deep:#244e60;--muted:#4e6570;--line:#dbe5e8;--bg:#f4f7f8;--white:#fff;--green:#19734e;--greenbg:#e9f5ee;--amber:#9a5904;--amberbg:#fff5e0;--red:#a22828;--radius:13px;--space-1:4px;--space-2:8px;--space-3:12px;--space-4:16px;--space-6:24px;--space-8:32px;--control-height:44px;--control-radius:8px;--dialog-radius:16px;--panel-padding:var(--space-6);--dialog-padding:var(--space-6);--font-help:.875rem;--font-label:.875rem;--font-page:2rem;--font-dialog:1.35rem;--field-border:#c9d9df;--focus-ring:#368ca9;--primary-bg:var(--blue);--primary-hover:var(--blueDark);--primary-text:#fff;--safe-top:env(safe-area-inset-top,0px);--safe-right:env(safe-area-inset-right,0px);--safe-bottom:env(safe-area-inset-bottom,0px);--safe-left:env(safe-area-inset-left,0px);font:15px/1.48 "Segoe UI",system-ui,-apple-system,sans-serif;color:var(--ink);background:var(--bg)}
 *{box-sizing:border-box}body{margin:0}button,input,select,textarea{font:inherit}button{cursor:pointer}button:disabled{cursor:not-allowed;opacity:.5}:is(button,a,input,select,textarea,summary,[tabindex]):focus-visible{outline:3px solid var(--focus-ring);outline-offset:2px}h1,h2,h3,h4,h5,h6,p{margin:0}h1,h2,h3,h4,h5,h6{color:var(--heading)}a{color:var(--blue)}[hidden]{display:none!important}.mono{font-variant-numeric:tabular-nums}.small{font-size:var(--font-help);color:var(--muted)}.shell{min-height:100vh;display:grid;grid-template-columns:224px minmax(0,1fr)}
 aside{background:var(--nav);color:#eaf3f7;min-height:100%;padding:28px 17px;display:flex;flex-direction:column;gap:40px}.brand{display:flex;align-items:center;gap:11px;padding:0 6px}.brand-mark{width:44px;height:44px;display:grid;place-items:center;background:var(--night-surface-e3f2f0,#e3f2f0);color:var(--night-text-155b66,#155b66);border-radius:12px;flex-shrink:0}.brand-mark svg{width:31px;height:31px}.brand strong{font-size:1.55rem;font-weight:650;letter-spacing:1.4px;line-height:1.1}.brand .small{color:#aec6cf;font-size:.83rem;margin-top:3px}.navigation{display:grid;gap:6px}.navigation button{display:flex;align-items:center;gap:var(--space-3);width:100%;min-height:var(--control-height);border:0;background:transparent;color:#c9dbe2;padding:var(--space-2) var(--space-3);border-radius:var(--control-radius);text-align:left}.navigation button:hover{background:#1b4052}.navigation button[aria-current="page"]{background:var(--night-surface-dcebef,#dcebef);color:var(--night-text-12364a,#12364a);font-weight:650}.nav-icon{font-size:1.1rem;display:inline-grid;width:22px;place-items:center}.sidefoot{margin-top:auto;padding:10px 6px;color:#b5cdd7;font-size:.83rem;display:grid;gap:8px}.sidefoot strong{color:#f2f8f9}.offline{display:flex;align-items:center;gap:7px}.offline:before{content:"";width:8px;height:8px;background:#78c7a2;border-radius:50%}
 main{width:100%;min-width:0;max-width:1450px;padding:var(--space-8) max(var(--space-8),var(--safe-right)) max(56px,var(--safe-bottom)) max(var(--space-8),var(--safe-left));margin:0 auto}.topline{display:flex;align-items:flex-start;justify-content:space-between;gap:var(--space-4);margin-bottom:var(--space-6)}.topline h1{font-size:var(--font-page);font-weight:650;letter-spacing:-.7px;line-height:1.2}.topline p{margin-top:5px;color:var(--muted)}.button{background:var(--white);border:1px solid var(--line);border-radius:var(--control-radius);padding:var(--space-2) var(--space-4);min-height:var(--control-height);min-width:var(--control-height);max-width:100%;display:inline-flex;align-items:center;justify-content:center;gap:var(--space-2);color:var(--ink);font-weight:550;white-space:normal;overflow-wrap:anywhere;line-height:1.25;text-align:center}.button:hover{background:var(--night-surface-eef4f6,#eef4f6)}.button.primary{background:var(--primary-bg);color:var(--primary-text);border-color:var(--primary-bg)}.button.primary:hover{background:var(--primary-hover)}.button.danger{color:var(--red)}.button.compact{font-size:var(--font-label);padding:var(--space-2) var(--space-3)}.button.ghost{border-color:var(--line);background:var(--white)}.button.ghost:hover{background:var(--night-surface-eef4f6,#eef4f6)}.button.ghost.close{border-color:transparent;background:transparent}.button.ghost.close:hover{background:var(--night-surface-e8eff2,#e8eff2)}.top-actions{display:flex;gap:8px;flex-wrap:wrap}
@@ -11,7 +11,7 @@ main{width:100%;min-width:0;max-width:1450px;padding:var(--space-8) max(var(--sp
 .month-legend-line{display:inline-block;width:22px;border-top:2px solid var(--month-line);position:relative}
 .month-legend-line::after{content:"";position:absolute;width:7px;height:7px;background:var(--month-line);border:1px solid white;border-radius:50%;left:50%;top:0;transform:translate(-50%,-55%)}
 .month-chart-grid{display:grid;grid-template-columns:32px minmax(0,1fr) 32px;grid-template-rows:20px 21px 190px 24px;column-gap:5px;font-size:.73rem}
-.month-axis-title{font-size:.72rem;font-weight:600;white-space:nowrap;align-self:start}.month-title-distance{grid-column:1;grid-row:1;color:var(--month-bar);text-align:right}.month-title-count{grid-column:3;grid-row:1;color:var(--month-line)}
+.month-axis-title{font-size:.72rem;font-weight:600;white-space:nowrap;align-self:start}.month-title-distance{grid-column:1;grid-row:1;color:color-mix(in srgb,var(--month-bar) 65%,var(--ink));text-align:right}.month-title-count{grid-column:3;grid-row:1;color:color-mix(in srgb,var(--month-line) 65%,var(--ink))}
 .month-values,.month-labels,.month-plot-cells,.month-plot-dots{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));min-width:0}
 .month-values{grid-column:2;grid-row:2;align-items:start;text-align:center;color:var(--muted)}.month-bar-value{white-space:nowrap;font-variant-numeric:tabular-nums}
 .month-labels{grid-column:2;grid-row:4;text-align:center;color:var(--muted);align-items:end}.month-label{white-space:nowrap}
@@ -274,7 +274,7 @@ dialog{border:none;border-radius:var(--dialog-radius);padding:0;width:min(760px,
 .fuel-audit .audit-detail{margin:6px 0 9px}
 .trip-crew{font-size:.79rem;color:var(--muted);margin:3px 0 0;overflow-wrap:anywhere}
 .trips .wind-measure{font-size:.77rem;color:var(--muted);line-height:1.4}
-#standalone-note-panel{margin-bottom:14px}#standalone-note-panel .form-grid{margin:10px 0}
+#standalone-note-panel .form-grid{margin:10px 0}
 #standalone-note-panel textarea{min-height:100px}#standalone-note-panel .buttons{justify-content:flex-end}
 @media(max-width:1050px){.stat-grid{gap:7px}.stat{padding:11px 9px}}
 @media(max-width:760px){.stat-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.fuel-line{flex-basis:100%;gap:5px 10px}.fuel-line h2{font-size:.82rem}}
@@ -530,7 +530,7 @@ dialog{border:none;border-radius:var(--dialog-radius);padding:0;width:min(760px,
 .departure-forecast[open]>summary:before{content:'▾'}
 .forecast-port{margin-left:auto;font-size:.81rem;font-weight:500;max-width:45%;text-align:right;overflow-wrap:anywhere}
 .forecast-body{padding:0 12px 12px}
-.forecast-scroll{overflow:auto;max-width:100%;border:1px solid #d5e0e3;border-radius:8px;background:white}
+.forecast-scroll{overflow:auto;max-width:100%;border:1px solid var(--line);border-radius:8px;background:var(--white)}
 .forecast-table{width:100%;min-width:552px;table-layout:fixed;border-collapse:separate;border-spacing:0;font-size:.82rem;text-align:center}
 .forecast-table th,.forecast-table td{padding:7px 3px;border-bottom:1px solid #e6eaec;white-space:nowrap;vertical-align:middle}
 .forecast-table th:first-child{width:106px;white-space:normal;overflow-wrap:anywhere;text-align:left;padding-left:9px;position:sticky;left:0;background:var(--night-surface-f7fafb,#f7fafb);z-index:1;font-weight:600}
@@ -639,9 +639,9 @@ dialog{border:none;border-radius:var(--dialog-radius);padding:0;width:min(760px,
 .cockpit-finish-actions .cockpit-finish{width:100%}
 .cockpit-header-actions{display:flex;align-items:center;flex-wrap:wrap;gap:8px;max-width:100%}
 .cockpit-more{position:relative;max-width:100%}
-.cockpit-more>summary{display:flex;align-items:center;justify-content:center;gap:10px;min-height:43px;list-style:none;white-space:nowrap;cursor:pointer}
+.cockpit-more>summary{display:flex;align-items:center;justify-content:center;gap:10px;min-height:var(--control-height);list-style:none;white-space:nowrap;cursor:pointer}
 .cockpit-more>summary::-webkit-details-marker{display:none}
-.cockpit-more-panel{position:absolute;z-index:20;right:0;top:calc(100% + 6px);width:min(270px,calc(100vw - 32px));padding:10px;display:grid;gap:8px;background:white;border:1px solid var(--line);border-radius:10px;box-shadow:0 9px 24px #102e421c}
+.cockpit-more-panel{position:absolute;z-index:20;right:0;top:calc(100% + 6px);width:min(270px,calc(100vw - 32px));padding:10px;display:grid;gap:8px;background:var(--white);border:1px solid var(--line);border-radius:10px;box-shadow:0 9px 24px #102e421c}
 .cockpit-more-panel .button{width:100%;white-space:normal;text-align:left}
 .cockpit-more-panel .help{margin:0;color:var(--muted);line-height:1.4}
 @media(max-width:480px){.cockpit-more-panel{position:static;margin-top:6px;width: min(270px,calc(100vw - 32px))}.cockpit-header-actions{align-items:flex-start}}
@@ -1123,8 +1123,8 @@ dialog{border:none;border-radius:var(--dialog-radius);padding:0;width:min(760px,
 .refuel-panel{margin-bottom:14px}.refuel-list{display:grid;gap:8px}.refuel-row{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;padding:10px 0;border-top:1px solid var(--line)}
 .trip-weather-progress{flex:0 0 100%;min-width:0;display:grid;gap:4px;padding:8px 11px;background:var(--night-surface-edf5f7,#edf5f7);border:1px solid #cfe2e7;border-radius:8px;font-size:.86rem;color:var(--ink)}
 .trip-weather-progress[data-state="done"]{background:var(--night-surface-edf6ef,#edf6ef);border-color:#c9e2ce}.trip-weather-progress[data-state="partial"]{background:var(--night-surface-fdf7e9,#fdf7e9);border-color:#ebd9b2}.trip-weather-progress progress{width:100%;height:8px;accent-color:#287d91;border-radius:5px}.trip-weather-progress[data-state="done"] progress{accent-color:#438957}.trip-weather-progress[data-state="partial"] progress{accent-color:#ad7c28}.trip-weather-progress p{margin:0;line-height:1.35}.trip-weather-progress[hidden]{display:none}
-.weather-summary-card,.analysis-kpi{position:relative;padding-right:37px}.metric-explanation{min-width:0;margin:0;color:var(--muted);font-size:.82rem;line-height:1.45}
-.metric-explanation:not([open]){height:0}.metric-explanation summary{position:absolute;top:7px;right:7px;display:grid;place-items:center;width:25px;height:25px;border:1px solid transparent;border-radius:5px;color:var(--blueDark);cursor:pointer;list-style:none}
+.weather-summary-card,.analysis-kpi{position:relative;padding-right:52px}.metric-explanation{min-width:0;margin:0;color:var(--muted);font-size:.82rem;line-height:1.45}
+.metric-explanation:not([open]){height:0}.metric-explanation summary{position:absolute;top:7px;right:7px;display:grid;place-items:center;width:var(--control-height);height:var(--control-height);border:1px solid transparent;border-radius:5px;color:var(--blueDark);cursor:pointer;list-style:none}
 .metric-explanation summary::-webkit-details-marker{display:none}.metric-explanation summary::after{content:'';display:block;width:7px;height:7px;border:solid currentColor;border-width:0 1.8px 1.8px 0;transform:rotate(45deg) translate(-1px,-1px)}
 .metric-explanation[open] summary::after{transform:rotate(225deg) translate(-1px,-1px)}.metric-explanation summary:hover,.metric-explanation summary:focus-visible{background:var(--night-surface-e5f0f3,#e5f0f3);border-color:#bad2d9;outline-offset:1px}
 .metric-explanation[open]{margin-top:5px;padding-top:7px;border-top:1px solid var(--line)}.metric-explanation p{margin:0}
@@ -2065,7 +2065,7 @@ button.forecast-reference::before{width:18px;height:0;border-top:2px dashed var(
 .hourly-error-key.gust::before,.hourly-error-bar.gust{background:var(--kpi-gust)}
 .analysis-kpis[data-metric="gust"] .analysis-kpi>strong{color:var(--kpi-gust)}
 .analysis-kpis[data-metric="wind"] .analysis-kpi>strong{color:var(--kpi-mean)}
-.analysis-kpis[data-metric="wind"] .analysis-kpi[data-kind="dmi-peak"]>strong{color:var(--kpi-dmiPeak)}
+.analysis-kpis[data-metric="wind"] .analysis-kpi[data-kind="dmi-peak"]>strong{color:color-mix(in srgb,var(--kpi-dmiPeak) 55%,var(--ink))}
 .insight-mae{background:var(--kpi-mae)}
 .insight-signed .over{background:var(--kpi-over)}.insight-signed .under{background:var(--kpi-under)}
 .wind-forecast-line.mean,.forecast-reference.mean{--wind-series:var(--kpi-mean)}
@@ -2885,3 +2885,25 @@ body:has(dialog[open]) #view-help .settings-save-bar{visibility:hidden}
 #view-data .stage6-status-card p:empty{display:none}
 #view-data .stage6-status-card .stage6-backup-details>summary{min-height:var(--control-height)}
 #view-data .stage6-status-card .stage6-backup-details :is(.small,p){margin-block:var(--space-1)}
+
+/* Stage 8: the remaining shared touch surfaces, including explanatory panels. */
+main :is(summary,select,label.checkline),dialog :is(summary,select,label.checkline){min-height:var(--control-height);min-width:var(--control-height)}
+main summary,dialog summary{align-content:center}
+#view-sailing .cockpit-wind-chart .panel-top select,#annual-range-crew{min-height:var(--control-height)}
+#view-sailing .cockpit-weather-auto-label .checkline{min-height:var(--control-height);align-items:center}
+#view-stats .season-months button[aria-pressed=true]{color:var(--blueDark)}
+.start-wind-distribution .stage8-wind-picker{display:none}
+@media(max-width:1180px),(pointer:coarse){
+ .start-wind-distribution .stage8-wind-picker{display:grid}
+ .start-wind-distribution button.start-wind-bin{pointer-events:none}
+}
+
+#view-analysis :is(.analysis-compare,#analysis-forecast-content,.analysis-chart,.wind-unified-info-body){grid-template-columns:minmax(0,1fr)}
+#view-analysis :is(.analysis-compare,#analysis-forecast-content,.analysis-chart,.wind-comparison-plot,.wind-matrix-scroll,.wind-unified-info){min-width:0;max-width:100%}
+.wind-unified-legend button.wind-key{min-height:var(--control-height);white-space:normal;text-align:start}
+.wind-comparison-plot .stage8-wind-picker{display:none}
+.wind-measurement-matrix tbody th{color:var(--ink)}
+@media(max-width:1180px),(pointer:coarse){
+ #view-stats .annual-forecast-chart-bars>button,.wind-comparison-plot :is(.wind-unified-bar,.wind-forecast-line){pointer-events:none}
+ .wind-comparison-plot .stage8-wind-picker{display:grid}
+}

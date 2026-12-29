@@ -1139,7 +1139,7 @@ function renderMonthlyChart(chart,months,values,list){
  for(let i=0;i<values.length;i++){const m=values[i];if(m.count>0)segment.push(((i+.5)*1200/months.length)+','+(100-m.count/countMax*100));else flushSegment();}
  flushSegment();
  plot.append(cells,svg,dots);
- grid.append(el('span','month-axis-title month-title-distance','Sømil'),el('span','month-axis-title month-title-count','Antal'),numbers,left,plot,right,labels);
+ const distanceTitle=el('span','month-axis-title month-title-distance','Sømil'),countTitle=el('span','month-axis-title month-title-count','Antal');distanceTitle.dataset.en='Nautical miles';countTitle.dataset.en='Count';grid.append(distanceTitle,countTitle,numbers,left,plot,right,labels);
  const picker=stage3PeriodPicker('Måned','Month',[['','Alle måneder','All months'],...stage3MonthOptions()],value=>selectAnnualActivityMonth(value===''?null:Number(value),list));
  picker.select.value=annualActivityMonth===null?'':String(annualActivityMonth);chart.append(legend,grid,picker.control);
  chart.setAttribute('aria-label',months.map((m,i)=>m+': '+(values[i].distanceCount?unit(values[i].distance,'sm',1):'ingen registreret distance')+'; '+sejladsCount(values[i].count)).join('; '));
@@ -3177,6 +3177,7 @@ function renderHistoricWindComparison(rows,annualHost=null,trips=entries){
   label.style.bottom=pos;vertical.append(label);
   if(value){const line=el('span','start-wind-gridline');line.style.bottom=pos;line.setAttribute('aria-hidden','true');plot.append(line);}
  }
+ const selectableBins=[];
  frequencies.forEach((count,index)=>{
   const group=el('div','start-wind-bin-group');
   const range=fmt(index*step,0)+'–<'+fmt((index+1)*step,0)+' m/s';
@@ -3193,6 +3194,7 @@ function renderHistoricWindComparison(rows,annualHost=null,trips=entries){
     bar.title+=valueDescription;bar.setAttribute('aria-label',bar.title);
     if(labels.length*14+4>records.length*rowHeight)bar.classList.add('short-bin');
     bar.append(label);bar.addEventListener('click',()=>showHistoricWindTrips(records,kind,range));
+    selectableBins.push({records,kind,range,da:range+' · '+sejladsCount(records.length)+' · '+da+(compact?' · spænd: ':' · ')+visibleValues,en:range+' · '+records.length+(records.length===1?' voyage':' voyages')+' · '+en+(compact?' · range: ':' · ')+visibleValues});
    }
    else bar.setAttribute('aria-hidden','true');
    group.append(bar);
@@ -3212,7 +3214,11 @@ function renderHistoricWindComparison(rows,annualHost=null,trips=entries){
   const tick=el('span',minor?'tick-minor':'',fmt(index*step,0));
   tick.style.left=(index/frequencies.length*100)+'%';scale.append(tick);
  }
- axes.append(vertical,plot,scale,markerBand,el('div','start-wind-x-title',annualHost?'Middelvind (m/s)':'Middelvind (m/s) · aktuelle vindmarkører'));chart.append(axisTitle,axes);host.append(chart);
+ axes.append(vertical,plot,scale,markerBand,el('div','start-wind-x-title',annualHost?'Middelvind (m/s)':'Middelvind (m/s) · aktuelle vindmarkører'));chart.append(axisTitle,axes);
+ const binPicker=stage3PeriodPicker('Vælg vindsøjle','Select wind bar',[['','Vælg vindinterval og kilde','Choose wind interval and source'],...selectableBins.map((bin,i)=>[i,bin.da,bin.en])],value=>{
+  if(value==='')return;const bin=selectableBins[Number(value)];binPicker.select.value='';if(bin)showHistoricWindTrips(bin.records,bin.kind,bin.range);
+ });
+ binPicker.control.classList.add('stage8-wind-picker');chart.append(binPicker.control);host.append(chart);
  const legends=el('div','start-wind-comparison-key');
  const past=el('div','wind-key-group'),current=el('div','wind-key-group');
  const item=(cls,da,en)=>{const span=el('span',cls,da);span.dataset.en=en;return span;};
@@ -3756,7 +3762,7 @@ function drawWindComparisonPlot(view){
  const measuredGroups=groups.filter(g=>!g.forecast),forecastGroups=groups.filter(g=>g.forecast);
  columns.style.setProperty('--groups',String(Math.max(1,measuredGroups.length)));
  const detail=el('p','small wind-unified-selected');detail.setAttribute('role','status');
- const buttons=[];
+ const buttons=[],readings=[];
  function choose(group,row,button){
   for(const b of buttons)b.setAttribute('aria-pressed',String(b===button));
   detail.textContent=(group.role??group.short??group.title)+' · '+group.source+' · '+row.label+': '+unit1(row.value,'m/s')+(row.detail?' · '+row.detail:'')+(group.subtitle?' · '+group.subtitle:'');
@@ -3771,7 +3777,7 @@ function drawWindComparisonPlot(view){
     const button=el('button','wind-unified-bar '+kind);button.type='button';button.style.setProperty('--height',Math.max(1,row.value/max*100)+'%');
     const desc=label+' · '+group.source+' · '+row.label+' · '+unit1(row.value,'m/s')+(row.detail?' · '+row.detail:'');
     button.setAttribute('aria-label',desc);button.title=row.tooltip?desc+' · '+row.tooltip:desc;button.setAttribute('aria-pressed','false');
-    button.append(el('span','wind-unified-number',fmt(row.value,1)));button.addEventListener('click',()=>choose(group,row,button));buttons.push(button);slot.append(button);
+    button.append(el('span','wind-unified-number',fmt(row.value,1)));button.addEventListener('click',()=>choose(group,row,button));buttons.push(button);readings.push({group,row,button,desc});slot.append(button);
    }else if(row){slot.append(el('span','wind-unified-no-value','–'));}
    bars.append(slot);
   }
@@ -3788,7 +3794,7 @@ function drawWindComparisonPlot(view){
   line.title=label;line.setAttribute('aria-label',label);line.setAttribute('aria-pressed','false');
   line.addEventListener('click',()=>choose(group,row,line));buttons.push(line);overlay.append(line);
   const key=el('button','wind-key forecast-reference '+row.kind,row.label+' · '+unit1(row.value,'m/s'));key.type='button';key.title=label;
-  key.addEventListener('click',()=>choose(group,row,key));key.setAttribute('aria-pressed','false');buttons.push(key);legend.append(key);
+  key.addEventListener('click',()=>choose(group,row,key));key.setAttribute('aria-pressed','false');buttons.push(key);readings.push({group,row,button:key,desc:label});legend.append(key);
  }
  if(overlay.childElementCount)columns.append(overlay);
  scroller.append(columns);figure.append(axis,scroller);
@@ -3808,7 +3814,11 @@ function drawWindComparisonPlot(view){
  matrix.append(tbody);const scroll=el('div','wind-matrix-scroll');scroll.tabIndex=0;scroll.setAttribute('aria-label','Målinger, tidspunkter og kilder – tabel');scroll.append(matrix);body.append(scroll);
  const first=groups.flatMap(g=>g.rows).find(r=>r.value!==null);
  detail.textContent=first?(groups.some(g=>g.forecast)?'De stiplede vandrette linjer er sejladsens DMI-vejrudsigt. Søjlerne er målinger. Vælg en søjle eller linje for detaljer.':'Søjlerne viser målinger – ingen vejrudsigt i den valgte periode. Vælg en søjle for detaljer.'):'';
- plot.append(legend,figure,detail,info);
+ const readingPicker=stage3PeriodPicker('Vælg vindværdi','Select wind value',[['','Vælg måling eller vejrudsigt','Choose observation or forecast'],...readings.map((item,i)=>[i,item.desc])],value=>{
+  if(value==='')return;const item=readings[Number(value)];if(item)choose(item.group,item.row,item.button);
+ });
+ readingPicker.control.classList.add('stage8-wind-picker');
+ plot.append(legend,figure,readingPicker.control,detail,info);
 }
 function chooseWindComparisonPeriod(view,selected){
  view.selected=selected;drawWindComparisonPlot(view);syncWindCurveSelection(view);
@@ -4288,7 +4298,7 @@ function appendWindHistoryInfo(extras,w,dep=null,arr=null,withForecast=false,opt
   ]){
    const row=el('tr'),th=el('th','',label);
    th.setAttribute('scope','row');
-   th.style.color=historySeries.find(([seriesKey])=>seriesKey===key)[2];
+   th.style.color='color-mix(in srgb,'+historySeries.find(([seriesKey])=>seriesKey===key)[2]+' 55%,var(--ink))';
    row.append(th,el('td','',actual),el('td','',predicted));tbody.append(row);
   }
   table.append(thead,tbody);wrap.append(table);info.append(wrap);
