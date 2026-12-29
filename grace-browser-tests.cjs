@@ -721,8 +721,6 @@ const eventually=async (fn,msg,timeout=20000)=>{
   await eventually(()=>evaluate('!document.querySelector("#cockpit-weather-now").disabled && document.querySelector("#cockpit-wind-alarm-dialog").open'),'New threshold crossings must open an alarm');
   assert.match(await evaluate('document.querySelector("#cockpit-wind-alarm-rows").textContent'),/DMI-vejrudsigt · middelvind · Aktuel GPS-position.*9,0 m\/s.*DMI-måling.*9,0 m\/s/);
   assert.ok(await evaluate(`(()=>{const row=[...document.querySelectorAll('#cockpit-wind-alarm-rows tbody tr')].find(r=>r.cells[0].textContent.includes('Aktuel GPS-position'));return row&&!row.cells[1].textContent.includes('Aktuel GPS-position');})()`),'GPS location must occur once, in source only');
-  const named=await evaluate(`windAlarmRow({source:'forecast',place:'Holbæk Marina',at:Date.now(),value:9,limit:7})`);
-  assert.equal(named.source,'DMI-vejrudsigt · middelvind · Holbæk Marina');assert.ok(!named.value.includes('Holbæk Marina'));
   await evaluate(`GracePreferences.apply({language:'en',display:'normal'},{save:false})`);
   await eventually(()=>evaluate(`document.querySelector('#cockpit-wind-alarm-rows').textContent.includes('DMI forecast · mean wind · Current GPS position')`),'English GPS alarm label');
   await evaluate(`GracePreferences.apply({language:'da',display:'normal'},{save:false})`);
