@@ -189,6 +189,14 @@ const eventually=async (fn,msg,timeout=20000)=>{
   }
   assert.equal(dialogs.length,336,'Sixteen dialogs at seven screen sizes and three modes');
   console.log('TOTAL '+dialogs.length+' dialog states; '+dialogIssues.length+' with findings');
+  // The actual content width, not the overall viewport, must determine
+  // whether four cockpit actions fit. Exercise wider font metrics as well.
+  for(const [width,height] of [[768,1024],[844,390]]){
+   await call('Emulation.setDeviceMetricsOverride',{width,height,mobile:true,deviceScaleFactor:1});
+   await call('Emulation.setTouchEmulationEnabled',{enabled:true,maxTouchPoints:5});
+   const actionFits=await evaluate(`(async()=>{const {q,frame,geometry,go}=layoutAudit;go('sailing');await frame();const root=q('.cockpit-secondary-actions'),buttons=[...root.querySelectorAll('button')];buttons.forEach(b=>{b.style.fontFamily='Arial, sans-serif';b.style.fontSize='16px';});await frame();const issues=geometry(root).issues;buttons.forEach(b=>{b.style.removeProperty('font-family');b.style.removeProperty('font-size')});return issues;})()`);
+   assert.deepEqual(actionFits,{},'All cockpit actions fit wider text at '+width+'px');
+  }
   // Real keyboard events, not synthetic DOM clicks; make sure focus stays
   // inside the modal and returns to a usable control on close.
   await call('Emulation.setDeviceMetricsOverride',{width:1440,height:900,mobile:false,deviceScaleFactor:1});
