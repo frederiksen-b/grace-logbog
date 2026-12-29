@@ -204,6 +204,26 @@ if(process.argv.includes('--clock')){
  dmiEnv.fetch=async url=>({ok:true,json:async()=>({features:[]})});await assert.rejects(vm.runInContext('GraceDmi',dmiEnv).observeCurrentWind({lat:55.72,lon:11.76},null,now,{direction:false}),e=>/40 km.*60 minutter/.test(e.meanReason));
  dmiEnv.fetch=ordinaryDmiFetch;
  console.log('PASS current local DMI gust and mean measurements, distinct timestamps, duplicate prevention and forecast refresh interval');
+ const t0=Math.floor(now/3600000)*3600000-3*3600000,step=600000;
+ const readingAt=(at,stationId='A',value=5)=>({stationId,stationName:'Station '+stationId,distanceKm:4,value,observedAt:new Date(at).toISOString(),fetchedAt:new Date(at+1000).toISOString()});
+ const g=G.underwayDmiGaps([readingAt(t0),readingAt(t0+18*step,'B')],readingAt(t0+18*step,'B'),t0,t0+18*step,step);
+ assert.equal(g.length,1);assert.equal(g[0].station.stationId,'A');assert.equal(g[0].slots.length,17);
+ const api=vm.runInContext('GraceDmi',dmiEnv);
+ dmiEnv.fetch=async url=>{const u=new URL(url);assert.equal(u.searchParams.get('stationId'),'A');assert.equal(u.searchParams.get('parameterId'),'wind_speed');return {ok:true,json:async()=>({features:[...g[0].slots.map(at=>({properties:{parameterId:'wind_speed',stationId:'A',value:6,observed:new Date(at).toISOString()}})),{properties:{parameterId:'wind_speed',stationId:'B',value:99,observed:new Date(g[0].slots[0]).toISOString()}}]})};};
+ const recovered=await api.observeWindSeries(g[0],'wind_speed',null);
+ assert.equal(recovered.length,17);assert.ok(recovered.every(r=>r.stationId==='A'&&r.value===6));
+ const merged=G.mergeUnderwayDmiSeries([readingAt(t0),readingAt(t0+18*step,'B')],recovered);
+ assert.equal(merged.length,19);assert.equal(G.mergeUnderwayDmiSeries(merged,recovered).length,19);
+ assert.equal(G.underwayDmiGaps(merged,null,t0,t0+18*step,step).length,0);
+ const missing=merged.filter(r=>Date.parse(r.observedAt)!==t0+4*step);
+ assert.equal(G.underwayDmiGaps(missing,null,t0,t0+18*step,step)[0].slots[0],t0+4*step);
+ const hourly=G.underwayDmiGaps([readingAt(t0),readingAt(t0+3*3600000)],null,t0,t0+3*3600000,3600000);
+ assert.equal(hourly[0].slots.length,2);
+ assert.equal(G.cockpitStatusChanges({wind:'exceeded',visibility:'clear'},{wind:'clear',visibility:'unknown'}).length,2);
+ assert.equal(G.cockpitStatusChanges({wind:'clear'},{wind:'clear'}).length,0);
+ dmiEnv.fetch=ordinaryDmiFetch;
+ console.log('PASS recovery of 17 missing 10-minute observations after a three-hour gap, station provenance, hourly gust gaps, late arrivals, deduplication and alarm transitions');
+
 
  assert.equal(G.clean({id:'wind-data',from:'Testhavn',to:'Testhavn',depart:d,arrive:a,createdAt:new Date(now).toISOString(),updatedAt:new Date(now).toISOString(),underwayDmiWind:readings},{imported:true}).underwayDmiWind[0].stationId,'A');
  assert.equal(G.validKpiPreferences({mae:'Afvigelse i gennemsnit'}),true);assert.equal(G.validKpiPreferences({wrong:'x'}),false);assert.equal(G.validKpiPreferences({measured:'#123456'},true),true);assert.equal(G.validKpiPreferences({measured:'url()'},true),false);

@@ -449,6 +449,46 @@ const GraceLog = (() => {
   }
   function cleanUnderwayDmiGust(rows){return cleanUnderwayDmiWind(rows,150);}
   function addUnderwayDmiGust(rows,actual){return mergeUnderwayReading(rows,actual?.gust??null,150);}
+  // Missing measurement slots use the station actually known before the gap.
+  // Never infer a vessel track between GPS fixes. Preserve the existing
+  // maximum of 1,000 observations for each series.
+  function underwayDmiGaps(rows, fallback, start, end, step){
+    if(!Number.isFinite(start)||!Number.isFinite(end)||end<start||![600000,3600000].includes(step))return [];
+    const valid=(rows??[]).filter(r=>r?.stationId&&Number.isFinite(Date.parse(r.observedAt))).sort((a,b)=>Date.parse(a.observedAt)-Date.parse(b.observedAt));
+    const slots=new Set(valid.map(r=>Math.round(Date.parse(r.observedAt)/step)*step));
+    const first=Math.max(Math.ceil(start/step)*step,Math.floor(end/step)*step-999*step),last=Math.floor(end/step)*step;
+    const groups=new Map();let cursor=0,prior=null;
+    for(let at=first;at<=last;at+=step){
+      while(cursor<valid.length&&Date.parse(valid[cursor].observedAt)<=at){prior=valid[cursor++];}
+      if(slots.has(at))continue;
+      const station=prior??valid[cursor]??fallback;
+      if(!station?.stationId)continue;
+      const key=station.stationId;
+      if(!groups.has(key))groups.set(key,{station,slots:[]});
+      groups.get(key).slots.push(at);
+    }
+    return [...groups.values()];
+  }
+  function mergeUnderwayDmiSeries(rows,added,max=100){
+    const map=new Map(cleanUnderwayDmiWind(rows,max).map(r=>[r.stationId+'|'+Date.parse(r.observedAt),r]));
+    for(const row of added??[]){
+      const reading=cleanMeasurement(row,0,max);if(!reading)continue;
+      const key=reading.stationId+'|'+Date.parse(reading.observedAt),old=map.get(key);
+      if(!old||old.value!==reading.value)map.set(key,reading);
+    }
+    return cleanUnderwayDmiWind([...map.values()].sort((a,b)=>Date.parse(a.observedAt)-Date.parse(b.observedAt)).slice(-1000),max);
+  }
+  // Current status and change detection are separate from the alarm latch.
+  // Missing observations are never equivalent to confirmed normal conditions.
+  function cockpitStatusChanges(previous,next,acknowledged={}){
+    const changes=[];
+    for(const [key,status] of Object.entries(next)){
+      const old=previous?.[key];
+      if(old&&old!==status)changes.push({key,from:old,to:status});
+      else if(!old&&status==='clear'&&acknowledged[key]?.above)changes.push({key,from:'exceeded',to:'clear'});
+    }
+    return changes;
+  }
   // Three independent sources, two existing thresholds. Gusts never use mean-wind limits.
   function underwayWindAlertReadings(departure,updated,actual,settings,now=Date.now()){
     const hour=3600000;
@@ -1082,5 +1122,5 @@ const GraceLog = (() => {
   }
   csvColumns.push(['Steder undervejs','routePointsText'],['Højeste loggede bådfart (kn)','topBoatSpeed'],['Egne målinger (alle felter)','allManualMeasurements']);
   function csv(list){return '\uFEFF'+[csvColumns.map(c=>csvCell(c[0])).join(';'),...list.map(e=>csvColumns.map(c=>csvCell(csvValue(e,c[1]))).join(';'))].join('\r\n');}
-  return {fields,textFields,numFields,clean,topBoatSpeed,manualRows,projectManualRows,cleanManualRows,measurementRecords,withoutMeasurement,cleanRoutePoints,cleanDepartureChecks,departureCheckKeys,cleanRefuels,refuelLedger,cleanDepartureForecast,kpiCatalog,validKpiPreferences,kpiLabel,dmiWindLabels,windLabels,windMasterdata,fixedWindKpiKeys,windAlertDefaults,pressureAlertLimit,pressureForecastStatus,pressureMeasuredStatus,advancePressureAlert,validWindAlertLimit,windAlertStatus,visibilityAlertDefault,validVisibilityAlertLimit,forecastHasFog,visibilityAlertStatus,advanceVisibilityAlert,thunderAlertStatus,cleanUnderwayDmiWind,addUnderwayDmiWind,cleanUnderwayDmiGust,addUnderwayDmiGust,underwayWindAlertReadings,acknowledgedDepartureWind,advanceUnderwayWindAlert,forecastComparison,comparableForecast,forecastAccuracy,periodWindObservations,periodForecastMetric,sameSingleHourlyMean,forecastRankingRows,forecastSortMetric,forecastSortSpec,archiveRunAt,archiveForecastCutoff,archiveForecastCycle,cleanWindHistory,windHistoryBounds,fullTripHourBounds,isFullTripHour,tripHistoryPoints,windHistoryMax,tripMeanWind,ownWindMs,observationMs,ownWindObservations,maximumObservation,cleanWindObservation,plottedObservations,danishUtc,danishUtcChoices,danishLocalTime,fullEndBalance,tripFuelBalance,fuelCalibration,tripQuality,decode,backup,merge,aggregate,filterTrips,logDateSearch,tripSortValue,csv,localDateValid,elapsedHours,cleanRoster,cleanStandaloneNotes,cleanHarbourPosition,nameKey,calculatedFuel,tankBalance,windClass,latestMeterTrip,latestFuelTrip,latestSavedTrip,chronological,previousTrip,fuelCarry,inferCarry,recalculate};
+  return {underwayDmiGaps,mergeUnderwayDmiSeries,cockpitStatusChanges,fields,textFields,numFields,clean,topBoatSpeed,manualRows,projectManualRows,cleanManualRows,measurementRecords,withoutMeasurement,cleanRoutePoints,cleanDepartureChecks,departureCheckKeys,cleanRefuels,refuelLedger,cleanDepartureForecast,kpiCatalog,validKpiPreferences,kpiLabel,dmiWindLabels,windLabels,windMasterdata,fixedWindKpiKeys,windAlertDefaults,pressureAlertLimit,pressureForecastStatus,pressureMeasuredStatus,advancePressureAlert,validWindAlertLimit,windAlertStatus,visibilityAlertDefault,validVisibilityAlertLimit,forecastHasFog,visibilityAlertStatus,advanceVisibilityAlert,thunderAlertStatus,cleanUnderwayDmiWind,addUnderwayDmiWind,cleanUnderwayDmiGust,addUnderwayDmiGust,underwayWindAlertReadings,acknowledgedDepartureWind,advanceUnderwayWindAlert,forecastComparison,comparableForecast,forecastAccuracy,periodWindObservations,periodForecastMetric,sameSingleHourlyMean,forecastRankingRows,forecastSortMetric,forecastSortSpec,archiveRunAt,archiveForecastCutoff,archiveForecastCycle,cleanWindHistory,windHistoryBounds,fullTripHourBounds,isFullTripHour,tripHistoryPoints,windHistoryMax,tripMeanWind,ownWindMs,observationMs,ownWindObservations,maximumObservation,cleanWindObservation,plottedObservations,danishUtc,danishUtcChoices,danishLocalTime,fullEndBalance,tripFuelBalance,fuelCalibration,tripQuality,decode,backup,merge,aggregate,filterTrips,logDateSearch,tripSortValue,csv,localDateValid,elapsedHours,cleanRoster,cleanStandaloneNotes,cleanHarbourPosition,nameKey,calculatedFuel,tankBalance,windClass,latestMeterTrip,latestFuelTrip,latestSavedTrip,chronological,previousTrip,fuelCarry,inferCarry,recalculate};
 })();

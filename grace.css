@@ -2318,3 +2318,38 @@ button.forecast-reference::before{width:18px;height:0;border-top:2px dashed var(
 @media print{#view-help .about-section-nav,#view-help .settings-save-bar{display:none}#view-help:not([hidden]){display:block}}
 
 @media screen and (max-width:760px){.shell:not(.is-sidebar-collapsed)>aside{padding-top:max(var(--space-4),var(--safe-top));padding-inline:max(var(--space-3),var(--safe-left)) max(var(--space-3),var(--safe-right))}}
+
+
+/* Etape 2: prioritise weather, then quick cockpit actions. */
+#view-sailing .cockpit-actions{display:grid;grid-template-columns:1fr;gap:var(--space-2);margin-block:var(--space-3)}
+.cockpit-quick-actions,.cockpit-secondary-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--space-2);min-width:0}
+#view-sailing .cockpit-quick-actions .button{min-height:56px;white-space:normal}
+#view-sailing .cockpit-secondary-actions .button{min-height:44px;min-width:0;white-space:normal;overflow-wrap:normal;padding-inline:var(--space-2)}
+@media(min-width:761px){.cockpit-secondary-actions{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(max-width:760px){
+ #view-sailing .cockpit-quick-actions{position:fixed;z-index:6;left:0;right:0;bottom:0;padding:var(--space-2) max(var(--space-3),var(--safe-right)) calc(var(--space-2) + var(--safe-bottom)) max(var(--space-3),var(--safe-left));background:var(--white);border-top:1px solid var(--line);box-shadow:0 -4px 18px #102d4018}
+ #view-sailing:not([hidden]){padding-bottom:calc(80px + var(--safe-bottom))}
+ body:has(dialog[open]) #view-sailing .cockpit-quick-actions{visibility:hidden}
+ body:has(#view-sailing:not([hidden])) .toast{bottom:calc(84px + var(--safe-bottom))}
+}
+.cockpit-phone-alarm .button{gap:var(--space-2)}
+.alarm-count{display:inline-grid;place-items:center;min-width:1.75rem;height:1.75rem;padding-inline:var(--space-1);border:1px solid currentColor;border-radius:20px;font-variant-numeric:tabular-nums;font-size:1rem}
+.cockpit-alarm-feedback:empty{display:none}
+.cockpit-alarm-feedback{margin-block:var(--space-1)}
+#cockpit-alarm-change{color:var(--deep)}
+.alarm-missing-panel{margin-top:var(--space-3);padding:var(--space-3);border:1px solid var(--line);border-radius:var(--control-radius);background:var(--amberbg);color:var(--ink)}
+.alarm-missing-panel h3{margin-bottom:var(--space-2);font-size:1rem}
+#trip-form[data-quick-phase="start"] #departure-forecast-detail{margin:var(--space-2) 0}
+#trip-form[data-quick-phase="start"] #start-safety{padding:var(--space-4);margin-bottom:var(--space-2)}
+#trip-form[data-quick-phase="finish"]:not([data-quick-expanded="true"]) .distance-motor-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+@media(max-width:520px){#trip-form[data-quick-phase="finish"]:not([data-quick-expanded="true"]) .distance-motor-grid{grid-template-columns:minmax(0,1fr)}}
+#quick-wind-form .form-grid>.field.full h3{border-top:1px solid var(--line);padding-top:var(--space-2);font-size:1rem}
+#quick-wind-form .own-wind-time .button{min-height:var(--control-height)}
+#quick-wind-form .info-box{margin-top:var(--space-4)}
+@media(min-width:521px) and (max-width:760px){#quick-wind-form .form-grid,#refuel-form .form-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:520px){#quick-wind-form .form-grid,#refuel-form .form-grid{grid-template-columns:minmax(0,1fr)}}
+:root[data-display=night] #cockpit-wind-alarm-dialog .modal-head h2{color:var(--amber)}
+
+:root[data-display=night] #cockpit-alarm-test,:root[data-display=night] #cockpit-wind-alarm-rows[data-alert-status="exceeded"]{background:var(--amberbg);color:var(--amber);border-color:var(--amber)}
+:root[data-display=night] #cockpit-alarm-clear,:root[data-display=night] #cockpit-wind-alarm-rows[data-alert-status="clear"]{background:var(--greenbg);color:var(--green);border-color:var(--green)}
+:root[data-display=night] #cockpit-wind-alarm-rows[data-alert-status="unknown"]{background:var(--amberbg);color:var(--amber)}
