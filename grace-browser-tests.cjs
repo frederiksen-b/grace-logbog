@@ -23,7 +23,7 @@ const server=http.createServer((req,res)=>{
  }
  fs.createReadStream(file).pipe(res);
 });
-const drillServer=http.createServer(server.listeners("request")[0]);
+const drillServer=http.createServer(server.listeners("request")[0]),sleepServer=http.createServer(server.listeners("request")[0]);
 const eventually=async (fn,msg,timeout=20000)=>{
  const deadline=Date.now()+timeout;
  let error;
@@ -847,24 +847,6 @@ const eventually=async (fn,msg,timeout=20000)=>{
 
   await evaluate(`(()=>{document.querySelector('#cockpit-wind-alarm-dismiss').click();document.querySelector('#cockpit-forecast-close').click();const sel=document.querySelector('#cockpit-wind-chart-metric');sel.value='wind';sel.dispatchEvent(new Event('change',{bubbles:true}));})()`);
   console.log('PASS visibility thresholds, fog codes, forced green/yellow/unknown alarms, and threshold chart lines');
-  // Simulate a three-hour sleep without touching any real voyage or device.
-  await evaluate(`(()=>{const end=Math.floor(Date.now()/600000)*600000,start=end-18*600000,old=activeQuickTrip(),first={stationId:'A',stationName:'Teststation',distanceKm:5,value:4.5,observedAt:new Date(start).toISOString(),fetchedAt:new Date(start+1000).toISOString()};
-   entries=entries.map(e=>e.id===old.id?{...e,depart:GraceLog.danishLocalTime(start),departureWeather:null,underwayDmiWind:[first],underwayDmiGust:[]}:e);
-   window.beforeSeries=GraceDmi.observeWindSeries;window.beforeCurrent=GraceDmi.observeCurrentWind;window.recoveryCalls=0;window.alarmSpeed=4;window.visibilityValue=5000;window.fogCode=0;
-   GraceDmi.observeCurrentWind=async()=>({...first,speed:4.5,observedAt:new Date(end).toISOString()});
-   GraceDmi.observeWindSeries=async(group,parameter)=>{window.recoveryCalls++;return group.slots.map(at=>({...group.station,value:4.5,observedAt:new Date(at).toISOString(),fetchedAt:new Date().toISOString()}));};
-   document.querySelector('#cockpit-weather-now').click();})()`);
-  await eventually(()=>evaluate('!document.querySelector("#cockpit-weather-now").disabled && activeQuickTrip().underwayDmiWind.length===19'),'Three-hour recovery not persisted to active voyage');
-  assert.equal(await evaluate('document.querySelectorAll("#cockpit-wind-chart-svg circle[data-weather-kind=measurement]").length'),19);
-  assert.ok(await evaluate('window.recoveryCalls>=1'));
-  const persisted=await evaluate('(async()=>JSON.parse((await GracePrimary.create(indexedDB).read()).raw).entries.find(e=>e.id===activeQuickTrip().id).underwayDmiWind.length)()');
-  assert.equal(persisted,19);
-  await evaluate('document.querySelector("#cockpit-weather-now").click()');
-  await eventually(()=>evaluate('!document.querySelector("#cockpit-weather-now").disabled'),'Repeated recovery must finish');
-  assert.equal(await evaluate('activeQuickTrip().underwayDmiWind.length'),19,'No duplicate measurements after repeating same retrieval');
-  await evaluate('GraceDmi.observeWindSeries=window.beforeSeries;GraceDmi.observeCurrentWind=window.beforeCurrent');
-  console.log('PASS real active-voyage refresh recovers and stores every missing ten-minute observation and redraws the graph without duplicating points');
-
   await call('Emulation.setDeviceMetricsOverride',{width:390,height:844,deviceScaleFactor:1,mobile:true});
   await evaluate(`(()=>{const q=s=>document.querySelector(s);q('#cockpit-log').click();if(q('#sidebar-toggle').getAttribute('aria-expanded')==='true')q('#sidebar-toggle').click();window.scrollTo(0,800);})()`);
   await eventually(()=>evaluate(`(()=>{const b=document.querySelector('#mobile-sailing-nav'),r=b.getBoundingClientRect();return !b.hidden&&r.width>0&&r.top>=0&&r.bottom<=innerHeight&&r.right<=innerWidth+1;})()`),'Active voyage shortcut must remain in the visible collapsed mobile header');
@@ -875,6 +857,29 @@ const eventually=async (fn,msg,timeout=20000)=>{
   console.log('PASS forecast disclosure toggles, visible mobile active voyage shortcut and removal of post-voyage analysis button');
   console.log('PASS shared configurable labels and palette; collapsed annual panels; cockpit forecast and timestamped DMI observations with separate gust display; simultaneous updates and wind alarm crossings');
 
+
+  // Separate origin: a real persisted active voyage, three hours of missing
+  // observations, and a restoration after the app has been reopened.
+  await new Promise(resolve=>sleepServer.listen(0,'127.0.0.1',resolve));
+  const sleepSeed=await evaluate(`(async()=>{const old=JSON.parse((await GracePrimary.create(indexedDB).read()).raw),end=Math.floor(Date.now()/600000)*600000,start=end-18*600000,active=old.entries.find(e=>e.quickActive),first={stationId:'A',stationName:'Teststation',distanceKm:5,value:4.5,observedAt:new Date(start).toISOString(),fetchedAt:new Date(start+1000).toISOString()};return {raw:JSON.stringify({...old,entries:[{...active,depart:GraceLog.danishLocalTime(start),departureWeather:null,underwayDmiWind:[first],underwayDmiGust:[]}]}),id:active.id,end,first};})()`);
+  const seed=await call('Page.addScriptToEvaluateOnNewDocument',{source:'if(location.search==="?sleep=1"){localStorage.setItem("Grace.Companion.Logbog.v1",'+JSON.stringify(sleepSeed.raw)+');localStorage.setItem("Grace.Companion.CockpitWeatherAuto.v1","off");}'});
+  await call('Page.navigate',{url:'http://127.0.0.1:'+sleepServer.address().port+'/?sleep=1'});
+  await eventually(()=>evaluate('document.readyState==="complete" && !document.querySelector("#app-shell").inert && !document.querySelector("#view-sailing").hidden'),'Sleep fixture did not initialize');
+  await call('Page.removeScriptToEvaluateOnNewDocument',{identifier:seed.identifier});
+  await evaluate(`(()=>{const first=${JSON.stringify(sleepSeed.first)},end=${sleepSeed.end};window.recoveryCalls=0;
+   Object.defineProperty(navigator,'geolocation',{configurable:true,value:{getCurrentPosition(ok){ok({timestamp:Date.now(),coords:{latitude:55.72,longitude:11.76}});}}});
+   GraceDmi.observePressureTendency=async()=>null;
+   GraceDmi.observeCurrentWind=async()=>({...first,speed:4.5,observedAt:new Date(end).toISOString()});
+   GraceDmi.observeWindSeries=async(group,parameter)=>{window.recoveryCalls++;return group.slots.map(at=>({...group.station,value:4.5,observedAt:new Date(at).toISOString(),fetchedAt:new Date().toISOString()}));};
+   document.querySelector('#cockpit-weather-now').click();})()`);
+  const readSleep='(async()=>JSON.parse((await GracePrimary.create(indexedDB).read()).raw).entries.find(e=>e.id==='+JSON.stringify(sleepSeed.id)+').underwayDmiWind.length)()';
+  await eventually(async()=>await evaluate('!document.querySelector("#cockpit-weather-now").disabled')&&await evaluate(readSleep)===19,'Three-hour recovery not persisted to active voyage');
+  assert.equal(await evaluate('document.querySelectorAll("#cockpit-wind-chart-svg circle[data-weather-kind=measurement]").length'),19);
+  assert.ok(await evaluate('window.recoveryCalls>=1'));
+  await evaluate('document.querySelector("#cockpit-weather-now").click()');
+  await eventually(()=>evaluate('!document.querySelector("#cockpit-weather-now").disabled'),'Repeated recovery must finish');
+  assert.equal(await evaluate(readSleep),19,'No duplicate measurements after repeating same retrieval');
+  console.log('PASS real active-voyage refresh recovers and stores every missing ten-minute observation and redraws the graph without duplicating points');
   await call('Page.navigate',{url:origin+'/?browser-audit-return=1'});
   await eventually(()=>evaluate('document.readyState==="complete" && location.search==="?browser-audit-return=1" && !document.querySelector("#app-shell").inert'),'Return to isolated empty test profile failed');
   // Forecast requests with simulated HTTP failure and valid model data, via the real start form.
@@ -1132,7 +1137,7 @@ const eventually=async (fn,msg,timeout=20000)=>{
   assert.deepEqual(exceptions,[],'Uncaught browser errors');assert.deepEqual(localFailures,[],'Missing local assets');
   console.log('PASS real Chromium: fresh app, desktop/mobile banner, navigation, all '+count+' offline assets and offline reload');
  }finally{
-  socket?.close();child?.kill();server.close();drillServer.close();await delay(250);
+  socket?.close();child?.kill();server.close();drillServer.close();sleepServer.close();await delay(250);
   try{fs.rmSync(profile,{recursive:true,force:true});}catch{}
  }
 })().catch(err=>{console.error(err);process.exitCode=1;});
