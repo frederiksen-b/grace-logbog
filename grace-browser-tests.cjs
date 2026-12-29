@@ -634,6 +634,14 @@ const eventually=async (fn,msg,timeout=20000)=>{
   await call('Emulation.setDeviceMetricsOverride',{width:390,height:844,mobile:true,deviceScaleFactor:1});
   await evaluate(`GracePreferences.apply({language:'en',display:'normal'},{save:false});document.querySelector('#stage7-about-nav [data-about-jump=about-wind-masterdata]').click()`);
   assert.ok(await evaluate(`(()=>{const p=[...document.querySelectorAll('[data-wind-masterdata]')].map(e=>[...e.querySelectorAll('tbody tr')].map(r=>[r.dataset.windKey,r.textContent]));return p.length===4&&p.every(x=>JSON.stringify(x)===JSON.stringify(p[0]))&&document.querySelector('#stage7-about-nav [aria-current=true]').textContent==='Wind master data'&&document.querySelector('#about-alert-heading').textContent==='Weather alerts';})()`),'Master data and new navigation labels in English');
+  await evaluate(`document.querySelector('#stage7-about-nav [data-about-jump=about-technical]').click();document.querySelector('.stage7-code-counts').open=true`);
+  const visibleSourceCounts=await evaluate(`(()=>{const q=s=>document.querySelector(s),cells=[...q('#code-counts').querySelectorAll('[data-source-count]')];return {version:q('#code-count-version').textContent.trim(),visible:q('#code-count-version').getClientRects().length>0,counts:cells.map(e=>Number(e.querySelector('strong').textContent.replaceAll('.',''))),labels:cells.map(e=>e.querySelector('span').textContent.trim())}})()`);
+  assert.equal(visibleSourceCounts.version,'Counted for version '+version);assert.ok(visibleSourceCounts.visible);
+  assert.deepEqual(visibleSourceCounts.labels,['Total lines','HTML and CSS','JavaScript · app and calculations','Sync and offline','Automated tests','Geographical data']);
+  assert.ok(visibleSourceCounts.counts.every(n=>Number.isSafeInteger(n)&&n>0));assert.equal(visibleSourceCounts.counts[0],visibleSourceCounts.counts.slice(1).reduce((a,b)=>a+b,0));
+  await evaluate(`GracePreferences.apply({language:'da',display:'normal'},{save:false})`);
+  assert.equal(await evaluate(`document.querySelector('#code-count-version').textContent.trim()`),'Optalt for version '+version);
+  console.log('PASS automatically generated source-count cards and current version visible in both languages');
   await evaluate(`GracePreferences.apply({language:'da',display:'normal'},{save:false});document.querySelector('#stage7-about-nav [data-about-jump=about-menu-settings]').click();document.querySelectorAll('#view-help details').forEach(d=>d.open=false)`);
   await stage4Navigate('log');
   assert.deepEqual((await stage4Read()).entries,stage7Before.entries,'Stage 7 preserves voyages');

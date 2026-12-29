@@ -2,6 +2,80 @@
 // Run with Node.js 20+ : node grace-regression-tests.cjs
 // All fixtures are fictional; no browser, network, or private log data required.
 const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm'),assert=require('node:assert/strict'),{execFileSync}=require('node:child_process'),{webcrypto}=require('node:crypto');
+// Source counts are generated locally as part of the required release test.
+// CI only verifies the committed result; it never silently rewrites a release.
+const countMarker=/<!-- grace-source-counts:start -->[^\r\n]*?<!-- grace-source-counts:end -->/g;
+const countLines=source=>source===''?0:source.split(/\r\n|\n|\r/).length-(/[\r\n]$/.test(source)?1:0);
+const storageFiles=new Set(['grace-local-work.js','grace-primary.js','grace-storage.js','sw.js','grace-register-sync.mjs','trip-sync.mjs']);
+function countCategory(file){
+ const name=path.basename(file);
+ if(/\.(html|css)$/i.test(name))return 'html';
+ if(/\.cjs$/i.test(name)||/[-.]tests?\.(js|mjs)$/i.test(name))return 'tests';
+ if(!/\.(js|mjs)$/i.test(name))return null;
+ if(name==='grace-map-data.js')return 'geo';
+ if(storageFiles.has(name)||/(?:^|[-.])(?:sync|storage|offline)(?:[-.]|$)/i.test(name))return 'storage';
+ return 'app';
+}
+function countSources(dir){
+ const counts={html:0,app:0,storage:0,tests:0,geo:0};
+ function visit(folder){
+  for(const entry of fs.readdirSync(folder,{withFileTypes:true})){
+   if(entry.name.startsWith('.')||['node_modules','coverage','dist','build'].includes(entry.name))continue;
+   const file=path.join(folder,entry.name);
+   if(entry.isDirectory())visit(file);
+   else if(entry.isFile()){const category=countCategory(entry.name);if(category)counts[category]+=countLines(fs.readFileSync(file,'utf8'));}
+  }
+ }
+ visit(dir);return {total:Object.values(counts).reduce((a,b)=>a+b,0),...counts};
+}
+function sourceCountHtml(html,version,counts){
+ assert.match(version,/^\d+\.\d+\.\d+$/,'Release version must be numeric');
+ assert.equal(html.match(/<span id="app-version">([^<]+)<\/span>/)?.[1],version,'Source counts and app must use the current release version');
+ assert.equal([...html.matchAll(countMarker)].length,1,'Expected exactly one single-line source-count section');
+ const labels=[['total','Linjer i alt','Total lines'],['html','HTML og CSS','HTML and CSS'],['app','JavaScript · app og beregninger','JavaScript · app and calculations'],['storage','Synkronisering og offline','Sync and offline'],['tests','Automatiske tests','Automated tests'],['geo','Geografiske data','Geographical data']];
+ const fmt=n=>String(n).replace(/\B(?=(\d{3})+(?!\d))/g,'.');
+ const cards=labels.map(([key,da,en])=>'<div data-source-count="'+key+'"><strong>'+fmt(counts[key])+'</strong><span data-en="'+en+'">'+da+'</span></div>').join('');
+ const block='<!-- grace-source-counts:start --><p id="code-count-version" class="small" data-en="Counted for version '+version+'">Optalt for version '+version+'</p><div id="code-counts" class="code-counts">'+cards+'</div><!-- grace-source-counts:end -->';
+ return html.replace(countMarker,()=>block);
+}
+function prepareSourceCounts(root,{write=false}={}){
+ const file=path.join(root,'index.html'),original=fs.readFileSync(file,'utf8'),version=JSON.parse(fs.readFileSync(path.join(root,'release.json'),'utf8')).version;
+ const counts=countSources(root),expected=sourceCountHtml(original,version,counts);
+ if(write&&expected!==original)fs.writeFileSync(file,expected);
+ else assert.equal(original===expected,true,'Displayed source counts are stale. Run the required local release test to regenerate before uploading.');
+ // The generated section must never itself change the physical line count.
+ assert.deepEqual(countSources(root),counts,'Source count generation changed the line count');
+ return {version,...counts};
+}
+function testSourceCounting(){
+ assert.deepEqual(['','x','x\n','x\r\ny\r\n','\n\n','x\ry'].map(countLines),[0,1,1,2,2,2]);
+ assert.equal(countCategory('trip-sync.mjs'),'storage');assert.equal(countCategory('grace-layout-tests.cjs'),'tests');assert.equal(countCategory('grace-map-data.js'),'geo');assert.equal(countCategory('new-feature.mjs'),'app');assert.equal(countCategory('photo.webp'),null);
+ const dir=fs.mkdtempSync(path.join(require('node:os').tmpdir(),'grace-count-'));
+ try{
+  fs.writeFileSync(path.join(dir,'release.json'),'{"version":"1.2.3"}\n');
+  const stale='<span id="app-version">1.2.3</span><!-- grace-source-counts:start -->old<!-- grace-source-counts:end -->\n';
+  fs.writeFileSync(path.join(dir,'index.html'),stale);
+  fs.writeFileSync(path.join(dir,'trip-sync.mjs'),'a\nb\n');
+  fs.mkdirSync(path.join(dir,'features'));fs.writeFileSync(path.join(dir,'features','new.js'),'// new\n');
+  fs.mkdirSync(path.join(dir,'node_modules'));fs.writeFileSync(path.join(dir,'node_modules','ignored.js'),'// ignored\n');
+  assert.throws(()=>prepareSourceCounts(dir),/source counts are stale/);
+  assert.equal(fs.readFileSync(path.join(dir,'index.html'),'utf8'),stale,'Verification must not write');
+  assert.deepEqual(prepareSourceCounts(dir,{write:true}),{version:'1.2.3',total:4,html:1,app:1,storage:2,tests:0,geo:0});
+  assert.equal(prepareSourceCounts(dir).total,4);
+  fs.appendFileSync(path.join(dir,'features','new.js'),'// another line\n');
+  assert.throws(()=>prepareSourceCounts(dir),/source counts are stale/);
+  assert.equal(prepareSourceCounts(dir,{write:true}).total,5);
+  fs.writeFileSync(path.join(dir,'release.json'),'{"version":"1.2.4"}');
+  assert.throws(()=>prepareSourceCounts(dir),/current release version/);
+ }finally{fs.rmSync(dir,{recursive:true,force:true});}
+}
+if(!process.argv.includes('--clock')){
+ testSourceCounting();
+ const write=!process.env.GITHUB_ACTIONS&&!process.argv.includes('--check-source-counts');
+ const counts=prepareSourceCounts(__dirname,{write});
+ console.log('PASS source counts for '+counts.version+': '+JSON.stringify(counts));
+ if(process.argv.includes('--check-source-counts')||process.argv.includes('--update-source-counts'))process.exit(0);
+}
 const root=__dirname,h=fs.readFileSync(path.join(root,'index.html'),'utf8'),read=name=>fs.readFileSync(path.join(root,name),'utf8'),core=read('grace-core.js'),app=read('grace-app.js');
 const block=(a,b)=>{const start=app.indexOf(a),end=app.indexOf(b,start);assert.ok(start>=0&&end>start,a);return app.slice(start,end);};
 const env={localStorage:{getItem:()=>null}};vm.createContext(env);vm.runInContext(core,env);const G=vm.runInContext('GraceLog',env);
