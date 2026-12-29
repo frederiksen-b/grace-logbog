@@ -178,6 +178,7 @@ Vis skjulte ruteforslag igen|Show hidden route suggestions again
 Detaljekort|Detailed map
 Vælg position på kort|Select position on map
 Vis også historiske stationer|Also show historical stations
+Kun vindmålestationer|Wind stations only
 Hent igen|Retrieve again
 Opret sted|Create place
 Stedets navn *|Place name *
@@ -1210,9 +1211,162 @@ Vindstødet er lavere end middelvinden. Beregningen bruger middelvinden.|The gus
 Vælg Hal ind eller Slæk for at se virkningen.|Select Sheet in or Ease to see the effect.
 Vælg kurs efter sikker manøvrering, farvand og sø; undgå utilsigtet bomning.|Choose your course for safe manoeuvring, the waters and sea state; avoid accidental gybes.
 [Billede vedhæftet]|[Image attached]
+Dansk tid|Danish time
+Vejr|Weather
+Vind fra|Wind from
+Middelvind (m/s)|Mean wind (m/s)
+Nedbør (mm)|Precipitation (mm)
+Sigtbarhed ikke tilgængelig i denne vejrudsigt|Visibility not available in this forecast
+Under din personlige sigtbarhedsgrænse|Below your personal visibility limit
+Der mangler koordinater for de registrerede steder.|Coordinates are missing for the recorded places.
+Vind og sigtbarhed under sejladsen|Wind and visibility underway
+Vis timer frem|Forecast horizon
+8 timer frem|8 hours ahead
+12 timer frem|12 hours ahead
+24 timer frem|24 hours ahead
+Sigtbarhed|Visibility
+Vis vejrudsigt|Show forecast
+Skjul vejrudsigt|Hide forecast
+Automatisk GPS og vejrdata|Automatic GPS and weather data
+Senest opdateret: –|Last updated: –
+Tjek alarmer nu|Check alerts now
+Vis inden for grænserne|Show within limits
+Aktivér telefonnotifikationer|Enable phone notifications
+Kilder og alarmgrænser|Sources and alert limits
+Om grafen og alarmopdateringerne|About the chart and alert updates
+Opdatér for aktuel position|Refresh for current position
+Vindgrænse overskredet|Wind limit exceeded
+Dine personlige vejrgrænser · ikke en vurdering af, om sejladsen er sikker.|Your personal weather limits · not an assessment of whether sailing is safe.
+Kvittér alarm|Acknowledge alert
+Kilde|Source
+Seneste værdi|Latest value
+Sted|Location
+Målt|Measured
+Hentet|Retrieved
+Nye data|New data
+DMI-vejrudsigt ved afgang|DMI forecast at departure
+DMI-vejrudsigt opdateret|DMI forecast updated
+DMI-måling · 10 min middelvind|DMI observation · 10-min mean wind
+DMI-måling · højeste 3-sek. vindstød i den seneste målte time|DMI observation · highest 3-sec gust in the latest observed hour
+Egen måling · sand vind|Own observation · true wind
+Egen måling · vindstød|Own observation · gust
+Egne målinger · sand vind|Own observations · true wind
+Egne målinger · vindstød|Own observations · gust
+Alarmgrænse · DMI-vejrudsigt|Alert limit · DMI forecast
+Alarmgrænse · DMI-måling|Alert limit · DMI observation
+(middelvind)|(mean wind)
+(10 min middelvind)|(10-min mean wind)
+Sigtbarhedsgrænse · DMI-vejrudsigt|Visibility limit · DMI forecast
+Gemt ved afgang|Saved at departure
+Model hver 3. time|Model every 3 hours
+Hvert 10. minut|Every 10 minutes
+Hver time|Every hour
+Ved egen måling|When observed
+Ved ændring i Indstillinger|When changed in Settings
+Ikke registreret|Not recorded
+Stille|Calm
+Næsten stille|Light air
+Svag vind|Light breeze
+Let vind|Gentle breeze
+Jævn vind|Moderate breeze
+Frisk vind|Fresh breeze
+Hård vind|Strong breeze
+Stiv kuling|Near gale
+Hård kuling|Gale
+Stormende kuling|Strong gale
+Storm|Storm
+Stærk storm|Violent storm
+Orkan|Hurricane
+Ingen alarmgrænse indstillet for vindstød. De viste vindgrænser gælder middelvind.|No alert limit is set for gusts. The wind limits shown apply to mean wind.
+Ingen sigtbarhedsprognose tilgængelig. Opdatér vejrdata.|No visibility forecast available. Refresh weather data.
+Ingen gemte vinddata endnu. Opdatér vejrdata eller tilføj en egen måling.|No saved wind data yet. Refresh weather data or add an observation.
+Sigtbarhed er en prognose, ikke en faktisk måling. Advarsel ved sigt under din grænse eller varslet tåge.|Visibility is forecast, not observed. An alert is issued for visibility below your limit or forecast fog.
+Ingen faktiske DMI-middelvindsmålinger gemt endnu.|No DMI mean wind observations saved yet.
+Ingen faktiske DMI-vindstødsmålinger gemt endnu. De åbne symboler er forventede vindstød fra vejrudsigten.|No DMI gust observations saved yet. Open symbols represent forecast gusts.
+Ingen gemt vejrudsigt. Vælg et opslag for aktuel position eller for seneste registrerede sted.|No saved forecast. Refresh for the current position or last recorded location.
+Telefonnotifikationer er aktiveret.|Phone notifications are enabled.
+Telefonnotifikationer er blokeret. Tillad dem i telefonens indstillinger.|Phone notifications are blocked. Allow them in your phone settings.
+Telefonnotifikationer er ikke tilgængelige her. På iPhone: føj appen til hjemmeskærmen og åbn den derfra.|Phone notifications are not available here. On iPhone, add the app to the Home Screen and open it from there.
+Telefonnotifikationer kunne ikke aktiveres.|Could not enable phone notifications.
+Telefonnotifikationen kunne ikke leveres. Alarmen vises i appen.|The phone notification could not be delivered. The alert is shown in the app.
+Vejrtype og værdi|Weather variable and value
+Vindtype og værdi|Wind variable and value
+Kontrol af vejrgrænser|Weather limit check
+Kontrol af vindgrænser|Wind limit check
+Grænse|Limit
+DMI-vejrudsigt · sigtbarhed|DMI forecast · visibility
+DMI-vejrudsigt · torden|DMI forecast · thunderstorm
+Ingen torden varslet de næste 8 timer|No thunderstorms forecast for the next 8 hours
+Tordenprognose mangler helt eller delvist|Thunderstorm forecast is missing or incomplete
+Enhver varslet torden|Any forecast thunderstorm
+10-minutters middelvind: ingen brugbar måling|10-minute mean wind: no usable observation
+Middelvind: ufuldstændig prognose|Mean wind: incomplete forecast
+Middelvind: ingen brugbar prognose|Mean wind: no usable forecast
+Sigtbarhed/tåge: ufuldstændig eller manglende prognose|Visibility/fog: incomplete or missing forecast
+Sigtbarhed i meter ikke oplyst|Visibility in metres not available
+Vejrdata inden for dine grænser|Weather data within your limits
+Manglende vejrdata|Missing weather data
+Ingen værdier inden for grænserne|No readings within limits
+Alarmtest: vejrgrænse overskredet|Alert test: weather limit exceeded
+Alarmtest: manglende vejrdata|Alert test: missing weather data
+Alarmtest: ingen aktive alarmer|Alert test: no active alerts
+Vejralarm: vejrgrænse overskredet|Weather alert: weather limit exceeded
+Advarsel: torden på vej|Warning: thunderstorms forecast
+Advarsel: tåge på vej|Warning: fog forecast
+Advarsel: lav sigtbarhed på vej|Warning: low visibility forecast
+⚠ Torden i vejrudsigten|⚠ Thunderstorms in the forecast
+Se DMI’s varsler|View DMI warnings
+Ingen værdier at vise.|No readings to show.
+Manglende data er ikke en godkendelse.|Missing data does not indicate safe conditions.
+Alarmtest|Alert test
+I gang · registrering gemt lokalt|Underway · record saved locally
+I gang · registrering gemt i denne session|Underway · record saved for this session
+Ingen målinger registreret endnu.|No observations recorded yet.
+Tidspunkt ikke registreret|Time not recorded
+Vind og fart har forskellige positioner; afstand beregnes ikke.|Wind and speed have different positions; distance is not calculated.
+Samme minut: rækkefølge og afstand er ikke bestemt.|Same minute: order and distance cannot be determined.
+Afstand ikke beregnet · position mangler.|Distance not calculated · position missing.
+Om positionsusikkerhed|About position uncertainty
+Usikkerheden er den radius omkring de viste koordinater, hvor enheden vurderer, at den faktiske position befinder sig. Fx betyder 198 m, at den gemte position kan afvige omkring 198 m. Tallet er et skøn, ikke en garanti og ikke en sejlet afstand. Jo mindre tal, desto mere præcis position.|Uncertainty is the radius around the coordinates within which the device estimates the actual position lies. For example, 198 m means the saved position may be about 198 m off. This is an estimate, not a guarantee or distance sailed. A smaller value indicates greater precision.
+Ingen gyldig GPS-position modtaget.|No valid GPS position received.
+Henter aktuel GPS-position…|Retrieving current GPS position…
+Ingen gemte steder med koordinater inden for 10 km.|No saved places with coordinates within 10 km.
+Brug GPS-position uden stedsnavn|Use GPS position without a place name
+Registrér sted undervejs|Record waypoint
+Redigér notater|Edit notes
+Sejladsen er ikke længere i gang.|The voyage is no longer underway.
+Tidspunktet skal ligge mellem afgang og nu.|The time must be between departure and now.
+Indtast et sted, eller hent din aktuelle GPS-position.|Enter a place or retrieve your current GPS position.
+Registrering gemt.|Record saved.
+Gemt i denne session. Gem en sikkerhedskopi.|Saved for this session. Create a backup.
+Registreringen er slettet.|The record has been deleted.
+Sletningen kunne ikke gemmes. Posten er bevaret.|The deletion could not be saved. The record has been preserved.
+Ingen egen vindstyrke eller aktuel timeprognose. Vælg vindhastighed i Trimguide.|No own wind observation or current hourly forecast. Select the wind speed in the sail trim guide.
+Måletidspunktet skal ligge mellem afgang og nu, eller være helt tomt.|The observation time must be between departure and now, or left blank.
+Vindstødet må ikke være lavere end den sande vindhastighed. Kontrollér værdierne og enheden.|The gust cannot be lower than the true wind speed. Check the readings and unit.
+Observation gemt. Sejladsen fortsætter.|Observation saved. The voyage continues.
+Observationen er kun gemt i denne session. Gem en sikkerhedskopi.|The observation is saved only for this session. Create a backup.
+NØ|NE
+Ø|E
+SØ|SE
+SV|SW
+V|W
+NV|NW
+Sigtbarhed (m)|Visibility (m)
+Tåge|Fog
+Sne / slud|Snow / sleet
+Ingen vejrkode|No weather code
+Let skyet|Mostly clear
+Delvist skyet|Partly cloudy
+Åbne firkanter viser prognosen ved afgang, åbne ruder den opdaterede prognose; fyldte cirkler viser stationsmålinger, ikke vinden ombord. DMI-modellen via Open-Meteo opdateres hver 3. time med timeværdier. DMI-stationernes 10-minutters middelvind og højeste vindstød i timen frigives normalt henholdsvis hvert 10. minut og hver time; forsinkelse kan forekomme. Nye GPS-positioner kan ændre prognoseværdier mellem modelopdateringer. Afgangsprognosen overskrives ikke. Ved automatisk opdatering hentes GPS, DMI-målinger og lokal vejrudsigt hvert 10. minut, mens sejladsen er aktiv og appen synlig, samt når du vender tilbage til Sejlads i gang eller appen igen bliver synlig. Prognosealarmer gælder de næste 8 timer, uanset grafens tidsinterval. Telefonalarmer kan ikke garanteres, når telefonen er låst eller appen er i baggrunden.|Open squares show the departure forecast; open diamonds show the updated forecast. Filled circles show station observations, not the wind on board. The DMI model via Open-Meteo is updated every 3 hours and provides hourly values. DMI stations normally release 10-minute mean wind and the highest gust of the hour every 10 minutes and every hour respectively; delays may occur. New GPS positions may change forecast values between model updates. The departure forecast is not overwritten. If automatic updates are enabled, GPS, DMI observations and the local forecast are retrieved every 10 minutes while the voyage is active and the app is visible, and when you return to Voyage underway or the app becomes visible again. Forecast alerts cover the next 8 hours regardless of the chart range. Phone alerts cannot be guaranteed when the phone is locked or the app is in the background.
 `.trim().split('\n').map(s=>s.split('|')));
- const statusFields=new Set(['data-status','storage-mode-status','local-storage-size','persistent-storage-status','recovery-status','backup-count','backup-last','project-backup-last','settings-backup-status','backup-reminder-text','trip-sync-status','trip-sync-summary','trip-sync-scope','app-update-status','update-latest','quick-wind-error','form-error','project-backup-status','forecast-status','cockpit-forecast-status','toast']);
+ const statusFields=new Set(['port-stations-status','cockpit-weather-auto-status','cockpit-forecast-status','cockpit-weather-last-update','cockpit-forecast-last-update','cockpit-phone-alarm-status','cockpit-wind-alarm-summary','cockpit-position-status','quick-wind-position-status','cockpit-entry-error','data-status','storage-mode-status','local-storage-size','persistent-storage-status','recovery-status','backup-count','backup-last','project-backup-last','settings-backup-status','backup-reminder-text','trip-sync-status','trip-sync-summary','trip-sync-scope','app-update-status','update-latest','quick-wind-error','form-error','project-backup-status','forecast-status','cockpit-forecast-status','toast']);
+ const cockpitStatusPhrases=[["Automatisk opdatering sat på pause.", "Automatic updates paused."], ["Automatisk GPS-opslag afventer placeringstilladelse.", "Automatic GPS lookup is waiting for location permission."], ["Automatisk opdatering hvert 10. minut og ved tilbagevenden.", "Automatic updates every 10 minutes and on return."], ["Senest opdateret:", "Last updated:"], ["Seneste GPS-opslag", "Last GPS lookup"], ["Vejrudsigt opdateret.", "Forecast updated."], ["Vejrudsigt kunne ikke opdateres.", "Could not update the forecast."], ["Middelvind hentet.", "Mean wind retrieved."], ["Ingen ny DMI-middelvind.", "No new DMI mean wind observation."], ["Vindstød hentet.", "Gusts retrieved."], ["Ingen nye DMI-vindstød.", "No new DMI gust observations."], ["Sigtbarhed hentet.", "Visibility retrieved."], ["Kun gemt i denne session.", "Saved for this session only."], ["Ingen internetforbindelse. Gemte vejrdata vises stadig.", "No internet connection. Saved weather data is still displayed."], ["Henter enhedens GPS-position…", "Retrieving device GPS position…"], ["Finder seneste registrerede sted…", "Finding the last recorded location…"], ["Henter lokal vejrudsigt og DMI-målinger…", "Retrieving local forecast and DMI observations…"], ["Enhedens GPS er ikke tilgængelig.", "The device GPS is unavailable."], ["GPS svarede ikke i tide.", "GPS request timed out."], ["GPS-positionen er ugyldig eller for gammel.", "GPS fix is invalid or too old."], ["GPS kunne ikke hentes.", "Could not retrieve GPS."], ["Gemte vejrdata bevares.", "Saved weather data is retained."], ["Vejrdata kunne ikke hentes.", "Could not retrieve weather data."], ["Adgang til position er ikke givet. Tillad placering i browseren.", "Location access was not granted. Allow location access in the browser."], ["Der kom ikke en position i tide.", "No position was received in time."], ["Aktuel GPS-position kunne ikke hentes. Kontrollér enhedens placeringstjenester.", "Could not retrieve current GPS position. Check the device's location services."], ["Tryk »", "Tap “"], ["« for at prøve igen.", "” to try again."], ["DMI leverede ingen gyldig 10-minutters middelvindsmåling inden for 40 km i de seneste 60 minutter.", "DMI returned no valid 10-minute mean wind observation within 40 km in the last 60 minutes."], ["DMI har begrænset antallet af opslag (HTTP 429). Prøv Opdatér igen senere.", "DMI has limited requests (HTTP 429). Try refreshing again later."], ["Opslaget efter 10-minutters middelvind hos DMI mislykkedes. Kontrollér forbindelsen, og prøv Opdatér.", "The DMI 10-minute mean wind request failed. Check your connection and try Refresh."], ["Nøjagtighed ca.", "Estimated accuracy approx."], ["Nærmeste gemte sted er foreslået i feltet.", "The nearest saved place is suggested in the field."], ["Ingen overskridelse fundet i de tilgængelige data.", "No limit exceeded in the available data."], ["Se den grønne knap for værdierne inden for grænserne.", "Use the green button for readings within limits."], ["Manglende data er ikke en godkendelse.", "Missing data does not indicate safe conditions."], ["Se den gule knap for overskridelser.", "Use the yellow button for exceeded limits."], ["Utilstrækkelige data:", "Insufficient data:"], ["DMI-vejrudsigt ved afgang", "DMI forecast at departure"], ["DMI-vejrudsigt opdateret", "DMI forecast updated"], ["DMI-vejrudsigt · sigtbarhed", "DMI forecast · visibility"], ["DMI-vejrudsigt · torden", "DMI forecast · thunderstorm"], ["DMI-måling", "DMI observation"], [" aktiv alarm.", " active alert."], [" aktive alarmer.", " active alerts."], ["Ingen værdier at vise.", "No readings to show."]];
  const statusPhrases=[
+ [' stationspositioner',' station positions'],[' · ◆ Aktiv · ◇ Historisk',' · ◆ Active · ◇ Historical'],
+ ['Vinddata dokumenteret af DMI pr. 29.12.2026. Data kan mangle for bestemte tidspunkter og tidligere placeringer.','Wind data documented by DMI as of 29 Dec 2026. Data may be missing for specific times and former locations.'],
+ ['Opdaterer fra DMI …','Updating from DMI …'],
+
 ["Vejrudsigten er hentet, men sammenligningsgrafen kunne ikke vises.", "The forecast was retrieved, but the comparison chart could not be displayed."],
 ["Vejrudsigten er hentet, men kunne ikke vises korrekt. Tryk Opdatér for at prøve igen.", "The forecast was retrieved, but could not be displayed correctly. Tap Refresh to try again."],
 ["Ingen internetforbindelse. Vejrudsigten kan ikke hentes.", "No internet connection. The forecast cannot be retrieved."],
@@ -1230,6 +1384,45 @@ Vælg kurs efter sikker manøvrering, farvand og sø; undgå utilsigtet bomning.
  ];
  // The dictionary is exact; only a small allow-list of generated UI phrases
  // uses interpolation. Never run phrase replacement on arbitrary user content.
+
+ const cockpitDirection=dir=>({NØ:'NE',Ø:'E',SØ:'SE',SV:'SW',V:'W',NV:'NW'}[dir]||dir);
+ const cockpitWeekday=day=>({Mandag:'Monday',Tirsdag:'Tuesday',Onsdag:'Wednesday',Torsdag:'Thursday',Fredag:'Friday',Lørdag:'Saturday',Søndag:'Sunday'}[day]||day);
+ const cockpitPatterns=[
+  [/^Sejlads i gang · (.+)$/,(m,v)=>'Voyage underway · '+v],
+  [/^(Mandag|Tirsdag|Onsdag|Torsdag|Fredag|Lørdag|Søndag) (.+)$/,(m,d,v)=>cockpitWeekday(d)+' '+v],
+  [/^(\d+) t (\d+) min$/,(m,h,n)=>h+' h '+n+' min'],
+  [/^(\d+) (person|personer)$/,(m,n)=>n+(n==='1'?' person':' people')],
+  [/^(?:Senest opdateret: )(.+)$/,(m,v)=>'Last updated: '+v],
+  [/^(\d+) timer frem$/,(m,n)=>n+' hours ahead'],
+  [/^Opdatér for (.+)$/,(m,v)=>'Refresh for '+(v==='Aktuel GPS-position'?'current GPS position':v)],
+  [/^(Opdateret undervejs|Arkiveret vejrudsigt|Gemt ved afgang): (.+)$/,(m,k,rest)=>({ 'Opdateret undervejs':'Updated underway','Arkiveret vejrudsigt':'Archived forecast','Gemt ved afgang':'Saved at departure'}[k])+': '+rest.replace(/^Aktuel GPS-position(?= \()/,'Current GPS position').replace(/ Prognoseperioden er udløbet\.$/,' The forecast period has expired.')],
+  [/^(DMI-vejrudsigt ved afgang|DMI-vejrudsigt opdateret) · prognoseperioden udløbet$/,(m,v)=>dictionary.get(v)+' · forecast period expired'],
+  [/^((?:Alarmgrænse|Sigtbarhedsgrænse) · DMI-(?:vejrudsigt|måling))(?: (\([^()]+\)))?: (.+)$/,(m,n,q,v)=>(dictionary.get(n)||n)+(q?' '+(dictionary.get(q)||q):'')+': '+v.replace(/^under /,'below ')],
+  [/^under ([\d.,]+ m)$/,(m,v)=>'below '+v],
+  [/^(Forventet|Målt): (.+)$/,(m,k,v)=>(k==='Forventet'?'Forecast':'Observed')+': '+v.replace(/ km fra opslagspunkt(?= · |$)/,' km from lookup position')],
+  [/^(.+ · [\d,.]+) km fra opslagspunkt(.*)$/,(m,v,rest)=>v+' km from lookup position'+rest],
+  [/^(Middelvind|Vindstød|Sigtbarhed) i (m\/s|m), gemte vejrudsigter( og faktiske målinger)?\. Se kilder og alarmgrænser under grafen\.$/,(m,k,u,v)=>(dictionary.get(k)||k)+' in '+u+', saved forecasts'+(v?' and observations':'')+'. See sources and alert limits below the chart.'],
+  [/^Vejrudsigten rækker endnu ikke (\d+) timer frem( \(seneste prognose kl\. (.+)\))?\. Opdatér vejrdata for at hente flere timer\.$/,(m,n,_,t)=>'The forecast does not yet extend '+n+' hours ahead'+(t?' (latest forecast at '+t+')':'')+'. Refresh weather data to retrieve more hours.'],
+  [/^(Højeste forventede middelvind|10-minutters middelvind): (.+)$/,(m,k,v)=>(k==='Højeste forventede middelvind'?'Highest forecast mean wind':'10-minute mean wind')+': '+v.replace(/^ingen brugbar måling$/,'no usable observation').replace(/ · Aktuel GPS-position$/,' · Current GPS position')],
+  [/^Torden varslet (.+)$/,(m,v)=>'Thunderstorms forecast '+v.replace(/ kl\. (?=\d)/g,' at ').replace(/ · Aktuel GPS-position$/,' · Current GPS position')],
+  [/^(Lav sigtbarhed fra|Tåge varslet|Laveste forventede sigtbarhed:|Sigtbarhed i meter ikke oplyst)(.*)$/,(m,k,v)=>{const whole=k+v;return whole.split(' · ').map(part=>part.replace(/^Lav sigtbarhed fra /,'Low visibility from ').replace(/^Tåge varslet /,'Fog forecast ').replace(/^Laveste forventede sigtbarhed: /,'Lowest forecast visibility: ').replace(/^Sigtbarhed i meter ikke oplyst$/,'Visibility in metres not available').replace(/ kl\. (?=\d)/g,' at ').replace(/^Aktuel GPS-position$/,'Current GPS position')).join(' · ');}],
+  [/^Personlig grænse: under (.+) m\. DMI-vejrudsigt, ikke en måling ombord\.$/,(m,v)=>'Personal limit: below '+v+' m. DMI forecast, not an observation on board.'],
+  [/^Risiko for lyn\. Prognosen viser torden (.+)\.$/,(m,v)=>'Lightning risk. Thunderstorms forecast '+v.replace(/ kl\. (?=\d)/g,' at ')+'.'],
+  [/^Vejralarm: (vind|sigtbarhed|torden)(, (?:vind|sigtbarhed|torden))*$/,(m)=>'Weather alert: '+m.slice('Vejralarm: '.length).split(', ').map(v=>({vind:'wind',sigtbarhed:'visibility',torden:'thunderstorm'}[v])).join(', ')],
+  [/^(Afgang|Ankomst) (\d\d[:.]\d\d)$/,(m,k,v)=>(k==='Afgang'?'Departure':'Arrival')+' '+v],
+  [/^Vind fra (NØ|Ø|SØ|SV|V|NV|N|S)( \([\d.,]+°\))?$/,(m,d,v)=>'Wind from '+cockpitDirection(d)+(v||'')],
+  [/^(?:Sand vind|Vindstød|Vind fra|Lufttryk|Bådens fart|Maks\. fart) .+$/,(m)=>m.split(' · ').map(v=>v.replace(/^Sand vind /,'True wind ').replace(/^Vindstød /,'Gust ').replace(/^Vind fra (NØ|Ø|SØ|SV|V|NV|N|S)$/,(_,d)=>'Wind from '+cockpitDirection(d)).replace(/^Lufttryk /,'Air pressure ').replace(/^Bådens fart /,'Boat speed ').replace(/^Maks\. fart /,'Max. speed ')).join(' · ')],
+  [/^(.+) · Anslået positionsusikkerhed: ca\. ([\d,.]+ m)( · Havneregister)?$/,(m,v,d,r)=>v+' · Estimated position uncertainty: approx. '+d+(r?' · Port register':'')],
+  [/^(.+) · Havneregister$/,(m,v)=>v+' · Port register'],
+  [/^Bekræft foreslået sted · (.+) km væk$/,(m,v)=>'Confirm suggested place · '+v+' km away'],
+  [/^Slet sted: (.+)$/,(m,v)=>'Delete waypoint: '+v],
+  [/^Slet registreringen for (.+)\?$/,(m,v)=>'Delete the record for '+v+'?'],
+  [/^Slet målingen (.+)\?\n(.+)$/,(m,v,n)=>'Delete the observation '+v+'?\n'+translate(n,null,'',true)],
+  [/^Slet måling: (.+)$/,(m,v)=>'Delete observation: '+v],
+  [/^Fortryd den igangværende sejlads (.+)\? Notater, målinger og steder på turen fjernes fra logbogen\.$/,(m,v)=>'Cancel the active voyage '+v+'? Notes, observations and waypoints from this voyage will be removed from the logbook.'],
+  [/^(.+ · GPS )(.+?)( · ca\. [\d,.]+ m)?$/,(m,v,t,tail)=>v+t+(tail?tail.replace('ca. ','approx. '):'')],
+  [/^Afgang: (.+)$/,(m,v)=>'Departure: '+v],
+ ];
  const dynamicPatterns=[
   [/^Henter vejrudsigt for (.+)…$/,(m,name)=>'Retrieving forecast for '+name+'…'],
   [/^(\d+) af 8 timer med både vind og vindstød\. Manglende værdier vises med –\.$/,(m,n)=>n+' of 8 hours have both wind and gust data. Missing values are shown as –.'],
@@ -1258,7 +1451,7 @@ Vælg kurs efter sikker manøvrering, farvand og sø; undgå utilsigtet bomning.
   [/^Slet det selvstændige notat fra (.+)\?$/,(m,n)=>'Delete the standalone note from '+n+'?'],
   [/^Slet optankningen (.+)\? Dieselregnskabet genberegnes\.$/,(m,n)=>'Delete refuelling on '+n+'? The fuel ledger will be recalculated.'],
  ];
- const protectedText='script,style,pre,code,textarea,input,[contenteditable],[data-user-text],[data-app-name],#view-safety .radio-script,#view-safety .safety-script,#firebase-rule-example,.note-body,.trip-crew,.trip-route-line,.crew-check span,.crew-row strong,.recent-list button,.port-record strong,#port-map-selected,.spec-table td:nth-child(2),.spec-table td:first-child,.detail-notes p,.profile-vessel-repeat,.profile-vessel-description';
+ const protectedText='#cockpit-route-title,#quick-wind-subtitle,script,style,pre,code,textarea,input,[contenteditable],[data-user-text],[data-app-name],#view-safety .radio-script,#view-safety .safety-script,#firebase-rule-example,.note-body,.trip-crew,.trip-route-line,.crew-check span,.crew-row strong,.recent-list button,.port-record strong,#port-map-selected,.spec-table td:nth-child(2),.spec-table td:first-child,.detail-notes p,.profile-vessel-repeat,.profile-vessel-description';
  const generatedUI='[data-ui-text],.stat .label,.stat .description,.stat .value,.small:where(:not(.trip-crew)),.weather-summary-card,.weather-kpi,.wind-unified,.start-wind-overview,.gust-validation,.timeline-distance,.timeline-empty,.cockpit-timeline .small,.month-legend,.month-axis-title,.month-label,.annual-forecast-legend,.analysis-endpoint-table th,.wind-summary-chart,.form-error,.error,.help,.notice,.note-kind,.note-followup-status,.empty,.result-count';
  const statusIds=new Set([...statusFields,'result-count','empty-title','empty-text','notes-count','notes-empty','port-list-count','port-editor-title','port-search-label','port-map-status','latest-fuel','latest-fuel-kind','latest-fuel-context','vessel-profile-status','log-settings-status','maintenance-status','save-status','recovery-result','standalone-note-error','standalone-note-heading','trip-revision-status','port-error','trip-draft-status']);
  function translate(value,explicit,field='',dynamic=false){
@@ -1267,7 +1460,14 @@ Vælg kurs efter sikker manøvrering, farvand og sø; undgå utilsigtet bomning.
   const target=explicit||dictionary.get(key);
   if(target)return value.replace(key,target);
   if(dynamic||statusIds.has(field)){
-   for(const [pattern,replacement] of dynamicPatterns)if(pattern.test(key))return value.replace(key,key.replace(pattern,replacement));
+   for(const [pattern,replacement] of [...cockpitPatterns,...dynamicPatterns])if(pattern.test(key))return value.replace(key,key.replace(pattern,replacement));
+  }
+  if(field.startsWith('cockpit-')||field==='quick-wind-position-status'){
+   const translated=cockpitStatusPhrases.reduce((out,[from,to])=>out.split(from).join(to),value)
+    .replace(/Sigtbarhed tilgængelig i (\d+) af 8 prognosetimer\./g,(_,n)=>'Visibility available for '+n+' of 8 forecast hours.')
+    .replace(/DMI-opslaget for 10-minutters middelvind mislykkedes \(HTTP (\d+)\)\. Prøv Opdatér igen senere\./g,(_,n)=>'The DMI 10-minute mean wind request failed (HTTP '+n+'). Try refreshing later.')
+    .replace(/Tap “Opdatér nu”/g,'Tap “Refresh now”');
+   if(translated!==value)return statusFields.has(field)?statusPhrases.reduce((out,[from,to])=>out.split(from).join(to),translated):translated;
   }
   return statusFields.has(field)?statusPhrases.reduce((out,[from,to])=>out.split(from).join(to),value):value;
  }
@@ -1279,7 +1479,7 @@ Vælg kurs efter sikker manøvrering, farvand og sø; undgå utilsigtet bomning.
   if(!safe(node))return;
   const p=node.parentElement,old=nodes.get(node);let da=node.nodeValue;
   if(old&&da===old.last)da=old.da;
-  const ui=p.matches('button,label,h1,h2,h3,h4,h5,summary,legend,th,option,[data-en],[data-ui-text],svg text')||p.closest('button,label,summary,legend,th')||statusIds.has(p.id)||p.matches(generatedUI)||p.closest('#view-trim,#view-calendar,#view-safety,.wind-unified,.start-wind-overview');
+  const ui=p.matches('button,label,h1,h2,h3,h4,h5,summary,legend,th,option,[data-en],[data-ui-text],svg text')||p.closest('button,label,summary,legend,th')||statusIds.has(p.id)||p.matches(generatedUI)||p.closest('#view-trim,#view-calendar,#view-safety,.wind-unified,.start-wind-overview,#cockpit-wind-chart-sources,#cockpit-wind-chart-svg,.cockpit-chart-explanation,#cockpit-forecast-table,#cockpit-storm-alert,#cockpit-visibility-alert,#cockpit-wind-alarm-dialog,.cockpit-observation-values,.forecast-dir,.gps-place-prompt')||p.matches('#cockpit-subtitle,#cockpit-status,#cockpit-depart,#cockpit-duration,#cockpit-crew,#cockpit-forecast-source,#quick-wind-subtitle,#quick-trip-summary');
   if(!initial&&!old&&!ui)return;
   const explicit=p.childNodes.length===1?p.dataset.en:null;
   const next=prefs.language==='en'?translate(da,explicit,p.id,!!ui):da;
@@ -1332,7 +1532,7 @@ Vælg kurs efter sikker manøvrering, farvand og sø; undgå utilsigtet bomning.
   if(save)localStorage.setItem(prefsKey,JSON.stringify(v));
   const previous=prefs.language;prefs={...v};render(previous);
  }
- root.GracePreferences={get:()=>({...prefs}),valid,apply,t:da=>prefs.language==='en'?translate(da,null,'',true):da};
+ root.GracePreferences={get:()=>({...prefs}),valid,apply,t:(da,field='')=>prefs.language==='en'?translate(da,null,field,true):da};
  if(typeof document==='undefined')return;
  observer=new MutationObserver(records=>{
   // A translation must not cause another round of translation callbacks.

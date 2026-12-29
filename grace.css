@@ -157,7 +157,7 @@ dialog{border:none;border-radius:16px;padding:0;width:min(760px,calc(100vw - 24p
 #port-map-dialog{width:100%;height:100%;height:100dvh;max-width:none;max-height:none;margin:0;border-radius:0;padding:max(12px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left))}
 #port-map-dialog[open]{display:flex;flex-direction:column;gap:8px}
 #port-map-dialog #port-map-close{align-self:flex-end}
-#port-stations-history-label[hidden],#port-stations-retry[hidden],#port-region-field[hidden]{display:none}
+#port-stations-history-label[hidden],#port-stations-wind-label[hidden],#port-stations-retry[hidden],#port-region-field[hidden]{display:none}
 .port-record[data-dmi]{border-inline-start:3px solid #61317d}
 #port-stations-detail{max-height:6rem;overflow:auto}
 #port-stations-detail p,#port-stations-detail ul{margin:.25rem 0}
@@ -2143,6 +2143,11 @@ button.forecast-reference::before{width:18px;height:0;border-top:2px dashed var(
 
 /* Keep the short clock columns compact: source and location need the space.
    Respond to the actual chart width (including an open sidebar), not device width. */
+.cockpit-chart-sources{margin-top:8px;min-width:0}
+.cockpit-chart-sources>summary{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:44px;padding:8px 12px;border:1px solid var(--line);border-radius:8px;background:var(--night-surface-f5f9fa,#f5f9fa);color:var(--blueDark);font-size:.9rem;font-weight:600;cursor:pointer;list-style:none}
+.cockpit-chart-sources>summary::-webkit-details-marker{display:none}
+.cockpit-chart-sources>summary::after{content:"";flex-shrink:0;width:8px;height:8px;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(45deg);margin:0 2px 4px 0}
+.cockpit-chart-sources[open]>summary::after{transform:rotate(225deg);margin-top:7px}
 #cockpit-wind-chart-sources{container-type:inline-size;min-width:0}
 .cockpit-chart-legend-grid{
  --legend-columns:minmax(0,2.45fr) minmax(6.3em,.76fr) minmax(0,1.65fr) 3.6em 3.9em minmax(0,1.05fr);
@@ -2173,6 +2178,7 @@ button.forecast-reference::before{width:18px;height:0;border-top:2px dashed var(
  .cockpit-legend-cell[data-label="Sted"],.cockpit-legend-cell[data-label="Nye data"]{grid-column:1/-1}
  .cockpit-legend-cell[data-label="Målt"],.cockpit-legend-cell[data-label="Hentet"]{text-align:left}
  .cockpit-legend-cell:not([data-empty])::before{content:attr(data-label) ': ';font-weight:600;color:var(--heading)}
+ html[lang=en] .cockpit-legend-cell:not([data-empty])::before{content:attr(data-en-label) ': '}
  .cockpit-legend-cell[data-empty]{display:none}
 }
 @container (max-width:419px){
@@ -2186,6 +2192,7 @@ button.forecast-reference::before{width:18px;height:0;border-top:2px dashed var(
   .cockpit-legend-name{font-weight:600}
   .cockpit-legend-cell{padding-left:30px;text-align:left!important}
   .cockpit-legend-cell:not([data-empty])::before{content:attr(data-label) ': ';font-weight:600}
+  html[lang=en] .cockpit-legend-cell:not([data-empty])::before{content:attr(data-en-label) ': '}
   .cockpit-legend-cell[data-empty]{display:none}
  }
 }
