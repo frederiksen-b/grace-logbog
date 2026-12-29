@@ -366,7 +366,7 @@ const eventually=async (fn,msg,timeout=20000)=>{
   await eventually(()=>evaluate('!document.querySelector("#trip-dialog").open'),'Wind comparison fixture start form did not close');
   await evaluate('document.querySelector("#analysis-btn").click()');
   await eventually(()=>evaluate('document.querySelectorAll("#view-analysis .analysis-wind-metrics .analysis-kpi").length===9'),'Wind analysis cards missing');
-  assert.ok(await evaluate(`['DMI-måling · time-middelvind','DMI-måling · 10-min middelvind (maks.)','DMI-vejrudsigt · middelvind','DMI-måling · vindstød (time-maks.)','DMI-vejrudsigt · vindstød (time-maks.)','Grace · sand vindhastighed','Grace · højeste egne vindstød'].every(label=>document.querySelector('#view-analysis .graph-series-controls').textContent.includes(label))`));
+  assert.ok(await evaluate(`['DMI-måling · time-middelvind','DMI-måling · 10-min middelvind (maks.)','DMI-vejrudsigt · middelvind','DMI-måling · vindstød (time-maks.)','DMI-vejrudsigt · vindstød (time-maks.)','Grace · sand vindhastighed','Grace · højeste egne vindstød'].every(label=>document.querySelector('#view-analysis .graph-series-controls').closest('.analysis-chart').textContent.includes(label))`));
   const ownControls=await evaluate(`(()=>{
    const own=document.querySelector('#view-analysis [data-wind-source=own]'),root=own.closest('.analysis-chart'),canvas=root.querySelector('canvas'),mean=root.querySelector('[data-wind-own-metric=ownMean]'),gust=root.querySelector('[data-wind-own-metric=ownGust]'),dmi=root.querySelector('[data-wind-metric=mean]');
    const before=canvas.windCurveData.ownObservations.length,series=canvas.windCurveSeries.length;
