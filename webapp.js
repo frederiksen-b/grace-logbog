@@ -144,9 +144,21 @@ function blockUpdateForSettings(message = 'Gem dine ændrede indstillinger, før
   if (!window.GraceSettingsDraft?.dirty()) return false;
   reportUpdate(message);
   get('settings-save-status').textContent = message;
-  const save = get('settings-save-all');
-  save.focus({preventScroll:true});
-  save.scrollIntoView({block:'center', behavior:'instant'});
+  const save = get('settings-save-all'), shell = get('app-shell');
+  const previousFocus = document.activeElement, deadline = Date.now()+1500;
+  // A concurrent local save can temporarily make the shell inert. Wait briefly
+  // for it to unlock, but never steal focus from a control the user chose meanwhile.
+  const guideToSave = () => {
+    if (!window.GraceSettingsDraft?.dirty() || Date.now()>deadline) return;
+    if (![previousFocus,document.body,save].includes(document.activeElement)) return;
+    if (!shell.inert && !save.disabled) {
+      save.scrollIntoView({block:'center', behavior:'instant'});
+      save.focus({preventScroll:true});
+      if (document.activeElement===save) return;
+    }
+    requestAnimationFrame(guideToSave);
+  };
+  guideToSave();
   return true;
 }
 

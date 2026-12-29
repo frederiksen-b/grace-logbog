@@ -790,12 +790,13 @@ const eventually=async (fn,msg,timeout=20000)=>{
   // Test an actual service-worker update, including a change made during activation.
   // Never update with an uncommitted settings edit, and keep saved device settings after reload.
   await call('Network.emulateNetworkConditions',{offline:false,latency:0,downloadThroughput:-1,uploadThroughput:-1});
-  await eventually(()=>evaluate('navigator.onLine'),'Browser did not return online');
+  await eventually(()=>evaluate('navigator.onLine && !document.querySelector("#app-shell").inert && !GraceTripSyncStore.pauseReason()'),'Browser did not return online and become ready');
   await evaluate(`(()=>{document.querySelector('nav [data-view=help]').click();const field=document.querySelector('#sidebar-preview-seconds');field.value='7.5';field.dispatchEvent(new Event('input',{bubbles:true}));})()`);
+  await eventually(()=>evaluate('!document.querySelector("#app-shell").inert && !document.querySelector("#settings-save-all").disabled'),'Settings save control not ready');
   const previousPreview=await evaluate('localStorage.getItem("grace-companion-sidebar-preview-seconds")');
   await click('sidebar-update');
   assert.match(await evaluate('document.querySelector("#settings-save-status").textContent'),/Gem dine ændrede indstillinger/);
-  assert.equal(await evaluate('document.activeElement.id'),'settings-save-all');
+  await eventually(()=>evaluate('document.activeElement.id==="settings-save-all"'),'Update warning must focus the save button after the shell is ready');
   assert.equal(await evaluate('localStorage.getItem("grace-companion-sidebar-preview-seconds")'),previousPreview);
   testUpdateVersion='99.0.0';
   await click('app-update-check');
