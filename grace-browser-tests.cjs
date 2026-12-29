@@ -398,6 +398,105 @@ const eventually=async (fn,msg,timeout=20000)=>{
   const stage4Final=await stage4Read();assert.equal(stage4Final.entries.length,48);assert.ok(stage4Final.entries.every(e=>e.crew==='Testperson'&&e.notes==='Vind'));assert.deepEqual(stage4Final.crewNames,['Testperson','Vind']);
   await call('Emulation.clearDeviceMetricsOverride');
   console.log('PASS Stage 4: note preview/search/add/edit/follow-up/delete, crew add/sort/edit/remove, custom harbour coordinates and search, map/list/editor/fullscreen, seven device sizes, all display modes, English labels and unchanged historic voyages');
+  // Etape 5: identical monthly/annual calendar data, real trim controls, technical
+  // register and service operations. The existing synthetic log is the only data used.
+  await call('Emulation.setDeviceMetricsOverride',{width:390,height:844,deviceScaleFactor:1,mobile:true});
+  await stage4Navigate('calendar');
+  await evaluate(`(()=>{const e=document.querySelector('#gs-month');e.value='5';e.dispatchEvent(new Event('change',{bubbles:true}));document.querySelector('[data-filter=A]').click()})()`);
+  assert.equal(await evaluate(`document.querySelectorAll('#gs-month-view [data-compact-region]').length`),21,'All regions in compact calendar');
+  assert.ok(await evaluate(`(()=>{const c=[...document.querySelectorAll('#gs-month-view [data-compact-region]')];return c.every(b=>b.querySelector('[data-status]').dataset.status===document.querySelector('#gs-body tr[data-region="'+b.dataset.compactRegion+'"] [data-month="5"]').dataset.status)})()`),'Compact calendar uses same seasonal values as the full year');
+  await evaluate(`document.querySelector('[data-filter=G]').click()`);
+  assert.ok(await evaluate(`[...document.querySelectorAll('#gs-month-view [data-status]')].every(e=>e.dataset.status==='G')`),'Season filter applies to mobile list');
+  await evaluate(`document.querySelector('#gs-month-view [data-compact-region]').click()`);
+  assert.ok(await evaluate(`document.querySelector('#gs-show-areas').checked&&document.querySelector('#gs-month-view [aria-pressed=true]')!==null&&document.querySelector('#gs-markers .mark[aria-pressed=true]')!==null`),'Area selection and map share selection');
+  await evaluate(`(()=>{const p=document.querySelector('#gs-plan');p.selectedIndex=1;p.dispatchEvent(new Event('change',{bubbles:true}));document.querySelector('#gs-best-start').click();document.querySelector('#gs-map-b').click()})()`);
+  assert.ok(await evaluate(`document.querySelector('#gs-map-b').getAttribute('aria-pressed')==='true'&&document.querySelector('#gs-plan-rows').children.length>0&&document.querySelector('#gs-routes .plan-leg')!==null`),'Route choice, best departure and map comparison');
+  await evaluate(`document.querySelector('#gs-plan-rows button').click()`);
+  assert.ok(await evaluate(`!document.querySelector('#gs-selected-leg').hidden&&document.querySelector('#gs-routes .plan-leg.active')!==null`),'Route leg and map highlight');
+
+  await stage4Navigate('trim');await evaluate(`document.querySelector('[data-trim-wind="12"]').click();document.querySelector('[data-trim-angle="90"]').click();document.querySelector('input[name=grace-trim-sea][value=waves]').click()`);
+  assert.equal(await evaluate(`document.querySelector('#trim-wind').value`),'12');assert.equal(await evaluate(`document.querySelector('#trim-twa').value`),'90');
+  assert.ok(await evaluate(`document.querySelector('#trim-advice').textContent.length>0&&document.querySelector('#trim-reef-recommendation').textContent.length>0`),'Trim and reef guidance updates');
+  await evaluate(`document.querySelector('#trim-line-main button').click();document.querySelector('[data-line-action=haul]').click()`);
+  assert.ok(await evaluate(`!document.querySelector('#trim-line-result').hidden&&document.querySelector('#trim-line-name').textContent.length>0&&document.querySelector('[data-line-action=haul]').getAttribute('aria-pressed')==='true'`),'Trim line and direction selection');
+  await evaluate(`document.querySelector('[data-line-action=ease]').click()`);
+  assert.equal(await evaluate(`document.querySelector('[data-line-action=ease]').getAttribute('aria-pressed')`),'true');
+
+  await stage4Navigate('boat');
+  const specGroup='Testkategori – usædvanligt langt navn',specValue='Testoplysning – UniktSøgeord – må aldrig oversættes';
+  await stage4Click('spec-new');assert.ok(await evaluate(`document.querySelector('#spec-edit').open`));
+  await stage4Input('spec-group',specGroup);await stage4Input('spec-label','Vind');await stage4Input('spec-value',specValue);await stage4Input('spec-source','Testkilde');
+  await evaluate(`document.querySelector('#spec-form').requestSubmit()`);
+  await eventually(async()=>{const d=await stage4Read();return d.boatSpecs?.some(r=>r.group===specGroup&&r.value===specValue);},'Save technical register entry');
+  await eventually(()=>evaluate(`!document.querySelector('#spec-edit').open`),'Register editor closes');
+  await stage4Input('spec-search','UniktSøgeord');
+  assert.equal(await evaluate(`document.querySelectorAll('#spec-list .spec-section:not([hidden])').length`),1);
+  assert.ok(await evaluate(`document.querySelector('#spec-list .spec-section:not([hidden])').open`),'Search expands matching category');
+  await evaluate(`document.querySelector('#spec-list .spec-section:not([hidden]) .spec-actions .button:not(.spec-arrow):not(.stage5-spec-delete)').click()`);
+  assert.equal(await evaluate(`document.querySelector('#spec-value').value`),specValue);
+  await stage4Input('spec-value',specValue+' redigeret');await evaluate(`document.querySelector('#spec-form').requestSubmit()`);
+  await eventually(async()=>{const d=await stage4Read();return d.boatSpecs?.some(r=>r.group===specGroup&&r.value===specValue+' redigeret');},'Edit technical register');
+  await eventually(()=>evaluate(`!document.querySelector('#spec-edit').open`),'Edited register editor closes');
+
+  // A custom interval remains opt-in, editable and saved using the existing register.
+  await evaluate(`document.querySelector('#maintenance-interval-editor').open=true`);
+  await stage4Input('maintenance-task','Testinterval');await stage4Input('maintenance-last','10');await stage4Input('maintenance-period','100');
+  await evaluate(`document.querySelector('#maintenance-interval-form').requestSubmit()`);
+  assert.ok(await evaluate(`JSON.parse(localStorage.getItem('Grace.Companion.MaintenanceIntervals.v1')).some(r=>r.name==='Testinterval'&&r.interval===100)`));
+  await evaluate(`document.querySelector('#maintenance-items .revision-row button').click()`);
+  assert.ok(await evaluate(`document.querySelector('#maintenance-interval-editor').open`));
+  await stage4Input('maintenance-period','120');await evaluate(`document.querySelector('#maintenance-interval-form').requestSubmit()`);
+  assert.ok(await evaluate(`JSON.parse(localStorage.getItem('Grace.Companion.MaintenanceIntervals.v1')).some(r=>r.name==='Testinterval'&&r.interval===120)`));
+  // Save a genuine partial service and then a completed service in the isolated test profile.
+  await evaluate(`(()=>{const d=document.querySelector('[data-service-item="oil"]');d.open=true;const c=d.querySelector('input[type=checkbox]');c.click();d.querySelector('.maintenance-work .button-row button').click()})()`);
+  await eventually(async()=>{const d=await stage4Read();return d.maintenanceBook?.items?.oil?.draft?.done?.length===1;},'Save intermediate service draft');
+  await evaluate(`(()=>{const d=document.querySelector('[data-service-item="oil"]');d.open=true;for(const c of d.querySelectorAll('input[type=checkbox]'))if(!c.checked)c.click();const date=d.querySelector('input[type=date]'),meter=d.querySelector('input[type=number]');date.value='2025-01-01';date.dispatchEvent(new Event('input',{bubbles:true}));meter.value='100';meter.dispatchEvent(new Event('input',{bubbles:true}));d.querySelector('.maintenance-work .button-row button:last-child').click()})()`);
+  await eventually(async()=>{const d=await stage4Read();return d.maintenanceBook?.items?.oil?.history?.some(h=>h.meter===100&&h.when==='2025-01-01');},'Complete recorded service');
+  await eventually(()=>evaluate(`document.querySelector('[data-service-item="oil"] .maintenance-history')!==null`),'Service history visible');
+  assert.ok(await evaluate(`document.querySelector('.stage5-maintenance-state[data-state=due] .stage5-count').textContent!=='0'`),'Known overdue service shown separately from missing history');
+
+  const stage5Failures=[];
+  for(const [width,height,mobile] of [[320,740,true],[390,844,true],[844,390,true],[768,1024,true],[1024,768,true],[1440,900,false],[1920,1080,false]]){
+   await call('Emulation.setDeviceMetricsOverride',{width,height,mobile,deviceScaleFactor:1});
+   const result=await evaluate(`(async()=>{const failures=[],old=GracePreferences.get(),frame=()=>new Promise(r=>requestAnimationFrame(r)),go=v=>document.querySelector('nav [data-view='+v+']').click();
+    const visible=e=>e.getClientRects().length&&getComputedStyle(e).visibility!=='hidden'&&(!e.closest('details:not([open])')||e===e.closest('details:not([open])').querySelector(':scope>summary'));
+    function check(v,mode,which,root){
+     const w=document.documentElement.clientWidth,sw=document.documentElement.scrollWidth;
+     const controls=[...root.querySelectorAll('button:not([disabled]),summary,select,input:not([type=hidden],[type=radio],[type=checkbox],[disabled]),textarea,a.button,label:has(>input[type=checkbox]),label:has(>input[type=radio])')].filter(visible);
+     const small=controls.map(e=>{const r=e.getBoundingClientRect();return {text:e.id||e.textContent.trim().slice(0,40),w:r.width,h:r.height}}).filter(r=>r.w<43.5||r.h<43.5);
+     const out=controls.filter(e=>{const r=e.getBoundingClientRect();return r.left<-2||r.right>w+2;}).map(e=>e.id||e.textContent.trim().slice(0,30));
+     const tables=[...root.querySelectorAll('.table-responsive')].filter(visible).filter(e=>e.scrollWidth>e.clientWidth+2).map(e=>e.id||e.className);
+     if(sw>w+2||small.length||out.length||tables.length)failures.push({v,mode,which,w,sw,small,out,tables});
+    }
+    for(const mode of ['normal','contrast','night']){
+     GracePreferences.apply({language:'da',display:mode},{save:false});
+     for(const v of ['calendar','trim','boat']){go(v);await frame();const root=document.querySelector('#view-'+v);
+      for(const selector of ['.spec-section:not([hidden])','.maintenance-card','#maintenance-interval-editor','.trim-condition-more','.trim-rose','.trim-feedback']){const d=root.querySelector(selector);if(d)d.open=true}
+      await frame();check(v,mode,'page',root);
+      if(v==='calendar'){const list=document.querySelector('#gs-month-view'),year=document.querySelector('#gs-year-view');if(visible(list)===visible(year))failures.push({v,mode,reason:'Exactly one calendar layout should be visible'});}
+      if(v==='boat'){document.querySelector('#spec-new').click();await frame();check(v,mode,'dialog',document.querySelector('#spec-edit'));document.querySelector('#spec-close').click();}
+     }
+    }
+    GracePreferences.apply(old,{save:false});return failures;})()`);
+   stage5Failures.push(...result.map(f=>({...f,width,height})));
+  }
+  for(const f of stage5Failures)console.log('STAGE5 layout '+JSON.stringify(f));
+  assert.equal(stage5Failures.length,0,'Stage 5 touch targets, responsive layout and tables');
+  await call('Emulation.setDeviceMetricsOverride',{width:390,height:844,deviceScaleFactor:1,mobile:true});
+  await stage4Navigate('calendar');await evaluate(`GracePreferences.apply({language:'en',display:'normal'},{save:false})`);
+  await eventually(()=>evaluate(`document.querySelector('#gs-jump-map').textContent==='Show on map'&&document.querySelector('.stage5-season-badge')?.textContent.includes('Favourable')`),'English calendar labels');
+  await stage4Navigate('trim');await eventually(()=>evaluate(`document.querySelector('.trim-feedback>summary').textContent==='Sail feedback and telltales'`),'English trim label');
+  await stage4Navigate('boat');await eventually(()=>evaluate(`document.querySelector('#stage5-maintenance-title').textContent==='Maintenance overview'&&document.querySelector('#spec-search-count').textContent.includes('entries')`),'English technical overview');
+  assert.ok(await evaluate(`[...document.querySelectorAll('.spec-table td:first-child')].some(e=>e.textContent==='Vind')`),'User-provided spec field must never be translated');
+  await evaluate(`GracePreferences.apply({language:'da',display:'normal'},{save:false});window.stage5Confirm=window.confirm;window.confirm=()=>true`);
+  await stage4Input('spec-search','UniktSøgeord');await evaluate(`document.querySelector('.spec-section:not([hidden]) .stage5-spec-delete').click()`);
+  await eventually(async()=>{const d=await stage4Read();return !d.boatSpecs?.some(r=>r.group===specGroup);},'Delete only test technical entry');
+  await evaluate(`document.querySelector('#maintenance-items .revision-row button:last-child').click();window.confirm=window.stage5Confirm;delete window.stage5Confirm;document.querySelector('#spec-search').value='';document.querySelector('#spec-search').dispatchEvent(new Event('input',{bubbles:true}))`);
+  assert.ok(await evaluate(`!JSON.parse(localStorage.getItem('Grace.Companion.MaintenanceIntervals.v1')).some(r=>r.name==='Testinterval')`),'Delete custom test maintenance interval');
+  const stage5Final=await stage4Read();assert.deepEqual(stage5Final.entries,stage4Final.entries,'Stage 5 changes no synthetic voyages');
+  await call('Emulation.clearDeviceMetricsOverride');
+  console.log('PASS Stage 5: matching calendar data, routes and filters, trim controls and guidance, searchable technical register and modal edits, service draft/history and interval operations, seven sizes and all display modes, English labels and unchanged voyages');
+
   // Dedicated origin with a normally migrated test logbook, including observed and forecast wind.
   await new Promise(resolve=>drillServer.listen(0,'127.0.0.1',resolve));
   const fixture=(id,date,mean,forecast)=>{

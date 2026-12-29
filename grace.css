@@ -2603,3 +2603,161 @@ button.forecast-reference::before{width:18px;height:0;border-top:2px dashed var(
 }
 @media (max-height:500px){#view-ports #port-map-dialog[open] #port-map-panel{flex:0 0 auto}#view-ports #port-map-dialog[open] #port-map{min-height:160px;max-height:48dvh}}
 @media print{#view-ports .stage4-port-tabs{display:none!important}#view-ports .ports-layout>.panel{display:block!important}#view-notes .stage4-note-details>.note-body{display:block}#view-notes .stage4-note-preview{display:none}}
+
+/* Etape 5 · calendar, trim and technical register use the common interaction
+   sizes and page spacing; each page adapts to the available content width. */
+:is(#view-calendar,#view-trim,#view-boat){container:stage5-page / inline-size;min-width:0;max-width:100%}
+:is(#view-calendar,#view-trim,#view-boat) :is(button,select,input:not([type=hidden],[type=checkbox],[type=radio]),textarea,summary,a.button){min-height:var(--control-height);min-width:0;max-width:100%}
+:is(#view-calendar,#view-trim,#view-boat) :is(button,a.button){white-space:normal;overflow-wrap:anywhere;line-height:1.35}
+:is(#view-calendar,#view-trim,#view-boat) summary{cursor:pointer;line-height:1.45}
+:is(#view-calendar,#view-trim,#view-boat) .info-box>summary{display:flex;align-items:center;gap:var(--space-2)}
+:is(#view-calendar,#view-trim,#view-boat) .panel{min-width:0;max-width:100%}
+
+/* Calendar – fixed-width annual matrix only when there is room. */
+#grace-world-seasons{padding:0;gap:var(--space-3);--calendar-water:var(--port-map-water);--calendar-land:var(--port-map-land)}
+#grace-world-seasons .stage5-season-panel,#grace-world-seasons .stage5-world-panel{display:grid;gap:var(--space-3);align-content:start;margin:0}
+#grace-world-seasons .heading{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:var(--space-2)}
+#grace-world-seasons .heading h2,#grace-world-seasons h3{margin:0}
+#grace-world-seasons .month-picker{display:grid;gap:var(--space-1);min-width:min(100%,10rem)}
+#grace-world-seasons .month-picker select{width:100%;min-height:var(--control-height)}
+#grace-world-seasons .legend{display:flex;flex-wrap:wrap;gap:var(--space-2)}
+#grace-world-seasons .legend .button{min-height:var(--control-height);padding:var(--space-2)}
+#grace-world-seasons #gs-jump-map{margin-left:auto}
+#grace-world-seasons .selection{gap:var(--space-2);background:var(--bg);padding:var(--space-3);overflow-wrap:anywhere}
+#grace-world-seasons .selection>strong{flex-basis:100%}
+#grace-world-seasons .world-planner{display:grid;gap:var(--space-3);padding:0;margin:0;border:0}
+#grace-world-seasons .world-plan-controls{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,16rem),1fr));gap:var(--space-3)}
+#grace-world-seasons .world-plan-dates{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,12rem),1fr));gap:var(--space-2)}
+#grace-world-seasons .world-plan-controls .field{min-width:0;margin:0}
+#grace-world-seasons .world-plan-controls :is(input,select){width:100%;min-width:0}
+#grace-world-seasons .plan-toggles{display:flex;flex-wrap:wrap;gap:var(--space-2)}
+#grace-world-seasons .plan-toggles label{display:flex;align-items:center;min-height:var(--control-height);gap:var(--space-2);padding:var(--space-1) var(--space-2);border:1px solid var(--line);border-radius:var(--control-radius)}
+#grace-world-seasons .plan-toggles input{width:20px;height:20px;flex:none;margin:0}
+#grace-world-seasons .plan-comparison-actions,#grace-world-seasons .plan-map-switch{display:flex;flex-wrap:wrap;gap:var(--space-2)}
+#grace-world-seasons #gs-plan-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,16rem),1fr));gap:var(--space-2)}
+#grace-world-seasons #gs-plan-stats p{margin:0;padding:var(--space-2);background:var(--bg);border-radius:var(--control-radius);overflow-wrap:anywhere}
+#grace-world-seasons #gs-plan-distance{grid-column:1/-1}
+#grace-world-seasons .stage5-month-list{display:none;min-width:0;gap:var(--space-2)}
+#grace-world-seasons .stage5-season-card{display:flex;flex-direction:column;align-items:stretch;gap:var(--space-2);width:100%;text-align:left;padding:var(--space-3);background:var(--white);border-radius:var(--control-radius)}
+#grace-world-seasons .stage5-season-card[aria-pressed=true]{border-color:var(--blueDark);box-shadow:inset 3px 0 var(--blueDark)}
+#grace-world-seasons .stage5-season-name{display:flex;align-items:baseline;color:var(--heading);font-size:1rem;overflow-wrap:anywhere}
+#grace-world-seasons .stage5-season-labels{display:flex;flex-wrap:wrap;gap:var(--space-1);min-width:0}
+#grace-world-seasons .stage5-season-badge{display:inline-block;background:var(--status-bg);color:var(--ink);border-left:3px solid var(--status-color);border-radius:4px;padding:var(--space-1) var(--space-2);font-size:.84rem;overflow-wrap:anywhere}
+#grace-world-seasons .stage5-season-group{padding-top:var(--space-2);font-size:.95rem;color:var(--muted)}
+#grace-world-seasons #gs-year-view .calendar{width:100%;min-width:0;table-layout:fixed;border-spacing:2px 3px}
+#grace-world-seasons #gs-year-view th:first-child{width:31%;min-width:0}
+#grace-world-seasons #gs-year-view .calendar :is(td,th){min-width:0;overflow-wrap:anywhere}
+#grace-world-seasons #gs-year-view .region button{min-height:var(--control-height);white-space:normal;max-width:100%;overflow-wrap:anywhere}
+#grace-world-seasons .world-plan-results .plan-table{width:100%;max-width:100%;min-width:0}
+#grace-world-seasons .plan-table th button{width:100%;min-height:var(--control-height)}
+#grace-world-seasons .plan-table th:first-child{position:static}
+#grace-world-seasons .map-wrap{border-color:var(--line);scroll-margin-top:var(--space-3)}
+:root[data-display=contrast] #grace-world-seasons{--calendar-water:#d9efff;--calendar-land:#fffcef}
+:root[data-display=contrast] #grace-world-seasons [data-status=G]{--status-color:#126232;--status-bg:#d8f6df}
+:root[data-display=contrast] #grace-world-seasons [data-status=Y]{--status-color:#8b4a00;--status-bg:#fff0b0}
+:root[data-display=contrast] #grace-world-seasons [data-status=R]{--status-color:#a01a1a;--status-bg:#ffe2dc}
+:root[data-display=night] #grace-world-seasons{--calendar-water:var(--port-map-water);--calendar-land:var(--port-map-land)}
+:root[data-display=night] #grace-world-seasons .guide{stroke:#705849}
+:root[data-display=night] #grace-world-seasons .land{stroke:#96715a}
+@container stage5-page (max-width:850px){
+ #grace-world-seasons #gs-year-view{display:none}
+ #grace-world-seasons .stage5-month-list{display:grid}
+ #grace-world-seasons .stage5-season-card{max-width:100%}
+}
+
+/* Trim – weather controls, guidance, reef recommendations then interactive lines.
+   A range input has a generous touch area, while preserving the thumb/track. */
+#view-trim .trim-console{gap:var(--space-3);align-items:start;grid-template-columns:minmax(0,1fr)}
+#view-trim #trim-workbench,#view-trim #trim-lines{padding:var(--space-3)}
+#view-trim .trim-station{display:grid;gap:var(--space-3);min-width:0}
+#view-trim .trim-station>.panel{margin:0;min-width:0}
+#view-trim .trim-upper-guidance{padding:var(--space-3)}
+#view-trim #trim-workbench :is(input[type=range],.trim-gust-field input){min-height:var(--control-height)}
+#view-trim #trim-workbench .trim-wind-presets{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,62px),1fr));gap:var(--space-1)}
+#view-trim #trim-workbench .trim-wind-presets button{min-height:var(--control-height);min-width:0;padding:var(--space-1)}
+#view-trim #trim-workbench .trim-sea-list label{min-height:var(--control-height);padding:var(--space-2);display:flex;align-items:center;gap:var(--space-2)}
+#view-trim #trim-workbench .trim-sea-list input{width:20px;height:20px;flex:none}
+#view-trim .trim-lines-layout{grid-template-columns:minmax(0,1fr);grid-template-rows:auto;gap:var(--space-3)}
+#view-trim .trim-lines-layout>*{grid-area:auto;min-width:0}
+#view-trim .trim-lines-layout .trim-lines-intro{grid-column:1/-1}
+#view-trim .trim-lines-figure{margin:0}
+#view-trim .trim-lines-figure canvas{max-width:470px;width:100%;height:auto}
+#view-trim .trim-line-choices button,#view-trim .trim-line-actions button{min-height:var(--control-height);padding:var(--space-2)}
+#view-trim .trim-line-result{margin:var(--space-3) 0 0;padding:var(--space-3);min-width:0;overflow-wrap:anywhere}
+#view-trim .trim-feedback,#view-trim .stage5-trim-sources{margin-top:var(--space-3)}
+#view-trim .trim-feedback summary,#view-trim .stage5-trim-sources summary{font-weight:650;font-size:1.02rem}
+#view-trim .trim-diagram canvas,#view-trim .trim-lines-figure canvas{max-width:100%;object-fit:contain}
+:root[data-display=night] #view-trim canvas,:root[data-display=night] #view-trim .trim-feedback svg{filter:brightness(.58) sepia(.24);background:#d9c8b7}
+:root[data-display=contrast] #view-trim canvas,:root[data-display=contrast] #view-trim .trim-feedback svg{filter:contrast(1.20)}
+@container stage5-page (min-width:690px){
+ #view-trim .trim-console{grid-template-columns:minmax(236px,.73fr) minmax(0,1.27fr)}
+}
+@container stage5-page (min-width:1050px){
+ #view-trim .trim-console{grid-template-columns:minmax(260px,.55fr) minmax(0,1.45fr)}
+ #view-trim .trim-lines-layout{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+ #view-trim .trim-lines-layout .trim-lines-intro{grid-column:1/-1}
+}
+
+/* Technical register – overview, searchable disclosure groups and service history. */
+#view-boat .stage5-maintenance-summary{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,14rem),1fr));gap:var(--space-2);margin:var(--space-3) 0}
+#view-boat .stage5-maintenance-state{margin:0;min-width:0;align-self:start}
+#view-boat .stage5-maintenance-state>summary{justify-content:space-between;min-width:0;overflow-wrap:anywhere}
+#view-boat .stage5-maintenance-state[data-state=due]{border-left:4px solid var(--red)}
+#view-boat .stage5-maintenance-state[data-state=next]{border-left:4px solid var(--blueDark)}
+#view-boat .stage5-maintenance-state[data-state=unknown]{border-left:4px solid var(--muted)}
+#view-boat .stage5-count{font-size:1.15rem;font-variant-numeric:tabular-nums;margin-left:auto}
+#view-boat .stage5-maintenance-links{display:grid;gap:var(--space-1)}
+#view-boat .stage5-maintenance-links .button{text-align:left;justify-content:flex-start}
+#view-boat .stage5-spec-search{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,15rem),1fr));gap:var(--space-2);align-items:end}
+#view-boat .stage5-spec-search :is(.field,.spec-jump){min-width:0;max-width:100%;margin:0}
+#view-boat .stage5-spec-search .stage5-spec-info{grid-row:2;grid-column:1/-1;margin:0}
+#view-boat #spec-search-count{margin:var(--space-2) 0}
+#view-boat #spec-list{display:grid;gap:var(--space-2)}
+#view-boat #spec-list .spec-section{margin:0;scroll-margin-block-start:var(--space-3);min-width:0}
+#view-boat .stage5-spec-heading{min-height:var(--control-height);justify-content:space-between;color:var(--heading);font-size:1rem;font-weight:650;overflow-wrap:anywhere}
+#view-boat .stage5-spec-heading .stage5-spec-group-count{margin-left:auto}
+#view-boat .stage5-spec-group-actions{justify-content:flex-end;margin-bottom:var(--space-2)}
+#view-boat .spec-table{width:100%;min-width:0;table-layout:auto}
+#view-boat .spec-table td{min-width:0;overflow-wrap:anywhere}
+#view-boat .spec-table .spec-actions{min-width:0;flex-wrap:wrap;gap:var(--space-1)}
+#view-boat .spec-arrow{min-width:var(--control-height);min-height:var(--control-height)}
+#view-boat .stage5-spec-delete{color:var(--muted)}
+#view-boat .stage5-spec-delete:hover,#view-boat .stage5-spec-delete:focus-visible{color:var(--red)}
+#view-boat #spec-edit{--dialog-width:680px}
+#view-boat #spec-edit .form-grid{min-width:0;max-width:100%}
+#view-boat #spec-edit textarea{min-height:96px;max-width:100%}
+#view-boat #maintenance-plan,#view-boat #maintenance-intervals{scroll-margin-block-start:var(--space-3)}
+#view-boat .maintenance-check{min-height:var(--control-height);align-items:center;padding:var(--space-1) var(--space-2);border:1px solid var(--line);border-radius:var(--control-radius)}
+#view-boat .maintenance-check input{width:20px;height:20px;flex:0 0 20px;margin:0}
+#view-boat .maintenance-work :is(input:not([type=checkbox]),textarea){width:100%;min-width:0;max-width:100%;border-radius:var(--control-radius)}
+#view-boat .maintenance-work .form-grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,14rem),1fr))}
+#view-boat .maintenance-card{margin:var(--space-2) 0}
+#view-boat .maintenance-card>summary{min-height:var(--control-height);overflow-wrap:anywhere}
+#view-boat .maintenance-history>summary{min-height:var(--control-height)}
+#view-boat .maintenance-history-item img,#view-boat .maintenance-work img{max-width:100%;height:auto;object-fit:contain}
+#view-boat #maintenance-interval-form{margin-top:var(--space-3);gap:var(--space-2);grid-template-columns:repeat(auto-fit,minmax(min(100%,13rem),1fr))}
+#view-boat #maintenance-interval-form .field{min-width:0;margin:0}
+#view-boat #maintenance-items .revision-row{min-width:0;flex-wrap:wrap}
+#view-boat #maintenance-items .revision-row .button-row{flex-wrap:wrap;min-width:0}
+@container stage5-page (max-width:800px){
+ #view-boat .spec-table,#view-boat .spec-table tbody{display:block;width:100%}
+ #view-boat .spec-table tr:not([hidden]){display:grid;grid-template-columns:minmax(0,1fr);gap:var(--space-1);padding:var(--space-2) 0;border-bottom:1px solid var(--line)}
+ #view-boat .spec-table tr[hidden]{display:none}
+ #view-boat .spec-table td{width:100%;min-width:0;padding:0;border:0;white-space:normal}
+ #view-boat .spec-table td:last-child{width:100%;grid-column:1/-1}
+ #view-boat .spec-table .spec-actions{justify-content:flex-start}
+}
+@media print{
+ #grace-world-seasons .stage5-month-list{display:none!important}
+ #grace-world-seasons #gs-year-view{display:block!important;overflow:visible}
+ #view-boat .stage5-spec-search,#view-boat .stage5-maintenance-overview .buttons{display:none!important}
+ #view-trim canvas,#view-trim .trim-feedback svg{filter:none!important}
+}
+#grace-world-seasons .stage5-calendar-nav{display:flex;flex-wrap:wrap;gap:var(--space-2)}
+#grace-world-seasons .legend .button{min-width:var(--control-height)}
+#grace-world-seasons :is(#gs-season-title,#gs-plan-title){scroll-margin-top:var(--space-3)}
+#view-trim #trim-workbench input[type=range]{background-size:100% 14px;background-repeat:no-repeat;background-position:center}
+#view-boat :is(.stage5-spec-heading,.stage5-maintenance-state>summary)::before,#view-trim .trim-feedback>summary::before{content:'';flex:0 0 8px;width:8px;height:8px;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(45deg);margin:0 4px 4px 2px}
+#view-boat :is(.spec-section[open]>.stage5-spec-heading,.stage5-maintenance-state[open]>summary)::before,#view-trim .trim-feedback[open]>summary::before{transform:rotate(225deg);margin-block:4px 0}
+#view-boat .stage5-maintenance-overview a.button{text-decoration:none}
+@media print{#grace-world-seasons .stage5-calendar-nav,#grace-world-seasons #gs-jump-map{display:none!important}}

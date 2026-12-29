@@ -6484,23 +6484,48 @@ function newestMaintenanceMeter(){
  const readings=[...entries.flatMap(e=>[[e.depart,e.meterStart],[e.arrive,e.meterEnd]]),...refuels.map(r=>[r.at,r.meter])].filter(r=>r[0]&&Number.isFinite(r[1])).sort((a,b)=>b[0].localeCompare(a[0]));
  return readings[0]??null;
 }
-function resetMaintenanceForm(){maintenanceEditing=null;$('maintenance-interval-form').reset();$('maintenance-cancel').hidden=true;}
+function resetMaintenanceForm(){maintenanceEditing=null;$('maintenance-interval-form').reset();$('maintenance-cancel').hidden=true;$('maintenance-interval-editor').open=false;}
+function stage5RenderMaintenanceSummary(rows,meter){
+ const host=$('stage5-maintenance-summary');if(!host||!window.GraceMaintenance)return;
+ const today=new Date().toLocaleDateString('sv-SE',{timeZone:'Europe/Copenhagen'}),groups={due:[],next:[],unknown:[],done:[]};
+ for(const task of GraceMaintenance.catalog){
+  const state=maintenanceBook.items[task.id],last=[...(state?.history??[])].sort((a,b)=>a.when.localeCompare(b.when)||a.meter-b.meter).at(-1),deadline=GraceMaintenance.due(task,last);
+  const item={da:task.da,en:task.en,target:task.id};
+  if(deadline?.firstDone){groups.done.push(item);continue;}
+  if(!last||!deadline){groups.unknown.push(item);continue;}
+  if((deadline.date&&today>=deadline.date)||(deadline.meter!==null&&meter&&meter[1]>=deadline.meter)){groups.due.push(item);continue;}
+  if(deadline.meter!==null&&!meter){groups.unknown.push(item);continue;}
+  groups.next.push(item);
+ }
+ for(const r of rows){
+  const item={da:r.name,en:r.name,target:null};if(!meter||meter[1]<r.last)groups.unknown.push(item);else if(meter[1]>=r.last+r.interval)groups.due.push(item);else groups.next.push(item);
+ }
+ host.replaceChildren();
+ for(const [key,da,en] of [['due','Frist nået / overskredet','Due / overdue'],['next','Kommende service','Upcoming service'],['unknown','Mangler oplysninger','Missing information'],['done','Engangsservice registreret','One-time service recorded']]){
+  const list=groups[key],detail=el('details','info-box stage5-maintenance-state');detail.dataset.state=key;
+  const summary=el('summary');summary.append(bilingualElement('span','',da,en),el('strong','stage5-count',String(list.length)));detail.append(summary);
+  if(list.length){const body=el('div','stage5-maintenance-links');for(const item of list){const button=bilingualElement('button','button ghost',item.da,item.en);button.type='button';if(!item.target)button.setAttribute('data-user-text','');button.addEventListener('click',()=>{const target=item.target?document.querySelector('[data-service-item="'+item.target+'"]'):$('maintenance-intervals');if(target){if(target.tagName==='DETAILS')target.open=true;target.scrollIntoView({block:'start'});}});body.append(button);}detail.append(body);}
+  else detail.append(bilingualElement('p','small','Ingen','None'));
+  host.append(detail);
+ }
+}
 function renderMaintenance(){
  if($('maintenance-book'))GraceMaintenance.render($('maintenance-book'),maintenanceBook,newestMaintenanceMeter()?.[1]??null,async next=>{
   const previous=maintenanceBook;maintenanceBook=next;
-  const ok=await persist(true,true);if(!ok)maintenanceBook=previous;return ok;
+  const ok=await persist(true,true);if(!ok)maintenanceBook=previous;else stage5RenderMaintenanceSummary(maintenanceRows(),newestMaintenanceMeter());return ok;
  });
- const rows=maintenanceRows(),meter=newestMaintenanceMeter(),host=$('maintenance-items');host.replaceChildren();
+ const rows=maintenanceRows(),meter=newestMaintenanceMeter(),host=$('maintenance-items');host.replaceChildren();stage5RenderMaintenanceSummary(rows,meter);
  $('maintenance-meter').textContent=meter?'Seneste registrerede motortæller: '+fmt(meter[1],1)+' t · '+dtformat(meter[0]):'Ingen registreret motortæller endnu.';
  for(const r of rows){
   const row=el('div','revision-row'),copy=el('div'),due=r.last+r.interval,remaining=meter&&meter[1]>=r.last?due-meter[1]:null;
   copy.append(el('strong','',r.name),el('p','small','Næste ved '+fmt(due,1)+' t · '+(remaining===null?'Kontrollér tæller / sidste service':remaining>0?fmt(remaining,1)+' t tilbage':fmt(Math.abs(remaining),1)+' t over intervallet')));
-  const edit=el('button','button compact','Redigér');edit.type='button';edit.addEventListener('click',()=>{maintenanceEditing=r.id;$('maintenance-task').value=r.name;$('maintenance-last').value=r.last;$('maintenance-period').value=r.interval;$('maintenance-cancel').hidden=false;});
-  const done=el('button','button compact','Registrér service');done.type='button';done.disabled=!meter||meter[1]<r.last;done.addEventListener('click',()=>{maintenanceEditing=r.id;$('maintenance-task').value=r.name;$('maintenance-last').value=meter[1];$('maintenance-period').value=r.interval;$('maintenance-cancel').hidden=false;$('maintenance-status').textContent='Kontrollér den faktiske motortæller ved service, og gem intervallet.';});
+  const edit=el('button','button compact','Redigér');edit.type='button';edit.addEventListener('click',()=>{maintenanceEditing=r.id;$('maintenance-interval-editor').open=true;$('maintenance-task').value=r.name;$('maintenance-last').value=r.last;$('maintenance-period').value=r.interval;$('maintenance-cancel').hidden=false;});
+  const done=el('button','button compact','Registrér service');done.type='button';done.disabled=!meter||meter[1]<r.last;done.addEventListener('click',()=>{maintenanceEditing=r.id;$('maintenance-interval-editor').open=true;$('maintenance-task').value=r.name;$('maintenance-last').value=meter[1];$('maintenance-period').value=r.interval;$('maintenance-cancel').hidden=false;$('maintenance-status').textContent='Kontrollér den faktiske motortæller ved service, og gem intervallet.';});
   const remove=el('button','button compact','Fjern');remove.type='button';remove.addEventListener('click',()=>{if(confirm('Fjern vedligeholdelsesintervallet for '+r.name+'?'))try{localStorage.setItem(maintenanceKey,JSON.stringify(maintenanceRows().filter(x=>x.id!==r.id)));window.dispatchEvent(new Event('grace:trip-storage-changed'));renderMaintenance();}catch{toast('Intervallet kunne ikke fjernes.',true);}});
   const buttons=el('div','button-row');buttons.append(edit,done,remove);row.append(copy,buttons);host.append(row);
  }
 }
+document.querySelectorAll('[data-stage5-jump]').forEach(a=>a.addEventListener('click',event=>{event.preventDefault();$(a.dataset.stage5Jump).scrollIntoView({block:'start'});}));
 $('maintenance-cancel').addEventListener('click',resetMaintenanceForm);
 $('maintenance-interval-form').addEventListener('submit',event=>{
  event.preventDefault();
@@ -6807,8 +6832,9 @@ $('season-months').addEventListener('click',event=>{
 });
 $('print-btn').addEventListener('click',()=>{renderPrintDetails();window.print();});
 let notesOpenedForPrint=[];
-window.addEventListener('beforeprint',()=>{if(view==='log')renderPrintDetails();if(view==='notes'){notesOpenedForPrint=[...document.querySelectorAll('.stage4-note-details:not([open])')];notesOpenedForPrint.forEach(detail=>detail.open=true);}});
-window.addEventListener('afterprint',()=>{$('print-details').replaceChildren();notesOpenedForPrint.forEach(detail=>detail.open=false);notesOpenedForPrint=[];});
+let stage5OpenedForPrint=[];
+window.addEventListener('beforeprint',()=>{if(view==='log')renderPrintDetails();if(view==='notes'){notesOpenedForPrint=[...document.querySelectorAll('.stage4-note-details:not([open])')];notesOpenedForPrint.forEach(detail=>detail.open=true);}if(view==='boat'||view==='trim'){stage5OpenedForPrint=[...document.querySelectorAll((view==='boat'?'#spec-list .spec-section':'#view-trim .trim-feedback,#view-trim .stage5-trim-sources').split(',').map(s=>s+':not([open])').join(','))];stage5OpenedForPrint.forEach(detail=>detail.open=true);}});
+window.addEventListener('afterprint',()=>{$('print-details').replaceChildren();notesOpenedForPrint.forEach(detail=>detail.open=false);notesOpenedForPrint=[];stage5OpenedForPrint.forEach(detail=>detail.open=false);stage5OpenedForPrint=[];});
 $('backup-btn').addEventListener('click',prepareUserJsonBackup);
 $('project-backup-btn').addEventListener('click',exportProjectBackup);
 $('csv-btn').addEventListener('click',()=>download(GraceVessel.filename+'-Companion-sejladser-'+csvTimestamp()+'.csv','text/csv;charset=utf-8',GraceLog.csv(GraceLog.filterTrips(entries))));
@@ -6933,8 +6959,21 @@ function renderUnmatchedBoatManuals(host,manuals){
 }
 let specEditing=null;
 function specRecords(){return boatSpecs??baseSpecs;}
+let stage5SpecBeforeSearch=null;
+function stage5FilterSpecs(){
+ const query=$('spec-search').value.trim().toLocaleLowerCase('da-DK'),sections=[...$('spec-list').querySelectorAll('.spec-section')];
+ if(query&&stage5SpecBeforeSearch===null)stage5SpecBeforeSearch=new Set(sections.filter(e=>e.open).map(e=>e.dataset.specGroup));
+ let count=0;
+ for(const sec of sections){
+  let visible=0;for(const row of sec.querySelectorAll('tr[data-spec-search]')){row.hidden=!!query&&!row.dataset.specSearch.includes(query);if(!row.hidden)visible++;}
+  count+=visible;sec.hidden=!!query&&!visible;
+  if(query&&visible)sec.open=true;else if(!query&&stage5SpecBeforeSearch!==null)sec.open=stage5SpecBeforeSearch.has(sec.dataset.specGroup);
+ }
+ if(!query)stage5SpecBeforeSearch=null;
+ const result=$('spec-search-count');result.textContent=count+' oplysninger';result.dataset.en=count+' entries';
+}
 function renderBoatSpecs(focus=null){
- const rows=specRecords(),groups=[...new Set(rows.map(r=>r.group))],host=$('spec-list');host.replaceChildren();
+ const rows=specRecords(),groups=[...new Set(rows.map(r=>r.group))],host=$('spec-list'),opened=new Set([...host.querySelectorAll('.spec-section[open]')].map(e=>e.dataset.specGroup));host.replaceChildren();
  const {byRow,unmatched}=boatManualAssignments(rows);
  $('spec-groups').replaceChildren(...groups.map(g=>{const n=el('option');n.value=g;return n;}));
  const picker=$('spec-jump-group'),placeholder=el('option','','Vælg afsnit');
@@ -6946,7 +6985,7 @@ function renderBoatSpecs(focus=null){
  let focusButton=null;
  async function applyMove(move,target,delta){
   if(!move)return;
-  const editing=!$('spec-edit').hidden&&specEditing!==null?rows[specEditing]:null;
+  const editing=$('spec-edit').open&&specEditing!==null?rows[specEditing]:null;
   boatSpecs=move.rows;if(editing)specEditing=boatSpecs.indexOf(editing);
   await persist();renderBoatSpecs({...target,delta});
  }
@@ -6955,13 +6994,14 @@ function renderBoatSpecs(focus=null){
   b.addEventListener('click',fn);if(isTarget&&!disabled)focusButton=b;return b;
  }
  for(const [gi,group] of groups.entries()){
-  const sec=el('section','panel spec-section'),head=el('div','spec-section-head'),groupControls=el('div','spec-reorder');
+  const sec=el('details','info-box spec-section'),head=el('summary','stage5-spec-heading'),groupControls=el('div','spec-reorder stage5-spec-group-actions');
+  sec.dataset.specGroup=group;sec.open=opened.has(group)||focus?.group===group||(focus?.index!==undefined&&rows[focus.index]?.group===group);
   sec.tabIndex=-1;sec.setAttribute('aria-label',group);
-  head.append(el('h2','',group));
+  const title=el('span','',group);title.setAttribute('data-user-text','');head.append(title,el('span','small stage5-spec-group-count',String(rows.filter(r=>r.group===group).length)));
   for(const delta of [-1,1])groupControls.append(arrow('Flyt '+group+(delta===-1?' op':' ned'),delta,gi+delta<0||gi+delta>=groups.length,()=>applyMove(specMoveGroup(rows,group,delta),{group},delta),focus?.group===group&&focus.delta===delta));
-  head.append(groupControls);sec.append(head);
+  sec.append(head,groupControls);
   const table=el('table','summary-table spec-table'),body=el('tbody'),indices=rows.map((r,i)=>r.group===group?i:-1).filter(i=>i>=0);
-  indices.forEach((i,ri)=>{const r=rows[i],tr=el('tr'),value=el('td','',r.value),actions=el('td'),controls=el('div','spec-actions'),order=el('div','spec-reorder'),edit=el('button','button compact','Redigér'),del=el('button','button compact ghost','Slet');edit.type=del.type='button';if(r.source)value.append(el('small','',r.source));
+  indices.forEach((i,ri)=>{const r=rows[i],tr=el('tr'),value=el('td','',r.value),actions=el('td'),controls=el('div','spec-actions'),order=el('div','spec-reorder'),edit=el('button','button compact','Redigér'),del=el('button','button compact ghost','Slet');edit.type=del.type='button';tr.dataset.specSearch=[r.group,r.label,r.value,r.source??''].join(' ').toLocaleLowerCase('da-DK');if(r.source)value.append(el('small','',r.source));
    const manuals=byRow.get(i);
    if(manuals){
     const links=el('ul','spec-manual-links');
@@ -6971,30 +7011,31 @@ function renderBoatSpecs(focus=null){
    for(const delta of [-1,1])order.append(arrow('Flyt '+r.label+(delta===-1?' op':' ned'),delta,ri+delta<0||ri+delta>=indices.length,()=>{const move=specMoveRow(rows,i,delta);if(move)applyMove(move,{index:move.index},delta);},focus?.index===i&&focus.delta===delta));
    edit.addEventListener('click',()=>editSpec(i));
    del.addEventListener('click',async ()=>{if(!confirm('Slet '+r.label+' fra stamkortet?'))return;
-    if(!$('spec-edit').hidden&&specEditing!==null){if(specEditing===i){$('spec-edit').hidden=true;specEditing=null;}else if(specEditing>i)specEditing--;}
+    if($('spec-edit').open&&specEditing!==null){if(specEditing===i){$('spec-edit').close();specEditing=null;}else if(specEditing>i)specEditing--;}
     boatSpecs=specRecords().filter((_,j)=>i!==j);await persist();renderBoatSpecs();});
-   controls.append(order,edit,del);actions.append(controls);tr.append(el('td','',r.label),value,actions);body.append(tr);
+   del.classList.add('stage5-spec-delete');controls.append(order,edit,del);actions.append(controls);tr.append(el('td','',r.label),value,actions);body.append(tr);
   });
   table.append(body);sec.append(table);host.append(sec);
  }
  if(!rows.length)host.append(el('p','small','Ingen oplysninger. Tilføj en oplysning.'));
  renderUnmatchedBoatManuals(host,unmatched);
  if(!rows.length)host.querySelector('.spec-manual-library').open=true;
- focusButton?.focus();
+ stage5FilterSpecs();focusButton?.focus();
 }
+$('spec-search').addEventListener('input',stage5FilterSpecs);
 $('spec-jump-group').addEventListener('change',()=>{
  const picker=$('spec-jump-group');
  if(picker.value==='')return;
  const section=$('spec-list').children[Number(picker.value)];
  if(!section)return;
- picker.value='';
+ picker.value='';$('spec-search').value='';stage5FilterSpecs();section.open=true;
  section.focus({preventScroll:true});
  section.scrollIntoView({block:'start'});
 });
-function editSpec(i=null){specEditing=i;const r=specRecords()[i]??{};$('spec-title').textContent=i===null?'Tilføj oplysning':'Redigér oplysning';for(const k of ['group','label','value','source'])$('spec-'+k).value=r[k]??'';$('spec-edit').hidden=false;$('spec-group').focus();$('spec-edit').scrollIntoView?.({block:'start'});}
+function editSpec(i=null){specEditing=i;const r=specRecords()[i]??{};$('spec-title').textContent=i===null?'Tilføj oplysning':'Redigér oplysning';for(const k of ['group','label','value','source'])$('spec-'+k).value=r[k]??'';$('spec-edit').showModal();$('spec-title').focus({preventScroll:true});}
 $('spec-new').addEventListener('click',()=>editSpec());
-$('spec-cancel').addEventListener('click',()=>{$('spec-edit').hidden=true;});
-$('spec-form').addEventListener('submit',async ev=>{ev.preventDefault();const record={};for(const k of ['group','label','value','source'])record[k]=$('spec-'+k).value.trim();if(!record.group||!record.label||!record.value)return;const list=specRecords().slice();if(specEditing===null)list.push(record);else list[specEditing]=record;boatSpecs=cleanBoatSpecs(list);const ok=await persist();$('spec-edit').hidden=true;renderBoatSpecs();toast(ok?'Stamkort gemt.':'Gem en sikkerhedskopi.',!ok);});
+$('spec-cancel').addEventListener('click',()=>{$('spec-edit').close();});$('spec-close').addEventListener('click',()=>{$('spec-edit').close();});$('spec-edit').addEventListener('close',()=>{specEditing=null;});
+$('spec-form').addEventListener('submit',async ev=>{ev.preventDefault();const record={};for(const k of ['group','label','value','source'])record[k]=$('spec-'+k).value.trim();if(!record.group||!record.label||!record.value)return;const list=specRecords().slice();if(specEditing===null)list.push(record);else list[specEditing]=record;boatSpecs=cleanBoatSpecs(list);const ok=await persist();$('spec-edit').close();renderBoatSpecs({group:record.group});toast(ok?'Stamkort gemt.':'Gem en sikkerhedskopi.',!ok);});
 const isIsefjord=p=>p&&p.lat>=55.60&&p.lat<=56.03&&p.lon>=11.56&&p.lon<=12.20;
 const rescueStations=[
  ['Lynæs',55.952,11.858,'27601103'],['Helsingør',56.037,12.614,'27601101'],['Bregnør',55.472,10.577,'27601102'],['Rudkøbing',54.938,10.706,'27601104'],['Juelsminde',55.714,10.017,'27601105'],['København',55.704,12.603,'27601106'],['Løgstør',56.970,9.247,'27601107'],['Struer',56.495,8.603,'27601108'],['Vordingborg',55.005,11.910,'27601109'],['Køge',55.455,12.194,'27601110'],['Assens-Lillebælt',55.270,9.888,'27601111'],['Faaborg',55.093,10.239,'27601113'],['Faxe Ladeplads',55.216,12.172,'27601114']
