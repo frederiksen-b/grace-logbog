@@ -132,6 +132,28 @@ if(process.argv.includes('--clock')){
  assert.equal(G.cleanDepartureForecast(testForecast).rows[2].visibility,1800);
  assert.equal(G.cleanDepartureForecast({...testForecast,rows:cleanRows.map(({visibility,...r})=>r)}).rows[0].visibility,undefined);
  assert.throws(()=>G.cleanDepartureForecast({...testForecast,rows:cleanRows.map(r=>({...r,visibility:-1}))}),/sigtbarhed/);
+ const pressureRows=cleanRows.map((r,i)=>({...r,pressure:1020-i*1.2}));
+ const pStatus=G.pressureForecastStatus(pressureRows,now);assert.equal(pStatus.active,true);assert.equal(pStatus.complete,true);assert.equal(pStatus.drop,3.6);assert.equal(pStatus.severe,false);
+ assert.equal(G.cleanDepartureForecast({...testForecast,rows:pressureRows}).rows[0].pressure,1020);
+ assert.equal(G.cleanDepartureForecast(testForecast).rows[0].pressure,undefined);
+ assert.equal(G.pressureForecastStatus(pressureRows.map((r,i)=>({...r,pressure:1020-i})),now).active,false);
+ assert.equal(G.pressureForecastStatus(pressureRows.map(r=>({...r,pressure:null})),now).complete,false);
+ const measured={stationId:'A',from:{at:now-10800000,pressure:1018},to:{at:now,pressure:1011.9}};
+ const severe=G.pressureMeasuredStatus(measured,now);assert.equal(severe.drop,6.1);assert.equal(severe.severe,true);
+ assert.equal(G.pressureMeasuredStatus(measured,now+3600001).complete,false);
+ assert.equal(G.pressureMeasuredStatus({...measured,from:{...measured.from,at:now-10800001}},now).complete,false);
+ const latch=G.advancePressureAlert(null,pStatus);assert.equal(latch.triggered,true);
+ assert.equal(G.advancePressureAlert(latch.state,pStatus).triggered,false);
+ assert.equal(G.advancePressureAlert(latch.state,severe).triggered,true);
+ assert.equal(G.advancePressureAlert(latch.state,{active:false,complete:false}).state.above,true);
+ console.log('PASS pressure alarm thresholds, exact three-hour windows, escalation, incomplete and stale data, backward-compatible forecasts');
+ const acknowledged=G.acknowledgedDepartureWind({forecastExceeded:true,forecastLimit:7,measuredExceeded:true,measuredLimit:7.1});
+ const ongoing=[{source:'departure',value:10.2,limit:7},{source:'forecast',value:10.1,limit:7},{source:'measured',value:9.9,limit:7.1}];
+ assert.equal(G.advanceUnderwayWindAlert(acknowledged,ongoing).triggered.length,0);
+ const reset=G.advanceUnderwayWindAlert(acknowledged,[{source:'forecast',value:6,limit:7}]);assert.equal(G.advanceUnderwayWindAlert(reset.states,ongoing).triggered.length,1);
+ assert.equal(G.advanceUnderwayWindAlert(acknowledged,[{source:'forecast',value:10,limit:8}]).triggered.length,1);
+ assert.equal(G.advanceUnderwayWindAlert(G.acknowledgedDepartureWind({forecastExceeded:true,forecastLimit:7}),ongoing).triggered[0].source,'measured');
+ console.log('PASS departure acknowledgement prevents repeated wind popup, re-arms on normal conditions or changed limits');
  const gustOnly=G.underwayWindAlertReadings(null,{rows:[{at:now+3600000,wind:5,gust:50}]},{speed:4,observedAt:reading.observedAt,gust:{value:50}}, {},now);
  assert.equal(G.advanceUnderwayWindAlert({},gustOnly).triggered.length,0);
  const dmiEnv={URLSearchParams,Date,Intl,Math,Number,DOMException,fetch:async url=>{
@@ -203,7 +225,7 @@ if(process.argv.includes('--clock')){
  assert.equal(bias(NaN),'–');
  // The unchanged sync consumer's historical module URL resolves to the current offline asset.
  let dependencyResult;handlers.fetch({request:{method:'GET',mode:'cors',url:scope+'grace-register-sync.mjs?v=20261228-100'},respondWith:p=>dependencyResult=p});
- assert.equal(await dependencyResult,cache);assert.match(fetches.at(-1),/grace-register-sync\.mjs\?v=20261229-013/);
+ assert.equal(await dependencyResult,cache);assert.match(fetches.at(-1),/grace-register-sync\.mjs\?v=20261229-014/);
  console.log('PASS consistent forecast deviation wording and retained register-module offline dependency');
  // Use identical historical records for chart counts and voyage drill-down.
  const histogramContext={GraceLog:G};vm.createContext(histogramContext);

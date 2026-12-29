@@ -1303,6 +1303,13 @@ Kontrol af vindgrænser|Wind limit check
 Grænse|Limit
 DMI-vejrudsigt · sigtbarhed|DMI forecast · visibility
 DMI-vejrudsigt · torden|DMI forecast · thunderstorm
+Start sejlads kvitterer for de viste overskridelser.|Start voyage acknowledges the displayed alerts.
+DMI-vejrudsigt · lufttryk|DMI forecast · air pressure
+DMI-måling · lufttryk|DMI observation · air pressure
+Ingen sammenlignelige lufttryksdata|No comparable air pressure data
+Ufuldstændige eller manglende lufttryksdata|Incomplete or missing air pressure data
+Advarsel: hurtigt faldende lufttryk|Warning: rapidly falling air pressure
+≥ 3,6 hPa / 3 t|≥ 3.6 hPa / 3 h
 Ingen torden varslet de næste 8 timer|No thunderstorms forecast for the next 8 hours
 Tordenprognose mangler helt eller delvist|Thunderstorm forecast is missing or incomplete
 Enhver varslet torden|Any forecast thunderstorm
@@ -1395,6 +1402,10 @@ Delvist skyet|Partly cloudy
  const cockpitDirection=dir=>({NØ:'NE',Ø:'E',SØ:'SE',SV:'SW',V:'W',NV:'NW'}[dir]||dir);
  const cockpitWeekday=day=>({Mandag:'Monday',Tirsdag:'Tuesday',Onsdag:'Wednesday',Torsdag:'Thursday',Fredag:'Friday',Lørdag:'Saturday',Søndag:'Sunday'}[day]||day);
  const cockpitPatterns=[
+  [/^Højeste 3-sekunders værdi i timen · (.*)$/,(m)=>m.replace('Højeste 3-sekunders værdi i timen','Highest 3-second value in the hour').replace('km fra afgangshavnen','km from departure port')],
+
+  [/^(Meget hurtigt trykfald|Hurtigt trykfald|Største trykfald): (.*)$/,(m)=>m.replace('Meget hurtigt trykfald','Very rapid pressure drop').replace('Hurtigt trykfald','Rapid pressure drop').replace('Største trykfald','Largest pressure drop').replace(' / 3 t',' / 3 h')],
+
   [/^Sejlads i gang · (.+)$/,(m,v)=>'Voyage underway · '+v],
   [/^(Mandag|Tirsdag|Onsdag|Torsdag|Fredag|Lørdag|Søndag) (.+)$/,(m,d,v)=>cockpitWeekday(d)+' '+v],
   [/^(\d+) t (\d+) min$/,(m,h,n)=>h+' h '+n+' min'],
@@ -1415,7 +1426,7 @@ Delvist skyet|Partly cloudy
   [/^(Lav sigtbarhed fra|Tåge varslet|Laveste forventede sigtbarhed:|Sigtbarhed i meter ikke oplyst)(.*)$/,(m,k,v)=>{const whole=k+v;return whole.split(' · ').map(part=>part.replace(/^Lav sigtbarhed fra /,'Low visibility from ').replace(/^Tåge varslet /,'Fog forecast ').replace(/^Laveste forventede sigtbarhed: /,'Lowest forecast visibility: ').replace(/^Sigtbarhed i meter ikke oplyst$/,'Visibility in metres not available').replace(/ kl\. (?=\d)/g,' at ').replace(/^Aktuel GPS-position$/,'Current GPS position')).join(' · ');}],
   [/^Personlig grænse: under (.+) m\. DMI-vejrudsigt, ikke en måling ombord\.$/,(m,v)=>'Personal limit: below '+v+' m. DMI forecast, not an observation on board.'],
   [/^Risiko for lyn\. Prognosen viser torden (.+)\.$/,(m,v)=>'Lightning risk. Thunderstorms forecast '+v.replace(/ kl\. (?=\d)/g,' at ')+'.'],
-  [/^Vejralarm: (vind|sigtbarhed|torden)(, (?:vind|sigtbarhed|torden))*$/,(m)=>'Weather alert: '+m.slice('Vejralarm: '.length).split(', ').map(v=>({vind:'wind',sigtbarhed:'visibility',torden:'thunderstorm'}[v])).join(', ')],
+  [/^Vejralarm: (vind|sigtbarhed|torden|lufttryk)(, (?:vind|sigtbarhed|torden|lufttryk))*$/,(m)=>'Weather alert: '+m.slice('Vejralarm: '.length).split(', ').map(v=>({vind:'wind',sigtbarhed:'visibility',torden:'thunderstorm',lufttryk:'air pressure'}[v])).join(', ')],
   [/^(Afgang|Ankomst) (\d\d[:.]\d\d)$/,(m,k,v)=>(k==='Afgang'?'Departure':'Arrival')+' '+v],
   [/^Vind fra (NØ|Ø|SØ|SV|V|NV|N|S)( \([\d.,]+°\))?$/,(m,d,v)=>'Wind from '+cockpitDirection(d)+(v||'')],
   [/^(?:Sand vind|Vindstød|Vind fra|Lufttryk|Bådens fart|Maks\. fart) .+$/,(m)=>m.split(' · ').map(v=>v.replace(/^Sand vind /,'True wind ').replace(/^Vindstød /,'Gust ').replace(/^Vind fra (NØ|Ø|SØ|SV|V|NV|N|S)$/,(_,d)=>'Wind from '+cockpitDirection(d)).replace(/^Lufttryk /,'Air pressure ').replace(/^Bådens fart /,'Boat speed ').replace(/^Maks\. fart /,'Max. speed ')).join(' · ')],
@@ -1474,6 +1485,10 @@ Delvist skyet|Partly cloudy
   }
   if(field.startsWith('cockpit-')||field==='quick-wind-position-status'){
    const translated=cockpitStatusPhrases.reduce((out,[from,to])=>out.split(from).join(to),value)
+    .replace(/Opdateret: ([^.]+)\./g,(_,list)=>'Updated: '+list.split(', ').map(v=>({vejrudsigt:'forecast',middelvind:'mean wind',vindstød:'gusts',sigtbarhed:'visibility',lufttryk:'air pressure'}[v]??v)).join(', ')+'.')
+    .replace(/Lufttryksprognose mangler helt eller delvist\./g,'Air pressure forecast is incomplete or missing.')
+    .replace(/Ingen målt 3-timers tryktendens\./g,'No measured three-hour pressure trend.')
+    .replace(/Last GPS lookup kl\./g,'Last GPS lookup at')
     .replace(/Sigtbarhed tilgængelig i (\d+) af 8 prognosetimer\./g,(_,n)=>'Visibility available for '+n+' of 8 forecast hours.')
     .replace(/DMI-opslaget for 10-minutters middelvind mislykkedes \(HTTP (\d+)\)\. Prøv Opdatér igen senere\./g,(_,n)=>'The DMI 10-minute mean wind request failed (HTTP '+n+'). Try refreshing later.')
     .replace(/Tap “Opdatér nu”/g,'Tap “Refresh now”');

@@ -270,7 +270,7 @@ const eventually=async (fn,msg,timeout=20000)=>{
   await call('Page.removeScriptToEvaluateOnNewDocument',{identifier:drillScript.identifier});
   await evaluate(`(()=>{const original=window.fetch;window.fetch=async (input,init)=>{if(String(input).startsWith('https://api.open-meteo.com/v1/forecast?')){
     const first=Math.floor(Date.now()/3600000)*3600+3600,time=Array.from({length:new URL(String(input)).searchParams.get('forecast_hours')==='26'?24:8},(_,i)=>first+3600*i);
-    return new Response(JSON.stringify({latitude:55.72,longitude:11.76,hourly_units:{wind_speed_10m:'m/s',wind_gusts_10m:'m/s',wind_direction_10m:'°',temperature_2m:'°C',precipitation:'mm',weather_code:'wmo code'},hourly:{time,wind_speed_10m:time.map(()=>6),wind_gusts_10m:time.map(()=>8),wind_direction_10m:time.map(()=>180),temperature_2m:time.map(()=>7),precipitation:time.map(()=>0),weather_code:time.map(()=>1)}}));
+    return new Response(JSON.stringify({latitude:55.72,longitude:11.76,hourly_units:{wind_speed_10m:'m/s',wind_gusts_10m:'m/s',wind_direction_10m:'°',temperature_2m:'°C',precipitation:'mm',weather_code:'wmo code',pressure_msl:'hPa'},hourly:{time,wind_speed_10m:time.map(()=>6),wind_gusts_10m:time.map(()=>8),wind_direction_10m:time.map(()=>180),temperature_2m:time.map(()=>7),precipitation:time.map(()=>0),weather_code:time.map(()=>1),pressure_msl:time.map(()=>1015)}}));
   }return original(input,init);};document.querySelector('#quick-trip-btn').click();})()`);
   await eventually(()=>evaluate('!document.querySelector("#forecast-refresh").disabled && document.querySelectorAll("#start-wind-history button.start-wind-bin").length===4 && !!document.querySelector("#start-wind-history .start-wind-counts button")'),'Historical wind graph or forecast missing');
   await evaluate(`(()=>{Object.defineProperty(navigator,'geolocation',{configurable:true,value:{getCurrentPosition(ok){ok({timestamp:Date.now(),coords:{latitude:55.45,longitude:11.6,accuracy:198}});}}});document.querySelector('#port-gps-from').click();})()`);
@@ -510,8 +510,11 @@ const eventually=async (fn,msg,timeout=20000)=>{
   await evaluate('document.querySelector("nav [data-view=log]").click()');
   assert.ok(await evaluate('!document.querySelector("#view-log").hidden && !document.querySelector("#settings-unsaved-dialog").open'));
   console.log('PASS common settings save, pending edit warning, stay, discard, validation before writes, save and continue, mobile sticky action');
-  await evaluate(`(()=>{window.gpsWeatherCalls=0;window.stationWeatherCalls=0;Object.defineProperty(navigator,'geolocation',{configurable:true,value:{getCurrentPosition(ok){window.gpsWeatherCalls++;ok({timestamp:Date.now(),coords:{latitude:55.72,longitude:11.76}});}}});const stamp=new Date(Date.now()-1000).toISOString();GraceDmi.observeCurrentWind=async()=>{window.stationWeatherCalls++;return {speed:4.7,observedAt:stamp,stationName:'Teststation',stationId:'A',distanceKm:5,direction:180,gust:{value:8.6,observedAt:new Date(Math.floor(Date.now()/3600000)*3600000).toISOString(),stationName:'Teststation',stationId:'A',distanceKm:5}};};document.querySelector('#quick-trip-btn').click();})()`);
+  await evaluate(`(()=>{window.gpsWeatherCalls=0;window.stationWeatherCalls=0;window.pressureDrop=0;GraceDmi.observePressureTendency=async()=>{const at=Date.now()-1000;return {stationId:"A",stationName:"Teststation",distanceKm:5,from:{at:at-10800000,pressure:1015},to:{at,pressure:1015-window.pressureDrop}};};Object.defineProperty(navigator,'geolocation',{configurable:true,value:{getCurrentPosition(ok){window.gpsWeatherCalls++;ok({timestamp:Date.now(),coords:{latitude:55.72,longitude:11.76}});}}});const stamp=new Date(Date.now()-1000).toISOString();GraceDmi.observeCurrentWind=async()=>{window.stationWeatherCalls++;return {speed:4.7,observedAt:stamp,stationName:'Teststation',stationId:'A',distanceKm:5,direction:180,gust:{value:8.6,observedAt:new Date(Math.floor(Date.now()/3600000)*3600000).toISOString(),stationName:'Teststation',stationId:'A',distanceKm:5}};};document.querySelector('#quick-trip-btn').click();})()`);
   await eventually(()=>evaluate('!document.querySelector("#forecast-refresh").disabled && document.querySelector("#start-current-wind").textContent.includes("4,7 m/s") && document.querySelector("#start-forecast-wind").textContent.includes("6,0 m/s")'),'Live cockpit fixture did not load');
+  assert.equal(await evaluate('document.querySelector("#start-current-wind .current-gust-value strong").textContent'),'8,6 m/s');
+  assert.equal(await evaluate('getComputedStyle(document.querySelector("#start-current-wind .current-gust-value strong")).fontSize'),await evaluate('getComputedStyle(document.querySelector("#start-current-wind .current-wind-value strong")).fontSize'));
+
   await evaluate('document.querySelector("#trip-save").click()');
   await eventually(()=>evaluate('!document.querySelector("#trip-dialog").open && !document.querySelector("#view-sailing").hidden'),'Live cockpit fixture did not start');
   assert.ok(await evaluate('!document.querySelector("#cockpit-chart-sources-details").open'),'Weather source table must start collapsed');
@@ -611,15 +614,15 @@ const eventually=async (fn,msg,timeout=20000)=>{
   await evaluate(`document.querySelector('nav [data-view=log]').click();document.querySelector('nav [data-view=sailing]').click();`);
   assert.equal(await evaluate('window.gpsWeatherCalls'),pausedCalls,'Returning must respect disabled automatic GPS/weather');
 
-  await evaluate(`(()=>{window.originalWeatherLookup=GraceDmi.observeCurrentWind;window.originalWeatherFetch=window.fetch;GraceDmi.observeCurrentWind=async()=>{throw Error('DMI unavailable');};window.fetch=async (input,init)=>String(input).startsWith('https://api.open-meteo.com/v1/forecast?')?new Response('{}',{status:500}):window.originalWeatherFetch(input,init);document.querySelector('#cockpit-weather-now').click();})()`);
+  await evaluate(`(()=>{window.originalWeatherLookup=GraceDmi.observeCurrentWind;window.originalPressureLookup=GraceDmi.observePressureTendency;GraceDmi.observePressureTendency=async()=>null;window.originalWeatherFetch=window.fetch;GraceDmi.observeCurrentWind=async()=>{throw Error('DMI unavailable');};window.fetch=async (input,init)=>String(input).startsWith('https://api.open-meteo.com/v1/forecast?')?new Response('{}',{status:500}):window.originalWeatherFetch(input,init);document.querySelector('#cockpit-weather-now').click();})()`);
   await eventually(()=>evaluate('!document.querySelector("#cockpit-weather-now").disabled && document.querySelector("#cockpit-weather-auto-status").textContent.includes("Vejrudsigt kunne ikke opdateres")'),'Failed manual weather lookup not reported');
   assert.equal(await evaluate('JSON.parse(localStorage.getItem("Grace.Companion.CockpitWeatherLastSuccess.v1")).at'),weatherStamp.stored.at);
   assert.equal(await evaluate('document.querySelector("#cockpit-weather-last-update").textContent'),weatherStamp.text);
   await evaluate('document.querySelector("#cockpit-alarm-test").click()');
   await eventually(()=>evaluate('document.querySelector("#cockpit-wind-alarm-dialog").open && !document.querySelector("#cockpit-weather-now").disabled'),'Missing weather dialog must open');
   const absent=await evaluate(`(()=>{const host=document.querySelector('#cockpit-wind-alarm-rows'),summary=document.querySelector('#cockpit-wind-alarm-summary');const result={status:host.dataset.alertStatus,rows:[...host.querySelectorAll('tbody tr')].map(row=>[...row.cells].map(cell=>cell.textContent)),summary:summary.textContent};document.querySelector('#cockpit-wind-alarm-dismiss').click();return result;})()`);
-  assert.equal(absent.status,'unknown');assert.equal(absent.rows.length,4);assert.ok(absent.rows.every(row=>row.length===3&&row[0]&&row[1]&&row[2]));assert.match(absent.rows[0][1],/Middelvind/);assert.match(absent.rows[1][1],/10-minutters middelvind/);assert.match(absent.rows[2][1],/Sigtbarhed/);assert.match(absent.rows[3][1],/Torden/);assert.match(absent.summary,/Manglende data er ikke en godkendelse/);
-  await evaluate('GraceDmi.observeCurrentWind=window.originalWeatherLookup;window.fetch=window.originalWeatherFetch');
+  assert.equal(absent.status,'unknown');assert.equal(absent.rows.length,6);assert.ok(absent.rows.every(row=>row.length===3&&row[0]&&row[1]&&row[2]));assert.match(absent.rows[0][1],/Middelvind/);assert.match(absent.rows[1][1],/10-minutters middelvind/);assert.match(absent.rows[2][1],/Sigtbarhed/);assert.match(absent.rows[3][1],/Torden/);assert.match(absent.summary,/Manglende data er ikke en godkendelse/);
+  await evaluate('GraceDmi.observeCurrentWind=window.originalWeatherLookup;GraceDmi.observePressureTendency=window.originalPressureLookup;window.fetch=window.originalWeatherFetch');
   assert.equal(await evaluate('document.querySelectorAll("#cockpit-wind-chart-svg circle[data-weather-kind=measurement]").length'),1);
   await evaluate(`(()=>{
    const q=s=>document.querySelector(s),geo=navigator.geolocation,lookup=GraceDmi.observeCurrentWind,fetchBefore=window.fetch;
@@ -704,6 +707,15 @@ const eventually=async (fn,msg,timeout=20000)=>{
   await evaluate(`GracePreferences.apply({language:'en',display:'normal'},{save:false})`);
   assert.match(await evaluate('document.querySelector("#cockpit-wind-alarm-title").textContent'),/thunderstorm/i);
   assert.match(await evaluate('document.querySelector("#cockpit-wind-alarm-rows").textContent'),/Thunderstorms forecast/);
+  await evaluate(`GracePreferences.apply({language:'da',display:'normal'},{save:false});document.querySelector('#cockpit-wind-alarm-dismiss').click();window.fogCode=0;window.pressureDrop=6.1;document.querySelector('#cockpit-weather-now').click()`);
+  await eventually(()=>evaluate('!document.querySelector("#cockpit-weather-now").disabled && document.querySelector("#cockpit-wind-alarm-dialog").open'),'Measured pressure drop must trigger an alarm');
+  assert.match(await evaluate('document.querySelector("#cockpit-wind-alarm-rows").textContent'),/Meget hurtigt trykfald: 6,1 hPa/);
+  assert.match(await evaluate('document.querySelector("#cockpit-forecast-table").textContent'),/Lufttryk \(hPa\)/);
+  assert.match(await evaluate('document.querySelector("#cockpit-weather-auto-status").textContent'),/Opdateret: vejrudsigt, middelvind/);
+  await evaluate(`document.querySelector('#cockpit-wind-alarm-dismiss').click();window.pressureDrop=0;window.fogCode=95;document.querySelector('#cockpit-weather-now').click()`);
+  await eventually(()=>evaluate('!document.querySelector("#cockpit-weather-now").disabled && document.querySelector("#cockpit-wind-alarm-dialog").open'),'Restore thunderstorm fixture');
+  await evaluate(`GracePreferences.apply({language:'en',display:'normal'},{save:false})`);
+
   await evaluate(`GracePreferences.apply({language:'da',display:'normal'},{save:false})`);
   assert.match(await evaluate('document.querySelector("#cockpit-wind-alarm-rows").textContent'),/Torden varslet/);
 
@@ -741,7 +753,7 @@ const eventually=async (fn,msg,timeout=20000)=>{
       if(window.graceTestForecast==='network')throw new TypeError('Network unavailable');
       if(window.graceTestForecast==='empty')return new Response(JSON.stringify({hourly:{time:[]}}));
       const first=Math.floor(Date.now()/3600000)*3600+3600,time=Array.from({length:8},(_,i)=>first+3600*i);
-      return new Response(JSON.stringify({latitude:55.72,longitude:11.76,hourly_units:{wind_speed_10m:'m/s',wind_gusts_10m:'m/s',wind_direction_10m:'°',temperature_2m:'°C',precipitation:'mm',weather_code:'wmo code'},hourly:{time,wind_speed_10m:time.map(()=>6),wind_gusts_10m:time.map(()=>8),wind_direction_10m:time.map(()=>180),temperature_2m:time.map(()=>7),precipitation:time.map(()=>0),weather_code:time.map(()=>1)}}));
+      return new Response(JSON.stringify({latitude:55.72,longitude:11.76,hourly_units:{wind_speed_10m:'m/s',wind_gusts_10m:'m/s',wind_direction_10m:'°',temperature_2m:'°C',precipitation:'mm',weather_code:'wmo code',pressure_msl:'hPa'},hourly:{time,wind_speed_10m:time.map(()=>6),wind_gusts_10m:time.map(()=>8),wind_direction_10m:time.map(()=>180),temperature_2m:time.map(()=>7),precipitation:time.map(()=>0),weather_code:time.map(()=>1),pressure_msl:time.map(()=>1015)}}));
     }return window.originalTestFetch(input,init);};document.querySelector('#quick-trip-btn').click();})()`);
     await eventually(()=>evaluate('document.querySelector("#forecast-status").textContent.includes("HTTP 429") && !document.querySelector("#forecast-refresh").disabled'),'Rate limit error was not visible');
     await evaluate('window.graceTestForecast="network";document.querySelector("#forecast-refresh").click()');

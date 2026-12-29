@@ -130,6 +130,20 @@ const GraceDmi=(()=>{
    const direction=mean?directions.find(f=>f.properties?.stationId===mean.x.stationId&&f.properties?.parameterId==='wind_dir'&&Date.parse(f.properties.observed)===mean.at&&Number.isFinite(f.properties.value)&&f.properties.value>=0&&f.properties.value<=360)?.properties.value??null:null;
    return {speed:w?.value??null,direction,stationId:w?.stationId??null,stationName:w?.stationName??null,distanceKm:w?.distanceKm??null,observedAt:w?.observedAt??null,fetchedAt:w?.fetchedAt??null,gust:g,meanReason};
  }
+ // Compare two sea-level readings exactly three hours apart from one station.
+ async function observePressureTendency(pos,signal,t=Date.now()){
+   const dy=40/111,dx=40/(111*Math.cos(pos.lat*Math.PI/180));
+   const bbox=[pos.lon-dx,pos.lat-dy,pos.lon+dx,pos.lat+dy].map(v=>v.toFixed(5)).join(',');
+   const parameterId='pressure_at_sea';
+   const f=await query('observation',{bbox,datetime:new Date(t-3600000).toISOString()+'/'+new Date(t).toISOString(),parameterId,limit:'1000'},signal);
+   const reading=candidates(f.filter(f=>!Number.isFinite(f.properties?.qcResult)||f.properties.qcResult===0),pos,t,parameterId,800,1100)[0];
+   if(!reading)return null;
+   const prior=reading.at-10800000,stationId=reading.x.stationId;
+   const past=await query('observation',{stationId,parameterId,datetime:new Date(prior).toISOString(),limit:'100'},signal);
+   const match=candidates(past.filter(f=>f.properties?.stationId===stationId&&(!Number.isFinite(f.properties?.qcResult)||f.properties.qcResult===0)),pos,prior,parameterId,800,1100,0).find(c=>km(reading,c)<0.1);
+   if(!match)return null;
+   return {stationId,stationName:stationCatalogueName(stationId,reading),distanceKm:Math.round(reading.d*10)/10,from:{at:prior,pressure:match.x.value},to:{at:reading.at,pressure:reading.x.value}};
+ }
  async function windHistory(station,depart,arrive,signal,previous=null,fillOnly=false){
    const bounds=GraceLog.windHistoryBounds(depart,arrive);
    if(!bounds)throw Error('Angiv en gyldig tur med ankomst efter afgang (maks. 31 døgn).');
@@ -200,7 +214,7 @@ const GraceDmi=(()=>{
    }
    return null;
  }
- return {defaultPosition,km,select,danishTime,localTime,observe,observeCurrentWind,windHistory,classifyWeather,stationCatalogueName};
+ return {defaultPosition,km,select,danishTime,localTime,observe,observeCurrentWind,observePressureTendency,windHistory,classifyWeather,stationCatalogueName};
 })();
 
 const GraceWave=(()=>{
