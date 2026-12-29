@@ -629,6 +629,7 @@ function showStats(container,a,list=null,year=''){
   stat(term('engine'),a.engineHoursCount?fmt(a.engineHours):'–','t',sejladsCount(a.engineHoursCount)+' med motortid'),
   stat(term('fuelAdded'),a.fuelAddedCount?fixed1(a.fuelAdded):'–','l',sejladsCount(a.fuelAddedCount)+' med tankoplysninger')
  ];
+ if(a.distanceCount)cards[1].querySelector('.description').before(el('div','description stat-km','≈ '+fmt(a.distance*1.852,0)+' km'));
  if(list){
   const open=container.dataset.kpiYear===year
    ?new Map([...container.querySelectorAll('details[open]')].map(details=>[details.dataset.metric,details.dataset.month]))
@@ -2006,6 +2007,58 @@ $('port-coordinate-switch').addEventListener('click',()=>{
 });
 const portTiles=new Map();
 let detailedPortMap=false,portTileFrame=0;
+// Map-only GPS session: no storage, no network transmission and no location
+// requests while the map is not the active, visible view. The browser
+// controls permission. Do not pan or zoom automatically on refresh.
+let portGpsActive=false,portGpsFix=null,portGpsTimer=null,portGpsRequest=0,portGpsPending=false,portGpsCenter=false,portGpsError='';
+function portGpsFresh(){return portGpsFix&&Date.now()-portGpsFix.at<=60000?portGpsFix:null;}
+function portGpsStatus(state){
+ const status=$('port-map-gps-status');
+ if(status.dataset.state===state)return;
+ status.dataset.state=state;
+ status.hidden=!state;
+ status.textContent=({visible:'Blå prik: din aktuelle GPS-position',outside:'Din GPS-position er uden for kortudsnittet.',loading:'Henter GPS-position …',unavailable:'GPS-position ikke tilgængelig. Tryk Min position for at prøve igen.',denied:'Tillad placering i browseren for at vise din position.'})[state]||'';
+}
+function drawPortGps(c,canvas,projection,pixelScale){
+ const fix=portGpsFresh();
+ if(!fix){portGpsStatus(portGpsError||(portGpsPending?'loading':''));return;}
+ const px=projection.x(fix.lon),py=projection.y(fix.lat);
+ if(px<0||px>canvas.width||py<0||py>canvas.height){portGpsStatus('outside');return;}
+ c.beginPath();c.arc(px,py,7.5*pixelScale,0,Math.PI*2);c.fillStyle='#0878f1';c.fill();
+ c.strokeStyle='#fff';c.lineWidth=2*pixelScale;c.stroke();
+ portGpsStatus('visible');
+}
+function stopPortGps(){
+ portGpsActive=false;portGpsRequest++;clearTimeout(portGpsTimer);portGpsTimer=null;
+ portGpsFix=null;portGpsPending=false;portGpsCenter=false;portGpsError='';
+ portGpsStatus('');
+}
+function refreshPortGps(center=false){
+ if(view!=='ports'||document.hidden)return;
+ if(center){
+  const fix=portGpsFresh();if(fix){portView.lat=fix.lat;portView.lon=fix.lon;drawPortMap();}
+  portGpsCenter=true;
+ }
+ if(portGpsPending)return;
+ portGpsActive=true;clearTimeout(portGpsTimer);portGpsTimer=null;portGpsPending=true;portGpsError='';
+ const generation=++portGpsRequest;
+ const finish=(g,err)=>{
+  if(generation!==portGpsRequest||!portGpsActive||view!=='ports')return;
+  portGpsPending=false;
+  const lat=g?.coords?.latitude,lon=g?.coords?.longitude,at=Number.isFinite(g?.timestamp)?Math.min(Date.now(),g.timestamp):Date.now();
+  if(Number.isFinite(lat)&&Number.isFinite(lon)&&Math.abs(lat)<=90&&Math.abs(lon)<=180&&Date.now()-at<=60000){
+   portGpsFix={lat,lon,at};
+   if(portGpsCenter){portView.lat=lat;portView.lon=lon;}
+  }else{portGpsFix=null;portGpsError=err?.code===1?'denied':'unavailable';}
+  portGpsCenter=false;drawPortMap();
+  if(portGpsError!=='denied'&&navigator.geolocation?.getCurrentPosition)portGpsTimer=setTimeout(()=>refreshPortGps(),30000);
+ };
+ drawPortMap();
+ if(!navigator.geolocation?.getCurrentPosition){finish(null,{code:2});return;}
+ try{navigator.geolocation.getCurrentPosition(g=>finish(g,null),err=>finish(null,err),{enableHighAccuracy:true,maximumAge:0,timeout:12000});}
+ catch{finish(null,{code:2});}
+}
+
 const mercatorY=lat=>(1-Math.asinh(Math.tan(Math.max(-85,Math.min(85,lat))*Math.PI/180))/Math.PI)/2;
 function portProjection(canvas,view=portView){
  const scale=Math.min(canvas.width/(10.4/360),canvas.height/(mercatorY(53.1)-mercatorY(58.5)))*view.zoom;
@@ -2225,6 +2278,7 @@ function drawPortMap(list=shownPorts){
   const label=$('port-edit-name').value||selected?.name||'Ny position';c.font='bold 14px system-ui';const tw=c.measureText(label).width+14,tx=Math.max(2,Math.min(w-tw-2,px+12)),ty=Math.max(20,py-10);
   c.fillStyle='rgba(255,255,255,.95)';c.fillRect(tx,ty-17,tw,23);c.fillStyle='#173c4b';c.fillText(label,tx+7,ty-1);
  }
+ drawPortGps(c,canvas,projection,pixelScale);
  c.fillStyle='#33606d';c.font='12px system-ui';c.fillText('N ↑',12,20);
 }
 function fitPortMap(list){
@@ -2352,6 +2406,10 @@ $('port-restore').addEventListener('click',async ()=>{
 $('port-zoom-in').addEventListener('click',()=>{const p=GracePorts.allRecords().find(p=>String(p.id)===portSelected);if(Number.isFinite(p?.lat)){portView.lat=p.lat;portView.lon=p.lon;}portView.zoom=Math.min(detailedPortMap?256:16,portView.zoom*1.6);drawPortMap();});
 $('port-zoom-out').addEventListener('click',()=>{portView.zoom=Math.max(1,portView.zoom/1.6);if(portView.zoom===1)portView={lat:55.8,lon:11.85,zoom:1};drawPortMap();});
 $('port-map-reset').addEventListener('click',()=>{portView={lat:55.8,lon:11.85,zoom:1};drawPortMap();});
+$('port-map-position').addEventListener('click',()=>refreshPortGps(true));
+document.addEventListener('visibilitychange',()=>{if(view==='ports'){if(document.hidden)stopPortGps();else refreshPortGps();}});
+window.addEventListener('pagehide',stopPortGps);
+window.addEventListener('pageshow',event=>{if(event.persisted&&view==='ports')refreshPortGps();});
 $('port-map-layer').addEventListener('click',()=>{
  detailedPortMap=!detailedPortMap;
  $('port-map-layer').setAttribute('aria-pressed',String(detailedPortMap));
@@ -2589,10 +2647,10 @@ function navigate(next,{fromMenu=false,after=null}={}){
  if(view==='help'&&next!=='help'&&settingsDraftDirty()){promptSettingsNavigation(next,{fromMenu,after});return false;}
  const previousView=view;
  if(pendingPortField&&next!=='ports'){returnFromRegistry();return;}
- if(next==='sailing'&&!activeQuickTrip())next='log';if(next!=='safety')clearSafetyFragment();$('cockpit-more').open=false;view=next;for(const k of ['sailing','log','analysis','stats','notes','crew','data','ports','calendar','boat','trim','safety','help'])$('view-'+k).hidden=k!==next;
+ if(next==='sailing'&&!activeQuickTrip())next='log';if(next!=='ports'&&previousView==='ports')stopPortGps();if(next!=='safety')clearSafetyFragment();$('cockpit-more').open=false;view=next;for(const k of ['sailing','log','analysis','stats','notes','crew','data','ports','calendar','boat','trim','safety','help'])$('view-'+k).hidden=k!==next;
  document.querySelectorAll('nav [data-view]').forEach(n=>{if(n.dataset.view===next)n.setAttribute('aria-current','page');else n.removeAttribute('aria-current');});
  if(next==='sailing')$('mobile-sailing-nav').setAttribute('aria-current','page');else $('mobile-sailing-nav').removeAttribute('aria-current');
- if(next==='help'&&previousView!=='help')resetSettingsDraft();if(next==='log')renderLog();if(next==='sailing'){renderCockpit();if(previousView!=='sailing')resumeCockpitWeather();}if(next==='analysis')renderWeatherAnalysis();if(next==='stats')renderStats();if(next==='notes')renderNotes();if(next==='crew')renderRoster();if(next==='data')renderData();if(next==='ports')renderPorts();if(next==='calendar'){window.GraceSejlerkalender?.show();window.scrollTo?.({top:0,behavior:'auto'});}if(next==='boat'){renderBoatSpecs();renderMaintenance();}if(next==='safety'){renderSafetyCrew();locateSafety();}
+ if(next==='help'&&previousView!=='help')resetSettingsDraft();if(next==='log')renderLog();if(next==='sailing'){renderCockpit();if(previousView!=='sailing')resumeCockpitWeather();}if(next==='analysis')renderWeatherAnalysis();if(next==='stats')renderStats();if(next==='notes')renderNotes();if(next==='crew')renderRoster();if(next==='data')renderData();if(next==='ports'){renderPorts();if(previousView!=='ports')refreshPortGps();}if(next==='calendar'){window.GraceSejlerkalender?.show();window.scrollTo?.({top:0,behavior:'auto'});}if(next==='boat'){renderBoatSpecs();renderMaintenance();}if(next==='safety'){renderSafetyCrew();locateSafety();}
  if(fromMenu||next==='trim')setSidebarCollapsed(true);
  if(fromMenu)window.scrollTo({top:0,left:0,behavior:'instant'});
  after?.();return true;
@@ -5157,7 +5215,7 @@ function openForm(e=null,phase='',onlyWeather=false,noteField=''){
  if(e)$('fuel-rate-help').textContent=Number.isFinite(e.fuelRate)?'Gemt rate for denne sejlads – ændres ikke af senere kalibreringer. Bruges ved beregning af dieselforbruget.':'Ingen tidligere gemt rate. Feltet viser standarden beregnet for afgangstidspunktet.';else syncDefaultRate();
  syncDateParts('depart');syncDateParts('arrive');syncUnderwayParts();renderRecents(true);renderCrewChoices();syncVisualPickers();updateFuelCarry();updateMeterCarry();updateCalc();initDmi(e);initWaves(e);initWindHistory(e);updateWeatherAuto();initialWeatherKeys=weatherFormKeys();
  if(weatherOnly){$('form-title').textContent='Redigér vejrdata';$('trip-form-subtitle').textContent=dtformat(e.depart)+' · '+routeText(e);$('trip-save').textContent='Gem vejrdata';}
- $('form-title').toggleAttribute('autofocus',phase==='start');if(phase==='start')$('form-title').tabIndex=-1;$('trip-dialog').showModal();if(noteField==='notes'||noteField==='maintenance')focusTripField($(noteField));else if(weatherOnly){$('trip-dialog').scrollTop=0;$('edit-trip-measurements').querySelector('summary').focus({preventScroll:true});}else if(phase==='start'){$('trip-dialog').scrollTop=0;$('form-title').focus({preventScroll:true});}else if(phase==='finish'){$('trip-dialog').scrollTop=0;focusTripField($('dmi-arr-mode'));}else if(foldedEditor){$('trip-dialog').scrollTop=0;$('form-title').tabIndex=-1;$('form-title').focus({preventScroll:true});}else (unifiedVia?$('from'):$('via')).focus();updateOwnWind();initialForm=formSnapshot();beginTripDraft();Object.values(dmiStates).forEach(scheduleDmi);renderTripWeatherProgress();
+ $('form-title').toggleAttribute('autofocus',phase==='start'||phase==='finish');if(phase==='start'||phase==='finish')$('form-title').tabIndex=-1;$('trip-dialog').showModal();if(noteField==='notes'||noteField==='maintenance')focusTripField($(noteField));else if(weatherOnly){$('trip-dialog').scrollTop=0;$('edit-trip-measurements').querySelector('summary').focus({preventScroll:true});}else if(phase==='start'||phase==='finish'){$('trip-dialog').scrollTop=0;$('form-title').focus({preventScroll:true});}else if(foldedEditor){$('trip-dialog').scrollTop=0;$('form-title').tabIndex=-1;$('form-title').focus({preventScroll:true});}else (unifiedVia?$('from'):$('via')).focus();updateOwnWind();initialForm=formSnapshot();beginTripDraft();Object.values(dmiStates).forEach(scheduleDmi);renderTripWeatherProgress();
 }
 const localWork=GraceLocalWork.create({getItem:key=>localStorage.getItem(key),setItem:(key,value)=>localStorage.setItem(key,value)});
 let draftKey='',draftPending=null,draftTimer=null,draftBase=null;

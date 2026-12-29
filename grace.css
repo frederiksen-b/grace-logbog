@@ -2207,3 +2207,6 @@ button.forecast-reference::before{width:18px;height:0;border-top:2px dashed var(
  .analysis-wind-metrics:has(.analysis-kpis>.analysis-kpi:nth-child(5)) .analysis-kpis:not(:has(>.analysis-kpi:nth-child(5)))>.analysis-kpi:nth-child(-n+2){grid-column:span 3}
  .analysis-wind-metrics:has(.analysis-kpis>.analysis-kpi:nth-child(5)) .analysis-kpis>.analysis-kpi:nth-last-child(-n+2){grid-column:span 4}
 }
+
+/* Current device GPS marker, separate from harbour and station symbols. */
+#port-map-gps-status[data-state=visible]::before{content:"";display:inline-block;width:11px;height:11px;vertical-align:-1px;margin-right:7px;border-radius:50%;background:#0878f1;border:1px solid #fff;box-shadow:0 0 0 1px #0878f1}

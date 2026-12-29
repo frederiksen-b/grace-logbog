@@ -204,6 +204,10 @@ const eventually=async (fn,msg,timeout=20000)=>{
   await call('Page.navigate',{url:'http://localhost:'+server.address().port+'/?quality-smoke=1'});
   await eventually(()=>evaluate('document.readyState==="complete" && location.search==="?quality-smoke=1" && !document.querySelector("#app-shell").inert && document.querySelectorAll("#trip-rows>tr").length===48'),'Quality fixture failed to initialize');
   await call('Page.removeScriptToEvaluateOnNewDocument',{identifier:auditSeed.identifier});
+  assert.equal(await evaluate('document.querySelector("#log-stats .stat-km").textContent'),'≈ 1.067 km','Convert the unrounded distance sum to kilometres');
+  await evaluate(`(()=>{document.querySelector('nav [data-view=stats]').click();const y=document.querySelector('#stats-year');y.value='2026';y.dispatchEvent(new Event('change',{bubbles:true}));})()`);
+  assert.equal(await evaluate('document.querySelector("#year-stats .stat-km").textContent'),'≈ 1.067 km','Annual distance card must also show kilometres');
+
   await evaluate('document.querySelector("nav [data-view=data]").click()');
   assert.ok(await evaluate('document.querySelector("#backup-storage-warning").hidden&&!document.querySelector("#backup-risk-info").hidden&&!document.querySelector("#backup-risk-info").open'),'Confirmed unchanged fixture should hide the yellow warning and keep collapsed help');
   const quality=await evaluate(`(async()=>{
@@ -835,6 +839,8 @@ const eventually=async (fn,msg,timeout=20000)=>{
   await eventually(async()=>{const data=await read();return data?.entries?.[0]?.routePoints?.length===1;},'Underway waypoint did not save');
   await eventually(()=>evaluate('!document.querySelector("#cockpit-entry-dialog").open'),'Underway waypoint editor did not close');
   await click('cockpit-finish');
+  assert.equal(await evaluate('document.activeElement.id'),'form-title','Completion editor should focus the heading, not arrival port');
+  assert.ok(await evaluate('document.querySelector("#dmi-arr-mode").value'),'Completion editor keeps the suggested destination');
   const finishWaypoint=await evaluate(`(()=>{const q=s=>document.querySelector(s),recent=q('#recent-via-wrap'),rows=q('#waypoint-rows');return {legacyHidden:recent.hidden&&!recent.open&&!recent.querySelector('.recent-list').children.length&&recent.getClientRects().length===0,rows:rows.children.length,name:rows.querySelector('.waypoint-row input[type=text]')?.value,addVisible:q('#waypoint-add').getClientRects().length>0};})()`);
   assert.ok(finishWaypoint.legacyHidden&&finishWaypoint.addVisible);assert.equal(finishWaypoint.rows,1);assert.match(finishWaypoint.name,/Holbæk Havn/);
   await click('waypoint-add');
@@ -874,6 +880,20 @@ const eventually=async (fn,msg,timeout=20000)=>{
   assert.match(await evaluate('document.querySelector("#backup-confirm-json-status").textContent'),/Kontrollér/);
   console.log('PASS backup reminder prepares JSON and focuses visible confirmation button without confirming automatically');
 
+  // Default current-position overlay: use an isolated fake device location.
+  await evaluate(`(()=>{window.originalPortGeo=Object.getOwnPropertyDescriptor(navigator,'geolocation');window.portPositionRequests=0;window.portPositionDenied=false;Object.defineProperty(navigator,'geolocation',{configurable:true,value:{getCurrentPosition(ok,fail){window.portPositionRequests++;if(window.portPositionDenied)fail({code:1});else ok({coords:{latitude:57.1,longitude:10.05,accuracy:12},timestamp:Date.now()});}}});document.querySelector('nav [data-view=ports]').click();document.querySelector('#port-map-reset').click();})()`);
+  const gpsBlueCenter=()=>evaluate(`(()=>{const canvas=document.querySelector('#port-map'),d=canvas.getContext('2d').getImageData(Math.floor(canvas.width/2),Math.floor(canvas.height/2),1,1).data;return d[0]===8&&d[1]===120&&d[2]===241;})()`);
+  await eventually(()=>evaluate('document.querySelector("#port-map-gps-status").dataset.state==="visible"'),'Default GPS dot is not visible');
+  assert.equal(await gpsBlueCenter(),false,'Automatic lookup must not move the map');
+  assert.ok(await evaluate(`(()=>{const c=document.querySelector('#port-map'),d=c.getContext('2d').getImageData(0,0,c.width,c.height).data;for(let i=0;i<d.length;i+=4)if(d[i]===8&&d[i+1]===120&&d[i+2]===241)return true;return false;})()`),'Blue current-position marker not drawn');
+  await evaluate('document.querySelector("#port-map-position").click()');
+  assert.equal(await gpsBlueCenter(),true,'My position must center the GPS dot on demand');
+  await evaluate('window.portPositionDenied=true;document.querySelector("#port-map-position").click()');
+  assert.equal(await evaluate('document.querySelector("#port-map-gps-status").dataset.state'),'denied');
+  assert.equal(await gpsBlueCenter(),false,'Denied location must remove the old marker');
+  await evaluate(`(()=>{document.querySelector('nav [data-view=log]').click();if(window.originalPortGeo)Object.defineProperty(navigator,'geolocation',window.originalPortGeo);else delete navigator.geolocation;})()`);
+  assert.ok(await evaluate('document.querySelector("#port-map-gps-status").hidden'),'GPS session must end when leaving map');
+  console.log('PASS default GPS dot, stable map, explicit centering, permission denial and map exit');
   // Map/list wind filter must exclude other station sources and preserve the
   // independent historical toggle. Force catalogue network failure to test offline data.
   await evaluate(`(()=>{window.originalStationFetch=window.fetch;window.fetch=(input,init)=>String(input).includes('opendataapi.dmi.dk/v2/')&&String(input).includes('/station/items')?Promise.reject(new Error('offline test')):window.originalStationFetch(input,init);document.querySelector('nav [data-view=ports]').click();const filter=document.querySelector('#port-filter');filter.value='dmi';filter.dispatchEvent(new Event('change',{bubbles:true}));})()`);
