@@ -437,10 +437,10 @@ dialog{border:none;border-radius:var(--dialog-radius);padding:0;width:min(760px,
 .trips .wind-measure{margin:0 0 5px}
 .trips .forecast-heading small{display:block;font-size:.73rem;font-weight:400;margin-top:3px;white-space:normal}
 @media screen{
- #view-log #tablewrap{max-height:min(65vh,44rem);overflow:auto}
+ #view-log #tablewrap{max-height:none;overflow:visible}
  #view-log #tablewrap:focus-visible{outline:2px solid var(--blue);outline-offset:3px}
  #view-log .trips{border-collapse:separate;border-spacing:0}
- #view-log .trips thead th{position:sticky;top:0;z-index:2;box-shadow:0 1px 0 var(--line)}
+ #view-log .trips thead th{position:sticky;top:0;z-index:2;box-shadow:0 1px 0 var(--line);white-space:normal}
 }
 .trips .route-heading,.trips .route-cell{min-width:11rem}
 .trips .route-cell{font-size:.84rem;line-height:1.4}
@@ -2353,3 +2353,122 @@ button.forecast-reference::before{width:18px;height:0;border-top:2px dashed var(
 :root[data-display=night] #cockpit-alarm-test,:root[data-display=night] #cockpit-wind-alarm-rows[data-alert-status="exceeded"]{background:var(--amberbg);color:var(--amber);border-color:var(--amber)}
 :root[data-display=night] #cockpit-alarm-clear,:root[data-display=night] #cockpit-wind-alarm-rows[data-alert-status="clear"]{background:var(--greenbg);color:var(--green);border-color:var(--green)}
 :root[data-display=night] #cockpit-wind-alarm-rows[data-alert-status="unknown"]{background:var(--amberbg);color:var(--amber)}
+
+/* Etape 3 · the logbook adapts to its actual available width. The same records,
+   controls and sort order are used in both card and table layouts. */
+#view-log .log-trip-panel{container:logbook / inline-size;min-width:0}
+#view-log .trips{min-width:0;table-layout:auto}
+#view-log .trips .route-cell{min-width:9rem;max-width:17rem}
+#view-log .trips .tr-actions{gap:var(--space-1);justify-content:flex-end}
+#view-log .trips .tr-actions .button{white-space:normal;min-width:0;overflow-wrap:anywhere;min-height:var(--control-height)}
+#view-log .log-trip-top .buttons .button{min-height:var(--control-height);white-space:normal}
+#view-log .log-sort-picker>summary,#view-log .log-sort-options>button{min-height:var(--control-height)}
+#view-log .log-wind-guide summary{display:flex;align-items:center;min-height:var(--control-height)}
+.log-card-only,.log-card-label{display:none}
+@media screen{
+ @container logbook (max-width:1060px){
+  #view-log .trips{display:block;width:100%;border:0}
+  #view-log .trips thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+  #view-log .trips tbody{display:grid;grid-template-columns:minmax(0,1fr);gap:var(--space-3)}
+  #view-log .trips tbody tr{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:var(--space-2);min-width:0;padding:var(--space-3);border:1px solid var(--line);border-radius:var(--radius);background:var(--white)}
+  #view-log .trips tbody td{display:block;border:0;padding:0;min-width:0;max-width:none;white-space:normal;text-align:start;overflow-wrap:anywhere;grid-column:1/-1}
+  #view-log .trips .log-card-label{display:block;font-weight:500;color:var(--muted);font-size:var(--font-label);line-height:1.35;margin-bottom:var(--space-1);white-space:normal;overflow-wrap:anywhere}
+  #view-log .trips .log-cell-route{order:1;min-width:0;max-width:none;font-size:1.05rem;color:var(--heading)}
+  #view-log .trips .trip-route-line{font-weight:650;line-height:1.35}
+  #view-log .trips .trip-crew{font-size:.875rem;line-height:1.4;margin-top:var(--space-1)}
+  #view-log .trips .log-cell-date{order:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--space-2);color:var(--muted)}
+  #view-log .trips .trip-date-line{min-width:0;white-space:normal;gap:2px;overflow-wrap:anywhere}
+  #view-log .trips .trip-date-line+.trip-date-line{margin:0}
+  #view-log .trips .trip-date-line strong,#view-log .trips .trip-date-line .small{font-size:.8rem}
+  #view-log .trips :is(.log-cell-distance,.log-cell-underway,.log-cell-engine){grid-column:span 2;display:block;padding:var(--space-2);background:var(--bg);border-radius:var(--control-radius);font-size:1.02rem;line-height:1.45;font-weight:600}
+  #view-log .trips .log-cell-distance{order:2}
+  #view-log .trips .log-cell-underway{order:3}
+  #view-log .trips .log-cell-engine{order:4}
+  #view-log .trips :is(.log-cell-used,.log-cell-added){grid-column:span 3;padding:var(--space-1) var(--space-2);font-size:.9rem}
+  #view-log .trips .log-cell-used{order:5}
+  #view-log .trips .log-cell-added{order:6}
+  #view-log .trips :is(.log-cell-weather,.log-cell-metric){order:7;border-top:1px solid var(--line);padding-top:var(--space-2);font-size:.9rem}
+  #view-log .trips .log-cell-metric{order:8}
+  #view-log .trips .log-cell-actions{order:9;padding-top:var(--space-2);border-top:1px solid var(--line)}
+  #view-log .trips .log-cell-actions .tr-actions{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,100px),1fr));gap:var(--space-2);justify-content:start;white-space:normal}
+  #view-log .trips .log-cell-actions .button{width:100%;min-height:var(--control-height);padding:var(--space-2);font-size:.875rem}
+  #view-log .trips .log-card-details{color:var(--blueDark);border-color:var(--blue);font-weight:650}
+  #view-log .trips .refuel-table-row :is(.log-cell-distance,.log-cell-underway,.log-cell-engine,.log-cell-used,.log-cell-weather,.log-cell-metric){display:none}
+  #view-log .trips .refuel-table-row .log-cell-added{grid-column:1/-1;background:var(--bg);padding:var(--space-2);border-radius:var(--control-radius)}
+  #view-log .log-trip-panel .filters{grid-template-columns:minmax(0,1fr) minmax(0,9rem)}
+  #view-log .log-trip-panel .log-sort-field{grid-column:1/-1}
+ }
+ @container logbook (min-width:800px) and (max-width:1060px){#view-log .trips tbody{grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}}
+ @container logbook (max-width:420px){
+  #view-log .log-trip-panel .filters{grid-template-columns:minmax(0,1fr)}
+  #view-log .log-trip-top .buttons{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));width:100%;gap:var(--space-2)}
+  #view-log .log-trip-top .buttons #add-btn{grid-column:1/-1}
+  #view-log .trips .log-cell-actions .tr-actions{grid-template-columns:repeat(2,minmax(0,1fr))}
+  #view-log .trips .log-card-details{grid-column:1/-1}
+ }
+}
+@media print{.log-card-only,.log-card-label{display:none!important}#view-log .trips{display:table!important}#view-log .trips tbody{display:table-row-group!important}}
+
+/* Shared Stage 3 information hierarchy and touch-safe graph controls. */
+#view-analysis,#view-stats{min-width:0}
+#view-analysis .analysis-controls{gap:var(--space-2);align-items:end}
+#view-analysis .analysis-controls .field{flex:1 1 270px}
+#view-analysis :is(.analysis-controls,.archive-controls) .button{min-height:var(--control-height);white-space:normal;min-width:0;overflow-wrap:anywhere}
+#view-analysis .analysis-trip-picker summary{min-height:var(--control-height)}
+#view-analysis .analysis-trip-picker .trip-picker-option{min-height:var(--control-height);padding:var(--space-2) var(--space-3)}
+.stage3-wind-summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--space-2);min-width:0}
+.stage3-wind-reading{display:grid;align-content:space-between;gap:var(--space-1);min-width:0;padding:var(--space-3);border:1px solid var(--line);border-radius:var(--control-radius);background:var(--bg);color:var(--ink);font-size:var(--font-label);overflow-wrap:anywhere;line-height:1.4}
+.stage3-wind-reading strong{font-size:1.25rem;font-variant-numeric:tabular-nums;color:var(--heading);white-space:nowrap}
+.stage3-wind-reading .small{color:var(--muted)}
+#view-analysis .analysis-chart{background:var(--white);padding:var(--space-3);border-radius:var(--radius)}
+#view-analysis :is(.graph-series-controls label,.own-wind-controls .analysis-legend-item){min-height:var(--control-height);padding-block:var(--space-1);align-items:center;line-height:1.4}
+#view-analysis .graph-series-controls .graph-forecast-row{min-height:var(--control-height);align-items:center}
+#view-analysis :is(.graph-series-controls input,.own-wind-controls input){width:20px;height:20px;flex-basis:20px}
+#view-analysis :is(.analysis-chart,.hourly-error-panel) .button,#view-stats :is(.annual-forecast,.annual-speed,.annual-range,.annual-summary-duo) .button{min-height:var(--control-height);white-space:normal;overflow-wrap:anywhere}
+#view-analysis :is(.analysis-replay,.graph-notes)>summary,#view-stats :is(.annual-summary-card,.forecast-ranking)>summary{min-height:var(--control-height);align-content:center}
+#view-analysis .analysis-hour{align-items:end;gap:var(--space-2)}
+#view-analysis .analysis-hour .stage3-period-picker{display:grid;flex:1 1 14rem;margin:0}
+#view-analysis .analysis-hour .button{flex:0 1 auto}
+#view-analysis #analysis-wind-masterdata{margin-block:var(--space-3)}
+.stage3-period-picker{display:none;min-width:0;gap:var(--space-1);margin-block:var(--space-2);color:var(--muted);font-size:var(--font-label);font-weight:500}
+.stage3-period-picker select{width:100%;min-width:0;max-width:100%;min-height:var(--control-height);color:var(--ink);font-weight:400}
+#view-stats{container:annual-page / inline-size}
+#year-stats{grid-template-columns:repeat(5,minmax(0,1fr));gap:var(--space-3)}
+#year-stats .stat .label{margin-inline-end:40px}
+#year-stats .annual-kpi-details summary{width:var(--control-height);height:var(--control-height);inset:2px 2px auto auto}
+#year-stats .annual-kpi-breakdown ul,#view-stats .weekday-trip-list{max-height:none;overflow:visible}
+#view-stats :is(.annual-trip-link,.weekday-select,.annual-diesel-meter button){min-height:var(--control-height)}
+#view-stats .annual-forecast-detail-list .annual-forecast-trip{min-height:var(--control-height)}
+#view-stats .annual-range-map-frame,#view-stats .annual-range canvas{min-width:0;max-width:100%}
+#view-stats .annual-range-popup .button{min-height:var(--control-height)}
+#view-stats .annual-range-popup{max-width:min(310px,calc(100% - 16px));overflow-wrap:anywhere}
+@container annual-page (max-width:1120px){#year-stats{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@container annual-page (max-width:720px){#year-stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@container annual-page (max-width:340px){#year-stats{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:760px){
+ .stage3-wind-summary{grid-template-columns:minmax(0,1fr)}
+ .stage3-wind-reading{grid-template-columns:minmax(0,1fr) auto;align-items:baseline;padding:var(--space-2) var(--space-3)}
+ .stage3-wind-reading .small{grid-column:1/-1}
+ #view-analysis .analysis-controls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+ #view-analysis .analysis-controls .field{grid-column:1/-1}
+ #view-analysis .analysis-controls .button{width:100%}
+ #view-analysis .archive-controls .button{width:100%}
+ #view-analysis .analysis-chart{padding:var(--space-2)}
+}
+/* Dense chart marks remain useful visually and with a mouse. On touch-sized
+   layouts, the equivalent full-size selector avoids narrow hit targets. */
+@media(max-width:1180px),(pointer:coarse){
+ #view-stats .stage3-period-picker,#view-analysis .stage3-period-picker{display:grid}
+ #view-stats :is(.annual-stat-bars>button,.month-plot-cell,.season-months button){pointer-events:none}
+}
+@media print{.stage3-period-picker{display:none!important}}
+/* Keep the summary and wide table within the page; only genuinely long time
+   series are intentionally horizontally scrollable inside their plots. */
+#view-log{container:logpage / inline-size}
+#view-log .trips :is(.log-metric,.forecast-quality){min-width:0;max-width:13rem;overflow-wrap:anywhere;white-space:normal}
+#view-log .trips .log-cell-metric{max-width:none}
+@container logpage (max-width:1120px){#log-stats{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@container logpage (max-width:720px){#log-stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@container logpage (max-width:340px){#log-stats{grid-template-columns:minmax(0,1fr)}}
+#view-stats .annual-forecast-chart-scroll,#view-analysis .hourly-error-scroll{overflow-y:hidden}
+#view-stats .annual-range-popup{max-height:calc(100% - 8px);overflow-y:auto}
