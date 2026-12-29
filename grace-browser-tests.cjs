@@ -835,6 +835,8 @@ const eventually=async (fn,msg,timeout=20000)=>{
   await eventually(async()=>{const data=await read();return data?.entries?.[0]?.routePoints?.length===1;},'Underway waypoint did not save');
   await eventually(()=>evaluate('!document.querySelector("#cockpit-entry-dialog").open'),'Underway waypoint editor did not close');
   await click('cockpit-finish');
+  assert.equal(await evaluate('document.activeElement.id'),'form-title','Completion editor should focus the heading, not arrival port');
+  assert.ok(await evaluate('document.querySelector("#dmi-arr-mode").value'),'Completion editor keeps the suggested destination');
   const finishWaypoint=await evaluate(`(()=>{const q=s=>document.querySelector(s),recent=q('#recent-via-wrap'),rows=q('#waypoint-rows');return {legacyHidden:recent.hidden&&!recent.open&&!recent.querySelector('.recent-list').children.length&&recent.getClientRects().length===0,rows:rows.children.length,name:rows.querySelector('.waypoint-row input[type=text]')?.value,addVisible:q('#waypoint-add').getClientRects().length>0};})()`);
   assert.ok(finishWaypoint.legacyHidden&&finishWaypoint.addVisible);assert.equal(finishWaypoint.rows,1);assert.match(finishWaypoint.name,/Holbæk Havn/);
   await click('waypoint-add');
