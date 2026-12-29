@@ -1997,6 +1997,14 @@ button.forecast-reference::before{width:18px;height:0;border-top:2px dashed var(
 /* Personal departure wind limits and live-cockpit comparison. */
 .start-wind-alert{flex:1 0 100%;width:100%;padding:10px 12px;border:1px solid #c5d5d9;border-radius:8px;background:#f2f7f8;color:#284b59;text-align:left}
 .start-wind-alert.wind-limit-exceeded{border-color:#b86b36;background:#fff2df;color:#803d21}
+/* Only the source actually exceeding its limit gets the departure alarm colour. */
+#start-wind-alert.wind-limit-exceeded{border-color:var(--line);background:var(--night-surface-f2f7f8,#f2f7f8);color:var(--ink)}
+#start-wind-alert.wind-limit-exceeded .start-wind-alert-heading{color:var(--night-text-803d21,#803d21)}
+#start-wind-alert .start-wind-alert-table tbody tr[data-wind-status="exceeded"]{background:var(--night-surface-fff0b3,#ffedab);color:var(--night-text-803d21,#803d21)}
+#start-wind-alert .start-wind-alert-table tbody tr[data-wind-status="within"]{background:var(--night-surface-e5f2e9,#e5f2e9);color:var(--night-text-245b4b,#245b4b)}
+#start-wind-alert .start-wind-alert-table tbody tr[data-wind-status] > *{padding-block:6px}
+#start-wind-alert .start-wind-alert-table tbody tr[data-wind-status] > :first-child{padding-left:6px}
+
 .start-wind-alert p{margin:4px 0 0}
 .start-wind-alert-table{width:100%;table-layout:fixed;border-collapse:collapse;margin:5px 0 2px;color:inherit;font:inherit}
 .start-wind-alert-table th,.start-wind-alert-table td{padding:3px 7px 3px 0;text-align:left;vertical-align:top;overflow-wrap:anywhere;border:0;color:inherit}
@@ -2223,3 +2231,5 @@ button.forecast-reference::before{width:18px;height:0;border-top:2px dashed var(
 
 /* Current device GPS marker, separate from harbour and station symbols. */
 #port-map-gps-status[data-state=visible]::before{content:"";display:inline-block;width:11px;height:11px;vertical-align:-1px;margin-right:7px;border-radius:50%;background:#0878f1;border:1px solid #fff;box-shadow:0 0 0 1px #0878f1}
+
+.hourly-measured-label{display:block;font-weight:400;margin-bottom:0.2rem}
