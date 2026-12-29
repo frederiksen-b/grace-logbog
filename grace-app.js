@@ -4681,17 +4681,17 @@ const tripFieldSelector='input:not([type="hidden"]):not([type="checkbox"]):not([
 // Departure date is prefilled; retain manual access but skip it in the fast entry path.
 const tripFastEntryIds=new Set(['from','via','to','crew','depart-date','depart-hour','depart-minute','arrive-date','arrive-hour','arrive-minute','arrive-now','distance','underway-hours','underway-minutes','meterEnd','fuelUsed','notes','maintenance']);
 // The dialog scrolls independently of the page, with sticky header/footer.
+function resetTripDialogScroll(){
+ const dialog=$('trip-dialog');dialog.scrollTop=0;dialog.querySelector('.modal-body').scrollTop=0;
+}
 function revealTripField(field){
- const dialog=$('trip-dialog'),box=dialog.getBoundingClientRect();
- const head=$('trip-form-head').getBoundingClientRect(),foot=$('trip-form-foot').getBoundingClientRect();
- const top=Math.max(box.top,head.bottom)+12,bottom=Math.min(box.bottom,foot.top)-12;
- const rect=field.getBoundingClientRect();
+ const dialog=$('trip-dialog'),body=dialog.querySelector('.modal-body');
+ const scrolling=getComputedStyle(body).overflowY==='visible'?dialog:body;
+ const box=scrolling.getBoundingClientRect(),rect=field.getBoundingClientRect(),top=box.top+12,bottom=box.bottom-12;
  if(bottom<=top){field.scrollIntoView({block:'center',inline:'nearest',behavior:'instant'});return;}
- // Leave an already fully visible control in place. Otherwise center it
- // between the sticky bars (or align the top of an unusually tall field).
  if(rect.top<top||rect.bottom>bottom){
   const offset=rect.bottom-rect.top>bottom-top?rect.top-top:(rect.top+rect.bottom-top-bottom)/2;
-  dialog.scrollTop+=offset;
+  scrolling.scrollTop+=offset;
  }
 }
 function focusTripField(next){
@@ -5308,7 +5308,7 @@ function openForm(e=null,phase='',onlyWeather=false,noteField=''){
  if(e)$('fuel-rate-help').textContent=Number.isFinite(e.fuelRate)?'Gemt rate for denne sejlads – ændres ikke af senere kalibreringer. Bruges ved beregning af dieselforbruget.':'Ingen tidligere gemt rate. Feltet viser standarden beregnet for afgangstidspunktet.';else syncDefaultRate();
  syncDateParts('depart');syncDateParts('arrive');syncUnderwayParts();renderRecents(true);renderCrewChoices();syncVisualPickers();updateFuelCarry();updateMeterCarry();updateCalc();initDmi(e);initWaves(e);initWindHistory(e);updateWeatherAuto();initialWeatherKeys=weatherFormKeys();
  if(weatherOnly){$('form-title').textContent='Redigér vejrdata';$('trip-form-subtitle').textContent=dtformat(e.depart)+' · '+routeText(e);$('trip-save').textContent='Gem vejrdata';}
- $('form-title').toggleAttribute('autofocus',phase==='start'||phase==='finish');if(phase==='start'||phase==='finish')$('form-title').tabIndex=-1;$('trip-dialog').showModal();if(noteField==='notes'||noteField==='maintenance')focusTripField($(noteField));else if(weatherOnly){$('trip-dialog').scrollTop=0;$('edit-trip-measurements').querySelector('summary').focus({preventScroll:true});}else if(phase==='start'||phase==='finish'){$('trip-dialog').scrollTop=0;$('form-title').focus({preventScroll:true});}else if(foldedEditor){$('trip-dialog').scrollTop=0;$('form-title').tabIndex=-1;$('form-title').focus({preventScroll:true});}else (unifiedVia?$('from'):$('via')).focus();updateOwnWind();initialForm=formSnapshot();beginTripDraft();Object.values(dmiStates).forEach(scheduleDmi);renderTripWeatherProgress();
+ $('form-title').toggleAttribute('autofocus',phase==='start'||phase==='finish');if(phase==='start'||phase==='finish')$('form-title').tabIndex=-1;$('trip-dialog').showModal();if(noteField==='notes'||noteField==='maintenance')focusTripField($(noteField));else if(weatherOnly){resetTripDialogScroll();$('edit-trip-measurements').querySelector('summary').focus({preventScroll:true});}else if(phase==='start'||phase==='finish'){resetTripDialogScroll();$('form-title').focus({preventScroll:true});}else if(foldedEditor){resetTripDialogScroll();$('form-title').tabIndex=-1;$('form-title').focus({preventScroll:true});}else (unifiedVia?$('from'):$('via')).focus();updateOwnWind();initialForm=formSnapshot();beginTripDraft();Object.values(dmiStates).forEach(scheduleDmi);renderTripWeatherProgress();
 }
 const localWork=GraceLocalWork.create({getItem:key=>localStorage.getItem(key),setItem:(key,value)=>localStorage.setItem(key,value)});
 let draftKey='',draftPending=null,draftTimer=null,draftBase=null;
