@@ -93,6 +93,7 @@ const appScope = new URL('./', location.href).href;
 const serviceWorkers = navigator.serviceWorker;
 const canUpdate = Boolean(serviceWorkers && window.isSecureContext && location.protocol !== 'file:');
 let applyingUpdate = false;
+let awaitingReload = false;
 let activationTimer;
 
 function clearPendingUpdate() {
@@ -138,6 +139,22 @@ function reportUpdate(message) {
   updateStatus.textContent = message;
 }
 
+// Settings are drafts until the common Save settings action commits them.
+function blockUpdateForSettings(message = 'Gem dine ændrede indstillinger, før du opdaterer appen.') {
+  if (!window.GraceSettingsDraft?.dirty()) return false;
+  reportUpdate(message);
+  get('settings-save-status').textContent = message;
+  const save = get('settings-save-all');
+  save.focus({preventScroll:true});
+  save.scrollIntoView({block:'center', behavior:'instant'});
+  return true;
+}
+
+function reloadInstalledVersion() {
+  if ('scrollRestoration' in history) history.scrollRestoration='manual';
+  location.reload();
+}
+
 function waitForInstallation(worker) {
   return new Promise((resolve, reject) => {
     const timeout = setTimeout(() => {
@@ -160,12 +177,20 @@ let workerRegistration = canUpdate ? serviceWorkers.register('./sw.js', {updateV
 
 checkUpdate.addEventListener('click', () => void checkForUpdate(false));
 sidebarUpdate.addEventListener('click', () => {
+  if (blockUpdateForSettings()) return;
   if (!window.confirm(translated('Vil du kontrollere, om der er en ny version, og opdatere appen, hvis der er en?'))) return;
   void checkForUpdate(true);
 });
 
 async function checkForUpdate(installWhenReady) {
   if (checkUpdate.disabled || applyingUpdate) return;
+  if (installWhenReady && blockUpdateForSettings()) return;
+  if (awaitingReload) {
+    applyUpdate.hidden = false;
+    reportUpdate('En ny version er klar. Vælg Opdatér nu.');
+    if (installWhenReady) applyUpdate.click();
+    return;
+  }
   const finishMessage=message=>{reportUpdate(message);if(installWhenReady)window.alert(translated(message));};
   if (!canUpdate) { finishMessage('Åbn appen på dens webadresse for at søge efter opdateringer.'); return; }
   if (!navigator.onLine) { finishMessage('Opret forbindelse til internettet for at søge efter opdateringer.'); return; }
@@ -193,7 +218,18 @@ async function checkForUpdate(installWhenReady) {
 }
 
 applyUpdate.addEventListener('click', async () => {
+  if (applyingUpdate || blockUpdateForSettings()) return;
+  if (awaitingReload) {
+    if (document.querySelector('dialog[open]')) {
+      reportUpdate('Gem og luk det åbne vindue, før du opdaterer.');
+      return;
+    }
+    reloadInstalledVersion();
+    return;
+  }
   const registration = await workerRegistration;
+  // The registration lookup is asynchronous; an edit could have begun meanwhile.
+  if (applyingUpdate || blockUpdateForSettings()) return;
   if (!registration?.waiting) {
     applyUpdate.hidden = true;
     reportUpdate('Tryk Søg efter opdatering for at kontrollere versionen igen.');
@@ -219,6 +255,12 @@ if (canUpdate) serviceWorkers.addEventListener('controllerchange', () => {
   if (!applyingUpdate) return;
   applyingUpdate = false;
   clearTimeout(activationTimer);
-  if ('scrollRestoration' in history) history.scrollRestoration='manual';
-  location.reload();
+  // A change made while activation was in flight must not be lost either.
+  if (blockUpdateForSettings('Ny version klar. Gem dine ændrede indstillinger, og vælg derefter Opdatér nu.')) {
+    awaitingReload = true;
+    sidebarUpdate.disabled = applyUpdate.disabled = checkUpdate.disabled = false;
+    applyUpdate.hidden = false;
+    return;
+  }
+  reloadInstalledVersion();
 });

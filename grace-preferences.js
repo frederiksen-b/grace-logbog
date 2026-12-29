@@ -781,6 +781,8 @@ Kunne ikke gennemføre opdateringstjekket. Prøv igen, når du har internet.|Una
 Opdaterer appen …|Updating the app …
 Opdateringen blev ikke aktiveret. Luk appen helt og åbn den igen.|The update was not activated. Close the app completely and reopen it.
 Gem og luk det åbne vindue, før du opdaterer.|Save and close the open window before updating.
+Gem dine ændrede indstillinger, før du opdaterer appen.|Save your changed settings before updating the app.
+Ny version klar. Gem dine ændrede indstillinger, og vælg derefter Opdatér nu.|New version ready. Save your changed settings, then choose Update now.
 Tryk Søg efter opdatering for at kontrollere versionen igen.|Press Check for updates to check the version again.
 Vindstødet må ikke være lavere end den sande vindhastighed. Kontrollér værdierne og enheden.|The gust must not be lower than the true wind speed. Check the values and unit.
 Tidligere gemt måling: Vindstødet må ikke være lavere end den sande vindhastighed. Kontrollér værdierne og enheden.|Previously saved reading: the gust must not be lower than true wind speed. Check the values and unit.

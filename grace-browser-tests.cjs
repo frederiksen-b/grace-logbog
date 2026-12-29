@@ -6,6 +6,8 @@ const {spawn,execFileSync}=require('node:child_process');
 const root=__dirname,delay=ms=>new Promise(r=>setTimeout(r,ms));
 const version=fs.readFileSync(path.join(root,'index.html'),'utf8').match(/<span id="app-version">([^<]+)<\/span>/)[1];
 const types={'.html':'text/html; charset=utf-8','.css':'text/css; charset=utf-8','.js':'text/javascript; charset=utf-8','.mjs':'text/javascript; charset=utf-8','.webmanifest':'application/manifest+json','.png':'image/png','.webp':'image/webp'};
+// At the end of the run the isolated local server presents a synthetic next release.
+let testUpdateVersion=null;
 const server=http.createServer((req,res)=>{
  let name=new URL(req.url,'http://localhost').pathname;
  if(name==='/')name='/index.html';
@@ -13,6 +15,12 @@ const server=http.createServer((req,res)=>{
  const file=path.resolve(root,'.'+name);
  if(!file.startsWith(root+path.sep)||!fs.existsSync(file)||!fs.statSync(file).isFile()){res.writeHead(404);return res.end();}
  res.writeHead(200,{'Content-Type':types[path.extname(file)]||'application/octet-stream','Cache-Control':'no-cache'});
+ if(testUpdateVersion&&['/index.html','/sw.js','/release.json'].includes(name)){
+  let raw=fs.readFileSync(file,'utf8');
+  if(name==='/sw.js')raw=raw.replace(/const cacheName = cachePrefix \+ '[^']+';/,"const cacheName = cachePrefix + 'test-update-fixture';");
+  else raw=raw.replaceAll(version,testUpdateVersion);
+  return res.end(raw);
+ }
  fs.createReadStream(file).pipe(res);
 });
 const drillServer=http.createServer(server.listeners("request")[0]);
@@ -766,6 +774,43 @@ const eventually=async (fn,msg,timeout=20000)=>{
   await eventually(()=>evaluate('(()=>{const b=document.querySelector("#backup-confirm-json"),r=b.getBoundingClientRect();return !b.hidden&&document.activeElement===b&&r.top>=0&&r.bottom<=innerHeight})()'),'Backup reminder failed to reveal and scroll to JSON confirmation');
   assert.match(await evaluate('document.querySelector("#backup-confirm-json-status").textContent'),/Kontrollér/);
   console.log('PASS backup reminder prepares JSON and focuses visible confirmation button without confirming automatically');
+  // Test an actual service-worker update, including a change made during activation.
+  // Never update with an uncommitted settings edit, and keep saved device settings after reload.
+  await call('Network.emulateNetworkConditions',{offline:false,latency:0,downloadThroughput:-1,uploadThroughput:-1});
+  await eventually(()=>evaluate('navigator.onLine'),'Browser did not return online');
+  await evaluate(`(()=>{document.querySelector('nav [data-view=help]').click();const field=document.querySelector('#sidebar-preview-seconds');field.value='7.5';field.dispatchEvent(new Event('input',{bubbles:true}));})()`);
+  const previousPreview=await evaluate('localStorage.getItem("grace-companion-sidebar-preview-seconds")');
+  await click('sidebar-update');
+  assert.match(await evaluate('document.querySelector("#settings-save-status").textContent'),/Gem dine ændrede indstillinger/);
+  assert.equal(await evaluate('document.activeElement.id'),'settings-save-all');
+  assert.equal(await evaluate('localStorage.getItem("grace-companion-sidebar-preview-seconds")'),previousPreview);
+  testUpdateVersion='99.0.0';
+  await click('app-update-check');
+  await eventually(()=>evaluate('!document.querySelector("#app-update-apply").hidden && !document.querySelector("#app-update-apply").disabled'),'Synthetic next version not ready',35000);
+  await click('app-update-apply');
+  assert.match(await evaluate('document.querySelector("#settings-save-status").textContent'),/Gem dine ændrede indstillinger/);
+  assert.equal(await evaluate('document.querySelector("#app-version").textContent.trim()'),version);
+  assert.ok(await evaluate('(async()=>!!(await navigator.serviceWorker.getRegistration()).waiting)()'));
+  assert.equal(await evaluate('document.querySelector("#sidebar-preview-seconds").value'),'7.5');
+  await click('settings-save-all');
+  assert.equal(await evaluate('localStorage.getItem("grace-companion-sidebar-preview-seconds")'),'7.5');
+  // Simulate an edit starting after the user requested update but before the worker activated.
+  await evaluate(`(()=>{const post=ServiceWorker.prototype.postMessage;ServiceWorker.prototype.postMessage=function(message,...args){if(message?.type==='GRACE_ACTIVATE_UPDATE'){const field=document.querySelector('#sidebar-preview-seconds');field.value='8.5';field.dispatchEvent(new Event('input',{bubbles:true}));}return post.call(this,message,...args);};})()`);
+  await click('app-update-apply');
+  await eventually(()=>evaluate('document.querySelector("#settings-save-status").textContent.includes("Ny version klar") && !document.querySelector("#app-update-apply").disabled'),'Activation must not reload over an edit',30000);
+  assert.equal(await evaluate('document.querySelector("#app-version").textContent.trim()'),version);
+  assert.equal(await evaluate('document.querySelector("#sidebar-preview-seconds").value'),'8.5');
+  assert.equal(await evaluate('localStorage.getItem("grace-companion-sidebar-preview-seconds")'),'7.5');
+  await click('settings-save-all');
+  await eventually(()=>evaluate('localStorage.getItem("grace-companion-sidebar-preview-seconds")==="8.5"'),'Updated menu preference not saved');
+  await click('app-update-apply');
+  await eventually(()=>evaluate('document.readyState==="complete" && document.querySelector("#app-version")?.textContent.trim()==="99.0.0" && !document.querySelector("#app-shell").inert'),'New version did not reload',30000);
+  await eventually(()=>evaluate('!document.querySelector("#app-shell").inert && !!navigator.serviceWorker.controller'),'New app not ready');
+  await evaluate('(()=>{const d=document.querySelector("#update-completed");if(d.open)d.close();document.querySelector("nav [data-view=help]").click()})()');
+  assert.equal(await evaluate('document.querySelector("#sidebar-preview-seconds").value'),'8.5');
+  assert.equal(await evaluate('localStorage.getItem("grace-companion-sidebar-preview-seconds")'),'8.5');
+  assert.equal((await read()).entries[0].id,tripId,'App update must preserve the recovered voyage');
+  console.log('PASS explicit update guard, late edits during worker activation, and saved menu seconds surviving a real service-worker update');
   assert.deepEqual(exceptions,[],'Uncaught browser errors');assert.deepEqual(localFailures,[],'Missing local assets');
   console.log('PASS real Chromium: fresh app, desktop/mobile banner, navigation, all '+count+' offline assets and offline reload');
  }finally{
