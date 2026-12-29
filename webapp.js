@@ -16,7 +16,21 @@ function formatMmsi(value) {
   const d=String(value??'').replace(/\D/g,'').slice(0,9);
   return [d.slice(0,3),d.slice(3,6),d.slice(6,9)].filter(Boolean).join(' ');
 }
-const mmsiInput=get('profile-mmsi');
+const callInput=get('profile-call'),mmsiInput=get('profile-mmsi');
+// fit the actual text plus native padding, rather than restricting the number of characters.
+const profileMeasure=document.createElement('canvas').getContext('2d');
+function fitProfileIdentifier(input){
+  if(!profileMeasure)return;
+  const css=getComputedStyle(input),text=input.value||input.placeholder||'XXXXXXX';
+  profileMeasure.font=css.font||[css.fontStyle,css.fontWeight,css.fontSize,css.fontFamily].join(' ');
+  const box=['paddingLeft','paddingRight','borderLeftWidth','borderRightWidth'].reduce((sum,key)=>sum+(parseFloat(css[key])||0),0);
+  const spacing=(parseFloat(css.letterSpacing)||0)*text.length;
+  // A few pixels keep the caret visible at the end of the field.
+  input.style.setProperty('--profile-field-width',Math.ceil(profileMeasure.measureText(text).width+box+spacing+5)+'px');
+}
+function fitProfileIdentifiers(){fitProfileIdentifier(callInput);fitProfileIdentifier(mmsiInput);}
+callInput.addEventListener('input',()=>fitProfileIdentifier(callInput));
+window.addEventListener('resize',fitProfileIdentifiers);
 mmsiInput.addEventListener('input',()=>{
   const digitsBefore=mmsiInput.value.slice(0,mmsiInput.selectionStart??mmsiInput.value.length).replace(/\D/g,'').length;
   const formatted=formatMmsi(mmsiInput.value);
@@ -26,6 +40,7 @@ mmsiInput.addEventListener('input',()=>{
     while(caret<formatted.length&&count<digitsBefore){if(/\d/.test(formatted[caret]))count++;caret++;}
     mmsiInput.setSelectionRange(caret,caret);
   }
+  fitProfileIdentifier(mmsiInput);
 });
 function renderProfile(profile) {
   const vessel = profile.vessel || '___';
@@ -60,6 +75,7 @@ try {
   const stored = JSON.parse(localStorage.getItem(profileKey) || '{}');
   const profile = Object.fromEntries(fields.map(field => [field, typeof stored?.[field] === 'string' ? stored[field] : '']));
   if(!window.GraceSettingsDraft?.dirty())for (const field of fields) get('profile-' + field).value = field==='mmsi'?formatMmsi(profile[field]):profile[field];
+  fitProfileIdentifiers();
   renderProfile(profile);
 } catch {
   profileStatus.textContent = 'De gemte bådoplysninger kunne ikke læses.';

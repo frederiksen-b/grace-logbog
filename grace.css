@@ -1455,7 +1455,9 @@ dialog{border:none;border-radius:16px;padding:0;width:min(760px,calc(100vw - 24p
 #about-menu-settings .form-grid{grid-template-columns:minmax(0,20rem) minmax(0,32rem);max-width:54rem;gap:12px 18px;align-items:start;justify-content:start}
 #about-menu-settings .field{display:flex;flex-direction:column;align-items:stretch;gap:5px;margin:3px 0 0;min-width:0}
 #about-menu-settings .field input,#about-menu-settings .field select,#about-menu-settings .field textarea{width:100%;min-width:0}
-#about-menu-settings #profile-vessel,#about-menu-settings #profile-call,#about-menu-settings #profile-mmsi{max-width:16rem}
+#about-menu-settings #profile-vessel{max-width:16rem}
+#about-menu-settings #profile-call,#about-menu-settings #profile-mmsi{width:var(--profile-field-width,calc(7ch + 2rem));max-width:100%;align-self:flex-start}
+#about-menu-settings #profile-mmsi{width:var(--profile-field-width,calc(11ch + 2rem))}
 #about-menu-settings #profile-type{resize:vertical;min-height:3.2em;line-height:1.35}
 #about-menu-settings #settings-fuel-capacity,#about-menu-settings #settings-fuel-rate,#about-menu-settings #settings-wind-unit,#about-menu-settings #sidebar-preview-seconds,#about-menu-settings #sidebar-idle-seconds{max-width:12rem}
 #about-menu-settings #settings-fuel-rate{background:var(--night-surface-edf3f5,#edf3f5);color:var(--deep);cursor:default}
