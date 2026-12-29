@@ -120,13 +120,15 @@ const eventually=async (fn,msg,timeout=20000)=>{
     const details=root=>{for(const d of root.querySelectorAll('details'))if(!d.hidden&&!d.matches('#analysis-trip,.log-sort-picker,#cockpit-more'))d.open=true};
     return {q,frame,geometry,go,details,visible};
   })()`);
+  await evaluate(`layoutAudit.go('data');document.querySelector('#backup-change-details').open=true`);
+  await eventually(()=>evaluate(`document.querySelector('#backup-change-list').children.length>0`),'Backup detail is rendered');
+  const backupFields=await evaluate(`[...document.querySelectorAll('#backup-change-list .backup-trip-fields')].map(l=>({trip:l.parentElement.textContent,fields:l.textContent}))`);
+  assert.ok(backupFields.some(l=>l.trip.includes('12.07.2026')&&l.fields.includes('Besætning')&&l.fields.includes('DMI-målinger · historik'))&&backupFields.some(l=>l.trip.includes('14.08.2026')&&l.fields.includes('felterne blev ikke registreret')),JSON.stringify(backupFields));
+  await evaluate(`document.querySelector('#backup-change-details').open=false`);
   await evaluate(`layoutAudit.go('sailing');if(document.querySelector('#cockpit-weather-auto').checked)document.querySelector('#cockpit-weather-auto').click()`);
   await eventually(()=>evaluate('!document.querySelector("#cockpit-weather-now").disabled'),'Weather refresh control ready');
   await evaluate(`document.querySelector('#cockpit-weather-now').click()`);
   await eventually(()=>evaluate('!document.querySelector("#cockpit-weather-now").disabled && document.querySelectorAll("#cockpit-wind-chart-svg circle[data-weather-kind=measurement]").length>0'),'Synthetic measured weather is visible');
-  await evaluate(`layoutAudit.go('data');document.querySelector('#backup-change-details').open=true`);
-  await eventually(()=>evaluate(`(()=>{const lists=[...document.querySelectorAll('#backup-change-list .backup-trip-fields')];return lists.length===2&&lists.some(l=>l.textContent.includes('Besætning')&&l.textContent.includes('DMI-målinger · historik'))&&lists.some(l=>l.textContent.includes('felterne blev ikke registreret'));})()`),'Backup detail shows exact fields below a changed voyage and honest legacy fallback');
-  await evaluate(`document.querySelector('#backup-change-details').open=false`);
   const screens=[[320,740,true],[390,844,true],[844,390,true],[768,1024,true],[1024,768,true],[1440,900,false],[1920,1080,false]];
   const appPages=['sailing','log','analysis','stats','notes','crew','ports','calendar','boat','trim','safety','data','help'];
   const issues=[],results=[];

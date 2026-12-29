@@ -185,6 +185,14 @@ if(process.argv.includes('--clock')){
  assert.equal(JSON.parse(JSON.stringify(journalCtx.cleanBackupMeta(tracked))).tripFieldChanges[0][1].fields.length,2);
  assert.equal((await track(original,{...original,updatedAt:current.updatedAt,fuelRemaining:12},baseJournal)).changes,0);
  console.log('PASS JSON backup field journal: exact names, no original user values stored, rollback of reverted changes, legacy uncertainty and derived value exclusion');
+ const graphHoursContext={GraceLog:G};vm.createContext(graphHoursContext);vm.runInContext(block('function windGraphDisplayedHours','const windGraphFilter='),graphHoursContext);
+ const boundaryHistory={depart:'2026-07-12T07:30',arrive:'2026-07-12T18:36',points:Array.from({length:12},(_,i)=>({from:new Date(Date.parse('2026-07-12T05:00Z')+i*3600000).toISOString(),to:new Date(Date.parse('2026-07-12T06:00Z')+i*3600000).toISOString(),gust:i===11?21:7.7}))};
+ const displayed=graphHoursContext.windGraphDisplayedHours(boundaryHistory);
+ assert.equal(displayed.length,10);assert.equal(displayed[0].to,'2026-07-12T07:00:00.000Z');assert.equal(displayed.at(-1).to,'2026-07-12T16:00:00.000Z');assert.equal(Math.max(...displayed.map(p=>p.gust)),7.7);
+ assert.equal(graphHoursContext.windGraphDisplayedHours(boundaryHistory,true).length,12);assert.equal(boundaryHistory.points.at(-1).gust,21);
+ assert.equal(graphHoursContext.windGraphDisplayedHours({...boundaryHistory,depart:'2026-07-12T07:30',arrive:'2026-07-12T07:45'}).length,0);
+ console.log('PASS combined wind graph hides partial boundary hours without changing stored measurements or full-hour statistics');
+
  }
  const storage=new Map(),elements=new Map([['app-version',{textContent:'3.7.1'}]]);let payload={entries:[{id:'sample'}],backupMeta:{changes:3},exportedAt:''},saved=false;
  const mock={GraceLog:G,crypto:webcrypto,TextEncoder,Uint8Array,localStorage:{getItem:k=>storage.get(k)||null,setItem:(k,v)=>storage.set(k,String(v)),removeItem:k=>storage.delete(k)},$:(id)=>{if(!elements.has(id))elements.set(id,{dataset:{},addEventListener(){}});return elements.get(id)},GracePreferences:{get:()=>({language:'da'})},GraceVessel:{filename:'test'},GraceDmi:{localTime:x=>x},confirm:()=>true,download(){},toast(){},projectBackupSettings:()=>({example:true}),renderLastProjectBackup(){},renderBackupReminder(){},backupPayload:()=>({...payload,exportedAt:new Date().toISOString()}),persist:()=>{saved=true;return true}};

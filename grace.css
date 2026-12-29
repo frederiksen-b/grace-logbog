@@ -1657,6 +1657,7 @@ dialog{border:none;border-radius:var(--dialog-radius);padding:0;width:min(760px,
 .start-wind-overview .current-wind-value,.forecast-wind-value{font-size:1.04rem;line-height:1.35;margin-top:3px}
 .forecast-wind-value{color:var(--start-wind-forecast);font-weight:700;font-size:1.22rem}
 .start-forecast-wind p,.start-current-gust p{margin:4px 0 0}
+.start-weather-timestamp{display:block;max-width:100%;font-variant-numeric:tabular-nums}
 .start-wind-overview .current-gust-title{margin-top:0}
 .start-wind-overview #start-wind-history{padding:8px 0 0;margin:5px 0 0;border:0;border-top:1px solid #c9dde4;border-radius:0;background:transparent}
 .start-wind-overview .start-wind-distribution{margin-top:5px}
