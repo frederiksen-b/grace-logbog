@@ -1317,8 +1317,15 @@ dialog{border:none;border-radius:16px;padding:0;width:min(760px,calc(100vw - 24p
 #stats-year-note{margin:-5px 0 11px}
 #year-stats{align-items:start}
 #year-stats:not(:has(.annual-kpi-details[open])){grid-auto-rows:1fr;align-items:stretch}
-#year-stats .stat{position:relative;min-width:0}
+#year-stats .stat{position:relative;min-width:0;display:flex;flex-direction:column}
 #year-stats .stat .label{margin-inline-end:25px}
+#year-stats:not(:has(.annual-kpi-details[open])) .annual-stat-chart{margin-top:auto}
+#year-stats .annual-stat-heading{min-width:0}
+@supports(grid-template-rows:subgrid){
+ #year-stats,#year-stats:not(:has(.annual-kpi-details[open])){grid-auto-rows:auto;align-items:stretch}
+ #year-stats>.stat{display:grid;grid-row:span 3;grid-template-rows:subgrid;row-gap:0;align-items:start}
+ #year-stats:not(:has(.annual-kpi-details[open])) .annual-stat-chart{margin-top:8px}
+}
 .annual-stat-chart{margin:8px 0 0;padding-top:7px;border-top:1px solid var(--line);min-width:0}
 .annual-stat-bars{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:2px;min-width:0}
 .annual-stat-bars>button{display:grid;grid-template-rows:36px 15px;gap:3px;min-width:0;padding:0;border:0;border-radius:4px;background:transparent;color:var(--muted);font:inherit;cursor:pointer;text-align:center}

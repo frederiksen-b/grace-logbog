@@ -209,6 +209,21 @@ const eventually=async (fn,msg,timeout=20000)=>{
   await evaluate(`(()=>{document.querySelector('nav [data-view=stats]').click();const y=document.querySelector('#stats-year');y.value='2026';y.dispatchEvent(new Event('change',{bubbles:true}));})()`);
   assert.equal(await evaluate('document.querySelector("#year-stats .stat-km").textContent'),'≈ 1.067 km','Annual distance card must also show kilometres');
   assert.equal(await evaluate('document.querySelector("#year-stats .stat-engine-share").textContent'),'49 % af samlet sejltid');
+  // Different description heights must never move monthly bar baselines.
+  const assertAnnualChartAlignment=async()=>{
+   const geometry=await evaluate(`[...document.querySelectorAll('#year-stats .annual-stat-chart')].map(chart=>({card:chart.closest('.stat').getBoundingClientRect().top,plot:chart.querySelector('.annual-stat-bar-plot').getBoundingClientRect().bottom}))`);
+   assert.equal(geometry.length,4);
+   for(const a of geometry)for(const b of geometry)if(Math.abs(a.card-b.card)<1)assert.ok(Math.abs(a.plot-b.plot)<1,'Monthly chart baselines must align within each card row: '+JSON.stringify(geometry));
+  };
+  await assertAnnualChartAlignment();
+  await evaluate(`document.querySelector('#year-stats .stat-engine-share').textContent='49 % af sammenlignelig sejltid (47/48 sejladser)';document.querySelector('#year-stats details summary').click()`);
+  await assertAnnualChartAlignment();
+  await evaluate(`document.querySelector('#year-stats details summary').click()`);
+  await call('Emulation.setDeviceMetricsOverride',{width:390,height:844,deviceScaleFactor:1,mobile:true});
+  await assertAnnualChartAlignment();
+  await call('Emulation.clearDeviceMetricsOverride');
+  console.log('PASS annual monthly chart baselines aligned with unequal text, expanded details, and mobile wrapping');
+
 
   await evaluate('document.querySelector("nav [data-view=data]").click()');
   assert.ok(await evaluate('document.querySelector("#backup-storage-warning").hidden&&!document.querySelector("#backup-risk-info").hidden&&!document.querySelector("#backup-risk-info").open'),'Confirmed unchanged fixture should hide the yellow warning and keep collapsed help');
@@ -513,6 +528,13 @@ const eventually=async (fn,msg,timeout=20000)=>{
   await evaluate(`(()=>{window.gpsWeatherCalls=0;window.stationWeatherCalls=0;window.pressureDrop=0;GraceDmi.observePressureTendency=async()=>{const at=Date.now()-1000;return {stationId:"A",stationName:"Teststation",distanceKm:5,from:{at:at-10800000,pressure:1015},to:{at,pressure:1015-window.pressureDrop}};};Object.defineProperty(navigator,'geolocation',{configurable:true,value:{getCurrentPosition(ok){window.gpsWeatherCalls++;ok({timestamp:Date.now(),coords:{latitude:55.72,longitude:11.76}});}}});const stamp=new Date(Date.now()-1000).toISOString();GraceDmi.observeCurrentWind=async()=>{window.stationWeatherCalls++;return {speed:4.7,observedAt:stamp,stationName:'Teststation',stationId:'A',distanceKm:5,direction:180,gust:{value:8.6,observedAt:new Date(Math.floor(Date.now()/3600000)*3600000).toISOString(),stationName:'Teststation',stationId:'A',distanceKm:5}};};document.querySelector('#quick-trip-btn').click();})()`);
   await eventually(()=>evaluate('!document.querySelector("#forecast-refresh").disabled && document.querySelector("#start-current-wind").textContent.includes("4,7 m/s") && document.querySelector("#start-forecast-wind").textContent.includes("6,0 m/s")'),'Live cockpit fixture did not load');
   assert.equal(await evaluate('document.querySelector("#start-current-wind .current-gust-value strong").textContent'),'8,6 m/s');
+  assert.equal(await evaluate('document.querySelectorAll("#start-current-wind .start-weather-place").length'),1,'Same station must be shown once');
+  assert.match(await evaluate('document.querySelector("#start-current-wind .start-weather-place").textContent'),/Teststation · 5,0 km væk/);
+  assert.match(await evaluate('document.querySelector("#start-forecast-wind .start-weather-place").textContent'),/ · næste 8 timer/);
+  await evaluate(`(()=>{const w=forecastState.currentWind;renderCurrentWind({...w,gust:{...w.gust,stationId:'B',stationName:'Anden station',distanceKm:8}});})()`);
+  assert.equal(await evaluate('document.querySelectorAll("#start-current-wind .start-weather-place").length'),2,'Different measurement sources must remain visible');
+  await evaluate('renderCurrentWind(forecastState.currentWind)');
+
   assert.equal(await evaluate('getComputedStyle(document.querySelector("#start-current-wind .current-gust-value strong")).fontSize'),await evaluate('getComputedStyle(document.querySelector("#start-current-wind .current-wind-value strong")).fontSize'));
 
   await evaluate('document.querySelector("#trip-save").click()');
