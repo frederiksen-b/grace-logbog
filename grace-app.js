@@ -5188,7 +5188,7 @@ function updateFuelCalc(){
 function setQuickMode(phase,e=null){
  stopDepartureForecast();forecastState.key='';forecastState.loadedAt=0;forecastState.snapshot=null;$('departure-forecast').hidden=phase!=='start';$('start-safety').hidden=phase!=='start';$('departure-forecast').open=phase==='start';$('departure-forecast-detail').open=false;
  startSafetyGen++;startSafetyAt=0;
- $('start-storm-alert').hidden=true;$('start-observed-lightning-alert').hidden=true;$('start-wind-history').hidden=true;$('start-forecast-wind').hidden=true;
+ $('start-storm-alert').hidden=true;$('start-visibility-alert').hidden=true;$('start-observed-lightning-alert').hidden=true;$('start-wind-alert').hidden=true;delete $('start-wind-alert').dataset.warningSignature;$('start-wind-history').hidden=true;$('start-forecast-wind').hidden=true;
  const grid=form.querySelector('.route-entry-grid'),arrival=grid.querySelector('.route-arrival');
  if(phase==='finish')grid.prepend(arrival);else grid.insertBefore(arrival,grid.querySelector('.route-destination'));
  quickPhase=phase;quickExpanded=false;form.dataset.quickPhase=phase;form.dataset.quickExpanded='false';$('crew').hidden=phase==='start'||!!e;
@@ -7475,7 +7475,7 @@ async function sendPhoneWindAlarm(trip,rows,title='Vindgrænse overskredet'){
   const registration=await navigator.serviceWorker.getRegistration();
   if(!registration||typeof registration.showNotification!=='function')throw Error('Notifikation ikke tilgængelig');
   if(activeQuickTrip()?.id!==trip.id)return;
-  await registration.showNotification('Grace · '+GracePreferences.t(title),{body:rows.map(row=>GracePreferences.t(row.source)+': '+GracePreferences.t(row.value,'cockpit-wind-alarm-summary')+' · '+GracePreferences.t('Grænse').toLowerCase()+' '+GracePreferences.t(row.limit)).join('\n'),icon:'./ikon-192.png',tag:'grace-wind-alert-'+trip.id});
+  await registration.showNotification('Grace · '+GracePreferences.t(title),{body:rows.map(row=>GracePreferences.t(row.source)+': '+GracePreferences.t(row.value,'cockpit-wind-alarm-summary')+' · '+GracePreferences.t('Grænse').toLowerCase()+' '+GracePreferences.t(row.limit)).join('\n'),icon:'./ikon-192.png',tag:'grace-wind-alert-'+trip.id,renotify:true});
   cockpitPhoneAlarmError='';
  }catch{cockpitPhoneAlarmError='Telefonnotifikationen kunne ikke leveres. Alarmen vises i appen.';}
  renderPhoneWindAlarm();
