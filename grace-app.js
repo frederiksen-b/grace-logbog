@@ -7491,7 +7491,7 @@ function renderCockpitWindChart(trip,now=Date.now()){
    dot.append(svg('title',{},(s.line?'Forventet: ':'Målt: ')+GraceLog.danishLocalTime(p.time)+' · '+(visibility?fmt(p.value,0)+' m':unit1(p.value,units))+(p.name?' · '+p.name:'')));chart.append(dot);
   }
   const last=valid.at(-1),label=s.label+(s.line&&last.time<now?' · prognoseperioden udløbet':'');
-  if(s.line)legendRow(label,s.color,'forecast-'+s.kind,['',s.place,'',clockLabel(s.fetchedAt),s.kind==='departure'?'Gemt ved afgang · model hver 3. time':'Model hver 3. time']);
+  if(s.line)legendRow(label,s.color,'forecast-'+s.kind,['',s.place,'',clockLabel(s.fetchedAt),s.kind==='departure'?'Gemt ved afgang':'Model hver 3. time']);
   else legendRow(label,s.color,'dot',[unit1(last.value,units),last.place||last.name,clockLabel(last.time),last.place?(clockLabel(last.fetchedAt)||'Ikke registreret'):'',last.place?(mean?'Hvert 10. minut':'Hver time'):'Ved egen måling']);
  }
  for(const limit of limits)legendRow(limit.label,limit.color,'limit',[visibility?'under '+fmt(limit.value,0)+' m':unit1(limit.value,units),'','','','Ved ændring i Indstillinger']);

@@ -513,6 +513,7 @@ const eventually=async (fn,msg,timeout=20000)=>{
   assert.ok(await evaluate('(()=>{const q=s=>[...document.querySelectorAll("#cockpit-wind-chart-svg "+s)],labels=q("[data-wind-class]"),ticks=q("[data-weather-y]");return labels.length>3&&new Set(labels.map(e=>e.dataset.windClass)).size===labels.length&&labels.every(e=>{const tick=ticks.find(t=>t.getAttribute("y")===e.getAttribute("y"));return tick&&GraceLog.windClass(Number(tick.dataset.weatherY)).label===e.textContent;})})()'),'Show Danish Beaufort names once per class alongside 1 m/s tick marks');
   assert.match(await evaluate('document.querySelector("#cockpit-wind-chart-sources").textContent'),/MåltHentetNye data/);
   assert.match(await evaluate('document.querySelector("#cockpit-wind-chart-sources").textContent'),/Model hver 3. time/i);
+  assert.equal(await evaluate(`[...document.querySelectorAll('#cockpit-wind-chart-sources .cockpit-chart-legend')].find(row=>row.querySelector('.forecast-departure')).querySelector('[data-label="Nye data"]').textContent`),'Gemt ved afgang','Saved departure forecast is not updated every three hours');
   assert.match(await evaluate('document.querySelector("#cockpit-wind-chart-sources").textContent'),/Hver time/);
   await evaluate(`(()=>{const metric=document.querySelector('#cockpit-wind-chart-metric');metric.value='wind';metric.dispatchEvent(new Event('change',{bubbles:true}));})()`);
   assert.match(await evaluate('document.querySelector("#cockpit-wind-chart-sources").textContent'),/Hvert 10. minut/);
