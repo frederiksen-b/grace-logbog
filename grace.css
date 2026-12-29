@@ -3033,3 +3033,9 @@ main summary,dialog summary{align-content:center}
 #grace-world-seasons .stage5-season-overview>.stage5-season-panel{margin-bottom:var(--space-2)}
 #grace-world-seasons .stage5-season-overview .selection{gap:var(--space-1);padding:var(--space-2)}
 #grace-world-seasons #gs-plan-area-reset[hidden]{display:none}
+
+.wind-graph-disclosures{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,16rem),1fr));gap:var(--space-2);align-items:start;min-width:0}
+.wind-graph-disclosures>details{margin:0;padding:var(--space-1) var(--space-2);border:1px solid var(--line);border-radius:var(--control-radius);background:var(--bg);min-width:0}
+.wind-graph-disclosures>details>summary{min-height:var(--control-height);align-content:center;font-size:.88rem}
+.wind-comparison-sources.wind-source-compact{padding:0;margin:0;border:0;background:transparent;gap:var(--space-1) var(--space-3);font-size:.84rem;color:var(--muted)}
+.backup-trip-fields{font-size:.88rem;color:var(--muted)}

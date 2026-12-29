@@ -170,6 +170,22 @@ if(process.argv.includes('--clock')){
  }
  console.log('PASS scoped offline navigation and query strings');
  // Real backup functions, with a fake DOM and fake local storage.
+ {
+ // The JSON journal records exactly which fields changed, without duplicating private values.
+ const journalCtx={crypto:webcrypto,TextEncoder,backupChangeAreas:{},entries:[],pendingTripDeletions:new Map(),standaloneNotes:[],refuels:[],boatSpecs:[],crewNames:[],backupTripLabel:()=> 'Testsejlads'};
+ vm.createContext(journalCtx);
+ vm.runInContext(block('function cleanBackupFieldJournal(', 'function backupPayload(')+block('async function backupDigest(', '// Backup overview reports'),journalCtx);
+ const original={id:'a',crew:'Testperson',notes:'Tidligere notat',engineHours:1,meterStartMode:'manual',updatedAt:'2026-01-01T10:00:00Z'},current={...original,crew:'To testpersoner',engineHours:2,updatedAt:'2026-01-02T10:00:00Z'},baseJournal={lastExportAt:'2026-01-01T10:00:00Z',lastConfirmedAt:'2026-01-01T10:00:00Z',tripChanges:[],tripFieldChanges:[],deletedTripLabels:[],otherGroups:[],otherChanges:0,changes:0};
+ const track=async(before,after,meta)=>JSON.parse(JSON.stringify(await journalCtx.trackBackupChanges({entries:[before]},{entries:[after]},meta,true)));
+ const tracked=await track(original,current,baseJournal);
+ assert.deepEqual(tracked.tripFieldChanges[0][1].fields.map(v=>v[0]),['crew','engineHours']);assert.equal(tracked.tripFieldChanges[0][1].complete,true);assert.ok(tracked.tripFieldChanges[0][1].fields.every(v=>/^[a-f0-9]{64}$/.test(v[1])));assert.equal(tracked.changes,1);
+ const restored=await track(current,{...current,crew:original.crew},tracked);assert.deepEqual(restored.tripFieldChanges[0][1].fields.map(v=>v[0]),['engineHours']);
+ const fullyRestored=await track({...current,crew:original.crew},original,restored);assert.equal(fullyRestored.changes,0);assert.deepEqual(fullyRestored.tripFieldChanges,[]);
+ const legacy=await track(original,current,{...baseJournal,tripChanges:[['a','saved']],changes:1});assert.equal(legacy.tripFieldChanges[0][1].complete,false);assert.equal((await track(current,original,legacy)).changes,1);
+ assert.equal(JSON.parse(JSON.stringify(journalCtx.cleanBackupMeta(tracked))).tripFieldChanges[0][1].fields.length,2);
+ assert.equal((await track(original,{...original,updatedAt:current.updatedAt,fuelRemaining:12},baseJournal)).changes,0);
+ console.log('PASS JSON backup field journal: exact names, no original user values stored, rollback of reverted changes, legacy uncertainty and derived value exclusion');
+ }
  const storage=new Map(),elements=new Map([['app-version',{textContent:'3.7.1'}]]);let payload={entries:[{id:'sample'}],backupMeta:{changes:3},exportedAt:''},saved=false;
  const mock={GraceLog:G,crypto:webcrypto,TextEncoder,Uint8Array,localStorage:{getItem:k=>storage.get(k)||null,setItem:(k,v)=>storage.set(k,String(v)),removeItem:k=>storage.delete(k)},$:(id)=>{if(!elements.has(id))elements.set(id,{dataset:{},addEventListener(){}});return elements.get(id)},GracePreferences:{get:()=>({language:'da'})},GraceVessel:{filename:'test'},GraceDmi:{localTime:x=>x},confirm:()=>true,download(){},toast(){},projectBackupSettings:()=>({example:true}),renderLastProjectBackup(){},renderBackupReminder(){},backupPayload:()=>({...payload,exportedAt:new Date().toISOString()}),persist:()=>{saved=true;return true}};
  vm.createContext(mock);
