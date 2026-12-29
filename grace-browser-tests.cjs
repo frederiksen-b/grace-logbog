@@ -724,7 +724,7 @@ const eventually=async (fn,msg,timeout=20000)=>{
     };
   };
   const boundaryTrip=fixture('chart-c','2026-08-14',7.4,5.5);
-  boundaryTrip.depart='2026-08-14T09:30';boundaryTrip.arrive='2026-08-14T12:30';boundaryTrip.windHistory.depart=boundaryTrip.depart;boundaryTrip.windHistory.arrive=boundaryTrip.arrive;
+  boundaryTrip.depart='2026-08-14T09:30';boundaryTrip.arrive='2026-08-14T12:30';boundaryTrip.windHistory.depart=boundaryTrip.depart;boundaryTrip.windHistory.arrive=boundaryTrip.arrive;boundaryTrip.departureForecast.capturedAt=Date.parse('2026-08-14T07:29:00Z');
   boundaryTrip.windHistory.points.unshift({from:'2026-08-14T07:00:00Z',to:'2026-08-14T08:00:00Z',mean:5,peak:6,gust:10});boundaryTrip.windHistory.points.push({from:'2026-08-14T10:00:00Z',to:'2026-08-14T11:00:00Z',mean:5,peak:6,gust:21});
   const drillSeed={...qualitySeed,portChanges:[{id:'custom-gps-test',name:'GPS-position · 55° 27,000′ N 11° 36,000′ Ø',area:'',aliases:[],lat:55.45,lon:11.6,deleted:false}],entries:[fixture('chart-a','2026-07-12',3.2,5.1),fixture('chart-b','2026-07-13',3.7,7.2),{...boundaryTrip,ownWindSample:4.2,ownWindUnit:'ms',ownWindAt:'2026-08-14T11:00',gust:7}]};
   const drillScript=await call('Page.addScriptToEvaluateOnNewDocument',{source:'if(location.search==="?wind-drilldown=1")localStorage.setItem("Grace.Companion.Logbog.v1",'+JSON.stringify(JSON.stringify(drillSeed))+')'});
