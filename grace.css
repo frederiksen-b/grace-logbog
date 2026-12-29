@@ -1875,7 +1875,7 @@ button.forecast-reference::before{width:18px;height:0;border-top:2px dashed var(
 .start-wind-plot button.start-wind-bin:hover{filter:brightness(1.16)}
 .start-wind-plot button.start-wind-bin:focus-visible{outline-offset:1px;z-index:2}
 /* Exact m/s labels in both the departure and annual wind histograms. */
-.start-wind-distribution{max-width:100%;overflow-x:auto;overscroll-behavior-inline:contain}
+.start-wind-distribution{max-width:100%;overflow-x:auto;overflow-y:hidden;padding-block:4px 10px;overscroll-behavior-inline:contain}
 .start-wind-axis-title{display:flex;justify-content:space-between;align-items:baseline;gap:4px 12px;flex-wrap:wrap}
 .start-wind-axis-grid{min-width:calc(var(--wind-min-plot-width,0px) + 2em + 5px);grid-template-rows:var(--wind-plot-height,108px) 23px auto auto}
 .start-wind-bin-value{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:space-evenly;align-items:center;text-align:center;pointer-events:none;color:var(--start-wind-number);font-size:.72rem;font-weight:700;line-height:1;font-variant-numeric:tabular-nums;white-space:nowrap;padding-block:2px}

@@ -368,6 +368,29 @@ const GraceLog = (() => {
     const valid=future.filter(r=>Number.isFinite(r.weather)),storms=valid.filter(r=>[95,96,99].includes(r.weather));
     return {limit:null,coverage:valid.length,storms,active:storms.length>0,complete:valid.length===8&&future.length===8};
   }
+  const pressureAlertLimit=3.6;
+  function pressurePairStatus(from,to){
+    const valid=r=>r&&Number.isFinite(r.at)&&Number.isFinite(r.pressure)&&r.pressure>=800&&r.pressure<=1100;
+    if(!valid(from)||!valid(to)||to.at-from.at!==10800000)return {limit:pressureAlertLimit,active:false,complete:false};
+    const drop=Math.round((from.pressure-to.pressure)*10)/10;
+    return {limit:pressureAlertLimit,active:drop>=pressureAlertLimit,complete:true,drop,from,to,severe:drop>6};
+  }
+  function pressureForecastStatus(rows,now=Date.now()){
+    const hours=(rows??[]).filter(r=>r.at>=now&&r.at<=now+8*3600000).sort((a,b)=>a.at-b.at);
+    const valid=new Map(hours.map(r=>[r.at,r]));
+    const pairs=hours.map(r=>pressurePairStatus(r,valid.get(r.at+10800000))).filter(r=>r.complete);
+    const best=pairs.reduce((a,b)=>!a||b.drop>a.drop?b:a,null);
+    return {...(best??{limit:pressureAlertLimit,active:false}),complete:hours.length===8&&valid.size===8&&pairs.length===5&&hours.every((r,i)=>i===0||r.at-hours[i-1].at===3600000)};
+  }
+  function pressureMeasuredStatus(data,now=Date.now()){
+    if(!data||now-data.to?.at>3600000||now-data.to?.at<0||!data.stationId)return {limit:pressureAlertLimit,active:false,complete:false};
+    return pressurePairStatus(data.from,data.to);
+  }
+  function advancePressureAlert(previous,status){
+    if(!status.active&&!status.complete)return {state:previous??null,triggered:false};
+    const triggered=status.active&&(!previous?.above||status.severe&&!previous.severe);
+    return {state:{above:status.active,severe:!!status.severe},triggered};
+  }
   function validWindAlertLimit(v){return Number.isFinite(v)&&v>=0&&v<=100;}
   function windAlertStatus(actual,rows,settings,now=Date.now()){
     const measuredLimit=settings?.windAlertMeasured??windAlertDefaults.measured,forecastLimit=settings?.windAlertForecast??windAlertDefaults.forecast;
@@ -415,6 +438,14 @@ const GraceLog = (() => {
     const a=windAlertStatus(actual,[],settings,now);
     if(a.measured!==null)readings.push({source:'measured',value:a.measured,limit:a.measuredLimit,at:Date.parse(actual.observedAt),place:actual.stationName});
     return readings;
+  }
+  // Acknowledging an already displayed departure warning starts the active
+  // alarm latch at the acknowledged threshold, not at an imaginary normal state.
+  function acknowledgedDepartureWind(a){
+    const states={};
+    if(a?.forecastExceeded){states.departure={above:true,limit:a.forecastLimit};states.forecast={above:true,limit:a.forecastLimit};}
+    if(a?.measuredExceeded)states.measured={above:true,limit:a.measuredLimit};
+    return states;
   }
   function advanceUnderwayWindAlert(previous,readings){
     const states={...previous},triggered=[];
@@ -655,6 +686,7 @@ const GraceLog = (() => {
       if(!r||r.at!==first+i*3600000)throw Error('Ugyldigt tidspunkt for vejrudsigten.');
       const row={at:r.at};
       for(const [k,[lo,hi]] of Object.entries(ranges)){const v=r[k];if(v!==null&&(!Number.isFinite(v)||v<lo||v>hi))throw Error('Ugyldig værdi i vejrudsigten.');row[k]=v;}
+      if(r.pressure!==undefined&&r.pressure!==null){const v=r.pressure;if(!Number.isFinite(v)||v<800||v>1100)throw Error('Ugyldigt lufttryk i vejrudsigten.');row.pressure=v;}
       if(r.visibility!==undefined){const v=r.visibility;if(v!==null&&(!Number.isFinite(v)||v<0||v>1000000))throw Error('Ugyldig sigtbarhed i vejrudsigten.');row.visibility=v;}
       return row;
     });
@@ -1025,5 +1057,5 @@ const GraceLog = (() => {
   }
   csvColumns.push(['Steder undervejs','routePointsText'],['Højeste loggede bådfart (kn)','topBoatSpeed'],['Egne målinger (alle felter)','allManualMeasurements']);
   function csv(list){return '\uFEFF'+[csvColumns.map(c=>csvCell(c[0])).join(';'),...list.map(e=>csvColumns.map(c=>csvCell(csvValue(e,c[1]))).join(';'))].join('\r\n');}
-  return {fields,textFields,numFields,clean,topBoatSpeed,manualRows,projectManualRows,cleanManualRows,measurementRecords,withoutMeasurement,cleanRoutePoints,cleanDepartureChecks,departureCheckKeys,cleanRefuels,refuelLedger,cleanDepartureForecast,kpiCatalog,validKpiPreferences,kpiLabel,windAlertDefaults,validWindAlertLimit,windAlertStatus,visibilityAlertDefault,validVisibilityAlertLimit,forecastHasFog,visibilityAlertStatus,advanceVisibilityAlert,thunderAlertStatus,cleanUnderwayDmiWind,addUnderwayDmiWind,cleanUnderwayDmiGust,addUnderwayDmiGust,underwayWindAlertReadings,advanceUnderwayWindAlert,forecastComparison,comparableForecast,forecastAccuracy,periodWindObservations,periodForecastMetric,sameSingleHourlyMean,forecastRankingRows,forecastSortMetric,forecastSortSpec,archiveRunAt,archiveForecastCutoff,archiveForecastCycle,cleanWindHistory,windHistoryBounds,fullTripHourBounds,isFullTripHour,tripHistoryPoints,windHistoryMax,tripMeanWind,ownWindMs,observationMs,ownWindObservations,maximumObservation,cleanWindObservation,plottedObservations,danishUtc,danishUtcChoices,danishLocalTime,fullEndBalance,tripFuelBalance,fuelCalibration,tripQuality,decode,backup,merge,aggregate,filterTrips,logDateSearch,tripSortValue,csv,localDateValid,elapsedHours,cleanRoster,cleanStandaloneNotes,cleanHarbourPosition,nameKey,calculatedFuel,tankBalance,windClass,latestMeterTrip,latestFuelTrip,latestSavedTrip,chronological,previousTrip,fuelCarry,inferCarry,recalculate};
+  return {fields,textFields,numFields,clean,topBoatSpeed,manualRows,projectManualRows,cleanManualRows,measurementRecords,withoutMeasurement,cleanRoutePoints,cleanDepartureChecks,departureCheckKeys,cleanRefuels,refuelLedger,cleanDepartureForecast,kpiCatalog,validKpiPreferences,kpiLabel,windAlertDefaults,pressureAlertLimit,pressureForecastStatus,pressureMeasuredStatus,advancePressureAlert,validWindAlertLimit,windAlertStatus,visibilityAlertDefault,validVisibilityAlertLimit,forecastHasFog,visibilityAlertStatus,advanceVisibilityAlert,thunderAlertStatus,cleanUnderwayDmiWind,addUnderwayDmiWind,cleanUnderwayDmiGust,addUnderwayDmiGust,underwayWindAlertReadings,acknowledgedDepartureWind,advanceUnderwayWindAlert,forecastComparison,comparableForecast,forecastAccuracy,periodWindObservations,periodForecastMetric,sameSingleHourlyMean,forecastRankingRows,forecastSortMetric,forecastSortSpec,archiveRunAt,archiveForecastCutoff,archiveForecastCycle,cleanWindHistory,windHistoryBounds,fullTripHourBounds,isFullTripHour,tripHistoryPoints,windHistoryMax,tripMeanWind,ownWindMs,observationMs,ownWindObservations,maximumObservation,cleanWindObservation,plottedObservations,danishUtc,danishUtcChoices,danishLocalTime,fullEndBalance,tripFuelBalance,fuelCalibration,tripQuality,decode,backup,merge,aggregate,filterTrips,logDateSearch,tripSortValue,csv,localDateValid,elapsedHours,cleanRoster,cleanStandaloneNotes,cleanHarbourPosition,nameKey,calculatedFuel,tankBalance,windClass,latestMeterTrip,latestFuelTrip,latestSavedTrip,chronological,previousTrip,fuelCarry,inferCarry,recalculate};
 })();
