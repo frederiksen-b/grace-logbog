@@ -522,12 +522,8 @@ const eventually=async (fn,msg,timeout=20000)=>{
 
   await eventually(()=>evaluate('window.gpsWeatherCalls>=1 && window.stationWeatherCalls>=2 && !document.querySelector("#cockpit-weather-now").disabled'),'Automatic local weather lookup did not complete');
   assert.ok(await evaluate(`(()=>{const cells=[...document.querySelectorAll('#cockpit-wind-chart-sources [data-label=Målt]:not([data-empty]),#cockpit-wind-chart-sources [data-label=Hentet]:not([data-empty])')].filter(e=>e.title);return cells.length>=2&&cells.every(e=>/^\\d{2}[.:]\\d{2}$/.test(e.textContent)&&e.title.includes(','));})()`),'Measured and retrieved times show only the clock, with the full timestamp available');
-  for(const mode of ['exceeded','clear']){
-   const absent=await evaluate(`(()=>{const trip={...activeQuickTrip(),originalDepartureForecast:null,departureForecast:null};checkCockpitWindAlarm(trip,null,null,Date.now(),${JSON.stringify(mode)});const host=document.querySelector('#cockpit-wind-alarm-rows'),summary=document.querySelector('#cockpit-wind-alarm-summary');const result={status:host.dataset.alertStatus,rows:[...host.querySelectorAll('tbody tr')].map(row=>[...row.cells].map(cell=>cell.textContent)),summary:summary.textContent};document.querySelector('#cockpit-wind-alarm-dismiss').click();return result;})()`);
-   assert.equal(absent.status,'unknown');assert.equal(absent.rows.length,4);assert.ok(absent.rows.every(row=>row.length===3&&row[0]&&row[1]&&row[2]));assert.match(absent.rows[0][1],/Middelvind/);assert.match(absent.rows[1][1],/10-minutters middelvind/);assert.match(absent.rows[2][1],/Sigtbarhed/);assert.match(absent.rows[3][1],/Torden/);assert.match(absent.summary,/Manglende data er ikke en godkendelse/);
-  }
   const beforeReturn=await evaluate('window.gpsWeatherCalls');
-  await evaluate("navigate('log');navigate('sailing')");
+  await evaluate(`document.querySelector('nav [data-view=log]').click();document.querySelector('nav [data-view=sailing]').click();`);
   await eventually(()=>evaluate('window.gpsWeatherCalls>'+beforeReturn+' && !document.querySelector("#cockpit-weather-now").disabled'),'Returning to active voyage must refresh immediately');
   const beforeVisibility=await evaluate('window.gpsWeatherCalls');
   await evaluate(`(()=>{Object.defineProperty(document,'visibilityState',{configurable:true,value:'hidden'});document.dispatchEvent(new Event('visibilitychange'));delete document.visibilityState;document.dispatchEvent(new Event('visibilitychange'));})()`);
@@ -553,13 +549,17 @@ const eventually=async (fn,msg,timeout=20000)=>{
   await evaluate('document.querySelector("#cockpit-weather-auto").click()');
   assert.match(await evaluate('document.querySelector("#cockpit-weather-auto-status").textContent'),/sat på pause/);
   const pausedCalls=await evaluate('window.gpsWeatherCalls');
-  await evaluate("navigate('log');navigate('sailing')");
+  await evaluate(`document.querySelector('nav [data-view=log]').click();document.querySelector('nav [data-view=sailing]').click();`);
   assert.equal(await evaluate('window.gpsWeatherCalls'),pausedCalls,'Returning must respect disabled automatic GPS/weather');
 
   await evaluate(`(()=>{window.originalWeatherLookup=GraceDmi.observeCurrentWind;window.originalWeatherFetch=window.fetch;GraceDmi.observeCurrentWind=async()=>{throw Error('DMI unavailable');};window.fetch=async (input,init)=>String(input).startsWith('https://api.open-meteo.com/v1/forecast?')?new Response('{}',{status:500}):window.originalWeatherFetch(input,init);document.querySelector('#cockpit-weather-now').click();})()`);
   await eventually(()=>evaluate('!document.querySelector("#cockpit-weather-now").disabled && document.querySelector("#cockpit-weather-auto-status").textContent.includes("Vejrudsigt kunne ikke opdateres")'),'Failed manual weather lookup not reported');
   assert.equal(await evaluate('JSON.parse(localStorage.getItem("Grace.Companion.CockpitWeatherLastSuccess.v1")).at'),weatherStamp.stored.at);
   assert.equal(await evaluate('document.querySelector("#cockpit-weather-last-update").textContent'),weatherStamp.text);
+  await evaluate('document.querySelector("#cockpit-alarm-test").click()');
+  await eventually(()=>evaluate('document.querySelector("#cockpit-wind-alarm-dialog").open && !document.querySelector("#cockpit-weather-now").disabled'),'Missing weather dialog must open');
+  const absent=await evaluate(`(()=>{const host=document.querySelector('#cockpit-wind-alarm-rows'),summary=document.querySelector('#cockpit-wind-alarm-summary');const result={status:host.dataset.alertStatus,rows:[...host.querySelectorAll('tbody tr')].map(row=>[...row.cells].map(cell=>cell.textContent)),summary:summary.textContent};document.querySelector('#cockpit-wind-alarm-dismiss').click();return result;})()`);
+  assert.equal(absent.status,'unknown');assert.equal(absent.rows.length,4);assert.ok(absent.rows.every(row=>row.length===3&&row[0]&&row[1]&&row[2]));assert.match(absent.rows[0][1],/Middelvind/);assert.match(absent.rows[1][1],/10-minutters middelvind/);assert.match(absent.rows[2][1],/Sigtbarhed/);assert.match(absent.rows[3][1],/Torden/);assert.match(absent.summary,/Manglende data er ikke en godkendelse/);
   await evaluate('GraceDmi.observeCurrentWind=window.originalWeatherLookup;window.fetch=window.originalWeatherFetch');
   assert.equal(await evaluate('document.querySelectorAll("#cockpit-wind-chart-svg circle[data-weather-kind=measurement]").length'),1);
   await evaluate(`(()=>{
