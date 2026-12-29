@@ -880,8 +880,12 @@ const eventually=async (fn,msg,timeout=20000)=>{
   await eventually(()=>evaluate(`!document.querySelector('#port-stations-wind-label').hidden && !document.querySelector('#port-stations-status').textContent.includes('Opdaterer fra DMI')`),'Station filter did not appear');
   const stationCount=()=>evaluate('parseInt(document.querySelector("#port-stations-status").textContent,10)');
   const stationSearch=async text=>evaluate(`(()=>{const q=document.querySelector('#port-search');q.value=${JSON.stringify(text)};q.dispatchEvent(new Event('input',{bubbles:true}));return {count:parseInt(document.querySelector('#port-list-count').textContent,10),text:document.querySelector('#port-list').textContent};})()`);
+  assert.ok(await evaluate('!document.querySelector("#port-stations-history").checked'),'Historical stations must be disabled initially');
+  const activePositions=await stationCount();
+  assert.ok(activePositions>0);
+  await evaluate('document.querySelector("#port-stations-history").click()');
   const allPositions=await stationCount();
-  assert.ok(allPositions>1000);
+  assert.ok(allPositions>1000&&allPositions>activePositions);
   assert.match((await stationSearch('Holbæk Havn I')).text,/Holbæk Havn I/);
   await stationSearch('');
   await evaluate('document.querySelector("#port-stations-wind").click()');
