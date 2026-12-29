@@ -21,6 +21,13 @@ if(process.argv.includes('--clock')){
  for(const m of h.matchAll(/<script(?: [^>]*)?>([\s\S]*?)<\/script>/g))if(m[1].trim())new vm.Script(m[1]);
  for(const m of h.matchAll(/<script[^>]+src="\.\/([^"?]+\.js)\?v=[^"]+"/g))new vm.Script(read(m[1]),{filename:m[1]});
  console.log('PASS syntax of all classic scripts');
+ const motorShare=G.aggregate([{engineHours:2,underway:4},{engineHours:0,underway:6},{engineHours:null,underway:20},{engineHours:3,underway:null}]);
+ assert.equal(motorShare.engineShare,20);assert.equal(motorShare.engineShareCount,2);
+ assert.equal(G.aggregate([{engineHours:0,underway:5}]).engineShare,0);
+ assert.equal(G.aggregate([{engineHours:2,underway:0}]).engineShare,null);
+ assert.equal(G.aggregate([{engineHours:2,underway:1}]).engineShare,200);
+ console.log('PASS weighted engine-time share, known zero and missing time handling');
+
  // SW navigation with version query strings, but never arbitrary requests.
  const handlers={},scope='https://example.test/grace-logbog/',cache='cached document',fetches=[];
  const sw={URL,Request,Response,caches:{open:async()=>({match:async q=>{fetches.push(q);return cache;}})},self:{registration:{scope},addEventListener:(name,fn)=>handlers[name]=fn},fetch:()=>{throw Error('Unexpected network request');}};
@@ -196,7 +203,7 @@ if(process.argv.includes('--clock')){
  assert.equal(bias(NaN),'–');
  // The unchanged sync consumer's historical module URL resolves to the current offline asset.
  let dependencyResult;handlers.fetch({request:{method:'GET',mode:'cors',url:scope+'grace-register-sync.mjs?v=20261228-100'},respondWith:p=>dependencyResult=p});
- assert.equal(await dependencyResult,cache);assert.match(fetches.at(-1),/grace-register-sync\.mjs\?v=20261229-012/);
+ assert.equal(await dependencyResult,cache);assert.match(fetches.at(-1),/grace-register-sync\.mjs\?v=20261229-013/);
  console.log('PASS consistent forecast deviation wording and retained register-module offline dependency');
  // Use identical historical records for chart counts and voyage drill-down.
  const histogramContext={GraceLog:G};vm.createContext(histogramContext);

@@ -630,6 +630,13 @@ function showStats(container,a,list=null,year=''){
   stat(term('fuelAdded'),a.fuelAddedCount?fixed1(a.fuelAdded):'–','l',sejladsCount(a.fuelAddedCount)+' med tankoplysninger')
  ];
  if(a.distanceCount)cards[1].querySelector('.description').before(el('div','description stat-km','≈ '+fmt(a.distance*1.852,0)+' km'));
+ if(a.engineShare!==null&&Number.isFinite(a.engineShare)){
+  const complete=a.engineShareCount===a.count;
+  const share=el('div','description stat-engine-share',fmt(a.engineShare,0)+' % af '+(complete?'samlet sejltid':'sammenlignelig sejltid ('+a.engineShareCount+'/'+a.count+' sejladser)'));
+  share.title='Motortimer divideret med registreret tid undervejs for sejladser med begge tider. Tid undervejs kan omfatte ophold.';
+  cards[3].querySelector('.description').before(share);
+ }
+
  if(list){
   const open=container.dataset.kpiYear===year
    ?new Map([...container.querySelectorAll('details[open]')].map(details=>[details.dataset.metric,details.dataset.month]))

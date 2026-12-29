@@ -198,15 +198,17 @@ const eventually=async (fn,msg,timeout=20000)=>{
   await evaluate('document.querySelector("nav [data-view=log]").click()');
   console.log('PASS language switching, unchanged import mode, night display and real GPX parsing');
   // Quality audit on synthetic records only. No private data or remote APIs.
-  const qualitySeed={type:'grace-logbook',version:1,exportedAt:'2026-03-01T10:00:00Z',backupMeta:{lastExportAt:'2026-03-01T10:00:00Z',lastConfirmedAt:'2026-03-01T10:00:00Z',tripChanges:[],deletedTripLabels:[],otherGroups:[],otherChanges:0,changes:0},crewNames:['Testperson','Vind'],entries:Array.from({length:48},(_,i)=>{const d=new Date(Date.UTC(2026,0,i+1)).toISOString().slice(0,10);return {id:'quality-'+i,from:'Holbæk Marina',to:'Roskilde Marina',depart:d+'T10:00',arrive:d+'T12:00',underway:2,distance:12,crew:'Testperson',notes:'Vind',createdAt:d+'T12:00:00Z',updatedAt:d+'T12:00:00Z'};})};
+  const qualitySeed={type:'grace-logbook',version:1,exportedAt:'2026-03-01T10:00:00Z',backupMeta:{lastExportAt:'2026-03-01T10:00:00Z',lastConfirmedAt:'2026-03-01T10:00:00Z',tripChanges:[],deletedTripLabels:[],otherGroups:[],otherChanges:0,changes:0},crewNames:['Testperson','Vind'],entries:Array.from({length:48},(_,i)=>{const d=new Date(Date.UTC(2026,0,i+1)).toISOString().slice(0,10);return {id:'quality-'+i,from:'Holbæk Marina',to:'Roskilde Marina',depart:d+'T10:00',arrive:d+'T12:00',underway:2,engineHours:i===0?0:1,distance:12,crew:'Testperson',notes:'Vind',createdAt:d+'T12:00:00Z',updatedAt:d+'T12:00:00Z'};})};
   // localhost is a different origin from 127.0.0.1, so this fixture cannot affect the ordinary test profile.
   const auditSeed=await call('Page.addScriptToEvaluateOnNewDocument',{source:'if(location.search==="?quality-smoke=1")localStorage.setItem("Grace.Companion.Logbog.v1",'+JSON.stringify(JSON.stringify(qualitySeed))+')'});
   await call('Page.navigate',{url:'http://localhost:'+server.address().port+'/?quality-smoke=1'});
   await eventually(()=>evaluate('document.readyState==="complete" && location.search==="?quality-smoke=1" && !document.querySelector("#app-shell").inert && document.querySelectorAll("#trip-rows>tr").length===48'),'Quality fixture failed to initialize');
   await call('Page.removeScriptToEvaluateOnNewDocument',{identifier:auditSeed.identifier});
   assert.equal(await evaluate('document.querySelector("#log-stats .stat-km").textContent'),'≈ 1.067 km','Convert the unrounded distance sum to kilometres');
+  assert.equal(await evaluate('document.querySelector("#log-stats .stat-engine-share").textContent'),'49 % af samlet sejltid');
   await evaluate(`(()=>{document.querySelector('nav [data-view=stats]').click();const y=document.querySelector('#stats-year');y.value='2026';y.dispatchEvent(new Event('change',{bubbles:true}));})()`);
   assert.equal(await evaluate('document.querySelector("#year-stats .stat-km").textContent'),'≈ 1.067 km','Annual distance card must also show kilometres');
+  assert.equal(await evaluate('document.querySelector("#year-stats .stat-engine-share").textContent'),'49 % af samlet sejltid');
 
   await evaluate('document.querySelector("nav [data-view=data]").click()');
   assert.ok(await evaluate('document.querySelector("#backup-storage-warning").hidden&&!document.querySelector("#backup-risk-info").hidden&&!document.querySelector("#backup-risk-info").open'),'Confirmed unchanged fixture should hide the yellow warning and keep collapsed help');

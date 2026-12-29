@@ -866,6 +866,11 @@ const GraceLog = (() => {
   function aggregate(list){
     const values={count:list.length};
     for(const key of ['distance','underway','engineHours','fuelUsed','fuelAdded']){const present=list.filter(x=>x[key]!==null&&x[key]!==undefined);values[key]=present.reduce((sum,e)=>sum+e[key],0);values[key+'Count']=present.length;}
+    // Match engine and underway time on the same voyages, including known
+    // zero engine hours. Missing readings must not be interpreted as zero.
+    const engineTrips=list.filter(x=>Number.isFinite(x.engineHours)&&x.engineHours>=0&&Number.isFinite(x.underway)&&x.underway>=0);
+    const engineTime=engineTrips.reduce((sum,e)=>sum+e.engineHours,0),sailingTime=engineTrips.reduce((sum,e)=>sum+e.underway,0);
+    values.engineShare=sailingTime>0?100*engineTime/sailingTime:null;values.engineShareCount=engineTrips.length;
     const matched=list.filter(x=>x.fuelUsed!==null&&x.engineHours!==null&&x.engineHours>0);
     const totalFuel=matched.reduce((s,e)=>s+e.fuelUsed,0),totalEngine=matched.reduce((s,e)=>s+e.engineHours,0);
     values.fuelRate=totalEngine>0?totalFuel/totalEngine:null;values.fuelRateCount=matched.length;
