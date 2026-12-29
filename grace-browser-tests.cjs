@@ -204,6 +204,10 @@ const eventually=async (fn,msg,timeout=20000)=>{
   await call('Page.navigate',{url:'http://localhost:'+server.address().port+'/?quality-smoke=1'});
   await eventually(()=>evaluate('document.readyState==="complete" && location.search==="?quality-smoke=1" && !document.querySelector("#app-shell").inert && document.querySelectorAll("#trip-rows>tr").length===48'),'Quality fixture failed to initialize');
   await call('Page.removeScriptToEvaluateOnNewDocument',{identifier:auditSeed.identifier});
+  assert.equal(await evaluate('document.querySelector("#log-stats .stat-km").textContent'),'≈ 1.067 km','Convert the unrounded distance sum to kilometres');
+  await evaluate(`(()=>{document.querySelector('nav [data-view=stats]').click();const y=document.querySelector('#stats-year');y.value='2026';y.dispatchEvent(new Event('change',{bubbles:true}));})()`);
+  assert.equal(await evaluate('document.querySelector("#year-stats .stat-km").textContent'),'≈ 1.067 km','Annual distance card must also show kilometres');
+
   await evaluate('document.querySelector("nav [data-view=data]").click()');
   assert.ok(await evaluate('document.querySelector("#backup-storage-warning").hidden&&!document.querySelector("#backup-risk-info").hidden&&!document.querySelector("#backup-risk-info").open'),'Confirmed unchanged fixture should hide the yellow warning and keep collapsed help');
   const quality=await evaluate(`(async()=>{
