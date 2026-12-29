@@ -537,6 +537,17 @@ const eventually=async (fn,msg,timeout=20000)=>{
   await call('Emulation.setDeviceMetricsOverride',{width:1440,height:900,deviceScaleFactor:1,mobile:false});
   await evaluate(`(()=>{const metric=document.querySelector('#cockpit-wind-chart-metric');metric.value='gust';metric.dispatchEvent(new Event('change',{bubbles:true}));})()`);
   console.log('PASS responsive weather source list on tablet portrait, landscape and phone');
+  // The graph and ongoing weather updates remain accessible while the source table is folded.
+  const sourceDetailsHeight=await evaluate('document.querySelector("#cockpit-chart-sources-details").getBoundingClientRect().height');
+  await evaluate('document.querySelector("#cockpit-chart-sources-details summary").click()');
+  assert.ok(await evaluate('!document.querySelector("#cockpit-chart-sources-details").open&&document.querySelector("#cockpit-chart-sources-details").getBoundingClientRect().height<'+sourceDetailsHeight+'&&document.querySelector("#cockpit-wind-chart-svg").getBoundingClientRect().height>0'));
+  await evaluate(`(()=>{const metric=document.querySelector('#cockpit-wind-chart-metric');metric.value='wind';metric.dispatchEvent(new Event('change',{bubbles:true}));})()`);
+  assert.ok(await evaluate('!document.querySelector("#cockpit-chart-sources-details").open&&document.querySelector("#cockpit-wind-chart-sources").textContent.includes("10 min middelvind")'));
+  await evaluate('document.querySelector("#cockpit-chart-sources-details summary").click()');
+  assert.ok(await evaluate('document.querySelector("#cockpit-chart-sources-details").open'));
+  await evaluate(`(()=>{const metric=document.querySelector('#cockpit-wind-chart-metric');metric.value='gust';metric.dispatchEvent(new Event('change',{bubbles:true}));})()`);
+  console.log('PASS collapsible weather source table keeps graph visible and preserves collapse through data redraw');
+
   const beforeReturn=await evaluate('window.gpsWeatherCalls');
   await evaluate(`document.querySelector('nav [data-view=log]').click();document.querySelector('nav [data-view=sailing]').click();`);
   await eventually(()=>evaluate('window.gpsWeatherCalls>'+beforeReturn+' && !document.querySelector("#cockpit-weather-now").disabled'),'Returning to active voyage must refresh immediately');

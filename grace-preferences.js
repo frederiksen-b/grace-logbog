@@ -1232,6 +1232,7 @@ Senest opdateret: –|Last updated: –
 Tjek alarmer nu|Check alerts now
 Vis inden for grænserne|Show within limits
 Aktivér telefonnotifikationer|Enable phone notifications
+Kilder og alarmgrænser|Sources and alert limits
 Om grafen og alarmopdateringerne|About the chart and alert updates
 Opdatér for aktuel position|Refresh for current position
 Vindgrænse overskredet|Wind limit exceeded
