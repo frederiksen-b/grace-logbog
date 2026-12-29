@@ -126,14 +126,28 @@ if(process.argv.includes('--clock')){
  const exampleAt=Date.parse('2026-12-31T23:15:00Z');
  for(const place of ['Aktuel GPS-position','Holbæk Marina']){
   const row=alarmRowContext.weatherAlarmRow({key:'forecast',kind:'wind',status:'exceeded',place,at:exampleAt,value:9,limit:7});
-  assert.equal(row.source,G.windLabels.forecastMean+' · '+place);assert.ok(!row.value.includes(place));
+  assert.equal(row.source,G.windLabels.forecastMean);assert.ok(row.value.endsWith(' · '+place));assert.equal(row.value.split(place).length,2);
   assert.match(row.value,/1\. jan kl\. 00[.:]15/);assert.doesNotMatch(row.value,/202[67]/);
   assert.match(row.valueEn,/1 Jan at 00[.:]15/);
  }
- assert.equal(alarmRowContext.weatherAlarmRow({key:'forecast',kind:'wind',status:'exceeded',at:exampleAt,value:9,limit:7}).source,G.windLabels.forecastMean+' · lokalt opslag');
+ assert.equal(alarmRowContext.weatherAlarmRow({key:'forecast',kind:'wind',status:'exceeded',at:exampleAt,value:9,limit:7}).source,G.windLabels.forecastMean);
  assert.equal(alarmRowContext.weatherAlarmRow({key:'departure',kind:'wind',status:'exceeded',at:exampleAt,value:9,limit:7,place:'Holbæk Marina'}).source,G.windLabels.forecastMean+' · ved afgang');
  assert.equal(alarmRowContext.weatherAlarmRow({key:'measured',kind:'wind',status:'exceeded',at:exampleAt,value:9,limit:7,place:'Teststation'}).source,G.windLabels.current);
+ // All states and weather sources put the location exactly once in the value.
+ for(const status of ['clear','exceeded','unknown']){
+  for(const [key,kind,detail] of [['forecast','wind',null],['departure','wind',null],['visibility','visibility',{minimum:{at:exampleAt,visibility:1800}}],['thunder','thunder',{active:false,complete:true}],['pressureMeasured','pressure',{active:false,drop:1,from:{at:exampleAt-10800000,pressure:1010},to:{at:exampleAt,pressure:1009}}]]){
+   const place='Aktuel GPS-position',row=alarmRowContext.weatherAlarmRow({key,kind,status,detail,place,at:exampleAt,value:9,limit:7});
+   assert.ok(!row.source.includes(place)&&row.value.endsWith(' · '+place),key+' '+status);assert.ok(row.valueEn.endsWith(' · Current GPS position'));assert.equal(row.value.split(place).length,2);
+  }
+ }
  assert.match(vm.runInContext("alarmPeriod(Date.parse('2026-12-31T21:15:00Z'),Date.parse('2027-01-01T00:15:00Z'))",alarmRowContext),/31\. dec kl\. 22[.:]15–1\. jan kl\. 01[.:]15/);
+ const timestampEl=(tag,cls='',text='')=>({tag,cls,text,children:[],append(...children){this.children.push(...children);},get textContent(){return this.text+this.children.map(c=>typeof c==='string'?c:c.textContent).join('');}});
+ const timestampCtx={Intl,el:timestampEl,document:{createTextNode:s=>s},bilingualElement:(tag,cls,da,en)=>Object.assign(timestampEl(tag,cls,da),{en})};vm.createContext(timestampCtx);
+ vm.runInContext(block('const forecastClock=','function alarmTextNode(')+block('function startWindTimestamp(','function renderCurrentWind('),timestampCtx);
+ const stampHost=timestampEl('div');timestampCtx.startWindTimestamp(stampHost,Date.parse('2026-12-29T23:20Z'));timestampCtx.startWindTimestamp(stampHost,Date.parse('2026-12-29T23:00Z'),true);timestampCtx.startWindTimestamp(stampHost,Date.parse('2026-12-30T00:00Z'),true);
+ assert.match(stampHost.children[0].textContent,/^Målt 30\. dec kl\. 00[.:]20$/);assert.match(stampHost.children[1].textContent,/^29\. dec kl\. 23[.:]00 – 30\. dec kl\. 00[.:]00$/);assert.match(stampHost.children[2].textContent,/^30\. dec kl\. 00[.:]00 – 01[.:]00$/);assert.equal(stampHost.children[1].children.filter(c=>c.cls==='alarm-token').length,2);
+ console.log('PASS compact start weather date and time groups across midnight and same date');
+
  assert.equal(G.windLabels.peak,'DMI-måling · 10-min middelvind (maks.)');
  assert.equal(G.windLabels.forecastMean,'DMI-vejrudsigt · middelvind');
  assert.equal(G.windLabels.ownWind,'Grace · sand vindhastighed');
@@ -163,6 +177,30 @@ if(process.argv.includes('--clock')){
  }
  console.log('PASS scoped offline navigation and query strings');
  // Real backup functions, with a fake DOM and fake local storage.
+ {
+ // The JSON journal records exactly which fields changed, without duplicating private values.
+ const journalCtx={crypto:webcrypto,TextEncoder,backupChangeAreas:{},entries:[],pendingTripDeletions:new Map(),standaloneNotes:[],refuels:[],boatSpecs:[],crewNames:[],backupTripLabel:()=> 'Testsejlads'};
+ vm.createContext(journalCtx);
+ vm.runInContext(block('function cleanBackupFieldJournal(', 'function backupPayload(')+block('async function backupDigest(', '// Backup overview reports'),journalCtx);
+ const original={id:'a',crew:'Testperson',notes:'Tidligere notat',engineHours:1,meterStartMode:'manual',updatedAt:'2026-01-01T10:00:00Z'},current={...original,crew:'To testpersoner',engineHours:2,updatedAt:'2026-01-02T10:00:00Z'},baseJournal={lastExportAt:'2026-01-01T10:00:00Z',lastConfirmedAt:'2026-01-01T10:00:00Z',tripChanges:[],tripFieldChanges:[],deletedTripLabels:[],otherGroups:[],otherChanges:0,changes:0};
+ const track=async(before,after,meta)=>JSON.parse(JSON.stringify(await journalCtx.trackBackupChanges({entries:[before]},{entries:[after]},meta,true)));
+ const tracked=await track(original,current,baseJournal);
+ assert.deepEqual(tracked.tripFieldChanges[0][1].fields.map(v=>v[0]),['crew','engineHours']);assert.equal(tracked.tripFieldChanges[0][1].complete,true);assert.ok(tracked.tripFieldChanges[0][1].fields.every(v=>/^[a-f0-9]{64}$/.test(v[1])));assert.equal(tracked.changes,1);
+ const restored=await track(current,{...current,crew:original.crew},tracked);assert.deepEqual(restored.tripFieldChanges[0][1].fields.map(v=>v[0]),['engineHours']);
+ const fullyRestored=await track({...current,crew:original.crew},original,restored);assert.equal(fullyRestored.changes,0);assert.deepEqual(fullyRestored.tripFieldChanges,[]);
+ const legacy=await track(original,current,{...baseJournal,tripChanges:[['a','saved']],changes:1});assert.equal(legacy.tripFieldChanges[0][1].complete,false);assert.equal((await track(current,original,legacy)).changes,1);
+ assert.equal(JSON.parse(JSON.stringify(journalCtx.cleanBackupMeta(tracked))).tripFieldChanges[0][1].fields.length,2);
+ assert.equal((await track(original,{...original,updatedAt:current.updatedAt,fuelRemaining:12},baseJournal)).changes,0);
+ console.log('PASS JSON backup field journal: exact names, no original user values stored, rollback of reverted changes, legacy uncertainty and derived value exclusion');
+ const graphHoursContext={GraceLog:G};vm.createContext(graphHoursContext);vm.runInContext(block('function windGraphDisplayedHours','const windGraphFilter='),graphHoursContext);
+ const boundaryHistory={depart:'2026-07-12T07:30',arrive:'2026-07-12T18:36',points:Array.from({length:12},(_,i)=>({from:new Date(Date.parse('2026-07-12T05:00Z')+i*3600000).toISOString(),to:new Date(Date.parse('2026-07-12T06:00Z')+i*3600000).toISOString(),gust:i===11?21:7.7}))};
+ const displayed=graphHoursContext.windGraphDisplayedHours(boundaryHistory);
+ assert.equal(displayed.length,10);assert.equal(displayed[0].to,'2026-07-12T07:00:00.000Z');assert.equal(displayed.at(-1).to,'2026-07-12T16:00:00.000Z');assert.equal(Math.max(...displayed.map(p=>p.gust)),7.7);
+ assert.equal(graphHoursContext.windGraphDisplayedHours(boundaryHistory,true).length,12);assert.equal(boundaryHistory.points.at(-1).gust,21);
+ assert.equal(graphHoursContext.windGraphDisplayedHours({...boundaryHistory,depart:'2026-07-12T07:30',arrive:'2026-07-12T07:45'}).length,0);
+ console.log('PASS combined wind graph hides partial boundary hours without changing stored measurements or full-hour statistics');
+
+ }
  const storage=new Map(),elements=new Map([['app-version',{textContent:'3.7.1'}]]);let payload={entries:[{id:'sample'}],backupMeta:{changes:3},exportedAt:''},saved=false;
  const mock={GraceLog:G,crypto:webcrypto,TextEncoder,Uint8Array,localStorage:{getItem:k=>storage.get(k)||null,setItem:(k,v)=>storage.set(k,String(v)),removeItem:k=>storage.delete(k)},$:(id)=>{if(!elements.has(id))elements.set(id,{dataset:{},addEventListener(){}});return elements.get(id)},GracePreferences:{get:()=>({language:'da'})},GraceVessel:{filename:'test'},GraceDmi:{localTime:x=>x},confirm:()=>true,download(){},toast(){},projectBackupSettings:()=>({example:true}),renderLastProjectBackup(){},renderBackupReminder(){},backupPayload:()=>({...payload,exportedAt:new Date().toISOString()}),persist:()=>{saved=true;return true}};
  vm.createContext(mock);

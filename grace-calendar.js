@@ -206,7 +206,7 @@
       const currentPlan=()=>plans[Number(planner.value)];
       // Display groups only: the original sailing seasons, route order, dates
       // and calculation of the A/B scenarios are deliberately unchanged.
-      const planArea=root.querySelector('#gs-plan-area');
+      const areaReset=root.querySelector('#gs-plan-area-reset');
       const areaNames={
         europe:['Europa','Europe'],atlantic:['Nordatlanten','North Atlantic'],
         caribbean:['Caribien og Mellemamerika','Caribbean and Central America'],
@@ -221,21 +221,13 @@
         indonesia:'asia',indian:'asia',reunionCape:'africa',cape:'africa',southAtlantic:'southAtlantic'};
       const areaFor=leg=>zoneAreas[leg[5]];
       let selectedArea='';
-      function setPlanAreas(){
-        const all=new Option('Alle havområder','');all.dataset.en='All sailing regions';
-        planArea.replaceChildren(all);
-        for(const key of new Set(currentPlan().legs.map(areaFor))){
-          const [name,english]=areaNames[key],option=new Option(name,key);option.dataset.en=english;planArea.append(option);
-        }
-        planArea.value=selectedArea;
-      }
       function selectArea(key){
-        selectedArea=key;markedLeg=-1;planArea.value=key;showRoute.checked=true;updatePlanner();
+        selectedArea=key;markedLeg=-1;showRoute.checked=true;updatePlanner();
       }
-      planArea.addEventListener('change',()=>selectArea(planArea.value));
+      areaReset.addEventListener('click',()=>selectArea(''));
       const validPlanMonth=date=>Number.isFinite(date.getTime())&&date.getUTCFullYear()>=2000;
       let markedLeg=-1,mapChoice='A';
-      plans.forEach((plan,i)=>planner.append(new Option(plan.name,String(i))));setPlanAreas();
+      plans.forEach((plan,i)=>planner.append(new Option(plan.name,String(i))));
       function setPlanDates(){
         const plan=currentPlan(),now=new Date();
         const a=new Date(Date.UTC(now.getFullYear()+Number(plan.start<now.getMonth()),plan.start,1));
@@ -251,7 +243,7 @@
         host.replaceChildren(title,document.createTextNode(' · '+result.green+' af '+plan.legs.length+' grønne etaper · mål ca. '+dateLabel.format(result.goal)));
       }
       function updatePlanner(){
-        const plan=currentPlan(),a=planMonth(dateA.value),b=planMonth(dateB.value);
+        const plan=currentPlan(),a=planMonth(dateA.value),b=planMonth(dateB.value);areaReset.hidden=!selectedArea;
         routeLayer.replaceChildren();planRows.replaceChildren();planSource.replaceChildren();selectedLegCaption.hidden=true;
         bestButton.disabled=!validPlanMonth(a);
         if(!validPlanMonth(a)||!validPlanMonth(b)){
@@ -314,8 +306,8 @@
         planSource.append(document.createTextNode(plan.note+' '),link);
       }
       function selectLeg(i,fromMap=false){
-        if(fromMap){selectedArea=areaFor(currentPlan().legs[i]);planArea.value=selectedArea;}
-        markedLeg=markedLeg===i?-1:i;showRoute.checked=true;updatePlanner();
+        if(fromMap)selectedArea=areaFor(currentPlan().legs[i]);
+        markedLeg=fromMap?i:markedLeg===i?-1:i;showRoute.checked=true;updatePlanner();
       }
       function selectMap(choice){mapChoice=choice;showRoute.checked=true;updatePlanner();}
       mapA.addEventListener('click',()=>selectMap('A'));
@@ -325,7 +317,7 @@
         if(!validPlanMonth(a))return;
         dateB.value=monthValue(bestPlanDeparture(currentPlan(),a).start);selectMap('B');
       });
-      planner.addEventListener('change',()=>{markedLeg=-1;selectedArea='';mapChoice='A';setPlanAreas();setPlanDates();updatePlanner();});
+      planner.addEventListener('change',()=>{markedLeg=-1;selectedArea='';mapChoice='A';setPlanDates();updatePlanner();});
       for(const field of [dateA,dateB,showRoute])field.addEventListener('change',updatePlanner);
       const showAreas=root.querySelector('#gs-show-areas');
       showAreas.addEventListener('change',()=>{layer.style.display=showAreas.checked?'':'none';});

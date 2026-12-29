@@ -55,7 +55,7 @@ const eventually=async (fn,msg,timeout=20000)=>{
   await call('Emulation.setDeviceMetricsOverride',{width:390,height:844,deviceScaleFactor:1,mobile:true});
   const at=new Date(Date.now()-7200000),depart=new Date(at.getTime()-at.getTimezoneOffset()*60000).toISOString().slice(0,16),pos={lat:55.72,lon:11.76};
   const trip=(id,date,mean,forecast)=>({id,from:'Holbæk Marina',to:'Roskilde Marina',depart:date+'T10:00',arrive:date+'T12:00',createdAt:date+'T08:00:00Z',updatedAt:date+'T10:00:00Z',harbourPosition:pos,crew:'Testperson',distance:12,engineHours:1,underway:2,windHistory:{source:'DMI Climate Data',stationId:'A',stationName:'Teststation',depart:date+'T10:00',arrive:date+'T12:00',points:[{from:date+'T08:00:00Z',to:date+'T09:00:00Z',mean,peak:mean+1,gust:mean+2}]},departureForecast:{model:'dmi_harmonie_arome_europe',port:'Holbæk Marina',requested:pos,capturedAt:Date.parse(date+'T08:00:00Z')-60000,rows:Array.from({length:8},(_,i)=>({at:Date.parse(date+'T08:00:00Z')+i*3600000,wind:forecast,gust:forecast+2,direction:180,temperature:7,pressure:1015,rain:0,weather:1}))}});
-  const seed={type:'grace-logbook',version:1,exportedAt:'2026-03-01T10:00:00Z',crewNames:['Testperson','Langt besætningsnavn til layoutkontrol'],standaloneNotes:[{id:'audit-note',date:'2026-03-01',text:'Fiktivt notat til layoutkontrol med et længere navn',type:'maintenance'}],entries:[trip('audit-a','2026-07-12',3.2,5.1),{...trip('audit-b','2026-08-14',7.4,5.5),from:'Havn med et usædvanligt langt stednavn og flere præciserende stedbetegnelser'}, {...trip('audit-active',depart.slice(0,10),4.4,6.1),depart,arrive:'',quickActive:true,windHistory:null,departureForecast:null,harbourPosition:pos,createdAt:at.toISOString(),updatedAt:at.toISOString()}]};
+  const seed={type:'grace-logbook',version:1,exportedAt:'2026-03-01T10:00:00Z',backupMeta:{lastExportAt:'2026-03-01T10:00:00Z',lastConfirmedAt:'2026-03-01T10:00:00Z',tripChanges:[['audit-a','saved'],['audit-b','saved']],tripFieldChanges:[['audit-a',{complete:true,fields:[['crew','0'.repeat(64)],['windHistory','1'.repeat(64)]]}]],deletedTripLabels:[],otherGroups:[],otherChanges:0,changes:2},crewNames:['Testperson','Langt besætningsnavn til layoutkontrol'],boatSpecs:[{group:'Fiktiv kategori til test',label:'Primærspil',value:'Fiktiv værdi til layoutkontrol',source:'Testkilde'},{group:'Fiktiv kategori til test',label:'Lang feltbetegnelse til kontrol',value:'Testværdi uden private oplysninger'},{group:'Anden testkategori',label:'Testoplysning',value:'Fiktiv værdi'}],standaloneNotes:[{id:'audit-note',date:'2026-03-01',text:'Fiktivt notat til layoutkontrol med et længere navn',type:'maintenance'}],entries:[trip('audit-a','2026-07-12',3.2,5.1),{...trip('audit-b','2026-08-14',7.4,5.5),from:'Havn med et usædvanligt langt stednavn og flere præciserende stedbetegnelser'}, {...trip('audit-active',depart.slice(0,10),4.4,6.1),depart,arrive:'',quickActive:true,windHistory:null,departureForecast:null,harbourPosition:pos,createdAt:at.toISOString(),updatedAt:at.toISOString()}]};
   const init=await call('Page.addScriptToEvaluateOnNewDocument',{source:'localStorage.setItem("Grace.Companion.Logbog.v1",'+JSON.stringify(JSON.stringify(seed))+');Object.defineProperty(navigator,"geolocation",{configurable:true,value:{getCurrentPosition(ok){ok({timestamp:Date.now(),coords:{latitude:55.72,longitude:11.76}})},watchPosition(ok){ok({timestamp:Date.now(),coords:{latitude:55.72,longitude:11.76}});return 1},clearWatch(){}}});'});
   await call('Page.navigate',{url:origin+'/?whole-app-audit=1'});
   await eventually(()=>evaluate('document.readyState==="complete" && !document.querySelector("#app-shell").inert && typeof GraceLog!=="undefined"'),'App ready');
@@ -120,6 +120,11 @@ const eventually=async (fn,msg,timeout=20000)=>{
     const details=root=>{for(const d of root.querySelectorAll('details'))if(!d.hidden&&!d.matches('#analysis-trip,.log-sort-picker,#cockpit-more'))d.open=true};
     return {q,frame,geometry,go,details,visible};
   })()`);
+  await evaluate(`layoutAudit.go('data');document.querySelector('#backup-change-details').open=true`);
+  await eventually(()=>evaluate(`document.querySelector('#backup-change-list').children.length>0`),'Backup detail is rendered');
+  const backupFields=await evaluate(`[...document.querySelectorAll('#backup-change-list .backup-trip-fields')].map(l=>({trip:l.parentElement.textContent,fields:l.textContent}))`);
+  assert.ok(backupFields.some(l=>l.trip.includes('12.07.2026')&&l.fields.includes('Besætning')&&l.fields.includes('DMI-målinger · historik'))&&backupFields.some(l=>l.trip.includes('14.08.2026')&&l.fields.includes('felterne blev ikke registreret')),JSON.stringify(backupFields));
+  await evaluate(`document.querySelector('#backup-change-details').open=false`);
   await evaluate(`layoutAudit.go('sailing');if(document.querySelector('#cockpit-weather-auto').checked)document.querySelector('#cockpit-weather-auto').click()`);
   await eventually(()=>evaluate('!document.querySelector("#cockpit-weather-now").disabled'),'Weather refresh control ready');
   await evaluate(`document.querySelector('#cockpit-weather-now').click()`);
@@ -147,6 +152,7 @@ const eventually=async (fn,msg,timeout=20000)=>{
       ['roster-editor',()=>{go('crew');click('#roster-add')},()=>q('#roster-editor').close()],
       ['port-map-dialog',()=>{go('ports');click('#port-map-expand')},()=>click('#port-map-close')],
       ['spec-edit',()=>{go('boat');click('#spec-new')},()=>click('#spec-close')],
+      ['spec-actions-dialog',()=>{go('boat');q('#spec-list .spec-section').open=true;click('#spec-list .spec-actions .spec-menu-trigger')},()=>click('#spec-actions-close')],
       ['gpx-dialog',()=>{go('log');const f=new DataTransfer();f.items.add(new File(['<gpx><trk><trkseg><trkpt lat="55.7" lon="11.7"/><trkpt lat="55.71" lon="11.71"/></trkseg></trk></gpx>'],'test.gpx',{type:'application/gpx+xml'}));q('#gpx-file').files=f.files;q('#gpx-file').dispatchEvent(new Event('change',{bubbles:true}));},()=>click('#gpx-cancel')],
       ['cockpit-wind-alarm-dialog',async()=>{go('sailing');if(q('#cockpit-weather-auto').checked)click('#cockpit-weather-auto');for(let n=0;n<40&&q('#cockpit-alarm-clear').disabled;n++)await new Promise(r=>setTimeout(r,50));click('#cockpit-alarm-clear');},()=>click('#cockpit-wind-alarm-dismiss')],
       ['trip-dialog',()=>{go('sailing');click('#cockpit-finish')},()=>click('#close-form')],
@@ -165,7 +171,7 @@ const eventually=async (fn,msg,timeout=20000)=>{
    await call('Emulation.setDeviceMetricsOverride',{width,height,mobile,deviceScaleFactor:1});
    await call('Emulation.setTouchEmulationEnabled',{enabled:mobile,maxTouchPoints:mobile?5:1});
    // Group evaluations to stay below the browser protocol deadline.
-   for(let i=0;i<16;i+=4){
+   for(let i=0;i<17;i+=4){
     const checked=await evaluate(`(async()=>{const {q,frame,geometry,details}=layoutAudit,results=[];for(const [id,open,close] of auditDialogs.slice(${i},${i+4})){
       GracePreferences.apply({language:'da',display:'normal'},{save:false});await open();await frame();
       const root=q('#'+id);for(let n=0;n<40&&!root.open;n++)await new Promise(r=>setTimeout(r,50));if(!root.open)throw Error('Dialog did not open: '+id);
@@ -185,9 +191,9 @@ const eventually=async (fn,msg,timeout=20000)=>{
      }return results;})()`);
     for(const c of checked){dialogs.push({width,height,...c});if(Object.keys(c.issues).length){dialogIssues.push({width,height,...c});console.log('DIALOG '+JSON.stringify({width,height,...c}));}}
    }
-   console.log('CHECKED '+width+'x'+height+' 48 dialog states');
+   console.log('CHECKED '+width+'x'+height+' 51 dialog states');
   }
-  assert.equal(dialogs.length,336,'Sixteen dialogs at seven screen sizes and three modes');
+  assert.equal(dialogs.length,357,'Seventeen dialogs at seven screen sizes and three modes');
   console.log('TOTAL '+dialogs.length+' dialog states; '+dialogIssues.length+' with findings');
   // The actual content width, not the overall viewport, must determine
   // whether four cockpit actions fit. Exercise wider font metrics as well.
