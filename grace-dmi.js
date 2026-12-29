@@ -92,11 +92,11 @@ const GraceDmi=(()=>{
  const currentStationNames=new Map();
  function currentMeanReason(result,mean){
    if(mean)return '';
-   if(result?.status==='fulfilled')return 'DMI leverede ingen gyldig 10-minutters middelvindsmåling inden for 40 km i de seneste 60 minutter.';
+   if(result?.status==='fulfilled')return 'Ingen gyldig DMI-måling · 10-min middelvind inden for 40 km i de seneste 60 minutter.';
    const status=result?.reason?.status;
    if(status===429)return 'DMI har begrænset antallet af opslag (HTTP 429). Prøv Opdatér igen senere.';
-   if(Number.isInteger(status))return 'DMI-opslaget for 10-minutters middelvind mislykkedes (HTTP '+status+'). Prøv Opdatér igen senere.';
-   return 'Opslaget efter 10-minutters middelvind hos DMI mislykkedes. Kontrollér forbindelsen, og prøv Opdatér.';
+   if(Number.isInteger(status))return 'Opslaget efter DMI-måling · 10-min middelvind mislykkedes (HTTP '+status+'). Prøv Opdatér igen senere.';
+   return 'Opslaget efter DMI-måling · 10-min middelvind mislykkedes. Kontrollér forbindelsen, og prøv Opdatér.';
  }
  async function observeCurrentWind(pos,signal,t=Date.now(),options={}){
    const dy=40/111,dx=40/(111*Math.cos(pos.lat*Math.PI/180));
