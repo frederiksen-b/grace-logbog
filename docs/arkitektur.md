@@ -1,0 +1,55 @@
+# Arkitektur og filoversigt
+
+[Projektoversigt](../README.md) · [Brugervejledning](brugervejledning.md) · [Kvalitetskrav](../AGENTS.md)
+
+## Retning
+
+- Bevar en lille, statisk PWA med almindelig HTML, CSS og JavaScript.
+- Hold brugerdata adskilt fra offentlig appkode. Bevar offlinefunktioner, synkronisering og den eksisterende JSON- og ZIP-struktur.
+- Undgå en server, runtime-afhængigheder og produktions-build, som er unødvendige for appen.
+- Find først det berørte område med filnavne og en målrettet søgning. Læs derefter kun relevante funktioner og tests. Store filer og genererede kortdata gennemgås ikke i fuld længde ved almindelige ændringer.
+
+## Find vej i repositoryet
+
+Dette er den eksisterende struktur og en startvejledning til målrettet kodesøgning – ikke en flytning af filer.
+
+| Område | Start her |
+| --- | --- |
+| Sider, dialoger og navigation | `index.html`, `grace-app.js`, `grace-ux.js` |
+| Design, mobilvisning og temaer | `grace.css`, `grace-preferences.js` |
+| Logbog og fælles beregninger | `grace-core.js`, `grace-app.js` |
+| DMI, vejr og analyse | `grace-dmi.js`, `grace-insights.js`, `grace-app.js` |
+| Service og vedligeholdelse | `grace-maintenance.js`, `grace-app.js` |
+| Sejlerkalender, ruter og havne | `grace-calendar.js`, `grace-ports.js`, `grace-map-data.js`, `grace-gpx.js` |
+| Trim og bådidentitet | `grace-trim.js`, `vessel-identity.js` |
+| Lokalt lager, backup og kladder | `grace-primary.js`, `grace-storage.js`, `grace-local-work.js`, `grace-app.js` |
+| Synkronisering | `trip-sync.mjs`, `grace-register-sync.mjs` |
+| PWA, opdatering og offline | `app.webmanifest`, `sw.js`, `webapp.js`, `release.json` |
+| Billeder og ikoner | `grace-photo-*.webp`, `ikon-*.png` |
+| Test | `grace-regression-tests.cjs`, `grace-browser-tests.cjs`, `grace-layout-tests.cjs`, `grace-sync-storage-tests.cjs` |
+| Automatiske kontroller | `.github/workflows/grace-quality.yml` |
+| Versions- og kildekodetal | `release.json`, `index.html`, `grace-regression-tests.cjs` (kontrol), `sw.js` (cache) |
+
+Når et område ændres, find også dets nærmeste kald, datagrænser og eksisterende tests. Tabellen beskriver indgangspunkter, ikke en udtømmende afhængighedsgraf.
+
+## Beskyttede grænser
+
+Følgende skal kontrolleres inden senere filflytning eller modulopdeling:
+
+1. Alle referencer fra HTML, manifest, JavaScript og Service Worker skal fortsat pege på de rigtige filer – også ved publicering under GitHub Pages-repositoryets undermappe.
+2. Appens cache- og versionsangivelse skal følge hinanden. Afprøv en faktisk offline-genindlæsning efter opdatering.
+3. ZIP-backuppens appfiler, eksisterende `publicer/`-struktur og gendannelsesvej skal bevares. JSON- og registerformater må ikke ændres uden udtrykkelig migration og roundtrip-test.
+4. Ændringer af synkronisering må ikke medføre ekstra opslag, skrivninger eller større trafik uden begrundelse. Brug ejerbegrænset adgang og fiktive testdata.
+5. Ingen private eksportfiler, vedligeholdelsesark, billeder fra brugerdata, adgangsnøgler eller hemmeligheder i det offentlige repository. `.gitignore` hjælper mod fejl, men er ikke adgangskontrol og beskytter ikke allerede sporede filer.
+
+## Etaper
+
+| Etape | Beslutning |
+| --- | --- |
+| 1 | Dokumentation, filoversigt og ignorering af almindelige lokale artefakter – ingen ændring af appfiler eller udgivelsesversion. |
+| 2 | Gennemgå filafhængigheder og de beskyttede grænser; gruppér kun filtyper, når cache, ZIP og testforløb er sikret. |
+| 3 | Opdel de største filer gradvist efter ansvarsområde. Brug browserens egne ES-moduler, hvor det ikke bryder eksisterende kontrakter. |
+| 4 | Indfør lette, lokale udviklingsstandarder og målrettet lint/formatering. Undgå massemæssig omskrivning og formatteringsstøj. |
+| 5 | Kontrollér effektiv test- og udgivelsesproces, sikkerhed og gratis kvoter. Undgå ekstra CI-kørsler, databasekald og nye produktionsafhængigheder. |
+
+Hver senere etape skal godkendes særskilt og følge kravene i AGENTS.md. Opret ikke nye betalingskrævende ressourcer eller ændr Firebase-adgangsregler som led i almindelig kodeoprydning.
