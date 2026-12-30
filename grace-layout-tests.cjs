@@ -233,12 +233,16 @@ const eventually=async (fn,msg,timeout=20000)=>{
   await eventually(()=>evaluate(`document.querySelector('#quick-wind-dialog').open`),'Actual mobile touch opens own observation');
   await evaluate(`document.querySelector('#quick-wind-cancel').click()`);
 
-  // Both dense graph alternatives must exercise exactly the same details
-  // as the graphical controls, not merely be visible.
+  // The dense historical bin picker, the replacement weather graph and the
+  // retained form bar picker must provide their real details, not merely appear.
   await evaluate(`layoutAudit.go('stats')`);
   assert.ok(await evaluate(`(()=>{const sel=document.querySelector('#view-stats .start-wind-distribution .stage8-wind-picker select');if(!sel||sel.options.length<2)return false;sel.value='0';sel.dispatchEvent(new Event('change',{bubbles:true}));return document.querySelector('#start-wind-trips-dialog').open&&document.querySelector('#start-wind-trips-list button[data-trip-id]')!==null})()`),'Wind bin selector opens the real voyage list');
   await evaluate(`document.querySelector('#start-wind-trips-done').click();layoutAudit.go('analysis');document.querySelector('#analysis-trip-options [data-id=audit-a]').click()`);
-  assert.ok(await evaluate(`(()=>{const sel=document.querySelector('#view-analysis .wind-comparison-plot .stage8-wind-picker select');if(!sel||sel.options.length<2)return false;sel.value='0';sel.dispatchEvent(new Event('change',{bubbles:true}));const p=sel.closest('.wind-comparison-plot');return p.querySelector('.wind-unified-bar[aria-pressed=true]')!==null&&p.querySelector('.wind-unified-selected').textContent.includes('m/s')})()`),'Wind value selector selects the original bar and displays the same detail');
+  assert.ok(await evaluate(`(()=>{const root=document.querySelector('#view-analysis'),canvas=root.querySelector('.analysis-chart canvas');if(root.querySelector('.wind-comparison-plot')||!canvas)return false;canvas.dispatchEvent(new KeyboardEvent('keydown',{key:'ArrowRight',bubbles:true}));const selected=!!canvas.windSelection&&root.querySelector('.analysis-hour-values').textContent.includes('m/s');canvas.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true}));return selected&&!canvas.windSelection;})()`),'Weather analysis uses the replacement graph, with keyboard selection, without the redundant bar chart');
+  await evaluate(`document.querySelector('#analysis-edit').click()`);
+  await eventually(()=>evaluate(`document.querySelector('#trip-dialog').open && document.querySelector('#wind-comparison .stage8-wind-picker select')`),'Original wind bar picker is retained when editing weather');
+  assert.ok(await evaluate(`(()=>{const sel=document.querySelector('#wind-comparison .wind-comparison-plot .stage8-wind-picker select');if(!sel||sel.options.length<2)return false;sel.value='0';sel.dispatchEvent(new Event('change',{bubbles:true}));const p=sel.closest('.wind-comparison-plot');return p.querySelector('.wind-unified-bar[aria-pressed=true]')!==null&&p.querySelector('.wind-unified-selected').textContent.includes('m/s')})()`),'Wind value selector selects the original bar and displays the same detail');
+  await evaluate(`document.querySelector('#close-form').click()`);
 
   // English navigation and main headings of all thirteen views, using the
   // same synthetic logbook. No untranslated Danish headings are accepted.

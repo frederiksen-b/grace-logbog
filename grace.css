@@ -3076,12 +3076,13 @@ main summary,dialog summary{align-content:center}
 .analysis-trip-search-box label{font-size:.85rem;font-weight:650;color:var(--heading)}
 .analysis-trip-search-box input{width:100%;min-width:0}
 .analysis-trip-no-results{padding:10px 12px;margin:0}
+.graph-series-controls{grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr))}
 .graph-series-group{min-width:0;display:grid;align-content:start;gap:2px}
 .graph-series-header,.graph-series-row{display:grid;grid-template-columns:minmax(0,1fr) 68px;gap:8px;align-items:center}
 .graph-series-header{color:var(--muted);font-size:.8rem;font-weight:650;padding:0 2px}
 .graph-series-row{border-bottom:1px solid var(--line)}
 .graph-series-row:last-child{border-bottom:0}
-.graph-series-controls .graph-row-control{min-width:0}
+.graph-series-controls .graph-row-control{min-width:0;min-height:44px}
 .graph-series-controls .graph-value-control{justify-content:center;gap:4px}
 .graph-value-control.inactive{opacity:.55}
 .graph-series-header span:last-child{text-align:center}

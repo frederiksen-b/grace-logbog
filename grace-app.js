@@ -5999,9 +5999,6 @@ function appendTripWeather(body,e,supplementalInfo=null){
  sourceDetails.append(sourceList);compact.append(sourceDetails);
  if(supplementalInfo)compact.append(supplementalInfo);
  body.append(compact);
- const windBars=el('section','wind-comparison'),comparison=GraceLog.comparableForecast(e);
- renderWindComparison(windBars,e.departureWeather,e.arrivalWeather,e.windHistory,{sample:e.ownWindSample,unit:e.ownWindUnit,at:e.ownWindAt,gust:e.gust,origin:e.ownWindOrigin,observations:e.additionalWindObservations??[]},null,null,true,comparison.rows);
- if(!windBars.hidden){const more=el('details','info-box');more.append(el('summary','','Vindmålinger og vejrudsigt · søjlesammenligning'),windBars);body.append(more);}
  if(e.departureWave||e.arrivalWave){
   const info=el('details','info-box'),sources=new Set([e.departureWave?.source,e.arrivalWave?.source].filter(Boolean));
   let explanation='Bølgehøjden er modelberegnet, ikke målt ombord. Modelpunktet er den position, beregningen gælder for; afstanden er i luftlinje fra havnen.';
