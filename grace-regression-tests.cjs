@@ -556,6 +556,27 @@ if(process.argv.includes('--clock')){
 }
 
 {
+ const ctx={window:{},URLSearchParams};vm.createContext(ctx);vm.runInContext(read('grace-calendar.js'),ctx);const R=ctx.GraceRouteSimulation;
+ const places={a:['A',170,-10],b:['B',-170,-10],c:['C',-160,-5]};
+ const plan={legs:[['A → B',['a','b']],['B → C',['b','c']]]};
+ const first=Date.UTC(2027,0,1),day=86400000;
+ const scenario={legs:[{depart:new Date(first),end:new Date(first+10*day),risk:'G',points:[[170,-10],[-170,-10]]},{depart:new Date(first+20*day),end:new Date(first+30*day),risk:'Y',points:[[-170,-10],[-160,-5]]}]};
+ const track=R.makeTrack(plan,scenario,places);
+ assert.ok(Math.abs(R.pointAt(R.measure([[170,-10],[-170,-10]]),.5)[0])===180,'Shortest longitude across dateline');
+ assert.equal(track.visits.length,4);assert.equal(track.visits[1].time,first+10*day);assert.equal(track.visits[2].time,first+20*day);
+ assert.ok(R.trackAt(track,first+15*day).stop);assert.deepEqual(Array.from(R.trackAt(track,first+15*day).ship),[-170,-10]);
+ assert.ok(R.trackAt(track,first+30*day).done);
+ assert.ok(R.windRequests(track).every(r=>r.month===1&&r.key===R.windKey(r.position,1)));
+ const weather={daily_units:{wind_speed_10m_max:'m/s'},daily:{time:Array.from({length:31},(_,i)=>'2025-01-'+String(i+1).padStart(2,'0')),wind_speed_10m_max:Array.from({length:31},(_,i)=>i/2)}};
+ assert.equal(R.monthMax(weather,2025,1),15);assert.equal(R.monthMax({...weather,daily_units:{wind_speed_10m_max:'km/h'}},2025,1),null);
+ assert.equal(R.monthMax({...weather,daily:{time:weather.daily.time,wind_speed_10m_max:weather.daily.wind_speed_10m_max.map((v,i)=>i<8?null:v)}},2025,1),null);
+ assert.deepEqual(JSON.parse(JSON.stringify(R.windStats([8,12,10,14,9]))),{median:10,max:14,years:5});assert.equal(R.windStats([8,12,10,null,9]),null);
+ const req=R.windRequests(track)[0],url=new URL(R.windUrl([req],2025,2));assert.equal(url.searchParams.get('end_date'),'2025-02-28');assert.equal(url.searchParams.get('models'),'era5');assert.equal(url.searchParams.get('cell_selection'),'sea');assert.equal(url.searchParams.get('daily'),'wind_speed_10m_max');
+ assert.equal(R.validateWindCache({[req.key]:{median:10,max:14,years:5},bad:{median:20,max:10,years:5}}).size,1);
+ assert.match(fs.readFileSync(path.join(__dirname,'index.html'),'utf8'),/connect-src[^;]*https:\/\/archive-api\.open-meteo\.com/,'Historical weather endpoint allowed by CSP');console.log('PASS route dates, stopovers, dateline, historical sample months, model units, completeness, median, maximum and cache validation');
+}
+
+{
  require('./grace-maintenance.js');const M=globalThis.GraceChecklist;
  const task={id:'synthetic-task',kind:'task',phase:'water',section:'Testafsnit',subsection:'Test',title:'Test af punkt',instruction:'Fiktiv vejledning',status:'open',remember:true,history:[{id:'old',date:'2026-01-02',status:'done',comment:'Fiktiv kommentar',sourceStatus:'02-01-2026'}],note:'',parts:['part-1'],images:['pic-1'],source:{sheet:'Testark',row:2},cells:[{cell:'A2',value:'Fiktiv tekst',formula:'=1+1',highlight:true}],highlight:true};
  const part={id:'part-1',name:'Testdel',number:'123',application:'Test',note:'',price:'12',statusText:'',purchased:false,needed:true,source:null,cells:[]};
@@ -570,7 +591,9 @@ if(process.argv.includes('--clock')){
  assert.deepEqual(M.linkedRows({...plan,rows:[{...task,serviceLinks:['oil']},{...task,id:'archive',serviceLinks:['oil'],archived:true}]},'oil').map(r=>r.id),[task.id]);
  assert.deepEqual(M.clean({...plan,rows:[{...task,serviceLinks:['oil','fuel']}] }).rows[0].serviceLinks,['oil','fuel']);assert.throws(()=>M.clean({...plan,rows:[{...task,serviceLinks:['unrecognized']}] }));assert.throws(()=>M.clean({...plan,rows:[{...task,serviceLinks:['oil','oil']}] }));
  assert.equal(M.latestCompletion(task),null,'No source evidence for an open task');
+ assert.equal(M.completedHistory(task).length,1,'Completed history survives a reopened reminder');assert.equal(M.completedHistory(task)[0].date,'2026-01-02');assert.equal(M.completedHistory(task)[0].meter,undefined);assert.equal(M.completedHistory({...task,archived:true}).length,0);
  const done=M.setTaskState(plan,task.id,'done','Ny testkommentar','2026-12-30',135.5);assert.equal(done.rows[0].history[1].meter,135.5);assert.equal(M.latestCompletion(done.rows[0]).meter,135.5);assert.equal(M.latestCompletion(done.rows[0]).note,'Ny testkommentar');assert.equal(done.rows[0].history.length,2);assert.equal(done.rows[0].history[1].date,'2026-12-30');
+ assert.equal(M.completedHistory(done.rows[0]).length,2,'All dated completions, not only the latest');
  const refs=[{rowId:task.id,historyId:done.rows[0].history[1].id,date:'2026-12-30',title:'Test af punkt',note:'Ny testkommentar',meter:135.5}],linked=M.clean({...done,rows:[{...done.rows[0],serviceLinks:['oil']}]});
  const book=globalThis.GraceMaintenance.clean({version:1,items:{oil:{history:[{id:'synthetic-service',done:['1','2'],when:'2026-12-30',meter:135.5,note:'Test',link:'',photo:'',checklistRefs:refs}],draft:null}}});
  const backup=JSON.parse(JSON.stringify(G.backup([],undefined,undefined,undefined,{maintenancePlan:linked,maintenanceBook:book})));assert.equal(G.decode(backup).length,0);assert.deepEqual(M.merge(M.empty(),backup.maintenancePlan,'replace'),linked);assert.deepEqual(globalThis.GraceMaintenance.merge(globalThis.GraceMaintenance.empty(),backup.maintenanceBook,'replace'),book);

@@ -6796,11 +6796,11 @@ function stage5RenderMaintenanceSummary(rows,meter){
  }
  host.append(bilingualElement('p','small','Forvarsel: højst 30 dage eller 10 motortimer til næste frist. Producentens frister ændres ikke.','Early warning: at most 30 days or 10 engine hours to the next deadline. Manufacturer intervals are unchanged.'));
 }
-function updateMaintenanceRelated(){
+function updateMaintenanceRelated(){queueMicrotask(()=>$('maintenance-book')?.dispatchEvent(new CustomEvent('grace:service-related-update')));
  for(const b of document.querySelectorAll('#maintenance-book [data-service-related]')){
   const count=GraceChecklist.linkedRows(maintenancePlan,b.dataset.serviceRelated).length;
   b.textContent=(GracePreferences.get().language==='en'?'Show related checklist items':'Vis relaterede tjekpunkter')+' · '+count;b.hidden=!count;
-  const empty=b.parentElement.querySelector('[data-service-related-empty]');if(empty)empty.hidden=!!count;
+  const empty=b.parentElement.querySelector('[data-service-related-empty]');if(empty)empty.hidden=!!count;b.parentElement.dispatchEvent(new CustomEvent('grace:service-related-update'));
  }
 }
 function openServiceFromChecklist(serviceId,record=null){

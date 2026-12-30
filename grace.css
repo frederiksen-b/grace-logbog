@@ -3238,3 +3238,41 @@ main summary,dialog summary{align-content:center}
  .shell:not(.is-sidebar-collapsed)>aside>#app-navigation .nav-label{min-width:0}
  .shell:not(.is-sidebar-collapsed)>aside>#app-navigation #sailing-nav{display:none}
 }
+
+/* Sailing calendar · dated destinations and an accessible timeline. */
+#grace-world-seasons .world-destination{cursor:pointer;outline:none}
+#grace-world-seasons .world-destination-dot{fill:var(--blueDark);stroke:var(--calendar-land);stroke-width:1.2}
+#grace-world-seasons .world-destination-hit{fill:transparent;stroke:none}
+#grace-world-seasons .world-destination-leader{stroke:var(--muted);stroke-width:.7;opacity:.65;pointer-events:none}
+#grace-world-seasons .world-destination-name,#grace-world-seasons .world-destination-date{font-family:inherit;paint-order:stroke;stroke:var(--calendar-water);stroke-width:2.6px;stroke-linejoin:round;fill:var(--ink);font-size:10px;font-weight:650}
+#grace-world-seasons .world-destination-date{font-size:9.5px;font-weight:500;fill:var(--deep)}
+#grace-world-seasons .world-destination:hover .world-destination-dot,#grace-world-seasons .world-destination:focus-visible .world-destination-dot{stroke:var(--amber);stroke-width:3}
+#grace-world-seasons .world-ship-halo{fill:var(--white);stroke:var(--blueDark);stroke-width:1.5}
+#grace-world-seasons .world-ship-icon{fill:var(--blueDark);stroke:var(--white);stroke-width:1}
+#grace-world-seasons .world-playback{display:grid;gap:8px;min-width:0;padding:12px;border:1px solid var(--line);border-radius:8px;background:var(--white)}
+#grace-world-seasons .world-playback[hidden]{display:none}
+#grace-world-seasons .world-playback-head,#grace-world-seasons .world-playback-wind-head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:6px;min-width:0}
+#grace-world-seasons .world-playback-date{font-variant-numeric:tabular-nums;color:var(--blueDark);overflow-wrap:anywhere}
+#grace-world-seasons .world-playback-tools{display:flex;align-items:center;flex-wrap:wrap;gap:8px;min-width:0}
+#grace-world-seasons .world-playback-tools .button,#grace-world-seasons .world-playback-wind .button,#grace-world-seasons .world-destination-list .button,#grace-world-seasons .world-playback-speed select{min-height:44px;white-space:normal;max-width:100%}
+#grace-world-seasons .world-playback-speed{display:flex;align-items:center;gap:6px;min-width:0}
+#grace-world-seasons .world-playback-speed select{width:auto;min-width:0}
+#grace-world-seasons #gs-play-time{width:100%;min-height:44px;accent-color:var(--blue);margin:0}
+#grace-world-seasons .world-playback-endpoints{display:flex;justify-content:space-between;gap:8px;font-size:.81rem;color:var(--muted);font-variant-numeric:tabular-nums}
+#grace-world-seasons .world-playback-current{font-size:.92rem;font-weight:650;margin:0;overflow-wrap:anywhere}
+#grace-world-seasons .world-playback-wind{display:grid;gap:8px;border-top:1px solid var(--line);padding-top:8px;min-width:0}
+#grace-world-seasons .world-playback-wind h4{font-size:.95rem;margin:0}
+#grace-world-seasons .world-wind-metrics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+#grace-world-seasons .world-wind-metrics>div{display:grid;gap:3px;padding:8px;background:var(--bg);border:1px solid var(--line);border-radius:6px;min-width:0}
+#grace-world-seasons .world-wind-metrics strong{font-size:1.2rem;color:var(--blueDark);font-variant-numeric:tabular-nums}
+#grace-world-seasons .world-playback-wind .small,#grace-world-seasons .world-playback>p.small{margin:0;overflow-wrap:anywhere}
+#grace-world-seasons .world-playback-destinations{border-top:1px solid var(--line);padding-top:6px;min-width:0}
+#grace-world-seasons .world-playback-destinations summary{cursor:pointer;min-height:44px;align-content:center;font-weight:650}
+#grace-world-seasons .world-destination-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:6px;max-height:350px;overflow:auto}
+#grace-world-seasons .world-destination-item{display:flex;flex-direction:column;align-items:stretch;gap:4px;padding:8px;border:1px solid var(--line);border-radius:6px;min-width:0}
+#grace-world-seasons .world-destination-item button{text-align:left;overflow-wrap:anywhere}
+@media(max-width:600px){#grace-world-seasons .world-playback{padding:9px}#grace-world-seasons .world-playback-tools{gap:4px}#grace-world-seasons .world-playback-speed{flex-wrap:wrap}}
+@media print{#grace-world-seasons .world-playback-tools,#grace-world-seasons #gs-play-time,#grace-world-seasons #gs-load-wind{display:none!important}}
+#view-boat .service-imported-history{margin-top:8px}
+#view-boat .service-imported-history summary{min-height:44px;align-content:center}
+#view-boat .service-imported-history .service-evidence-row>.button{min-height:44px;white-space:normal;max-width:100%}
