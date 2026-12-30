@@ -104,6 +104,10 @@
   const count=catalog.reduce((n,t)=>{const i=itemFor(t);return n+(i.draft?i.draft.done.length:i.history.length?t.tasks.length:0);},0);
   const progress=mk('progress');progress.max=total;progress.value=count;progress.setAttribute('aria-label',daen('Registrerede aktiviteter','Recorded activities'));
   host.append(mk('p',daen('Registreret i den viste plan: ','Recorded in this plan: ')+count+'/'+total+' · '+Math.round(count/total*100)+' %'),progress,mk('p',daen('Tælleren viser registrerede seneste aktiviteter, ikke om alle intervaller stadig er gyldige. Næste frist vises ved hvert servicepunkt.','Progress shows latest recorded activities, not whether all intervals are still current. Each service item shows its next deadline.'),'small'));
+  if(openRelated){
+   const linked=new Map();for(const task of catalog)for(const row of getRelated(task.id))for(const h of root.GraceChecklist.completedHistory(row))linked.set(h.rowId+':'+h.historyId,h);
+   if(linked.size)host.append(mk('p',linked.size+' '+daen('daterede udførelser fra vedligeholdelsesplanen er knyttet til servicepunkter. De ændrer ikke frister, før en fuld service registreres.','dated completions from the maintenance plan relate to service items. They do not reset deadlines until a full service is recorded.'),'small'));
+  }
   for(const place of ['land','water']){
    const section=mk('section',undefined,'maintenance-section');section.append(mk('h3',place==='land'?daen('På land','Ashore'):daen('Kan udføres i vandet under sikre forhold','Can be done afloat under safe conditions')));
    for(const task of catalog.filter(t=>t.place===place)){
@@ -111,15 +115,20 @@
     const card=mk('details',undefined,'info-box maintenance-card'),stateName=deadlineState(task,last,meter,date);card.dataset.serviceItem=task.id;card.dataset.deadlineState=stateName;const [h,m]=intervals[task.group];
     const interval=[h===null?null:h+' '+daen('t','h'),m===null?null:m+' '+daen('mdr.','months')].filter(Boolean).join(' / ');
     const statusLabels={due:daen('Frist nået','Due'),soon:daen('Snart forfalden','Due soon'),unknown:daen('Mangler oplysninger','Missing information'),next:daen('Kommende','Upcoming'),done:daen('Engangsservice registreret','One-time service recorded')};
-    card.append(mk('summary',daen(task.da,task.en)+' · '+task.group+' · '+interval+' · '+statusLabels[stateName]+(state.draft?' · '+d.done.length+'/'+task.tasks.length:'')));
+    const firstUndocumented=task.group==='S'&&!last&&stateName==='due';
+    const related=openRelated?getRelated(task.id):[];
+    const recorded=related.flatMap(r=>root.GraceChecklist.completedHistory(r)).sort((a,b)=>b.date.localeCompare(a.date)||a.title.localeCompare(b.title));
+    const serviceStatus=firstUndocumented?daen('Dokumentation for første service mangler','First service documentation missing'):statusLabels[stateName];
+    card.append(mk('summary',daen(task.da,task.en)+' · '+task.group+' · '+interval+' · '+serviceStatus+(recorded.length?' · '+recorded.length+' '+daen('udførte registreringer','completed records'):'')+(state.draft?' · '+d.done.length+'/'+task.tasks.length:'')));
     const deadline=due(task,last),parts=[];
     if(last)parts.push(daen('Seneste service: ','Last service: ')+last.when+' · '+fmt(last.meter)+' '+daen('t','h'));
     if(deadline?.firstDone)parts.push(daen('Engangsservice registreret.','One-time service recorded.'));
+    else if(firstUndocumented)parts.push(daen('Engangsservice ved 50 t · grænsen er nået, men udførelse er ikke dokumenteret.','One-time service at 50 h · threshold reached, but completion is not documented.'));
     else if(deadline){if(deadline.meter!==null)parts.push(daen('Næste ved ','Next at ')+fmt(deadline.meter)+' '+daen('t','h')+(meter!==null&&meter>=deadline.meter?' · '+daen('Forfalden','Due'):''));if(deadline.date)parts.push(daen('Senest ','By ')+deadline.date+(date>=deadline.date?' · '+daen('Forfalden','Due'):''));}
     else parts.push(daen('Sidste service ukendt; registrér en dokumenteret service før fristen kan beregnes.','Last service unknown; record a documented service before the deadline can be calculated.'));
     card.append(mk('p',parts.join(' · '),'small'));
     if(openRelated){
-     const related=getRelated(task.id);const b=mk('button',daen('Vis relaterede tjekpunkter','Show related checklist items')+' · '+related.length,'button compact service-related');b.type='button';b.dataset.serviceRelated=task.id;b.hidden=!related.length;b.addEventListener('click',()=>openRelated(task.id));const empty=mk('p',daen('Ingen tjekpunkter knyttet til dette servicepunkt.','No checklist items linked to this service item.'),'small');empty.dataset.serviceRelatedEmpty=task.id;empty.hidden=!!related.length;card.append(b,empty);
+     const b=mk('button',daen('Vis relaterede tjekpunkter','Show related checklist items')+' · '+related.length,'button compact service-related');b.type='button';b.dataset.serviceRelated=task.id;b.hidden=!related.length;b.addEventListener('click',()=>openRelated(task.id));const empty=mk('p',daen('Ingen tjekpunkter knyttet til dette servicepunkt.','No checklist items linked to this service item.'),'small');empty.dataset.serviceRelatedEmpty=task.id;empty.hidden=!!related.length;card.append(b,empty);
     }
     const form=mk('form',undefined,'maintenance-work');form.addEventListener('submit',e=>e.preventDefault());
     const read=()=>({...d,done:checks.filter(c=>c.checked).map(c=>c.value),note:note.value,when:when.value,meter:meterInput.value===''?null:Number(meterInput.value),link:link.value.trim(),photo,...(refs.length||d.checklistRefs!==undefined?{checklistRefs:refs}:{})});
@@ -146,6 +155,16 @@
     };
     function renderEvidence(){evidenceBox.replaceChildren();evidenceBox.hidden=!refs.length;if(refs.length){evidenceBox.append(mk('strong',daen('Anvendte registreringer fra vedligeholdelsesplanen','Referenced checklist records')),mk('p',daen('Henvisninger er dokumentation. Kontrollér selv alle serviceaktiviteter, dato og faktisk motortæller.','References document work. Confirm every service subtask, date and actual engine-meter reading yourself.'),'small'));for(const ref of refs)evidenceBox.append(showRef(ref,true));}}
     renderEvidence();form.append(evidenceBox);
+    if(recorded.length){
+     const imported=mk('details',undefined,'info-box service-imported-history');imported.dataset.serviceImportedHistory=task.id;
+     imported.append(mk('summary',daen('Udført arbejde fra vedligeholdelsesplanen','Completed work from maintenance plan')+' · '+recorded.length),
+       mk('p',daen('Daterede enkeltaktiviteter. De er dokumentation, ikke automatisk gennemførte serviceeftersyn.','Dated individual tasks. They are evidence, not automatically completed service inspections.'),'small'));
+     for(const ref of recorded){
+      const item=showRef(ref),use=mk('button',daen('Brug som dokumentation','Use as evidence'),'button compact');use.type='button';
+      use.addEventListener('click',()=>card.dispatchEvent(new CustomEvent('grace:service-evidence',{detail:ref})));item.append(use);imported.append(item);
+     }
+     card.append(imported);
+    }
     card.addEventListener('grace:service-evidence',event=>{
      try{const [ref]=cleanChecklistRefs([event.detail]);if(refs.some(r=>r.rowId===ref.rowId&&r.historyId===ref.historyId)){status.textContent=daen('Registreringen er allerede tilknyttet.','This record is already linked.');return;}
       refs=cleanChecklistRefs([...refs,ref]);if(!when.value)when.value=ref.date;if(meterInput.value===''&&ref.meter!==undefined)meterInput.value=String(ref.meter);if(!note.value&&ref.note)note.value=ref.note;renderEvidence();refresh();
@@ -271,6 +290,10 @@
   return serviceIds().filter(v=>ids.has(v));
  }
  function linkedRows(plan,serviceId){return plan.rows.filter(r=>r.kind==='task'&&!r.archived&&relatedServiceIds(r).includes(serviceId));}
+ function completedHistory(r){
+  if(r.kind!=='task'||r.archived)return [];
+  return [...r.history].filter(h=>h.status==='done'&&h.date&&date(h.date)&&!/^(kommentar|comment)$/i.test(h.sourceStatus)).map(h=>({rowId:r.id,historyId:h.id,date:h.date,title:readableText(r.title)||r.title,note:h.comment,...(h.meter===undefined?{}:{meter:h.meter})}));
+ }
  function latestCompletion(r){
   if(r.kind!=='task'||r.archived||r.status!=='done')return null;
   const h=[...r.history].reverse().filter(h=>h.status==='done'&&h.date&&!/^(kommentar|comment)$/i.test(h.sourceStatus)).sort((a,b)=>b.date.localeCompare(a.date))[0];
@@ -527,5 +550,5 @@
   if(ui.editor)return false;
   ui.view=view;ui.serviceFilter=serviceFilter;ui.rowTarget=rowId;if(rowId)ui.expanded.add(rowId);ui.phase='all';ui.section='';ui.search='';ui.status=status;ui.partCategory='';ui.partStatus=partStatus;ui.partTarget=null;ui.partReturn=null;ui.content=new Set(content);ui.groupLimits.clear();ui.groupOpen.clear();ui.groupClosed.clear();return true;
  }
- root.GraceChecklist={empty,clean,merge,parseImport,stats,hasData,setTaskState,newSeason,contentMatches,partGroup,readableText,relatedServiceIds,linkedRows,latestCompletion,selectView,render,hasDraft:()=>!!ui.editor||drafts.size>0||meterDrafts.size>0};
+ root.GraceChecklist={empty,clean,merge,parseImport,stats,hasData,setTaskState,newSeason,contentMatches,partGroup,readableText,relatedServiceIds,linkedRows,completedHistory,latestCompletion,selectView,render,hasDraft:()=>!!ui.editor||drafts.size>0||meterDrafts.size>0};
 })(globalThis);

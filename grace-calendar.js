@@ -1,6 +1,79 @@
 
 "use strict";
 (()=>{
+ // A planning scenario, not navigation: interpolate the existing route vertices
+ // along their shortest longitude span, distributing the existing leg duration by distance.
+ const DAY=86400000, WIND_YEARS=[2021,2022,2023,2024,2025], SAMPLE_SM=350;
+ const wrapLon=value=>((value+180)%360+360)%360-180;
+ const rad=Math.PI/180;
+ function distanceSm(a,b){
+  const v=Math.sin((b[1]-a[1])*rad/2)**2+Math.cos(a[1]*rad)*Math.cos(b[1]*rad)*Math.sin(wrapLon(b[0]-a[0])*rad/2)**2;
+  return 2*6371.0088/1.852*Math.asin(Math.min(1,Math.sqrt(Math.max(0,v))));
+ }
+ function measure(points){const distances=[0];for(let i=1;i<points.length;i++)distances.push(distances.at(-1)+distanceSm(points[i-1],points[i]));return {points,distances,total:distances.at(-1)};}
+ function pointAt(path,f){
+  const d=path.total*Math.max(0,Math.min(1,f));let i=1;
+  while(i<path.distances.length-1&&path.distances[i]<d)i++;
+  const a=path.points[i-1],b=path.points[i],span=path.distances[i]-path.distances[i-1],t=span?(d-path.distances[i-1])/span:0;
+  return [wrapLon(a[0]+wrapLon(b[0]-a[0])*t),a[1]+(b[1]-a[1])*t];
+ }
+ const pointKey=p=>p.map(x=>Math.round(x*100)/100).join(',');
+ function makeTrack(plan,shown,places){
+  const segments=[],visits=[];
+  shown.legs.forEach((leg,i)=>{
+   const raw=plan.legs[i],path=measure(leg.points),start=+leg.depart,end=+leg.end;
+   if(i&&start>+shown.legs[i-1].end)segments.push({start:+shown.legs[i-1].end,end:start,stop:true,position:leg.points[0],name:places[raw[1][0]][0],leg:i,risk:null});
+   const samples=Math.max(1,Math.ceil(path.total/SAMPLE_SM));
+   for(let j=0;j<samples;j++)segments.push({start:start+(end-start)*j/samples,end:start+(end-start)*(j+1)/samples,path,leg:i,legStart:start,legEnd:end,position:pointAt(path,(j+.5)/samples),name:raw[0],risk:leg.risk});
+   raw[1].forEach((key,j)=>{
+    if(Array.isArray(key))return;
+    const time=start+(end-start)*(path.total?path.distances[j]/path.total:0);
+    const kind=j===0?'departure':j===raw[1].length-1?'arrival':'passage';
+    visits.push({key,name:places[key][0],position:places[key].slice(1),time,kind,leg:i});
+   });
+  });
+  const first=+shown.legs[0].depart,last=+shown.legs.at(-1).end;
+  return {first,last,segments,visits};
+ }
+ function trackAt(track,time){
+  time=Math.max(track.first,Math.min(track.last,time));
+  const segment=track.segments.find(s=>time>=s.start&&time<s.end)??track.segments.at(-1);
+  const position=segment.stop?segment.position:pointAt(segment.path,(time-segment.legStart)/(segment.legEnd-segment.legStart));
+  return {...segment,time,ship:position,month:new Date(time).getUTCMonth()+1,done:time===track.last};
+ }
+ function windKey(position,month){return pointKey(position)+'|'+month;}
+ function windRequests(track){
+  const result=new Map();
+  for(const s of track.segments){
+   const date=new Date(s.start);let month=new Date(Date.UTC(date.getUTCFullYear(),date.getUTCMonth(),1));
+   for(;+month<=s.end;month=new Date(Date.UTC(month.getUTCFullYear(),month.getUTCMonth()+1,1))){
+    const m=month.getUTCMonth()+1,key=windKey(s.position,m);
+    if(!result.has(key))result.set(key,{key,position:s.position,month:m});
+   }
+  }
+  return [...result.values()];
+ }
+ function monthMax(data,year,month){
+  const times=data?.daily?.time,values=data?.daily?.wind_speed_10m_max;
+  if(data?.daily_units?.wind_speed_10m_max!=='m/s'||!Array.isArray(times)||!Array.isArray(values)||times.length!==values.length)return null;
+  const prefix=year+'-'+String(month).padStart(2,'0')+'-',days=new Date(Date.UTC(year,month,0)).getUTCDate();
+  const valid=new Map();for(let i=0;i<times.length;i++){const day=Number(String(times[i]).slice(8));if(String(times[i]).startsWith(prefix)&&Number.isInteger(day)&&day>=1&&day<=days&&Number.isFinite(values[i])&&values[i]>=0&&values[i]<=120)valid.set(day,values[i]);}
+  return valid.size>=Math.ceil(days*.9)?Math.max(...valid.values()):null;
+ }
+ function windStats(maxima){
+  if(maxima.length!==WIND_YEARS.length||maxima.some(v=>!Number.isFinite(v)))return null;
+  const sorted=[...maxima].sort((a,b)=>a-b);return {median:sorted[Math.floor(sorted.length/2)],max:sorted.at(-1),years:sorted.length};
+ }
+ const windUrl=(requests,year,month)=>{
+  const prefix=year+'-'+String(month).padStart(2,'0')+'-',last=new Date(Date.UTC(year,month,0)).getUTCDate();
+  return 'https://archive-api.open-meteo.com/v1/archive?'+new URLSearchParams({latitude:requests.map(r=>r.position[1].toFixed(2)).join(','),longitude:requests.map(r=>r.position[0].toFixed(2)).join(','),start_date:prefix+'01',end_date:prefix+last,daily:'wind_speed_10m_max',models:'era5',timezone:'GMT',wind_speed_unit:'ms',cell_selection:'sea',elevation:'nan'});
+ };
+ function validateWindCache(value){
+  const result=new Map();if(!value||typeof value!=='object'||Array.isArray(value))return result;
+  for(const [key,v] of Object.entries(value).slice(-2000))if(/^-?\d+(?:\.\d+)?,-?\d+(?:\.\d+)?\|(?:[1-9]|1[0-2])$/.test(key)&&v?.years===5&&Number.isFinite(v.median)&&Number.isFinite(v.max)&&v.median>=0&&v.max>=v.median&&v.max<=120)result.set(key,v);
+  return result;
+ }
+ globalThis.GraceRouteSimulation={distanceSm,measure,pointAt,makeTrack,trackAt,windKey,windRequests,monthMax,windStats,windUrl,validateWindCache};
  let refresh=null;
  function initialize(){
       const root=document.getElementById('grace-world-seasons');
@@ -242,13 +315,172 @@
         title.textContent='Afgang '+choice+' · '+dateLabel.format(result.start);
         host.replaceChildren(title,document.createTextNode(' · '+result.green+' af '+plan.legs.length+' grønne etaper · mål ca. '+dateLabel.format(result.goal)));
       }
+      // The route timeline shares the calculated dates used by the comparison table.
+      // Wind history is an optional, bounded, cached lookup of public route coordinates only.
+      function createPlayback(){
+        const make=(tag,cls,da,en)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(da!==undefined)n.textContent=da;if(en)n.dataset.en=en;return n;};
+        const lang=()=>window.GracePreferences?.get().language==='en',t=(da,en)=>lang()?en:da;
+        const set=(n,da,en)=>{n.textContent=t(da,en);if(en)n.dataset.en=en;};
+        const button=(id,da,en)=>{const b=make('button','button compact',da,en);b.type='button';b.id=id;return b;};
+        const panel=make('section','world-playback');panel.id='gs-playback';panel.hidden=true;
+        const head=make('div','world-playback-head'),heading=make('h3','','Afspil ruten','Play the route');
+        const date=make('strong','world-playback-date');date.id='gs-play-date';head.append(heading,date);
+        const tools=make('div','world-playback-tools'),play=button('gs-play','▶ Afspil','▶ Play'),reset=button('gs-restart','↺ Fra start','↺ Restart');
+        const speedLabel=make('label','world-playback-speed','Tempo','Speed'),speed=document.createElement('select');speed.id='gs-play-speed';speed.setAttribute('aria-label','Afspilningstempo / Playback speed');
+        for(const [v,da,en] of [[10,'10 dage/sek.','10 days/sec'],[25,'25 dage/sek.','25 days/sec'],[60,'60 dage/sek.','60 days/sec']]){const opt=make('option','',da,en);opt.value=v;speed.append(opt);}
+        speed.value='25';speedLabel.append(speed);tools.append(play,reset,speedLabel);
+        const slider=document.createElement('input');slider.type='range';slider.id='gs-play-time';slider.min='0';slider.step='.01';slider.value='0';slider.setAttribute('aria-label','Simuleret rejsedato / Simulated voyage date');
+        const endpoints=make('div','world-playback-endpoints'),from=make('span'),to=make('span');endpoints.append(from,to);
+        const current=make('p','world-playback-current');current.id='gs-play-current';
+        const wind=make('section','world-playback-wind'),windHead=make('div','world-playback-wind-head'),windTitle=make('h4','','Vindstatistik · denne måned','Wind statistics · this month'),fetchButton=button('gs-load-wind','Hent vindstatistik','Load wind statistics');windHead.append(windTitle,fetchButton);
+        const metrics=make('div','world-wind-metrics'),typical=make('strong'),max=make('strong');
+        typical.id='gs-wind-typical';max.id='gs-wind-max';
+        for(const [label,en,value] of [['Typisk månedsmaks.','Typical monthly max.',typical],['Højeste i 5 år','Highest in 5 years',max]]){const box=make('div');box.append(make('span','small',label,en),value);metrics.append(box);}
+        const windStatus=make('p','small');windStatus.id='gs-wind-status';windStatus.setAttribute('role','status');
+        const help=make('details','info-box small'),hs=make('summary','','Om vindstatistikken','About wind statistics');
+        const explanation=make('p','','ERA5 (2021–2025) via Open-Meteo: daglige maksimumværdier af modelleret vindhastighed 10 m over havet. Typisk månedsmaksimum er medianen af fem års månedlige maksimum; højeste er den største værdi i de fem tilsvarende måneder. Data er punktprøver langs ruten, ikke en prognose, et sikkert maksimum eller vindstød. Lokale forhold, cykloner og ekstreme værdier kan afvige. Brug aktuelle officielle vejrudsigter til sejlads.','ERA5 (2021–2025) via Open-Meteo: daily maxima of modelled 10 m wind speed. Typical monthly maximum is the median of five annual monthly maxima; highest is the greatest value across those five months. Route samples are not a forecast, safe limit or gust estimate. Local conditions, cyclones and extremes can differ. Use current official forecasts for sailing.');
+        const source=document.createElement('a');source.href='https://open-meteo.com/en/docs/historical-weather-api?models=era5';source.target='_blank';source.rel='noopener noreferrer';source.textContent='ERA5 · Open-Meteo (CC BY 4.0)';explanation.append(document.createTextNode(' '),source);help.append(hs,explanation);
+        wind.append(windHead,metrics,windStatus,help);
+        const placesDetails=make('details','world-playback-destinations'),placesSummary=make('summary','','Alle rutens steder og datoer','All route places and dates'),placesList=make('div','world-destination-list');placesList.id='gs-route-dates';placesDetails.append(placesSummary,placesList);
+        const note=make('p','small','','');set(note,'Planlagte datoer; mellempunkter er skøn ud fra etapens afstand og varighed. Ikke et søkort.','Planned dates; intermediate dates are estimates from leg length and duration. Not a nautical chart.');
+        panel.append(head,tools,slider,endpoints,current,wind,placesDetails,note);wrap.after(panel);
+        const overlay=el('g',{id:'gs-destination-labels'}),ship=el('g',{id:'gs-play-ship','aria-hidden':'true','pointer-events':'none'});
+        const halo=el('circle',{r:9,class:'world-ship-halo'}),boat=el('path',{d:'M0 -9 L5 5 L0 3 L-5 5 Z',class:'world-ship-icon'});ship.append(halo,boat);svg.append(overlay,ship);
+        const cacheKey='grace-route-era5-2021-2025-v1';
+        let cache=new Map();try{cache=validateWindCache(JSON.parse(localStorage.getItem(cacheKey)||'{}'));}catch{}
+        let track=null,identity='',choice='A',time=0,frame=0,lastFrame=0,playing=false,geometry=null,requests=[],controller=null,message='',lastText='',visitGroups=[];
+        const dateFull=d=>new Intl.DateTimeFormat(lang()?'en-GB':'da-DK',{day:'numeric',month:'short',year:'numeric',timeZone:'UTC'}).format(d);
+        const dateShort=d=>new Intl.DateTimeFormat(lang()?'en-GB':'da-DK',{day:'numeric',month:'numeric',year:'2-digit',timeZone:'UTC'}).format(d);
+        const windNumber=v=>Number.isFinite(v)?v.toLocaleString(lang()?'en-GB':'da-DK',{maximumFractionDigits:1,minimumFractionDigits:1})+' m/s':'—';
+        const visitKind=k=>({arrival:t('Ankomst','Arrival'),departure:t('Afgang','Departure'),passage:t('Passage (skøn)','Passage (est.)')})[k];
+        function stop(){playing=false;cancelAnimationFrame(frame);frame=0;lastFrame=0;windStatus.setAttribute('aria-live','polite');set(play,'▶ Afspil','▶ Play');}
+        function persistCache(){try{localStorage.setItem(cacheKey,JSON.stringify(Object.fromEntries([...cache].slice(-2000))));}catch{}}
+        function updateWeather(state){
+          const value=cache.get(windKey(state.position,state.month)),distance=Math.round(distanceSm(state.ship,state.position));
+          typical.textContent=windNumber(value?.median);max.textContent=windNumber(value?.max);
+          const count=requests.filter(r=>cache.has(r.key)).length;
+          let detail=value?t('Ruteprøve: ','Route sample: ')+distance+t(' sm fra skibet · ',' nm from vessel · ')+dateFull(state.time).replace(/^\d+\.?\s*/,'')+t(' · 5 historiske år.',' · 5 historical years.') :t('Ingen tal for denne position/måned.','No figures for this position/month.');
+          if(controller)detail+=' '+t('Henter ','Loading ')+count+'/'+requests.length+t(' ruteprøver.',' route samples.');
+          else if(message)detail+=' '+message;
+          else if(count<requests.length)detail+=' '+t('Hent vindstatistik, når du er online.','Load statistics while online.');
+          windStatus.textContent=detail;fetchButton.disabled=!controller&&count===requests.length;
+          set(fetchButton,controller?'Stop hentning':count===requests.length?'Vindstatistik hentet':'Hent vindstatistik',controller?'Stop loading':count===requests.length?'Wind statistics loaded':'Load wind statistics');
+        }
+        function render(force=false){
+          if(!track||!geometry)return;
+          const state=trackAt(track,time),[x,y]=routeProjection(...state.ship),{s,ox,oy}=geometry;
+          ship.setAttribute('transform','translate('+(x*s+ox)+' '+(y*s+oy)+')');
+          if(!state.stop&&!state.done){const next=trackAt(track,Math.min(track.last,time+DAY*.01)),[nx,ny]=routeProjection(...next.ship);if(Math.abs(nx-x)<450&&Math.hypot(nx-x,ny-y)>.0001)boat.setAttribute('transform','rotate('+(Math.atan2(ny-y,nx-x)*180/Math.PI+90)+')');}
+          else boat.removeAttribute('transform');
+          slider.value=String((time-track.first)/DAY);slider.setAttribute('aria-valuetext',dateFull(time));
+          const key=[Math.floor(time/DAY),state.leg,state.stop,windKey(state.position,state.month),Math.round(distanceSm(state.ship,state.position)/10),cache.size,message,!!controller,state.done].join('|');
+          if(force||lastText!==key){lastText=key;date.textContent='Plan '+choice+' · '+dateFull(time);current.textContent=(state.done?t('Mål: ','Destination: '):state.stop?t('Ophold: ','Stopover: '):t('Undervejs: ','Underway: '))+(state.done?track.visits.at(-1).name:state.name)+' · '+state.ship[1].toFixed(2)+'°, '+state.ship[0].toFixed(2)+'°'+(state.risk&&!state.done?' · '+status[plannerSeasons[currentPlan().legs[state.leg][5]][state.month-1]]:'');updateWeather(state);}
+        }
+        function seek(at){stop();time=Math.max(track.first,Math.min(track.last,at));render(true);}
+        function tick(now){
+          if(!playing||!track||document.hidden||root.closest('[hidden]')||panel.hidden){stop();return;}
+          if(lastFrame)time=Math.min(track.last,time+Math.min(100,now-lastFrame)*DAY*Number(speed.value)/1000);
+          lastFrame=now;render();if(time>=track.last)stop();else frame=requestAnimationFrame(tick);
+        }
+        play.addEventListener('click',()=>{if(!track)return;if(playing){stop();return;}if(time>=track.last)time=track.first;playing=true;windStatus.setAttribute('aria-live','off');set(play,'Ⅱ Pause','Ⅱ Pause');lastFrame=0;frame=requestAnimationFrame(tick);});
+        reset.addEventListener('click',()=>{if(track)seek(track.first);});
+        slider.addEventListener('input',()=>{if(track)seek(track.first+Number(slider.value)*DAY);});
+        document.addEventListener('visibilitychange',()=>{if(document.hidden)stop();});
+        function cancelLoad(){if(controller){controller.abort();controller=null;}}
+        async function loadWind(){
+          if(controller){cancelLoad();message=t('Hentning stoppet.','Loading stopped.');render(true);return;}
+          if(navigator.onLine===false){message=t('Offline – gemte ruteprøver kan stadig anvendes.','Offline – cached route samples remain available.');render(true);return;}
+          const active=new AbortController();controller=active;message='';render(true);
+          let unavailable=0;const timeout=setTimeout(()=>active.abort('timeout'),180000);
+          try{
+            const pending=requests.filter(r=>!cache.has(r.key));
+            for(let month=1;month<=12;month++){
+              const group=pending.filter(r=>r.month===month);
+              for(let i=0;i<group.length;i+=8){
+                const batch=group.slice(i,i+8),values=batch.map(()=>[]);
+                for(const year of WIND_YEARS){
+                  if(active.signal.aborted)throw Error('Cancelled');
+                  const response=await fetch(windUrl(batch,year,month),{signal:active.signal});
+                  if(!response.ok)throw Error('HTTP '+response.status);
+                  const json=await response.json(),data=Array.isArray(json)?json:[json];
+                  if(data.length!==batch.length)throw Error('Unexpected locations');
+                  for(let j=0;j<batch.length;j++){
+                    const d=data[j],pos=[d?.longitude,d?.latitude];
+                    values[j].push(pos.every(Number.isFinite)&&distanceSm(batch[j].position,pos)<=80?monthMax(d,year,month):null);
+                  }
+                }
+                if(active.signal.aborted)throw Error('Cancelled');
+                batch.forEach((r,j)=>{const v=windStats(values[j]);if(v)cache.set(r.key,v);else unavailable++;});persistCache();render(true);
+              }
+            }
+            if(unavailable)message=t('Nogle ruteprøver mangler tilstrækkelige modeldata.','Some route samples lack sufficient model data.');
+          }catch(error){if(controller===active)message=active.signal.aborted?t('Hentningen tog for lang tid. Gemt statistik bevares.','Loading timed out. Cached statistics retained.'):t('Kunne ikke hente alle vinddata. Gemt statistik bevares. Prøv senere.','Could not load all wind data. Cached statistics retained. Try later.');}
+          finally{clearTimeout(timeout);if(controller===active){controller=null;render(true);}}
+        }
+        fetchButton.addEventListener('click',loadWind);
+        function groupVisits(){
+          const grouped=new Map();
+          for(const visit of track.visits){const arr=grouped.get(visit.key)||[];arr.push(visit);grouped.set(visit.key,arr);}
+          return [...grouped.values()];
+        }
+        function buildDestinations(){
+          placesList.replaceChildren();
+          for(const visits of visitGroups){
+            const item=make('div','world-destination-item'),name=make('strong','',visits[0].name);item.append(name);
+            for(const v of visits){const b=button('','',null);b.removeAttribute('id');b.textContent=visitKind(v.kind)+' · '+dateFull(v.time);b.addEventListener('click',()=>seek(v.time));item.append(b);}
+            placesList.append(item);
+          }
+        }
+        function layoutLabels(){
+          if(!track||!geometry)return;
+          const {w,h,s,ox,oy,occupied}=geometry;overlay.replaceChildren();
+          const placed=[...occupied],mobile=w<580;
+          const groups=visitGroups.map(v=>({visits:v,point:routeProjection(...v[0].position)}));
+          const dots=groups.map(({point})=>[point[0]*s+ox,point[1]*s+oy]);
+          for(const [i,{visits}] of groups.entries()){
+            const [x,y]=dots[i],name=visits[0].name,dates=[...new Set(visits.map(v=>dateShort(v.time)))],dateText=dates.length>2?dates[0]+' … '+dates.at(-1):dates.join(' – ');
+            const description=name+' · '+visits.map(v=>visitKind(v.kind)+' '+dateFull(v.time)).join(' · ');
+            const g=el('g',{class:'world-destination','data-destination':visits[0].key,'data-date':new Date(visits[0].time).toISOString().slice(0,10),role:'button',tabindex:'0','aria-label':description});
+            const title=el('title');title.textContent=description;g.append(title,el('circle',{cx:x,cy:y,r:3,class:'world-destination-dot'}),el('circle',{cx:x,cy:y,r:9,class:'world-destination-hit'}));
+            const width=Math.max(name.length*5.7,dateText.length*5.3)+10,height=26;
+            let position=null;
+            const fits=(cx,cy)=>cx-width/2>=3&&cx+width/2<=w-3&&cy-height/2>=3&&cy+height/2<=h-3&&!placed.some(p=>Math.abs(p.x-cx)<(p.bw+width)/2+3&&Math.abs(p.y-cy)<(p.bh+height)/2+2)&&!dots.some(([dx,dy],j)=>j!==i&&Math.abs(dx-cx)<width/2+3&&Math.abs(dy-cy)<height/2+3);
+            // Keep the text near its marker; on small or crowded maps every marker
+            // remains selectable and every exact date remains in the list below.
+            for(const gap of [8,17,28,40,55,72,90,110]){
+              if(mobile&&gap>40)break;
+              for(const [cx,cy] of [[x,y-height/2-gap],[x,y+height/2+gap],[x-width/2-gap,y],[x+width/2+gap,y],[x-width/2-gap/2,y-height/2-gap],[x+width/2+gap/2,y-height/2-gap],[x-width/2-gap/2,y+height/2+gap],[x+width/2+gap/2,y+height/2+gap]]){
+                if(fits(cx,cy)){position=[cx,cy];break;}
+              }
+              if(position)break;
+            }
+            if(!position&&!mobile){for(let cy=height/2+4;cy<h-height/2&&!position;cy+=12)for(let cx=width/2+4;cx<w-width/2;cx+=18)if(fits(cx,cy)){position=[cx,cy];break;}}
+            if(position){
+              const [cx,cy]=position;placed.push({x:cx,y:cy,bw:width,bh:height});
+              g.append(el('line',{x1:x,y1:y,x2:cx,y2:cy,class:'world-destination-leader'}));
+              const label=el('text',{x:cx,y:cy-2,class:'world-destination-name','text-anchor':'middle'});label.textContent=name;
+              const datesLabel=el('text',{x:cx,y:cy+10,class:'world-destination-date','text-anchor':'middle'});datesLabel.textContent=dateText;g.append(label,datesLabel);
+            }
+            const action=()=>seek(visits[0].time);g.addEventListener('click',action);g.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();action();}});overlay.append(g);
+          }
+        }
+        function configure(next,nextIdentity,nextChoice,visible){
+          if(!next){stop();cancelLoad();track=null;panel.hidden=true;overlay.style.display=ship.style.display='none';return;}
+          panel.hidden=!visible;overlay.style.display=ship.style.display=visible?'':'none';
+          if(!visible){stop();cancelLoad();}
+          if(identity!==nextIdentity){stop();cancelLoad();identity=nextIdentity;choice=nextChoice;track=next;time=track.first;lastText='';message='';requests=windRequests(track);visitGroups=groupVisits();slider.max=String((track.last-track.first)/DAY);from.textContent=dateFull(track.first);to.textContent=dateFull(track.last);buildDestinations();}
+          layoutLabels();render(true);
+        }
+        return {configure,resize(w,h,s,ox,oy,occupied){geometry={w,h,s,ox,oy,occupied};layoutLabels();render(true);}};
+      }
+      const playback=createPlayback();
       function updatePlanner(){
         const plan=currentPlan(),a=planMonth(dateA.value),b=planMonth(dateB.value);areaReset.hidden=!selectedArea;
         routeLayer.replaceChildren();planRows.replaceChildren();planSource.replaceChildren();selectedLegCaption.hidden=true;
         bestButton.disabled=!validPlanMonth(a);
         if(!validPlanMonth(a)||!validPlanMonth(b)){
           summaryA.textContent='Vælg en afgangsmåned for både A og B.';
-          summaryB.textContent=planDistance.textContent='';
+          summaryB.textContent=planDistance.textContent='';playback.configure(null);
           return;
         }
         const resultA=evaluatePlan(plan,a),resultB=evaluatePlan(plan,b);
@@ -264,7 +496,7 @@
           const paths=projectRoute(onMap.points),arrow=routeDirection(paths);
           const area=areaFor(leg),outside=!!selectedArea&&area!==selectedArea;
           const line=el('path',{d:mapRoutePath(paths),class:'plan-leg'+(markedLeg===i?' active':'')+(outside?' outside-region':''),'data-risk':onMap.risk,'data-area':area,'data-leg':i,role:'button',tabindex:'0','aria-pressed':String(markedLeg===i)});
-          const tip=leg[0]+' · '+areaNames[area][0]+' · Afgang '+mapChoice+': '+status[onMap.risk];
+          const exact=new Intl.DateTimeFormat('da-DK',{day:'numeric',month:'short',year:'numeric',timeZone:'UTC'});const tip=leg[0]+' · '+areaNames[area][0]+' · Plan '+mapChoice+': '+exact.format(onMap.depart)+' – '+exact.format(onMap.end)+' · '+status[onMap.risk];
           const tooltip=el('title');tooltip.textContent=tip;line.append(tooltip);line.setAttribute('aria-label',tip);
           const hit=el('path',{d:mapRoutePath(paths),class:'plan-leg-hit','aria-hidden':'true','data-leg-hit':i});
           const fromMap=keyboard=>{selectLeg(i,true);if(keyboard)routeLayer.querySelector('.plan-leg[data-leg="'+i+'"]')?.focus();};
@@ -304,6 +536,7 @@
         planDistance.textContent='Kortets etapelinjer i alt ca. '+fmtNumber.format(Math.round(distance/100)*100)+' sm.';
         const link=document.createElement('a');link.href=plan.url;link.target='_blank';link.rel='noopener noreferrer';link.textContent=plan.source;
         planSource.append(document.createTextNode(plan.note+' '),link);
+        playback.configure(makeTrack(plan,shown,plannerPlaces),planner.value+'|'+mapChoice+'|'+monthValue(shown.start),mapChoice,showRoute.checked);
       }
       function selectLeg(i,fromMap=false){
         if(fromMap)selectedArea=areaFor(currentPlan().legs[i]);
@@ -320,7 +553,7 @@
       planner.addEventListener('change',()=>{markedLeg=-1;selectedArea='';mapChoice='A';setPlanDates();updatePlanner();});
       for(const field of [dateA,dateB,showRoute])field.addEventListener('change',updatePlanner);
       const showAreas=root.querySelector('#gs-show-areas');
-      showAreas.addEventListener('change',()=>{layer.style.display=showAreas.checked?'':'none';});
+      showAreas.addEventListener('change',()=>{layer.style.display=showAreas.checked?'':'none';resize();});
       setPlanDates();updatePlanner();
       const year=document.createElement("option");year.value=-1;year.textContent="Hele året";picker.append(year);
       months.forEach((v,i)=>{const opt=document.createElement('option');opt.value=i;opt.textContent=v;picker.append(opt);});
@@ -443,6 +676,7 @@
           m.label.setAttribute('x',x-bw/2);m.label.setAttribute('y',y-bh/2);m.label.setAttribute('width',bw);m.label.setAttribute('height',bh);
           m.t.setAttribute('x',x);m.t.setAttribute('y',y);
         }
+        playback.resize(w,h,s,ox,oy,showAreas.checked?placed:[]);
       }
       root.querySelectorAll('[data-calendar-jump]').forEach(button=>button.addEventListener('click',()=>{
         const target=root.querySelector('#'+button.dataset.calendarJump);if(target?.tagName==='DETAILS')target.open=true;
