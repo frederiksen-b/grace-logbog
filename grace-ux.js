@@ -58,10 +58,13 @@
   function active(){
    for(const b of shortcuts){
     const target=nav.querySelector('[data-view="'+b.dataset.mobileView+'"]');
-    if(target?.hasAttribute('aria-current'))b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');
+    if(b.dataset.mobileView!=='safety'&&target?.hasAttribute('aria-current'))b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');
    }
   }
   active();new MutationObserver(active).observe(nav,{attributes:true,subtree:true,attributeFilter:['aria-current']});
+  const aside=head.closest('aside'),phone=matchMedia('(max-width:760px)');
+  const updateScrollInset=()=>{const sticky=phone.matches&&getComputedStyle(aside).position==='sticky';document.documentElement.style.setProperty('--app-top-inset',(sticky?Math.ceil(aside.getBoundingClientRect().height):0)+'px');};
+  new ResizeObserver(updateScrollInset).observe(aside);new MutationObserver(updateScrollInset).observe(aside.parentElement,{attributes:true,attributeFilter:['class']});phone.addEventListener('change',updateScrollInset);updateScrollInset();
   const guide=$('about-getting-started')?.querySelector('.guide-steps');
   if(guide){const li=document.createElement('li'),strong=document.createElement('strong'),span=document.createElement('span');setText(strong,'Navigation på telefonen','Phone navigation');setText(span,'Sejlads, Logbog, Vejr og MAYDAY er hurtigt tilgængelige. Tryk Menu for alle øvrige sider.','Sailing, Logbook, Weather and MAYDAY are quickly accessible. Tap Menu for all other pages.');li.append(strong,span);guide.append(li);}
  }
@@ -106,6 +109,19 @@
    setText($(clear),'Fjern GPS-position','Remove GPS position');$(status).classList.add('shared-place-status');
    field.append($(recent));setText($(recent).querySelector('summary'),'Senest anvendte steder','Recently used places');
   }
+ }
+ // Historical comparison describes only the numerical wind data, never safety.
+ function historicWindMessage(c){
+  if(!c||!Number.isFinite(c.peak))return ['Ingen vejrudsigt at sammenligne med.','No forecast available for comparison.'];
+  if(c.coverage<8)return ['Ufuldstændig vejrudsigt – sammenligningen er usikker.','Incomplete forecast – comparison is uncertain.'];
+  const {lower,similar,higher,total}=c;
+  if(!total)return ['Ingen tidligere sejladser med sammenlignelige vindmålinger i året.','No previous voyages with comparable wind observations in this year.'];
+  if(total<3)return ['Kun '+total+' '+(total===1?'tidligere sejlads':'tidligere sejladser')+' – begrænset sammenligningsgrundlag.','Only '+total+' previous '+(total===1?'voyage':'voyages')+' – limited comparison.'];
+  if(lower===total)return ['Kraftigere forventet middelvind end ved alle tidligere sejladser i året.','Stronger forecast mean wind than on all previous voyages in this year.'];
+  if(higher===total)return ['Roligere forventet vind end ved alle tidligere sejladser i året.','Lighter forecast wind than on all previous voyages in this year.'];
+  if(lower>total/2)return ['Kraftigere forventet vind end ved de fleste tidligere sejladser i året.','Stronger forecast wind than on most previous voyages in this year.'];
+  if(higher>total/2)return ['Roligere forventet vind end ved de fleste tidligere sejladser i året.','Lighter forecast wind than on most previous voyages in this year.'];
+  return ['Forventet vind inden for spændet fra tidligere sejladser i året.','Forecast wind within the range of previous voyages in this year.'];
  }
  function elapsedLabel(hours){
   if(!Number.isFinite(hours))return ['Starttidspunkt ukendt','Start time unknown'];
@@ -179,7 +195,7 @@
   for(const detail of document.querySelectorAll(selector))format(detail);
   document.addEventListener('toggle',event=>{if(document.documentElement.lang==='da'&&event.target.matches?.(selector)&&event.target.open)format(event.target);},true);
  }
- root.GraceUX={forecastFreshness,updateForecast,drawLabels,briefWeather,refreshLabel,elapsedLabel,setText,prepareHelp,alarmChange,renderAlarmChange};
+ root.GraceUX={historicWindMessage,forecastFreshness,updateForecast,drawLabels,briefWeather,refreshLabel,elapsedLabel,setText,prepareHelp,alarmChange,renderAlarmChange};
  if(typeof document!=='undefined')setup();
  if(typeof module!=='undefined')module.exports=root.GraceUX;
 })(globalThis);

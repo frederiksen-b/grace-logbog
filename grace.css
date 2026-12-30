@@ -3226,9 +3226,9 @@ main summary,dialog summary{align-content:center}
  .shell>aside .mobile-navigation-bar{width:100%;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;align-items:stretch}
  .shell>aside .mobile-navigation-bar:has(#mobile-sailing-nav:not([hidden])){grid-template-columns:repeat(5,minmax(0,1fr))}
  .shell>aside .mobile-navigation-bar>button,.shell>aside .mobile-navigation-bar>#mobile-sailing-nav:not([hidden]),.shell>aside .mobile-navigation-bar>#sidebar-toggle{display:flex;align-items:center;justify-content:center;text-align:center;min-height:44px;min-width:44px;width:100%;max-width:100%;margin:0;padding:4px 2px;font-size:clamp(.72rem,2.8vw,.9rem);font-weight:650;line-height:1.15;white-space:normal;overflow-wrap:normal;gap:0;border:1px solid #85a7b5;border-radius:8px;background:var(--nav);color:#eaf3f7}
- .shell>aside .mobile-navigation-bar>button[aria-current=page]{background:#e3f0f3;color:#12364a;border-color:#e3f0f3}
+ .shell>aside .mobile-navigation-bar>button[aria-current=page],.shell>aside .mobile-navigation-bar>#mobile-sailing-nav[aria-current=page]:not([hidden]){background:#e3f0f3;color:#12364a;border-color:#e3f0f3}
  .shell>aside .mobile-navigation-bar>[data-mobile-view=safety]{color:#fff3ef;border-color:#e3a8a2}
- .shell>aside .mobile-navigation-bar>[data-mobile-view=safety][aria-current=page]{background:#fff3f1;color:#9e2929}
+ .shell>aside .mobile-navigation-bar>[data-mobile-view=safety][aria-current=page]{background:var(--nav);color:#fff3ef;border-color:#e3a8a2}
  .shell>aside #sidebar-toggle #sidebar-toggle-symbol{display:none}
  .shell>aside #sidebar-toggle .sidebar-mobile-label,.shell.is-sidebar-collapsed>aside #sidebar-toggle .sidebar-mobile-label{display:inline;margin:0}
  .shell>aside #sidebar-toggle[aria-expanded=true]{background:#dcebef;color:#12364a}
@@ -3276,3 +3276,28 @@ main summary,dialog summary{align-content:center}
 #view-boat .service-imported-history{margin-top:8px}
 #view-boat .service-imported-history summary{min-height:44px;align-content:center}
 #view-boat .service-imported-history .service-evidence-row>.button{min-height:44px;white-space:normal;max-width:100%}
+
+/* Consistent scroll clearance and operational departure weather. */
+@media screen and (max-width:760px){
+ html{scroll-padding-block-start:var(--app-top-inset,0px)}
+ #view-sailing #cockpit-safety{display:none!important}
+ #view-sailing .cockpit-secondary-actions>#cockpit-note-add{grid-column:1/-1}
+}
+.start-wind-overview-values :is(#start-current-wind,#start-current-gust,#start-forecast-wind)>p{margin:3px 0 0}
+.start-wind-overview-values .current-wind-value{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.start-wind-overview-values .current-wind-value .forecast-dir{font-size:1.04rem}
+.start-wind-history-toolbar{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.start-wind-history-toolbar .stage3-period-picker{display:flex;align-items:center;gap:6px;width:auto;margin:0;font-size:.81rem}
+.start-wind-history-toolbar .stage3-period-picker select{width:auto;min-width:76px;font-weight:600;min-height:44px}
+.start-wind-verdict{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 10px;margin-top:8px;border:1px solid var(--line);border-radius:8px;background:var(--white)}
+.start-wind-verdict[hidden]{display:none}
+.start-wind-verdict-text{display:grid;gap:3px;min-width:0;line-height:1.25;overflow-wrap:anywhere}
+.start-wind-verdict .button{flex:none;min-width:44px;min-height:44px}
+@media(max-width:1180px),(pointer:coarse){
+ #start-wind-history .start-wind-axis-grid{min-width:calc(var(--wind-touch-plot-width,var(--wind-min-plot-width,0px)) + 2em + 5px)}
+ #start-wind-history .start-wind-plot button.start-wind-bin{pointer-events:auto!important;height:100%!important;min-width:44px;min-height:44px;background:transparent;overflow:visible}
+ #start-wind-history .start-wind-plot button.start-wind-bin::before{content:"";position:absolute;inset:auto 0 0;height:var(--wind-bar-height);background:var(--start-wind-measured);border-radius:4px 4px 0 0;pointer-events:none}
+ #start-wind-history .start-wind-plot button.historical-forecast::before{background:var(--start-wind-forecast)}
+ #start-wind-history .start-wind-plot button.start-wind-bin .start-wind-bin-value{top:auto;bottom:0;height:var(--wind-bar-height)}
+ #start-wind-history .start-wind-plot button.short-bin .start-wind-bin-value{bottom:calc(var(--wind-bar-height) + 3px);height:auto}
+}

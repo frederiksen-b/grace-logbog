@@ -94,7 +94,8 @@ const eventually=async (fn,msg,timeout=20000)=>{
         if(dense&&touch){
           const scope=e.closest('.annual-stat-chart,#month-chart,#season-graph,#annual-forecast-chart,#annual-speed-content,.start-wind-distribution,.wind-comparison-plot')||e.parentElement.parentElement.parentElement;
           const alternative=[...scope.querySelectorAll('.stage3-period-picker select')].some(s=>visible(s)&&s.options.length>1&&rect(s).width>=43.5&&rect(s).height>=43.5)&&getComputedStyle(e).pointerEvents==='none';
-          if(!alternative)fail('chartAlternative',id);
+          const direct=e.closest('#start-wind-history')&&e.matches('button.start-wind-bin')&&r.width>=43.5&&r.height>=43.5&&getComputedStyle(e).pointerEvents!=='none';
+          if(!alternative&&!direct)fail('chartAlternative',id);
         }else if(!dense&&(r.width<43.5||r.height<43.5))fail('small',[id,Math.round(r.width),Math.round(r.height),label(e.parentElement)]);
         if((r.left< -2||r.right>w+2)&&!clipped(e,r,root))fail('outside',id);
         if(e.matches('button,summary')&&e.scrollWidth>e.clientWidth+2)fail('controlClip',id);
