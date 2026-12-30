@@ -3049,6 +3049,30 @@ main summary,dialog summary{align-content:center}
 #season-checklist .gc-buttons input[type=search]{flex:1 1 14rem}
 #season-checklist .button,#season-checklist select,#season-checklist input:not([type=checkbox]){min-height:44px}
 #season-checklist .gc-filters{display:grid;grid-template-columns:repeat(2,minmax(0,1fr)) auto auto;gap:8px;align-items:center}
+#season-checklist .gc-content-filter{display:grid;gap:5px;margin:0;padding:7px 10px 9px;border:1px solid var(--line);border-radius:8px;min-width:0}
+#season-checklist .gc-content-filter legend{padding:0 4px;font-size:.88rem;font-weight:600;color:var(--blueDark)}
+#season-checklist .gc-content-options{display:flex;flex-wrap:wrap;gap:0 16px;align-items:center;min-width:0}
+#season-checklist .gc-content-filter .gc-check-label{padding:5px 0;min-height:44px;min-width:44px;cursor:pointer}
+#season-checklist .gc-content-filter input[type=checkbox]{width:21px;height:21px;min-width:21px;min-height:21px;flex:0 0 21px}
+#season-checklist .gc-content-filter>.button{justify-self:start}
+#season-checklist .gc-colour-key{display:flex;align-items:center;gap:8px;min-width:0;overflow-wrap:anywhere}
+#season-checklist .gc-remember-swatch{display:inline-block;width:25px;height:20px;flex:0 0 25px;border:1px solid var(--line);border-inline-start:4px solid var(--amber);border-radius:4px;background:var(--night-surface-fff9e9,#fff9e9)}
+#season-checklist .gc-results{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+#season-checklist .gc-group-list{display:grid;gap:7px;min-width:0}
+#season-checklist .gc-group{margin:0;border:1px solid var(--line);border-radius:8px;padding:0 10px;background:var(--night-surface-f8fbfc,#f8fbfc)}
+#season-checklist .gc-group>summary{display:flex;align-items:center;gap:8px;justify-content:space-between}
+#season-checklist .gc-group>summary::before{content:'▸';flex:none}
+#season-checklist .gc-group[open]>summary::before{content:'▾'}
+#season-checklist .gc-group>summary strong{flex:1;min-width:0;overflow-wrap:anywhere}
+#season-checklist .gc-group>summary .small{text-align:right;flex:0 0 auto;max-width:35%;white-space:normal}
+#season-checklist .gc-group[open]>.gc-list{padding-bottom:7px}
+#season-checklist .gc-group .gc-task,#season-checklist .gc-group .gc-part{background:var(--night-surface-fff,#fff)}
+#season-checklist .gc-group .gc-task.gc-remember{background:var(--night-surface-fff9e9,#fff9e9)}
+#season-checklist .gc-task .gc-part{background:var(--night-surface-f8fbfc,#f8fbfc)}
+#season-checklist .gc-image-button{display:grid;justify-items:start;gap:5px;border:1px solid var(--line);border-radius:8px;padding:5px;text-align:left;background:transparent;color:var(--blueDark);max-width:100%;width:fit-content;cursor:zoom-in}
+#season-checklist .gc-image-dialog{--dialog-width:960px;width:min(960px,calc(100% - 24px));max-width:100%;padding:12px}
+#season-checklist .gc-image-dialog img{max-width:100%;max-height:70vh;width:auto;margin:auto;object-fit:contain}
+#season-checklist .gc-links a{overflow-wrap:anywhere;white-space:normal}
 #season-checklist .gc-list{display:grid;gap:7px;min-width:0}
 #season-checklist .gc-list h3{margin:9px 0 2px;font-size:.95rem;overflow-wrap:anywhere}
 #season-checklist .gc-task,#season-checklist .gc-part,#season-checklist .gc-editor{min-width:0;border:1px solid var(--line);border-radius:8px;padding:8px 10px;background:var(--night-surface-f8fbfc,#f8fbfc);display:grid;gap:7px;overflow-wrap:anywhere}
@@ -3061,6 +3085,7 @@ main summary,dialog summary{align-content:center}
 #season-checklist .gc-disclosure>summary{cursor:pointer;min-height:44px;padding:10px 0;align-content:center;color:var(--blueDark);font-size:.84rem;font-weight:600}
 #season-checklist .gc-disclosure[open]>summary{margin-bottom:5px}
 #season-checklist .gc-disclosure>*:not(summary){margin-block:5px}
+#season-checklist .gc-collapse{display:block}
 #season-checklist .gc-part p,#season-checklist .gc-notice,#season-checklist p.small{margin:0}
 #season-checklist .gc-wrap{white-space:pre-wrap;overflow-wrap:anywhere}
 #season-checklist img{display:block;max-width:min(100%,660px);height:auto;object-fit:contain}
@@ -3094,3 +3119,44 @@ main summary,dialog summary{align-content:center}
 .temperature-comparison-note{margin-top:8px;line-height:1.45}
 
 .analysis-coverage-heading{line-height:1.55}.analysis-coverage-heading strong{color:var(--heading);font-weight:650}
+
+/* Integrated maintenance workspace: the selected panel alone is shown. */
+#view-boat .boat-tech-nav{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,125px),1fr));gap:6px;position:sticky;top:0;z-index:8;background:var(--night-surface-f8fbfc,#f8fbfc);padding:7px;border:1px solid var(--line);border-radius:8px;margin:0 0 12px}
+#view-boat .boat-tech-nav button{min-height:44px;padding-inline:8px}
+#view-boat #boat-tech-mobile{display:none;width:100%;font-weight:650;min-height:44px}
+#view-boat [data-tech-panel]{scroll-margin-top:72px}
+#view-boat .maintenance-season-summary{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,145px),1fr));gap:8px;margin-bottom:16px}
+#view-boat .maintenance-overview-card{display:flex;flex-direction:column;justify-content:flex-start;align-items:flex-start;gap:4px;text-align:left;min-height:94px;padding:12px;min-width:0;white-space:normal}
+#view-boat .maintenance-overview-card strong{font-size:1.55rem;font-variant-numeric:tabular-nums;color:var(--blueDark)}
+#view-boat .maintenance-overview-card .small{font-size:.76rem}
+#view-boat .gc-report-controls{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,165px),1fr));gap:8px;align-items:end;margin-bottom:16px}
+#view-boat .gc-report-check{display:flex;align-items:center;gap:8px;min-height:44px}
+#view-boat .gc-report-check input{width:21px;height:21px;flex:none}
+#view-boat .gc-report-controls .field{margin:0;min-width:0}
+#maintenance-report-preview .gc-report-item,#maintenance-print-report .gc-report-item{border-bottom:1px solid var(--line);padding:8px 0;overflow-wrap:anywhere;break-inside:avoid}
+.gc-report-item img{display:block;width:auto;max-width:min(100%,360px);height:auto;max-height:300px;object-fit:contain;margin:6px 0}
+.gc-report-item p{margin:4px 0;white-space:pre-wrap}
+.gc-report-title{margin:0 0 10px}
+#maintenance-print-report{display:none}
+@media(max-width:680px){#view-boat .boat-tech-nav{grid-template-columns:1fr}#view-boat .boat-tech-nav button{display:none}#view-boat #boat-tech-mobile{display:block}}
+@media print{
+ body.maintenance-printing{display:block!important;background:white!important;color:#111!important;margin:0!important;padding:0!important}
+ body.maintenance-printing>:not(#maintenance-print-report){display:none!important}
+ body.maintenance-printing>#maintenance-print-report{display:block!important;color:#111!important;background:white!important;padding:0!important;width:100%!important}
+ #maintenance-print-report .gc-report-item,#maintenance-print-report h2{break-after:auto;break-inside:avoid}
+}
+#season-checklist .gc-colour-keys{display:flex;flex-wrap:wrap;gap:7px 16px}
+#season-checklist .gc-critical-swatch{display:inline-block;width:25px;height:20px;flex:0 0 25px;border:1px solid var(--line);border-inline-start:4px solid var(--red);border-radius:4px;background:var(--night-surface-fff0f0,#fff0f0)}
+#season-checklist .gc-group .gc-task.gc-critical{border-inline-start:4px solid var(--red);background:var(--night-surface-fff0f0,#fff0f0)}
+#season-checklist .gc-progress{display:grid;gap:4px;font-size:.85rem}
+#season-checklist .gc-progress progress{width:100%;height:12px;accent-color:var(--blue)}
+#season-checklist .gc-note-fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:8px;align-items:end}
+#season-checklist .gc-note-fields .field:first-child{grid-column:1/-1}
+#season-checklist .gc-note-fields .field{margin:0;min-width:0}
+
+#view-boat .stage5-maintenance-state[data-state=soon],#view-boat .maintenance-card[data-deadline-state=soon]{border-inline-start:4px solid #a37114}
+#view-boat .maintenance-card[data-deadline-state=due]{border-inline-start:4px solid var(--red)}
+#stage5-maintenance-summary>p{grid-column:1/-1}
+#maintenance-items .gc-interval-history{flex:1 0 100%;min-width:0;overflow-wrap:anywhere}
+#maintenance-items .gc-interval-history summary{min-height:44px}
+@media print{#maintenance-print-report :is(p,strong,h2){color:#111!important}}

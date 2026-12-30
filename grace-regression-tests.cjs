@@ -530,6 +530,7 @@ if(process.argv.includes('--clock')){
  assert.equal(M.due(task,record).meter,300);assert.equal(M.due(task,record).date,'2027-01-31');
  const feb=M.due(M.catalog.find(t=>t.group==='F'),{meter:100,when:'2024-02-29'});
  assert.equal(feb.date,'2031-02-28');assert.equal(feb.meter,null);
+ assert.equal(M.deadlineState(M.catalog[0],null,39,'2026-12-30'),'next');assert.equal(M.deadlineState(M.catalog[0],null,40,'2026-12-30'),'soon');assert.equal(M.deadlineState(M.catalog[0],null,50,'2026-12-30'),'due');assert.equal(M.deadlineState(M.catalog[0],null,null,'2026-12-30'),'unknown');
  assert.equal(M.due(M.catalog[0],null).meter,50);assert.equal(M.due(M.catalog[0],record).firstDone,true);
  assert.equal(M.clean(plan).items.oil.draft.done.length,1);assert.throws(()=>M.clean({version:1,items:{oil:{history:[{...record,done:['1']}],draft:null}}}));
  assert.equal(M.merge(plan,undefined,'replace').items.oil.history.length,1);assert.equal(M.merge(plan,plan,'merge').items.oil.history.length,1);
@@ -545,7 +546,10 @@ if(process.argv.includes('--clock')){
  const plan={version:1,season:'2026/27',rows:[task],parts:[part],pictures:[picture]};
  assert.deepEqual(M.parseImport(JSON.stringify({type:'grace-maintenance-plan',version:1,plan})),plan);
  assert.deepEqual(M.stats(plan),{tasks:1,references:0,parts:1,pictures:1,history:1});
- const done=M.setTaskState(plan,task.id,'done','Ny testkommentar','2026-12-30');assert.equal(done.rows[0].history.length,2);assert.equal(done.rows[0].history[1].date,'2026-12-30');
+ assert.ok(M.contentMatches(task,new Set(['images','parts','history','instructions'])));assert.ok(!M.contentMatches(task,new Set(['images','links'])));assert.ok(M.contentMatches({...task,cells:[{...task.cells[0],link:'https://example.com/fixture'}]},new Set(['images','links'])));assert.ok(M.contentMatches({...task,note:'Test'},new Set(['comments'])));
+ assert.equal(M.partGroup({...part,name:'D1-20 oliefilter'}),'engine');assert.equal(M.partGroup({...part,name:'Hempel primer'}),'hull');assert.equal(M.partGroup({...part,category:'rig'}),'rig');assert.equal(M.clean({...plan,parts:[{...part,category:'rig'}],rows:[{...task,critical:true}]}).rows[0].critical,true);assert.throws(()=>M.clean({...plan,parts:[{...part,category:'invalid'}]}));
+ assert.equal(M.readableText('☐ Test---------------->'),'Test');
+ const done=M.setTaskState(plan,task.id,'done','Ny testkommentar','2026-12-30',135.5);assert.equal(done.rows[0].history[1].meter,135.5);assert.equal(done.rows[0].history.length,2);assert.equal(done.rows[0].history[1].date,'2026-12-30');
  const changed=M.merge(done,plan);assert.deepEqual(changed,done,'Repeat import preserves local edits and exact historical dates');
  const reopened=M.setTaskState(done,task.id,'open','','2026-12-31');assert.equal(reopened.rows[0].history.length,3);
  const next=M.newSeason(done,'2027/28');assert.equal(next.rows[0].status,'open');assert.deepEqual(next.rows[0].history,done.rows[0].history);

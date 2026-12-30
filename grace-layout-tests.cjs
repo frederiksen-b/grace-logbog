@@ -151,8 +151,8 @@ const eventually=async (fn,msg,timeout=20000)=>{
       ['standalone-note-panel',()=>{go('notes');click('#standalone-note-add')},()=>q('#standalone-note-panel').close()],
       ['roster-editor',()=>{go('crew');click('#roster-add')},()=>q('#roster-editor').close()],
       ['port-map-dialog',()=>{go('ports');click('#port-map-expand')},()=>click('#port-map-close')],
-      ['spec-edit',()=>{go('boat');click('#spec-new')},()=>click('#spec-close')],
-      ['spec-actions-dialog',()=>{go('boat');q('#spec-list .spec-section').open=true;click('#spec-list .spec-actions .spec-menu-trigger')},()=>click('#spec-actions-close')],
+      ['spec-edit',()=>{go('boat');click('[data-tech-section=specs]');click('#spec-new')},()=>click('#spec-close')],
+      ['spec-actions-dialog',()=>{go('boat');click('[data-tech-section=specs]');q('#spec-list .spec-section').open=true;click('#spec-list .spec-actions .spec-menu-trigger')},()=>click('#spec-actions-close')],
       ['gpx-dialog',()=>{go('log');const f=new DataTransfer();f.items.add(new File(['<gpx><trk><trkseg><trkpt lat="55.7" lon="11.7"/><trkpt lat="55.71" lon="11.71"/></trkseg></trk></gpx>'],'test.gpx',{type:'application/gpx+xml'}));q('#gpx-file').files=f.files;q('#gpx-file').dispatchEvent(new Event('change',{bubbles:true}));},()=>click('#gpx-cancel')],
       ['cockpit-wind-alarm-dialog',async()=>{go('sailing');if(q('#cockpit-weather-auto').checked)click('#cockpit-weather-auto');for(let n=0;n<40&&q('#cockpit-alarm-clear').disabled;n++)await new Promise(r=>setTimeout(r,50));click('#cockpit-alarm-clear');},()=>click('#cockpit-wind-alarm-dismiss')],
       ['trip-dialog',()=>{go('sailing');click('#cockpit-finish')},()=>click('#close-form')],
@@ -249,7 +249,7 @@ const eventually=async (fn,msg,timeout=20000)=>{
   const english=await evaluate(`(async()=>{GracePreferences.apply({language:'en',display:'normal'},{save:false});const {q,go,frame}=layoutAudit,seen=[];for(const name of ${JSON.stringify(appPages)}){go(name);await frame();seen.push([name,q('nav [data-view="'+name+'"] .nav-label').textContent.trim(),q('#view-'+name+' h1').textContent.trim()]);}return seen;})()`);
   const englishNav=['Voyage underway','Logbook','Weather analysis','Annual summary','Notes','Crew','Ports and places','Sailing calendar','Grace · boat systems','Sail trim guide','Emergency communications','Backups','About the app'];
   assert.deepEqual(english.map(x=>x[1]),englishNav,'All thirteen navigation labels have English names');
-  assert.deepEqual(english.map(x=>x[2]),['Voyage underway','Logbook','Weather analysis','Annual summary','Notes','Crew','Ports and places','World sailing calendar','Grace · technical record','Sail trim guide · Grace','Emergency communications','Backups','About Grace Companion'],'English headings');
+  assert.deepEqual(english.map(x=>x[2]),['Voyage underway','Logbook','Weather analysis','Annual summary','Notes','Crew','Ports and places','World sailing calendar','Grace · maintenance and engineering','Sail trim guide · Grace','Emergency communications','Backups','About Grace Companion'],'English headings');
   await evaluate(`GracePreferences.apply({language:'da',display:'normal'},{save:false});layoutAudit.go('log')`);
   const stored=await evaluate(`(async()=>JSON.parse((await GracePrimary.create(indexedDB).read()).raw).entries.map(e=>({id:e.id,from:e.from,to:e.to,depart:e.depart,arrive:e.arrive,quickActive:e.quickActive})))()`);
   assert.equal(stored.length,3,'No test interaction may add or remove a voyage');

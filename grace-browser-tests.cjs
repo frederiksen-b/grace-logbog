@@ -442,6 +442,7 @@ const eventually=async (fn,msg,timeout=20000)=>{
   assert.equal(await evaluate(`document.querySelector('[data-line-action=ease]').getAttribute('aria-pressed')`),'true');
 
   await stage4Navigate('boat');
+  await evaluate(`document.querySelector('[data-tech-section=specs]').click()`);
   const specGroup='Testkategori – usædvanligt langt navn',specValue='Testoplysning – UniktSøgeord – må aldrig oversættes';
   await stage4Click('spec-new');assert.ok(await evaluate(`document.querySelector('#spec-edit').open`));
   await stage4Input('spec-group',specGroup);await stage4Input('spec-label','Vind');await stage4Input('spec-value',specValue);await stage4Input('spec-source','Testkilde');
@@ -462,7 +463,7 @@ const eventually=async (fn,msg,timeout=20000)=>{
   await eventually(()=>evaluate(`!document.querySelector('#spec-edit').open`),'Edited register editor closes');
 
   // A custom interval remains opt-in, editable and saved using the existing register.
-  await evaluate(`document.querySelector('#maintenance-interval-editor').open=true`);
+  await evaluate(`document.querySelector('[data-tech-section=hours]').click();document.querySelector('#maintenance-interval-editor').open=true`);
   await stage4Input('maintenance-task','Testinterval');await stage4Input('maintenance-last','10');await stage4Input('maintenance-period','100');
   await evaluate(`document.querySelector('#maintenance-interval-form').requestSubmit()`);
   assert.ok(await evaluate(`JSON.parse(localStorage.getItem('Grace.Companion.MaintenanceIntervals.v1')).some(r=>r.name==='Testinterval'&&r.interval===100)`));
@@ -470,6 +471,11 @@ const eventually=async (fn,msg,timeout=20000)=>{
   assert.ok(await evaluate(`document.querySelector('#maintenance-interval-editor').open`));
   await stage4Input('maintenance-period','120');await evaluate(`document.querySelector('#maintenance-interval-form').requestSubmit()`);
   assert.ok(await evaluate(`JSON.parse(localStorage.getItem('Grace.Companion.MaintenanceIntervals.v1')).some(r=>r.name==='Testinterval'&&r.interval===120)`));
+  await evaluate(`document.querySelector('#maintenance-items .revision-row button:nth-child(2)').click()`);
+  await stage4Input('maintenance-when','2025-12-31');await stage4Input('maintenance-last','110');await stage4Input('maintenance-comment','Fiktiv motortjeneste');
+  await evaluate(`document.querySelector('#maintenance-interval-form').requestSubmit()`);
+  assert.ok(await evaluate(`JSON.parse(localStorage.getItem('Grace.Companion.MaintenanceIntervals.v1')).some(r=>r.name==='Testinterval'&&r.history?.[0]?.meter===110)`),'Service history records actual engine hours');
+  await evaluate(`document.querySelector('[data-tech-section=service]').click()`);
   // Save a genuine partial service and then a completed service in the isolated test profile.
   await evaluate(`(()=>{const d=document.querySelector('[data-service-item="oil"]');d.open=true;const c=d.querySelector('input[type=checkbox]');c.click();d.querySelector('.maintenance-work .button-row button').click()})()`);
   await eventually(async()=>{const d=await stage4Read();return d.maintenanceBook?.items?.oil?.draft?.done?.length===1;},'Save intermediate service draft');
@@ -479,23 +485,39 @@ const eventually=async (fn,msg,timeout=20000)=>{
   assert.ok(await evaluate(`document.querySelector('.stage5-maintenance-state[data-state=due] .stage5-count').textContent!=='0'`),'Known overdue service shown separately from missing history');
 
   // Private seasonal-import fixture: never use the owner's workbook.
-  await evaluate(`(()=>{const row={id:'season-test',kind:'task',phase:'water',section:'Testafsnit',subsection:'Fiktiv kategori',title:'Fiktivt kontrolpunkt',instruction:'Testvejledning',status:'open',remember:true,history:[{id:'seed-old',date:'2025-11-07',status:'done',comment:'Historisk testkommentar',sourceStatus:'07-11-2025'}],note:'',parts:['test-part'],images:['test-picture'],source:{sheet:'Fiktivt ark',row:4},cells:[{cell:'A4',value:'Original testtekst',highlight:true}],highlight:true};
-   const plan={version:1,season:'2026/27',rows:[row,{...row,id:'land-test',phase:'land',section:'Landtest',history:[],parts:[],images:[]}],parts:[{id:'test-part',name:'Fiktiv reservedel',number:'123',application:'Test',note:'',price:'',statusText:'',purchased:false,needed:false,source:null,cells:[]}],pictures:[{id:'test-picture',name:'Fiktivt foto',source:null,data:'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+aL1sAAAAASUVORK5CYII='}]};
+  await evaluate(`document.querySelector('[data-tech-section=season]').click()`);
+  await evaluate(`(()=>{const row={id:'season-test',kind:'task',phase:'water',section:'Testafsnit',subsection:'Fiktiv kategori',title:'Fiktivt kontrolpunkt',instruction:'Testvejledning',status:'open',remember:true,critical:true,history:[{id:'seed-old',date:'2025-11-07',status:'done',comment:'Historisk testkommentar',sourceStatus:'07-11-2025'}],note:'',parts:['test-part'],images:['test-picture'],source:{sheet:'Fiktivt ark',row:4},cells:[{cell:'A4',value:'Original testtekst',link:'https://example.com/fixture',highlight:true}],highlight:true};
+   const plan={version:1,season:'2026/27',rows:[row,{...row,id:'land-test',phase:'land',section:'Landtest',critical:false,cells:[],history:[],parts:[],images:[]}],parts:[{id:'test-part',name:'Fiktiv reservedel',number:'123',application:'Test',note:'',price:'',statusText:'',purchased:false,needed:false,source:null,cells:[]}],pictures:[{id:'test-picture',name:'Fiktivt foto',source:null,data:'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+aL1sAAAAASUVORK5CYII='}]};
    window.seasonFixture={version:1,type:'grace-maintenance-plan',plan};const files=new DataTransfer();files.items.add(new File([JSON.stringify(window.seasonFixture)],'synthetic-season.json',{type:'application/json'}));const input=document.querySelector('#checklist-import-file');input.files=files.files;input.dispatchEvent(new Event('change',{bubbles:true}));})()`);
   await eventually(()=>evaluate(`[...document.querySelectorAll('#season-checklist button')].some(b=>b.textContent==='Importér og gem')`),'Season import preview');
   await evaluate(`[...document.querySelectorAll('#season-checklist button')].find(b=>b.textContent==='Importér og gem').click()`);
   await eventually(async()=>{const d=await stage4Read();return d.maintenancePlan?.rows.length===2;},'Season import preserved in primary database');
+  assert.ok(await evaluate(`document.querySelector('[data-gc-phase=all]').getAttribute('aria-pressed')==='true'&&document.querySelectorAll('#season-checklist .gc-group').length===2`),'All phases and sections shown by default');
+  await evaluate(`for(const key of ['images','parts','links','history'])document.querySelector('[data-gc-content-filter='+key+']').click()`);
+  await eventually(()=>evaluate(`!!document.querySelector('[data-checklist-id=season-test]')&&!document.querySelector('[data-checklist-id=land-test]')`),'Combined content filters');
+  await evaluate(`for(const key of ['images','parts','links','history'])document.querySelector('[data-gc-content-filter='+key+']').click();document.querySelector('[data-gc-phase=water]').click()`);
   await eventually(()=>evaluate(`!!document.querySelector('[data-checklist-id=season-test]')`),'Season task visible');
   assert.equal(await evaluate(`document.querySelectorAll('[data-checklist-id=land-test]').length`),0,'Phase filter hides land task');
   assert.ok(await evaluate(`(()=>{const c=document.querySelector('[data-checklist-id=season-test] input[type=checkbox]');return c.getBoundingClientRect().width>=44&&c.getBoundingClientRect().height>=44})()`),'Large touch target');
-  await evaluate(`(()=>{let d=document.querySelector('[data-checklist-id=season-test] details');d.open=true;const c=d.querySelector('textarea');c.value='Ny fiktiv kommentar';c.dispatchEvent(new Event('input',{bubbles:true}));document.querySelector('[data-checklist-id=season-test] input[type=checkbox]').click()})()`);
-  await eventually(async()=>{const r=(await stage4Read()).maintenancePlan.rows[0];return r.status==='done'&&r.note==='Ny fiktiv kommentar'&&r.history.length===2;},'Complete task, local date, note and prior history');
+  await evaluate(`(()=>{let d=document.querySelector('[data-checklist-id=season-test] details');d.open=true;const c=d.querySelector('textarea');c.value='Ny fiktiv kommentar';c.dispatchEvent(new Event('input',{bubbles:true}));const m=d.querySelector('input[type=number]');m.value='123.4';m.dispatchEvent(new Event('input',{bubbles:true}));document.querySelector('[data-checklist-id=season-test] input[type=checkbox]').click()})()`);
+  await eventually(async()=>{const r=(await stage4Read()).maintenancePlan.rows[0];return r.status==='done'&&r.note==='Ny fiktiv kommentar'&&r.history.length===2&&r.history[1].meter===123.4;},'Complete task, local date, note and prior history');
   await eventually(()=>evaluate(`document.querySelector('[data-checklist-id=season-test] input[type=checkbox]').checked`),'Completion visible');
   await evaluate(`document.querySelector('[data-checklist-id=season-test] details').open=true`);
   await eventually(()=>evaluate(`document.querySelector('[data-checklist-id=season-test] img')?.src.startsWith('data:image/png')`),'Local reference image');
+  await evaluate(`document.querySelector('[data-checklist-id=season-test] .gc-image-button').click()`);
+  assert.ok(await evaluate(`document.querySelector('.gc-image-dialog').open`),'Reference picture enlargement');
+  await evaluate(`document.querySelector('.gc-image-dialog button').click();document.querySelector('[data-checklist-id=season-test] .gc-part button').click()`);
+  assert.ok(await evaluate(`document.querySelector('[data-checklist-part-id=test-part]')&&document.querySelector('[data-gc-view=parts]').getAttribute('aria-pressed')==='true'`),'Exact linked part opened');
+  await evaluate(`[...document.querySelectorAll('#season-checklist button')].find(b=>b.textContent==='Tilbage til servicepunkt').click()`);
+  assert.ok(await evaluate(`document.querySelector('[data-checklist-id=season-test] details').open`),'Back to original expanded task');
   await evaluate(`document.querySelector('[data-checklist-id=season-test] .gc-part input[type=checkbox]').click()`);
   await eventually(async()=>{const d=await stage4Read();return d.maintenancePlan.parts[0].needed;},'Linked item on shopping list');
   assert.ok(await evaluate(`GraceTripSyncStore.fullSnapshot().registers.maintenancePlan.rows.length===2`),'Season register in full private sync snapshot');
+  await evaluate(`document.querySelector('[data-tech-section=report]').click();document.querySelector('#maint-report-photos').click()`);
+  assert.ok(await evaluate(`document.querySelector('#maintenance-report-preview').textContent.includes('Ny fiktiv kommentar')&&document.querySelector('#maintenance-report-preview').textContent.includes('Fiktiv motortjeneste')&&!!document.querySelector('#maintenance-report-preview img')`),'Unified service report with local photos and notes');
+  await evaluate(`window.testPrint=window.print;window.print=()=>{window.printReportSeen=!!document.querySelector('#maintenance-print-report');window.dispatchEvent(new Event('afterprint'))};document.querySelector('#maint-report-print').click()`);
+  await eventually(()=>evaluate(`window.printReportSeen&&!document.querySelector('#maintenance-print-report')`),'Print report and cleanup');
+  await evaluate(`window.print=window.testPrint;document.querySelector('#maint-report-photos').click();document.querySelector('[data-tech-section=overview]').click()`);
   console.log('PASS seasonal maintenance import, phase filter, touch target, completion, original history, offline image, shopping list and private sync registration');
   const stage5Failures=[];
   for(const [width,height,mobile] of [[320,740,true],[390,844,true],[844,390,true],[768,1024,true],[1024,768,true],[1440,900,false],[1920,1080,false]]){
@@ -520,7 +542,7 @@ const eventually=async (fn,msg,timeout=20000)=>{
        fold.open=true;await frame();check(v,mode,'expanded calendar overview',root);
        if(visible(list)===visible(year))failures.push({v,mode,reason:'Exactly one expanded calendar layout should be visible'});fold.open=false;
       }
-      if(v==='boat'){document.querySelector('#spec-new').click();await frame();check(v,mode,'dialog',document.querySelector('#spec-edit'));document.querySelector('#spec-close').click();}
+      if(v==='boat'){for(const panel of ['overview','season','hours','service','specs','report']){document.querySelector('[data-tech-section='+panel+']').click();await frame();check(v,mode,'panel:'+panel,root);}document.querySelector('[data-tech-section=specs]').click();document.querySelector('#spec-new').click();await frame();check(v,mode,'dialog',document.querySelector('#spec-edit'));document.querySelector('#spec-close').click();}
      }
     }
     GracePreferences.apply(old,{save:false});return failures;})()`);
@@ -538,7 +560,7 @@ const eventually=async (fn,msg,timeout=20000)=>{
   await stage4Input('spec-search','UniktSøgeord');await evaluate(`document.querySelector('.spec-section:not([hidden]) .spec-actions .spec-menu-trigger').click();document.querySelector('#spec-actions-list .stage5-spec-delete').click()`);
   await eventually(async()=>{const d=await stage4Read();return !d.boatSpecs?.some(r=>r.group===specGroup);},'Delete only test technical entry');
   await evaluate(`document.querySelector('#maintenance-items .revision-row button:last-child').click();window.confirm=window.stage5Confirm;delete window.stage5Confirm;document.querySelector('#spec-search').value='';document.querySelector('#spec-search').dispatchEvent(new Event('input',{bubbles:true}))`);
-  assert.ok(await evaluate(`!JSON.parse(localStorage.getItem('Grace.Companion.MaintenanceIntervals.v1')).some(r=>r.name==='Testinterval')`),'Delete custom test maintenance interval');
+  assert.ok(await evaluate(`JSON.parse(localStorage.getItem('Grace.Companion.MaintenanceIntervals.v1')).some(r=>r.name==='Testinterval'&&r.archived&&r.history.length===1)`),'Archive custom interval without losing history');
   const stage5Final=await stage4Read();assert.deepEqual(stage5Final.entries,stage4Final.entries,'Stage 5 changes no synthetic voyages');
   await call('Emulation.clearDeviceMetricsOverride');
   console.log('PASS Stage 5: matching calendar data, routes and filters, trim controls and guidance, searchable technical register and modal edits, service draft/history and interval operations, seven sizes and all display modes, English labels and unchanged voyages');
