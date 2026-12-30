@@ -8588,8 +8588,16 @@ function renderAnalysisWindMetrics(host,e,rows,selectedAt=null,showAnnualLinks=t
  };
  const section=el('div','analysis-wind-metrics wind-comparison-cards');
  if(!showAnnualLinks){const source=windGraphSourceInfo(e);section.append(el('p','small',source.measured.title+' · '+source.forecast.title+' · DMI HARMONIE AROME'));}
- section.append(el('p','small',selected?'Valgt time: '+shortWindHour(selectedAt):'Hele sejladsen'));
  if(selected)accuracy.total=1;
+ const basis=el('details','analysis-comparison-coverage');
+ const period=selected?'Valgt time: '+shortWindHour(selectedAt):'Hele sejladsen';
+ const text=accuracy.total?'Sammenlignede timer: vindstød '+accuracy.gust.count+' af '+accuracy.total+' · '+term('mean').toLowerCase()+' '+accuracy.wind.count+' af '+accuracy.total:e.arrive?'Sammenlignede timer: ingen hele klokketimer i sejladsen':'Sammenlignede timer: endnu ikke tilgængelige';
+ const periodEn=selected?'Selected hour: '+shortWindHour(selectedAt):'Entire voyage';
+ const textEn=accuracy.total?'Comparable hours: gusts '+accuracy.gust.count+' of '+accuracy.total+' · mean wind '+accuracy.wind.count+' of '+accuracy.total:e.arrive?'Comparable hours: no complete clock hours during the voyage':'Comparable hours: not yet available';
+ const heading=el('summary','analysis-coverage-heading');
+ heading.append(bilingualElement('strong','',period,periodEn),document.createTextNode(' · '),bilingualElement('span','',text,textEn));
+ basis.append(heading,bilingualElement('p','small','Hele klokketimer med både den relevante DMI-måling og vejrudsigt i den valgte periode. Delvise timer og manglende værdier indgår ikke. Se Om grafen og datagrundlaget for metode og kilder.','Complete clock hours with both the relevant DMI observation and forecast in the selected period. Partial hours and missing values are excluded. See About the chart and data for method and sources.'));
+ section.append(basis);
  for(const [key,title] of [['wind',term('mean')],['gust',term('gust')]]){
   const m=accuracy[key],duplicate=key==='wind'&&GraceLog.sameSingleHourlyMean(observed,m),group=el('section','analysis-wind-metric-group'),kpis=el('div','analysis-kpis');kpis.dataset.metric=key;
   const comparisonDetails=m.count?[
@@ -8612,10 +8620,7 @@ function renderAnalysisWindMetrics(host,e,rows,selectedAt=null,showAnnualLinks=t
   for(const card of [...cards.filter(c=>['comparison','max-error'].includes(c.kind)),...cards.filter(c=>!['comparison','max-error'].includes(c.kind))])appendWindMetricCard(kpis,card);
   group.append(el('h3','',title),kpis);section.append(group);
  }
- const basis=el('details','analysis-comparison-coverage');
- const text=accuracy.total?'Sammenlignede timer: vindstød '+accuracy.gust.count+' af '+accuracy.total+' · '+term('mean').toLowerCase()+' '+accuracy.wind.count+' af '+accuracy.total:e.arrive?'Sammenlignede timer: ingen hele klokketimer i sejladsen':'Sammenlignede timer: endnu ikke tilgængelige';
- basis.append(el('summary','',text),el('p','small','Hele klokketimer med både den relevante DMI-måling og vejrudsigt i den valgte periode. Delvise timer og manglende værdier indgår ikke. Se Om målingerne for metode og kilder.'));
- section.append(basis);host.append(section);
+ host.append(section);
 }
 function appendTimedPoints(body,e){
  if(!(e.routePoints??[]).length)return;
