@@ -1,7 +1,7 @@
 'use strict';
 // Fictitious records and in-memory adapter; no network or private logbook data.
 const assert=require('node:assert/strict');
-const storage=require('./grace-storage.js');
+const storage=require('../grace-storage.js');
 function fakeIndexedDB(){
  const records=new Map();let initialized=false,failWrite=false;
  const tick=fn=>setImmediate(fn);
@@ -34,7 +34,7 @@ function fakeIndexedDB(){
  },failNextWrite(){failWrite=true;},mutateArchive(fn){records.set('archive',fn(structuredClone(records.get('archive'))));}};
 }
 async function testPrimary(){
- const fake=fakeIndexedDB(),p=require('./grace-primary.js').create(fake,{validate:raw=>JSON.parse(raw)});
+ const fake=fakeIndexedDB(),p=require('../grace-primary.js').create(fake,{validate:raw=>JSON.parse(raw)});
  assert.equal(await p.read(),null);
  const original=JSON.stringify({entries:[{id:'one'}]});
  const next=JSON.stringify({entries:[{id:'one'},{id:'two'}]});
@@ -85,7 +85,7 @@ async function testArchive(){
  console.log('PASS recovery archive keeps committed, previous and stale-safe snapshots; excludes pending cloud deletions; failed writes preserve previous data; corrupt primary quarantined; invalid latest snapshot falls back to validated previous');
 }
 async function testSync(){
- const {reconcileTrips,tripSignature,sameSession,planTrip}=await import('./trip-sync.mjs');
+ const {reconcileTrips,tripSignature,sameSession,planTrip}=await import('../trip-sync.mjs');
  assert.equal(sameSession({uid:'a',refresh:'x'},{uid:'a',refresh:'x'}),true);
  assert.equal(sameSession({uid:'a',refresh:'x'},{uid:'b',refresh:'x'}),false);
  assert.equal(sameSession({uid:'a',refresh:'x'},{uid:'a',refresh:'y'}),false);
@@ -142,8 +142,8 @@ async function testSync(){
  console.log('PASS partial-sync checkpoint, retry after local edit, conflict choice and stale version fences, account-bound deletion, ledger preflight and session matching');
 }
 async function testFullSync(){
- const {encodeRegister,decodeRegisters,planRegister,planFull,registerHash,commitBody}=await import('./grace-register-sync.mjs');
- const {tripSignature,planTrip}=await import('./trip-sync.mjs');
+ const {encodeRegister,decodeRegisters,planRegister,planFull,registerHash,commitBody}=await import('../grace-register-sync.mjs');
+ const {tripSignature,planTrip}=await import('../trip-sync.mjs');
  const value=[{id:'a',text:'Fiktiv båd ⛵'.repeat(25000)}];
  const encoded=await encodeRegister('standaloneNotes',value);
  assert.ok(encoded.size>2);
@@ -217,7 +217,7 @@ async function testFullSync(){
  console.log('PASS full sync: Unicode chunks, checksum and missing chunks, first upload/download, conflict fencing, deletion confirmation and atomic commit limits');
 }
 async function testPortRecordSync(){
- const {encodeRegister,decodeRegisters,planFull,registerHash}=await import('./grace-register-sync.mjs');
+ const {encodeRegister,decodeRegisters,planFull,registerHash}=await import('../grace-register-sync.mjs');
  const make=(id,name,lat=55.7,lon=11.75,area='')=>({id,name,lat,lon,area,aliases:[],deleted:false});
  const local=make('custom-local','Servicekaj'),online=make('custom-online','Servicekaj'),other=make('custom-other','Servicekaj',55.9,11.8);
  const same=make('custom-common','Fælles sted');
@@ -261,7 +261,7 @@ async function testPortRecordSync(){
  console.log('PASS exact place identity deduplication, home port remapping, alias persistence, distinct positions, independent edits, stale choices and order-only synchronization');
 }
 async function testConflictComparison(){
- const {compareSyncConflict,conflictFields}=await import('./grace-register-sync.mjs');
+ const {compareSyncConflict,conflictFields}=await import('../grace-register-sync.mjs');
  const a={id:'a',name:'Holbæk Marina',lat:55.7,lon:11.75,deleted:false},b={id:'b',name:'Test',lat:55.8,lon:11.8,deleted:false};
  const diff=(local,remote,key='portChanges')=>compareSyncConflict({kind:'register',key,local,remote});
  const unchanged=structuredClone(a),before=[a],online=[unchanged,b];
@@ -289,8 +289,8 @@ async function testConflictComparison(){
 (async()=>{await testPrimary();await testArchive();await testSync();await testFullSync();await testPortRecordSync();await testConflictComparison();})().catch(err=>{console.error(err);process.exitCode=1;});
 
 ;(async()=>{
- const {encodeRegister,decodeRegisters,commitBody,compareSyncConflict}=await import('./grace-register-sync.mjs');
- require('./grace-maintenance.js');const C=globalThis.GraceChecklist;
+ const {encodeRegister,decodeRegisters,commitBody,compareSyncConflict}=await import('../grace-register-sync.mjs');
+ require('../grace-maintenance.js');const C=globalThis.GraceChecklist;
  const p={version:1,season:'2026/27',rows:[],parts:[],pictures:[{id:'synthetic-large-pic',name:'Test',source:null,data:'data:image/jpeg;base64,'+'A'.repeat(160000)}]};
  const encoded=await encodeRegister('maintenancePlan',C.clean(p));assert.ok(encoded.size>2);
  const docs=new Map([...encoded].map(([key,v])=>[key,{...v,time:'test'}]));
