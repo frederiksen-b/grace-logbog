@@ -11,7 +11,7 @@
 
 ## Find vej i repositoryet
 
-Dette er den eksisterende struktur og en startvejledning til målrettet kodesøgning – ikke en flytning af filer.
+Udviklingsfiler er samlet i `tests/` og `tools/`. Appens publicerede filstier er bevaret. Tabellen er en startvejledning til målrettet kodesøgning.
 
 | Område | Start her |
 | --- | --- |
@@ -26,7 +26,8 @@ Dette er den eksisterende struktur og en startvejledning til målrettet kodesøg
 | Synkronisering | `trip-sync.mjs`, `grace-register-sync.mjs` |
 | PWA, opdatering og offline | `app.webmanifest`, `sw.js`, `webapp.js`, `release.json` |
 | Billeder og ikoner | `grace-photo-*.webp`, `ikon-*.png` |
-| Test | `grace-regression-tests.cjs`, `grace-browser-tests.cjs`, `grace-layout-tests.cjs`, `grace-sync-storage-tests.cjs` |
+| Test | `grace-regression-tests.cjs` (fælles indgang), `tests/grace-browser-tests.cjs`, `tests/grace-layout-tests.cjs`, `tests/grace-sync-storage-tests.cjs` |
+| Lokalt udviklingsværktøj | `tools/update-code-count.py` (bruger den fælles kildekodetalskontrol) |
 | Automatiske kontroller | `.github/workflows/grace-quality.yml` |
 | Versions- og kildekodetal | `release.json`, `index.html`, `grace-regression-tests.cjs` (kontrol), `sw.js` (cache) |
 
@@ -41,6 +42,10 @@ Følgende skal kontrolleres inden senere filflytning eller modulopdeling:
 3. ZIP-backuppens appfiler, eksisterende `publicer/`-struktur og gendannelsesvej skal bevares. JSON- og registerformater må ikke ændres uden udtrykkelig migration og roundtrip-test.
 4. Ændringer af synkronisering må ikke medføre ekstra opslag, skrivninger eller større trafik uden begrundelse. Brug ejerbegrænset adgang og fiktive testdata.
 5. Ingen private eksportfiler, vedligeholdelsesark, billeder fra brugerdata, adgangsnøgler eller hemmeligheder i det offentlige repository. `.gitignore` hjælper mod fejl, men er ikke adgangskontrol og beskytter ikke allerede sporede filer.
+
+## Testkø og ressourcer
+
+Saml en hel etape lokalt før én overførsel og ét ændringsforslag. En nyere test af samme ændringsforslag erstatter en ældre test; tests af `main`, andre ændringsforslag og manuelle kontroller er uafhængige. En kladde udløser også GitHub-kontrollen, så vent med at åbne ændringsforslaget, indtil kandidaten er klar. Start ikke næste etape, før den foregående er kvalitetssikret.
 
 ## Etaper
 

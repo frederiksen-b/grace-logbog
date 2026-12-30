@@ -3,7 +3,7 @@
 // No Firebase login, weather data or private logbook is used.
 const fs=require('node:fs'),path=require('node:path'),os=require('node:os'),http=require('node:http'),assert=require('node:assert/strict');
 const {spawn,execFileSync}=require('node:child_process');
-const root=__dirname,delay=ms=>new Promise(r=>setTimeout(r,ms));
+const root=path.resolve(__dirname,'..'),delay=ms=>new Promise(r=>setTimeout(r,ms));
 const version=fs.readFileSync(path.join(root,'index.html'),'utf8').match(/<span id="app-version">([^<]+)<\/span>/)[1];
 const types={'.html':'text/html; charset=utf-8','.css':'text/css; charset=utf-8','.js':'text/javascript; charset=utf-8','.mjs':'text/javascript; charset=utf-8','.webmanifest':'application/manifest+json','.png':'image/png','.webp':'image/webp'};
 // At the end of the run the isolated local server presents a synthetic next release.

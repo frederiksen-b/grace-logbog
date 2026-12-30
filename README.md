@@ -31,6 +31,8 @@ Grace Companion er en statisk webapp (HTML, CSS og JavaScript). GitHub Pages lev
 
 Åbn den lokale testapp på `http://localhost:8000`. Brug en separat browserprofil og fiktive testdata; log ikke ind på den rigtige synkroniseringskonto under udvikling.
 
+Regressionstesten i rodmappen er fortsat det fælles startpunkt. De specialiserede tests ligger i `tests/`, og lokale udviklingsværktøjer ligger i `tools/`. Appens publicerede filer er fortsat i rodmappen.
+
 Læs [arkitektur og filoversigt](docs/arkitektur.md) for at finde den relevante kode uden at gennemgå hele appen. Se [AGENTS.md](AGENTS.md) for de aftalte krav til test, udgivelse og gendannelse.
 
 ## Data og sikkerhed
