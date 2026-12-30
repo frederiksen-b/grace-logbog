@@ -296,6 +296,9 @@ async function testConflictComparison(){
  const docs=new Map([...encoded].map(([key,v])=>[key,{...v,time:'test'}]));
  const decoded=await decodeRegisters(docs,(key,v)=>C.clean(v));assert.deepEqual(decoded.get('maintenancePlan').value,p);
  assert.ok(commitBody([...encoded].map(([id,v])=>({collection:'registers',id,...v})),'projects/fake/databases/(default)/documents/users/fake'));
+ const row={id:'synthetic-task',kind:'task',phase:'water',section:'Test',subsection:'',title:'Test',instruction:'',status:'open',remember:false,history:[],note:'',parts:[],images:[],source:null,cells:[],highlight:false,serviceLinks:['oil']},linked=C.clean({...p,rows:[row]});
+ const M=globalThis.GraceMaintenance,refs=[{rowId:row.id,historyId:'synthetic-record',date:'2026-12-30',title:'Test',note:'',meter:123}],book=M.clean({version:1,items:{oil:{draft:{done:[],when:'2026-12-30',meter:123,note:'',checklistRefs:refs},history:[]}}});
+ const both=new Map([...await encodeRegister('maintenancePlan',linked),...await encodeRegister('maintenanceBook',book)].map(([key,v])=>[key,{...v,time:'test'}]));const restored=await decodeRegisters(both,(key,v)=>key==='maintenancePlan'?C.clean(v):M.clean(v));assert.deepEqual(restored.get('maintenancePlan').value,linked);assert.deepEqual(restored.get('maintenanceBook').value,book);
  const changed={...p,season:'2027/28'};assert.equal(compareSyncConflict({kind:'register',key:'maintenancePlan',local:p,remote:changed}).counts.changed,1);
  docs.delete('maintenancePlan--0001');await assert.rejects(()=>decodeRegisters(docs,(key,v)=>C.clean(v)));
  console.log('PASS private seasonal maintenance register chunks, checksum, photo and season conflict, bounded commit');

@@ -3160,3 +3160,12 @@ main summary,dialog summary{align-content:center}
 #maintenance-items .gc-interval-history{flex:1 0 100%;min-width:0;overflow-wrap:anywhere}
 #maintenance-items .gc-interval-history summary{min-height:44px}
 @media print{#maintenance-print-report :is(p,strong,h2){color:#111!important}}
+
+/* Related maintenance and service records */
+#view-boat :is(.gc-service-links,.service-evidence){display:grid;gap:8px;min-width:0;padding:10px;border:1px solid var(--line);border-radius:8px;background:var(--night-surface-f8fbfc,#f8fbfc);overflow-wrap:anywhere}
+#view-boat .service-evidence[hidden]{display:none}
+#view-boat :is(.gc-service-link-row,.service-evidence-row){display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;min-width:0;padding-top:6px;border-top:1px solid var(--line)}
+#view-boat .service-evidence-row>div{flex:1 1 16rem;min-width:0}
+#view-boat .gc-related-nav select{flex:1 1 14rem;min-width:0;max-width:100%}
+#view-boat :is([data-service-item],[data-checklist-id]){scroll-margin-top:78px}
+#view-boat :is(.service-evidence-row,.gc-service-link-row) p{margin:2px 0}

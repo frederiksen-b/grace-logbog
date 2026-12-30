@@ -6752,6 +6752,7 @@ function selectTechSection(section,{scroll=false}={}){
  for(const b of document.querySelectorAll('#boat-tech-nav [data-tech-section]')){const active=b.dataset.techSection===section;b.classList.toggle('primary',active);b.setAttribute('aria-pressed',String(active));}
  $('boat-tech-mobile').value=section;
  if(section==='report')renderMaintenanceReport();
+ if(section==='service')updateMaintenanceRelated();
  if(scroll){const header=document.querySelector('#view-boat>.topline');window.scrollTo({top:Math.max(0,header.getBoundingClientRect().bottom+window.scrollY),behavior:'auto'});}
 }
 document.querySelectorAll('#boat-tech-nav [data-tech-section]').forEach(b=>b.addEventListener('click',()=>selectTechSection(b.dataset.techSection,{scroll:true})));
@@ -6795,17 +6796,37 @@ function stage5RenderMaintenanceSummary(rows,meter){
  }
  host.append(bilingualElement('p','small','Forvarsel: højst 30 dage eller 10 motortimer til næste frist. Producentens frister ændres ikke.','Early warning: at most 30 days or 10 engine hours to the next deadline. Manufacturer intervals are unchanged.'));
 }
+function updateMaintenanceRelated(){
+ for(const b of document.querySelectorAll('#maintenance-book [data-service-related]')){
+  const count=GraceChecklist.linkedRows(maintenancePlan,b.dataset.serviceRelated).length;
+  b.textContent=(GracePreferences.get().language==='en'?'Show related checklist items':'Vis relaterede tjekpunkter')+' · '+count;b.hidden=!count;
+  const empty=b.parentElement.querySelector('[data-service-related-empty]');if(empty)empty.hidden=!!count;
+ }
+}
+function openServiceFromChecklist(serviceId,record=null){
+ selectTechSection('service');const card=document.querySelector('[data-service-item="'+serviceId+'"]');if(!card)return;
+ card.open=true;card.scrollIntoView({block:'start'});if(record)card.dispatchEvent(new CustomEvent('grace:service-evidence',{detail:record}));
+}
+function openRelatedChecklist(serviceId,rowId=null){
+ const row=rowId?maintenancePlan.rows.find(r=>r.id===rowId):null;
+ if(rowId&&!row){toast(GracePreferences.get().language==='en'?'The original checklist item is not available on this device.':'Det oprindelige tjekpunkt findes ikke på denne enhed.',true);return;}
+ if(!GraceChecklist.selectView('tasks',{serviceFilter:rowId?'':serviceId,rowId,status:row?.archived?'archived':'all'})){
+  toast(GracePreferences.get().language==='en'?'Finish the current checklist edit first.':'Afslut først redigeringen i vedligeholdelsesplanen.',true);return;
+ }
+ selectTechSection('season');renderSeasonChecklist();
+ const target=rowId?document.querySelector('[data-checklist-id="'+rowId+'"]'):$('boat-tech-nav');target?.scrollIntoView({block:'start'});
+}
 function renderSeasonChecklist(){
  if($('season-checklist'))GraceChecklist.render($('season-checklist'),maintenancePlan,async next=>{
-  const previous=maintenancePlan;maintenancePlan=next;const ok=await persist(true,true);if(!ok)maintenancePlan=previous;else renderSeasonOverview();return ok;
- },{meter:newestMaintenanceMeter()?.[1]??null,exportPlan:plan=>download('Grace-vedligeholdelsesplan-'+localMaintenanceDay()+'.json','application/json',JSON.stringify({type:'grace-maintenance-plan',version:1,plan}))});
+  const previous=maintenancePlan;maintenancePlan=next;const ok=await persist(true,true);if(!ok)maintenancePlan=previous;else{renderSeasonOverview();updateMaintenanceRelated();}return ok;
+ },{meter:newestMaintenanceMeter()?.[1]??null,openService:openServiceFromChecklist,exportPlan:plan=>download('Grace-vedligeholdelsesplan-'+localMaintenanceDay()+'.json','application/json',JSON.stringify({type:'grace-maintenance-plan',version:1,plan}))});
 }
 function renderMaintenance(){
  renderSeasonChecklist();
  if($('maintenance-book'))GraceMaintenance.render($('maintenance-book'),maintenanceBook,newestMaintenanceMeter()?.[1]??null,async next=>{
   const previous=maintenanceBook;maintenanceBook=next;
   const ok=await persist(true,true);if(!ok)maintenanceBook=previous;else stage5RenderMaintenanceSummary(maintenanceRows(),newestMaintenanceMeter());return ok;
- });
+ },{getRelated:serviceId=>GraceChecklist.linkedRows(maintenancePlan,serviceId),openRelated:openRelatedChecklist});
  const rows=maintenanceRows(),meter=newestMaintenanceMeter(),host=$('maintenance-items');host.replaceChildren();renderSeasonOverview();stage5RenderMaintenanceSummary(rows,meter);
  $('maintenance-meter').textContent=meter?'Seneste registrerede motortæller: '+fmt(meter[1],1)+' t · '+dtformat(meter[0]):'Ingen registreret motortæller endnu.';
  for(const r of rows.filter(r=>!r.archived)){
@@ -6843,7 +6864,7 @@ function maintenanceReportRecords(){
   for(const h of completed)records.push({date:h.date,title:GraceChecklist.readableText(r.title)||r.title,da:'Sæsonplan · '+r.section,en:'Seasonal plan · '+r.section,meter:h.meter,note:h.comment,source:h.sourceStatus,photoIds:r.images,rowId:r.id});
   if(r.status==='done'&&!completed.length)records.push({date:'',title:GraceChecklist.readableText(r.title)||r.title,da:'Sæsonplan · '+r.section,en:'Seasonal plan · '+r.section,note:r.note,photoIds:r.images,rowId:r.id});
  }
- for(const task of GraceMaintenance.catalog)for(const h of maintenanceBook.items[task.id]?.history??[])records.push({date:h.when,title:GracePreferences.get().language==='en'?task.en:task.da,da:'Serviceplan · Volvo Penta',en:'Service plan · Volvo Penta',meter:h.meter,note:h.note,photo:h.photo});
+ for(const task of GraceMaintenance.catalog)for(const h of maintenanceBook.items[task.id]?.history??[])records.push({date:h.when,title:GracePreferences.get().language==='en'?task.en:task.da,da:'Serviceplan · Volvo Penta',en:'Service plan · Volvo Penta',meter:h.meter,note:h.note,photo:h.photo,checklistRefs:h.checklistRefs});
  for(const r of maintenanceRows())for(const h of r.history??[])records.push({date:h.date,title:r.name,da:'Egne motortimeintervaller',en:'Custom engine-hour intervals',meter:h.meter,note:h.note});
  return records.sort((a,b)=>b.date.localeCompare(a.date)||a.title.localeCompare(b.title));
 }
@@ -6861,6 +6882,7 @@ function renderMaintenanceReport(){
  for(const record of records){
   const item=el('article','gc-report-item');item.append(el('strong','',record.title),el('p','small',(en?record.en:record.da)+' · '+(record.date?record.date.split('-').reverse().join('.'):t('Dato ikke registreret','Date not recorded'))+(Number.isFinite(record.meter)?' · '+fmt(record.meter,1)+' '+t('t','h'):'')));
   if(record.source)item.append(el('p','small',record.source));if(record.note)item.append(el('p','',record.note));
+  for(const ref of record.checklistRefs??[]){const p=el('p','small',t('Tjekpunktshenvisning','Checklist reference')+' · '+ref.title+' · '+ref.date+(ref.meter===undefined?'':' · '+fmt(ref.meter,1)+' '+t('t','h')));p.setAttribute('data-user-text','');item.append(p);}
   if(photos&&record.photo){const img=el('img');img.src=record.photo;img.alt=t('Billede gemt med servicepost','Image saved with this service record');item.append(img);}
   if(photos&&record.rowId&&!shown.has(record.rowId)&&record.photoIds?.length){shown.add(record.rowId);item.append(el('p','small',t('Billeder knyttet til tjekpunktet – ikke nødvendigvis til denne servicedato.','Images associated with the checklist item – not necessarily with this service date.')));for(const picId of record.photoIds){const p=imageMap.get(picId);if(!p)continue;const img=el('img');img.src=p.data;img.alt=p.name;item.append(img);}}
   host.append(item);
