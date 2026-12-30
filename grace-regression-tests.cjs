@@ -97,6 +97,14 @@ if(process.argv.includes('--clock')){
  assert.equal(ux.forecastFreshness({...forecast,capturedAt:now-660000},null,now,()=>0).current,false);
  assert.equal(ux.forecastFreshness({...forecast,rows:[{at:now-1}]},null,now,()=>0).expired,true);
  assert.equal(ux.forecastFreshness(null,null,now,()=>0).age,null);
+ const compare=(lower,similar,higher,coverage=8)=>ux.historicWindMessage({peak:6,total:lower+similar+higher,lower,similar,higher,coverage})[0];
+ assert.match(compare(0,0,3),/Roligere.*alle/);
+ assert.match(compare(3,0,0),/Kraftigere.*alle/);
+ assert.match(compare(2,0,1),/Kraftigere.*de fleste/);
+ assert.match(compare(0,3,0),/inden for spændet/);
+ assert.match(compare(1,0,0),/begrænset/);
+ assert.match(compare(0,0,0),/Ingen tidligere/);
+ assert.match(compare(3,0,0,7),/Ufuldstændig/);
  assert.deepEqual(ux.elapsedLabel(2.25),['Startede for 2 t 15 min siden','Started 2 h 15 min ago']);
  assert.deepEqual(ux.refreshLabel(now-120000,now,false),['Opdateret for 2 min siden','Updated 2 min ago']);
  assert.match(ux.briefWeather({enabled:true,online:false,status:''})[0],/Offline/);
