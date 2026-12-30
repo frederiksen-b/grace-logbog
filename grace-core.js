@@ -346,7 +346,7 @@ const GraceLog = (() => {
     forecastPeakMean:{label:windLabels.forecastMean+' · maks. næste 8 timer',definition:'Højeste forventede modelvind blandt de tilgængelige timeværdier i de næste 8 timer.'},
     mean:{label:'Middelvind',definition:'DMI-måling · 10-min middelvind eller DMI-måling · time-middelvind angives særskilt. I sammenligningen bruges modellens forventede vind.',color:'#1b7186'},
     gust:{label:'Vindstød',definition:'Vindstød; måleperiode og kilde angives i den enkelte visning.',color:'#95611f'},
-    dmiPeak:{label:windLabels.peak,definition:'Historik: maksimum i en hel klokketime (max_wind_speed_10min). Ved afgang/ankomst: appens maksimum af 10-min målinger med sluttid i de foregående 60 minutter (wind_speed). Perioderne er ikke nødvendigvis ens.',color:'#ce8616'},
+    dmiPeak:{label:windLabels.peak,definition:'Historik: maksimum i en hel klokketime (max_wind_speed_10min). Ved afgang/ankomst: appens maksimum af 10-min målinger med sluttid i de foregående 60 minutter (wind_speed). Perioderne er ikke nødvendigvis ens.',color:'#b35100'},
     dmiHourMax:{label:dmiWindLabels.hourly+' · højeste',definition:'Højeste time-middelvind målt på DMI-stationen under sejladsen. Kun dækkede hele klokketimer; ikke 10-minutters maksimum.'},
     dmiMean:{label:dmiWindLabels.hourly+' · gennemsnit',definition:'Gennemsnit af DMI-stationens time-middelvind under sejladsen. Kun dækkede hele klokketimer.'},
     dmiGust:{label:dmiWindLabels.gust+' · højeste',definition:'Største registrerede DMI-vindstød i de dækkede hele timer.'},
