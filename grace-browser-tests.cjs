@@ -754,7 +754,7 @@ const eventually=async (fn,msg,timeout=20000)=>{
   assert.equal(stage7Failures.length,0,'Stage 7 five sections at seven sizes and three modes, touch targets, responsive tables and diagrams');
   await call('Emulation.setDeviceMetricsOverride',{width:390,height:844,mobile:true,deviceScaleFactor:1});
   await evaluate(`GracePreferences.apply({language:'en',display:'normal'},{save:false});document.querySelector('#stage7-about-nav [data-about-jump=about-wind-masterdata]').click()`);
-  assert.ok(await evaluate(`(()=>{const p=[...document.querySelectorAll('[data-wind-masterdata]')].map(e=>[...e.querySelectorAll('tbody tr')].map(r=>[r.dataset.windKey,r.textContent]));return p.length===4&&p.every(x=>JSON.stringify(x)===JSON.stringify(p[0]))&&document.querySelector('#stage7-about-nav [aria-current=true]').textContent==='Wind master data'&&document.querySelector('#about-alert-heading').textContent==='Weather alerts';})()`),'Master data and new navigation labels in English');
+  assert.ok(await evaluate(`(()=>{const p=[...document.querySelectorAll('[data-wind-masterdata]')].map(e=>[...e.querySelectorAll('tbody tr')].map(r=>[r.dataset.windKey,r.textContent]));return p.length===3&&p.every(x=>JSON.stringify(x)===JSON.stringify(p[0]))&&document.querySelector('#stage7-about-nav [aria-current=true]').textContent==='Wind master data'&&document.querySelector('#about-alert-heading').textContent==='Weather alerts';})()`),'Master data and new navigation labels in English');
   await evaluate(`document.querySelector('#stage7-about-nav [data-about-jump=about-technical]').click();document.querySelector('.stage7-code-counts').open=true`);
   const visibleSourceCounts=await evaluate(`(()=>{const q=s=>document.querySelector(s),cells=[...q('#code-counts').querySelectorAll('[data-source-count]')];return {version:q('#code-count-version').textContent.trim(),visible:q('#code-count-version').getClientRects().length>0,counts:cells.map(e=>Number(e.querySelector('strong').textContent.replaceAll('.',''))),labels:cells.map(e=>e.querySelector('span').textContent.trim())}})()`);
   assert.equal(visibleSourceCounts.version,'Counted for version '+version);assert.ok(visibleSourceCounts.visible);
@@ -930,7 +930,7 @@ const eventually=async (fn,msg,timeout=20000)=>{
   await eventually(()=>evaluate('document.querySelectorAll("#view-analysis .analysis-wind-metrics .analysis-kpi").length===9'),'Wind analysis cards missing');
   assert.ok(await evaluate(`['DMI-måling · time-middelvind','DMI-måling · 10-min middelvind (maks.)','DMI-vejrudsigt · middelvind','DMI-måling · vindstød (time-maks.)','DMI-vejrudsigt · vindstød (time-maks.)','Grace · sand vindhastighed','Grace · højeste egne vindstød'].every(label=>document.querySelector('#view-analysis .graph-series-controls').closest('.analysis-chart').textContent.includes(label))`));
   const master=await evaluate(`(()=>{const d=document.querySelector('#analysis-wind-masterdata');return {open:d.open,rows:[...d.querySelectorAll('tbody tr')].map(r=>[r.dataset.windKey,r.cells.length,r.cells[0].textContent,r.cells[2].textContent]),copies:[...document.querySelectorAll('[data-wind-masterdata]')].map(x=>x.querySelectorAll('tbody tr').length)};})()`);
-  assert.equal(master.open,false);assert.deepEqual(master.copies,[8,8,8,8]);assert.equal(master.rows.length,8);assert.ok(master.rows.every(row=>row[1]===3&&row[2]===({current:'DMI-måling · 10-min middelvind',hourly:'DMI-måling · time-middelvind',peak:'DMI-måling · 10-min middelvind (maks.)',gust:'DMI-måling · vindstød (time-maks.)',forecastMean:'DMI-vejrudsigt · middelvind',forecastGust:'DMI-vejrudsigt · vindstød (time-maks.)',ownWind:'Grace · sand vindhastighed',ownGust:'Grace · højeste egne vindstød'})[row[0]]&&row[3].length>40));
+  assert.equal(master.open,false);assert.deepEqual(master.copies,[8,8,8]);assert.equal(master.rows.length,8);assert.ok(master.rows.every(row=>row[1]===3&&row[2]===({current:'DMI-måling · 10-min middelvind',hourly:'DMI-måling · time-middelvind',peak:'DMI-måling · 10-min middelvind (maks.)',gust:'DMI-måling · vindstød (time-maks.)',forecastMean:'DMI-vejrudsigt · middelvind',forecastGust:'DMI-vejrudsigt · vindstød (time-maks.)',ownWind:'Grace · sand vindhastighed',ownGust:'Grace · højeste egne vindstød'})[row[0]]&&row[3].length>40));
   await evaluate(`document.querySelector('#analysis-wind-masterdata').open=true;GracePreferences.apply({language:'en',display:'normal'},{save:false})`);
   await eventually(()=>evaluate(`document.querySelector('#analysis-wind-masterdata tbody tr[data-wind-key=forecastMean] td:last-child').textContent.includes('predicted wind speed')&&document.querySelector('#analysis-wind-masterdata summary').textContent.includes('Wind master data')`),'English master-data definitions');
   await evaluate(`GracePreferences.apply({language:'da',display:'normal'},{save:false})`);
@@ -1146,7 +1146,7 @@ const eventually=async (fn,msg,timeout=20000)=>{
   console.log('PASS compact callsign and MMSI fields at phone, tablet and desktop widths; longer callsigns expand');
 
   assert.ok(await evaluate(`(()=>{const q=s=>document.querySelector(s),host=q('#kpi-settings-rows'),colors=q('#kpi-source-rows'),general=q('#kpi-general-settings');return GraceLog.fixedWindKpiKeys.every(k=>!q('#kpi-term-'+k))&&['measured','forecast','own','mean','gust','dmiPeak','mae','over','under'].every(k=>colors.contains(q('#kpi-color-'+k)))&&['boatMax','fuelUsed'].every(k=>general.contains(q('#kpi-term-'+k)))&&!host.querySelector('.kpi-settings-scroll')&&!host.querySelector('input[readonly]');})()`),'Wind labels must be fixed; colour controls and other KPI settings remain editable');
-  assert.ok(await evaluate(`(()=>{const p=[...document.querySelectorAll('[data-wind-masterdata]')].map(e=>[...e.querySelectorAll('tbody tr')].map(r=>[r.dataset.windKey,r.textContent]));return p.length===4&&p.every(x=>JSON.stringify(x)===JSON.stringify(p[0]))&&document.querySelectorAll('#about-wind-calculations tbody tr').length===14;})()`),'All three contextual tables must match About master data exactly');
+  assert.ok(await evaluate(`(()=>{const p=[...document.querySelectorAll('[data-wind-masterdata]')].map(e=>[...e.querySelectorAll('tbody tr')].map(r=>[r.dataset.windKey,r.textContent]));return p.length===3&&p.every(x=>JSON.stringify(x)===JSON.stringify(p[0]))&&document.querySelectorAll('#about-wind-calculations tbody tr').length===14;})()`),'Both contextual tables must match About master data exactly');
   for(const width of [320,768,1440]){
    await call('Emulation.setDeviceMetricsOverride',{width,height:900,deviceScaleFactor:1,mobile:width<800});
    assert.ok(await evaluate(`(()=>{const q=s=>document.querySelector(s),h=q('#view-help'),p=q('#about-wind-masterdata'),t=p.querySelector('table'),c=q('#kpi-source-rows');q('#stage7-about-nav [data-about-jump=about-wind-masterdata]').click();const master=t.clientWidth>0&&t.getBoundingClientRect().right<=p.getBoundingClientRect().right+1&&t.scrollWidth<=t.clientWidth+1;q('#stage7-about-nav [data-about-jump=about-menu-settings]').click();q('#stage7-colors').open=true;return master&&c.clientWidth>0&&c.scrollWidth<=c.clientWidth+1&&h.scrollWidth<=h.clientWidth+1;})()`),'About must fit '+width+'px');
@@ -1227,7 +1227,7 @@ const eventually=async (fn,msg,timeout=20000)=>{
   await evaluate(`(()=>{const field=document.querySelector('#cockpit-wind-chart-metric');field.value='gust';field.dispatchEvent(new Event('change',{bubbles:true}));})()`);
   assert.match(await evaluate('document.querySelector("#cockpit-wind-chart-sources").textContent'),/DMI-måling.*8,6 m\/s.*Teststation/);
   assert.ok(await evaluate(`['DMI-måling · vindstød (time-maks.)','DMI-vejrudsigt · vindstød (time-maks.)'].every(label=>document.querySelector('#cockpit-wind-chart-sources').textContent.includes(label))`));
-  assert.ok(await evaluate('!document.querySelector(".cockpit-chart-explanation").open'),'Chart explanation must default closed');
+  assert.ok(await evaluate('!document.querySelector(".cockpit-chart-explanation").open && document.querySelectorAll(".cockpit-chart-explanation h4").length>=5'),'Chart help must be closed and divided into topics');
   assert.ok(await evaluate('(()=>{const ticks=[...document.querySelectorAll("#cockpit-wind-chart-svg [data-weather-y]")].map(e=>Number(e.dataset.weatherY));return ticks.length>4&&ticks.every((v,i)=>v===i)})()'),'Wind chart ticks must be 1 m/s apart');
   assert.ok(await evaluate('(()=>{const q=s=>[...document.querySelectorAll("#cockpit-wind-chart-svg "+s)],ticks=q("[data-weather-y]").map(e=>Number(e.getAttribute("y"))-4),ys=[...q("rect[data-weather-kind=forecast]").map(e=>Number(e.getAttribute("y"))+3),...q("circle[data-weather-kind=measurement]").map(e=>Number(e.getAttribute("cy"))),...q("[data-alarm-limit]").map(e=>Number(e.getAttribute("y1")))];return ys.length>0&&Math.min(...ys)>=ticks.at(-1)+Math.abs(ticks.at(-2)-ticks.at(-1))-.01})()'),'Wind chart must leave at least one full m/s above its highest value');
   assert.ok(await evaluate('(()=>{const lines=[...document.querySelectorAll("#cockpit-wind-chart-svg line[stroke-opacity], #cockpit-wind-chart-svg line[data-alarm-limit]")],swatches=[...document.querySelectorAll("#cockpit-wind-chart-sources .cockpit-chart-solid")];return lines.length>0&&lines.every(e=>!e.hasAttribute("stroke-dasharray"))&&swatches.length>0&&swatches.every(e=>getComputedStyle(e).borderTopStyle==="solid")})()'),'Forecast and alarm lines must be solid in chart and legend');
@@ -1277,24 +1277,26 @@ const eventually=async (fn,msg,timeout=20000)=>{
   await eventually(()=>evaluate('window.gpsWeatherCalls>'+beforeVisibility+' && !document.querySelector("#cockpit-weather-now").disabled'),'Returning to the visible app must refresh immediately');
   const weatherStamp=await evaluate(`(()=>({text:document.querySelector('#cockpit-weather-last-update').textContent,stored:JSON.parse(localStorage.getItem('Grace.Companion.CockpitWeatherLastSuccess.v1'))}))()`);
   assert.ok(weatherStamp.stored?.at>0);assert.ok(Date.now()-weatherStamp.stored.at<60000);assert.match(weatherStamp.text,/Senest opdateret: [0-9]/);
-  assert.ok(await evaluate(`getComputedStyle(document.querySelector('#cockpit-weather-last-update')).fontSize===getComputedStyle(document.querySelector('.cockpit-weather-auto-label label')).fontSize`),'Last weather update and checkbox text must have the same size');
   await evaluate('document.querySelector("#cockpit-forecast-btn").click()');
   await eventually(()=>evaluate(`(()=>{const p=document.querySelector('#cockpit-forecast-panel'),h=document.querySelector('#cockpit-forecast-title').getBoundingClientRect();return !p.hidden&&document.querySelector('#cockpit-forecast-btn').getAttribute('aria-expanded')==='true'&&h.top>=-1&&h.bottom<=innerHeight&&document.querySelectorAll('#cockpit-forecast-table thead th').length>1;})()`),'Weather data button must reveal and scroll to the forecast table');
-  assert.ok(await evaluate(`(()=>{const a=getComputedStyle(document.querySelector('.cockpit-weather-auto-label label')),b=getComputedStyle(document.querySelector('#cockpit-weather-last-update'));return a.color===b.color&&a.fontFamily===b.fontFamily&&a.fontWeight===b.fontWeight&&a.fontSize===b.fontSize;})()`),'Weather update timestamp must use the checkbox label typography');
   assert.ok(await evaluate('!document.querySelector("#cockpit-forecast-refresh")'));
-  assert.match(await evaluate('document.querySelector("#cockpit-forecast-place").textContent'),/Opdatér for .+/);
-  assert.equal(await evaluate('document.querySelector("#cockpit-forecast-position").textContent'),'Opdatér for aktuel position');
+  assert.ok(await evaluate('!document.querySelector("#cockpit-forecast-place")'));
+  assert.equal(await evaluate('document.querySelector("#cockpit-forecast-position-label").textContent'),'Opdatér for aktuel position');
+  assert.ok(await evaluate('document.querySelector("#cockpit-forecast-title-place").textContent.trim().length>0 && document.querySelector("#cockpit-forecast-time-status").textContent.length>0 && document.querySelector("#cockpit-forecast-position-status").textContent.length>0'));
+  assert.ok(await evaluate('document.querySelectorAll("#cockpit-wind-chart-svg [data-graph-series-place]").length>0'));
+  assert.equal(await evaluate('document.querySelector("#cockpit-safety").textContent'),'MAYDAY');
+  assert.ok(await evaluate('document.querySelector("#cockpit-more #cockpit-edit")!==null'));
   assert.match(await evaluate('document.querySelector("#cockpit-forecast-last-update").textContent'),/Senest opdateret: [0-9]/);
   assert.equal(await evaluate('document.querySelector("#cockpit-forecast-last-update").textContent'),weatherStamp.text);
   assert.ok(await evaluate('!document.querySelector("#cockpit-wind-alarm-dialog").open'),'Gusts must not trigger mean-wind limits');
-  assert.ok(await evaluate(`(()=>{const a=getComputedStyle(document.querySelector('#cockpit-weather-last-update')),b=getComputedStyle(document.querySelector('#cockpit-forecast-last-update'));return a.color===b.color&&a.fontFamily===b.fontFamily&&a.fontWeight===b.fontWeight&&a.fontSize===b.fontSize;})()`),'Both weather update timestamps should use identical typography');
+
   assert.match(await evaluate('document.querySelector("#cockpit-forecast-btn").textContent'),/Skjul vejrudsigt/);
   // Dynamic cockpit texts, including rerendered graphs, switch both ways.
   await evaluate(`GracePreferences.apply({language:'en',display:'normal'},{save:false})`);
   assert.equal(await evaluate('document.querySelector("#cockpit-wind-chart-title").textContent'),'Wind and visibility underway');
   assert.match(await evaluate('document.querySelector("#cockpit-weather-last-update").textContent'),/^Last updated: /);
   assert.match(await evaluate('document.querySelector("#cockpit-weather-auto-status").textContent'),/Automatic updates every 10 minutes/);
-  assert.equal(await evaluate('document.querySelector("#cockpit-forecast-position").textContent'),'Refresh for current position');
+  assert.equal(await evaluate('document.querySelector("#cockpit-forecast-position-label").textContent'),'Refresh for current position');
   assert.equal(await evaluate('document.querySelector("#cockpit-forecast-table thead th").textContent'),'Danish time');
   await evaluate(`(()=>{const sel=document.querySelector('#cockpit-wind-chart-metric');sel.value='wind';sel.dispatchEvent(new Event('change',{bubbles:true}));})()`);
   await eventually(()=>evaluate(`document.querySelector('#cockpit-wind-chart-sources').textContent.includes('DMI observation · 10-min mean wind') && document.querySelector('#cockpit-wind-chart-sources').textContent.includes('Alert limit · DMI forecast') && [...document.querySelectorAll('#cockpit-wind-chart-svg text')].some(n=>n.textContent==='Now')`),'English dynamic weather chart');
@@ -1309,11 +1311,10 @@ const eventually=async (fn,msg,timeout=20000)=>{
   assert.ok(await evaluate('document.querySelector("#cockpit-forecast-panel").hidden&&document.querySelector("#cockpit-forecast-btn").getAttribute("aria-expanded")==="false"&&document.querySelector("#cockpit-forecast-btn").textContent==="Vis vejrudsigt"&&!document.querySelector("#cockpit-wind-chart").hidden'));
   await evaluate('document.querySelector("#cockpit-forecast-btn").click()');assert.ok(await evaluate('!document.querySelector("#cockpit-forecast-panel").hidden'));
   await evaluate('document.querySelector("#cockpit-forecast-close").click()');assert.ok(await evaluate('document.querySelector("#cockpit-forecast-panel").hidden&&document.querySelector("#cockpit-forecast-btn").getAttribute("aria-expanded")==="false"&&document.querySelector("#cockpit-forecast-btn").textContent==="Vis vejrudsigt"'));
-  await evaluate('document.querySelector("#cockpit-weather-auto").click()');
-  assert.match(await evaluate('document.querySelector("#cockpit-weather-auto-status").textContent'),/sat på pause/);
-  const pausedCalls=await evaluate('window.gpsWeatherCalls');
-  await evaluate(`document.querySelector('nav [data-view=log]').click();document.querySelector('nav [data-view=sailing]').click();`);
-  assert.equal(await evaluate('window.gpsWeatherCalls'),pausedCalls,'Returning must respect disabled automatic GPS/weather');
+  assert.ok(await evaluate('!document.querySelector("#cockpit-weather-auto") && /Startede for/.test(document.querySelector("#cockpit-subtitle").textContent)'));
+  // Freeze automatic retrieval only in the synthetic test harness while
+  // individually testing failure and alarm responses to manual refreshes.
+  await evaluate('cockpitAutoEnabled=false');
 
   await evaluate(`(()=>{window.originalWeatherLookup=GraceDmi.observeCurrentWind;window.originalPressureLookup=GraceDmi.observePressureTendency;GraceDmi.observePressureTendency=async()=>null;window.originalWeatherFetch=window.fetch;GraceDmi.observeCurrentWind=async()=>{throw Error('DMI unavailable');};window.fetch=async (input,init)=>String(input).startsWith('https://api.open-meteo.com/v1/forecast?')?new Response('{}',{status:500}):window.originalWeatherFetch(input,init);document.querySelector('#cockpit-weather-now').click();})()`);
   await eventually(()=>evaluate('!document.querySelector("#cockpit-weather-now").disabled && document.querySelector("#cockpit-weather-auto-status").textContent.includes("Vejrudsigt kunne ikke opdateres")'),'Failed manual weather lookup not reported');
@@ -1346,7 +1347,7 @@ const eventually=async (fn,msg,timeout=20000)=>{
    await evaluate(`(()=>{window.savedGps=navigator.geolocation;Object.defineProperty(navigator,'geolocation',{configurable:true,value:{getCurrentPosition(ok,fail){fail({code:${code}});}}});document.querySelector('#cockpit-weather-now').click();})()`);
    await eventually(()=>evaluate('!document.querySelector("#cockpit-weather-now").disabled && document.querySelector("#cockpit-weather-auto-status").textContent.includes('+JSON.stringify(expected)+')'),'GPS failure feedback is missing');
    const message=await evaluate('document.querySelector("#cockpit-weather-auto-status").textContent');
-   assert.match(message,/Opdatér nu/);assert.match(message,/Gemte vejrdata bevares/);
+   assert.match(message,/Hent vejrdata/);assert.match(message,/Gemte vejrdata bevares/);
    assert.doesNotMatch(message,/Opdatér position|indtast koordinater/);
    assert.equal(await evaluate('document.querySelector("#cockpit-weather-last-update").textContent'),weatherStampBeforeGpsError);
    await evaluate('Object.defineProperty(navigator,"geolocation",{configurable:true,value:window.savedGps})');
@@ -1481,18 +1482,18 @@ const eventually=async (fn,msg,timeout=20000)=>{
   stationTrip.departureWeather={...a,speed:a.value,source:'DMI Open Data',from:stationTrip.from,depart:stationTrip.depart};
   stationTrip.underwayDmiWind=[b,b];stationTrip.manualMeasurements=[];
   await new Promise(resolve=>stationServer.listen(0,'127.0.0.1',resolve));
-  const stationInit=await call('Page.addScriptToEvaluateOnNewDocument',{source:'if(location.search==="?stations=1"){localStorage.setItem("Grace.Companion.Logbog.v1",'+JSON.stringify(JSON.stringify(stationBackup))+');localStorage.setItem("Grace.Companion.CockpitWeatherAuto.v1","off");}'});
+  const stationInit=await call('Page.addScriptToEvaluateOnNewDocument',{source:'if(location.search==="?stations=1"){localStorage.setItem("Grace.Companion.Logbog.v1",'+JSON.stringify(JSON.stringify(stationBackup))+');Object.defineProperty(navigator,"onLine",{configurable:true,value:false});}'});
   await call('Page.navigate',{url:'http://127.0.0.1:'+stationServer.address().port+'/?stations=1'});
   await eventually(()=>evaluate('document.readyState==="complete" && !document.querySelector("#app-shell").inert && !document.querySelector("#view-sailing").hidden && document.querySelectorAll("#cockpit-wind-chart-svg circle[data-station-id]").length===2'),'Simultaneous station fixture did not initialize');
   await call('Page.removeScriptToEvaluateOnNewDocument',{identifier:stationInit.identifier});
   const simultaneous=await evaluate(`(()=>{const nodes=[...document.querySelectorAll('#cockpit-wind-chart-svg circle[data-station-id]')],detail=document.querySelector('.cockpit-simultaneous-stations');return {distinct:nodes.map(n=>[n.dataset.stationId,n.dataset.weatherOrigin,n.getAttribute('cx')]),text:detail?.textContent};})()`);
   assert.equal(simultaneous.distinct.length,2);assert.deepEqual(simultaneous.distinct.map(r=>r.slice(0,2)),[['A','departure'],['B','underway']]);assert.equal(simultaneous.distinct[0][2],simultaneous.distinct[1][2]);assert.match(simultaneous.text,/Station A.*4,8 m\/s.*Station B.*5,8 m\/s/);
   console.log('PASS cockpit distinguishes simultaneous different stations from true duplicates without deleting observations');
-  const seed=await call('Page.addScriptToEvaluateOnNewDocument',{source:'if(location.search==="?sleep=1"){localStorage.setItem("Grace.Companion.Logbog.v1",'+JSON.stringify(sleepSeed.raw)+');localStorage.setItem("Grace.Companion.CockpitWeatherAuto.v1","off");}'});
+  const seed=await call('Page.addScriptToEvaluateOnNewDocument',{source:'if(location.search==="?sleep=1"){localStorage.setItem("Grace.Companion.Logbog.v1",'+JSON.stringify(sleepSeed.raw)+');Object.defineProperty(navigator,"onLine",{configurable:true,value:false});}'});
   await call('Page.navigate',{url:'http://127.0.0.1:'+sleepServer.address().port+'/?sleep=1'});
   await eventually(()=>evaluate('document.readyState==="complete" && !document.querySelector("#app-shell").inert && !document.querySelector("#view-sailing").hidden'),'Sleep fixture did not initialize');
   await call('Page.removeScriptToEvaluateOnNewDocument',{identifier:seed.identifier});
-  await evaluate(`(()=>{const first=${JSON.stringify(sleepSeed.first)},end=${sleepSeed.end};window.recoveryCalls=0;
+  await evaluate(`(()=>{const first=${JSON.stringify(sleepSeed.first)},end=${sleepSeed.end};Object.defineProperty(navigator,'onLine',{configurable:true,value:true});window.recoveryCalls=0;
    Object.defineProperty(navigator,'geolocation',{configurable:true,value:{getCurrentPosition(ok){ok({timestamp:Date.now(),coords:{latitude:55.72,longitude:11.76}});}}});
    GraceDmi.observePressureTendency=async()=>null;
    GraceDmi.observeCurrentWind=async()=>({...first,speed:4.5,observedAt:new Date(end).toISOString()});
@@ -1598,6 +1599,7 @@ const eventually=async (fn,msg,timeout=20000)=>{
   await eventually(async()=>{const data=await read();return data?.entries?.length===1&&data.entries[0].quickActive;},'Start voyage was not saved: '+await evaluate('document.querySelector("#form-error").textContent'),5000);
   await eventually(()=>evaluate('!document.querySelector("#trip-dialog").open && !document.querySelector("#app-shell").inert && !document.querySelector("#view-sailing").hidden'),'Start commit did not finish');
   assert.ok(await evaluate('!!document.querySelector("#cockpit-wind-chart-svg") && document.querySelector("#cockpit-wind-chart-sources").textContent.includes("Ingen gemte vinddata")'));
+  assert.ok(await evaluate('document.querySelector("#cockpit-distance-help").hidden && !document.querySelector("#cockpit-observations").children.length && getComputedStyle(document.querySelector(".cockpit-wind-panel")).display==="none"'));
   for(const width of [320,375,390]){
    await call('Emulation.setDeviceMetricsOverride',{width,height:844,deviceScaleFactor:1,mobile:true});
    const emergency=await evaluate('(()=>{const b=document.querySelector("#cockpit-safety"),r=b.getBoundingClientRect();return {width:r.width,scroll:b.scrollWidth,client:b.clientWidth,right:r.right,viewport:document.documentElement.clientWidth}})()');

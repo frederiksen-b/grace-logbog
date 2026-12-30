@@ -125,7 +125,7 @@ const eventually=async (fn,msg,timeout=20000)=>{
   const backupFields=await evaluate(`[...document.querySelectorAll('#backup-change-list .backup-trip-fields')].map(l=>({trip:l.parentElement.textContent,fields:l.textContent}))`);
   assert.ok(backupFields.some(l=>l.trip.includes('12.07.2026')&&l.fields.includes('Besætning')&&l.fields.includes('DMI-målinger · historik'))&&backupFields.some(l=>l.trip.includes('14.08.2026')&&l.fields.includes('felterne blev ikke registreret')),JSON.stringify(backupFields));
   await evaluate(`document.querySelector('#backup-change-details').open=false`);
-  await evaluate(`layoutAudit.go('sailing');if(document.querySelector('#cockpit-weather-auto').checked)document.querySelector('#cockpit-weather-auto').click()`);
+  await evaluate(`layoutAudit.go('sailing');cockpitAutoEnabled=false`);
   await eventually(()=>evaluate('!document.querySelector("#cockpit-weather-now").disabled'),'Weather refresh control ready');
   await evaluate(`document.querySelector('#cockpit-weather-now').click()`);
   await eventually(()=>evaluate('!document.querySelector("#cockpit-weather-now").disabled && document.querySelectorAll("#cockpit-wind-chart-svg circle[data-weather-kind=measurement]").length>0'),'Synthetic measured weather is visible');
@@ -154,7 +154,7 @@ const eventually=async (fn,msg,timeout=20000)=>{
       ['spec-edit',()=>{go('boat');click('[data-tech-section=specs]');click('#spec-new')},()=>click('#spec-close')],
       ['spec-actions-dialog',()=>{go('boat');click('[data-tech-section=specs]');q('#spec-list .spec-section').open=true;click('#spec-list .spec-actions .spec-menu-trigger')},()=>click('#spec-actions-close')],
       ['gpx-dialog',()=>{go('log');const f=new DataTransfer();f.items.add(new File(['<gpx><trk><trkseg><trkpt lat="55.7" lon="11.7"/><trkpt lat="55.71" lon="11.71"/></trkseg></trk></gpx>'],'test.gpx',{type:'application/gpx+xml'}));q('#gpx-file').files=f.files;q('#gpx-file').dispatchEvent(new Event('change',{bubbles:true}));},()=>click('#gpx-cancel')],
-      ['cockpit-wind-alarm-dialog',async()=>{go('sailing');if(q('#cockpit-weather-auto').checked)click('#cockpit-weather-auto');for(let n=0;n<40&&q('#cockpit-alarm-clear').disabled;n++)await new Promise(r=>setTimeout(r,50));click('#cockpit-alarm-clear');},()=>click('#cockpit-wind-alarm-dismiss')],
+      ['cockpit-wind-alarm-dialog',async()=>{go('sailing');cockpitAutoEnabled=false;for(let n=0;n<40&&q('#cockpit-alarm-clear').disabled;n++)await new Promise(r=>setTimeout(r,50));click('#cockpit-alarm-clear');},()=>click('#cockpit-wind-alarm-dismiss')],
       ['trip-dialog',()=>{go('sailing');click('#cockpit-finish')},()=>click('#close-form')],
       ['start-wind-trips-dialog',()=>{go('stats');click('#view-stats button.start-wind-bin')},()=>click('#start-wind-trips-done')],
       ['detail-dialog',()=>{go('log');click('#trip-rows [data-action=view][data-id=audit-a]')},()=>click('#finish-detail')],
