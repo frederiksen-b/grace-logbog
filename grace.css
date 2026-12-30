@@ -3169,3 +3169,72 @@ main summary,dialog summary{align-content:center}
 #view-boat .gc-related-nav select{flex:1 1 14rem;min-width:0;max-width:100%}
 #view-boat :is([data-service-item],[data-checklist-id]){scroll-margin-top:78px}
 #view-boat :is(.service-evidence-row,.gc-service-link-row) p{margin:2px 0}
+
+/* Cockpit: compact operational controls and contextual help. */
+.info-subheading{font-size:.94rem;color:var(--blueDark);font-weight:700;margin:14px 0 3px}
+.info-subheading+p{margin-top:0}
+.cockpit-brief{margin:4px 0 8px;line-height:1.35}
+.cockpit-brief:empty,.shared-place-status:empty{display:none}
+#cockpit-forecast-position{display:grid;gap:3px;text-align:left;white-space:normal;min-height:44px;padding:10px 14px;max-width:100%}
+#cockpit-forecast-position-label{font-weight:700}
+#cockpit-forecast-time-status,#cockpit-forecast-position-status{font-size:.82rem;font-weight:400;line-height:1.3}
+#cockpit-forecast-title-place{overflow-wrap:anywhere}
+#cockpit-forecast-status{display:none}
+.cockpit-timeline .cockpit-wind-panel:has(#cockpit-observations:empty){display:none}
+.cockpit-timeline .cockpit-records:not(:has(.cockpit-wind-panel #cockpit-observations > *)){grid-template-columns:minmax(0,1fr)}
+.cockpit-series-place{font-size:11px;font-weight:700;paint-order:stroke;stroke:var(--white);stroke-width:3px;stroke-linejoin:round;pointer-events:none}
+.shared-place-field .shared-place-tools{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px;align-items:center}
+.shared-place-tools .button{min-height:44px}
+.shared-place-status{font-size:.86rem;color:var(--muted);margin:4px 0;line-height:1.35}
+#view-sailing .cockpit-secondary-actions{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+#view-sailing .cockpit-secondary-actions .cockpit-emergency{grid-column:auto;justify-self:start;min-width:88px;padding-inline:12px;white-space:nowrap;hyphens:none}
+@container cockpit-actions (min-width:760px){#view-sailing .cockpit-secondary-actions{grid-template-columns:repeat(3,minmax(0,1fr)) auto}}
+@media(max-width:600px){
+ #view-sailing .cockpit-phone-alarm{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+ #view-sailing .cockpit-phone-alarm .button{display:flex;justify-content:space-between;align-items:center;min-height:48px;min-width:0;text-align:left;white-space:normal;line-height:1.2}
+ #view-sailing .cockpit-phone-alarm .alarm-count{flex-shrink:0;font-size:1.1rem}
+ #cockpit-phone-alarm-enable{grid-column:1/-1}
+ #view-sailing .cockpit-forecast-heading{display:block}
+ #view-sailing .cockpit-forecast-controls{align-items:flex-start}
+ #cockpit-forecast-position{width:100%}
+ .start-wind-alert-table tbody tr,.start-wind-alert-table tbody tr:last-child{border:1px solid var(--line);border-left:4px solid var(--muted);border-radius:8px;padding:10px 12px;gap:2px;background:var(--white);color:var(--ink)}
+ .start-wind-alert-table tbody tr[data-wind-status="exceeded"]{border-left-color:var(--amber)}
+ .start-wind-alert-table tbody tr[data-wind-status="clear"]{border-left-color:var(--green)}
+ .start-wind-alert-table tbody tr th{font-weight:700;line-height:1.35}
+ .start-wind-alert-table tbody tr td:last-child{font-size:.88rem;color:var(--muted)}
+}
+#cockpit-alarm-change-details{white-space:pre-line}
+#cockpit-alarm-change{font-weight:600;line-height:1.35}
+#cockpit-subtitle:empty{display:none}
+#view-sailing .cockpit-brief:not(:empty),#view-sailing .cockpit-alarm-feedback:not(:empty){font-size:.92rem;line-height:1.35}
+#cockpit-alarm-test[data-alert-state=warning],#cockpit-alarm-change[data-alert-state=warning]{background:var(--amberbg);color:var(--amber);border:1px solid currentColor;border-radius:8px;padding:8px 10px}
+#cockpit-alarm-missing:not(:empty){color:var(--ink);font-weight:600}
+#cockpit-phone-brief:not(:empty){font-size:.87rem}
+#cockpit-weather-now{max-width:48%;white-space:normal;line-height:1.25}
+#cockpit-subtitle #cockpit-duration{font-size:1rem;font-weight:650;color:var(--ink)}
+#view-sailing .cockpit-weather-auto-controls{justify-content:flex-start}
+#cockpit-weather-now{max-width:100%;min-height:44px;font-weight:650}
+
+/* Compact phone navigation: visible destinations plus a full, non-scrolling
+   horizontal menu. Preserve the desktop sidebar and its existing controls. */
+.mobile-navigation-bar{display:contents}
+.mobile-nav-shortcut{display:none}
+@media screen and (max-width:760px){
+ .shell>aside,.shell:not(.is-sidebar-collapsed)>aside{padding:max(6px,var(--safe-top)) max(8px,var(--safe-right)) 6px max(8px,var(--safe-left));gap:8px;min-height:0}
+ .shell>aside .sidebar-head{display:block;width:100%;margin:0}
+ .shell>aside .sidebar-head>.brand{display:none}
+ .shell>aside .mobile-navigation-bar{width:100%;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;align-items:stretch}
+ .shell>aside .mobile-navigation-bar:has(#mobile-sailing-nav:not([hidden])){grid-template-columns:repeat(5,minmax(0,1fr))}
+ .shell>aside .mobile-navigation-bar>button,.shell>aside .mobile-navigation-bar>#mobile-sailing-nav:not([hidden]),.shell>aside .mobile-navigation-bar>#sidebar-toggle{display:flex;align-items:center;justify-content:center;text-align:center;min-height:44px;min-width:44px;width:100%;max-width:100%;margin:0;padding:4px 2px;font-size:clamp(.72rem,2.8vw,.9rem);font-weight:650;line-height:1.15;white-space:normal;overflow-wrap:normal;gap:0;border:1px solid #85a7b5;border-radius:8px;background:var(--nav);color:#eaf3f7}
+ .shell>aside .mobile-navigation-bar>button[aria-current=page]{background:#e3f0f3;color:#12364a;border-color:#e3f0f3}
+ .shell>aside .mobile-navigation-bar>[data-mobile-view=safety]{color:#fff3ef;border-color:#e3a8a2}
+ .shell>aside .mobile-navigation-bar>[data-mobile-view=safety][aria-current=page]{background:#fff3f1;color:#9e2929}
+ .shell>aside #sidebar-toggle #sidebar-toggle-symbol{display:none}
+ .shell>aside #sidebar-toggle .sidebar-mobile-label,.shell.is-sidebar-collapsed>aside #sidebar-toggle .sidebar-mobile-label{display:inline;margin:0}
+ .shell>aside #sidebar-toggle[aria-expanded=true]{background:#dcebef;color:#12364a}
+ .shell:not(.is-sidebar-collapsed)>aside>#app-navigation{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;max-height:min(65vh,520px);overflow-y:auto;overflow-x:hidden;min-width:0;width:100%;padding:2px}
+ .shell:not(.is-sidebar-collapsed)>aside>#app-navigation button{min-width:0;min-height:44px;white-space:normal;overflow-wrap:anywhere;gap:6px;padding:8px;font-size:.86rem;text-align:left;width:100%;flex-shrink:1}
+ .shell:not(.is-sidebar-collapsed)>aside>#app-navigation .nav-icon{flex:0 0 20px;width:20px}
+ .shell:not(.is-sidebar-collapsed)>aside>#app-navigation .nav-label{min-width:0}
+ .shell:not(.is-sidebar-collapsed)>aside>#app-navigation #sailing-nav{display:none}
+}

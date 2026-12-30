@@ -90,6 +90,20 @@ if(process.argv.includes('--clock')){
  assert.equal(G.fullTripHourBounds('2026-07-12T07:30','2026-07-12T18:36').count,10);
  console.log('PASS clock '+process.env.TZ);process.exit(0);
 }
+{
+ const ux=require('./grace-ux.js'),now=6000000,forecast={capturedAt:now-60000,requested:{lat:1,lon:2},rows:[{at:now+3600000}]};
+ assert.deepEqual(ux.forecastFreshness(forecast,{pos:{lat:1,lon:2},at:now},now,()=>0),{age:1,expired:false,current:true,distance:0});
+ assert.equal(ux.forecastFreshness(forecast,{pos:{lat:1,lon:2},at:now-660000},now,()=>0).distance,null);
+ assert.equal(ux.forecastFreshness({...forecast,capturedAt:now-660000},null,now,()=>0).current,false);
+ assert.equal(ux.forecastFreshness({...forecast,rows:[{at:now-1}]},null,now,()=>0).expired,true);
+ assert.equal(ux.forecastFreshness(null,null,now,()=>0).age,null);
+ assert.deepEqual(ux.elapsedLabel(2.25),['Startede for 2 t 15 min siden','Started 2 h 15 min ago']);
+ assert.deepEqual(ux.refreshLabel(now-120000,now,false),['Opdateret for 2 min siden','Updated 2 min ago']);
+ assert.match(ux.briefWeather({enabled:true,online:false,status:''})[0],/Offline/);
+ const changes=ux.alarmChange([{key:'measured',event:'resolved'}],[{key:'measured',kind:'wind',status:'clear',value:6.3,limit:7.1}],'19.47',String,new Map());
+ assert.match(changes[0],/Målt middelvind: nu inden for grænsen 6.3 m\/s.*7.1/);
+ console.log('PASS cockpit forecast freshness and compact status');
+}
 (async()=>{
  for(const t of ['Europe/Copenhagen','UTC','America/New_York'])process.stdout.write(execFileSync(process.execPath,[__filename,'--clock'],{env:{...process.env,TZ:t}}));
  const solarAt=Date.parse('2026-12-29T12:00:00Z'),winter=G.solarNightWindow(solarAt,55.72,11.76,-30),winterLater=G.solarNightWindow(solarAt,55.72,11.76,30);
