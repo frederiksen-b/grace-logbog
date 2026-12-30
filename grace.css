@@ -2391,7 +2391,7 @@ body:has(dialog[open]) #view-help .settings-save-bar{visibility:hidden}
 #view-sailing .cockpit-secondary-actions .button{min-height:var(--control-height);min-width:0;white-space:normal;overflow-wrap:anywhere;hyphens:auto;padding-inline:var(--space-2)}
 @container cockpit-actions (min-width:760px){.cockpit-secondary-actions{grid-template-columns:repeat(4,minmax(0,1fr))}}
 @media(max-width:760px){
- #view-sailing .cockpit-actions{container-type:normal} #view-sailing .cockpit-quick-actions{position:fixed;z-index:10;left:0;right:0;bottom:0;padding:var(--space-2) max(var(--space-3),var(--safe-right)) calc(var(--space-2) + var(--safe-bottom)) max(var(--space-3),var(--safe-left));background:var(--white);border-top:1px solid var(--line);box-shadow:0 -4px 18px #102d4018}
+ #view-sailing .cockpit-quick-actions{position:fixed;z-index:6;left:0;right:0;bottom:0;padding:var(--space-2) max(var(--space-3),var(--safe-right)) calc(var(--space-2) + var(--safe-bottom)) max(var(--space-3),var(--safe-left));background:var(--white);border-top:1px solid var(--line);box-shadow:0 -4px 18px #102d4018}
  #view-sailing:not([hidden]){padding-bottom:calc(80px + var(--safe-bottom))}
  body:has(dialog[open]) #view-sailing .cockpit-quick-actions{visibility:hidden}
  body:has(#view-sailing:not([hidden])) .toast{bottom:calc(84px + var(--safe-bottom))}
