@@ -66,7 +66,7 @@
  }
  const windUrl=(requests,year,month)=>{
   const prefix=year+'-'+String(month).padStart(2,'0')+'-',last=new Date(Date.UTC(year,month,0)).getUTCDate();
-  return 'https://archive-api.open-meteo.com/v1/archive?'+new URLSearchParams({latitude:requests.map(r=>r.position[1].toFixed(2)).join(','),longitude:requests.map(r=>r.position[0].toFixed(2)).join(','),start_date:prefix+'01',end_date:prefix+last,daily:'wind_speed_10m_max',models:'era5',timezone:'GMT',wind_speed_unit:'ms',cell_selection:'sea',elevation:'nan'});
+  return 'https://archive-api.open-meteo.com/v1/archive?'+new URLSearchParams({latitude:requests.map(r=>r.position[1].toFixed(2)).join(','),longitude:requests.map(r=>r.position[0].toFixed(2)).join(','),start_date:prefix+'01',end_date:prefix+last,daily:'wind_speed_10m_max',models:'era5',timezone:'GMT',wind_speed_unit:'ms',cell_selection:'sea',elevation:requests.map(()=> 'nan').join(',')});
  };
  function validateWindCache(value){
   const result=new Map();if(!value||typeof value!=='object'||Array.isArray(value))return result;
@@ -293,6 +293,26 @@
         southernPassage:'southAmerica',eastPacific:'pacific',polynesia:'pacific',southPacific:'pacific',australia:'pacific',
         indonesia:'asia',indian:'asia',reunionCape:'africa',cape:'africa',southAtlantic:'southAtlantic'};
       const areaFor=leg=>zoneAreas[leg[5]];
+      // Approximate ocean planning regions, not official hydrographic boundaries.
+      const areaBounds={
+        europe:[[[-30,36],[15,36],[30,65],[-30,66]]],
+        atlantic:[[[-60,20],[-30,20],[-16,36],[-30,36],[-30,66],[-60,55]]],
+        caribbean:[[[-100,5],[-60,5],[-55,20],[-80,30],[-100,27]]],
+        southAmerica:[[[-85,-65],[-35,-65],[-35,-10],[-60,-5],[-85,5]]],
+        pacific:[[[-180,-55],[-85,-55],[-85,5],[-100,27],[-180,32]],[[160,-55],[180,-55],[180,32],[130,32],[130,-10]]],
+        asia:[[[45,-28],[130,-28],[130,-10],[160,-10],[160,32],[45,32]]],
+        africa:[[[12,-50],[92,-50],[92,-28],[45,-28],[45,0],[12,0]]],
+        southAtlantic:[[[-35,-55],[12,-55],[12,5],[-60,5],[-60,-10],[-35,-10]]]
+      };
+      const areaLayer=el('g',{id:'gs-plan-regions'});geo.insertBefore(areaLayer,geo.querySelector('.land'));
+      for(const [key,polys] of Object.entries(areaBounds)){
+        const d=polys.map(poly=>poly.map((p,i)=>(i?'L':'M')+routeProjection(...p).join(',')).join('')+'Z').join('');
+        const shape=el('path',{d,class:'plan-region-area','data-plan-region':key,role:'button',tabindex:'0','aria-label':areaNames[key][0],'aria-pressed':'false'});
+        const title=el('title');title.textContent=areaNames[key][0]+' · vejledende';shape.append(title);
+        shape.addEventListener('click',()=>selectArea(key));
+        shape.addEventListener('keydown',e=>{if(e.key===' '||e.key==='Enter'){e.preventDefault();selectArea(key);}});
+        areaLayer.append(shape);
+      }
       let selectedArea='';
       function selectArea(key){
         selectedArea=key;markedLeg=-1;showRoute.checked=true;updatePlanner();
@@ -312,8 +332,8 @@
       }
       function appendSummary(host,choice,plan,result){
         const title=document.createElement('strong');
-        title.textContent='Afgang '+choice+' · '+dateLabel.format(result.start);
-        host.replaceChildren(title,document.createTextNode(' · '+result.green+' af '+plan.legs.length+' grønne etaper · mål ca. '+dateLabel.format(result.goal)));
+        title.textContent=result.green+' af '+plan.legs.length+' grønne etaper';
+        host.replaceChildren(title,document.createTextNode(' · mål ca. '+dateLabel.format(result.goal)));
       }
       // The route timeline shares the calculated dates used by the comparison table.
       // Wind history is an optional, bounded, cached lookup of public route coordinates only.
@@ -332,23 +352,26 @@
         const slider=document.createElement('input');slider.type='range';slider.id='gs-play-time';slider.min='0';slider.step='.01';slider.value='0';slider.setAttribute('aria-label','Simuleret rejsedato / Simulated voyage date');
         const endpoints=make('div','world-playback-endpoints'),from=make('span'),to=make('span');endpoints.append(from,to);
         const current=make('p','world-playback-current');current.id='gs-play-current';
-        const wind=make('section','world-playback-wind'),windHead=make('div','world-playback-wind-head'),windTitle=make('h4','','Vindstatistik · denne måned','Wind statistics · this month'),fetchButton=button('gs-load-wind','Hent vindstatistik','Load wind statistics');windHead.append(windTitle,fetchButton);
-        const metrics=make('div','world-wind-metrics'),typical=make('strong'),max=make('strong');
-        typical.id='gs-wind-typical';max.id='gs-wind-max';
-        for(const [label,en,value] of [['Typisk månedsmaks.','Typical monthly max.',typical],['Højeste i 5 år','Highest in 5 years',max]]){const box=make('div');box.append(make('span','small',label,en),value);metrics.append(box);}
+        const fetchButton=button('gs-load-wind','Hent vindstatistik','Load wind statistics');
+        const typical=el('text',{id:'gs-wind-typical',x:0,y:-16,'text-anchor':'middle',class:'world-wind-label'}),max=el('text',{id:'gs-wind-max',x:0,y:-2,'text-anchor':'middle',class:'world-wind-label'});
         const windStatus=make('p','small');windStatus.id='gs-wind-status';windStatus.setAttribute('role','status');
         const help=make('details','info-box small'),hs=make('summary','','Om vindstatistikken','About wind statistics');
         const explanation=make('p','','ERA5 (2021–2025) via Open-Meteo: daglige maksimumværdier af modelleret vindhastighed 10 m over havet. Typisk månedsmaksimum er medianen af fem års månedlige maksimum; højeste er den største værdi i de fem tilsvarende måneder. Data er punktprøver langs ruten, ikke en prognose, et sikkert maksimum eller vindstød. Lokale forhold, cykloner og ekstreme værdier kan afvige. Brug aktuelle officielle vejrudsigter til sejlads.','ERA5 (2021–2025) via Open-Meteo: daily maxima of modelled 10 m wind speed. Typical monthly maximum is the median of five annual monthly maxima; highest is the greatest value across those five months. Route samples are not a forecast, safe limit or gust estimate. Local conditions, cyclones and extremes can differ. Use current official forecasts for sailing.');
         const source=document.createElement('a');source.href='https://open-meteo.com/en/docs/historical-weather-api?models=era5';source.target='_blank';source.rel='noopener noreferrer';source.textContent='ERA5 · Open-Meteo (CC BY 4.0)';explanation.append(document.createTextNode(' '),source);help.append(hs,explanation);
-        wind.append(windHead,metrics,windStatus,help);
+        tools.append(fetchButton,help);
+        const windLegend=make('p','small','Historisk vind · m/s: grøn under 8 · gul 8–under 14 · rød 14+ · grå ingen tal. Farverne er ikke sikre sejladsgrænser.','Historical wind · m/s: green below 8 · amber 8–below 14 · red 14+ · grey no data. Colours are not safe sailing limits.');
         const placesDetails=make('details','world-playback-destinations'),placesSummary=make('summary','','Alle rutens steder og datoer','All route places and dates'),placesList=make('div','world-destination-list');placesList.id='gs-route-dates';placesDetails.append(placesSummary,placesList);
         const note=make('p','small','','');set(note,'Planlagte datoer; mellempunkter er skøn ud fra etapens afstand og varighed. Ikke et søkort.','Planned dates; intermediate dates are estimates from leg length and duration. Not a nautical chart.');
-        panel.append(head,tools,slider,endpoints,current,wind,placesDetails,note);wrap.after(panel);
+        panel.append(head,tools,slider,endpoints,current,windStatus,windLegend,placesDetails,note);wrap.after(panel);
         const overlay=el('g',{id:'gs-destination-labels'}),ship=el('g',{id:'gs-play-ship','aria-hidden':'true','pointer-events':'none'});
-        const halo=el('circle',{r:9,class:'world-ship-halo'}),boat=el('path',{d:'M0 -9 L5 5 L0 3 L-5 5 Z',class:'world-ship-icon'});ship.append(halo,boat);svg.append(overlay,ship);
+        const halo=el('circle',{r:9,class:'world-ship-halo'}),boat=el('path',{d:'M0 -9 L5 5 L0 3 L-5 5 Z',class:'world-ship-icon'});ship.append(halo,boat);
+        const passedLayer=el('g',{id:'gs-passed-wind','aria-label':'Historisk vind på gennemsejlede etaper'});
+        const windBubble=el('g',{id:'gs-ship-wind','pointer-events':'none'});
+        windBubble.append(el('rect',{x:-64,y:-32,width:128,height:38,rx:5,class:'world-wind-bubble'}),typical,max);
+        svg.append(overlay,passedLayer,ship,windBubble);
         const cacheKey='grace-route-era5-2021-2025-v1';
         let cache=new Map();try{cache=validateWindCache(JSON.parse(localStorage.getItem(cacheKey)||'{}'));}catch{}
-        let track=null,identity='',choice='A',time=0,frame=0,lastFrame=0,playing=false,geometry=null,requests=[],controller=null,message='',lastText='',visitGroups=[];
+        let track=null,identity='',choice='A',time=0,frame=0,lastFrame=0,playing=false,geometry=null,requests=[],controller=null,message='',lastText='',visitGroups=[],furthest=0;
         const dateFull=d=>new Intl.DateTimeFormat(lang()?'en-GB':'da-DK',{day:'numeric',month:'short',year:'numeric',timeZone:'UTC'}).format(d);
         const dateShort=d=>new Intl.DateTimeFormat(lang()?'en-GB':'da-DK',{day:'numeric',month:'numeric',year:'2-digit',timeZone:'UTC'}).format(d);
         const windNumber=v=>Number.isFinite(v)?v.toLocaleString(lang()?'en-GB':'da-DK',{maximumFractionDigits:1,minimumFractionDigits:1})+' m/s':'—';
@@ -357,7 +380,8 @@
         function persistCache(){try{localStorage.setItem(cacheKey,JSON.stringify(Object.fromEntries([...cache].slice(-2000))));}catch{}}
         function updateWeather(state){
           const value=cache.get(windKey(state.position,state.month)),distance=Math.round(distanceSm(state.ship,state.position));
-          typical.textContent=windNumber(value?.median);max.textContent=windNumber(value?.max);
+          typical.textContent=t('Typisk: ','Typical: ')+windNumber(value?.median);max.textContent=t('5-årsmaks.: ','5-year max: ')+windNumber(value?.max);
+          updatePassedWind();
           const count=requests.filter(r=>cache.has(r.key)).length;
           let detail=value?t('Ruteprøve: ','Route sample: ')+distance+t(' sm fra skibet · ',' nm from vessel · ')+dateFull(state.time).replace(/^\d+\.?\s*/,'')+t(' · 5 historiske år.',' · 5 historical years.') :t('Ingen tal for denne position/måned.','No figures for this position/month.');
           if(controller)detail+=' '+t('Henter ','Loading ')+count+'/'+requests.length+t(' ruteprøver.',' route samples.');
@@ -366,10 +390,34 @@
           windStatus.textContent=detail;fetchButton.disabled=!controller&&count===requests.length;
           set(fetchButton,controller?'Stop hentning':count===requests.length?'Vindstatistik hentet':'Hent vindstatistik',controller?'Stop loading':count===requests.length?'Wind statistics loaded':'Load wind statistics');
         }
+        function updatePassedWind(){
+          if(!track||!geometry)return;
+          const {s,ox,oy}=geometry;passedLayer.replaceChildren();
+          const byLeg=new Map();
+          for(const segment of track.segments){
+            if(segment.stop||segment.end>furthest)continue;
+            const key=segment.leg,group=byLeg.get(key)||{segments:[],values:[],total:0};
+            group.segments.push(segment);
+            for(const r of windRequests({segments:[segment]})){group.total++;const v=cache.get(r.key);if(v)group.values.push(v.max);}
+            byLeg.set(key,group);
+          }
+          for(const [leg,group] of byLeg){
+            if(track.segments.some(seg=>!seg.stop&&seg.leg===leg&&seg.end>furthest))continue;
+            const sample=group.segments[Math.floor(group.segments.length/2)],point=routeProjection(...sample.position);
+            const value=group.values.length?Math.max(...group.values):null,complete=group.values.length===group.total;
+            const icon=el('g',{transform:'translate('+(point[0]*s+ox)+' '+(point[1]*s+oy)+')',class:'world-passed-wind','data-wind-level':value===null?'none':value<8?'low':value<14?'middle':'high'});
+            const tip=el('title');tip.textContent=sample.name+' · '+windNumber(value)+' · '+group.values.length+'/'+group.total+' historiske ruteprøver';
+            const label=el('text',{x:0,y:3,'text-anchor':'middle'});label.textContent=value===null?'—':Math.round(value)+(complete?'':'*');
+            icon.append(tip,el('circle',{r:12}),label);passedLayer.append(icon);
+          }
+        }
         function render(force=false){
           if(!track||!geometry)return;
           const state=trackAt(track,time),[x,y]=routeProjection(...state.ship),{s,ox,oy}=geometry;
           ship.setAttribute('transform','translate('+(x*s+ox)+' '+(y*s+oy)+')');
+          furthest=Math.max(furthest,time);
+          const px=Math.max(65,Math.min(geometry.w-65,x*s+ox)),py=y*s+oy;
+          windBubble.setAttribute('transform','translate('+px+' '+(py<45?py+48:py-12)+')');
           if(!state.stop&&!state.done){const next=trackAt(track,Math.min(track.last,time+DAY*.01)),[nx,ny]=routeProjection(...next.ship);if(Math.abs(nx-x)<450&&Math.hypot(nx-x,ny-y)>.0001)boat.setAttribute('transform','rotate('+(Math.atan2(ny-y,nx-x)*180/Math.PI+90)+')');}
           else boat.removeAttribute('transform');
           slider.value=String((time-track.first)/DAY);slider.setAttribute('aria-valuetext',dateFull(time));
@@ -414,7 +462,7 @@
               }
             }
             if(unavailable)message=t('Nogle ruteprøver mangler tilstrækkelige modeldata.','Some route samples lack sufficient model data.');
-          }catch(error){if(controller===active)message=active.signal.aborted?t('Hentningen tog for lang tid. Gemt statistik bevares.','Loading timed out. Cached statistics retained.'):t('Kunne ikke hente alle vinddata. Gemt statistik bevares. Prøv senere.','Could not load all wind data. Cached statistics retained. Try later.');}
+          }catch(error){if(controller===active)message=active.signal.aborted?t('Hentningen tog for lang tid. Gemt statistik bevares.','Loading timed out. Cached statistics retained.'):t('Kunne ikke hente alle vinddata'+(/^HTTP \d+$/.test(error.message)?' ('+error.message+')':'')+'. Gemt statistik bevares.','Could not load all wind data. Cached statistics retained.');}
           finally{clearTimeout(timeout);if(controller===active){controller=null;render(true);}}
         }
         fetchButton.addEventListener('click',loadWind);
@@ -465,10 +513,10 @@
           }
         }
         function configure(next,nextIdentity,nextChoice,visible){
-          if(!next){stop();cancelLoad();track=null;panel.hidden=true;overlay.style.display=ship.style.display='none';return;}
-          panel.hidden=!visible;overlay.style.display=ship.style.display=visible?'':'none';
+          if(!next){stop();cancelLoad();track=null;panel.hidden=true;overlay.style.display=ship.style.display=windBubble.style.display=passedLayer.style.display='none';return;}
+          panel.hidden=!visible;overlay.style.display=ship.style.display=windBubble.style.display=passedLayer.style.display=visible?'':'none';
           if(!visible){stop();cancelLoad();}
-          if(identity!==nextIdentity){stop();cancelLoad();identity=nextIdentity;choice=nextChoice;track=next;time=track.first;lastText='';message='';requests=windRequests(track);visitGroups=groupVisits();slider.max=String((track.last-track.first)/DAY);from.textContent=dateFull(track.first);to.textContent=dateFull(track.last);buildDestinations();}
+          if(identity!==nextIdentity){stop();cancelLoad();identity=nextIdentity;choice=nextChoice;track=next;time=track.first;furthest=track.first;lastText='';message='';requests=windRequests(track);visitGroups=groupVisits();slider.max=String((track.last-track.first)/DAY);from.textContent=dateFull(track.first);to.textContent=dateFull(track.last);buildDestinations();}
           layoutLabels();render(true);
         }
         return {configure,resize(w,h,s,ox,oy,occupied){geometry={w,h,s,ox,oy,occupied};layoutLabels();render(true);}};
@@ -528,6 +576,11 @@
         const start=plan.legs[0][1][0],point=routeProjection(...plannerPlaces[start].slice(1)),pin=el('circle',{cx:point[0],cy:point[1],r:6,class:'plan-origin'});
         const tip=el('title');tip.textContent='Start og mål: '+plannerPlaces[start][0];pin.append(tip);routeLayer.append(pin);
         routeLayer.style.display=showRoute.checked?'':'none';
+        areaLayer.style.display=showRoute.checked?'':'none';
+        for(const shape of areaLayer.children){
+          const key=shape.dataset.planRegion,available=plan.legs.some(leg=>areaFor(leg)===key);
+          shape.style.display=available?'':'none';shape.setAttribute('aria-pressed',String(key===selectedArea));
+        }
         selectedLegCaption.hidden=!showRoute.checked||(markedLeg<0&&!selectedArea);
         selectedLegCaption.textContent=[selectedArea?areaNames[selectedArea][0]:'',markedLeg<0?'':'Valgt etape: '+plan.legs[markedLeg][0], 'Afgang '+mapChoice].filter(Boolean).join(' · ');
         appendSummary(summaryA,'A',plan,resultA);
@@ -650,7 +703,7 @@
       }
       function resize(){
         if(!wrap.clientWidth)return;
-        const w=Math.max(280,wrap.clientWidth),h=showPeriods()?Math.max(w<500?460:360,Math.round(w*.54)):Math.max(250,Math.round(w*.5)),s=Math.min((w-10)/960,(h-12)/480),ox=(w-960*s)/2,oy=(h-480*s)/2;
+        const w=Math.max(280,wrap.clientWidth),h=showPeriods()?Math.max(w<500?460:360,Math.round(w*.54)):Math.max(180,Math.round(w*460/960)),s=Math.min((w-10)/960,(h-4)/460),ox=(w-960*s)/2,oy=(h-460*s)/2;
         svg.setAttribute('viewBox','0 0 '+w+' '+h);svg.style.height=h+'px';geo.setAttribute('transform','translate('+ox+' '+oy+') scale('+s+')');
         const visibleMarks=marks.filter(m=>isVisible(m.i)),placed=[];
         function overlaps(x,y,bw,bh){return placed.some(n=>Math.abs(n.x-x)<(n.bw+bw)/2+4&&Math.abs(n.y-y)<(n.bh+bh)/2+4);}

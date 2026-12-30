@@ -6750,21 +6750,41 @@ function newestMaintenanceMeter(){
  return readings[0]??null;
 }
 function setMaintenanceRecording(value){
- maintenanceRecording=value;$('maintenance-record-date').hidden=!value;$('maintenance-record-note').hidden=!value;
- $('maintenance-when').required=value;const b=$('maintenance-submit');b.dataset.en=value?'Save service':'Save interval';b.textContent=GracePreferences.get().language==='en'?b.dataset.en:value?'Gem service':'Gem interval';
+ $('maintenance-task').readOnly=value;$('maintenance-period').readOnly=value;maintenanceRecording=value;$('maintenance-record-date').hidden=!value;$('maintenance-record-note').hidden=!value;
+ $('maintenance-when').required=value;const caption=$('maintenance-interval-editor').querySelector('summary');caption.dataset.en=value?'Record service':'Add or edit maintenance interval';caption.textContent=GracePreferences.get().language==='en'?caption.dataset.en:value?'Registrér service':'Tilføj eller redigér interval';const b=$('maintenance-submit');b.dataset.en=value?'Save service':'Save interval';b.textContent=GracePreferences.get().language==='en'?b.dataset.en:value?'Gem service':'Gem interval';
 }
-function resetMaintenanceForm(){maintenanceEditing=null;setMaintenanceRecording(false);$('maintenance-interval-form').reset();$('maintenance-cancel').hidden=true;$('maintenance-interval-editor').open=false;}
-function selectTechSection(section,{scroll=false}={}){
+function resetMaintenanceForm(){maintenanceEditing=null;setMaintenanceRecording(false);$('maintenance-setup-host').append($('maintenance-interval-editor'),$('maintenance-status'));$('maintenance-interval-form').reset();$('maintenance-cancel').hidden=true;$('maintenance-interval-editor').open=false;}
+let techReturn=null;
+if(typeof ResizeObserver==='function'){
+ const nav=$('boat-tech-nav');new ResizeObserver(()=>{if(nav.offsetHeight)$('view-boat').style.setProperty('--boat-tech-nav-height',nav.offsetHeight+'px');}).observe(nav);
+}
+function setTechReturn(label,action){
+ techReturn=action?{label,action}:null;const button=$('boat-tech-back');button.hidden=!techReturn;button.textContent=techReturn?'← '+label:'';
+}
+$('boat-tech-back').addEventListener('click',()=>{const back=techReturn;setTechReturn('',null);back?.action();});
+function scrollTechTarget(target){
+ if(!target)return;
+ const nav=$('boat-tech-nav'),inset=parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop)||0;
+ const stickyHeight=nav.getBoundingClientRect().height;
+ window.scrollTo({top:Math.max(0,window.scrollY+target.getBoundingClientRect().top-inset-stickyHeight-12),behavior:'auto'});
+}
+function selectTechSection(section,{scroll=false,keepReturn=false}={}){
+ if(section==='hours'&&maintenanceRecording){$('boat-tech-mobile').value=document.querySelector('#view-boat [data-tech-panel]:not([hidden])')?.dataset.techPanel||'service';toast(GracePreferences.get().language==='en'?'Finish or cancel the current service registration first.':'Gem eller annullér først den igangværende serviceregistrering.',true);return;}
+ if(!keepReturn)setTechReturn('',null);
  const panels=[...document.querySelectorAll('#view-boat [data-tech-panel]')];if(!panels.some(p=>p.dataset.techPanel===section))return;
  for(const p of panels)p.hidden=p.dataset.techPanel!==section;
  for(const b of document.querySelectorAll('#boat-tech-nav [data-tech-section]')){const active=b.dataset.techSection===section;b.classList.toggle('primary',active);b.setAttribute('aria-pressed',String(active));}
  $('boat-tech-mobile').value=section;
+ const labels={overview:['Overblik','Overview'],season:['Vedligeholdelsesplan','Maintenance plan'],service:['Serviceplan','Service plan'],hours:['Opsætning','Setup'],specs:['Teknisk stamkort','Technical register'],report:['Servicerapport','Service report']};
+ const en=GracePreferences.get().language==='en';
+ $('boat-tech-context').textContent=(en?'Maintenance & engineering':'Vedligeholdelse og teknik')+' › '+labels[section][en?1:0];
  if(section==='report')renderMaintenanceReport();
  if(section==='service')updateMaintenanceRelated();
  if(scroll){const header=document.querySelector('#view-boat>.topline');window.scrollTo({top:Math.max(0,header.getBoundingClientRect().bottom+window.scrollY-(parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop)||0)),behavior:'auto'});}
 }
 document.querySelectorAll('#boat-tech-nav [data-tech-section]').forEach(b=>b.addEventListener('click',()=>selectTechSection(b.dataset.techSection,{scroll:true})));
 $('boat-tech-mobile').addEventListener('change',()=>selectTechSection($('boat-tech-mobile').value,{scroll:true}));
+$('maintenance-go-setup').addEventListener('click',()=>selectTechSection('hours',{scroll:true}));
 function jumpToMaintenanceSection(id){
  const target=$(id);if(!target)return;
  const panel=target.closest('[data-tech-panel]');if(panel)selectTechSection(panel.dataset.techPanel);
@@ -6772,7 +6792,7 @@ function jumpToMaintenanceSection(id){
 }
 function renderSeasonOverview(){
  const host=$('maintenance-season-summary');if(!host||!window.GraceChecklist)return;
- const active=maintenancePlan.rows.filter(r=>r.kind==='task'&&!r.archived),done=active.filter(r=>r.status==='done').length,husk=active.filter(r=>r.remember&&r.status==='open').length,critical=active.filter(r=>r.critical&&r.status==='open').length,needed=maintenancePlan.parts.filter(p=>p.needed&&!p.purchased).length,references=maintenancePlan.rows.filter(r=>r.kind==='reference'&&!r.archived).length;
+ const active=maintenancePlan.rows.filter(GraceChecklist.activeTask),done=active.filter(r=>r.status==='done').length,husk=active.filter(r=>r.remember&&r.status==='open').length,critical=active.filter(r=>r.critical&&r.status==='open').length,needed=maintenancePlan.parts.filter(p=>p.needed&&!p.purchased).length,references=maintenancePlan.rows.filter(r=>r.kind==='reference'&&!GraceChecklist.isMomentRow(r)&&!r.archived).length;
  host.replaceChildren();
  const open=(v,filters={})=>{GraceChecklist.selectView(v,filters);selectTechSection('season');renderSeasonChecklist();$('boat-tech-nav').scrollIntoView({block:'start'});};
  const card=(da,en,value,details,detailEn,fn)=>{const b=el('button','button maintenance-overview-card');b.type='button';b.append(bilingualElement('span','',da,en),el('strong','',value),bilingualElement('span','small',details,detailEn));b.addEventListener('click',fn);host.append(b);};
@@ -6780,8 +6800,9 @@ function renderSeasonOverview(){
  card('Sæsonplan','Seasonal plan',done+'/'+active.length,'Udførte tjekpunkter','Completed checklist items',()=>open('tasks'));
  card('Husk denne sæson','Remember this season',String(husk),'Endnu ikke udført','Not yet done',()=>open('tasks',{status:'husk'}));
  card('Kritiske punkter','Critical items',String(critical),'Åbne, markeret som kritiske','Open, explicitly marked critical',()=>open('tasks',{status:'critical'}));
- card('Indkøbsliste','Shopping list',String(needed),'Reservedele der skal købes','Parts to buy',()=>open('parts',{partStatus:'need'}));
- card('Opslag / moment','Reference / torque',String(references),'Vejledninger og opslag','Instructions and references',()=>open('reference'));
+ card('Reservedelsliste','Spare parts',String(needed),'Reservedele der skal købes','Parts to buy',()=>open('parts',{partStatus:'need'}));
+ card('Opslag','References',String(references),'Vejledninger og opslag','Instructions and references',()=>open('reference'));
+ card('Moment og montage','Torque and assembly',String(maintenancePlan.rows.filter(r=>GraceChecklist.isMomentRow(r)&&!r.archived).length),'Tilspænding og montageanvisninger','Torque and assembly instructions',()=>open('moment'));
 }
 function stage5RenderMaintenanceSummary(rows,meter){
  const host=$('stage5-maintenance-summary');if(!host||!window.GraceMaintenance)return;
@@ -6798,7 +6819,7 @@ function stage5RenderMaintenanceSummary(rows,meter){
  for(const [key,da,en] of [['due','Frist nået / overskredet','Due / overdue'],['soon','Snart forfalden','Due soon'],['next','Kommende service','Upcoming service'],['unknown','Mangler oplysninger','Missing information'],['done','Engangsservice registreret','One-time service recorded']]){
   const list=groups[key],detail=el('details','info-box stage5-maintenance-state');detail.dataset.state=key;
   const summary=el('summary');summary.append(bilingualElement('span','',da,en),el('strong','stage5-count',String(list.length)));detail.append(summary);
-  if(list.length){const body=el('div','stage5-maintenance-links');for(const item of list){const button=bilingualElement('button','button ghost',item.da,item.en);button.type='button';if(!item.target)button.setAttribute('data-user-text','');button.addEventListener('click',()=>{selectTechSection(item.target?'service':'hours');const target=item.target?document.querySelector('[data-service-item="'+item.target+'"]'):[...document.querySelectorAll('[data-maintenance-id]')].find(r=>r.dataset.maintenanceId===item.intervalId)||$('maintenance-intervals');if(target){if(target.tagName==='DETAILS')target.open=true;target.scrollIntoView({block:'start'});}});body.append(button);}detail.append(body);}
+  if(list.length){const body=el('div','stage5-maintenance-links');for(const item of list){const button=bilingualElement('button','button ghost',item.da,item.en);button.type='button';if(!item.target)button.setAttribute('data-user-text','');button.addEventListener('click',()=>{selectTechSection('service');const target=item.target?document.querySelector('[data-service-item="'+item.target+'"]'):[...document.querySelectorAll('#maintenance-service-intervals [data-maintenance-id]')].find(r=>r.dataset.maintenanceId===item.intervalId)||$('maintenance-own-service');if(target){if(target.tagName==='DETAILS')target.open=true;scrollTechTarget(target);}});body.append(button);}detail.append(body);}
   else detail.append(bilingualElement('p','small','Ingen','None'));
   host.append(detail);
  }
@@ -6811,9 +6832,14 @@ function updateMaintenanceRelated(){queueMicrotask(()=>$('maintenance-book')?.di
   const empty=b.parentElement.querySelector('[data-service-related-empty]');if(empty)empty.hidden=!!count;b.parentElement.dispatchEvent(new CustomEvent('grace:service-related-update'));
  }
 }
-function openServiceFromChecklist(serviceId,record=null){
- selectTechSection('service');const card=document.querySelector('[data-service-item="'+serviceId+'"]');if(!card)return;
- card.open=true;card.scrollIntoView({block:'start'});if(record)card.dispatchEvent(new CustomEvent('grace:service-evidence',{detail:record}));
+function openServiceFromChecklist(serviceId,record=null,rowId=null){
+ const state=GraceChecklist.captureView();
+ selectTechSection('service');const card=[...document.querySelectorAll('[data-service-item]')].find(x=>x.dataset.serviceItem===serviceId);if(!card)return;
+ setTechReturn(GracePreferences.get().language==='en'?'Back to checklist':'Tilbage til tjekpunkt',()=>{
+  GraceChecklist.restoreView(state);selectTechSection('season');renderSeasonChecklist();
+  const target=rowId?[...document.querySelectorAll('[data-checklist-id]')].find(x=>x.dataset.checklistId===rowId):$('season-maintenance');scrollTechTarget(target||$('season-maintenance'));
+ });
+ card.open=true;scrollTechTarget(card);if(record)card.dispatchEvent(new CustomEvent('grace:service-evidence',{detail:record}));
 }
 function openRelatedChecklist(serviceId,rowId=null){
  const row=rowId?maintenancePlan.rows.find(r=>r.id===rowId):null;
@@ -6822,31 +6848,36 @@ function openRelatedChecklist(serviceId,rowId=null){
   toast(GracePreferences.get().language==='en'?'Finish the current checklist edit first.':'Afslut først redigeringen i vedligeholdelsesplanen.',true);return;
  }
  selectTechSection('season');renderSeasonChecklist();
- const target=rowId?document.querySelector('[data-checklist-id="'+rowId+'"]'):$('boat-tech-nav');target?.scrollIntoView({block:'start'});
+ setTechReturn(GracePreferences.get().language==='en'?'Back to service plan':'Tilbage til serviceplan',()=>{
+  selectTechSection('service');const card=[...document.querySelectorAll('[data-service-item]')].find(x=>x.dataset.serviceItem===serviceId);if(card){card.open=true;scrollTechTarget(card);}
+ });
+ const target=rowId?[...document.querySelectorAll('[data-checklist-id]')].find(x=>x.dataset.checklistId===rowId):$('season-maintenance');scrollTechTarget(target||$('season-maintenance'));
 }
 function renderSeasonChecklist(){
  if($('season-checklist'))GraceChecklist.render($('season-checklist'),maintenancePlan,async next=>{
-  const previous=maintenancePlan;maintenancePlan=next;const ok=await persist(true,true);if(!ok)maintenancePlan=previous;else{renderSeasonOverview();updateMaintenanceRelated();}return ok;
+  const previous=maintenancePlan,previousBook=maintenanceBook;maintenancePlan=next;maintenanceBook=GraceChecklist.reconcileServiceBook(next,previousBook);const bookChanged=JSON.stringify(previousBook)!==JSON.stringify(maintenanceBook);const ok=await persist(true,true);if(!ok){maintenancePlan=previous;maintenanceBook=previousBook;}else{renderSeasonOverview();updateMaintenanceRelated();if(bookChanged){renderServiceBook();stage5RenderMaintenanceSummary(maintenanceRows(),newestMaintenanceMeter());}}return ok;
  },{meter:newestMaintenanceMeter()?.[1]??null,openService:openServiceFromChecklist,exportPlan:plan=>download('Grace-vedligeholdelsesplan-'+localMaintenanceDay()+'.json','application/json',JSON.stringify({type:'grace-maintenance-plan',version:1,plan}))});
 }
-function renderMaintenance(){
- renderSeasonChecklist();
+function renderServiceBook(){
  if($('maintenance-book'))GraceMaintenance.render($('maintenance-book'),maintenanceBook,newestMaintenanceMeter()?.[1]??null,async next=>{
   const previous=maintenanceBook;maintenanceBook=next;
   const ok=await persist(true,true);if(!ok)maintenanceBook=previous;else stage5RenderMaintenanceSummary(maintenanceRows(),newestMaintenanceMeter());return ok;
- },{getRelated:serviceId=>GraceChecklist.linkedRows(maintenancePlan,serviceId),openRelated:openRelatedChecklist});
- const rows=maintenanceRows(),meter=newestMaintenanceMeter(),host=$('maintenance-items');host.replaceChildren();renderSeasonOverview();stage5RenderMaintenanceSummary(rows,meter);
+ },{getRelated:serviceId=>GraceChecklist.linkedRows(maintenancePlan,serviceId),getEvidence:serviceId=>GraceChecklist.serviceEvidence(maintenancePlan,serviceId),openRelated:openRelatedChecklist});
+}
+function renderMaintenance(){
+ renderSeasonChecklist();renderServiceBook();
+ const rows=maintenanceRows(),meter=newestMaintenanceMeter(),host=$('maintenance-items'),execution=$('maintenance-service-intervals');host.replaceChildren();execution.replaceChildren();$('maintenance-own-service').classList.toggle('has-intervals',rows.some(r=>!r.archived));renderSeasonOverview();stage5RenderMaintenanceSummary(rows,meter);
  $('maintenance-meter').textContent=meter?'Seneste registrerede motortæller: '+fmt(meter[1],1)+' t · '+dtformat(meter[0]):'Ingen registreret motortæller endnu.';
  for(const r of rows.filter(r=>!r.archived)){
   const row=el('div','revision-row'),copy=el('div'),due=r.last+r.interval,remaining=meter&&meter[1]>=r.last?due-meter[1]:null;row.dataset.maintenanceId=r.id;
   copy.append(el('strong','',r.name),el('p','small','Næste ved '+fmt(due,1)+' t · '+(remaining===null?'Kontrollér tæller / sidste service':remaining>0?fmt(remaining,1)+' t tilbage':fmt(Math.abs(remaining),1)+' t over intervallet')));
   if(remaining!==null&&remaining<=GraceMaintenance.advanceWarning.hours)copy.append(bilingualElement('p','small',remaining<=0?'Frist nået':'Snart forfalden',remaining<=0?'Due':'Due soon'));
-  const fill=record=>{maintenanceEditing=r.id;setMaintenanceRecording(record);$('maintenance-interval-editor').open=true;$('maintenance-task').value=r.name;$('maintenance-last').value=record?meter&&meter[1]>=r.last?meter[1]:'':r.last;$('maintenance-period').value=r.interval;$('maintenance-when').value=record?localMaintenanceDay():'';$('maintenance-comment').value='';$('maintenance-cancel').hidden=false;$('maintenance-interval-editor').scrollIntoView({block:'nearest'});};
+  const fill=record=>{maintenanceEditing=r.id;setMaintenanceRecording(record);const parent=$(record?'maintenance-record-host':'maintenance-setup-host');parent.append($('maintenance-interval-editor'),$('maintenance-status'));$('maintenance-task').readOnly=record;$('maintenance-period').readOnly=record;$('maintenance-interval-editor').open=true;$('maintenance-task').value=r.name;$('maintenance-last').value=record?meter&&meter[1]>=r.last?meter[1]:'':r.last;$('maintenance-period').value=r.interval;$('maintenance-when').value=record?localMaintenanceDay():'';$('maintenance-comment').value='';$('maintenance-cancel').hidden=false;$('maintenance-interval-editor').scrollIntoView({block:'nearest'});};
   const edit=bilingualElement('button','button compact','Redigér','Edit');edit.type='button';edit.addEventListener('click',()=>fill(false));
   const done=bilingualElement('button','button compact','Registrér service','Record service');done.type='button';done.addEventListener('click',()=>{fill(true);$('maintenance-status').textContent='Kontrollér den faktiske motortæller ved service, og gem serviceposten.';});
   const remove=bilingualElement('button','button compact','Arkivér','Archive');remove.type='button';remove.addEventListener('click',()=>{if(confirm('Arkivér vedligeholdelsesintervallet for '+r.name+'? Historikken bevares.'))try{localStorage.setItem(maintenanceKey,JSON.stringify(maintenanceRows().map(x=>x.id===r.id?{...x,archived:true}:x)));window.dispatchEvent(new Event('grace:trip-storage-changed'));renderMaintenance();}catch{toast('Intervallet kunne ikke arkiveres.',true);}});
-  const buttons=el('div','button-row');buttons.append(edit,done,remove);row.append(copy,buttons);
-  if(r.history?.length){const history=el('details','gc-interval-history');history.append(bilingualElement('summary','','Servicehistorik · '+r.history.length,'Service history · '+r.history.length));for(const h of [...r.history].reverse()){const p=el('p','small',h.date.split('-').reverse().join('.')+' · '+fmt(h.meter,1)+' t'+(h.note?' · '+h.note:''));p.setAttribute('data-user-text','');history.append(p);}row.append(history);}host.append(row);
+  const buttons=el('div','button-row');buttons.append(edit,remove);const setup=el('div','revision-row');setup.dataset.setupInterval=r.id;setup.append(el('div','',r.name+' · '+fmt(r.interval,1)+' t'),buttons);host.append(setup);row.append(copy,done);
+  if(r.history?.length){const history=el('details','gc-interval-history');history.append(bilingualElement('summary','','Servicehistorik · '+r.history.length,'Service history · '+r.history.length));for(const h of [...r.history].reverse()){const p=el('p','small',h.date.split('-').reverse().join('.')+' · '+fmt(h.meter,1)+' t'+(h.note?' · '+h.note:''));p.setAttribute('data-user-text','');history.append(p);}row.append(history);}execution.append(row);
  }
  const archived=rows.filter(r=>r.archived);if(archived.length){const fold=el('details','info-box');fold.append(bilingualElement('summary','','Arkiverede intervaller · '+archived.length,'Archived intervals · '+archived.length));for(const r of archived){const row=el('div','revision-row'),copy=el('div','',r.name),restore=bilingualElement('button','button compact','Gendan','Restore');restore.type='button';restore.addEventListener('click',()=>{try{localStorage.setItem(maintenanceKey,JSON.stringify(maintenanceRows().map(x=>x.id===r.id?{...x,archived:false}:x)));window.dispatchEvent(new Event('grace:trip-storage-changed'));renderMaintenance();}catch{toast('Intervallet kunne ikke gendannes.',true);}});row.append(copy,restore);fold.append(row);}host.append(fold);}
  if(!$('maintenance-report').hidden)renderMaintenanceReport();
@@ -6860,14 +6891,14 @@ $('maintenance-interval-form').addEventListener('submit',event=>{
  if(maintenanceRecording){const when=$('maintenance-when').value,note=$('maintenance-comment').value.trim(),lastHistory=[...(old?.history??[])].sort((a,b)=>a.date.localeCompare(b.date)).at(-1);if(!maintenanceDateValid(when)||when>localMaintenanceDay()||lastHistory&&when<lastHistory.date||old&&record.last<old.last){$('maintenance-status').textContent='Kontrollér servicedato og motortæller. Begge skal være i kronologisk rækkefølge.';return;}record.history=[...(old?.history??[]),{id:id(),date:when,meter:record.last,note}];}
  const rows=[...maintenanceRows().filter(r=>r.id!==record.id),record];
  if(!validMaintenanceRows(rows)){$('maintenance-status').textContent='Kontrollér navn, motortæller og interval.';return;}
- try{localStorage.setItem(maintenanceKey,JSON.stringify(rows));window.dispatchEvent(new Event('grace:trip-storage-changed'));const recorded=maintenanceRecording;resetMaintenanceForm();renderMaintenance();$('maintenance-status').textContent=recorded?'Service gemt i historikken.':'Interval gemt.';}catch{$('maintenance-status').textContent='Intervallet kunne ikke gemmes.';}
+ try{localStorage.setItem(maintenanceKey,JSON.stringify(rows));window.dispatchEvent(new Event('grace:trip-storage-changed'));const recorded=maintenanceRecording;resetMaintenanceForm();renderMaintenance();$(recorded?'maintenance-service-status':'maintenance-status').textContent=recorded?'Service gemt i historikken.':'Interval gemt.';}catch{$('maintenance-status').textContent='Intervallet kunne ikke gemmes.';}
 });
 // Local, offline report. Do not copy reference images into a public file or
 // imply that a reference photo was taken on a historical service date.
 function maintenanceReportRecords(){
  const records=[];
  for(const r of maintenancePlan.rows){
-  if(r.kind!=='task')continue;
+  if(r.kind!=='task'||GraceChecklist.isReferenceTask(r))continue;
   const completed=r.history.filter(h=>h.status==='done');
   for(const h of completed)records.push({date:h.date,title:GraceChecklist.readableText(r.title)||r.title,da:'Sæsonplan · '+r.section,en:'Seasonal plan · '+r.section,meter:h.meter,note:h.comment,source:h.sourceStatus,photoIds:r.images,rowId:r.id});
   if(r.status==='done'&&!completed.length)records.push({date:'',title:GraceChecklist.readableText(r.title)||r.title,da:'Sæsonplan · '+r.section,en:'Seasonal plan · '+r.section,note:r.note,photoIds:r.images,rowId:r.id});
@@ -6886,14 +6917,19 @@ function renderMaintenanceReport(){
  const summary=el('p','small',t('Genereret','Generated')+' '+localMaintenanceDay()+' · '+records.length+' '+t('historikposter','history entries')+' · '+(from||t('Alle datoer','All dates'))+(to?' – '+to:''));
  host.append(heading,summary,el('p','small',t('Rapporten viser gemte poster, ikke en attest for, at alle servicearbejder er udført eller stadig gyldige. Datoer og målinger, som ikke er registreret, er ikke udfyldt.','This report contains saved records, not certification that all service work is complete or current. Unrecorded dates and measurements are not invented.')));
  if(!records.length){host.append(el('p','small',t('Ingen udførte serviceposter i den valgte periode.','No completed service records in the selected period.')));return;}
- const imageMap=new Map(maintenancePlan.pictures.map(p=>[p.id,p])),shown=new Set();
- for(const record of records){
-  const item=el('article','gc-report-item');item.append(el('strong','',record.title),el('p','small',(en?record.en:record.da)+' · '+(record.date?record.date.split('-').reverse().join('.'):t('Dato ikke registreret','Date not recorded'))+(Number.isFinite(record.meter)?' · '+fmt(record.meter,1)+' '+t('t','h'):'')));
+ const imageMap=new Map(maintenancePlan.pictures.map(p=>[p.id,p])),shown=new Set(),groups=new Map();
+ for(const record of records){const label=en?record.en:record.da;const list=groups.get(label)||[];list.push(record);groups.set(label,list);}
+ for(const [label,entries] of [...groups].sort(([a],[b])=>a.localeCompare(b,en?'en':'da'))){
+ const section=el('section','gc-report-section');
+ section.append(el('h3','gc-report-group-title',label+' · '+entries.length));
+ for(const record of entries){
+  const item=el('article','gc-report-item');item.append(el('strong','',record.title),el('p','small',(record.date?record.date.split('-').reverse().join('.'):t('Dato ikke registreret','Date not recorded'))+(Number.isFinite(record.meter)?' · '+fmt(record.meter,1)+' '+t('t','h'):'')));
   if(record.source)item.append(el('p','small',record.source));if(record.note)item.append(el('p','',record.note));
   for(const ref of record.checklistRefs??[]){const p=el('p','small',t('Tjekpunktshenvisning','Checklist reference')+' · '+ref.title+' · '+ref.date+(ref.meter===undefined?'':' · '+fmt(ref.meter,1)+' '+t('t','h')));p.setAttribute('data-user-text','');item.append(p);}
   if(photos&&record.photo){const img=el('img');img.src=record.photo;img.alt=t('Billede gemt med servicepost','Image saved with this service record');item.append(img);}
   if(photos&&record.rowId&&!shown.has(record.rowId)&&record.photoIds?.length){shown.add(record.rowId);item.append(el('p','small',t('Billeder knyttet til tjekpunktet – ikke nødvendigvis til denne servicedato.','Images associated with the checklist item – not necessarily with this service date.')));for(const picId of record.photoIds){const p=imageMap.get(picId);if(!p)continue;const img=el('img');img.src=p.data;img.alt=p.name;item.append(img);}}
-  host.append(item);
+  section.append(item);
+ }host.append(section);
  }
 }
 for(const id of ['maint-report-from','maint-report-to','maint-report-photos'])$(id).addEventListener('change',renderMaintenanceReport);
