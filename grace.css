@@ -2989,8 +2989,8 @@ main summary,dialog summary{align-content:center}
 .wind-limit-transfer{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:var(--space-2);margin-block:var(--space-2);padding:var(--space-2);background:var(--bg);border:1px solid var(--line);border-radius:var(--radius)}
 .wind-limit-transfer button{white-space:normal}
 :root[data-display=night] .analysis-chart canvas{background:var(--white)}
-:root{--speed-pointer-average:#087080;--speed-pointer-peak:#a85c00;--speed-pointer-log:#5c36b5}
-:root[data-display=night]{--speed-pointer-average:#7ad2dc;--speed-pointer-peak:#f1ad50;--speed-pointer-log:#cea8ff;--kpi-dmiPeak:#f3b643}
+:root{--speed-pointer-average:#087080;--speed-pointer-peak:#a85c00;--speed-pointer-log:#b3135b}
+:root[data-display=night]{--speed-pointer-average:#7ad2dc;--speed-pointer-peak:#f1ad50;--speed-pointer-log:#ff91c0;--kpi-dmiPeak:#f3b643}
 .speed-pointer--average{stroke:var(--speed-pointer-average)}
 .speed-pointer--peak{stroke:var(--speed-pointer-peak)}
 .speed-pointer--log{stroke:var(--speed-pointer-log)}
@@ -3070,3 +3070,24 @@ main summary,dialog summary{align-content:center}
 #season-checklist .gc-notice:empty{display:none}
 @media(max-width:850px){#season-checklist .gc-filters{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:480px){#season-checklist .gc-filters{grid-template-columns:1fr}#season-checklist .gc-task{padding:7px}#season-checklist .gc-task-head{gap:7px}}
+
+/* Compact paired controls for each series, with the same search field as the logbook. */
+.analysis-trip-search-box{position:sticky;top:0;z-index:1;display:grid;gap:4px;padding:8px 12px;background:var(--white);border-bottom:1px solid var(--line)}
+.analysis-trip-search-box label{font-size:.85rem;font-weight:650;color:var(--heading)}
+.analysis-trip-search-box input{width:100%;min-width:0}
+.analysis-trip-no-results{padding:10px 12px;margin:0}
+.graph-series-group{min-width:0;display:grid;align-content:start;gap:2px}
+.graph-series-header,.graph-series-row{display:grid;grid-template-columns:minmax(0,1fr) 68px;gap:8px;align-items:center}
+.graph-series-header{color:var(--muted);font-size:.8rem;font-weight:650;padding:0 2px}
+.graph-series-row{border-bottom:1px solid var(--line)}
+.graph-series-row:last-child{border-bottom:0}
+.graph-series-controls .graph-row-control{min-width:0}
+.graph-series-controls .graph-value-control{justify-content:center;gap:4px}
+.graph-value-control.inactive{opacity:.55}
+.graph-series-header span:last-child{text-align:center}
+.wind-style-key{display:flex;flex-wrap:wrap;gap:4px 16px}
+.start-wind-count-basis{line-height:1.45;margin-block:8px 4px!important}
+@media(max-width:700px){.graph-series-controls{grid-template-columns:minmax(0,1fr);gap:10px}.graph-series-header,.graph-series-row{grid-template-columns:minmax(0,1fr) 58px;gap:4px}}
+
+.temperature-provenance{display:block;color:var(--muted);font-weight:400;margin-top:3px;line-height:1.35;overflow-wrap:anywhere}
+.temperature-comparison-note{margin-top:8px;line-height:1.45}
