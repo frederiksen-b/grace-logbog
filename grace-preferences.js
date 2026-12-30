@@ -1623,6 +1623,7 @@ Delvist skyet|Partly cloudy
    for(const n of added){let covered=false;for(let p=n.parentNode;p;p=p.parentNode)if(added.has(p)){covered=true;break;}if(!covered)walk(n);}
   }finally{observe();}
  });
+ root.GraceUX?.prepareHelp((da,en)=>translate(da,en,'',true));
  render(null);
  // The common Settings save action validates and persists these controls.
 })(globalThis);
