@@ -44,7 +44,29 @@
   ['Lufttryk','Air pressure','Alarm: fald på mindst 3,6 hPa på 3 timer (meget hurtigt over 6,0 hPa), efter Met Office. Prognose: 3-timers intervaller i de næste 8 timer. Måling: samme DMI-station, præcis 3 timer imellem. Ikke bådens eget barometer eller en garanti for sikre forhold.','Alert: fall of at least 3.6 hPa over 3 hours (very rapid above 6.0 hPa), based on the Met Office. Forecast: rolling three-hour windows over the next 8 hours. Observation: same DMI station, exactly 3 hours apart. Not an onboard barometer or a guarantee of safe conditions.'],
   ['Prognosens aktualitet','Forecast freshness','Tid viser, hvornår prognosen blev hentet, ikke modelkørslen. Position sammenlignes med et GPS-opslag fra de seneste 10 minutter; nær betyder højst 1 km.','Time shows when the forecast was retrieved, not the model run. Position is compared with a GPS fix from the past 10 minutes; near means within 1 km.']
  ];
+ function setupMobileNavigation(){
+  const head=document.querySelector('.sidebar-head'),nav=$('app-navigation'),toggle=$('sidebar-toggle'),sailing=$('mobile-sailing-nav');
+  if(!head||!nav||!toggle||!sailing)return;
+  const bar=document.createElement('div');bar.className='mobile-navigation-bar';
+  const shortcuts=[];
+  for(const [view,da,en] of [['log','Logbog','Logbook'],['analysis','Vejr','Weather'],['safety','MAYDAY','MAYDAY']]){
+   const b=document.createElement('button');b.type='button';b.className='mobile-nav-shortcut';b.dataset.mobileView=view;setText(b,da,en);
+   b.addEventListener('click',()=>nav.querySelector('[data-view="'+view+'"]').click());shortcuts.push(b);
+  }
+  setText(sailing,'Sejlads','Sailing');
+  bar.append(sailing,...shortcuts,toggle);head.append(bar);
+  function active(){
+   for(const b of shortcuts){
+    const target=nav.querySelector('[data-view="'+b.dataset.mobileView+'"]');
+    if(target?.hasAttribute('aria-current'))b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');
+   }
+  }
+  active();new MutationObserver(active).observe(nav,{attributes:true,subtree:true,attributeFilter:['aria-current']});
+  const guide=$('about-getting-started')?.querySelector('.guide-steps');
+  if(guide){const li=document.createElement('li'),strong=document.createElement('strong'),span=document.createElement('span');setText(strong,'Navigation på telefonen','Phone navigation');setText(span,'Sejlads, Logbog, Vejr og MAYDAY er hurtigt tilgængelige. Tryk Menu for alle øvrige sider.','Sailing, Logbook, Weather and MAYDAY are quickly accessible. Tap Menu for all other pages.');li.append(strong,span);guide.append(li);}
+ }
  function setup(){
+  setupMobileNavigation();
   const help=document.querySelector('.cockpit-chart-explanation');
   if(!help)return;
   const summary=help.querySelector('summary');setText(summary,'Om grafen','About the chart');
@@ -61,6 +83,7 @@
   const duration=$('cockpit-duration');duration.closest('.cockpit-kpi').remove();$('cockpit-subtitle').append(duration);
   help.append(heading('Seneste opslag','Latest retrieval'),auto,heading('Telefonnotifikationer','Phone notifications'),phone);
   const changes=para('','');changes.id='cockpit-alarm-change-details';help.append(heading('Seneste ændringer i vejrstatus','Latest weather status changes'),changes);
+  const moreChanges=document.createElement('button');moreChanges.type='button';moreChanges.id='cockpit-alarm-change-more';moreChanges.className='button compact';moreChanges.hidden=true;setText(moreChanges,'Vis ændringer','View changes');moreChanges.addEventListener('click',()=>{help.open=true;changes.scrollIntoView({block:'center',behavior:'auto'});});$('cockpit-alarm-change').after(moreChanges);
   const brief=para('','');brief.id='cockpit-weather-brief';brief.className='small cockpit-brief';brief.setAttribute('role','status');
   document.querySelector('.cockpit-weather-auto-controls').after(brief);
   const phoneBrief=para('','');phoneBrief.id='cockpit-phone-brief';phoneBrief.className='small cockpit-brief';phoneBrief.setAttribute('role','status');document.querySelector('.cockpit-phone-alarm').after(phoneBrief);
@@ -129,6 +152,7 @@
   if(/^Ændring kl\./.test(da)){da='';en='';}
   const brief=(s,lang)=>{const a=s.split('\n');return a[0]+(a.length>1?' · +'+(a.length-1)+(lang?' more':' flere'):'');};
   node.hidden=!da;setText(node,brief(da,false),brief(en,true));
+ $('cockpit-alarm-change-more').hidden=!da.includes('\n');
  node.dataset.alertState=/over grænsen|forværret|ikke afklaret/.test(da.split('\n')[0])?'warning':'neutral';
   setText(details,da||'Ingen ændring registreret.',en||'No change recorded.');
  }

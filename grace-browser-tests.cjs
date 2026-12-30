@@ -79,6 +79,10 @@ const eventually=async (fn,msg,timeout=20000)=>{
   };
   await eventually(()=>evaluate('document.querySelector("#view-log .section-photo").complete && document.querySelector("#view-log .section-photo").naturalWidth>0'),'Log photo not loaded');
   await checkBanner('Logbook at 390px');
+  // The phone's primary navigation has no hidden horizontally scrolling items.
+  await evaluate(`(()=>{const shell=document.querySelector('#app-shell');if(shell.classList.contains('is-sidebar-collapsed'))document.querySelector('#sidebar-toggle').click();})()`);
+  const phoneNav=await evaluate(`(()=>{const nav=document.querySelector('#app-navigation'),bar=document.querySelector('.mobile-navigation-bar'),visible=e=>!e.hidden&&getComputedStyle(e).display!=='none'&&e.getBoundingClientRect().width>0;return {nav:[nav.scrollWidth,nav.clientWidth],bar:[bar.scrollWidth,bar.clientWidth],buttons:[...bar.querySelectorAll('button')].filter(visible).map(e=>{const r=e.getBoundingClientRect();return [r.width,r.height];})};})()`);
+  assert.ok(phoneNav.nav[0]<=phoneNav.nav[1]+1&&phoneNav.bar[0]<=phoneNav.bar[1]+1&&phoneNav.buttons.length>=4&&phoneNav.buttons.every(([w,h])=>w>=44&&h>=44),'Phone navigation fits viewport with touch targets');
   // Exercise the real navigation events at the mobile width.
   for(const name of ['analysis','stats','ports','trim','boat','safety','data','log']){
    await evaluate('document.querySelector("nav [data-view='+name+']").click()');

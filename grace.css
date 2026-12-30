@@ -3214,3 +3214,27 @@ main summary,dialog summary{align-content:center}
 #cockpit-subtitle #cockpit-duration{font-size:1rem;font-weight:650;color:var(--ink)}
 #view-sailing .cockpit-weather-auto-controls{justify-content:flex-start}
 #cockpit-weather-now{max-width:100%;min-height:44px;font-weight:650}
+
+/* Compact phone navigation: visible destinations plus a full, non-scrolling
+   horizontal menu. Preserve the desktop sidebar and its existing controls. */
+.mobile-navigation-bar{display:contents}
+.mobile-nav-shortcut{display:none}
+@media screen and (max-width:760px){
+ .shell>aside,.shell:not(.is-sidebar-collapsed)>aside{padding:max(6px,var(--safe-top)) max(8px,var(--safe-right)) 6px max(8px,var(--safe-left));gap:8px;min-height:0}
+ .shell>aside .sidebar-head{display:block;width:100%;margin:0}
+ .shell>aside .sidebar-head>.brand{display:none}
+ .shell>aside .mobile-navigation-bar{width:100%;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;align-items:stretch}
+ .shell>aside .mobile-navigation-bar:has(#mobile-sailing-nav:not([hidden])){grid-template-columns:repeat(5,minmax(0,1fr))}
+ .shell>aside .mobile-navigation-bar>button,.shell>aside .mobile-navigation-bar>#mobile-sailing-nav:not([hidden]),.shell>aside .mobile-navigation-bar>#sidebar-toggle{display:flex;align-items:center;justify-content:center;text-align:center;min-height:44px;min-width:44px;width:100%;max-width:100%;margin:0;padding:4px 2px;font-size:clamp(.72rem,2.8vw,.9rem);font-weight:650;line-height:1.15;white-space:normal;overflow-wrap:normal;gap:0;border:1px solid #85a7b5;border-radius:8px;background:var(--nav);color:#eaf3f7}
+ .shell>aside .mobile-navigation-bar>button[aria-current=page]{background:#e3f0f3;color:#12364a;border-color:#e3f0f3}
+ .shell>aside .mobile-navigation-bar>[data-mobile-view=safety]{color:#fff3ef;border-color:#e3a8a2}
+ .shell>aside .mobile-navigation-bar>[data-mobile-view=safety][aria-current=page]{background:#fff3f1;color:#9e2929}
+ .shell>aside #sidebar-toggle #sidebar-toggle-symbol{display:none}
+ .shell>aside #sidebar-toggle .sidebar-mobile-label,.shell.is-sidebar-collapsed>aside #sidebar-toggle .sidebar-mobile-label{display:inline;margin:0}
+ .shell>aside #sidebar-toggle[aria-expanded=true]{background:#dcebef;color:#12364a}
+ .shell:not(.is-sidebar-collapsed)>aside>#app-navigation{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;max-height:min(65vh,520px);overflow-y:auto;overflow-x:hidden;min-width:0;width:100%;padding:2px}
+ .shell:not(.is-sidebar-collapsed)>aside>#app-navigation button{min-width:0;min-height:44px;white-space:normal;overflow-wrap:anywhere;gap:6px;padding:8px;font-size:.86rem;text-align:left;width:100%;flex-shrink:1}
+ .shell:not(.is-sidebar-collapsed)>aside>#app-navigation .nav-icon{flex:0 0 20px;width:20px}
+ .shell:not(.is-sidebar-collapsed)>aside>#app-navigation .nav-label{min-width:0}
+ .shell:not(.is-sidebar-collapsed)>aside>#app-navigation #sailing-nav{display:none}
+}
