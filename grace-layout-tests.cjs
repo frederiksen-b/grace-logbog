@@ -125,7 +125,7 @@ const eventually=async (fn,msg,timeout=20000)=>{
   const backupFields=await evaluate(`[...document.querySelectorAll('#backup-change-list .backup-trip-fields')].map(l=>({trip:l.parentElement.textContent,fields:l.textContent}))`);
   assert.ok(backupFields.some(l=>l.trip.includes('12.07.2026')&&l.fields.includes('Besætning')&&l.fields.includes('DMI-målinger · historik'))&&backupFields.some(l=>l.trip.includes('14.08.2026')&&l.fields.includes('felterne blev ikke registreret')),JSON.stringify(backupFields));
   await evaluate(`document.querySelector('#backup-change-details').open=false`);
-  await evaluate(`layoutAudit.go('sailing');cockpitAutoEnabled=false`);
+  await evaluate(`layoutAudit.go('sailing')`);
   await eventually(()=>evaluate('!document.querySelector("#cockpit-weather-now").disabled'),'Weather refresh control ready');
   await evaluate(`document.querySelector('#cockpit-weather-now').click()`);
   await eventually(()=>evaluate('!document.querySelector("#cockpit-weather-now").disabled && document.querySelectorAll("#cockpit-wind-chart-svg circle[data-weather-kind=measurement]").length>0'),'Synthetic measured weather is visible');
@@ -154,7 +154,7 @@ const eventually=async (fn,msg,timeout=20000)=>{
       ['spec-edit',()=>{go('boat');click('[data-tech-section=specs]');click('#spec-new')},()=>click('#spec-close')],
       ['spec-actions-dialog',()=>{go('boat');click('[data-tech-section=specs]');q('#spec-list .spec-section').open=true;click('#spec-list .spec-actions .spec-menu-trigger')},()=>click('#spec-actions-close')],
       ['gpx-dialog',()=>{go('log');const f=new DataTransfer();f.items.add(new File(['<gpx><trk><trkseg><trkpt lat="55.7" lon="11.7"/><trkpt lat="55.71" lon="11.71"/></trkseg></trk></gpx>'],'test.gpx',{type:'application/gpx+xml'}));q('#gpx-file').files=f.files;q('#gpx-file').dispatchEvent(new Event('change',{bubbles:true}));},()=>click('#gpx-cancel')],
-      ['cockpit-wind-alarm-dialog',async()=>{go('sailing');cockpitAutoEnabled=false;for(let n=0;n<40&&q('#cockpit-alarm-clear').disabled;n++)await new Promise(r=>setTimeout(r,50));click('#cockpit-alarm-clear');},()=>click('#cockpit-wind-alarm-dismiss')],
+      ['cockpit-wind-alarm-dialog',async()=>{go('sailing');for(let n=0;n<40&&q('#cockpit-alarm-clear').disabled;n++)await new Promise(r=>setTimeout(r,50));click('#cockpit-alarm-clear');},()=>click('#cockpit-wind-alarm-dismiss')],
       ['trip-dialog',()=>{go('sailing');click('#cockpit-finish')},()=>click('#close-form')],
       ['start-wind-trips-dialog',()=>{go('stats');click('#view-stats button.start-wind-bin')},()=>click('#start-wind-trips-done')],
       ['detail-dialog',()=>{go('log');click('#trip-rows [data-action=view][data-id=audit-a]')},()=>click('#finish-detail')],
@@ -226,7 +226,7 @@ const eventually=async (fn,msg,timeout=20000)=>{
   // touch event on the first action, not an element.click().
   await call('Emulation.setDeviceMetricsOverride',{width:390,height:844,mobile:true,deviceScaleFactor:1});
   await call('Emulation.setTouchEmulationEnabled',{enabled:true,maxTouchPoints:5});
-  const cockpit=await evaluate(`(async()=>{layoutAudit.go('sailing');await layoutAudit.frame();scrollTo(0,0);await layoutAudit.frame();return ['cockpit-wind-add','cockpit-point-add'].map(id=>{const e=document.getElementById(id),r=e.getBoundingClientRect(),x=r.x+r.width/2,y=r.y+r.height/2,hit=document.elementFromPoint(x,y);return {id,x,y,w:r.width,h:r.height,hit:e===hit||e.contains(hit),inside:y>=0&&y<innerHeight};});})()`);
+  const cockpit=await evaluate(`(async()=>{layoutAudit.go('sailing');await layoutAudit.frame();scrollTo(0,0);await layoutAudit.frame();return ['cockpit-wind-add','cockpit-point-add'].map(id=>{const e=document.getElementById(id),r=e.getBoundingClientRect(),x=r.x+r.width/2,y=r.y+r.height/2,hit=document.elementFromPoint(x,y);return {id,x,y,w:r.width,h:r.height,hit:e===hit||e.contains(hit),inside:y>=0&&y<innerHeight,coveredBy:hit?.id||hit?.className||hit?.tagName,visibility:getComputedStyle(e).visibility,openDialogs:[...document.querySelectorAll("dialog[open]")].map(d=>d.id)};});})()`);
   assert.ok(cockpit.every(r=>r.hit&&r.inside&&r.w>=44&&r.h>=44),'Priority cockpit controls visible and not covered: '+JSON.stringify(cockpit));
   const touch=[{x:cockpit[0].x,y:cockpit[0].y}];
   await call('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:touch});await call('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
