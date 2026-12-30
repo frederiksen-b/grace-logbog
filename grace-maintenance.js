@@ -73,6 +73,18 @@
   const [hours,months]=intervals[task.group];if(task.group==='S')return record?{firstDone:true}:{meter:50,date:null};
   if(!record)return null;return {meter:hours===null?null:record.meter+hours,date:months===null?null:addMonths(record.when,months)};
  }
+ // Warnings are shown before either manufacturer interval is reached. The
+ // thresholds are presentation thresholds, not a change to the service interval.
+ const advanceWarning={hours:10,days:30};
+ function deadlineState(task,record,meter,today){
+  const d=due(task,record);if(d?.firstDone)return 'done';if(!d)return 'unknown';
+  const hours=d.meter!==null&&meterValid(meter)&&(!record||meter>=record.meter)?d.meter-meter:null;
+  const days=d.date&&dateValid(today)?(Date.parse(d.date)-Date.parse(today))/86400000:null;
+  if(hours!==null&&hours<=0||days!==null&&days<=0)return 'due';
+  if(hours!==null&&hours<=advanceWarning.hours||days!==null&&days<=advanceWarning.days)return 'soon';
+  if(d.meter!==null&&hours===null||d.date&&days===null)return 'unknown';
+  return 'next';
+ }
  function render(host,book,meter,save){
   const daen=(da,en)=>root.GracePreferences?.get().language==='en'?en:da, mk=(tag,txt,cls)=>{const e=document.createElement(tag);if(txt!==undefined)e.textContent=txt;if(cls)e.className=cls;return e;};
   const itemFor=task=>book.items[task.id]??{draft:null,history:[]};
@@ -87,9 +99,10 @@
    const section=mk('section',undefined,'maintenance-section');section.append(mk('h3',place==='land'?daen('På land','Ashore'):daen('Kan udføres i vandet under sikre forhold','Can be done afloat under safe conditions')));
    for(const task of catalog.filter(t=>t.place===place)){
     const state=itemFor(task),last=[...state.history].sort((a,b)=>a.when.localeCompare(b.when)||a.meter-b.meter).at(-1),d=state.draft??{done:[],note:'',when:'',meter:null,link:'',photo:''};
-    const card=mk('details',undefined,'info-box maintenance-card');card.dataset.serviceItem=task.id;const [h,m]=intervals[task.group];
+    const card=mk('details',undefined,'info-box maintenance-card'),stateName=deadlineState(task,last,meter,date);card.dataset.serviceItem=task.id;card.dataset.deadlineState=stateName;const [h,m]=intervals[task.group];
     const interval=[h===null?null:h+' '+daen('t','h'),m===null?null:m+' '+daen('mdr.','months')].filter(Boolean).join(' / ');
-    card.append(mk('summary',daen(task.da,task.en)+' · '+task.group+' · '+interval+' · '+(state.draft?d.done.length+'/'+task.tasks.length:last?daen('Registreret','Recorded'):daen('Ingen historik','No history'))));
+    const statusLabels={due:daen('Frist nået','Due'),soon:daen('Snart forfalden','Due soon'),unknown:daen('Mangler oplysninger','Missing information'),next:daen('Kommende','Upcoming'),done:daen('Engangsservice registreret','One-time service recorded')};
+    card.append(mk('summary',daen(task.da,task.en)+' · '+task.group+' · '+interval+' · '+statusLabels[stateName]+(state.draft?' · '+d.done.length+'/'+task.tasks.length:'')));
     const deadline=due(task,last),parts=[];
     if(last)parts.push(daen('Seneste service: ','Last service: ')+last.when+' · '+fmt(last.meter)+' '+daen('t','h'));
     if(deadline?.firstDone)parts.push(daen('Engangsservice registreret.','One-time service recorded.'));
@@ -129,7 +142,7 @@
    }host.append(section);
   }
  }
- root.GraceMaintenance={catalog,intervals,empty,clean,merge,due,render};
+ root.GraceMaintenance={catalog,intervals,empty,clean,merge,due,deadlineState,advanceWarning,render};
 })(globalThis);
 
 // The owner's seasonal checklist is a separate, versioned private register.
@@ -143,11 +156,43 @@
  const bool=v=>{if(typeof v!=='boolean')fail();return v;};
  const id=v=>{if(!/^[-a-zA-Z0-9_]{1,120}$/.test(str(v,120)))fail();return v;};
  const option=(v,allowed)=>{if(!allowed.includes(v))fail();return v;};
+ const validMeter=v=>{if(typeof v!=='number'||!Number.isFinite(v)||v<0||v>100000)fail();return v;};
  const date=v=>{str(v,10);if(v&&(!/^\d{4}-\d{2}-\d{2}$/.test(v)||!Number.isFinite(Date.parse(v))||new Date(v).toISOString().slice(0,10)!==v))fail();return v;};
  const day=()=>new Date().toLocaleDateString('sv-SE',{timeZone:'Europe/Copenhagen'});
  const uuid=()=>root.crypto?.randomUUID?.()??('new-'+Date.now()+'-'+Math.random().toString(36).slice(2));
  const safeLink=v=>typeof v==='string'&&v.length<=4000&&/^https?:\/\//i.test(v);
  const unique=(list)=>{if(new Set(list.map(r=>typeof r==='string'?r:r.id)).size!==list.length)fail();return list;};
+ const partGroups=[
+  ['engine','Motor og brændstof','Engine and fuel'],['cooling','Motorkøling','Engine cooling'],
+  ['drive','Sejldrev, propel og anoder','Saildrive, propeller and anodes'],['rig','Rig, sejl og spil','Rig, sails and winches'],
+  ['steering','Styring og ankerspil','Steering and windlass'],['plumbing','Vand, toilet og VVS','Water, toilet and plumbing'],
+  ['hardware','Slanger og spændebånd','Hoses and clamps'],['electrical','El og batterier','Electrical and batteries'],
+  ['hull','Skrog, maling og overflader','Hull, paint and surfaces'],['tools','Værktøj, værnemidler og vinterdækning','Tools, protection and winter covers'],
+  ['safety','Sikkerhed og dæksudstyr','Safety and deck equipment'],['other','Øvrigt','Other']
+ ];
+ const groupIds=partGroups.map(g=>g[0]);
+ function partGroup(p){
+  if(groupIds.includes(p.category))return p.category;
+  const n=p.name.toLocaleLowerCase(),a=p.application.toLocaleLowerCase();
+  if(/spændebånd|hose clamp|slangestuds|hose connector/.test(n))return 'hardware';
+  if(/hempel|primer|bundmaling|gelcoat|polish|polér|poler|voks|\bwox\b|shampoo|oxalsyre|vådslib|smergel|malertape|vaskebørste|skurebørste/.test(n))return 'hull';
+  if(/toilet|jabsco|drikkevand|ferskvand|frostguard|vandpumpe|holding|seacock/.test(n))return 'plumbing';
+  if(/batteri|battery|\bsikring\b|\bfuse\b|el-kabel|kabelsko/.test(n))return 'electrical';
+  if(/impeller|glykol|kølevæske|coolant|vcs-2|frostvæske|søvandspumpe|heat exchanger/.test(n))return /toilet|ferskvand/.test(a)?'plumbing':'cooling';
+  if(/motorolie|engine oil|15w-40|oliefilter|brændstof|fuel filter|diesel|d1-20|luftfilter|drivrem|servicekit/.test(n))return 'engine';
+  if(/saildrive|sejldrev|propel|propeller|anode|loctite|gevindsikring/.test(n))return 'drive';
+  if(/selden|seldén|lewmar|harken|furlex|spilfedt|rigging|pilotline|messenger|fald|tell tales|sjækkel|mormorline|vantskrue|låsering|symaskineolie/.test(n))return 'rig';
+  if(/ankerspil|windlass|jefa|\bror\b|styring|lithiumfedt|marine-fedt/.test(n))return 'steering';
+  if(/værnemiddel|beskyttelsesdragt|åndedrætsværn|overdækningsstativ|presenning|støvsuger|værktøj/.test(n))return 'tools';
+  if(/kuliltealarm|ankerku[gk]le|rednings|ventilationsgit|kajak|safety/.test(n))return 'safety';
+  if(/saildrive|sejldrev|propel|anode/.test(a))return 'drive';
+  if(/luftindtag|brændstof|motorservice|diesel|d1-20/.test(a))return 'engine';
+  if(/toilet|ferskvand|holding/.test(a))return 'plumbing';
+  if(/rig|furlex|lewmar|harken|seldén|selden/.test(a))return 'rig';
+  if(/ankerspil|jefa|ror feedback/.test(a))return 'steering';
+  if(/skrog|vandlinje|børste/.test(a))return 'hull';
+  return 'other';
+ }
  const source=v=>{if(v==null)return null;if(!Number.isInteger(v.row)||v.row<1||v.row>1048576)fail();return {sheet:str(v.sheet,100),row:v.row};};
  const cells=v=>arr(v,100).map(c=>{const out={cell:str(c.cell,20),value:str(c.value,40000)};for(const k of ['formula','link','originalLink','comment'])if(c[k]!==undefined)out[k]=str(c[k],40000);if(c.highlight!==undefined)out.highlight=bool(c.highlight);return out;});
  function clean(v){
@@ -159,12 +204,12 @@
    const data=str(p.data,350000);if(!/^data:image\/(?:jpeg|png|webp);base64,[A-Za-z0-9+/]+={0,2}$/.test(data))fail();
    return {id:id(p.id),name:str(p.name,250),source:s,data};
   }));
-  const parts=unique(arr(v.parts,1000).map(p=>({id:id(p.id),name:str(p.name,400),number:str(p.number,400),application:str(p.application,4000),note:str(p.note,4000),price:str(p.price,400),statusText:str(p.statusText,400),purchased:bool(p.purchased),needed:bool(p.needed),source:source(p.source),cells:cells(p.cells)})));
+  const parts=unique(arr(v.parts,1000).map(p=>({id:id(p.id),name:str(p.name,400),number:str(p.number,400),application:str(p.application,4000),note:str(p.note,4000),price:str(p.price,400),statusText:str(p.statusText,400),purchased:bool(p.purchased),needed:bool(p.needed),source:source(p.source),cells:cells(p.cells),...(p.category===undefined?{}:{category:option(p.category,groupIds)})})));
   const partIds=new Set(parts.map(p=>p.id)),photoIds=new Set(pictures.map(p=>p.id));
   const rows=unique(arr(v.rows,3500).map(r=>{
-   const history=unique(arr(r.history,1000).map(h=>({id:id(h.id),date:date(h.date),status:option(h.status,statuses),comment:str(h.comment,4000),sourceStatus:str(h.sourceStatus,400),...(h.season===undefined?{}:{season:str(h.season,60)})})));
+   const history=unique(arr(r.history,1000).map(h=>({id:id(h.id),date:date(h.date),status:option(h.status,statuses),comment:str(h.comment,4000),sourceStatus:str(h.sourceStatus,400),...(h.season===undefined?{}:{season:str(h.season,60)}),...(h.meter===undefined?{}:{meter:validMeter(h.meter)})})));
    const refs=unique(arr(r.parts,100).map(id)),images=unique(arr(r.images,50).map(id));if(refs.some(x=>!partIds.has(x))||images.some(x=>!photoIds.has(x)))fail();
-   return {id:id(r.id),kind:option(r.kind,['task','reference']),phase:option(r.phase,phases),section:str(r.section,200),subsection:str(r.subsection,200),title:str(r.title,400),instruction:str(r.instruction,40000),status:option(r.status,statuses),remember:bool(r.remember),history,note:str(r.note,4000),parts:refs,images,source:source(r.source),cells:cells(r.cells),highlight:bool(r.highlight),...(r.partNote===undefined?{}:{partNote:str(r.partNote,4000)}),...(r.archived===undefined?{}:{archived:bool(r.archived)})};
+   return {id:id(r.id),kind:option(r.kind,['task','reference']),phase:option(r.phase,phases),section:str(r.section,200),subsection:str(r.subsection,200),title:str(r.title,400),instruction:str(r.instruction,40000),status:option(r.status,statuses),remember:bool(r.remember),history,note:str(r.note,4000),parts:refs,images,source:source(r.source),cells:cells(r.cells),highlight:bool(r.highlight),...(r.partNote===undefined?{}:{partNote:str(r.partNote,4000)}),...(r.archived===undefined?{}:{archived:bool(r.archived)}),...(r.critical===undefined?{}:{critical:bool(r.critical)})};
   }));
   const out={version:1,season,rows,parts,pictures};
   if(new TextEncoder().encode(JSON.stringify(out)).length>8*1024*1024)fail();
@@ -185,16 +230,35 @@
  }
  function parseImport(raw){const v=JSON.parse(raw);if(!v||v.type!=='grace-maintenance-plan'||v.version!==1||!v.plan)fail();return clean(v.plan);}
  const stats=p=>({tasks:p.rows.filter(r=>r.kind==='task').length,references:p.rows.filter(r=>r.kind==='reference').length,parts:p.parts.length,pictures:p.pictures.length,history:p.rows.reduce((n,r)=>n+r.history.length,0)});
- function setTaskState(plan,taskId,status,comment,when=day()){
+ function setTaskState(plan,taskId,status,comment,when=day(),meter=undefined){
   const p=clean(plan),r=p.rows.find(x=>x.id===taskId&&x.kind==='task');if(!r)fail();option(status,statuses);date(when);str(comment,4000);if(!when)fail();
-  r.status=status;r.note=comment;r.history.push({id:uuid(),date:when,status,comment,sourceStatus:'',season:p.season});return clean(p);
+  r.status=status;r.note=comment;r.history.push({id:uuid(),date:when,status,comment,sourceStatus:'',season:p.season,...(meter===undefined?{}:{meter:validMeter(meter)})});return clean(p);
  }
  function newSeason(plan,season){const p=clean(plan);if(!season.trim()||season===p.season)fail();p.season=str(season.trim(),60);for(const r of p.rows)if(r.kind==='task'&&r.status!=='na'){r.status='open';}return clean(p);}
  const makeRow=(phase,section,subsection='')=>({id:uuid(),kind:'task',phase,section,subsection,title:'',instruction:'',status:'open',remember:false,history:[],note:'',parts:[],images:[],source:null,cells:[],highlight:false});
  const makePart=()=>({id:uuid(),name:'',number:'',application:'',note:'',price:'',statusText:'',purchased:false,needed:true,source:null,cells:[]});
- const ui={phase:'water',status:'all',section:null,search:'',view:'tasks',expanded:new Set(),limit:35,editor:null,preview:null,notice:''};
- const drafts=new Map();
- function render(host,plan,save){
+ const nonempty=v=>typeof v==='string'&&v.trim().length>0;
+ const rowLinks=r=>{
+  const cells=r.cells??[],candidates=cells.flatMap(c=>[c.link,c.originalLink]);
+  for(const s of [r.title,r.instruction,r.note,r.partNote,...cells.map(c=>c.value)])if(typeof s==='string')candidates.push(...(s.match(/https?:\/\/[^\s<>"']+/gi)??[]).map(v=>v.replace(/[),.;]+$/,'')));
+  const urls=new Set();for(const v of candidates)if(safeLink(v)){try{const u=new URL(v);if(u.protocol==='https:'||u.protocol==='http:')urls.add(u.href);}catch{}}
+  return [...urls];
+ };
+ const contentMatches=(r,selected)=>{
+  if(!selected.size)return true;
+  const cells=r.cells??[],checks={
+   images:()=>r.images.length>0,parts:()=>r.parts.length>0||nonempty(r.partNote),
+   links:()=>rowLinks(r).length>0,
+   comments:()=>nonempty(r.note)||cells.some(c=>nonempty(c.comment)),
+   instructions:()=>nonempty(r.instruction),history:()=>r.history.length>0
+  };
+  return [...selected].every(k=>checks[k]?.()===true);
+ };
+ const readableText=v=>String(v??'').replace(/^\s*[☐☑□]\s*/u,'').replace(/\s*[-–—]{3,}>\s*$/u,'').trim();
+ const rowGroupKey=r=>'row:'+r.kind+':'+r.phase+':'+r.section;
+ const ui={phase:'all',status:'all',section:'',search:'',content:new Set(),view:'tasks',expanded:new Set(),groupOpen:new Set(),groupClosed:new Set(),groupLimits:new Map(),partCategory:'',partStatus:'all',partTarget:null,partReturn:null,editor:null,preview:null,notice:''};
+ const drafts=new Map(),meterDrafts=new Map();
+ function render(host,plan,save,{meter=null,exportPlan=null}={}){
   const en=root.GracePreferences?.get().language==='en',t=(da,eng)=>en?eng:da;
   const phaseNames={water:t('I vandet','Afloat'),land:t('På land','Ashore'),launch:t('Ved søsætning','At launch'),reference:t('Opslag','Reference')};
   const statusNames={open:t('Åben','Open'),done:t('Udført','Done'),na:t('Ikke relevant','Not applicable'),elsewhere:t('Se andet sted','See elsewhere')};
@@ -204,10 +268,10 @@
   const label=(title,input)=>{const n=mk('label',title,'field');n.append(input);return n;};
   const input=(value='',type='text',max=400)=>{const x=mk('input');x.type=type;x.value=value;x.maxLength=max;return x;};
   const area=(value='',max=4000)=>{const x=mk('textarea');x.rows=3;x.value=value;x.maxLength=max;return x;};
-  const check=(caption,checked,fn)=>{const l=mk('label',undefined,'gc-check-label'),x=mk('input');x.type='checkbox';x.checked=checked;if(fn)x.addEventListener('change',()=>fn(x.checked));l.append(x,mk('span',caption));return {l,x};};
+  const check=(caption,checked,fn)=>{const l=mk('label',undefined,'gc-check-label'),x=mk('input');x.type='checkbox';x.checked=checked;if(fn)x.addEventListener('change',async()=>{const before=!x.checked;if(await fn(x.checked)===false&&x.isConnected)x.checked=before;});l.append(x,mk('span',caption));return {l,x};};
   const select=(options,value)=>{const s=mk('select');for(const [v,label] of options){const o=mk('option',label);o.value=v;s.append(o);}s.value=value;return s;};
-  const rerender=()=>render(host,plan,save);
-  const redraw=()=>{ui.limit=35;rerender();};
+  const rerender=()=>render(host,plan,save,{meter,exportPlan});
+  const redraw=()=>{ui.groupLimits.clear();ui.groupClosed.clear();rerender();};
   let saving=false;
   async function commit(next,message){
    if(saving)return false;saving=true;
@@ -215,88 +279,172 @@
   }
   function change(fn,message){try{const next=clean(plan);fn(next);return commit(next,message);}catch(e){(host.querySelector('.gc-notice')??notice).textContent=e.message;return false;}}
   const statusText=r=>r.remember&&r.status==='open'?t('Husk · denne sæson','Remember · this season'):statusNames[r.status];
-  const count=stats(plan);
+  const count=stats(plan),partById=new Map(plan.parts.map(p=>[p.id,p])),pictureById=new Map(plan.pictures.map(p=>[p.id,p]));
   host.replaceChildren();
   const bar=mk('div',undefined,'gc-toolbar');const importDetails=mk('details',undefined,'gc-disclosure');
   importDetails.open=!!ui.preview||!hasData(plan);importDetails.append(mk('summary',t('Importér vedligeholdelsesplan (JSON)','Import maintenance plan (JSON)')));
   const file=mk('input');file.type='file';file.accept='.json,application/json';file.id='checklist-import-file';file.setAttribute('aria-label',t('Vælg privat vedligeholdelsesfil','Choose private maintenance file'));
   importDetails.append(mk('p',t('Vælg din private importfil. Din logbog og eksisterende servicebog ændres ikke. Ved en gentaget import bevares lokale ændringer og historik.','Choose your private import file. Your logbook and existing service records are unaffected. Reimport keeps local edits and history.'),'small'),file);
   file.addEventListener('change',async()=>{try{const f=file.files[0];if(!f)return;if(f.size>12*1024*1024)fail();ui.preview=parseImport(await f.text());ui.notice='';rerender();}catch(e){notice.textContent=e.message;}});
-  if(ui.preview){const s=stats(ui.preview);importDetails.append(mk('p',s.tasks+' '+t('opgaver','tasks')+' · '+s.references+' '+t('opslag','references')+' · '+s.parts+' '+t('reservedele','parts')+' · '+s.pictures+' '+t('billeder','images')+' · '+s.history+' '+t('historikposter','history entries')),button(t('Importér og gem','Import and save'),async()=>{const preview=ui.preview;ui.preview=null;ui.phase='water';ui.status='all';ui.section=null;if(!await commit(merge(plan,preview),t('Vedligeholdelsesplan importeret.','Maintenance plan imported.')))ui.preview=preview;},'button primary'),button(t('Annuller','Cancel'),()=>{ui.preview=null;rerender();}));}
+  if(ui.preview){const s=stats(ui.preview);importDetails.append(mk('p',s.tasks+' '+t('opgaver','tasks')+' · '+s.references+' '+t('opslag','references')+' · '+s.parts+' '+t('reservedele','parts')+' · '+s.pictures+' '+t('billeder','images')+' · '+s.history+' '+t('historikposter','history entries')),button(t('Importér og gem','Import and save'),async()=>{const preview=ui.preview;ui.preview=null;ui.phase='all';ui.status='all';ui.section='';ui.search='';ui.content.clear();ui.view='tasks';ui.groupLimits.clear();ui.groupOpen.clear();ui.groupClosed.clear();ui.partTarget=null;ui.partReturn=null;ui.partCategory='';ui.partStatus='all';if(!await commit(merge(plan,preview),t('Vedligeholdelsesplan importeret.','Maintenance plan imported.')))ui.preview=preview;},'button primary'),button(t('Annuller','Cancel'),()=>{ui.preview=null;rerender();}));}
   const notice=mk('p',ui.notice,'small gc-notice');notice.setAttribute('role','status');
-  if(!hasData(plan)){host.append(importDetails,button(t('Opret første servicepunkt','Create first task'),()=>{ui.editor={kind:'row',value:makeRow('water','')};rerender();}),notice);if(ui.editor)host.append(ui.editor.form??(ui.editor.form=editRow(ui.editor.value)));return;}
+  if(!hasData(plan)){host.append(mk('p',t('Ingen vedligeholdelsesplan er indlæst. Importér din private JSON-fil for at få alle tjekpunkter, billeder og reservedele, eller opret dit første punkt.','No maintenance plan has been loaded. Import your private JSON file to load all checklist items, images and spare parts, or create your first item.'),'small'),importDetails,button(t('Opret første servicepunkt','Create first task'),()=>{ui.editor={kind:'row',value:makeRow('water','')};rerender();}),notice);if(ui.editor)host.append(ui.editor.form??(ui.editor.form=editRow(ui.editor.value)));return;}
   const active=plan.rows.filter(r=>r.kind==='task'&&!r.archived),done=active.filter(r=>r.status==='done').length;
-  bar.append(mk('strong',t('Sæson','Season')+' '+(plan.season||'–')+' · '+done+'/'+active.length+' '+t('udført','done')));
-  const viewButtons=mk('div',undefined,'gc-buttons');for(const [v,txt] of [['tasks',t('Tjekliste','Checklist')],['parts',t('Indkøbsliste','Shopping list')],['reference',t('Opslag / moment','Reference / torque')]]){const b=button(txt,()=>{ui.view=v;ui.section=null;ui.search='';redraw();},'button compact'+(ui.view===v?' primary':''));b.setAttribute('aria-pressed',String(ui.view===v));viewButtons.append(b);}
+  bar.append(mk('strong',t('Sæson','Season')+' '+(plan.season||'–')+' · '+done+'/'+active.length+' '+t('udført','done')),mk('span',count.pictures+' '+t('billeder i planen','images in plan'),'small'));
+  const viewButtons=mk('div',undefined,'gc-buttons');for(const [v,txt,total] of [['tasks',t('Tjekliste','Checklist'),active.length],['parts',t('Indkøbsliste','Shopping list'),count.parts],['reference',t('Opslag / moment','Reference / torque'),count.references]]){const b=button(txt+' · '+total,()=>{ui.view=v;ui.section='';ui.search='';ui.partTarget=null;ui.partReturn=null;redraw();},'button compact'+(ui.view===v?' primary':''));b.dataset.gcView=v;b.setAttribute('aria-pressed',String(ui.view===v));viewButtons.append(b);}
   host.append(bar,viewButtons);
   if(ui.editor){host.append(ui.editor.form??(ui.editor.form=ui.editor.kind==='row'?editRow(ui.editor.value):editPart(ui.editor.value)),notice);return;}
   const search=input(ui.search,'search');search.placeholder=t('Søg i plan, noter og reservedele','Search plan, notes and parts');search.setAttribute('aria-label',search.placeholder);
-  const matches=r=>[r.title,r.section,r.subsection,r.instruction,r.note,r.name,r.number,r.application,r.partNote,...(r.cells??[]).map(c=>c.value),...(r.parts??[]).map(id=>plan.parts.find(p=>p.id===id)?.name)].join(' ').toLocaleLowerCase().includes(ui.search.toLocaleLowerCase());
-  search.addEventListener('input',()=>{ui.search=search.value;ui.section=null;ui.limit=35;const a=search.selectionStart;rerender();const s=host.querySelector('input[type=search]');s?.focus();try{s?.setSelectionRange(a,a);}catch{}});
+  const matches=r=>[r.title,r.section,r.subsection,r.instruction,r.note,r.name,r.number,r.application,r.partNote,r.statusText,...(r.cells??[]).flatMap(c=>[c.value,c.comment,c.link]),...(r.parts??[]).flatMap(id=>{const p=partById.get(id);return p?[p.name,p.number,p.application,p.note]:[];})].join(' ').toLocaleLowerCase().includes(ui.search.toLocaleLowerCase());
+  search.addEventListener('input',()=>{ui.search=search.value;ui.partTarget=null;ui.groupLimits.clear();ui.groupClosed.clear();const a=search.selectionStart;rerender();const s=host.querySelector('input[type=search]');s?.focus();try{s?.setSelectionRange(a,a);}catch{}});
   if(ui.view==='parts'){
-   const tool=mk('div',undefined,'gc-buttons');tool.append(search,button(t('Tilføj reservedel','Add part'),()=>{ui.editor={kind:'part',value:makePart()};rerender();}));host.append(tool);
-   const rows=plan.parts.filter(matches).sort((a,b)=>Number(b.needed&&!b.purchased)-Number(a.needed&&!a.purchased));const list=mk('div',undefined,'gc-list');
-   for(const p of rows.slice(0,ui.limit))list.append(partCard(p,true));host.append(list);more(rows.length);
+   const groupSelect=select([['',t('Alle grupper','All groups')],...partGroups.map(([id,da,eng])=>[id,t(da,eng)])],ui.partCategory);
+   groupSelect.setAttribute('aria-label',t('Reservedelsgruppe','Spare parts group'));groupSelect.addEventListener('change',()=>{ui.partCategory=groupSelect.value;ui.partTarget=null;redraw();});
+   const purchase=select([['all',t('Alle reservedele','All parts')],['need',t('Skal købes','To buy')],['bought',t('Købt','Purchased')],['not-needed',t('Ikke på indkøbslisten','Not on shopping list')]],ui.partStatus);
+   purchase.setAttribute('aria-label',t('Indkøbsstatus','Shopping status'));purchase.addEventListener('change',()=>{ui.partStatus=purchase.value;ui.partTarget=null;redraw();});
+   const tool=mk('div',undefined,'gc-filters');tool.append(search,groupSelect,purchase,button(t('Tilføj reservedel','Add part'),()=>{ui.editor={kind:'part',value:{...makePart(),...(ui.partCategory?{category:ui.partCategory}:{})}};rerender();}));host.append(tool);
+   const navigation=mk('div',undefined,'gc-buttons');
+   if(ui.partReturn)navigation.append(button(t('Tilbage til servicepunkt','Back to service item'),returnToPoint));
+   if(ui.partTarget)navigation.append(button(t('Vis alle reservedele','Show all parts'),()=>{ui.partTarget=null;ui.partCategory='';ui.partStatus='all';ui.search='';redraw();}));
+   else if(ui.partCategory||ui.partStatus!=='all'||ui.search)navigation.append(button(t('Nulstil filtre','Reset filters'),()=>{ui.partCategory='';ui.partStatus='all';ui.search='';redraw();}));
+   if(navigation.children.length)host.append(navigation);
+   const rows=plan.parts.filter(p=>matches(p)&&(!ui.partTarget||ui.partTarget===p.id)&&(!ui.partCategory||ui.partCategory===partGroup(p))&&(ui.partStatus==='all'||ui.partStatus==='need'&&p.needed&&!p.purchased||ui.partStatus==='bought'&&p.purchased||ui.partStatus==='not-needed'&&!p.needed)).sort((a,b)=>Number(b.needed&&!b.purchased)-Number(a.needed&&!a.purchased));
+   const groups=partGroups.map(([id,da,eng])=>({key:'part:'+id,title:t(da,eng),rows:rows.filter(p=>partGroup(p)===id)})).filter(g=>g.rows.length);
+   renderGroups(groups,rows.length,count.parts,t('reservedele','parts'),p=>partCard(p,true),false);
   }else{
-   if(ui.view==='tasks'){const phaseBar=mk('div',undefined,'gc-buttons');for(const [v,txt] of [['all',t('Alle faser','All phases')],...phases.slice(0,3).map(v=>[v,phaseNames[v]])]){const b=button(txt,()=>{ui.phase=v;ui.section=null;redraw();},'button compact'+(ui.phase===v?' primary':''));b.setAttribute('aria-pressed',String(ui.phase===v));phaseBar.append(b);}host.append(phaseBar);}
+   if(ui.view==='tasks'){const phaseBar=mk('div',undefined,'gc-buttons');for(const [v,txt] of [['all',t('Alle faser','All phases')],...phases.slice(0,3).map(v=>[v,phaseNames[v]])]){const phaseTasks=active.filter(r=>v==='all'||r.phase===v),phaseDone=phaseTasks.filter(r=>r.status==='done').length;const b=button(txt+' · '+phaseDone+'/'+phaseTasks.length,()=>{ui.phase=v;ui.section='';redraw();},'button compact'+(ui.phase===v?' primary':''));b.dataset.gcPhase=v;b.setAttribute('aria-pressed',String(ui.phase===v));phaseBar.append(b);}host.append(phaseBar);}
    const base=plan.rows.filter(r=>ui.view==='tasks'?r.kind==='task'&&(ui.phase==='all'||r.phase===ui.phase):r.kind==='reference');
-   const found=base.filter(r=>matches(r)&&(ui.view==='tasks'&&ui.status==='archived'?r.archived:!r.archived));
+   const found=base.filter(r=>ui.view==='tasks'&&ui.status==='archived'?r.archived:!r.archived);
    const sections=[...new Set(found.map(r=>r.section))];
-   if(ui.section===null||(ui.section!==''&&!sections.includes(ui.section)))ui.section=ui.search?'':sections[0]??'';
-   const section=select([['',t('Alle afsnit','All sections')],...sections.filter(Boolean).map(s=>[s,s])],ui.section);section.setAttribute('aria-label',t('Afsnit','Section'));section.addEventListener('change',()=>{ui.section=section.value;ui.limit=35;rerender();});
-   const filter=select([['all',t('Alle opgaver','All tasks')],['open',t('Åbne','Open')],['husk',t('Husk','Remember')],['done',t('Udførte','Done')],['na',statusNames.na],['elsewhere',statusNames.elsewhere],['archived',t('Arkiverede','Archived')]],ui.status);filter.setAttribute('aria-label',t('Status','Status'));filter.addEventListener('change',()=>{ui.status=filter.value;redraw();});
+   if(ui.section&&!sections.includes(ui.section))ui.section='';
+   const section=select([['',t('Alle afsnit','All sections')],...sections.filter(Boolean).map(s=>[s,s])],ui.section);section.setAttribute('aria-label',t('Afsnit','Section'));section.addEventListener('change',()=>{ui.section=section.value;ui.groupLimits.clear();ui.groupClosed.clear();rerender();});
+   const filter=select([['all',t('Alle opgaver','All tasks')],['open',t('Åbne','Open')],['husk',t('Husk','Remember')],['critical',t('Kritiske · åbne','Critical · open')],['done',t('Udførte','Done')],['na',statusNames.na],['elsewhere',statusNames.elsewhere],['archived',t('Arkiverede','Archived')]],ui.status);filter.setAttribute('aria-label',t('Status','Status'));filter.addEventListener('change',()=>{ui.status=filter.value;redraw();});
    const controls=mk('div',undefined,'gc-filters');controls.append(search,section);if(ui.view==='tasks')controls.append(filter,button(t('Tilføj punkt','Add task'),()=>{ui.editor={kind:'row',value:makeRow(phases.slice(0,3).includes(ui.phase)?ui.phase:'water',ui.section??'')};rerender();}));host.append(controls);
-   const rows=found.filter(r=>(!ui.section||r.section===ui.section)&&(ui.view!=='tasks'||['all','archived'].includes(ui.status)||ui.status==='husk'&&r.remember&&r.status==='open'||r.status===ui.status));
-   host.append(mk('p',rows.length+' '+t('punkter','items'),'small'));
-   const list=mk('div',undefined,'gc-list');let previous='';
-   for(const r of rows.slice(0,ui.limit)){const heading=[r.section,r.subsection].filter(Boolean).join(' · ');if(heading!==previous){list.append(user('h3',heading));previous=heading;}list.append(rowCard(r));}host.append(list);more(rows.length);
+   const content=mk('fieldset',undefined,'gc-content-filter');content.append(mk('legend',t('Vis kun punkter med','Show only items with')));
+   const options=mk('div',undefined,'gc-content-options');
+   for(const [key,caption] of [['images',t('Billeder','Images')],['parts',t('Reservedele','Spare parts')],['links',t('Links','Links')],['comments',t('Kommentarer','Comments')],['instructions',t('Vejledning','Instructions')],['history',t('Historik','History')]]){
+    const c=check(caption,ui.content.has(key),checked=>{if(checked)ui.content.add(key);else ui.content.delete(key);redraw();host.querySelector('[data-gc-content-filter="'+key+'"]')?.focus({preventScroll:true});});c.x.dataset.gcContentFilter=key;options.append(c.l);
+   }
+   content.append(options,mk('p',t('Flere valgte filtre skal alle være opfyldt.','All selected filters must match.'),'small'));
+   if(ui.content.size||ui.section||ui.search||ui.view==='tasks'&&(ui.phase!=='all'||ui.status!=='all'))content.append(button(t('Nulstil filtre','Reset filters'),()=>{ui.content.clear();ui.phase='all';ui.section='';ui.status='all';ui.search='';redraw();}));
+   host.append(content);
+   if(ui.view==='tasks'){const key=mk('p',undefined,'small gc-colour-key');key.append(mk('span',undefined,'gc-remember-swatch'),mk('span',t('Husk denne sæson · endnu ikke udført','Remember this season · not yet done')));key.firstChild.setAttribute('aria-hidden','true');const urgent=mk('p',undefined,'small gc-colour-key');urgent.append(mk('span',undefined,'gc-critical-swatch'),mk('span',t('Kritisk / sikkerhed · endnu ikke udført','Critical / safety · not yet done')));urgent.firstChild.setAttribute('aria-hidden','true');const keys=mk('div',undefined,'gc-colour-keys');keys.append(key,urgent);host.append(keys);
+    const scope=active.filter(r=>(ui.phase==='all'||r.phase===ui.phase)&&(!ui.section||r.section===ui.section)),completed=scope.filter(r=>r.status==='done').length,progress=mk('div',undefined,'gc-progress'),bar=mk('progress');bar.max=Math.max(1,scope.length);bar.value=completed;bar.setAttribute('aria-label',t('Fremdrift i valgte fase og afsnit','Progress in selected phase and section'));progress.append(mk('strong',completed+' '+t('af','of')+' '+scope.length+' '+t('udført i valgte fase og afsnit','completed in selected phase and section')),bar);host.append(progress);
+   }
+   const rows=found.filter(r=>matches(r)&&contentMatches(r,ui.content)&&(!ui.section||r.section===ui.section)&&(ui.view!=='tasks'||['all','archived'].includes(ui.status)||ui.status==='husk'&&r.remember&&r.status==='open'||ui.status==='critical'&&r.critical&&r.status==='open'||r.status===ui.status));
+   const groups=new Map();
+   for(const r of rows){const key=rowGroupKey(r);if(!groups.has(key))groups.set(key,{key,title:[ui.view==='tasks'&&ui.phase==='all'?phaseNames[r.phase]:'',r.section||t('Uden afsnit','No section')].filter(Boolean).join(' · '),rows:[]});groups.get(key).rows.push(r);}
+   if(ui.view==='tasks'&&ui.status!=='archived')for(const g of groups.values()){const items=active.filter(r=>rowGroupKey(r)===g.key);g.done=items.filter(r=>r.status==='done').length;g.total=items.length;}
+   const total=ui.view==='tasks'?(ui.status==='archived'?plan.rows.filter(r=>r.kind==='task'&&r.archived).length:active.length):plan.rows.filter(r=>r.kind==='reference'&&!r.archived).length;
+   renderGroups([...groups.values()],rows.length,total,t('punkter','items'),r=>rowCard(r),true);
   }
   const settings=mk('details',undefined,'gc-disclosure');settings.open=!!ui.preview;settings.append(mk('summary',t('Sæson og import','Season and import')));
   const season=input(plan.season);settings.append(label(t('Ny sæson (bevarer historik)','New season (keeps history)'),season),button(t('Start ny sæson','Start new season'),()=>{if(season.value.trim()&&season.value.trim()!==plan.season&&confirm(t('Åbn sæsonens opgaver igen? Historik bevares.','Reopen seasonal tasks? History is kept.')))commit(newSeason(plan,season.value));}),importDetails);
-  host.append(settings);host.prepend(notice);
-  function more(n){if(n>ui.limit)host.append(button(t('Vis flere','Show more')+' ('+(n-ui.limit)+')',()=>{ui.limit+=35;rerender();}));}
+  if(exportPlan)settings.append(button(t("Eksportér sæsonplan (JSON)","Export seasonal plan (JSON)"),()=>exportPlan(plan)));host.append(settings);host.prepend(notice);
+  function renderGroups(groups,matched,total,noun,card,subsections){
+   const info=mk('div',undefined,'gc-results');const label=mk('p',matched+' '+t('af','of')+' '+total+' '+noun,'small');label.setAttribute('role','status');info.append(label);
+   if(!groups.length){host.append(info,mk('p',t('Ingen punkter matcher filtrene.','No items match the filters.'),'small'));return;}
+   if(groups.length>1)info.append(button(t('Klap alle grupper sammen','Collapse all groups'),()=>{for(const d of host.querySelectorAll('.gc-group')){d.open=false;ui.groupOpen.delete(d.dataset.gcGroup);ui.groupClosed.add(d.dataset.gcGroup);}}));
+   host.append(info);
+   const list=mk('div',undefined,'gc-group-list');
+   for(const g of groups){
+    const d=mk('details',undefined,'gc-group gc-disclosure');d.dataset.gcGroup=g.key;
+    const summary=mk('summary');summary.append(user('strong',g.title),mk('span',g.rows.length+' '+noun+(g.total!==undefined?' · '+g.done+'/'+g.total+' '+t('udført','done'):''),'small'));d.append(summary);
+    const body=mk('div',undefined,'gc-list');d.append(body);
+    const populate=()=>{body.replaceChildren();let prev='';const limit=ui.groupLimits.get(g.key)??35;
+     for(const r of g.rows.slice(0,limit)){if(subsections&&r.subsection&&prev!==r.subsection)body.append(user('h3',r.subsection));prev=r.subsection??'';body.append(card(r));}
+     if(g.rows.length>limit)body.append(button(t('Vis flere','Show more')+' ('+(g.rows.length-limit)+')',()=>{ui.groupLimits.set(g.key,limit+35);populate();}));
+    };
+    d.open=ui.groupOpen.has(g.key)||(groups.length===1||matched<=12&&!!(ui.search||ui.content.size||ui.partCategory||ui.partStatus!=='all'))&&!ui.groupClosed.has(g.key);
+    if(d.open)populate();
+    d.addEventListener('toggle',()=>{if(!d.isConnected)return;if(d.open){ui.groupOpen.add(g.key);ui.groupClosed.delete(g.key);if(!body.children.length)populate();}else{ui.groupOpen.delete(g.key);ui.groupClosed.add(g.key);}});
+    list.append(d);
+   }
+   host.append(list);
+  }
+  function showPart(p,r){
+   ui.partReturn={rowId:r.id,view:ui.view,phase:ui.phase,status:ui.status,section:ui.section,search:ui.search,content:new Set(ui.content),groupLimits:new Map(ui.groupLimits),groupOpen:new Set(ui.groupOpen),groupClosed:new Set(ui.groupClosed)};
+   ui.view='parts';ui.partTarget=p.id;ui.partCategory='';ui.partStatus='all';ui.search='';ui.groupOpen.add('part:'+partGroup(p));ui.groupClosed.delete('part:'+partGroup(p));redraw();
+   const target=host.querySelector('[data-checklist-part-id="'+p.id+'"]');target?.focus({preventScroll:true});target?.scrollIntoView({block:'nearest'});
+  }
+  function returnToPoint(){
+   const back=ui.partReturn;if(!back)return;const r=plan.rows.find(x=>x.id===back.rowId);
+   const {rowId,...state}=back;Object.assign(ui,state);ui.partReturn=null;ui.partTarget=null;ui.expanded.add(rowId);
+   if(r){ui.groupOpen.add(rowGroupKey(r));ui.groupClosed.delete(rowGroupKey(r));}
+   rerender();const target=host.querySelector('[data-checklist-id="'+rowId+'"] .gc-disclosure>summary');target?.focus({preventScroll:true});target?.scrollIntoView({block:'nearest'});
+  }
   function sourceDetails(r){
    const d=mk('details',undefined,'gc-disclosure');d.append(mk('summary',t('Originale Excel-oplysninger','Original Excel details')+(r.source?' · '+r.source.sheet+' '+r.source.row:'')));
    for(const c of r.cells){const p=user('p',c.cell+' · '+c.value,'gc-wrap');if(c.comment)p.append(user('span',' · '+c.comment));if(c.formula)p.append(user('span',' · '+c.formula));if(safeLink(c.link)){const a=mk('a',t('Åbn kilde','Open source'));a.href=c.link;a.target='_blank';a.rel='noopener noreferrer';p.append(' · ',a);}if(c.originalLink)p.append(user('span',' · '+c.originalLink));d.append(p);}return d;
   }
+  function links(r){
+   const urls=rowLinks(r);if(!urls.length)return null;
+   const box=mk('div',undefined,'gc-buttons gc-links');
+   for(const url of urls){const a=mk('a',t('Åbn link','Open link')+' · '+new URL(url).hostname,'button compact');a.href=url;a.target='_blank';a.rel='noopener noreferrer';box.append(a);}
+   return box;
+  }
   function rowCard(r){
-   const card=mk('article',undefined,'gc-task'+(r.remember&&r.status==='open'?' gc-remember':''));card.dataset.checklistId=r.id;
+   const card=mk('article',undefined,'gc-task'+(r.remember&&r.status==='open'?' gc-remember':'')+(r.critical&&!r.archived&&r.status==='open'?' gc-critical':''));card.dataset.checklistId=r.id;
    const head=mk('div',undefined,'gc-task-head');
-   if(r.kind==='task'&&!r.archived){const c=mk('input');c.type='checkbox';c.checked=r.status==='done';c.setAttribute('aria-label',t('Afkryds','Check')+' '+r.title);c.addEventListener('change',async()=>{const comment=drafts.get(r.id)??r.note;drafts.delete(r.id);if(!await commit(setTaskState(plan,r.id,c.checked?'done':'open',comment))){drafts.set(r.id,comment);c.checked=!c.checked;}});head.append(c);}
-   const copy=mk('div',undefined,'gc-task-copy');copy.append(user('strong',r.title));const last=[...r.history].filter(h=>h.status==='done'&&h.date).sort((a,b)=>b.date.localeCompare(a.date))[0];
-   if(r.kind==='task')copy.append(mk('div',statusText(r)+(last?' · '+t('Senest udført','Last done')+' '+last.date.split('-').reverse().join('.'):'')+(r.parts.length?' · '+r.parts.length+' '+t('dele','parts'):'')+(r.images.length?' · '+r.images.length+' '+t('billeder','images'):''),'small'));
+   if(r.kind==='task'&&!r.archived){const c=mk('input');c.type='checkbox';c.checked=r.status==='done';c.setAttribute('aria-label',t('Afkryds','Check')+' '+r.title);c.addEventListener('change',async()=>{const comment=drafts.get(r.id)??r.note,raw=meterDrafts.get(r.id);let reading;try{reading=raw?validMeter(Number(raw)):undefined;}catch{notice.textContent=t('Kontrollér motortælleren.','Check the engine-hour reading.');c.checked=!c.checked;return;}drafts.delete(r.id);meterDrafts.delete(r.id);if(!await commit(setTaskState(plan,r.id,c.checked?'done':'open',comment,day(),reading))){drafts.set(r.id,comment);if(raw)meterDrafts.set(r.id,raw);c.checked=!c.checked;}});head.append(c);}
+   const copy=mk('div',undefined,'gc-task-copy'),displayTitle=readableText(r.title)||r.title;copy.append(user('strong',displayTitle));const last=[...r.history].filter(h=>h.status==='done'&&h.date).sort((a,b)=>b.date.localeCompare(a.date))[0];
+   const meta=[r.archived?t('Arkiveret','Archived'):'',r.critical?t('Kritisk / sikkerhed','Critical / safety'):'',r.kind==='task'?statusText(r):'',last?t('Senest udført','Last done')+' '+last.date.split('-').reverse().join('.'):'',r.parts.length?r.parts.length+' '+(r.parts.length===1?t('del','part'):t('dele','parts')):'',r.images.length?r.images.length+' '+(r.images.length===1?t('billede','image'):t('billeder','images')):''].filter(Boolean);
+   if(meta.length)copy.append(mk('div',meta.join(' · '),'small'));
    head.append(copy,button('⋯',()=>{ui.editor={kind:'row',value:r};rerender();},'button compact gc-menu'));head.lastChild.setAttribute('aria-label',t('Redigér','Edit')+' '+r.title);card.append(head);
    const detail=mk('details',undefined,'gc-disclosure');detail.open=ui.expanded.has(r.id);detail.append(mk('summary',t('Vejledning, kommentar og historik','Instructions, note and history')));
    detail.addEventListener('toggle',()=>{if(detail.open)ui.expanded.add(r.id);else ui.expanded.delete(r.id);});
-   if(r.instruction)detail.append(user('p',r.instruction,'gc-wrap'));
-   if(r.kind==='task'){const note=area(drafts.get(r.id)??r.note);note.rows=2;note.addEventListener('input',()=>{if(note.value===r.note)drafts.delete(r.id);else drafts.set(r.id,note.value);});detail.append(label(t('Kommentar','Comment'),note),button(t('Gem kommentar','Save comment'),async()=>{if(await change(p=>{const v=p.rows.find(x=>x.id===r.id);v.note=note.value;v.history.push({id:uuid(),date:day(),status:v.status,comment:note.value,season:p.season,sourceStatus:t('Kommentar','Comment')});}))drafts.delete(r.id);}),button(t('Annuller kommentar','Cancel comment'),()=>{drafts.delete(r.id);note.value=r.note;}));}
+   const instruction=readableText(r.instruction);if(instruction&&instruction!==displayTitle)detail.append(user('p',instruction,'gc-wrap'));
+   const relevantLinks=links(r);if(relevantLinks)detail.append(relevantLinks);
+   if(r.kind==='task'){
+    const note=area(drafts.get(r.id)??r.note);note.rows=2;note.addEventListener('input',()=>{if(note.value===r.note)drafts.delete(r.id);else drafts.set(r.id,note.value);});
+    const reading=input(meterDrafts.get(r.id)??'','number');reading.min='0';reading.max='100000';reading.step='0.1';reading.inputMode='decimal';
+    reading.addEventListener('input',()=>{if(reading.value)meterDrafts.set(r.id,reading.value);else meterDrafts.delete(r.id);});
+    const fields=mk('div',undefined,'gc-note-fields');fields.append(label(t('Kommentar','Comment'),note),label(t('Motortæller ved arbejdet (t) · valgfrit','Engine-hour reading at work (h) · optional'),reading));
+    if(Number.isFinite(meter)&&meter>=0)fields.append(button(t('Brug senest registrerede motortæller','Use latest recorded engine hours')+' · '+meter,()=>{reading.value=String(meter);meterDrafts.set(r.id,reading.value);}));
+    detail.append(fields);
+    const actions=mk('div',undefined,'gc-buttons');actions.append(button(t('Gem kommentar','Save comment'),async()=>{let value;try{value=reading.value?validMeter(Number(reading.value)):undefined;}catch{notice.textContent=t('Kontrollér motortælleren.','Check the engine-hour reading.');return;}const raw=meterDrafts.get(r.id);meterDrafts.delete(r.id);if(await change(p=>{const v=p.rows.find(x=>x.id===r.id);v.note=note.value;v.history.push({id:uuid(),date:day(),status:v.status,comment:note.value,season:p.season,sourceStatus:t('Kommentar','Comment'),...(value===undefined?{}:{meter:value})});}))drafts.delete(r.id);else if(raw)meterDrafts.set(r.id,raw);}),button(t('Annuller kommentar','Cancel comment'),()=>{drafts.delete(r.id);meterDrafts.delete(r.id);note.value=r.note;reading.value='';}));detail.append(actions);
+   }
    if(r.partNote)detail.append(user('p',r.partNote,'small gc-wrap'));
-   for(const id of r.parts){const part=plan.parts.find(p=>p.id===id);if(part)detail.append(partCard(part,false));}
-   for(const id of r.images){const p=plan.pictures.find(x=>x.id===id);if(!p)continue;const img=mk('img');img.alt=p.name;img.loading='lazy';const load=()=>{if(detail.open&&!img.src)img.src=p.data;};detail.addEventListener('toggle',load);load();detail.append(img);}
-   if(r.history.length){const history=mk('details',undefined,'gc-disclosure');history.append(mk('summary',t('Historik','History')+' · '+r.history.length));for(const h of [...r.history].reverse())history.append(user('p',[h.date||t('Uden dato','Undated'),h.season,statusNames[h.status],h.sourceStatus,h.comment].filter(Boolean).join(' · '),'gc-wrap'));detail.append(history);}
-   if(r.cells.length)detail.append(sourceDetails(r));card.append(detail);return card;
+   for(const id of r.parts){const part=partById.get(id);if(part)detail.append(partCard(part,false,r));}
+   for(const id of r.images){const p=pictureById.get(id);if(!p)continue;const img=mk('img');img.alt=p.name;img.loading='lazy';const load=()=>{if(detail.open&&!img.src)img.src=p.data;};detail.addEventListener('toggle',load);load();const imageButton=button('',()=>viewImage(p),'gc-image-button');imageButton.setAttribute('aria-label',t('Vis billede større','View larger image')+' · '+p.name);imageButton.append(img,mk('span',t('Vis større billede','Enlarge image'),'small'));detail.append(imageButton);}
+   if(r.history.length){const history=mk('details',undefined,'gc-disclosure');history.append(mk('summary',t('Historik','History')+' · '+r.history.length));for(const h of [...r.history].reverse())history.append(user('p',[h.date||t('Uden dato','Undated'),h.season,statusNames[h.status],Number.isFinite(h.meter)?h.meter+' '+t('t','h'):'',h.sourceStatus,h.comment].filter(Boolean).join(' · '),'gc-wrap'));detail.append(history);}
+   if(r.cells.length)detail.append(sourceDetails(r));
+   detail.append(button(t('Klap sammen','Collapse'),()=>{detail.open=false;ui.expanded.delete(r.id);const summary=detail.querySelector(':scope>summary');summary.focus({preventScroll:true});summary.scrollIntoView({block:'nearest'});},'button compact gc-collapse'));
+   card.append(detail);return card;
   }
-  function partCard(p,edit){
-   const card=mk('div',undefined,'gc-part');card.append(user('strong',p.name+(p.number?' · '+p.number:'')));for(const v of [p.application,p.note,p.statusText,p.price])if(v)card.append(user('p',v,'small gc-wrap'));
-   const checks=mk('div',undefined,'gc-buttons');checks.append(check(t('På indkøbslisten','On shopping list'),p.needed,needed=>change(n=>{n.parts.find(x=>x.id===p.id).needed=needed;})).l,check(t('Købt','Purchased'),p.purchased,purchased=>change(n=>{n.parts.find(x=>x.id===p.id).purchased=purchased;})).l);if(edit)checks.append(button(t('Redigér','Edit'),()=>{ui.editor={kind:'part',value:p};rerender();}));card.append(checks);if(edit&&p.cells.length)card.append(sourceDetails(p));return card;
+  function viewImage(p){
+   const dialog=mk('dialog',undefined,'app-dialog gc-image-dialog');dialog.setAttribute('aria-label',p.name);
+   const head=mk('div',undefined,'modal-head');head.append(user('h2',p.name),button(t('Luk','Close'),()=>dialog.close()));
+   const img=mk('img');img.alt=p.name;img.src=p.data;dialog.append(head,img);host.append(dialog);dialog.addEventListener('close',()=>dialog.remove(),{once:true});dialog.showModal();
+  }
+  function partCard(p,edit,r=null){
+   const card=mk('div',undefined,'gc-part');card.dataset.checklistPartId=p.id;card.tabIndex=-1;card.append(user('strong',p.name+(p.number?' · '+p.number:'')));
+   for(const [caption,v] of [[t('Anvendelse','Application'),p.application],[t('Bemærkning','Note'),p.note],[t('Oprindelig status','Original status'),readableText(p.statusText)],[t('Pris','Price'),p.price]])if(v){const line=mk('p',undefined,'small gc-wrap');line.append(mk('strong',caption+': '),user('span',v));card.append(line);}
+   const partLinks=links(p);if(partLinks)card.append(partLinks);
+   const checks=mk('div',undefined,'gc-buttons');checks.append(check(t('På indkøbslisten','On shopping list'),p.needed,needed=>change(n=>{n.parts.find(x=>x.id===p.id).needed=needed;})).l,check(t('Købt','Purchased'),p.purchased,purchased=>change(n=>{n.parts.find(x=>x.id===p.id).purchased=purchased;})).l);if(edit)checks.append(button(t('Redigér','Edit'),()=>{ui.editor={kind:'part',value:p};rerender();}));else if(r)checks.append(button(t('Vis i indkøbslisten','Show in shopping list'),()=>showPart(p,r)));card.append(checks);if(edit&&p.cells.length)card.append(sourceDetails(p));return card;
   }
   function editRow(r){
    const form=mk('form',undefined,'gc-editor');form.append(mk('h3',t('Redigér servicepunkt','Edit service item')));
-   const title=input(r.title),section=input(r.section),subsection=input(r.subsection),phase=select(phases.map(v=>[v,phaseNames[v]]),r.phase),instruction=area(r.instruction,40000),note=area(drafts.get(r.id)??r.note),status=select(statuses.map(v=>[v,statusNames[v]]),r.status),remember=check(t('Husk denne sæson','Remember this season'),r.remember);title.required=section.required=true;
-   form.append(label(t('Tjekpunkt','Task'),title),label(t('Fase','Phase'),phase),label(t('Afsnit','Section'),section),label(t('Underkategori','Subcategory'),subsection),label(t('Vejledning','Instructions'),instruction),label(t('Kommentar','Comment'),note),label(t('Status','Status'),status),remember.l);
+   const title=input(r.title),section=input(r.section),subsection=input(r.subsection),phase=select(phases.map(v=>[v,phaseNames[v]]),r.phase),instruction=area(r.instruction,40000),note=area(drafts.get(r.id)??r.note),status=select(statuses.map(v=>[v,statusNames[v]]),r.status),remember=check(t('Husk denne sæson','Remember this season'),r.remember),critical=check(t('Kritisk eller sikkerhedsrelevant','Critical or safety-related'),!!r.critical);title.required=section.required=true;
+   form.append(label(t('Tjekpunkt','Task'),title),label(t('Fase','Phase'),phase),label(t('Afsnit','Section'),section),label(t('Underkategori','Subcategory'),subsection),label(t('Vejledning','Instructions'),instruction),label(t('Kommentar','Comment'),note),label(t('Status','Status'),status),remember.l,critical.l);
    const partList=mk('details',undefined,'gc-disclosure');partList.append(mk('summary',t('Knyt reservedele','Link parts')));const links=plan.parts.map(p=>{const c=check(p.name+(p.number?' · '+p.number:''),r.parts.includes(p.id));partList.append(c.l);return [p.id,c.x];});form.append(partList);
    const pictures=[],removed=new Set();for(const id of r.images){const p=plan.pictures.find(x=>x.id===id);if(p){const c=check(t('Fjern fra punkt','Remove from task')+' · '+p.name,false,v=>v?removed.add(id):removed.delete(id));form.append(c.l);}}
    const picture=mk('input');picture.type='file';picture.accept='image/*';const picStatus=mk('p','','small');form.append(label(t('Tilføj billede','Add image'),picture),picStatus);
    picture.addEventListener('change',async()=>{const f=picture.files[0];if(!f)return;let url;submit.disabled=true;try{if(f.size>20*1024*1024)fail();url=URL.createObjectURL(f);const image=new Image();image.src=url;await image.decode();let size=1200;for(let i=0;i<6;i++){const c=mk('canvas'),s=Math.min(1,size/Math.max(image.width,image.height));c.width=Math.max(1,Math.round(image.width*s));c.height=Math.max(1,Math.round(image.height*s));c.getContext('2d').drawImage(image,0,0,c.width,c.height);const data=c.toDataURL('image/jpeg',.76);if(data.length<=350000){pictures.push({id:uuid(),name:f.name.slice(0,250),source:null,data});picStatus.textContent=pictures.length+' '+t('billeder klar til at gemme','images ready to save');return;}size*=.7;}fail();}catch{picStatus.textContent=t('Billedet kunne ikke læses.','Unable to read image.');}finally{if(url)URL.revokeObjectURL(url);picture.value='';submit.disabled=false;}});
    const buttons=mk('div',undefined,'gc-buttons'),submit=mk('button',t('Gem punkt','Save task'),'button primary');submit.type='submit';buttons.append(submit,button(t('Annuller','Cancel'),()=>{ui.editor=null;rerender();}));if(plan.rows.some(x=>x.id===r.id)){buttons.append(button(r.archived?t('Gendan punkt','Restore task'):t('Arkivér punkt','Archive task'),()=>{if(confirm(t('Ændr arkivstatus? Historikken bevares.','Change archive status? History is kept.')))change(p=>{p.rows.find(x=>x.id===r.id).archived=!r.archived;});}));for(const [offset,txt] of [[-1,t('Flyt op','Move up')],[1,t('Flyt ned','Move down')]])buttons.append(button(txt,()=>change(p=>{const i=p.rows.findIndex(x=>x.id===r.id),j=i+offset;if(j>=0&&j<p.rows.length)[p.rows[i],p.rows[j]]=[p.rows[j],p.rows[i]];})));}
-   form.append(buttons);form.addEventListener('submit',async e=>{e.preventDefault();if(!title.value.trim()||!section.value.trim())return;const next={...r,title:title.value.trim(),section:section.value.trim(),subsection:subsection.value,phase:phase.value,instruction:instruction.value,note:note.value,status:status.value,remember:remember.x.checked,parts:links.filter(([id,c])=>c.checked).map(([id])=>id),images:[...r.images.filter(x=>!removed.has(x)),...pictures.map(p=>p.id)]};
+   form.append(buttons);form.addEventListener('submit',async e=>{e.preventDefault();if(!title.value.trim()||!section.value.trim())return;const next={...r,title:title.value.trim(),section:section.value.trim(),subsection:subsection.value,phase:phase.value,instruction:instruction.value,note:note.value,status:status.value,remember:remember.x.checked,critical:critical.x.checked,parts:links.filter(([id,c])=>c.checked).map(([id])=>id),images:[...r.images.filter(x=>!removed.has(x)),...pictures.map(p=>p.id)]};
     if(next.status!==r.status||next.note!==r.note)next.history=[...r.history,{id:uuid(),date:day(),status:next.status,comment:next.note,sourceStatus:'',season:plan.season}];
-    ui.phase=next.phase;ui.section=next.section;ui.status='all';ui.search='';if(await change(p=>{const i=p.rows.findIndex(x=>x.id===r.id);if(i<0){p.rows.push(next);if(!p.season)p.season=day().slice(0,4);}else p.rows[i]=next;p.pictures.push(...pictures);}))drafts.delete(r.id);
+    ui.phase=next.phase;ui.section=next.section;ui.status='all';ui.search='';ui.groupOpen.add(rowGroupKey(next));ui.groupClosed.delete(rowGroupKey(next));if(await change(p=>{const i=p.rows.findIndex(x=>x.id===r.id);if(i<0){p.rows.push(next);if(!p.season)p.season=day().slice(0,4);}else p.rows[i]=next;p.pictures.push(...pictures);}))drafts.delete(r.id);
    });return form;
   }
   function editPart(p){const f=mk('form',undefined,'gc-editor'),name=input(p.name),number=input(p.number),application=area(p.application),note=area(p.note),price=input(p.price),needed=check(t('På indkøbslisten','On shopping list'),p.needed),purchased=check(t('Købt','Purchased'),p.purchased);name.required=true;
-   f.append(label(t('Reservedel','Part'),name),label(t('Varenummer','Part number'),number),label(t('Anvendelse','Application'),application),label(t('Bemærkning','Note'),note),label(t('Pris','Price'),price),needed.l,purchased.l);const b=mk('button',t('Gem reservedel','Save part'),'button primary');b.type='submit';f.append(b,button(t('Annuller','Cancel'),()=>{ui.editor=null;rerender();}));f.addEventListener('submit',e=>{e.preventDefault();if(!name.value.trim())return;change(n=>{const value={...p,name:name.value.trim(),number:number.value,application:application.value,note:note.value,price:price.value,needed:needed.x.checked,purchased:purchased.x.checked};const i=n.parts.findIndex(x=>x.id===p.id);if(i<0)n.parts.push(value);else n.parts[i]=value;});});return f;
+   const auto=partGroups.find(g=>g[0]===partGroup({...p,category:undefined})),category=select([['',t('Automatisk','Automatic')+' · '+t(auto[1],auto[2])],...partGroups.map(([id,da,eng])=>[id,t(da,eng)])],p.category??'');
+   f.append(label(t('Reservedel','Part'),name),label(t('Varenummer','Part number'),number),label(t('Gruppe','Group'),category),label(t('Anvendelse','Application'),application),label(t('Bemærkning','Note'),note),label(t('Pris','Price'),price),needed.l,purchased.l);const b=mk('button',t('Gem reservedel','Save part'),'button primary');b.type='submit';f.append(b,button(t('Annuller','Cancel'),()=>{ui.editor=null;rerender();}));f.addEventListener('submit',e=>{e.preventDefault();if(!name.value.trim())return;change(n=>{const value={...p,name:name.value.trim(),number:number.value,application:application.value,note:note.value,price:price.value,needed:needed.x.checked,purchased:purchased.x.checked};if(category.value)value.category=category.value;else delete value.category;const i=n.parts.findIndex(x=>x.id===p.id);if(i<0)n.parts.push(value);else n.parts[i]=value;});});return f;
   }
  }
- root.GraceChecklist={empty,clean,merge,parseImport,stats,hasData,setTaskState,newSeason,render,hasDraft:()=>!!ui.editor||drafts.size>0};
+ function selectView(view,{status='all',partStatus='all',content=[]}={}){
+  if(ui.editor)return false;
+  ui.view=view;ui.phase='all';ui.section='';ui.search='';ui.status=status;ui.partCategory='';ui.partStatus=partStatus;ui.partTarget=null;ui.partReturn=null;ui.content=new Set(content);ui.groupLimits.clear();ui.groupOpen.clear();ui.groupClosed.clear();return true;
+ }
+ root.GraceChecklist={empty,clean,merge,parseImport,stats,hasData,setTaskState,newSeason,contentMatches,partGroup,readableText,selectView,render,hasDraft:()=>!!ui.editor||drafts.size>0||meterDrafts.size>0};
 })(globalThis);
