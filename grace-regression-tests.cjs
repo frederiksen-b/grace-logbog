@@ -573,7 +573,7 @@ if(process.argv.includes('--clock')){
  assert.deepEqual(JSON.parse(JSON.stringify(R.windStats([8,12,10,14,9]))),{median:10,max:14,years:5});assert.equal(R.windStats([8,12,10,null,9]),null);
  const req=R.windRequests(track)[0],url=new URL(R.windUrl([req],2025,2));assert.equal(url.searchParams.get('end_date'),'2025-02-28');assert.equal(url.searchParams.get('models'),'era5');assert.equal(url.searchParams.get('cell_selection'),'sea');assert.equal(url.searchParams.get('daily'),'wind_speed_10m_max');
  assert.equal(R.validateWindCache({[req.key]:{median:10,max:14,years:5},bad:{median:20,max:10,years:5}}).size,1);
- console.log('PASS route dates, stopovers, dateline, historical sample months, model units, completeness, median, maximum and cache validation');
+ assert.match(fs.readFileSync(path.join(__dirname,'index.html'),'utf8'),/connect-src[^;]*https:\/\/archive-api\.open-meteo\.com/,'Historical weather endpoint allowed by CSP');console.log('PASS route dates, stopovers, dateline, historical sample months, model units, completeness, median, maximum and cache validation');
 }
 
 {
