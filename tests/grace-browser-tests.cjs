@@ -987,6 +987,7 @@ const eventually=async (fn,msg,timeout=20000)=>{
   const warning=await evaluate('document.querySelector("#start-wind-alert").textContent');
   assert.ok(await evaluate('document.querySelector("#start-safety").hidden && !!document.querySelector("#start-wind-alert .start-weather-manual")'));
   assert.ok(await evaluate(`(()=>{const manual=document.querySelector('#start-wind-alert .start-weather-manual');return !manual.textContent.includes('Søgningen efter registrerede lyn')&&manual.querySelectorAll('a').length>=4})()`),'Manual sources remain available without automatic lightning explanation');
+  assert.ok(await evaluate(`(()=>{const d=document.querySelector('#start-wind-alert > details.start-weather-manual');return !!d&&!d.open&&d.querySelector('summary').textContent==='Manuel kontrol af farvandet'&&!d.querySelector('details');})()`),'Departure manual checks use one closed disclosure');
   assert.ok(await evaluate('!document.querySelector("#start-about-forecast").hidden && document.querySelector("#departure-forecast-detail").contains(document.querySelector("#start-about-forecast"))'));
 
   assert.match(warning,/7,2 m\/s.*7,1 m\/s/);assert.match(warning,/7,3 m\/s.*7,0 m\/s/);
@@ -1614,6 +1615,34 @@ const eventually=async (fn,msg,timeout=20000)=>{
 
   await evaluate(`(()=>{window.alarmSpeed=9;window.alarmLookups=0;GraceDmi.observeCurrentWind=async()=>({speed:window.alarmSpeed,observedAt:new Date(Date.now()-1000).toISOString(),stationName:'Teststation',stationId:'A',distanceKm:5});const original=window.fetch;window.fetch=async(input,init)=>{const response=await original(input,init);if(!String(input).startsWith('https://api.open-meteo.com/v1/forecast?'))return response;window.alarmLookups++;const json=await response.json();json.hourly.wind_speed_10m=json.hourly.time.map(()=>window.alarmSpeed);return new Response(JSON.stringify(json));};document.querySelector('#cockpit-weather-now').click();})()`);
   await eventually(()=>evaluate('!document.querySelector("#cockpit-weather-now").disabled && document.querySelector("#cockpit-wind-alarm-dialog").open'),'New threshold crossings must open an alarm');
+  // The dialog opens at its title rather than placing an oversized focus ring
+  // on the manual marine disclosure below the actual warnings.
+  assert.equal(await evaluate('document.activeElement.id'),'cockpit-wind-alarm-title','Alarm initial focus stays at the heading');
+  const manualSelector='#cockpit-wind-alarm-manual > details.start-weather-manual';
+  const manualLayout=async (language,display,width,height)=>evaluate(`(()=>{const d=document.querySelector('${manualSelector}'),s=d.firstElementChild,host=d.parentElement,missing=document.querySelector('#cockpit-wind-alarm-missing'),alarm=document.querySelector('#cockpit-wind-alarm-rows'),body=d.closest('.modal-body'),dr=d.getBoundingClientRect(),sr=s.getBoundingClientRect(),br=body.getBoundingClientRect(),styles=getComputedStyle(d),hostStyles=getComputedStyle(host);return {closed:!d.open,oneBox:!d.querySelector('details')&&!missing.contains(d)&&parseFloat(hostStyles.borderTopWidth)===0&&parseFloat(styles.borderTopWidth)===1,missing:missing.hidden===!missing.querySelector('tbody tr'),neutral:styles.backgroundColor!==getComputedStyle(alarm).backgroundColor,compact:dr.height<=sr.height+3&&sr.height>=43.5&&dr.right<=br.right+1&&dr.left>=br.left-1&&s.scrollWidth<=s.clientWidth+1,label:s.textContent==='${language==='en'?'Manual checks of the sailing area':'Manuel kontrol af farvandet'}',summaryFocus:document.activeElement!==s,links:d.querySelectorAll('a[href]').length>=4};})()`);
+  let manualLayouts=0;
+  for(const [width,height] of [[320,568],[390,844],[844,390],[768,1024],[1440,900]]){
+   await call('Emulation.setDeviceMetricsOverride',{width,height,mobile:width<600,deviceScaleFactor:1});
+   for(const display of ['normal','contrast','night'])for(const language of ['da','en']){
+    await evaluate(`GracePreferences.apply({language:'${language}',display:'${display}'},{save:false})`);
+    await eventually(()=>evaluate(`document.querySelector('${manualSelector} summary').textContent==='${language==='en'?'Manual checks of the sailing area':'Manuel kontrol af farvandet'}'`),'Manual marine summary translation');
+    const result=await manualLayout(language,display,width,height);
+    assert.ok(Object.values(result).every(Boolean),'Single manual disclosure '+width+'×'+height+' '+display+' '+language+': '+JSON.stringify(result));
+    assert.ok(await evaluate(`(()=>{const d=document.querySelector('${manualSelector}'),s=d.firstElementChild;s.click();const content=d.querySelector('.start-weather-manual-content'),ok=d.open&&content.getBoundingClientRect().height>0&&content.scrollWidth<=content.clientWidth+1&&d.scrollWidth<=d.clientWidth+1&&[...d.querySelectorAll('a:not([hidden])')].every(a=>a.getBoundingClientRect().height>=43.5);s.click();return ok&&!d.open;})()`),'Manual links expand and fit '+width+'×'+height+' '+display+' '+language);
+    manualLayouts++;
+   }
+  }
+  await call('Emulation.setDeviceMetricsOverride',{width:1440,height:900,mobile:false,deviceScaleFactor:1});
+  await evaluate(`GracePreferences.apply({language:'da',display:'normal'},{save:false});document.querySelector('#cockpit-wind-alarm-title').focus()`);
+  await call('Input.dispatchKeyEvent',{type:'keyDown',key:'Tab',code:'Tab',windowsVirtualKeyCode:9});
+  await call('Input.dispatchKeyEvent',{type:'keyUp',key:'Tab',code:'Tab',windowsVirtualKeyCode:9});
+  assert.ok(await evaluate(`(()=>{const s=document.querySelector('${manualSelector} summary'),style=getComputedStyle(s);return document.activeElement===s&&s.matches(':focus-visible')&&style.outlineWidth==='2px'&&style.outlineOffset==='-3px';})()`),'Keyboard focus on the disclosure remains visible and restrained');
+  await call('Input.dispatchKeyEvent',{type:'keyDown',key:'Enter',code:'Enter',windowsVirtualKeyCode:13});
+  await call('Input.dispatchKeyEvent',{type:'keyUp',key:'Enter',code:'Enter',windowsVirtualKeyCode:13});
+  assert.ok(await evaluate(`document.querySelector('${manualSelector}').open`),'Keyboard can expand the disclosure');
+  await evaluate(`document.querySelector('${manualSelector} summary').click();document.querySelector('#cockpit-wind-alarm-title').focus()`);
+  console.log('PASS '+manualLayouts+' compact marine-check layouts, initial title focus, keyboard expansion and separate missing-data panel');
+
   assert.match(await evaluate('document.querySelector("#cockpit-wind-alarm-rows").textContent'),/DMI-vejrudsigt · middelvind.*9,0 m\/s.*Aktuel GPS-position.*DMI-måling.*9,0 m\/s/);
   assert.ok(await evaluate(`(()=>{const row=document.querySelector('#cockpit-wind-alarm-rows tr[data-alarm-key=forecast]');return row&&!row.cells[0].textContent.includes('Aktuel GPS-position')&&row.cells[1].textContent.includes('Aktuel GPS-position')&&row.cells[1].textContent.match(/Aktuel GPS-position/g).length===1;})()`),'GPS location must occur once, at the end of the value column');
   await evaluate(`GracePreferences.apply({language:'en',display:'normal'},{save:false})`);
@@ -1635,9 +1664,12 @@ const eventually=async (fn,msg,timeout=20000)=>{
   await eventually(()=>evaluate('window.alarmLookups>=4 && !document.querySelector("#cockpit-weather-now").disabled && document.querySelector("#cockpit-wind-alarm-dialog").open'),'New crossing after falling below limit must alarm again');
   assert.equal(await evaluate('window.capturedWeatherNotifications.length'),3,'High, recovered and new high each produce exactly one phone notification');
   assert.ok(await evaluate('window.capturedWeatherNotifications.every(n=>n.renotify===true)'), 'A changed condition should request a fresh notification alert even with the same tag');
+  assert.equal(await evaluate(`document.querySelector('${manualSelector}').open`),false,'New alarm starts with manual checks collapsed');
+  await evaluate(`document.querySelector('${manualSelector} summary').click();`);
   await evaluate('window.alarmSpeed=14;document.querySelector("#cockpit-weather-now").click()');
   await eventually(()=>evaluate('window.alarmLookups>=5&&!document.querySelector("#cockpit-weather-now").disabled&&document.querySelector("#cockpit-wind-alarm-dialog").open'),'Open alarm updated after worsening');
   assert.equal(await evaluate('document.querySelectorAll("#cockpit-wind-alarm-rows tr[data-wind-status=exceeded]").length'),2);
+  assert.equal(await evaluate(`document.querySelector('${manualSelector}').open`),true,'Manual checks remain expanded during an alarm refresh');
   assert.ok(await evaluate(`[...document.querySelectorAll('#cockpit-wind-alarm-rows tbody tr')].every(r=>r.cells[1].textContent.includes('14,0 m/s')&&!r.cells[1].textContent.includes('9,0 m/s'))`),'Open alarm must display fresh measurements, never stale values');
   assert.equal(await evaluate('window.capturedWeatherNotifications.length'),4,'One additional notification for significant worsening');
   assert.equal(await evaluate('document.querySelectorAll("#cockpit-wind-alarm-rows tr[data-new-alarm=true]").length'),2);
@@ -1674,6 +1706,7 @@ const eventually=async (fn,msg,timeout=20000)=>{
   await evaluate('document.querySelector("#cockpit-wind-alarm-dismiss").click();window.visibilityValue=null;document.querySelector("#cockpit-alarm-test").click()');
   await eventually(()=>evaluate('window.visCalls>=4 && !document.querySelector("#cockpit-alarm-test").disabled && document.querySelector("#cockpit-wind-alarm-dialog").open'),'Missing data test');
   assert.equal(await evaluate('document.querySelector("#cockpit-wind-alarm-rows").dataset.alertStatus'),'unknown');
+  assert.ok(await evaluate(`(()=>{const m=document.querySelector('#cockpit-wind-alarm-missing'),d=document.querySelector('${manualSelector}');return !!d&&!d.open&&!m.contains(d)&&m.hidden===!m.querySelector('tbody tr');})()`),'Unknown data stays separate from the closed manual checks');
   assert.ok(await evaluate(`(()=>{const rows=[...document.querySelectorAll('#cockpit-wind-alarm-rows tbody tr,#cockpit-wind-alarm-missing tbody tr')];return rows.length>0&&rows.every((r,i)=>r.classList.contains('alarm-group-start')===(i>0&&r.parentNode===rows[i-1].parentNode&&r.dataset.weatherGroup!==rows[i-1].dataset.weatherGroup))})()`),'Missing weather table uses the same category separator rule');
   await evaluate('document.querySelector("#cockpit-wind-alarm-dismiss").click();window.fogCode=45;document.querySelector("#cockpit-weather-now").click()');
   await eventually(()=>evaluate('window.visCalls>=5 && !document.querySelector("#cockpit-weather-now").disabled && document.querySelector("#cockpit-wind-alarm-dialog").open'),'Fog code must alarm without visibility data');

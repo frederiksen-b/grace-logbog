@@ -2264,15 +2264,19 @@ function startWarningVisible(){
  return r.top>=Math.max(clip.top,0)&&r.bottom<=Math.min(clip.bottom,innerHeight);
 }
 function manualMarineChecks(){
- const manual=el('div','start-weather-manual');
  const details=$('start-safety').querySelector('details').cloneNode(true);
- setAlarmText(details.querySelector('summary'),'Manuel kontrol – ikke kontrolleret af appen','Manual checks – not verified by the app');
- for(const node of details.querySelectorAll('[id]'))node.removeAttribute('id');
- manual.append(details);return manual;
+ details.classList.add('start-weather-manual');details.open=false;
+ const heading=details.querySelector('summary');
+ setAlarmText(heading,'Manuel kontrol af farvandet','Manual checks of the sailing area');
+ const content=el('div','start-weather-manual-content');
+ content.append(bilingualElement('p','small','Appen kontrollerer ikke disse kilder automatisk.','The app does not check these sources automatically.'));
+ for(const node of [...details.children])if(node!==heading)content.append(node);
+ for(const node of content.querySelectorAll('[id]'))node.removeAttribute('id');
+ details.append(content);return details;
 }
 let startClearWeatherOpen=false;
 function renderStartWindAlert(){
- const host=$('start-wind-alert'),keepOpen=host.querySelector('details.alarm-missing-panel')?.open??false,manualOpen=host.querySelector('.start-weather-manual details')?.open??false,previousClear=host.querySelector('details.start-weather-clear');
+ const host=$('start-wind-alert'),keepOpen=host.querySelector('details.alarm-missing-panel')?.open??false,manualOpen=host.querySelector('details.start-weather-manual')?.open??false,previousClear=host.querySelector('details.start-weather-clear');
  if(!host.hidden&&previousClear)startClearWeatherOpen=previousClear.open;
  host.replaceChildren();delete host.dataset.warningSignature;
  if(quickPhase!=='start'||!$('trip-dialog').open){host.hidden=true;return;}
@@ -2304,7 +2308,7 @@ function renderStartWindAlert(){
   unavailable.append(setAlarmText(el('summary'),missingRows.length+' med manglende vejrdata',missingRows.length+' with missing weather data'),startWindAlertTable(missingRows));
   host.append(unavailable);
  }
- const marine=manualMarineChecks();marine.querySelector('details').open=manualOpen;host.append(marine);
+ const marine=manualMarineChecks();marine.open=manualOpen;host.append(marine);
  if(alarmRows.length)host.append(setAlarmText(el('p','small'),'Start sejlads kvitterer for de viste overskridelser.','Start voyage acknowledges the displayed alerts.'));
  host.append(setAlarmText(el('p','small'),'Dine personlige grænser · ikke en vurdering af, om sejladsen er sikker.','Your personal weather limits · not an assessment of whether sailing is safe.'));
 }
@@ -6800,7 +6804,7 @@ function checkCockpitWindAlarm(trip,snapshot,actual,now=Date.now(),manual=false,
  const rows=status=>checks.filter(c=>c.status===status).map(c=>rowsByKey.get(c.key));
  const alarms=rows('exceeded'),normal=rows('clear'),missing=rows('unknown');
  const newEvents=events.filter(e=>e.event==='new'||e.event==='worse'||e.event==='reconfirmed');
- const dialog=$('cockpit-wind-alarm-dialog'),host=$('cockpit-wind-alarm-rows'),missingHost=$('cockpit-wind-alarm-missing'),summary=$('cockpit-wind-alarm-summary'),dismiss=$('cockpit-wind-alarm-dismiss');
+ const dialog=$('cockpit-wind-alarm-dialog'),host=$('cockpit-wind-alarm-rows'),missingHost=$('cockpit-wind-alarm-missing'),manualHost=$('cockpit-wind-alarm-manual'),summary=$('cockpit-wind-alarm-summary'),dismiss=$('cockpit-wind-alarm-dismiss');
  if(events.length){
   [cockpitAlarmLastChange,cockpitAlarmLastChangeEn]=GraceUX.alarmChange(events,checks,forecastClock.format(now),value=>fmt(value,1),rowsByKey);
   const title=newEvents.length?'Vejralarm: vejrgrænse overskredet':events.some(e=>e.event==='unavailable')?'Vejrstatus ændret · manglende data':events.some(e=>e.event==='expired')?'Afgangsprognosen er udløbet':'Vejrstatus forbedret · inden for grænserne';
@@ -6830,7 +6834,7 @@ function checkCockpitWindAlarm(trip,snapshot,actual,now=Date.now(),manual=false,
  const show=(title,list,status,mode,message=['',''],extraMissing=[])=>{
   setAlarmText($('cockpit-wind-alarm-title'),title[0],title[1]);host.dataset.alertStatus=status;host.dataset.alertMode=mode==='automatic'?'automatic':'manual';host.dataset.alertView=mode;
   host.replaceChildren(list.length?startWindAlertTable(list):setAlarmText(el('p'),message[0]||'Ingen værdier at vise.',message[1]||'No values to display.'));
-  renderMissing(extraMissing);missingHost.append(manualMarineChecks());missingHost.hidden=false;setAlarmText(summary,list.length?message[0]:'',list.length?message[1]:'');summary.hidden=!list.length||!message[0];setAlarmText(dismiss,status==='exceeded'?'Kvittér alarm':'Luk',status==='exceeded'?'Acknowledge alert':'Close');
+  renderMissing(extraMissing);if(!dialog.open||!manualHost.firstElementChild)manualHost.replaceChildren(manualMarineChecks());setAlarmText(summary,list.length?message[0]:'',list.length?message[1]:'');summary.hidden=!list.length||!message[0];setAlarmText(dismiss,status==='exceeded'?'Kvittér alarm':'Luk',status==='exceeded'?'Acknowledge alert':'Close');
   if(!dialog.open)dialog.showModal();
  };
  const mode=manual||(newEvents.length?'automatic':dialog.open?host.dataset.alertView||'automatic':null);

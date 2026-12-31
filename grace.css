@@ -3515,7 +3515,12 @@ details.start-weather-clear>summary::-webkit-details-marker{display:none}
 details.start-weather-clear>summary::after{content:'';flex:none;width:7px;height:7px;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(45deg);margin:0 3px 4px 1px}
 details.start-weather-clear[open]>summary::after{transform:rotate(225deg);margin-top:5px}
 .start-weather-clear-content{padding:0 10px 10px;min-width:0}
-.start-weather-manual{margin-top:8px;padding:8px;border:1px solid var(--amber);border-radius:8px;background:var(--amberbg);color:var(--amber)}
+.info-box.start-weather-manual{margin:8px 0;padding:0;min-width:0;border:1px solid var(--line);border-radius:8px;background:var(--white);color:var(--ink)}
+.start-weather-manual>summary{min-height:44px;padding:8px 10px;overflow-wrap:break-word;border-radius:7px}
+.start-weather-manual>summary::after{content:'';flex:none;width:7px;height:7px;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(45deg);margin:0 3px 4px auto}
+.start-weather-manual[open]>summary::after{transform:rotate(225deg);margin-top:5px}
+.start-weather-manual>summary:focus-visible{outline:2px solid var(--focus-ring);outline-offset:-3px}
+.start-weather-manual-content{padding:0 10px 10px;min-width:0}
 .start-weather-manual .buttons{flex-wrap:wrap}
 .own-wind-time{min-width:0}
 .own-wind-time input[type="datetime-local"]{flex:0 1 17rem;width:min(17rem,100%);max-width:100%;min-width:0;box-sizing:border-box;min-height:44px}
