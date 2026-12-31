@@ -121,7 +121,7 @@ if(process.argv.includes('--clock')){
 (async()=>{
  for(const t of ['Europe/Copenhagen','UTC','America/New_York'])process.stdout.write(execFileSync(process.execPath,[__filename,'--clock'],{env:{...process.env,TZ:t}}));
  const solarAt=Date.parse('2026-12-29T12:00:00Z'),winter=G.solarNightWindow(solarAt,55.72,11.76,-30),winterLater=G.solarNightWindow(solarAt,55.72,11.76,30);
- assert.equal(G.autoNightDefault.offset,-30);assert.ok(G.autoNightDefault.enabled);
+ assert.equal(G.autoNightDefault.offset,30);assert.ok(G.autoNightDefault.enabled);
  assert.ok(G.validAutoNight({enabled:false,offset:120}));assert.ok(!G.validAutoNight({enabled:true,offset:121}));assert.ok(!G.validAutoNight({enabled:true,offset:1.5}));
  assert.ok(Math.abs(winter.sunset-Date.parse('2026-12-29T14:46:00Z'))<5*60000);
  assert.equal(winterLater.start-winter.start,3600000);
@@ -254,9 +254,17 @@ if(process.argv.includes('--clock')){
  riskContext.backupMeta.changes=0;riskContext.settingsBackupDirty=true;vm.runInContext('renderLocalStorageWarning()',riskContext);assert.equal(riskNodes.get('backup-storage-warning').hidden,false);
  riskContext.settingsBackupDirty=false;riskContext.storageOk=false;vm.runInContext('renderLocalStorageWarning()',riskContext);assert.equal(riskNodes.get('backup-storage-warning').hidden,false);assert.equal(riskNodes.get('stage6-storage-warning-details').open,true);assert.match(riskNodes.get('stage6-storage-warning-message').textContent,/kan ikke gemme/);
  console.log('PASS local data warning for actual unbacked-up changes and storage failure');
- const gpsContext={GracePorts:{norm:s=>String(s??'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim(),records:[{name:'GPS-position · 55° 27′',label:'GPS-position · 55° 27′',lat:55.45,lon:11.6},{name:'Navngiven havn',label:'Navngiven havn',lat:55.7,lon:11.6}],nearby:(pos,places)=>places.filter(p=>Math.abs(p.lat-pos.lat)<=.09).map(p=>({...p,distance:0}))},GraceDmi:{km:(pos,p)=>Math.abs(pos.lat-p.lat)*111},rememberedPorts:()=>[]};vm.createContext(gpsContext);vm.runInContext(block('function isNamedGpsPlace','function findNearbyPorts'),gpsContext);
+ const gpsContext={GracePorts:{norm:s=>String(s??'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim(),records:[{name:'GPS-position · 55° 27′',label:'GPS-position · 55° 27′',lat:55.45,lon:11.6},{name:'Navngiven havn',label:'Navngiven havn',lat:55.7,lon:11.6}],nearby:(pos,places)=>places.filter(p=>Math.abs(p.lat-pos.lat)<=.09).map(p=>({...p,distance:0}))},GraceDmi:{km:(pos,p)=>Math.abs(pos.lat-p.lat)*111},rememberedPorts:()=>[]};vm.createContext(gpsContext);vm.runInContext(block('function isNamedGpsPlace','async function findNearbyPorts'),gpsContext);
  const gpsNoPort=gpsContext.gpsTripPlaces({lat:55.45,lon:11.6});assert.equal(gpsNoPort.nearby.length,0);assert.equal(gpsNoPort.closest.label,'Navngiven havn');assert.ok(gpsNoPort.closest.distance>10);assert.equal(gpsContext.gpsTripPlaces({lat:55.7,lon:11.6}).nearby.length,1);
  console.log('PASS GPS suggestions exclude unnamed saved coordinates and explain nearest registered place');
+ const portEnv={displayPlaceCoordinates:s=>s,GraceDmi:{km:(a,b)=>Math.hypot((a.lat-b.lat)*111,(a.lon-b.lon)*63)}};vm.createContext(portEnv);vm.runInContext(read('grace-ports.js'),portEnv);
+ const ports=vm.runInContext('GracePorts',portEnv),harbour=ports.records.find(p=>p.placeType==='harbour'&&p.label.includes('Holbæk')&&p.label.includes('Marina'))??ports.records[0];
+ const point={lat:harbour.lat,lon:harbour.lon};
+ assert.ok(ports.harbourCandidates(point,10).some(p=>p.id===harbour.id));
+ assert.equal(ports.harbourCandidates(point,151).length,0);
+ assert.ok(ports.harbourCandidates(point,25).every(p=>p.placeType==='harbour'&&p.distance<=0.475));
+ assert.equal(ports.harbourCandidates({lat:0,lon:0},10).length,0);
+ console.log('PASS registered harbour candidates, radius and GPS accuracy');
  const carryAgeContext={GracePreferences:{get:()=>({language:'da'})},nowLocal:()=> '2026-12-31T12:00',dformat:x=>x.slice(0,10)};vm.createContext(carryAgeContext);vm.runInContext(block('function carryAgeText','function updateMeterCarry'),carryAgeContext);
  assert.equal(carryAgeContext.carryAgeText('2026-11-07T10:00','2026-12-31T12:00'),'for 54 dage siden');
  assert.equal(carryAgeContext.carryAgeText('2026-12-31T10:00','2026-12-31T12:00'),'i dag');
@@ -271,6 +279,15 @@ if(process.argv.includes('--clock')){
  const acc=G.forecastAccuracy(trip);assert.equal(acc.total,10);assert.equal(acc.gust.count,10);assert.equal(acc.gust.max,1);
  assert.equal(acc.gust.predictedMean,6);assert.equal(acc.gust.actualMean,5);assert.equal(acc.wind.predictedMean,4);assert.equal(acc.wind.actualMean,3);
  const full=G.comparableForecast(trip).rows;
+ const refs=(metric,trips=[trip])=>Array.from(G.historicalWeatherReferences(trips,2026,metric),r=>r.source+':'+r.value+':'+r.count);
+ assert.deepEqual(refs('wind'),['forecast:4:1','measured:4:1']);
+ assert.deepEqual(refs('gust'),['forecast:6:1','measured:5:1']);
+ assert.deepEqual(refs('visibility'),[]);
+ const visReference={...trip,departureForecast:{...trip.departureForecast,rows:rows.map((r,i)=>({...r,visibility:i===2?1400:20000}))}};
+ assert.deepEqual(refs('visibility',[visReference]),['forecast:1400:1']);
+ assert.deepEqual(refs('wind',[{...trip,arrive:''},{...trip,depart:'2025-07-12T07:30'}]),[]);
+ assert.deepEqual(refs('gust',[{...trip,windHistory:{...trip.windHistory,points:points.slice(0,2)},departureForecast:{...trip.departureForecast,rows:rows.slice(0,2)}}]),[]);
+ console.log('PASS historical weather reference values, full-hour coverage, year, active trips and absent visibility observations');
  const oneMissing=G.forecastAccuracy(trip,full.map((r,i)=>i===0?{...r,wind:99,measuredWind:null}:r));
  assert.equal(oneMissing.wind.count,9);assert.equal(oneMissing.wind.predictedMean,4);assert.equal(oneMissing.wind.actualMean,3);
  const empty=G.forecastAccuracy(trip,[]);assert.equal(empty.wind.predictedMean,null);assert.equal(empty.wind.actualMean,null);
