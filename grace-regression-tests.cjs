@@ -103,14 +103,21 @@ if(process.argv.includes('--clock')){
  assert.equal(ux.forecastFreshness({...forecast,capturedAt:now-660000},null,now,()=>0).current,false);
  assert.equal(ux.forecastFreshness({...forecast,rows:[{at:now-1}]},null,now,()=>0).expired,true);
  assert.equal(ux.forecastFreshness(null,null,now,()=>0).age,null);
- const compare=(lower,similar,higher,coverage=8)=>ux.historicWindMessage({peak:6,total:lower+similar+higher,lower,similar,higher,coverage})[0];
- assert.match(compare(0,0,3),/Lavere.*alle/);
- assert.match(compare(3,0,0),/Kraftigere.*alle/);
- assert.match(compare(2,0,1),/Kraftigere.*de fleste/);
- assert.match(compare(0,3,0),/inden for spændet/);
- assert.match(compare(1,0,0),/begrænset/);
- assert.match(compare(0,0,0),/Ingen tidligere/);
- assert.match(compare(3,0,0,7),/Ufuldstændig/);
+ const compare=(lower,similar,higher,coverage=8)=>({peak:6,total:lower+similar+higher,lower,similar,higher,coverage});
+ for(const counts of [[0,0,3],[3,0,0],[2,0,1],[0,3,0],[1,1,1],[9,1,3]]){
+  const c=compare(...counts);
+  assert.deepEqual(ux.historicWindMessage(c),['Sammenligning med tidligere sejladser','Comparison with previous voyages']);
+  assert.deepEqual(ux.historicWindDistribution(c),counts);
+ }
+ assert.match(ux.historicWindMessage(compare(1,0,0))[0],/begrænset/);
+ assert.deepEqual(ux.historicWindDistribution(compare(1,0,0)),[1,0,0]);
+ assert.match(ux.historicWindMessage(compare(0,0,0))[0],/Ingen tidligere/);
+ assert.equal(ux.historicWindDistribution(compare(0,0,0)),null);
+ assert.match(ux.historicWindMessage(compare(3,0,0,7))[0],/Ufuldstændig/);
+ assert.equal(ux.historicWindDistribution(compare(3,0,0,7)),null);
+ assert.equal(ux.historicWindDistribution({...compare(2,1,0),peak:null}),null);
+ assert.equal(ux.historicWindDistribution({...compare(2,1,0),total:4}),null);
+ assert.equal(ux.historicWindDistribution({...compare(2,1,0),lower:-1}),null);
  assert.deepEqual(ux.elapsedLabel(2.25),['Startede for 2 t 15 min siden','Started 2 h 15 min ago']);
  assert.deepEqual(ux.refreshLabel(now-120000,now,false),['Opdateret for 2 min siden','Updated 2 min ago']);
  assert.match(ux.briefWeather({enabled:true,online:false,status:''})[0],/Offline/);

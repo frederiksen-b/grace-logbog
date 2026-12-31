@@ -114,14 +114,16 @@
  function historicWindMessage(c){
   if(!c||!Number.isFinite(c.peak))return ['Ingen vejrudsigt at sammenligne med.','No forecast available for comparison.'];
   if(c.coverage!==8)return ['Ufuldstændig vejrudsigt – sammenligningen er usikker.','Incomplete forecast – comparison is uncertain.'];
-  const {lower,similar,higher,total}=c;
+  const {total}=c;
   if(!total)return ['Ingen tidligere sejladser med sammenlignelige vindmålinger i året.','No previous voyages with comparable wind observations in this year.'];
-  if(total<3)return ['Kun '+total+' '+(total===1?'tidligere sejlads':'tidligere sejladser')+' – begrænset sammenligningsgrundlag.','Only '+total+' previous '+(total===1?'voyage':'voyages')+' – limited comparison.'];
-  if(lower===total)return ['Kraftigere forventet middelvind end ved alle tidligere sejladser i året.','Stronger forecast mean wind than on all previous voyages in this year.'];
-  if(higher===total)return ['Lavere forventet middelvind end ved alle tidligere sejladser i året.','Lighter forecast wind than on all previous voyages in this year.'];
-  if(lower>total/2)return ['Kraftigere forventet middelvind end ved de fleste tidligere sejladser i året.','Stronger forecast wind than on most previous voyages in this year.'];
-  if(higher>total/2)return ['Lavere forventet middelvind end ved de fleste tidligere sejladser i året.','Lighter forecast wind than on most previous voyages in this year.'];
-  return ['Prognosens maks. middelvind ligger inden for spændet af tidligere målte maksimummer.','Forecast maximum mean wind is within the range of previously observed maxima.'];
+  if(total<3)return ['Kun '+total+' '+(total===1?'tidligere sejlads':'tidligere sejladser')+' – begrænset sammenligningsgrundlag.','Only '+total+' '+(total===1?'voyage':'voyages')+' – limited comparison.'];
+  return ['Sammenligning med tidligere sejladser','Comparison with previous voyages'];
+ }
+ function historicWindDistribution(c){
+  if(!c||!Number.isFinite(c.peak)||c.coverage!==8||!Number.isInteger(c.total)||c.total<=0)return null;
+  const counts=[c.lower,c.similar,c.higher];
+  if(!counts.every(n=>Number.isInteger(n)&&n>=0)||counts.reduce((sum,n)=>sum+n,0)!==c.total)return null;
+  return counts;
  }
  function elapsedLabel(hours){
   if(!Number.isFinite(hours))return ['Starttidspunkt ukendt','Start time unknown'];
@@ -258,7 +260,7 @@
   for(const root of document.querySelectorAll(roots))observer.observe(root,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:['hidden']});
   queue();
  }
- root.GraceUX={historicWindMessage,forecastFreshness,updateForecast,drawLabels,briefWeather,refreshLabel,elapsedLabel,setText,prepareHelp,alarmChange,renderAlarmChange,attachChartPreview};
+ root.GraceUX={historicWindMessage,historicWindDistribution,forecastFreshness,updateForecast,drawLabels,briefWeather,refreshLabel,elapsedLabel,setText,prepareHelp,alarmChange,renderAlarmChange,attachChartPreview};
  if(typeof document!=='undefined'){setup();setupWindTextHighlights();}
  if(typeof module!=='undefined')module.exports=root.GraceUX;
 })(globalThis);
