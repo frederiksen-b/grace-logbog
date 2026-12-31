@@ -3538,6 +3538,15 @@ main summary,dialog summary{align-content:center}
 .start-verdict-value{display:grid;grid-template-columns:minmax(0,1fr);justify-items:start;gap:3px}
 #detail-crew{margin-top:4px;white-space:normal;overflow-wrap:anywhere}
 .start-verdict-value strong{font-size:1.04em;font-variant-numeric:tabular-nums;white-space:nowrap}
+.start-verdict-distribution{display:grid;gap:6px;min-width:0}
+.start-verdict-bar{display:flex;overflow:hidden;height:13px;border-radius:4px;min-width:0}
+.start-verdict-distribution [data-kind=lower]{--distribution-color:var(--kpi-measured)}
+.start-verdict-distribution [data-kind=similar]{--distribution-color:var(--muted)}
+.start-verdict-distribution [data-kind=higher]{--distribution-color:var(--kpi-forecast)}
+.start-verdict-segment{flex-basis:0;min-width:0;background:var(--distribution-color)}
+.start-verdict-legend{display:flex;flex-wrap:wrap;gap:4px 12px;list-style:none;padding:0;margin:0;font-size:.81rem}
+.start-verdict-legend-item{display:flex;align-items:center;gap:5px;white-space:nowrap;min-width:0}
+.start-verdict-swatch{flex:0 0 9px;width:9px;height:9px;border-radius:50%;background:var(--distribution-color)}
 .cockpit-history-toggle{display:inline-flex;align-items:center;gap:7px;min-height:44px;font-size:.88rem;white-space:nowrap}
 .cockpit-history-toggle input{width:18px;height:18px;flex:none;margin:0;accent-color:var(--deep)}
 .cockpit-chart-solid.historical{background:none;border-top:2px dashed var(--series-color);height:0}

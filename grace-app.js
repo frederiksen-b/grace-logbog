@@ -2320,17 +2320,28 @@ function startWindVerdict(comparison){
  if(panel.dataset.signature===signature)return;panel.dataset.signature=signature;
  const [da,en]=GraceUX.historicWindMessage(comparison),text=panel.firstElementChild;
  const values=comparison?.history?.map(h=>h.value)??[],range=values.length?unit1(Math.min(...values),'m/s')+' – '+unit1(Math.max(...values),'m/s'):null;
- const peak=Number.isFinite(comparison?.peak)?unit1(comparison.peak,'m/s'):null;
+ const peak=Number.isFinite(comparison?.peak)?unit1(comparison.peak,'m/s'):null,distribution=GraceUX.historicWindDistribution(comparison);
  text.replaceChildren(bilingualElement('strong','',da,en));
- if(peak&&range){
-  const row=(da,en,value,color)=>{
-   const line=el('div','start-verdict-value small'),number=el('strong','alarm-token',value);
-   number.style.color=color;line.append(bilingualElement('span','',da,en),number);text.append(line);
-  };
-  row('Prognosens maks. middelvind','Forecast maximum mean wind',peak,termColor('forecast'));
-  row('Tidligere målt 10-min middelvind (maks.)','Previous observed 10-min mean wind (max.)',range,termColor('measured'));
-  text.append(bilingualElement('span','small',sejladsCount(values.length)+' · '+startHistoryYear,values.length+' voyages · '+startHistoryYear));
+ const row=(da,en,value,color)=>{
+  const line=el('div','start-verdict-value small'),number=el('strong','alarm-token',value);
+  number.style.color=color;line.append(bilingualElement('span','',da,en),number);text.append(line);
+ };
+ if(peak)row(comparison.coverage===8?'Forventet maks. middelvind · næste 8 timer':'Højeste tilgængelige prognoseværdi',comparison.coverage===8?'Forecast maximum mean wind · next 8 hours':'Highest available forecast value',peak,'var(--kpi-forecast)');
+ if(values.length)text.append(bilingualElement('span','small',sejladsCount(values.length)+' · '+startHistoryYear,values.length+' '+(values.length===1?'voyage':'voyages')+' · '+startHistoryYear));
+ if(distribution){
+  const graph=el('div','start-verdict-distribution'),bar=el('div','start-verdict-bar'),legend=el('ul','start-verdict-legend');
+  bar.setAttribute('aria-hidden','true');
+  const groups=[['lower','Mindre vind','Less wind'],['similar','Samme vind','Same wind'],['higher','Mere vind','More wind']];
+  groups.forEach(([key,da,en],index)=>{
+   const count=distribution[index];
+   if(count){const segment=el('span','start-verdict-segment');segment.dataset.kind=key;segment.style.flexGrow=String(count);bar.append(segment);}
+   const item=el('li','start-verdict-legend-item');item.dataset.kind=key;item.dataset.count=String(count);
+   const dot=el('span','start-verdict-swatch');dot.setAttribute('aria-hidden','true');
+   item.append(dot,bilingualElement('span','',count+' '+da.toLowerCase(),count+' '+en.toLowerCase()));legend.append(item);
+  });
+  graph.append(bar,legend);text.append(graph);
  }
+ if(range)row('Historisk spænd · målt 10-min middelvind (maks.)','Historical range · observed 10-min mean wind (max.)',range,'var(--kpi-measured)');
 }
 function centerStartWindChart(chart){
  if(!matchMedia('(max-width:760px)').matches||!chart.clientWidth)return;
