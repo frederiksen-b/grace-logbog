@@ -446,8 +446,9 @@
  const rowGroupKey=r=>'row:'+r.kind+':'+r.phase+':'+r.section;
  const ui={serviceFilter:'',rowTarget:null,phase:'all',status:'all',section:'',search:'',content:new Set(),view:'tasks',expanded:new Set(),groupOpen:new Set(),groupClosed:new Set(),groupLimits:new Map(),partCategory:'',partStatus:'all',partTarget:null,partReturn:null,partUseReturn:null,referenceReturn:null,editor:null,preview:null,notice:''};
  // UI navigation snapshots contain no persistent data and never change task history.
- const captureView=()=>Object.fromEntries(['serviceFilter','rowTarget','phase','status','section','search','content','view','expanded','groupOpen','groupClosed','groupLimits','partCategory','partStatus','partTarget','partReturn','partUseReturn','referenceReturn'].map(k=>[k,ui[k] instanceof Set?new Set(ui[k]):ui[k] instanceof Map?new Map(ui[k]):ui[k]]));
- const restoreView=state=>{if(state&&!ui.editor)Object.assign(ui,state);};
+ const captureView=()=>({...Object.fromEntries(['serviceFilter','rowTarget','phase','status','section','search','content','view','expanded','groupOpen','groupClosed','groupLimits','partCategory','partStatus','partTarget','partReturn','partUseReturn','referenceReturn'].map(k=>[k,ui[k] instanceof Set?new Set(ui[k]):ui[k] instanceof Map?new Map(ui[k]):ui[k]])),scrollY:typeof window!=='undefined'?window.scrollY:null});
+ const restoreView=state=>{if(state&&!ui.editor){const {scrollY,...values}=state;Object.assign(ui,values);}};
+ const restoreScroll=(state,target)=>{if(typeof window==='undefined')return;if(Number.isFinite(state?.scrollY))window.scrollTo({top:state.scrollY,behavior:'auto'});else target?.scrollIntoView({block:'nearest'});};
  const drafts=new Map(),meterDrafts=new Map();
  function render(host,plan,save,{meter=null,exportPlan=null,openService=null}={}){
   const en=root.GracePreferences?.get().language==='en',t=(da,eng)=>en?eng:da;
@@ -482,14 +483,20 @@
   if(!hasData(plan)){host.append(mk('p',t('Ingen vedligeholdelsesplan er indlæst. Importér din private JSON-fil for at få alle tjekpunkter, billeder og reservedele, eller opret dit første punkt.','No maintenance plan has been loaded. Import your private JSON file to load all checklist items, images and spare parts, or create your first item.'),'small'),importDetails,button(t('Opret første servicepunkt','Create first task'),()=>{ui.editor={kind:'row',value:makeRow('water','')};rerender();}),notice);if(ui.editor)host.append(ui.editor.form??(ui.editor.form=editRow(ui.editor.value)));return;}
   const active=plan.rows.filter(activeTask),serviceLabel=id=>{const task=root.GraceMaintenance.catalog.find(v=>v.id===id);return task?t(task.da,task.en):id;},done=active.filter(r=>r.status==='done').length;
   bar.append(mk('strong',t('Sæson','Season')+' '+(plan.season||'–')+' · '+done+'/'+active.length+' '+t('udført','done')),mk('span',count.pictures+' '+t('billeder i planen','images in plan'),'small'));
-  const viewButtons=mk('div',undefined,'gc-buttons');for(const [v,txt,total] of [['tasks',t('Tjekliste','Checklist'),active.length],['parts',t('Reservedelsliste','Spare parts'),count.parts],['reference',t('Opslag','References'),plan.rows.filter(r=>r.kind==='reference'&&!isMomentRow(r)&&!r.archived).length],['moment',t('Tilspændingsmoment','Torque'),plan.rows.filter(r=>isMomentRow(r)&&!r.archived).length]]){const b=button(txt+' · '+total,()=>{ui.view=v;ui.section='';ui.search='';ui.serviceFilter='';ui.rowTarget=null;ui.partTarget=null;ui.partReturn=null;ui.partUseReturn=null;ui.referenceReturn=null;redraw();},'button compact'+(ui.view===v?' primary':''));b.dataset.gcView=v;b.setAttribute('aria-pressed',String(ui.view===v));viewButtons.append(b);}
+  const viewButtons=mk('div',undefined,'gc-buttons');for(const [v,txt,total] of [['tasks',t('Tjekliste','Checklist'),active.length],['parts',t('Reservedelsliste','Spare parts'),count.parts],['reference',t('Opslag','References'),plan.rows.filter(r=>r.kind==='reference'&&!isMomentRow(r)&&!r.archived).length],['moment',t('Tilspændingsmoment','Torque'),plan.rows.filter(r=>isMomentRow(r)&&!r.archived).length]]){const b=button(txt+' · '+total,()=>{if(ui.view===v)return;if(ui.editor||drafts.size||meterDrafts.size){notice.textContent=t('Gem eller annullér det igangværende arbejde først.','Save or cancel the current edit first.');return;}ui.view=v;ui.section='';ui.search='';ui.serviceFilter='';ui.rowTarget=null;ui.partTarget=null;ui.partReturn=null;ui.partUseReturn=null;ui.referenceReturn=null;redraw();},'button compact'+(ui.view===v?' primary':''));b.dataset.gcView=v;b.setAttribute('aria-pressed',String(ui.view===v));viewButtons.append(b);}
   host.append(bar,viewButtons);
+  const viewNames={tasks:t('Tjekliste','Checklist'),parts:t('Reservedelsliste','Spare parts'),reference:t('Opslag','References'),moment:t('Tilspændingsmoment','Torque')},contextLabel=[viewNames[ui.view]];
+  if(ui.view==='tasks'&&ui.phase!=='all')contextLabel.push(phaseNames[ui.phase]);
+  if(ui.section)contextLabel.push(ui.section);if(ui.serviceFilter)contextLabel.push(serviceLabel(ui.serviceFilter));
+  const targetName=ui.rowTarget?plan.rows.find(r=>r.id===ui.rowTarget)?.title:ui.partTarget?partById.get(ui.partTarget)?.name:'';
+  if(targetName)contextLabel.push(readableText(targetName));
+  const viewContext=mk('h3',undefined,'gc-view-context');viewContext.append(user('span',contextLabel.join(' › ')));host.append(viewContext);
   if(ui.partUseReturn&&ui.view!=='parts'){
    const context=mk('div',undefined,'gc-related-context');
-   context.append(button(t('← Tilbage til reservedel','← Back to spare part'),()=>{const back=ui.partUseReturn;restoreView(back.state);ui.partUseReturn=null;rerender();const target=[...host.querySelectorAll('[data-checklist-part-id]')].find(x=>x.dataset.checklistPartId===back.partId);target?.focus({preventScroll:true});target?.scrollIntoView({block:'center'});}));
+   context.append(button(t('← Tilbage til reservedel','← Back to spare part'),()=>{const back=ui.partUseReturn;if(ui.editor||drafts.size||meterDrafts.size){notice.textContent=t('Gem eller annullér først ændringerne.','Save or cancel changes first.');return;}restoreView(back.state);rerender();const target=[...host.querySelectorAll('[data-checklist-part-id]')].find(x=>x.dataset.checklistPartId===back.partId);target?.focus({preventScroll:true});restoreScroll(back.state,target);}));
    host.append(context);
   }
-  if(ui.referenceReturn){const context=mk('div',undefined,'gc-related-context');context.append(button(ui.referenceReturn.rowId?t('← Tilbage til oprindeligt punkt','← Back to original item'):t('← Tilbage til momentregistret','← Back to torque register'),()=>{const back=ui.referenceReturn;restoreView(back.state);ui.referenceReturn=null;rerender();host.querySelector('[data-checklist-id="'+back.rowId+'"]')?.scrollIntoView({block:'center'});}));host.append(context);}
+  if(ui.referenceReturn){const context=mk('div',undefined,'gc-related-context');context.append(button(ui.referenceReturn.rowId?t('← Tilbage til oprindeligt punkt','← Back to original item'):t('← Tilbage til momentregistret','← Back to torque register'),()=>{const back=ui.referenceReturn;if(ui.editor||drafts.size||meterDrafts.size){notice.textContent=t('Gem eller annullér først ændringerne.','Save or cancel changes first.');return;}restoreView(back.state);rerender();restoreScroll(back.state,host.querySelector('[data-checklist-id="'+back.rowId+'"]'));}));host.append(context);}
   function jumpRow(target,origin){const back=captureView();if(!selectView(isMomentRow(target)?'moment':target.kind==='task'?'tasks':'reference',{rowId:target.id}))return;ui.referenceReturn={state:back,rowId:origin?.id??null};ui.groupOpen.add(rowGroupKey(target));ui.groupClosed.delete(rowGroupKey(target));ui.expanded.add(target.id);rerender();host.querySelector('[data-checklist-id="'+target.id+'"]')?.scrollIntoView({block:'center'});}
   if(ui.editor){host.append(ui.editor.form??(ui.editor.form=ui.editor.kind==='row'?editRow(ui.editor.value):editPart(ui.editor.value)),notice);return;}
   const search=input(ui.search,'search');search.placeholder=t('Søg i plan, noter og reservedele','Search plan, notes and parts');search.setAttribute('aria-label',search.placeholder);
@@ -578,15 +585,15 @@
    host.append(list);
   }
   function showPart(p,r){
-   ui.partReturn={rowId:r.id,view:ui.view,phase:ui.phase,status:ui.status,section:ui.section,search:ui.search,serviceFilter:ui.serviceFilter,rowTarget:ui.rowTarget,content:new Set(ui.content),groupLimits:new Map(ui.groupLimits),groupOpen:new Set(ui.groupOpen),groupClosed:new Set(ui.groupClosed)};
+   if(ui.editor||drafts.size||meterDrafts.size){notice.textContent=t('Gem eller annullér det igangværende arbejde først.','Save or cancel the current edit first.');return;}ui.partReturn={rowId:r.id,state:captureView()};
    ui.view='parts';ui.partTarget=p.id;ui.partCategory='';ui.partStatus='all';ui.search='';ui.groupOpen.add('part:'+partGroup(p));ui.groupClosed.delete('part:'+partGroup(p));redraw();
    const target=host.querySelector('[data-checklist-part-id="'+p.id+'"]');target?.focus({preventScroll:true});target?.scrollIntoView({block:'nearest'});
   }
   function returnToPoint(){
-   const back=ui.partReturn;if(!back)return;const r=plan.rows.find(x=>x.id===back.rowId);
-   const {rowId,...state}=back;Object.assign(ui,state);ui.partReturn=null;ui.partTarget=null;ui.expanded.add(rowId);
+   if(ui.editor||drafts.size||meterDrafts.size){notice.textContent=t('Gem eller annullér først ændringerne.','Save or cancel changes first.');return;}const back=ui.partReturn;if(!back)return;const r=plan.rows.find(x=>x.id===back.rowId);
+   const {rowId,state}=back;restoreView(state);ui.expanded.add(rowId);
    if(r){ui.groupOpen.add(rowGroupKey(r));ui.groupClosed.delete(rowGroupKey(r));}
-   rerender();const target=host.querySelector('[data-checklist-id="'+rowId+'"] .gc-disclosure>summary');target?.focus({preventScroll:true});target?.scrollIntoView({block:'nearest'});
+   rerender();const target=host.querySelector('[data-checklist-id="'+rowId+'"] .gc-disclosure>summary');target?.focus({preventScroll:true});restoreScroll(state,target);
   }
   function sourceDetails(r){
    const d=mk('details',undefined,'gc-disclosure');d.append(mk('summary',t('Originale Excel-oplysninger','Original Excel details')+(r.source?' · '+r.source.sheet+' '+r.source.row:'')));
@@ -656,7 +663,7 @@
      const branch=mk('div',undefined,'gc-usage-branch');branch.append(user('strong',heading));
      for(const row of rows){
       const b=button(readableText(row.title)||row.title,()=>{
-       const back=captureView();if(!selectView(row.kind==='task'?'tasks':'reference',{rowId:row.id}))return;
+       const back=captureView();if(!selectView(isMomentRow(row)?'moment':row.kind==='task'?'tasks':'reference',{rowId:row.id}))return;
        ui.partUseReturn={state:back,partId:p.id};ui.expanded.add(row.id);ui.groupOpen.add(rowGroupKey(row));ui.groupClosed.delete(rowGroupKey(row));rerender();
        const target=[...host.querySelectorAll('[data-checklist-id]')].find(x=>x.dataset.checklistId===row.id);target?.scrollIntoView({block:'center'});
       });b.dataset.gcPartUsage=row.id;branch.append(b);
@@ -700,7 +707,7 @@
   }
  }
  function selectView(view,{status='all',partStatus='all',content=[],serviceFilter='',rowId=null}={}){
-  if(ui.editor)return false;
+  if(ui.editor||drafts.size||meterDrafts.size)return false;
   ui.view=view;ui.serviceFilter=serviceFilter;ui.rowTarget=rowId;if(rowId)ui.expanded.add(rowId);ui.phase='all';ui.section='';ui.search='';ui.status=status;ui.partCategory='';ui.partStatus=partStatus;ui.partTarget=null;ui.partReturn=null;ui.partUseReturn=null;ui.referenceReturn=null;ui.content=new Set(content);ui.groupLimits.clear();ui.groupOpen.clear();ui.groupClosed.clear();return true;
  }
  root.GraceChecklist={empty,clean,merge,parseImport,stats,hasData,setTaskState,newSeason,contentMatches,partGroup,readableText,relatedServiceIds,linkedRows,completedHistory,latestCompletion,activeTask,isReferenceTask,referenceTargets,isMomentRow,momentData,matchingMoments,legacyTorqueCandidates,addLegacyTorque,serviceEvidence,reconcileServiceBook,selectView,captureView,restoreView,render,hasDraft:()=>!!ui.editor||drafts.size>0||meterDrafts.size>0};
