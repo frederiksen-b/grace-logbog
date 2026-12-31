@@ -649,7 +649,7 @@ const eventually=async (fn,msg,timeout=20000)=>{
   const stage6Json=JSON.parse(fs.readFileSync(path.join(stage6DownloadDir,stage6JsonFile),'utf8'));
   assert.equal(stage6Json.entries.length,stage6Before.entries.length,'Downloaded logbook contains synthetic voyages');
   assert.deepEqual(stage6Json.maintenancePlan,stage6Before.maintenancePlan,'JSON backup retains the entire seasonal checklist');
-  await evaluate(`window.stage6Confirm=window.confirm;window.confirm=()=>true`);await stage4Click('backup-confirm-json');
+  await evaluate(`window.stage6Confirm=window.confirm;window.confirm=()=>{throw Error('Duplicate confirmation dialog');}`);await stage4Click('backup-confirm-json');
   await eventually(()=>evaluate(`document.querySelector('#stage6-json-pending').hidden&&document.querySelector('#stage6-json-verified').dataset.confirmed==='true'`),'JSON confirmation and top status agree');
   assert.notEqual((await stage4Read()).backupMeta.lastConfirmedAt,stage6Before.backupMeta.lastConfirmedAt);
   await stage4Click('project-backup-btn');
@@ -1479,6 +1479,7 @@ const eventually=async (fn,msg,timeout=20000)=>{
   await evaluate('document.querySelector("#cockpit-wind-alarm-dismiss").click();window.visibilityValue=null;document.querySelector("#cockpit-alarm-test").click()');
   await eventually(()=>evaluate('window.visCalls>=4 && !document.querySelector("#cockpit-alarm-test").disabled && document.querySelector("#cockpit-wind-alarm-dialog").open'),'Missing data test');
   assert.equal(await evaluate('document.querySelector("#cockpit-wind-alarm-rows").dataset.alertStatus'),'unknown');
+  assert.ok(await evaluate(`(()=>{const rows=[...document.querySelectorAll('#cockpit-wind-alarm-rows tbody tr,#cockpit-wind-alarm-missing tbody tr')];return rows.length>0&&rows.every((r,i)=>r.classList.contains('alarm-group-start')===(i>0&&r.parentNode===rows[i-1].parentNode&&r.dataset.weatherGroup!==rows[i-1].dataset.weatherGroup))})()`),'Missing weather table uses the same category separator rule');
   await evaluate('document.querySelector("#cockpit-wind-alarm-dismiss").click();window.fogCode=45;document.querySelector("#cockpit-weather-now").click()');
   await eventually(()=>evaluate('window.visCalls>=5 && !document.querySelector("#cockpit-weather-now").disabled && document.querySelector("#cockpit-wind-alarm-dialog").open'),'Fog code must alarm without visibility data');
   assert.match(await evaluate('document.querySelector("#cockpit-wind-alarm-title").textContent'),/tåge/);
@@ -1505,10 +1506,13 @@ const eventually=async (fn,msg,timeout=20000)=>{
   await eventually(()=>evaluate('window.visCalls>=7 && !document.querySelector("#cockpit-alarm-test").disabled && document.querySelector("#cockpit-wind-alarm-dialog").open'),'Manual wind-only alarm');
   assert.equal(await evaluate('document.querySelector("#cockpit-wind-alarm-rows").dataset.alertStatus'),'exceeded');
   assert.equal(await evaluate('document.querySelectorAll("#cockpit-wind-alarm-rows tbody tr").length'),2,'Only the two exceeded wind readings should appear (departure forecast remains below threshold)');
+  assert.equal(await evaluate('document.querySelectorAll("#cockpit-wind-alarm-rows tbody tr.alarm-group-start").length'),0,'Do not split two wind rows in the warning panel');
   assert.match(await evaluate('document.querySelector("#cockpit-wind-alarm-rows").textContent'),/Maks\. næste 8 timer/);
   assert.doesNotMatch(await evaluate('document.querySelector("#cockpit-wind-alarm-rows").textContent'),/sigtbarhed|torden|5\.000 m/);
   await evaluate('document.querySelector("#cockpit-wind-alarm-dismiss").click();document.querySelector("#cockpit-alarm-clear").click()');
   await eventually(()=>evaluate('window.visCalls>=8 && !document.querySelector("#cockpit-alarm-clear").disabled && document.querySelector("#cockpit-wind-alarm-dialog").open'),'Green status check');
+  assert.ok(await evaluate(`(()=>{const table=document.querySelector('#cockpit-wind-alarm-rows table'),rows=[...table.querySelectorAll('tbody tr')];return rows.length>1&&rows.every((r,i)=>r.classList.contains('alarm-group-start')===(i>0&&r.dataset.weatherGroup!==rows[i-1].dataset.weatherGroup))})()`),'Green weather panel divides distinct weather categories only');
+
   assert.equal(await evaluate('document.querySelector("#cockpit-wind-alarm-rows").dataset.alertStatus'),'clear');
   const green=await evaluate('document.querySelector("#cockpit-wind-alarm-rows").textContent');
   assert.match(green,/5\.000 m/);assert.match(green,/Ingen torden/);assert.doesNotMatch(green,/9,0 m\/s/);
@@ -1678,6 +1682,9 @@ const eventually=async (fn,msg,timeout=20000)=>{
 
   await click('cockpit-wind-add');
   await checkCockpitPopup('quick-wind-dialog');
+  const compass=await evaluate(`(()=>{const q=s=>document.querySelector(s),fold=q('#quick-wind-dialog .compact-wind-compass'),select=q('#quick-wind-direction');const beganClosed=!fold.open;fold.querySelector('summary').click();const buttons=[...fold.querySelectorAll('.compass-choice')];const large=buttons.length===8&&buttons.every(b=>b.getBoundingClientRect().width>=44&&b.getBoundingClientRect().height>=44);const fits=fold.getBoundingClientRect().right<=innerWidth+1;buttons.find(b=>b.dataset.directionValue==='NØ').click();const selected=select.value==='NØ'&&!fold.open&&fold.querySelector('summary').textContent.includes('NØ');fold.querySelector('summary').click();fold.querySelector('[data-direction-value=""]').click();return {beganClosed,large,fits,selected,cleared:select.value===''&&!fold.open}})()`);
+  assert.ok(Object.values(compass).every(Boolean),'Compact direction rose opens on demand, fits a phone, retains 44px targets, saves and clears exact value');
+
   await evaluate(`(()=>{const wind=document.querySelector('#quick-wind-speed'),gust=document.querySelector('#quick-wind-gust');wind.value='6';gust.value='5';document.querySelector('#quick-wind-unit').value='ms';gust.dispatchEvent(new Event('input',{bubbles:true}));})()`);
   assert.equal(await evaluate('document.querySelector("#quick-gust-validation").hidden'),false);
   await evaluate('document.querySelector("#quick-wind-form").requestSubmit()');

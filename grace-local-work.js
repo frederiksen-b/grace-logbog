@@ -24,7 +24,7 @@
   }
   function draft(key){return read('drafts').find(r=>r.key===key)||null;}
   function discardDraft(key){write('drafts',read('drafts').filter(r=>r.key!==key),MAX_DRAFTS,MAX_DRAFT_BYTES);}
-  return {recordTrip,history,saveDraft,draft,discardDraft};
+  return {recordTrip,history,saveDraft,draft,discardDraft,draftCount:()=>read('drafts').filter(r=>r?.key&&r.controls).length};
  }
  root.GraceLocalWork={create,MAX_HISTORY,MAX_DRAFTS};
 })(globalThis);

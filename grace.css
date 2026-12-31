@@ -3343,3 +3343,51 @@ main summary,dialog summary{align-content:center}
 .gc-moment-info p {margin:0;}
 .gc-service-links button {max-width:100%;white-space:normal;text-align:left;overflow-wrap:anywhere;}
 .gc-editor select[multiple] {min-height:8rem;max-width:100%;}
+
+/* Quiet dividers between weather categories, in every alarm state. */
+@media(min-width:761px){
+ .start-wind-alert-table tbody tr.alarm-group-start > *{border-top:1px solid currentColor;border-top-color:color-mix(in srgb,currentColor 28%,transparent);padding-top:10px}
+ .start-wind-alert-table tbody tr:has(+.alarm-group-start) > *{padding-bottom:10px}
+}
+@media(max-width:760px){
+ .start-wind-alert-table tbody tr.alarm-group-start{border-top:1px solid color-mix(in srgb,currentColor 28%,transparent);padding-top:10px}
+ .start-wind-alert-table tbody tr:has(+.alarm-group-start){border-bottom:0;margin-bottom:0}
+}
+/* An ordinary field while closed; a small touch-friendly rose when opened. */
+.compact-wind-compass{min-width:0;width:100%;margin:0;border:1px solid var(--line);border-radius:var(--control-radius);background:var(--white)}
+.compact-wind-compass > summary{list-style:none;display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:44px;padding:8px 12px;color:var(--ink);font-weight:400;cursor:pointer}
+.compact-wind-compass > summary::-webkit-details-marker{display:none}
+.compact-wind-compass > summary::after{content:'';border-right:2px solid currentColor;border-bottom:2px solid currentColor;width:7px;height:7px;transform:rotate(45deg);margin-right:2px;flex:none}
+.compact-wind-compass[open] > summary::after{transform:rotate(225deg)}
+.compact-compass-panel{display:grid;justify-items:center;gap:8px;padding:4px 8px 10px}
+.compact-compass-rose{width:172px;max-width:100%;gap:3px;padding:3px}
+.compact-compass-rose .compass-choice{width:44px;height:44px;min-width:44px;min-height:44px}
+.compact-compass-other{display:flex;justify-content:center;flex-wrap:wrap;gap:6px;width:100%}
+.compact-compass-other button{min-height:44px;max-width:100%;padding:6px 10px}
+.compact-compass-other button[aria-pressed=true]{background:var(--blue);color:white;border-color:var(--blue)}
+:root[data-display=night] .compact-compass-rose::before{background:var(--white);border-color:var(--line);box-shadow:none}
+:root[data-display=night] .compact-compass-rose .compass-choice:not([aria-pressed=true]){background:var(--white);color:var(--ink);border-color:var(--line)}
+
+.note-field-heading{display:flex;align-items:center;justify-content:space-between;gap:4px 12px;flex-wrap:wrap}
+.note-field-heading > label:first-child{flex:1 1 11rem;margin:0}
+.note-field-heading .note-followup-check{flex:0 0 auto;min-height:44px;margin:0;padding:0;display:flex;align-items:center;gap:7px}
+@media(max-width:480px){.note-field-heading{gap:0 8px;align-items:baseline}.note-field-heading > label:first-child{flex:1 1 8rem}.note-field-heading .note-followup-check{font-size:.83rem}}
+.sync-scope:not(:empty){display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:10px;margin-top:12px}
+.sync-scope section{background:var(--night-surface-f2f7f8,#f2f7f8);border:1px solid var(--line);border-radius:var(--control-radius);padding:10px 12px;min-width:0}
+.sync-scope h3{font-size:.92rem;margin:0 0 6px;color:var(--heading)}
+.sync-scope dl{margin:0}
+.sync-scope dl>div{display:flex;align-items:baseline;justify-content:space-between;gap:6px;padding:3px 0}
+.sync-scope dt{min-width:0;overflow-wrap:anywhere}
+.sync-scope dd{margin:0;font-weight:650;font-variant-numeric:tabular-nums}
+@media(min-width:761px){#view-help #about-technical .architecture-map{width:auto;max-width:100%;max-height:min(65vh,680px);height:auto;margin-inline:auto;display:block}}
+.restore-method{margin:12px 0}
+.restore-mode-help{background:var(--night-surface-f2f7f8,#f2f7f8);border:1px solid var(--line);border-radius:var(--control-radius);padding:10px 12px;color:var(--ink);font-size:.91rem}
+.restore-mode-help p{margin:0}
+.restore-mode-help .restore-example{margin-top:7px;font-weight:600}
+.guide-topic-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));gap:12px}
+.guide-topic{display:flex;flex-direction:column;gap:8px;min-width:0;padding:14px;border:1px solid var(--line);border-radius:var(--control-radius);background:var(--white)}
+.guide-topic h3{margin:0;color:var(--deep);font-size:1.04rem;line-height:1.35;padding-bottom:8px;border-bottom:1px solid var(--line)}
+.guide-topic p{margin:0;font-size:.92rem;line-height:1.55}
+.guide-topic p strong{display:block;color:var(--heading);margin-bottom:2px}
+.guide-topic p span{display:block}
+.guide-topic .button-row{margin-top:auto;padding-top:5px}
