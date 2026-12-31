@@ -1057,7 +1057,7 @@ const eventually=async (fn,msg,timeout=20000)=>{
     const appearance=await evaluate(`(()=>{const q=s=>document.querySelector(s),host=q('#start-wind-alert'),head=host.querySelector('.start-wind-alert-heading'),table=host.querySelector('table'),tokens=[...table.querySelectorAll('.alarm-token')],count=[...document.querySelectorAll('#start-wind-verdict button')].filter(e=>e.getClientRects().length),canvas=document.createElement('canvas'),ctx=canvas.getContext('2d',{willReadFrequently:true}),rgb=s=>{ctx.clearRect(0,0,1,1);ctx.fillStyle=s;ctx.fillRect(0,0,1,1);return Array.from(ctx.getImageData(0,0,1,1).data).slice(0,3);},lum=c=>c.map(x=>(x/=255)<=.04045?x/12.92:((x+.055)/1.055)**2.4).reduce((a,v,i)=>a+v*[.2126,.7152,.0722][i],0),contrast=(a,b)=>(Math.max(a,b)+.05)/(Math.min(a,b)+.05);
      return {foreground:getComputedStyle(head).color,background:getComputedStyle(host).backgroundColor,contrast:contrast(lum(rgb(getComputedStyle(head).color)),lum(rgb(getComputedStyle(host).backgroundColor))),tokens:tokens.every(e=>getComputedStyle(e).whiteSpace==='nowrap'&&e.getClientRects().length===1),fit:table.scrollWidth<=table.clientWidth+1&&host.scrollWidth<=host.clientWidth+1,targets:count.length>0&&count.every(e=>e.getBoundingClientRect().height>=43.5&&e.getBoundingClientRect().width>=43.5)};
     })()`);
-    assert.ok(await evaluate(`(()=>[...document.querySelectorAll('#start-wind-alert tbody tr')].filter(row=>getComputedStyle(row).display==='grid').every(row=>row.cells[0].getBoundingClientRect().width>=row.clientWidth-30))()`),'Mobile alert source uses whole card width');
+    assert.ok(await evaluate(`(()=>[...document.querySelectorAll('#start-wind-alert tbody tr')].filter(row=>getComputedStyle(row).display==='grid'&&row.getBoundingClientRect().height>0).every(row=>row.cells[0].getBoundingClientRect().width>=row.clientWidth-30))()`),'Mobile alert source uses whole card width');
     assert.ok(appearance.contrast>=4.5&&appearance.tokens&&appearance.fit&&appearance.targets,'Departure alert layout '+width+'x'+height+' '+mode+': '+JSON.stringify(appearance));
    }
   }
@@ -1070,12 +1070,12 @@ const eventually=async (fn,msg,timeout=20000)=>{
   console.log('PASS unified six departure checks, no transient alarm during loading, no duplicate warning, readable alarm colors and 44px count controls in 21 device/theme states, reversible English');
   await evaluate('window.fetch=window.beforeWindWarningFetch;GraceDmi.observeCurrentWind=window.beforeWindWarningObservation');
   console.log('PASS departure warning distinguishes actual below-limit reading and unavailable mean wind with explanation');
-  // All seven automatic checks must be clear before using the compact summary.
+  // Green checks start collapsed, including alongside warnings or missing data.
   // Use real forecast/measurement rendering with controlled external responses.
   await evaluate(`(()=>{
    GraceDmi.observeCurrentWind=async()=>({speed:4.7,observedAt:new Date(Date.now()-1000).toISOString(),stationName:'Teststation',stationId:'A',distanceKm:4});
    GraceDmi.observePressureTendency=async()=>{const now=Date.now()-1000;return {stationId:'A',stationName:'Teststation',from:{at:now-10800000,pressure:1016},to:{at:now,pressure:1015}};};
-   window.clearWeatherLightning='clear';
+   window.clearWeatherLightning='clear';window.clearWeatherForecastMean=6;
    window.fetch=async (input,init)=>{
     if(String(input).includes('/lightningdata/collections/observation/items?')){
      if(window.clearWeatherLightning==='unknown')return new Response('{}',{status:503});
@@ -1084,7 +1084,7 @@ const eventually=async (fn,msg,timeout=20000)=>{
      return new Response(JSON.stringify({features,links:[]}));
     }
     const response=await window.beforeWindWarningFetch(input,init);if(!String(input).startsWith('https://api.open-meteo.com/v1/forecast?'))return response;
-    const json=await response.json();json.hourly_units.visibility='m';json.hourly.wind_speed_10m=json.hourly.time.map(()=>6);json.hourly.visibility=json.hourly.time.map(()=>20000);json.hourly.weather_code=json.hourly.time.map(()=>1);json.hourly.pressure_msl=json.hourly.time.map(()=>1015);return new Response(JSON.stringify(json));
+    const json=await response.json();json.hourly_units.visibility='m';json.hourly.wind_speed_10m=json.hourly.time.map(()=>window.clearWeatherForecastMean);json.hourly.visibility=json.hourly.time.map(()=>20000);json.hourly.weather_code=json.hourly.time.map(()=>1);json.hourly.pressure_msl=json.hourly.time.map(()=>1015);return new Response(JSON.stringify(json));
    };document.querySelector('#forecast-refresh').click();
   })()`);
   const allClearSelector='#start-wind-alert details.start-weather-clear';
@@ -1110,18 +1110,26 @@ const eventually=async (fn,msg,timeout=20000)=>{
   await evaluate('document.querySelector("#forecast-refresh").click()');
   await eventually(()=>evaluate(`!document.querySelector('#forecast-refresh').disabled&&document.querySelector('${allClearSelector}')?.open===true`),'User-open state survives weather refresh');
   await evaluate(`document.querySelector('${allClearSelector} summary').click();window.clearWeatherLightning='unknown';document.querySelector('#forecast-refresh').click()`);
-  await eventually(()=>evaluate(`!document.querySelector('#forecast-refresh').disabled&&!!document.querySelector('#start-wind-alert .alarm-missing-panel tr[data-alarm-key=lightning]')&&!document.querySelector('${allClearSelector}')`),'Missing lightning must not show all-clear summary');
+  await eventually(()=>evaluate(`!document.querySelector('#forecast-refresh').disabled&&!!document.querySelector('#start-wind-alert .alarm-missing-panel tr[data-alarm-key=lightning]')&&document.querySelector('${allClearSelector}')?.open===false&&document.querySelector('${allClearSelector} summary').textContent.includes('6 af 7 vejrkontroller')`),'Missing lightning is separate from the compact six-clear summary');
   assert.ok(await evaluate(`document.querySelector('#start-wind-alert .start-weather-manual').getBoundingClientRect().height>0`),'Manual checks remain visible');
   await evaluate(`window.clearWeatherLightning='exceeded';document.querySelector('#forecast-refresh').click()`);
-  await eventually(()=>evaluate(`!document.querySelector('#forecast-refresh').disabled&&!!document.querySelector('#start-wind-alert > table tr[data-alarm-key=lightning][data-wind-status=exceeded]')&&!document.querySelector('${allClearSelector}')`),'Lightning warning must remain expanded and never all-clear');
-  await evaluate(`window.clearWeatherLightning='clear';document.querySelector('#forecast-refresh').click()`);
+  await eventually(()=>evaluate(`!document.querySelector('#forecast-refresh').disabled&&!!document.querySelector('#start-wind-alert > table tr[data-alarm-key=lightning][data-wind-status=exceeded]')&&document.querySelector('${allClearSelector}')?.open===false&&document.querySelector('${allClearSelector} summary').textContent.includes('6 af 7 vejrkontroller')`),'Lightning warning remains expanded alongside the compact six-clear summary');
+  // The user's mixed forecast scenario: one visible yellow alert and six concealed green checks.
+  await evaluate(`window.clearWeatherLightning='clear';window.clearWeatherForecastMean=7.3;document.querySelector('#forecast-refresh').click()`);
+  await eventually(()=>evaluate(`(()=>{const d=document.querySelector('${allClearSelector}'),a=document.querySelector('#start-wind-alert > table tr[data-alarm-key=forecast][data-wind-status=exceeded]');return !document.querySelector('#forecast-refresh').disabled&&!!a&&a.getBoundingClientRect().height>0&&d?.open===false&&d.querySelector('summary').textContent.includes('6 af 7 vejrkontroller')&&d.querySelectorAll('tr[data-wind-status=clear]').length===6;})()`),'One forecast warning and six compact green checks');
+  await call('Emulation.setDeviceMetricsOverride',{width:390,height:844,mobile:true,deviceScaleFactor:1});
+  assert.ok(await evaluate(`(()=>{const d=document.querySelector('${allClearSelector}'),s=d.firstElementChild,rows=[...d.querySelectorAll('tbody tr')];if(d.open||d.getBoundingClientRect().height>s.getBoundingClientRect().height+3)return false;s.click();return d.open&&rows.every(r=>r.dataset.windStatus==='clear'&&r.getBoundingClientRect().height>0)&&!d.querySelector('[data-alarm-key=forecast]');})()`),'Mixed green status expands only the six clear checks on a phone');
+  await evaluate('document.querySelector("#forecast-refresh").click()');
+  await eventually(()=>evaluate(`!document.querySelector('#forecast-refresh').disabled&&document.querySelector('${allClearSelector}')?.open===true`),'Mixed green disclosure preserves manual expansion on refresh');
+  await evaluate(`document.querySelector('${allClearSelector} summary').click();window.clearWeatherForecastMean=6;document.querySelector('#forecast-refresh').click()`);
+  await call('Emulation.setDeviceMetricsOverride',{width:1440,height:900,mobile:false,deviceScaleFactor:1});
   await eventually(()=>evaluate(`!document.querySelector('#forecast-refresh').disabled&&document.querySelector('${allClearSelector}')?.open===false`),'All-clear after recovering from warning is collapsed');
   await evaluate(`(()=>{document.querySelector('${allClearSelector} summary').click();window.clearDialogClosed=false;document.querySelector('#trip-dialog').addEventListener('close',()=>window.clearDialogClosed=true,{once:true});const confirmBefore=window.confirm;try{window.confirm=()=>true;document.querySelector('#cancel-form').click();}finally{window.confirm=confirmBefore;}})()`);
   await eventually(()=>evaluate('window.clearDialogClosed && !document.querySelector("#trip-dialog").open'),'Departure dialog must finish closing before reopening');
   await evaluate('document.querySelector("#quick-trip-btn").click()');
   await eventually(()=>evaluate(`!document.querySelector('#forecast-refresh').disabled&&document.querySelector('${allClearSelector}')?.open===false`),'New departure dialog restores collapsed all-clear default');
   await evaluate('window.fetch=window.beforeWindWarningFetch;GraceDmi.observeCurrentWind=window.beforeWindWarningObservation;GraceDmi.observePressureTendency=window.departurePressureBefore');
-  console.log('PASS '+clearLayoutChecks+' all-clear weather disclosure layouts (8 screens, three display modes, two languages), all seven checks, manual expansion, refresh, missing data, alarms and new dialog reset');
+  console.log('PASS '+clearLayoutChecks+' all-clear weather disclosure layouts (8 screens, three display modes, two languages), all seven checks, mixed warnings and clear checks, manual expansion, refresh, missing data and new dialog reset');
 
   await evaluate('document.querySelector("#cancel-form").click()');
   await eventually(()=>evaluate('!document.querySelector("#trip-dialog").open'),'Wind comparison fixture start form did not close');

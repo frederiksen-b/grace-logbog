@@ -2292,14 +2292,11 @@ function renderStartWindAlert(){
   host.append(startWindAlertTable(alarmRows));host.dataset.warningSignature=JSON.stringify(startAlarmLines(checks));
  }
  if(clearRows.length){
-  const allClear=clearRows.length===checks.length+1;
-  const green=el(allClear?'details':'div','start-weather-clear');
-  if(allClear){
-   green.open=startClearWeatherOpen;
-   const count=clearRows.length;
-   green.append(bilingualElement('summary','',count+' af '+count+' vejrkontroller inden for dine grænser',count+' of '+count+' weather checks within your limits'));
-   const content=el('div','start-weather-clear-content');content.append(startWindAlertTable(clearRows));green.append(content);
-  }else green.append(bilingualElement('strong','','Vejrdata inden for dine grænser','Weather data within your limits'),startWindAlertTable(clearRows));
+  const green=el('details','start-weather-clear');
+  green.open=startClearWeatherOpen;
+  const count=clearRows.length,total=checks.length+1;
+  green.append(bilingualElement('summary','',count+' af '+total+' vejrkontroller inden for dine grænser',count+' of '+total+' weather checks within your limits'));
+  const content=el('div','start-weather-clear-content');content.append(startWindAlertTable(clearRows));green.append(content);
   host.append(green);
  }
  if(missingRows.length){
