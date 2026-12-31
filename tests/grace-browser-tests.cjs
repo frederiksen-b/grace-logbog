@@ -822,14 +822,14 @@ const eventually=async (fn,msg,timeout=20000)=>{
   await new Promise(resolve=>drillServer.listen(0,'127.0.0.1',resolve));
   const fixture=(id,date,mean,forecast)=>{
     const depart=date+'T10:00',arrive=date+'T12:00',at=Date.parse(date+'T08:00:00Z'),pos={lat:55.72,lon:11.76};
-    return {id,from:'Holbæk Marina',to:'Roskilde Marina',depart,arrive,harbourPosition:pos,crew:'Testperson',distance:12,speedObservations:[{at:date+'T11:00',knots:mean/2+2}],
+    return {id,from:'Holbæk Marina',to:'Roskilde Marina',depart,arrive,harbourPosition:pos,crew:'Testperson',distance:12,underway:2,speedObservations:[{at:date+'T11:00',knots:mean/2+2}],
       createdAt:new Date(at).toISOString(),updatedAt:new Date(at).toISOString(),
       windHistory:{source:'DMI Climate Data',stationId:'A',stationName:'Teststation',depart,arrive,points:[0,1].map(i=>({from:new Date(at+i*3600000).toISOString(),to:new Date(at+(i+1)*3600000).toISOString(),mean,peak:mean+1,gust:mean+2}))},
       departureForecast:{model:'dmi_harmonie_arome_europe',port:'Holbæk Marina',requested:pos,capturedAt:at-60000,rows:Array.from({length:8},(_,i)=>({at:at+i*3600000,wind:forecast,gust:forecast+2,direction:180,temperature:7,rain:0,weather:1}))}
     };
   };
   const boundaryTrip=fixture('chart-c','2026-08-14',7.4,5.5);
-  boundaryTrip.depart='2026-08-14T09:30';boundaryTrip.arrive='2026-08-14T12:30';boundaryTrip.windHistory.depart=boundaryTrip.depart;boundaryTrip.windHistory.arrive=boundaryTrip.arrive;boundaryTrip.departureForecast.capturedAt=Date.parse('2026-08-14T07:29:00Z');
+  boundaryTrip.depart='2026-08-14T09:30';boundaryTrip.arrive='2026-08-14T12:30';boundaryTrip.underway=3;boundaryTrip.windHistory.depart=boundaryTrip.depart;boundaryTrip.windHistory.arrive=boundaryTrip.arrive;boundaryTrip.departureForecast.capturedAt=Date.parse('2026-08-14T07:29:00Z');
   boundaryTrip.windHistory.points.unshift({from:'2026-08-14T07:00:00Z',to:'2026-08-14T08:00:00Z',mean:5,peak:6,gust:10});boundaryTrip.windHistory.points.push({from:'2026-08-14T10:00:00Z',to:'2026-08-14T11:00:00Z',mean:5,peak:6,gust:21});
   const drillSeed={...qualitySeed,portChanges:[{id:'custom-gps-test',name:'GPS-position · 55° 27,000′ N 11° 36,000′ Ø',area:'',aliases:[],lat:55.45,lon:11.6,deleted:false}],entries:[fixture('chart-a','2026-07-12',3.2,5.1),fixture('chart-b','2026-07-13',3.7,7.2),{...boundaryTrip,ownWindSample:4.2,ownWindUnit:'ms',ownWindAt:'2026-08-14T11:00',gust:7},fixture('chart-old','2025-07-12',2.2,3.1)]};
   const drillScript=await call('Page.addScriptToEvaluateOnNewDocument',{source:'if(location.search==="?wind-drilldown=1")localStorage.setItem("Grace.Companion.Logbog.v1",'+JSON.stringify(JSON.stringify(drillSeed))+')'});
@@ -1143,7 +1143,7 @@ const eventually=async (fn,msg,timeout=20000)=>{
   await eventually(()=>evaluate('document.querySelector("#annual-engine-summary").open&&document.querySelector("#annual-sailing-summary").open'),'Side-by-side annual panels open together');
   await evaluate('document.querySelector("#annual-engine-summary summary").click()');
   await eventually(()=>evaluate('!document.querySelector("#annual-engine-summary").open&&!document.querySelector("#annual-sailing-summary").open'),'Side-by-side annual panels close together');
-  assert.ok(await evaluate(`(()=>{const q=s=>document.querySelector(s),line=q('#annual-speed-hull-label').getBoundingClientRect(),bars=q('#annual-speed-bars').getBoundingClientRect();return line.left>=bars.right&&q('#annual-speed-average-line .annual-speed-average-dot')&&q('#year-stats .stat-average-speed').textContent.includes('km/t')})()`),'Average speed is on chart, hull label in separate rail, speed in stats');
+  const averageChart=await evaluate(`(()=>{const q=s=>document.querySelector(s),line=q('#annual-speed-hull-label').getBoundingClientRect(),bars=q('#annual-speed-bars').getBoundingClientRect();return {rail:line.left>=bars.right-1,averageDots:document.querySelectorAll('#annual-speed-average-line .annual-speed-average-dot').length,stat:q('#year-stats .stat-average-speed')?.textContent}})()`);assert.ok(averageChart.rail&&averageChart.averageDots===2&&averageChart.stat?.includes('km/t'),JSON.stringify(averageChart));
   await evaluate('document.querySelector("#annual-speed-metrics .speed-coverage summary").click()');
   assert.ok(await evaluate(`document.querySelector('#annual-speed-metrics .speed-coverage').open&&document.querySelectorAll('#annual-speed-metrics .speed-coverage .annual-trip-link').length===3`),'Coverage lists include all three voyages');
   console.log('PASS Stage C historic maxima transfer as unsaved alert-limit draft and cancel without changing any saved settings');
