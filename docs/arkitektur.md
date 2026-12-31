@@ -27,7 +27,7 @@ Udviklingsfiler er samlet i `tests/` og `tools/`. Appens publicerede filstier er
 | PWA, opdatering og offline | `app.webmanifest`, `sw.js`, `webapp.js`, `release.json` |
 | Billeder og ikoner | `grace-photo-*.webp`, `ikon-*.png` |
 | Test | `grace-regression-tests.cjs` (fælles indgang), `tests/grace-browser-tests.cjs`, `tests/grace-layout-tests.cjs`, `tests/grace-sync-storage-tests.cjs` |
-| Lokalt udviklingsværktøj | `tools/update-code-count.py` (bruger den fælles kildekodetalskontrol) |
+| Lokalt udviklingsværktøj | `tools/update-code-count.py`, `tools/check-code.cjs`, `tools/development-count.cjs` |
 | Automatiske kontroller | `.github/workflows/grace-quality.yml` |
 | Versions- og kildekodetal | `release.json`, `index.html`, `grace-regression-tests.cjs` (kontrol), `sw.js` (cache) |
 
@@ -36,6 +36,8 @@ Fra etape 3 er syv rene beregninger for fart, diesel, årsstatistik og skalering
 Når et område ændres, find også dets nærmeste kald, datagrænser og eksisterende tests. Tabellen beskriver indgangspunkter, ikke en udtømmende afhængighedsgraf.
 
 Den responsive kontrol dækker 16 skærmstørrelser, herunder stående og liggende iPhone/iPad samt PC, i normal-, kontrast- og natvisning. Vindgrafens valg af alarmforslag kontrolleres også særskilt på dansk og engelsk: flueben på PC, native valgfelter på touchskærme, fremhævelse af den valgte søjle og uændret automatisk valg af maksimum.
+
+Etape 4 indfører en målrettet `.editorconfig`, Node-syntakskontrol af alle versionsstyrede JavaScript-filer og Git-kontrol af whitespace i de ændrede linjer. Ingen automatisk masseformatering, dependencies eller build. GitHub henter den fulde commitgraf med blobfilter til den eksisterende testkørsel, så versionsstatistikken kan kontrolleres mod den faktiske første-forælder-historik; den statiske statistik hentes ikke fra GitHub i browseren.
 
 ## Beskyttede grænser
 
