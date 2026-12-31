@@ -201,6 +201,16 @@ const eventually=async (fn,msg,timeout=20000)=>{
   assert.match(await evaluate('document.querySelector("#storage-mode-status").textContent'),/Primært lager: IndexedDB/);
   await evaluate('document.querySelector("nav [data-view=log]").click()');
   console.log('PASS language switching, unchanged import mode, night display and real GPX parsing');
+  assert.equal(await evaluate('document.querySelector("#view-log #gpx-import")'),null);
+  await evaluate('document.querySelector("nav [data-view=data]").click()');
+  assert.ok(await evaluate('document.querySelector("#view-data #gpx-import").getClientRects().length>0'));
+  await evaluate(`(()=>{const input=document.querySelector('#gpx-file'),dt=new DataTransfer();dt.items.add(new File(['<gpx xmlns="http://www.topografix.com/GPX/1/1"><trk><trkseg><trkpt lat="55.7" lon="11.7"><time>2026-07-12T08:00:00Z</time></trkpt><trkpt lat="55.71" lon="11.71"><time>2026-07-12T08:10:00Z</time></trkpt></trkseg></trk></gpx>'],'test.gpx',{type:'application/gpx+xml'}));input.files=dt.files;input.dispatchEvent(new Event('change'));})()`);
+  await eventually(()=>evaluate('document.querySelector("#gpx-dialog").open && !document.querySelector("#gpx-apply").disabled'),'GPX preview from backups');
+  await evaluate('document.querySelector("#gpx-apply").click()');
+  assert.ok(await evaluate('!document.querySelector("#view-log").hidden && document.querySelector("#trip-dialog").open && Number(document.querySelector("#distance").value)>0 && document.querySelector("#from").value===""'));
+  await evaluate(`(()=>{const before=window.confirm;try{window.confirm=()=>true;document.querySelector('#cancel-form').click();}finally{window.confirm=before;}})()`);
+  await eventually(()=>evaluate('!document.querySelector("#trip-dialog").open'),'GPX review closes without saving');
+  console.log('PASS GPX import moved to backups, preview and manual voyage review in logbook');
   // Quality audit on synthetic records only. No private data or remote APIs.
   const qualitySeed={type:'grace-logbook',version:1,exportedAt:'2026-03-01T10:00:00Z',backupMeta:{lastExportAt:'2026-03-01T10:00:00Z',lastConfirmedAt:'2026-03-01T10:00:00Z',tripChanges:[],deletedTripLabels:[],otherGroups:[],otherChanges:0,changes:0},crewNames:['Testperson','Vind'],entries:Array.from({length:48},(_,i)=>{const d=new Date(Date.UTC(2026,0,i+1)).toISOString().slice(0,10);return {id:'quality-'+i,from:i===47?'Havn med et usædvanligt langt stednavn og flere præciserende stedbetegnelser':'Holbæk Marina',to:'Roskilde Marina',depart:d+'T10:00',arrive:d+'T12:00',underway:2,engineHours:i===0?0:1,distance:12,crew:'Testperson',notes:'Vind',createdAt:d+'T12:00:00Z',updatedAt:d+'T12:00:00Z'};})};
   // localhost is a different origin from 127.0.0.1, so this fixture cannot affect the ordinary test profile.
@@ -889,7 +899,7 @@ const eventually=async (fn,msg,timeout=20000)=>{
   await evaluate(`(()=>{const original=window.fetch;window.fetch=async (input,init)=>{if(String(input).startsWith('https://api.open-meteo.com/v1/forecast?')){
     const first=Math.floor(Date.now()/3600000)*3600+3600,time=Array.from({length:new URL(String(input)).searchParams.get('forecast_hours')==='26'?24:8},(_,i)=>first+3600*i);
     return new Response(JSON.stringify({latitude:55.72,longitude:11.76,hourly_units:{wind_speed_10m:'m/s',wind_gusts_10m:'m/s',wind_direction_10m:'°',temperature_2m:'°C',precipitation:'mm',weather_code:'wmo code',pressure_msl:'hPa'},hourly:{time,wind_speed_10m:time.map(()=>6),wind_gusts_10m:time.map(()=>8),wind_direction_10m:time.map(()=>180),temperature_2m:time.map(()=>7),precipitation:time.map(()=>0),weather_code:time.map(()=>1),pressure_msl:time.map(()=>1015)}}));
-  }return original(input,init);};document.querySelector('#quick-trip-btn').click();})()`);
+  }return original(input,init);};startWindYear=()=>2027;document.querySelector('#quick-trip-btn').click();})()`);
   await eventually(()=>evaluate('!document.querySelector("#forecast-refresh").disabled && document.querySelectorAll("#start-wind-history button.start-wind-bin").length===4 && !document.querySelector("#start-wind-verdict").hidden'),'Historical wind graph or forecast missing');
   assert.equal(await evaluate('document.querySelector("#departure-forecast-detail").open'),true,'Desktop forecast details open initially');
   await evaluate(`(()=>{Object.defineProperty(navigator,'geolocation',{configurable:true,value:{getCurrentPosition(ok){ok({timestamp:Date.now(),coords:{latitude:55.45,longitude:11.6,accuracy:198}});}}});document.querySelector('#port-gps-from').click();})()`);
@@ -938,7 +948,10 @@ const eventually=async (fn,msg,timeout=20000)=>{
   })()`);
   assert.deepEqual(drilldown,{measured:['chart-b','chart-a'],forecast:['chart-c','chart-a'],nested:true,crew:true,crewHeading:true,graphOrder:true,recapOK:true,formPreserved:true});
   assert.ok(await evaluate(`!document.querySelector('#start-wind-history .start-wind-counts') && !document.querySelector('#start-wind-history .start-wind-distribution .stage3-period-picker') && document.querySelector('#start-wind-history .info-box').textContent.includes('10-min middelvind (maks.)') && document.querySelector('#start-wind-history .info-box').textContent.includes('næste 8 timer')`));
-  assert.match(await evaluate('document.querySelector("#start-wind-verdict").textContent'),/Sammenligning med tidligere sejladser/);
+  assert.match(await evaluate('document.querySelector("#start-wind-verdict").textContent'),/Over det normale vindniveau i 2026/);
+  assert.match(await evaluate('document.querySelector("#start-wind-verdict .start-verdict-difference").textContent'),/28 % · 1,3 m\/s over niveauet/);
+  assert.equal(await evaluate('document.querySelector("#start-wind-verdict .start-verdict-details").open'),false);
+  await evaluate('document.querySelector("#start-wind-verdict .start-verdict-details summary").click()');
   const verdictSnapshot=()=>evaluate(`(()=>{const box=document.querySelector('#start-wind-verdict'),bar=box.querySelector('.start-verdict-bar'),legend=[...box.querySelectorAll('.start-verdict-legend-item')];return {text:box.textContent,counts:legend.map(n=>[n.dataset.kind,Number(n.dataset.count)]),segments:[...bar?.children??[]].map(n=>({kind:n.dataset.kind,fraction:n.getBoundingClientRect().width/bar.getBoundingClientRect().width})),labels:legend.map(n=>n.textContent)};})()`);
   const initialVerdict=await verdictSnapshot();assert.deepEqual(initialVerdict.counts,[['lower',2],['similar',0],['higher',1]]);
   assert.ok(Math.abs(initialVerdict.segments[0].fraction-2/3)<.01&&Math.abs(initialVerdict.segments[1].fraction-1/3)<.01);
@@ -951,7 +964,7 @@ const eventually=async (fn,msg,timeout=20000)=>{
      await evaluate(`GracePreferences.apply({language:'${language}',display:'${display}'},{save:false})`);
      await eventually(()=>evaluate(`document.documentElement.lang==='${language}' && document.querySelector('#start-wind-verdict .start-verdict-legend-item').textContent.includes('${language==='en'?'less wind':'mindre vind'}')`),'Wind distribution language not applied');
      const verdict=await verdictSnapshot();assert.deepEqual(verdict.counts,initialVerdict.counts);assert.deepEqual(verdict.labels,language==='en'?['2 less wind','0 same wind','1 more wind']:['2 mindre vind','0 samme vind','1 mere vind']);
-     assert.ok(await evaluate(`(()=>{const box=document.querySelector('#start-wind-verdict'),rows=[...box.querySelectorAll('.start-verdict-value')],bounds=box.getBoundingClientRect(),legend=box.querySelector('.start-verdict-legend'),bar=box.querySelector('.start-verdict-bar');return rows.length===2&&rows.every(row=>{const [label,value]=[...row.children].map(node=>node.getBoundingClientRect());return Math.abs(value.left-label.left)<1&&value.top>=label.bottom-1&&value.right<=bounds.right+1&&getComputedStyle(row.lastElementChild).whiteSpace==='nowrap';})&&[...legend.children].every(n=>{const r=n.getBoundingClientRect();return r.left>=bounds.left-1&&r.right<=bounds.right+1&&r.width>0})&&bar.clientWidth>0&&bar.scrollWidth<=bar.clientWidth+1&&bar.getBoundingClientRect().right<=bounds.right+1&&getComputedStyle(bar.children[0]).backgroundColor!==getComputedStyle(bar.children[1]).backgroundColor;})()`),'Wind distribution layout at '+width+'×'+height+' '+display+' '+language);
+     assert.ok(await evaluate(`(()=>{const box=document.querySelector('#start-wind-verdict'),rows=[...box.querySelectorAll('.start-verdict-value')],bounds=box.getBoundingClientRect(),legend=box.querySelector('.start-verdict-legend'),bar=box.querySelector('.start-verdict-bar');return rows.length===3&&rows.every(row=>{const [label,value]=[...row.children].map(node=>node.getBoundingClientRect());return Math.abs(value.left-label.left)<1&&value.top>=label.bottom-1&&value.right<=bounds.right+1&&getComputedStyle(row.lastElementChild).whiteSpace==='nowrap';})&&[...legend.children].every(n=>{const r=n.getBoundingClientRect();return r.left>=bounds.left-1&&r.right<=bounds.right+1&&r.width>0})&&bar.clientWidth>0&&bar.scrollWidth<=bar.clientWidth+1&&bar.getBoundingClientRect().right<=bounds.right+1&&getComputedStyle(bar.children[0]).backgroundColor!==getComputedStyle(bar.children[1]).backgroundColor;})()`),'Wind distribution layout at '+width+'×'+height+' '+display+' '+language);
      assert.ok(await evaluate(`(()=>{const box=document.querySelector('#start-wind-verdict'),overview=box.parentElement,values=overview.querySelector('.start-wind-overview-values');return overview.firstElementChild===box&&!!(box.compareDocumentPosition(values)&Node.DOCUMENT_POSITION_FOLLOWING)&&box.getBoundingClientRect().bottom<=values.getBoundingClientRect().top+1;})()`),'Wind comparison above weather readings at '+width+'×'+height+' '+display+' '+language);
      distributionChecks++;
     }
@@ -962,8 +975,10 @@ const eventually=async (fn,msg,timeout=20000)=>{
   await call('Emulation.setDeviceMetricsOverride',{width:1440,height:900,deviceScaleFactor:1,mobile:false});
   console.log('PASS '+distributionChecks+' historical wind distribution layouts (8 screens, three display modes, two languages), comparison above weather readings, proportional segments, real counts, unbroken values and historical range');
   const oldYear=await evaluate(`(()=>{const q=s=>document.querySelector(s),year=q('#start-wind-history-toolbar select')||q('.start-wind-history-toolbar select'),initial=year.value;year.value='2025';year.dispatchEvent(new Event('change'));q('#start-wind-history button.start-wind-bin:not(.historical-forecast)').click();const id=q('#start-wind-trips-list button').dataset.tripId;q('#start-wind-trips-done').click();const msg=q('#start-wind-verdict').textContent,counts=[...q('#start-wind-verdict .start-verdict-legend').children].map(n=>Number(n.dataset.count)),next=q('.start-wind-history-toolbar select');next.value=initial;next.dispatchEvent(new Event('change'));return {initial,id,msg,counts};})()`);
-  assert.equal(oldYear.initial,'2026');assert.equal(oldYear.id,'chart-old');assert.match(oldYear.msg,/begrænset sammenligningsgrundlag/);assert.deepEqual(oldYear.counts,[1,0,0]);assert.deepEqual((await verdictSnapshot()).counts,initialVerdict.counts);
-  console.log('PASS historic wind drilldown: matching measured/forecast bins, year filter, wind verdict and nested voyage detail without changing start form');
+  assert.equal(oldYear.initial,'2026');assert.equal(oldYear.id,'chart-old');assert.match(oldYear.msg,/Begrænset sammenligningsgrundlag/);assert.deepEqual(oldYear.counts,[1,0,0]);assert.deepEqual((await verdictSnapshot()).counts,initialVerdict.counts);
+  const emptyYear=await evaluate(`(()=>{const q=s=>document.querySelector(s),year=q('.start-wind-history-toolbar select');year.value='2027';year.dispatchEvent(new Event('change'));const text=q('#start-wind-verdict').textContent,hasLevel=!!q('#start-wind-verdict .start-verdict-difference');q('.start-wind-history-toolbar select').value='2026';q('.start-wind-history-toolbar select').dispatchEvent(new Event('change'));return {text,hasLevel};})()`);
+  assert.match(emptyYear.text,/Ingen sammenlignelige vindmålinger i 2027/);assert.equal(emptyYear.hasLevel,false);
+  console.log('PASS historical wind reference defaults to 2026 at 2027 rollover, explicit empty-year choice, year filter, median comparison and drilldown');
   await evaluate(`(()=>{
     window.beforeWindWarningFetch=window.fetch;window.beforeWindWarningObservation=GraceDmi.observeCurrentWind;
     GraceDmi.observeCurrentWind=async()=>({speed:7.2,observedAt:new Date(Date.now()-1000).toISOString(),stationName:'Teststation',stationId:'A',distanceKm:4,direction:180});
@@ -972,6 +987,7 @@ const eventually=async (fn,msg,timeout=20000)=>{
     };document.querySelector('#forecast-refresh').click();
   })()`);
   await eventually(()=>evaluate('!document.querySelector("#forecast-refresh").disabled && document.querySelector("#start-wind-alert").classList.contains("wind-limit-exceeded")'),'Departure warnings not shown');
+  assert.doesNotMatch(await evaluate('document.querySelector("#start-wind-alert").textContent'),/Start sejlads kvitterer|Dine personlige grænser · ikke en vurdering/);
   await call('Emulation.setDeviceMetricsOverride',{width:390,height:844,deviceScaleFactor:1,mobile:true});
   await call('Emulation.setTouchEmulationEnabled',{enabled:true,maxTouchPoints:1});
   await evaluate('document.querySelector("#departure-forecast-detail").open=true');

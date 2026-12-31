@@ -111,13 +111,29 @@
   }
  }
  // Historical comparison describes only the numerical wind data, never safety.
- function historicWindMessage(c){
+ const minWindReferenceVoyages=3;
+ function historicWindYear(currentYear,yearCounts){
+  const years=Object.keys(yearCounts).map(Number).filter(y=>Number.isInteger(y)&&y<=currentYear).sort((a,b)=>b-a);
+  return years.find(y=>yearCounts[y]>=minWindReferenceVoyages)??(yearCounts[currentYear]>0?currentYear:years.find(y=>yearCounts[y]>0))??currentYear;
+ }
+ function historicWindLevel(c){
+  if(!c||!Number.isFinite(c.peak)||c.coverage!==8||c.total<minWindReferenceVoyages)return null;
+  const values=(c.history??[]).map(h=>h.value).filter(v=>Number.isFinite(v)&&v>=0).sort((a,b)=>a-b);
+  if(values.length!==c.total)return null;
+  // Compare at the displayed precision so the headline cannot contradict the displayed values.
+  const middle=Math.floor(values.length/2);
+  const median=Math.round((values.length%2?values[middle]:(values[middle-1]+values[middle])/2)*10)/10;
+  const peak=Math.round(c.peak*10)/10,difference=Math.round((peak-median)*10)/10;
+  return {median,difference,percent:median>0?Math.round(Math.abs(difference)/median*100):null,direction:difference>0?'above':difference<0?'below':'same'};
+ }
+ function historicWindMessage(c,year,currentYear){
   if(!c||!Number.isFinite(c.peak))return ['Ingen vejrudsigt at sammenligne med.','No forecast available for comparison.'];
   if(c.coverage!==8)return ['Ufuldstændig vejrudsigt – sammenligningen er usikker.','Incomplete forecast – comparison is uncertain.'];
-  const {total}=c;
-  if(!total)return ['Ingen tidligere sejladser med sammenlignelige vindmålinger i året.','No previous voyages with comparable wind observations in this year.'];
-  if(total<3)return ['Kun '+total+' '+(total===1?'tidligere sejlads':'tidligere sejladser')+' – begrænset sammenligningsgrundlag.','Only '+total+' '+(total===1?'voyage':'voyages')+' – limited comparison.'];
-  return ['Sammenligning med tidligere sejladser','Comparison with previous voyages'];
+  const {total}=c,level=historicWindLevel(c);
+  if(!total)return ['Ingen sammenlignelige vindmålinger i '+year+'.','No comparable wind observations in '+year+'.'];
+  if(!level)return ['Begrænset sammenligningsgrundlag · '+year,'Limited basis for comparison · '+year];
+  const reference=year===currentYear?'årets normale vindniveau':'det normale vindniveau i '+year,referenceEn=year===currentYear?'this year’s typical wind level':'the typical wind level in '+year;
+  return level.direction==='above'?['↑ Over '+reference,'↑ Above '+referenceEn]:level.direction==='below'?['↓ Under '+reference,'↓ Below '+referenceEn]:['På niveau med '+reference,'In line with '+referenceEn];
  }
  function historicWindDistribution(c){
   if(!c||!Number.isFinite(c.peak)||c.coverage!==8||!Number.isInteger(c.total)||c.total<=0)return null;
@@ -260,7 +276,7 @@
   for(const root of document.querySelectorAll(roots))observer.observe(root,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:['hidden']});
   queue();
  }
- root.GraceUX={historicWindMessage,historicWindDistribution,forecastFreshness,updateForecast,drawLabels,briefWeather,refreshLabel,elapsedLabel,setText,prepareHelp,alarmChange,renderAlarmChange,attachChartPreview};
+ root.GraceUX={historicWindYear,historicWindLevel,historicWindMessage,historicWindDistribution,forecastFreshness,updateForecast,drawLabels,briefWeather,refreshLabel,elapsedLabel,setText,prepareHelp,alarmChange,renderAlarmChange,attachChartPreview};
  if(typeof document!=='undefined'){setup();setupWindTextHighlights();}
  if(typeof module!=='undefined')module.exports=root.GraceUX;
 })(globalThis);
