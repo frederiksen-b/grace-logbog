@@ -45,3 +45,9 @@ Gem og bekræft sikkerhedskopier løbende. Ved gendannelse kan du bevare din nuv
 GitHub indeholder den offentlige appkode, ikke dine private logbogsdata. Gem aldrig private JSON- og ZIP-sikkerhedskopier i repositoryet.
 
 [Tilbage til projektoversigten](../README.md)
+
+### Vindgraf på forskellige skærme og uden internet
+
+På PC vælger du en søjle pr. vindkategori med de små afkrydsningsfelter ved grafen. På touchskærme og smalle skærme er der i stedet to almindelige valgfelter under grafen. Den valgte søjle bliver fremhævet; som udgangspunkt vælges den højeste værdi i hver kategori. Valg overføres først som forslag, og du kan gennemgå og gemme grænserne i indstillingerne.
+
+Når appen er hentet og installeret, kan du åbne den lokale logbog og dens øvrige gemte oplysninger uden internet. Friske DMI-data, online kort og Firebase-synkronisering kræver forbindelse. En lokal kopi er ikke en erstatning for en eksport gemt uden for browseren.

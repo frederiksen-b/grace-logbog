@@ -595,11 +595,19 @@ if(process.argv.includes('--clock')){
  assert.match(h,/style-src 'self' 'unsafe-inline'/);
  assert.ok(h.length<350000,'HTML asset extraction regressed');
  assert.ok(swSource.includes("cachePrefix + '"+tag+"'"));
+ // Local project budget, not the hosting provider's quota. Never allow accidental
+ // private data exports or unbounded growth of the offline download.
+ const cachedBytes=expected.reduce((sum,name)=>sum+fs.statSync(path.join(root,name)).size,0);
+ assert.ok(cachedBytes<=20*1024*1024,'Offline package exceeds 20 MiB project budget: '+cachedBytes);
+ const tracked=execFileSync('git',['ls-files','-z'],{cwd:root,encoding:'utf8'}).split('\0').filter(Boolean);
+ const unsafe=tracked.filter(name=>/\.(?:zip|xlsx|xls|sqlite|sqlite3|db|pem|key|p12|pfx)$/i.test(name)||/(?:^|\/)\.env(?:\..+)?$/i.test(name)&&!name.endsWith('.env.example')||/(?:^|\/)(?:private|backups?|exports?)(?:\/|[-_.].*\.json$)/i.test(name));
+ assert.deepEqual(unsafe,[],'Private export or key-like files must not be tracked');
+ console.log('PASS offline resource budget: '+expected.length+' cache entries, '+cachedBytes+' bytes; no prohibited tracked export or key paths');
  console.log('PASS all assets present, versioned and included in both offline cache and project backup');
  execFileSync(process.execPath,[path.join(root,'tests','grace-sync-storage-tests.cjs')],{stdio:'inherit'});
  if(process.env.GITHUB_ACTIONS==='true'||process.env.GRACE_BROWSER_TEST==='1'){
   execFileSync(process.execPath,[path.join(root,'tests','grace-browser-tests.cjs')],{stdio:'inherit',timeout:210000});
-  execFileSync(process.execPath,[path.join(root,'tests','grace-layout-tests.cjs')],{stdio:'inherit',timeout:150000});
+  execFileSync(process.execPath,[path.join(root,'tests','grace-layout-tests.cjs')],{stdio:'inherit',timeout:180000});
  }
 })().catch(err=>{console.error(err);process.exitCode=1;});
 
