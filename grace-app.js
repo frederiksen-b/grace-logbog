@@ -2309,8 +2309,6 @@ function renderStartWindAlert(){
   host.append(unavailable);
  }
  const marine=manualMarineChecks();marine.open=manualOpen;host.append(marine);
- if(alarmRows.length)host.append(setAlarmText(el('p','small'),'Start sejlads kvitterer for de viste overskridelser.','Start voyage acknowledges the displayed alerts.'));
- host.append(setAlarmText(el('p','small'),'Dine personlige grænser · ikke en vurdering af, om sejladsen er sikker.','Your personal weather limits · not an assessment of whether sailing is safe.'));
 }
 function startWindTimestamp(host,at,hourly=false){
  if(!Number.isFinite(at))return;
@@ -2324,25 +2322,39 @@ function startWindTimestamp(host,at,hourly=false){
  }
  host.append(line);
 }
-let startHistoryYear=null,startWindVerdictDismissed='',startWindCenterObserver=null;
+let startHistoryYear=null,startHistoryYearOverride=null,startWindVerdictDismissed='',startWindCenterObserver=null;
 function startWindYear(){return Number(nowLocal().slice(0,4));}
 function startWindVerdict(comparison){
  const overview=document.querySelector('.start-wind-overview');let panel=$('start-wind-verdict');
  if(!panel){panel=el('div','start-wind-verdict');panel.id='start-wind-verdict';const text=el('div','start-wind-verdict-text');text.setAttribute('role','status');const dismiss=bilingualElement('button','button compact','Luk','Close');dismiss.type='button';dismiss.addEventListener('click',()=>{startWindVerdictDismissed=panel.dataset.signature;panel.hidden=true;});panel.append(text,dismiss);overview.prepend(panel);}
- const signature=JSON.stringify([startHistoryYear,comparison?.peak??null,comparison?.coverage??0,comparison?.lower??0,comparison?.similar??0,comparison?.higher??0,comparison?.history?.map(h=>h.value)??[]]);
+ const signature=JSON.stringify([startHistoryYear,startWindYear(),comparison?.peak??null,comparison?.coverage??0,comparison?.lower??0,comparison?.similar??0,comparison?.higher??0,comparison?.history?.map(h=>h.value)??[]]);
  panel.hidden=quickPhase!=='start'||forecastState.loading||getLogSettings().showWindHistoryVerdict===false||signature===startWindVerdictDismissed;
- if(panel.dataset.signature===signature)return;panel.dataset.signature=signature;
- const [da,en]=GraceUX.historicWindMessage(comparison),text=panel.firstElementChild;
+ if(panel.dataset.signature===signature)return;const hadSignature=!!panel.dataset.signature;panel.dataset.signature=signature;
+ const [da,en]=GraceUX.historicWindMessage(comparison,startHistoryYear,startWindYear()),text=panel.firstElementChild;
+ const detailsOpen=hadSignature&&!!text.querySelector('details')?.open,level=GraceUX.historicWindLevel(comparison);
  const values=comparison?.history?.map(h=>h.value)??[],range=values.length?unit1(Math.min(...values),'m/s')+' – '+unit1(Math.max(...values),'m/s'):null;
  const peak=Number.isFinite(comparison?.peak)?unit1(comparison.peak,'m/s'):null,distribution=GraceUX.historicWindDistribution(comparison);
  text.replaceChildren(bilingualElement('strong','',da,en));
- const row=(da,en,value,color)=>{
+ const row=(da,en,value,color,container=text)=>{
   const line=el('div','start-verdict-value small'),number=el('strong','alarm-token',value);
-  number.style.color=color;line.append(bilingualElement('span','',da,en),number);text.append(line);
+  number.style.color=color;line.append(bilingualElement('span','',da,en),number);container.append(line);
  };
  if(peak)row(comparison.coverage===8?'Forventet maks. middelvind · næste 8 timer':'Højeste tilgængelige prognoseværdi',comparison.coverage===8?'Forecast maximum mean wind · next 8 hours':'Highest available forecast value',peak,'var(--kpi-forecast)');
+ if(level){
+  row('Typisk maks. middelvind på tidligere sejladser','Typical maximum mean wind on previous voyages',unit1(level.median,'m/s'),'var(--kpi-measured)');
+  const difference=unit1(Math.abs(level.difference),'m/s');
+  if(level.direction!=='same'){
+   const above=level.direction==='above',percent=level.percent>0?fmt(level.percent,0)+' % · ':'';
+   text.append(bilingualElement('strong','start-verdict-difference',percent+difference+(above?' over niveauet':' under niveauet'),percent+difference+(above?' above the reference':' below the reference')));
+  }
+ }
  if(values.length)text.append(bilingualElement('span','small',sejladsCount(values.length)+' · '+startHistoryYear,values.length+' '+(values.length===1?'voyage':'voyages')+' · '+startHistoryYear));
- if(distribution){
+ if(!level&&values.length&&values.length<3)text.append(bilingualElement('span','small','Mindst 3 sejladser kræves for at vurdere niveauet.','At least 3 voyages are required to assess the reference level.'));
+ if(distribution||range){
+  const details=el('details','start-verdict-details');details.open=detailsOpen;
+  details.append(bilingualElement('summary','','Fordeling og datagrundlag','Distribution and data basis'));
+  const detailBody=el('div','start-verdict-detail-body');details.append(detailBody);text.append(details);
+  if(distribution){
   const graph=el('div','start-verdict-distribution'),bar=el('div','start-verdict-bar'),legend=el('ul','start-verdict-legend');
   bar.setAttribute('aria-hidden','true');
   const groups=[['lower','Mindre vind','Less wind'],['similar','Samme vind','Same wind'],['higher','Mere vind','More wind']];
@@ -2353,9 +2365,12 @@ function startWindVerdict(comparison){
    const dot=el('span','start-verdict-swatch');dot.setAttribute('aria-hidden','true');
    item.append(dot,bilingualElement('span','',count+' '+da.toLowerCase(),count+' '+en.toLowerCase()));legend.append(item);
   });
-  graph.append(bar,legend);text.append(graph);
+  graph.append(bar,legend);detailBody.append(graph);
+  }
+  if(range)row('Historisk spænd · målt 10-min middelvind (maks.)','Historical range · observed 10-min mean wind (max.)',range,'var(--kpi-measured)',detailBody);
+  if(level)detailBody.append(bilingualElement('p','small','Niveauet er medianen af den højeste målte 10-min middelvind på hver sejlads. Prognosen er maks. middelvind de næste 8 timer.','The reference is the median of each voyage’s highest observed 10-minute mean wind. The forecast is the maximum mean wind over the next 8 hours.'));
  }
- if(range)row('Historisk spænd · målt 10-min middelvind (maks.)','Historical range · observed 10-min mean wind (max.)',range,'var(--kpi-measured)');
+
 }
 function centerStartWindChart(chart){
  if(!matchMedia('(max-width:760px)').matches||!chart.clientWidth)return;
@@ -2396,7 +2411,7 @@ function renderHistoricWindComparison(rows,annualHost=null,trips=entries){
  if(!annualHost)renderStartWindAlert();
  const actual=annualHost||!Number.isFinite(forecastState.currentWind?.speed)?null:forecastState.currentWind;
  const host=annualHost??$('start-wind-history'),forecast=annualHost?null:$('start-forecast-wind');
- if(!annualHost){startWindCenterObserver?.disconnect();const yearNow=startWindYear(),years=[...new Set([yearNow,...trips.filter(t=>t.arrive&&Number(t.depart.slice(0,4))<yearNow).map(t=>Number(t.depart.slice(0,4)))])].sort((a,b)=>b-a);if(!years.includes(startHistoryYear))startHistoryYear=yearNow;trips=trips.filter(t=>t.depart.slice(0,4)===String(startHistoryYear));host.replaceChildren();host.hidden=quickPhase!=='start';const toolbar=el('div','start-wind-history-toolbar');toolbar.append(bilingualElement('strong','','Tidligere sejladser','Previous voyages'));if(years.length>1){const picker=stage3PeriodPicker('År','Year',years.map(y=>[y,String(y),String(y)]),value=>{startHistoryYear=Number(value);renderHistoricWindComparison(rows);host.querySelector('.start-wind-history-toolbar select')?.focus({preventScroll:true});});picker.select.value=String(startHistoryYear);toolbar.append(picker.control);}else toolbar.append(el('span','small',String(startHistoryYear)));host.append(toolbar);}
+ if(!annualHost){startWindCenterObserver?.disconnect();const yearNow=startWindYear(),years=[...new Set([yearNow,...trips.filter(t=>t.arrive&&Number(t.depart.slice(0,4))<yearNow).map(t=>Number(t.depart.slice(0,4)))])].sort((a,b)=>b-a);const perYear=new Map(years.map(year=>[year,trips.filter(t=>t.depart.slice(0,4)===String(year))]));const yearCounts=Object.fromEntries(years.map(year=>[year,historicWindComparison([],perYear.get(year))?.history.length??0]));startHistoryYear=years.includes(startHistoryYearOverride)?startHistoryYearOverride:GraceUX.historicWindYear(yearNow,yearCounts);trips=perYear.get(startHistoryYear);host.replaceChildren();host.hidden=quickPhase!=='start';const toolbar=el('div','start-wind-history-toolbar');toolbar.append(bilingualElement('strong','','Tidligere sejladser','Previous voyages'));if(years.length>1){const picker=stage3PeriodPicker('År','Year',years.map(y=>[y,String(y),String(y)]),value=>{startHistoryYearOverride=Number(value);renderHistoricWindComparison(rows);host.querySelector('.start-wind-history-toolbar select')?.focus({preventScroll:true});});picker.select.value=String(startHistoryYear);toolbar.append(picker.control);}else toolbar.append(el('span','small',String(startHistoryYear)));host.append(toolbar);}
  else{host.hidden=false;host.replaceChildren();}
  const comparison=historicWindComparison(rows,trips,actual);
  if(forecast){forecast.hidden=true;forecast.replaceChildren();startWindVerdict(comparison);}
@@ -4024,7 +4039,7 @@ function setQuickMode(phase,e=null){
  $('start-storm-alert').hidden=true;$('start-visibility-alert').hidden=true;$('start-observed-lightning-alert').hidden=true;$('start-wind-alert').hidden=true;delete $('start-wind-alert').dataset.warningSignature;$('start-wind-history').hidden=true;$('start-forecast-wind').hidden=true;
  const grid=form.querySelector('.route-entry-grid'),arrival=grid.querySelector('.route-arrival');
  if(phase==='finish')grid.prepend(arrival);else grid.insertBefore(arrival,grid.querySelector('.route-destination'));
- quickPhase=phase;startHistoryYear=startWindYear();startWindVerdictDismissed='';if($('start-wind-verdict')){$('start-wind-verdict').hidden=true;delete $('start-wind-verdict').dataset.signature;}quickExpanded=false;form.dataset.quickPhase=phase;form.dataset.quickExpanded='false';$('crew').hidden=phase==='start'||!!e;
+ quickPhase=phase;startHistoryYear=null;startHistoryYearOverride=null;startWindVerdictDismissed='';if($('start-wind-verdict')){$('start-wind-verdict').hidden=true;delete $('start-wind-verdict').dataset.signature;}quickExpanded=false;form.dataset.quickPhase=phase;form.dataset.quickExpanded='false';$('crew').hidden=phase==='start'||!!e;
  $('arrive-clear').hidden=phase==='finish';$('arrive-same-date').hidden=phase==='finish';
  $('quick-trip-expand').hidden=phase!=='finish';$('quick-trip-expand').textContent='Vis alle felter';
  $('quick-trip-summary').hidden=phase!=='finish';$('quick-trip-summary').textContent=phase==='finish'&&e?'Afgang: '+e.from+' · '+dtformat(e.depart)+(e.crew?' · '+e.crew:''):'';
@@ -4140,7 +4155,7 @@ $('gpx-file').addEventListener('change',async()=>{
 $('gpx-cancel').addEventListener('click',()=>{$('gpx-dialog').close();gpxPreview=null;});
 $('gpx-apply').addEventListener('click',()=>{
  const gpx=gpxPreview;if(!gpx)return;$('gpx-dialog').close();gpxPreview=null;
- openForm();$('distance').value=gpx.distance.toFixed(2);
+ navigate('log',{fromMenu:true});openForm();$('distance').value=gpx.distance.toFixed(2);
  if(gpx.timed>=2&&gpx.last>gpx.first&&gpx.untimed===0){
   setTimestamp('depart',GraceLog.danishLocalTime(gpx.first));setTimestamp('arrive',GraceLog.danishLocalTime(gpx.last));
  }else{setTimestamp('depart','');setTimestamp('arrive','');}

@@ -2461,7 +2461,7 @@ body:has(dialog[open]) #view-help .settings-save-bar{visibility:hidden}
  @container logbook (max-width:420px){
   #view-log .log-trip-panel .filters{grid-template-columns:minmax(0,1fr)}
   #view-log .log-trip-top .buttons{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));width:100%;gap:var(--space-2)}
-  #view-log .log-trip-top .buttons #add-btn{grid-column:1/-1}
+  #view-log .log-trip-top .buttons #save-status{grid-column:1/-1}
   #view-log .trips .log-cell-actions .tr-actions{grid-template-columns:repeat(2,minmax(0,1fr))}
   #view-log .trips .log-card-details{grid-column:1/-1}
  }
@@ -3573,3 +3573,10 @@ details.start-weather-clear[open]>summary::after{transform:rotate(225deg);margin
 .wind-graph-interpretation h4,.wind-graph-interpretation p{margin:0}
 .wind-interpretation-list{margin:0;padding-inline-start:1.15em;display:grid;gap:var(--space-2);line-height:1.45;overflow-wrap:break-word}
 .wind-interpretation-list li strong{font-weight:650}
+
+/* Wind reference first; optional details retain the original distribution. */
+.start-verdict-difference{font-variant-numeric:tabular-nums}
+.start-verdict-details{min-width:0;border-top:1px solid var(--line);padding-top:4px}
+.start-verdict-details summary{cursor:pointer;color:var(--deep);min-height:44px;display:list-item;padding-block:10px;font-size:.88rem}
+.start-verdict-detail-body{display:grid;gap:8px;min-width:0}
+.start-verdict-detail-body p{margin:0}
