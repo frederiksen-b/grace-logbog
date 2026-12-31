@@ -28,10 +28,13 @@ Grace Companion er en statisk webapp (HTML, CSS og JavaScript). GitHub Pages lev
 | Kør regressionstests lokalt (Node.js 24) | `node grace-regression-tests.cjs` |
 | Kør også browsertests (kræver Chromium) | `GRACE_BROWSER_TEST=1 node grace-regression-tests.cjs` |
 | Kontrollér versions- og kildekodetal uden ændringer | `node grace-regression-tests.cjs --check-source-counts` |
+| Hurtig syntaks- og ændringskontrol | `node tools/check-code.cjs` |
+| Forbered udviklingsstatistik ved ny version (fuld Git-klon) | `node tools/development-count.cjs --prepare origin/main` |
+| Kontrollér statistik mod Git-historik efter merge | `node tools/development-count.cjs --check` |
 
 Åbn den lokale testapp på `http://localhost:8000`. Brug en separat browserprofil og fiktive testdata; log ikke ind på den rigtige synkroniseringskonto under udvikling.
 
-Regressionstesten i rodmappen er fortsat det fælles startpunkt. De specialiserede tests ligger i `tests/`, og lokale udviklingsværktøjer ligger i `tools/`. Appens publicerede filer er fortsat i rodmappen.
+Regressionstesten i rodmappen er fortsat det fælles startpunkt. De specialiserede tests ligger i `tests/`, og lokale udviklingsværktøjer ligger i `tools/`. Appens publicerede filer er fortsat i rodmappen. Kildeopgørelsen adskiller appkode og tests og omfatter ikke værktøjerne under `tools/`.
 
 Læs [arkitektur og filoversigt](docs/arkitektur.md) for at finde den relevante kode uden at gennemgå hele appen. Se [AGENTS.md](AGENTS.md) for de aftalte krav til test, udgivelse og gendannelse.
 
@@ -44,5 +47,7 @@ Lokal lagring og offlinefunktioner er centrale. Firebase-synkronisering kræver 
 ## Udgivelse
 
 Ændringer samles på en arbejdsgren. Den komplette testpakke skal bestå, før appen udgives fra `main`. Ved funktionelle udgivelser kontrolleres appversion, cache, ZIP-eksport og den publicerede version. Tidligere [gendannelsesgrene](https://github.com/frederiksen-b/grace-logbog/branches) bevares.
+
+Ved en funktionel version opdateres først `release.json` og appens versions- og cacheangivelser. Generér derefter udviklingsstatistikken fra den offentliggjorte hovedgrens fulde historik med kommandoen ovenfor; den forudsætter én merge til main samme dato (dansk tid). Kør den samlede lokale regressionstest. CI kontrollerer den gemte statistik på den faktiske første-forælder-historik uden ekstra job eller klientkald. En dokumentationsændring uden versionsskift beholder statistikken for seneste appudgivelse.
 
 En appopdatering må ikke overskrive private logbogsdata. Gendannelse af appens kode og gendannelse af brugerdata er to forskellige handlinger.

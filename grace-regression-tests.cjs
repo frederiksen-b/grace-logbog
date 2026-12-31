@@ -20,7 +20,7 @@ function countSources(dir){
  const counts={html:0,app:0,storage:0,tests:0,geo:0};
  function visit(folder){
   for(const entry of fs.readdirSync(folder,{withFileTypes:true})){
-   if(entry.name.startsWith('.')||['node_modules','coverage','dist','build'].includes(entry.name))continue;
+   if(entry.name.startsWith('.')||['node_modules','coverage','dist','build'].includes(entry.name)||folder===dir&&entry.name==='tools')continue;
    const file=path.join(folder,entry.name);
    if(entry.isDirectory())visit(file);
    else if(entry.isFile()){const category=countCategory(entry.name);if(category)counts[category]+=countLines(fs.readFileSync(file,'utf8'));}
@@ -58,6 +58,7 @@ function testSourceCounting(){
   fs.writeFileSync(path.join(dir,'trip-sync.mjs'),'a\nb\n');
   fs.mkdirSync(path.join(dir,'features'));fs.writeFileSync(path.join(dir,'features','new.js'),'// new\n');
   fs.mkdirSync(path.join(dir,'node_modules'));fs.writeFileSync(path.join(dir,'node_modules','ignored.js'),'// ignored\n');
+  fs.mkdirSync(path.join(dir,'tools'));fs.writeFileSync(path.join(dir,'tools','development.cjs'),'// development tooling is not app or test source\n');
   assert.throws(()=>prepareSourceCounts(dir),/source counts are stale/);
   assert.equal(fs.readFileSync(path.join(dir,'index.html'),'utf8'),stale,'Verification must not write');
   assert.deepEqual(prepareSourceCounts(dir,{write:true}),{version:'1.2.3',total:4,html:1,app:1,storage:2,tests:0,geo:0});
@@ -75,6 +76,11 @@ if(!process.argv.includes('--clock')){
  const counts=prepareSourceCounts(__dirname,{write});
  console.log('PASS source counts for '+counts.version+': '+JSON.stringify(counts));
  if(process.argv.includes('--check-source-counts')||process.argv.includes('--update-source-counts'))process.exit(0);
+ // Use the existing test run, not a separate CI job or extra dependency.
+ execFileSync(process.execPath,[path.join(__dirname,'tools','check-code.cjs')],{stdio:'inherit'});
+ execFileSync(process.execPath,[path.join(__dirname,'tools','development-count.cjs'),'--test'],{stdio:'inherit'});
+ execFileSync(process.execPath,[path.join(__dirname,'tools','development-count.cjs'),process.env.GITHUB_ACTIONS==='true'?'--check':'--check-snapshot'],{stdio:'inherit'});
+
 }
 const root=__dirname,h=fs.readFileSync(path.join(root,'index.html'),'utf8'),read=name=>fs.readFileSync(path.join(root,name),'utf8'),core=read('grace-core.js'),app=read('grace-app.js');
 const block=(a,b)=>{const start=app.indexOf(a),end=app.indexOf(b,start);assert.ok(start>=0&&end>start,a);return app.slice(start,end);};
