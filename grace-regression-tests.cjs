@@ -499,6 +499,55 @@ if(process.argv.includes('--clock')){
  console.log('PASS GPX segment distance, time coverage and coordinate validation');
  const insightContext={};vm.createContext(insightContext);vm.runInContext(read('grace-insights.js'),insightContext);
  const insight=insightContext.GraceInsights;
+ // Baseline for extracted, side-effect-free voyage statistics. These fixtures
+ // use the actual GraceLog reading functions and never load private data.
+ const sampleSpeeds=[
+  {id:'none',depart:'2026-03-01T10:00'},
+  {id:'a',depart:'2026-03-02T10:00',speedObservations:[{knots:6.6},{knots:4}]},
+  {id:'b',depart:'2026-03-03T10:00',speedObservations:[{knots:6.6}]},
+  {id:'zero',depart:'2026-03-04T10:00',speedObservations:[{knots:0}]}
+ ];
+ const speedSnapshot=JSON.stringify(sampleSpeeds);
+ assert.equal(insight.tripAverageSpeed({distance:10,underway:4}),2.5);
+ assert.equal(insight.tripAverageSpeed({distance:0,underway:1}),0);
+ assert.equal(insight.tripAverageSpeed({distance:10,underway:0}),null);
+ assert.equal(insight.tripAverageSpeed({underway:2}),null);
+ assert.equal(insight.tripAverageSpeed(null),null);
+ assert.equal(insight.fastestLoggedSpeed([],G.topBoatSpeed),null);
+ assert.equal(insight.fastestLoggedSpeed(sampleSpeeds,G.topBoatSpeed),6.6);
+ assert.equal(insight.fastestLoggedSpeed([sampleSpeeds[0]],G.topBoatSpeed),null);
+ assert.equal(insight.fastestLoggedSpeed([sampleSpeeds[3]],G.topBoatSpeed),0);
+ const orderedSpeeds=insight.annualSpeedRows(sampleSpeeds,G.topBoatSpeed);
+ assert.deepEqual(Array.from(orderedSpeeds,r=>r.trip.id),['b','a','zero']);
+ assert.ok(Math.abs(insight.annualSpeedMean(orderedSpeeds)-4.4)<1e-10);
+ assert.equal(insight.annualSpeedMean([]),null);
+ assert.equal(JSON.stringify(sampleSpeeds),speedSnapshot);
+ const history=(stationName,peak)=>({stationName,depart:'2026-01-03T11:00',arrive:'2026-01-03T12:00',points:[{from:'2026-01-03T10:00:00Z',to:'2026-01-03T11:00:00Z',peak}]});
+ const windRows=[{trip:{windHistory:history('Teststation',7)}},{trip:{windHistory:history('Teststation',9)}},{trip:{windHistory:history('Anden station',6)}},{trip:{}}];
+ const windStats=insight.annualSpeedWind(windRows,G.windHistoryMax);
+ assert.equal(windStats.value,9);assert.equal(windStats.count,3);assert.deepEqual(Array.from(windStats.stations),['Teststation','Anden station']);
+ assert.equal(insight.annualSpeedWind([],G.windHistoryMax).value,null);
+ const syntheticTrips=[
+  {id:'old',depart:'2025-12-29T10:00',arrive:'2025-12-29T12:00',fuelAdded:5,fuelFillTiming:'after',fuelCapacity:100},
+  {id:'a',depart:'2026-03-01T10:00',arrive:'2026-03-01T16:00',fuelAdded:20,fuelFillTiming:'before',fuelCapacity:100},
+  {id:'b',depart:'2026-12-31T23:00',arrive:'2027-01-01T04:00',fuelAdded:30,fuelFillTiming:'after',fuelCapacity:110},
+  {id:'active-after',depart:'2026-12-30T12:00',arrive:null,fuelAdded:40,fuelFillTiming:'after',fuelCapacity:105},
+  {id:'active-before',depart:'2026-12-30T13:00',arrive:null,fuelAdded:10,fuelFillTiming:'before',fuelCapacity:108}
+ ];
+ const syntheticRefuels=[{at:'2026-06-01T10:00',litres:7,capacity:103}];
+ const fuelSnapshot=JSON.stringify([syntheticTrips,syntheticRefuels]),fuelYear=insight.dieselThroughput(syntheticTrips,syntheticRefuels,'2026');
+ assert.equal(fuelYear.litres,37);assert.equal(fuelYear.capacity,110);
+ assert.deepEqual(Array.from(fuelYear.fills,r=>r.trip?.id??'standalone'),['active-before','standalone','a']);
+ assert.equal(insight.dieselThroughput(syntheticTrips,syntheticRefuels,'2027').litres,30);
+ assert.equal(insight.dieselThroughput(syntheticTrips,syntheticRefuels,'2025').litres,5);
+ assert.equal(insight.dieselThroughput(syntheticTrips,syntheticRefuels,'').litres,72);
+ assert.equal(insight.dieselThroughput([],[],'').litres,0);
+ assert.equal(insight.dieselThroughput([],[],'').capacity,null);
+ assert.equal(JSON.stringify([syntheticTrips,syntheticRefuels]),fuelSnapshot);
+ assert.equal(insight.monthAxisScales([]).distanceMax,4);assert.equal(insight.monthAxisScales([]).countMax,4);
+ const extractedAxis=insight.monthAxisScales([{distance:123,count:7},{distance:53,count:4}]);
+ assert.equal(extractedAxis.distanceStep,50);assert.equal(extractedAxis.distanceMax,200);assert.equal(extractedAxis.countStep,2);assert.equal(extractedAxis.countMax,8);
+ console.log('PASS pure voyage statistics: actual GraceLog observations, ties, missing values, zero speed, mean, wind, month scales, cross-year fuel, and immutable input');
  const breakdown=insight.breakdown([{station:'A',wind:2},{station:'A',wind:-2},{station:'A',wind:null},{station:'B',wind:1}],'station','wind');
  assert.equal(breakdown[0].mae,2);assert.equal(breakdown[0].bias,0);assert.equal(breakdown[0].available,3);assert.equal(breakdown[0].count,2);
  const forecastRows=[{tripId:'a',station:'A',source:'archive',band:'0–6',force:'0–3',direction:'N',wind:2,gust:null},{tripId:'b',station:'B',source:'archive',band:'6–12',force:'0–3',direction:'N',wind:-2,gust:null}];

@@ -61,5 +61,35 @@
   const valid=rows.filter(r=>Number.isFinite(r[key])),count=valid.length;
   return {count,mae:count?valid.reduce((sum,r)=>sum+Math.abs(r[key]),0)/count:null,bias:count?valid.reduce((sum,r)=>sum+r[key],0)/count:null,over:valid.filter(r=>r[key]>1e-9).length,under:valid.filter(r=>r[key]<-1e-9).length,equal:valid.filter(r=>Math.abs(r[key])<=1e-9).length,max:valid.reduce((best,r)=>!best||Math.abs(r[key])>Math.abs(best[key])?r:best,null)};
  }
- root.GraceInsights={forecastRows,breakdown,forecastChoices,forecastAssessment,timedWindSpeedPairs,compass,hourlyErrors,errorSummary};
+ // Pure voyage statistics: the caller supplies the existing GraceLog readings.
+ function fastestLoggedSpeed(list,topBoatSpeed){return list.reduce((top,trip)=>{
+  const speed=topBoatSpeed(trip);
+  return Number.isFinite(speed)&&(top===null||speed>top)?speed:top;
+ },null);}
+ function tripAverageSpeed(e){return Number.isFinite(e?.distance)&&e.underway>0?e.distance/e.underway:null;}
+ function dieselThroughput(trips,standalone,year){
+  const fills=trips.filter(e=>e.fuelAdded>0&&(e.fuelFillTiming==='before'||e.arrive)).map(e=>({
+   at:e.fuelFillTiming==='before'?e.depart:e.arrive,litres:e.fuelAdded,trip:e
+  })).concat(standalone);
+  const capacities=trips.filter(e=>e.fuelCapacity>0).map(e=>({at:e.depart,capacity:e.fuelCapacity})).concat(standalone)
+   .filter(e=>!year||e.at.slice(0,4)<=year).sort((a,b)=>a.at.localeCompare(b.at));
+  const inPeriod=fills.filter(e=>!year||e.at.slice(0,4)===year).sort((a,b)=>b.at.localeCompare(a.at));
+  return {litres:inPeriod.reduce((total,row)=>total+row.litres,0),fills:inPeriod,capacity:capacities.at(-1)?.capacity??null};
+ }
+ function monthAxisScales(values){
+  const maxDistance=Math.max(0,...values.map(v=>v.distance)),maxCount=Math.max(0,...values.map(v=>v.count));
+  // Four common grid intervals; whole-number counts on the independent right axis.
+  const target=Math.max(1,maxDistance/4),power=10**Math.floor(Math.log10(target));
+  const distanceStep=Math.max(1,Math.ceil([1,1.5,2,2.5,3,5,10].find(n=>n*power>=target)*power)),countStep=Math.max(1,Math.ceil(maxCount/4));
+  return {distanceStep,countStep,distanceMax:distanceStep*4,countMax:countStep*4};
+ }
+ function annualSpeedRows(list,topBoatSpeed){
+  return list.map(trip=>({trip,speed:topBoatSpeed(trip)})).filter(row=>Number.isFinite(row.speed)).sort((a,b)=>b.speed-a.speed||b.trip.depart.localeCompare(a.trip.depart));
+ }
+ function annualSpeedWind(rows,windHistoryMax){
+  const paired=rows.map(({trip})=>({trip,value:windHistoryMax(trip.windHistory,'peak')})).filter(r=>Number.isFinite(r.value));
+  return {value:paired.length?Math.max(...paired.map(r=>r.value)):null,count:paired.length,stations:[...new Set(paired.map(r=>r.trip.windHistory?.stationName||'Ukendt målestation'))]};
+ }
+ function annualSpeedMean(rows){return rows.length?rows.reduce((sum,row)=>sum+row.speed,0)/rows.length:null;}
+ root.GraceInsights={forecastRows,breakdown,forecastChoices,forecastAssessment,timedWindSpeedPairs,compass,hourlyErrors,errorSummary,fastestLoggedSpeed,tripAverageSpeed,dieselThroughput,monthAxisScales,annualSpeedRows,annualSpeedWind,annualSpeedMean};
 })(globalThis);

@@ -39,7 +39,7 @@ jobs:
               success)
                 echo '**Resultat: Alle automatiske tests bestået.**'
                 echo
-                echo 'Kontrollen omfatter beregninger, datalagring, synkronisering, offline-funktioner og automatiske browsertests, herunder 273 sidevisninger og 336 pop-up-visninger på syv skærmstørrelser i alle tre visningstilstande.'
+                echo 'Kontrollen omfatter beregninger, datalagring, synkronisering, offline-funktioner og automatiske browsertests, herunder 624 sidevisninger og 816 pop-up-visninger på 16 skærmstørrelser i alle tre visningstilstande samt 96 særskilte kontroller af vindgrafens valgfelter på dansk og engelsk.'
                 ;;
               failure)
                 echo '**Resultat: Testfejl – må ikke udgives.**'

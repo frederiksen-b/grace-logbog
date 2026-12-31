@@ -3445,19 +3445,36 @@ main summary,dialog summary{align-content:center}
 .cockpit-series-key-item{display:inline-flex;align-items:center;gap:6px;min-width:0;max-width:100%;overflow-wrap:anywhere}
 .trim-dmi-select{margin:8px 0;padding:8px}.trim-dmi-select .field{margin:8px 0}.trim-dmi-select .small{margin:6px 0}.trim-dmi-select #trim-dmi-fetch{min-height:44px}.trim-dmi-select #trim-dmi-status:empty{display:none}.trim-dmi-select #trim-dmi-status:not(:empty){border-left:3px solid var(--kpi-measured);padding-left:8px}
 
-/* Separate the wind proposal controls from bar labels and keep touch targets at 44px. */
-.wind-proposal-rail{grid-row:3;grid-column:2;display:grid;grid-template-columns:repeat(var(--wind-bins),minmax(0,1fr));gap:3px;min-width:0}
+/* Keep the proposal controls aligned with the actual bins. On touch layouts
+   the two native selectors stay outside the horizontally scrolling plot. */
+.start-wind-distribution.annual-historic-wind{overflow:visible}
+.wind-proposal-plot-scroll{min-width:0;max-width:100%;overflow-x:auto;overflow-y:hidden;padding:4px 6px 6px 0;overscroll-behavior-inline:contain}
+.has-wind-proposal{min-width:calc(var(--wind-proposal-min-width) + 2em + 5px)}
 .has-wind-proposal .start-wind-marker-band{display:none}
+.wind-proposal-rail{grid-row:3;grid-column:2;display:grid;grid-template-columns:repeat(var(--wind-bins),minmax(0,1fr));gap:3px;min-width:0}
 .wind-proposal-group{display:flex;align-items:center;gap:2px;min-width:0}
 .wind-proposal-check,.wind-proposal-empty{flex:1 1 0;min-width:0;height:44px}
-.wind-proposal-check{border:0;border-radius:5px;background:transparent;font:inherit;font-weight:bold;font-size:1.05rem;color:var(--muted);cursor:pointer}
-.wind-proposal-check::first-letter{color:inherit}
-.wind-proposal-check[aria-pressed=false]{opacity:.52}
-.wind-proposal-check[aria-pressed=true]{background:var(--bg);color:var(--kpi-measured);outline:1px solid currentColor;outline-offset:-2px}
-.wind-proposal-check.forecast[aria-pressed=true]{color:var(--kpi-forecast)}
-.wind-proposal-check[aria-pressed=false]:hover{opacity:1}.wind-proposal-check:focus-visible{outline:2px solid var(--ink)}
+.wind-proposal-check{display:grid;place-items:center;border:0;border-radius:5px;padding:0;background:transparent;--proposal-color:var(--kpi-measured);color:var(--proposal-color);cursor:pointer}
+.wind-proposal-check.forecast{--proposal-color:var(--kpi-forecast)}
+.wind-proposal-mark{display:grid;place-items:center;width:20px;height:20px;border:1px solid currentColor;border-radius:4px;font-size:.95rem;font-weight:700;line-height:1}
+.wind-proposal-check[aria-pressed=false] .wind-proposal-mark{color:var(--muted);font-size:0}
+.wind-proposal-check[aria-pressed=true] .wind-proposal-mark{background:var(--proposal-color);border-color:var(--proposal-color);color:var(--white)}
+.wind-proposal-check:focus-visible{outline:2px solid currentColor;outline-offset:-2px}
 .start-wind-bin[data-proposed-limit]{box-shadow:inset 0 0 0 2px var(--ink)}
-.wind-limit-transfer{background:transparent;border:0;padding:0}.wind-limit-transfer>.small{flex:1 0 100%}.wind-limit-selection{display:flex;gap:12px;flex-wrap:wrap;font-weight:600}.wind-choice-measured{color:var(--kpi-measured)}.wind-choice-forecast{color:var(--kpi-forecast)}
+.wind-limit-transfer{background:transparent;border:0;padding:0}.wind-limit-transfer>.small{flex:1 0 100%}
+.wind-limit-selection{display:flex;gap:12px;flex-wrap:wrap;font-weight:600}
+.wind-choice-measured{color:var(--kpi-measured)}.wind-choice-forecast{color:var(--kpi-forecast)}
+.wind-proposal-mobile{display:none}
+@media(max-width:1180px),(pointer:coarse){
+ .has-wind-proposal{min-width:calc(var(--wind-min-plot-width,0px) + 2em + 5px)}
+ .wind-proposal-rail,.wind-proposal-desktop-help,.wind-limit-selection{display:none}
+ .wind-proposal-mobile{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;flex:1 0 100%;min-width:0}
+ .wind-proposal-mobile .stage3-period-picker{display:grid;margin:0;min-width:0;font-weight:600}
+ .wind-proposal-mobile select{width:100%;max-width:100%;min-height:44px}
+ .annual-historic-wind .stage8-wind-picker{max-width:100%;min-width:0}
+ .annual-historic-wind .stage8-wind-picker select{max-width:100%;min-width:0;width:100%}
+}
+@media(max-width:480px){.wind-proposal-mobile{grid-template-columns:minmax(0,1fr)}}
 .historic-wind-hover{position:fixed;inset:auto;margin:0;max-width:min(500px,calc(100vw - 16px));width:max-content;max-height:min(48vh,320px);overflow:auto;background:var(--white);color:var(--ink);border:1px solid var(--line);box-shadow:0 6px 20px #0002;border-radius:9px;padding:12px;overscroll-behavior:contain}
 .historic-wind-hover .annual-trip-link{min-height:44px;border-top:1px solid var(--line)}
 .trip-edit-readonly{background:var(--bg);border:1px solid var(--line);border-radius:var(--radius);padding:8px 12px;margin-bottom:12px}

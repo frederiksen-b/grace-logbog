@@ -17,7 +17,7 @@ Udviklingsfiler er samlet i `tests/` og `tools/`. Appens publicerede filstier er
 | --- | --- |
 | Sider, dialoger og navigation | `index.html`, `grace-app.js`, `grace-ux.js` |
 | Design, mobilvisning og temaer | `grace.css`, `grace-preferences.js` |
-| Logbog og fælles beregninger | `grace-core.js`, `grace-app.js` |
+| Logbog og fælles beregninger | `grace-core.js`, `grace-insights.js`, `grace-app.js` |
 | DMI, vejr og analyse | `grace-dmi.js`, `grace-insights.js`, `grace-app.js` |
 | Service og vedligeholdelse | `grace-maintenance.js`, `grace-app.js` |
 | Sejlerkalender, ruter og havne | `grace-calendar.js`, `grace-ports.js`, `grace-map-data.js`, `grace-gpx.js` |
@@ -31,7 +31,11 @@ Udviklingsfiler er samlet i `tests/` og `tools/`. Appens publicerede filstier er
 | Automatiske kontroller | `.github/workflows/grace-quality.yml` |
 | Versions- og kildekodetal | `release.json`, `index.html`, `grace-regression-tests.cjs` (kontrol), `sw.js` (cache) |
 
+Fra etape 3 er syv rene beregninger for fart, diesel, årsstatistik og skalering samlet i det eksisterende `GraceInsights`-modul. Visningskoden i `grace-app.js` kalder dem gennem uændrede lokale funktionsnavne. Beregninger af fart og DMI-maksima bruger de eksisterende funktioner i `GraceLog` som eksplicitte afhængigheder; ingen ny global tilstand, nettrafik eller filopslag. Regressionstesten dækker bl.a. manglende fart og vind, nulværdier, sortering, årsskifte, tankkapacitet og uændrede input.
+
 Når et område ændres, find også dets nærmeste kald, datagrænser og eksisterende tests. Tabellen beskriver indgangspunkter, ikke en udtømmende afhængighedsgraf.
+
+Den responsive kontrol dækker 16 skærmstørrelser, herunder stående og liggende iPhone/iPad samt PC, i normal-, kontrast- og natvisning. Vindgrafens valg af alarmforslag kontrolleres også særskilt på dansk og engelsk: flueben på PC, native valgfelter på touchskærme, fremhævelse af den valgte søjle og uændret automatisk valg af maksimum.
 
 ## Beskyttede grænser
 
