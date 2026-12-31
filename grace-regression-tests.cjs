@@ -312,6 +312,28 @@ if(process.argv.includes('--clock')){
  assert.deepEqual(ranking('max-signed'),['c:5','a:-4','b:2']);
  assert.deepEqual(Array.from(rankFixture,r=>r.trip.id),['a','b','c','missing']);
  console.log('PASS only complete hours contribute to forecast statistics');
+ // A summary is based on actual matched hourly points, never endpoint/partial
+ // readings, own observations, or a signed average that cancels large errors.
+ const recapHistory={depart:d,arrive:a,points:points.map((p,i)=>({...p,mean:i===0?90:i===points.length-1?80:6,gust:i===0?95:i===points.length-1?99:11,forecastWind:6,forecastGust:9}))};
+ const recap=G.windGraphInterpretation(recapHistory);
+ assert.equal(recap.total,10);assert.equal(recap.mean.min,6);assert.equal(recap.mean.max,6);
+ assert.equal(recap.mean.close,10);assert.equal(recap.gust.max,11);assert.equal(recap.gust.stronger,10);assert.equal(recap.gust.maxStronger,2);
+ assert.equal(recap.trend,null);
+ const mixed={...recapHistory,points:recapHistory.points.map((p,i)=>({...p,mean:i%2?3:9,gust:i%2?6:14,forecastWind:6,forecastGust:10}))};
+ const mixedRecap=G.windGraphInterpretation(mixed);
+ assert.equal(mixedRecap.mean.stronger,5);assert.equal(mixedRecap.mean.weaker,5);assert.equal(mixedRecap.mean.close,0);
+ assert.equal(mixedRecap.gust.stronger,5);assert.equal(mixedRecap.gust.weaker,5);
+ const sparse={...recapHistory,points:recapHistory.points.map((p,i)=>({...p,mean:i===4?0:null,gust:null,forecastWind:6,forecastGust:null}))};
+ const sparseRecap=G.windGraphInterpretation(sparse);
+ assert.equal(sparseRecap.mean.count,1);assert.equal(sparseRecap.mean.min,0);assert.equal(sparseRecap.mean.weaker,1);assert.equal(sparseRecap.gust.max,null);assert.equal(sparseRecap.trend,null);
+ const falling={...recapHistory,points:recapHistory.points.map((p,i)=>({...p,mean:i>=points.length-3?4:7,forecastWind:7}))};
+ const fall=G.windGraphInterpretation(falling);assert.equal(fall.trend.direction,'falling');assert.equal(fall.trend.moreThanExpected,true);
+ const expectedFall=G.windGraphInterpretation({...falling,points:falling.points.map(p=>({...p,forecastWind:p.mean}))});assert.equal(expectedFall.trend.moreThanExpected,false);
+ const missingEnd=G.windGraphInterpretation({...falling,points:falling.points.slice(0,-2)});assert.equal(missingEnd.trend,null);
+ const forecastOnly=G.windGraphInterpretation({...recapHistory,points:recapHistory.points.map(p=>({...p,mean:null,gust:null}))});assert.equal(forecastOnly.mean.count,0);assert.equal(forecastOnly.mean.forecast,10);assert.equal(forecastOnly.mean.max,null);
+ const short=G.windGraphInterpretation({...recapHistory,arrive:'2026-07-12T08:20'});assert.equal(short.total,0);assert.equal(short.gust.max,null);
+ const tolerance=G.windGraphInterpretation({...recapHistory,points:recapHistory.points.map(p=>({...p,mean:7,forecastWind:6,gust:10.5,forecastGust:9}))});assert.equal(tolerance.mean.close,10);assert.equal(tolerance.gust.close,10);
+ console.log('PASS wind graph interpretation: complete hours, separate metrics, zero/missing values, opposite deviations, trend, coverage and descriptive tolerances');
  const now=Date.parse('2026-07-12T10:00Z'),reading={speed:7.2,stationId:'A',stationName:'Teststation',distanceKm:4,observedAt:new Date(now-60000).toISOString()};
  const future=Array.from({length:8},(_,i)=>({at:now+(i+1)*3600000,wind:i===2?7.1:6}));
  let alert=G.windAlertStatus(reading,future,{},now);assert.equal(alert.measuredExceeded,true);assert.equal(alert.forecastExceeded,true);assert.equal(alert.coverage,8);

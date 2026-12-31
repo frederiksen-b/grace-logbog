@@ -3562,3 +3562,9 @@ details.start-weather-clear[open]>summary::after{transform:rotate(225deg);margin
 #trip-dialog.keyboard-viewport .app-dialog-form{display:block;max-height:none}
 #trip-dialog.keyboard-viewport .modal-body{overflow:visible}
 .cockpit-settings-link{border:0;text-decoration:underline;min-height:44px}
+
+/* Plain-language recap of the completed voyage, below its wind graph. */
+.wind-graph-interpretation{min-width:0;max-width:100%;padding:var(--space-3);border:1px solid var(--line);border-radius:var(--radius);background:var(--bg);color:var(--ink);display:grid;gap:var(--space-2)}
+.wind-graph-interpretation h4,.wind-graph-interpretation p{margin:0}
+.wind-interpretation-list{margin:0;padding-inline-start:1.15em;display:grid;gap:var(--space-2);line-height:1.45;overflow-wrap:break-word}
+.wind-interpretation-list li strong{font-weight:650}
