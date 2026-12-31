@@ -297,6 +297,27 @@ const eventually=async (fn,msg,timeout=20000)=>{
   assert.equal(stored.length,3,'No test interaction may add or remove a voyage');
   for(const trip of seed.entries){const t=stored.find(x=>x.id===trip.id);assert.ok(t&&t.depart===trip.depart&&t.arrive===trip.arrive&&t.from===trip.from&&t.to===trip.to&&!!t.quickActive===!!trip.quickActive,'Original voyage unchanged: '+trip.id);}
   console.log('PASS actual keyboard and touch, modal focus, dense chart alternatives, all English navigation and original voyages');
+  // Offline app navigation must be usable across the same device matrix.
+  // The actual service worker supplies the page and assets with networking disabled.
+  await eventually(()=>evaluate('!!navigator.serviceWorker.controller'),'Service worker ready for offline matrix',30000);
+  const assetCount=JSON.parse(fs.readFileSync(path.join(root,'sw.js'),'utf8').match(/const assets = (\[[^\n]+\])/)[1].replace(/'/g,'"')).length;
+  assert.equal(await evaluate('(async()=>{const key=(await caches.keys()).find(k=>k.startsWith("grace-logbog:"));return (await (await caches.open(key)).keys()).length})()'),assetCount,'Complete worker cache before offline matrix');
+  await call('Network.emulateNetworkConditions',{offline:true,latency:0,downloadThroughput:0,uploadThroughput:0});
+  let offlineViews=0;
+  for(const [width,height,mobile] of screens){
+   await call('Emulation.setDeviceMetricsOverride',{width,height,mobile,deviceScaleFactor:1});
+   await call('Emulation.setTouchEmulationEnabled',{enabled:mobile,maxTouchPoints:mobile?5:1});
+   const query='?offline-audit='+width+'x'+height;
+   await call('Page.navigate',{url:origin+'/'+query});
+   await eventually(()=>evaluate('document.readyState==="complete" && location.search==='+JSON.stringify(query)+' && !navigator.onLine && !!navigator.serviceWorker.controller && typeof GraceLog!=="undefined" && !document.querySelector("#app-shell")?.inert && document.querySelectorAll("#trip-rows>tr").length===3'),'Offline reload at '+width+'x'+height,20000);
+   const failures=await evaluate(`(async()=>{const failures=[];for(const mode of ['normal','contrast','night']){GracePreferences.apply({language:'da',display:mode},{save:false});for(const page of ['log','stats','ports','boat']){document.querySelector('nav [data-view="'+page+'"]').click();await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));const section=document.querySelector('#view-'+page);if(section.hidden||!section.querySelector('h1')?.getClientRects().length||document.documentElement.scrollWidth>document.documentElement.clientWidth+2)failures.push({page,mode,width:document.documentElement.scrollWidth,viewport:document.documentElement.clientWidth});}}return failures;})()`);
+   assert.deepEqual(failures,[],'Offline navigation at '+width+'x'+height);
+   offlineViews+=12;
+   const after=await evaluate(`(async()=>JSON.parse((await GracePrimary.create(indexedDB).read()).raw).entries.map(e=>({id:e.id,from:e.from,to:e.to,depart:e.depart,arrive:e.arrive,quickActive:e.quickActive})))()`);
+   assert.deepEqual(after,stored,'Original voyages preserved after offline navigation '+width+'x'+height);
+  }
+  assert.equal(offlineViews,screens.length*4*3);
+  console.log('PASS '+screens.length+' offline reloads, '+offlineViews+' offline page states and original synthetic voyages preserved');
   assert.equal(issues.length,0,'Whole-app page layout findings');assert.equal(dialogIssues.length,0,'Whole-app dialog layout findings');
   assert.deepEqual(exceptions,[],'Uncaught browser errors');assert.deepEqual(localFailures,[],'Missing local assets');
  }finally{

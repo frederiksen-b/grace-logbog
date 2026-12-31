@@ -64,3 +64,13 @@ Saml en hel etape lokalt før én overførsel og ét ændringsforslag. En nyere 
 | 5 | Kontrollér effektiv test- og udgivelsesproces, sikkerhed og gratis kvoter. Undgå ekstra CI-kørsler, databasekald og nye produktionsafhængigheder. |
 
 Hver senere etape skal godkendes særskilt og følge kravene i AGENTS.md. Opret ikke nye betalingskrævende ressourcer eller ændr Firebase-adgangsregler som led i almindelig kodeoprydning.
+
+### Etape 5 – afsluttende kontrol og ressourcebudget
+
+Den eksisterende testkørsel har nu også 16 faktiske offline-genindlæsninger med Chromium. Logbog, årsoversigt, havne og båd/vedligeholdelse åbnes i tre visningstilstande pr. skærmstørrelse (192 tilstande). Ingen private data anvendes; de tre oprindelige fiktive sejladser skal forblive uændrede efter hver genindlæsning. Browsermotoren er Chromium, ikke fysisk iPhone/iPad eller Safari.
+
+Appens 46 offline-ressourcer fylder ved etape 5 samlet ca. 5,6 MiB (ukomprimeret summering af filstørrelser). Et lokalt projektbudget på 20 MiB kontrolleres automatisk sammen med offline-/ZIP-manifestet og almindelige forbudte eksport- og nøglefilnavne. Filnavnekontrollen er ikke en erstatning for manuel kontrol af indhold eller adgangskontrol.
+
+* Offentlig kode: GitHub Pages og standard GitHub-hostede Actions-runners for offentlige repositories. [GitHub Pages-grænser](https://docs.github.com/en/pages/getting-started-with-github-pages/github-pages-limits) og [Actions-afregning](https://docs.github.com/en/billing/managing-billing-for-your-products/managing-billing-for-github-actions/about-billing-for-github-actions). Fortsat ét samlet testjob pr. ændringsforslag, merge og manuel kontrol, ingen ekstra jobs eller produktionsafhængigheder.
+* Firebase: [Cloud Firestore-kvoter](https://firebase.google.com/docs/firestore/quotas) angiver 1 GiB lagring, 50.000 læsninger, 20.000 skrivninger og 20.000 sletninger pr. dag samt 10 GiB udgående trafik pr. måned på den gratis kvote. Kvoterne er ikke en garanti for faktisk forbrug. Backup/PITR i Firestore har særskilte betalingskrav; Grace bruger fortsat egne lokale kopier/eksport. Ingen ændring af eksisterende synkronisering, adgangsregler, betalingsplan eller netkald.
+* Brug en separat testprofil og syntetiske data. Ved ændringer af lager eller synkronisering, kontrollér beregninger, offline- og gendannelsestests, samt at antallet af læsninger/skrivninger ikke øges unødigt. Hvis fremtidigt faktisk forbrug nærmer sig en kvote, vurder det særskilt inden ændringer.

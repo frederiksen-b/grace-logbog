@@ -51,3 +51,5 @@ Lokal lagring og offlinefunktioner er centrale. Firebase-synkronisering kræver 
 Ved en funktionel version opdateres først `release.json` og appens versions- og cacheangivelser. Generér derefter udviklingsstatistikken fra den offentliggjorte hovedgrens fulde historik med kommandoen ovenfor; den forudsætter én merge til main samme dato (dansk tid). Kør den samlede lokale regressionstest. CI kontrollerer den gemte statistik på den faktiske første-forælder-historik uden ekstra job eller klientkald. En dokumentationsændring uden versionsskift beholder statistikken for seneste appudgivelse.
 
 En appopdatering må ikke overskrive private logbogsdata. Gendannelse af appens kode og gendannelse af brugerdata er to forskellige handlinger.
+
+Etape 5: Den samlede test omfatter også offline-genindlæsning ved 16 enhedsstørrelser og 192 offline-sidevisninger i tre visningsmåder. Projektets eget offline-budget er 20 MiB, kontrolleret i samme testjob; der er ikke tilføjet nye betalte tjenester. Se [ressourcebudget og kvoter](docs/arkitektur.md#etape-5--afsluttende-kontrol-og-ressourcebudget).
