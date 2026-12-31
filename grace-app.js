@@ -2270,8 +2270,11 @@ function manualMarineChecks(){
  for(const node of details.querySelectorAll('[id]'))node.removeAttribute('id');
  manual.append(details);return manual;
 }
+let startClearWeatherOpen=false;
 function renderStartWindAlert(){
- const host=$('start-wind-alert'),keepOpen=host.querySelector('details.alarm-missing-panel')?.open??false,manualOpen=host.querySelector('.start-weather-manual details')?.open??false;host.replaceChildren();delete host.dataset.warningSignature;
+ const host=$('start-wind-alert'),keepOpen=host.querySelector('details.alarm-missing-panel')?.open??false,manualOpen=host.querySelector('.start-weather-manual details')?.open??false,previousClear=host.querySelector('details.start-weather-clear');
+ if(!host.hidden&&previousClear)startClearWeatherOpen=previousClear.open;
+ host.replaceChildren();delete host.dataset.warningSignature;
  if(quickPhase!=='start'||!$('trip-dialog').open){host.hidden=true;return;}
  const lightningExplain=' Automatisk lynopslag ved din GPS-position nær afgangshavnen, ellers havnens koordinater. Registrerede lyn viser ikke tordenvejrets bevægelsesretning eller garanterer fravær af fare.';
  const lightning={source:'DMI-måling · registrerede lyn',sourceEn:'DMI observation · recorded lightning',value:(Date.now()-startSafetyAt>1800000&&startSafetyAt?'Tidligere opslag er forældet. ':'')+$('start-lightning').textContent+lightningExplain,limit:'20 sm · seneste 30 min',limitEn:'20 nm · last 30 min',status:Date.now()-startSafetyAt>1800000?'unknown':startLightningStatus,kind:'lightning',key:'lightning'};
@@ -2288,7 +2291,17 @@ function renderStartWindAlert(){
   host.append(setAlarmText(el('strong','start-wind-alert-heading'),alarmRows.length+' '+(alarmRows.length===1?'aktiv alarm':'aktive alarmer')+' · '+da,alarmRows.length+' '+(alarmRows.length===1?'active alert':'active alerts')+' · '+en));
   host.append(startWindAlertTable(alarmRows));host.dataset.warningSignature=JSON.stringify(startAlarmLines(checks));
  }
- if(clearRows.length){const green=el('div','start-weather-clear');green.append(bilingualElement('strong','','Vejrdata inden for dine grænser','Weather data within your limits'),startWindAlertTable(clearRows));host.append(green);}
+ if(clearRows.length){
+  const allClear=clearRows.length===checks.length+1;
+  const green=el(allClear?'details':'div','start-weather-clear');
+  if(allClear){
+   green.open=startClearWeatherOpen;
+   const count=clearRows.length;
+   green.append(bilingualElement('summary','',count+' af '+count+' vejrkontroller inden for dine grænser',count+' of '+count+' weather checks within your limits'));
+   const content=el('div','start-weather-clear-content');content.append(startWindAlertTable(clearRows));green.append(content);
+  }else green.append(bilingualElement('strong','','Vejrdata inden for dine grænser','Weather data within your limits'),startWindAlertTable(clearRows));
+  host.append(green);
+ }
  if(missingRows.length){
   const unavailable=el('details','alarm-missing-panel');unavailable.open=keepOpen;
   unavailable.append(setAlarmText(el('summary'),missingRows.length+' med manglende vejrdata',missingRows.length+' with missing weather data'),startWindAlertTable(missingRows));
@@ -4006,7 +4019,7 @@ function updateFuelCalc(){
 }
 function setQuickMode(phase,e=null){
  stopDepartureForecast();forecastState.key='';forecastState.loadedAt=0;forecastState.snapshot=null;$('start-about-forecast').hidden=true;$('start-about-forecast').open=false;$('departure-forecast').hidden=phase!=='start';$('start-safety').hidden=true;$('departure-forecast').open=phase==='start';$('departure-forecast-detail').open=phase==='start'&&(Math.min(window.innerWidth,window.innerHeight)>=600||window.matchMedia('(min-width: 760px) and (hover: hover) and (pointer: fine)').matches);
- startSafetyGen++;startSafetyAt=0;startLightningStatus='unknown';$('start-lightning').textContent='Afventer søgning efter registrerede lyn.';
+ startSafetyGen++;startSafetyAt=0;startLightningStatus='unknown';startClearWeatherOpen=false;$('start-lightning').textContent='Afventer søgning efter registrerede lyn.';
  $('start-storm-alert').hidden=true;$('start-visibility-alert').hidden=true;$('start-observed-lightning-alert').hidden=true;$('start-wind-alert').hidden=true;delete $('start-wind-alert').dataset.warningSignature;$('start-wind-history').hidden=true;$('start-forecast-wind').hidden=true;
  const grid=form.querySelector('.route-entry-grid'),arrival=grid.querySelector('.route-arrival');
  if(phase==='finish')grid.prepend(arrival);else grid.insertBefore(arrival,grid.querySelector('.route-destination'));
