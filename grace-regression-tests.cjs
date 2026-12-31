@@ -104,7 +104,7 @@ if(process.argv.includes('--clock')){
  assert.equal(ux.forecastFreshness({...forecast,rows:[{at:now-1}]},null,now,()=>0).expired,true);
  assert.equal(ux.forecastFreshness(null,null,now,()=>0).age,null);
  const compare=(lower,similar,higher,coverage=8)=>ux.historicWindMessage({peak:6,total:lower+similar+higher,lower,similar,higher,coverage})[0];
- assert.match(compare(0,0,3),/Roligere.*alle/);
+ assert.match(compare(0,0,3),/Lavere.*alle/);
  assert.match(compare(3,0,0),/Kraftigere.*alle/);
  assert.match(compare(2,0,1),/Kraftigere.*de fleste/);
  assert.match(compare(0,3,0),/inden for spændet/);
@@ -484,6 +484,11 @@ if(process.argv.includes('--clock')){
  assert.deepEqual(histogram.history,[{id:'voyage-a',value:4},{id:'voyage-b',value:4.7}]);
  assert.deepEqual(histogram.historicalForecasts,[{id:'voyage-a',value:4},{id:'voyage-b',value:4}]);
  assert.deepEqual([histogram.lower,histogram.similar,histogram.higher,histogram.total],[1,0,1,2]);
+  const hours=Array.from({length:8},(_,i)=>({at:(i+1)*3600000,wind:4.5}));
+ histogramContext.hours=hours;
+ assert.equal(vm.runInContext('historicWindComparison(hours,samples).coverage',histogramContext),8);
+ assert.equal(vm.runInContext('historicWindComparison([...hours.slice(0,7),hours[6]],samples).coverage',histogramContext),7);
+ assert.equal(vm.runInContext('historicWindComparison([...hours.slice(0,7),{at:10*3600000,wind:4}],samples).coverage',histogramContext),7);
  histogramContext.records=histogram.history;
  assert.deepEqual(JSON.parse(vm.runInContext('JSON.stringify(historicWindBins(records,6,1)[4])',histogramContext)),histogram.history);
  console.log('PASS historic wind bins use actual highest 10-minute means with peak-specific coverage, matching eligible voyage IDs, values and counts');

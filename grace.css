@@ -35,17 +35,12 @@ dialog{border:none;border-radius:var(--dialog-radius);padding:0;width:min(760px,
 .app-dialog-form{flex:1 1 auto;max-height:inherit}
 .app-dialog .modal-head,.app-dialog .modal-foot{flex:0 0 auto}
 .app-dialog .modal-body{flex:1 1 auto;min-height:0;min-width:0;overflow:auto;overscroll-behavior:contain;scroll-padding-block:var(--space-4)}
-/* In a short viewport, or on a phone with an active departure warning,
-   the complete dialog scrolls as one unit. The warning remains immediately
-   before the start action and is never clipped by a fixed footer. */
+/* In a short viewport the complete dialog scrolls as one unit. */
 @media(max-height:500px){
  .app-dialog[open]{display:block;overflow:auto}
  .app-dialog .app-dialog-form{display:block;max-height:none}
  .app-dialog .modal-body{overflow:visible}
 }
-#trip-dialog.app-dialog[open]:has(#start-wind-alert:not([hidden])){display:block;overflow:auto}
-#trip-dialog:has(#start-wind-alert:not([hidden])) .app-dialog-form{display:block;max-height:none}
-#trip-dialog:has(#start-wind-alert:not([hidden])) .modal-body{overflow:visible}
 @media(max-width:760px){
  :root{--panel-padding:var(--space-4);--dialog-padding:var(--space-4);--font-page:1.65rem}
  .modal-head h2[tabindex="-1"]:focus:not(:focus-visible){outline:none}
@@ -3494,3 +3489,45 @@ main summary,dialog summary{align-content:center}
 .chart-preview-body{display:grid;gap:5px}.chart-preview-body>p{margin:0}.chart-preview-body .annual-trip-link{width:100%;text-align:left}.gc-report-overview{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,125px),1fr));gap:8px;margin:10px 0 16px}.gc-report-overview>div{border:1px solid var(--line);border-radius:8px;padding:8px 10px}.gc-report-overview strong{display:block;font-size:1.1rem}.gc-report-overview span{display:block;font-size:.82rem}.gc-report-planned{border-top:1px solid var(--line);margin-top:18px;padding-top:12px}.gc-report-planned ul{margin:4px 0 14px;padding-left:20px}.sync-scope-note{grid-column:1/-1;margin:0}
 
 .gc-view-context{font-size:1rem;margin:6px 0 2px;color:var(--ink);overflow-wrap:anywhere}.gc-related-context button,#boat-tech-back{white-space:normal;text-align:left;overflow-wrap:anywhere;max-width:100%}
+
+/* 3.9.78: compact input and source details; use available container width. */
+.start-wind-alert{container-type:inline-size}
+@media(max-width:760px){
+ .start-wind-alert-table tbody tr > th:first-child,
+ .start-wind-alert-table tbody tr > td:first-child,
+ .start-wind-alert-table tbody tr > :nth-child(2){width:100%;max-width:100%;min-width:0;white-space:normal;overflow-wrap:break-word;word-break:normal}
+}
+@container(max-width:520px){
+ .start-wind-alert-table,.start-wind-alert-table tbody{display:block;width:100%}
+ .start-wind-alert-table thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+ .start-wind-alert-table tbody tr,.start-wind-alert-table tbody tr:last-child{display:grid;grid-template-columns:minmax(0,1fr);gap:3px;margin:0 0 8px;padding:10px 12px;border:1px solid var(--line);border-left:4px solid var(--muted);border-radius:8px;background:var(--white);color:var(--ink)}
+ .start-wind-alert-table tbody tr[data-wind-status="clear"]{border-left-color:var(--green)}
+ .start-wind-alert-table tbody tr[data-wind-status="exceeded"]{border-left-color:var(--amber)}
+ .start-wind-alert-table tbody tr > :is(th,td){display:block;width:100%!important;max-width:100%;min-width:0;padding:4px 0!important;overflow-wrap:break-word;word-break:normal}
+ .start-wind-alert-table tbody tr th{font-weight:700}
+ .start-wind-alert-table tbody tr td:last-child::before{content:'Grænse: ';font-weight:600}
+ :root[lang=en] .start-wind-alert-table tbody tr td:last-child::before{content:'Limit: '}
+}
+.start-weather-clear{margin-block:8px;padding:10px;border:1px solid var(--green);border-radius:8px;background:var(--greenbg);color:var(--green)}
+.start-weather-manual{margin-top:8px;padding:8px;border:1px solid var(--amber);border-radius:8px;background:var(--amberbg);color:var(--amber)}
+.start-weather-manual .buttons{flex-wrap:wrap}
+.own-wind-time{min-width:0}
+.own-wind-time input[type="datetime-local"]{flex:0 1 17rem;width:min(17rem,100%);max-width:100%;min-width:0;box-sizing:border-box;min-height:44px}
+.wind-value-unit{display:grid;grid-template-columns:minmax(0,1fr) minmax(5rem,7rem);gap:8px;align-items:center;min-width:0}
+.wind-value-unit :is(input,select){width:100%;min-width:0;max-width:100%;box-sizing:border-box}
+.cockpit-series-key .cockpit-series-key-item{font:inherit;color:inherit;background:transparent;border:0;padding:5px 4px;display:inline-flex;align-items:center;gap:6px;min-height:36px;text-align:left;cursor:pointer}
+@media(pointer:coarse){.cockpit-series-key .cockpit-series-key-item{min-height:44px}}
+.cockpit-series-key .cockpit-series-key-item:hover,.cockpit-series-key .cockpit-series-key-item:focus-visible{background:var(--light);outline:2px solid var(--blueDark);border-radius:6px}
+.cockpit-wind-chart svg [data-series-action]{cursor:pointer}
+.cockpit-series-dialog{width:min(420px,calc(100% - 24px));max-width:420px}
+.cockpit-series-dialog .modal-body{min-width:0}
+.cockpit-series-dialog .series-detail{display:grid;gap:8px}
+.cockpit-series-dialog .series-detail dt{font-weight:650;color:var(--muted)}
+.cockpit-series-dialog .series-detail dd{margin:0 0 4px;overflow-wrap:break-word}
+.cockpit-series-dialog .series-detail-row{border-bottom:1px solid var(--line);padding-block:5px}
+.detail-wind-section{min-width:0;margin-block:12px}
+.detail-wind-section .analysis-chart{min-width:0}
+
+.own-wind-time input[type="datetime-local"]::-webkit-date-and-time-value{text-align:left;min-width:0}
+.start-weather-clear .start-wind-alert-table{font-size:.92em}
+.cockpit-series-dialog .modal-head h2{overflow-wrap:break-word;min-width:0}
