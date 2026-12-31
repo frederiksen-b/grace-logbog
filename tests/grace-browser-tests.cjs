@@ -1078,7 +1078,9 @@ const eventually=async (fn,msg,timeout=20000)=>{
    window.fetch=async (input,init)=>{
     if(String(input).includes('/lightningdata/collections/observation/items?')){
      if(window.clearWeatherLightning==='unknown')return new Response('{}',{status:503});
-     return new Response(JSON.stringify({features:[],links:[]}));
+     const bbox=new URL(String(input)).searchParams.get('bbox').split(',').map(Number),point=[(bbox[0]+bbox[2])/2,(bbox[1]+bbox[3])/2];
+     const features=window.clearWeatherLightning==='exceeded'?[{geometry:{coordinates:point},properties:{observed:new Date(Date.now()-1000).toISOString()}}]:[];
+     return new Response(JSON.stringify({features,links:[]}));
     }
     const response=await window.beforeWindWarningFetch(input,init);if(!String(input).startsWith('https://api.open-meteo.com/v1/forecast?'))return response;
     const json=await response.json();json.hourly_units.visibility='m';json.hourly.wind_speed_10m=json.hourly.time.map(()=>6);json.hourly.visibility=json.hourly.time.map(()=>20000);json.hourly.weather_code=json.hourly.time.map(()=>1);json.hourly.pressure_msl=json.hourly.time.map(()=>1015);return new Response(JSON.stringify(json));
@@ -1102,15 +1104,15 @@ const eventually=async (fn,msg,timeout=20000)=>{
    }
   }
   await call('Emulation.setDeviceMetricsOverride',{width:1440,height:900,mobile:false,deviceScaleFactor:1});
-  await evaluate(`GracePreferences.apply({language:'da',display:'normal'},{save:false});document.querySelector('${allClearSelector} summary').click();renderStartWindAlert()`);
-  assert.equal(await evaluate(`document.querySelector('${allClearSelector}').open`),true,'User-open state survives rendering');
+  await evaluate(`GracePreferences.apply({language:'da',display:'normal'},{save:false});document.querySelector('${allClearSelector} summary').click()`);
+  assert.equal(await evaluate(`document.querySelector('${allClearSelector}').open`),true,'Manual expansion works');
   await evaluate('document.querySelector("#forecast-refresh").click()');
   await eventually(()=>evaluate(`!document.querySelector('#forecast-refresh').disabled&&document.querySelector('${allClearSelector}')?.open===true`),'User-open state survives weather refresh');
   await evaluate(`document.querySelector('${allClearSelector} summary').click();window.clearWeatherLightning='unknown';document.querySelector('#forecast-refresh').click()`);
   await eventually(()=>evaluate(`!document.querySelector('#forecast-refresh').disabled&&!!document.querySelector('#start-wind-alert .alarm-missing-panel tr[data-alarm-key=lightning]')&&!document.querySelector('${allClearSelector}')`),'Missing lightning must not show all-clear summary');
   assert.ok(await evaluate(`document.querySelector('#start-wind-alert .start-weather-manual').getBoundingClientRect().height>0`),'Manual checks remain visible');
-  await evaluate(`startLightningStatus='exceeded';renderStartWindAlert()`);
-  assert.ok(await evaluate(`!!document.querySelector('#start-wind-alert > table tr[data-alarm-key=lightning][data-wind-status=exceeded]')&&!document.querySelector('${allClearSelector}')`),'Lightning warning must remain expanded and never all-clear');
+  await evaluate(`window.clearWeatherLightning='exceeded';document.querySelector('#forecast-refresh').click()`);
+  await eventually(()=>evaluate(`!document.querySelector('#forecast-refresh').disabled&&!!document.querySelector('#start-wind-alert > table tr[data-alarm-key=lightning][data-wind-status=exceeded]')&&!document.querySelector('${allClearSelector}')`),'Lightning warning must remain expanded and never all-clear');
   await evaluate(`window.clearWeatherLightning='clear';document.querySelector('#forecast-refresh').click()`);
   await eventually(()=>evaluate(`!document.querySelector('#forecast-refresh').disabled&&document.querySelector('${allClearSelector}')?.open===false`),'All-clear after recovering from warning is collapsed');
   await evaluate(`document.querySelector('${allClearSelector} summary').click();document.querySelector('#cancel-form').click();document.querySelector('#quick-trip-btn').click()`);
