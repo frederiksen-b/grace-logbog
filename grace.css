@@ -3301,3 +3301,45 @@ main summary,dialog summary{align-content:center}
  #start-wind-history .start-wind-plot button.start-wind-bin .start-wind-bin-value{top:auto;bottom:0;height:var(--wind-bar-height)}
  #start-wind-history .start-wind-plot button.short-bin .start-wind-bin-value{bottom:calc(var(--wind-bar-height) + 3px);height:auto}
 }
+
+/* Compact route planning: approximate selectable ocean areas, date results and map winds. */
+#grace-world-seasons .world-date-summary{margin:4px 0 0;line-height:1.35;color:var(--muted)}
+#grace-world-seasons .world-map-distance{margin:0;padding:5px 10px;text-align:right;background:var(--calendar-water);color:var(--ink);font-size:.77rem}
+#grace-world-seasons .plan-region-area{fill:transparent;stroke:transparent;cursor:pointer;vector-effect:non-scaling-stroke}
+#grace-world-seasons .plan-region-area:hover,#grace-world-seasons .plan-region-area:focus-visible,#grace-world-seasons .plan-region-area[aria-pressed=true]{fill:#17678020;stroke:#176780;stroke-dasharray:4 4;stroke-width:1.4}
+#grace-world-seasons .world-wind-bubble{fill:var(--white);stroke:var(--blueDark);stroke-width:1}
+#grace-world-seasons .world-wind-label{font-size:10px;font-weight:650;fill:var(--ink)}
+#grace-world-seasons .world-passed-wind circle{fill:#637f88;stroke:#fff;stroke-width:1.5}
+#grace-world-seasons .world-passed-wind[data-wind-level=low] circle{fill:#137351}
+#grace-world-seasons .world-passed-wind[data-wind-level=middle] circle{fill:#946509}
+#grace-world-seasons .world-passed-wind[data-wind-level=high] circle{fill:#ae3d3d}
+#grace-world-seasons .world-passed-wind text{font-size:10px;font-weight:700;fill:white;pointer-events:none}
+#grace-world-seasons .world-playback-tools details{flex:1 1 11rem;min-width:0}
+#grace-world-seasons .world-playback-tools details summary{min-height:44px;align-content:center}
+
+/* Context stays visible as the user follows references and long checklists. */
+#view-boat .boat-tech-nav{top:var(--app-top-inset,0px)}
+#view-boat .boat-tech-context{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px;padding:2px 6px;font-size:.86rem;color:var(--muted);font-weight:650}
+#view-boat #boat-tech-back:not([hidden]){display:inline-flex;min-height:44px}
+#view-boat #boat-tech-back[hidden]{display:none}
+#season-checklist .gc-group>summary{position:sticky;top:calc(var(--app-top-inset,0px) + var(--boat-tech-nav-height,105px));z-index:5;background:var(--night-surface-f8fbfc,#f8fbfc);min-height:44px;border-bottom:1px solid var(--line);padding-block:5px}
+#season-checklist .gc-group{overflow:visible}
+#season-checklist .gc-usage-branch{display:grid;gap:6px;padding:6px 0 6px 12px;border-left:2px solid var(--line);margin:7px 0}
+#season-checklist .gc-usage-branch .button{text-align:left;justify-content:flex-start;white-space:normal;min-height:44px}
+#season-checklist .gc-advanced-filter>summary{min-height:44px;align-content:center}
+.gc-report-section{margin:18px 0 10px}
+.gc-report-group-title{margin:0;padding:8px 10px;background:var(--bg);border-left:3px solid var(--blueDark);font-size:1rem;break-after:avoid}
+@media print{.gc-report-group-title{color:#111;background:#eee;border-color:#333;break-after:avoid}}
+#view-boat .boat-tech-nav{grid-template-columns:minmax(0,2fr) minmax(0,1fr)}
+#view-boat .boat-tech-nav-group{display:grid;align-content:start;gap:4px;min-width:0}
+#view-boat .boat-tech-nav-group>span{padding-inline:3px;color:var(--muted)}
+#view-boat .boat-tech-nav-actions{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,7rem),1fr));gap:5px}
+#view-boat .boat-tech-nav-actions .button{white-space:normal;overflow-wrap:anywhere}
+#view-boat .maintenance-own-service{border-top:1px solid var(--line);margin-top:16px;padding-top:12px}
+#view-boat .maintenance-own-service:not(.has-intervals) #maintenance-service-intervals{display:none}
+@media(max-width:680px){#view-boat .boat-tech-nav{grid-template-columns:1fr}#view-boat .boat-tech-nav-group{display:none}#view-boat #boat-tech-mobile{display:block}}
+/* Linked technical values stay beside the work without duplicating the register. */
+.gc-moment-info {min-width:0;padding:12px;border:1px solid var(--line);border-radius:8px;display:grid;gap:8px;overflow-wrap:anywhere;}
+.gc-moment-info p {margin:0;}
+.gc-service-links button {max-width:100%;white-space:normal;text-align:left;overflow-wrap:anywhere;}
+.gc-editor select[multiple] {min-height:8rem;max-width:100%;}
