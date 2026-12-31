@@ -1115,7 +1115,9 @@ const eventually=async (fn,msg,timeout=20000)=>{
   await eventually(()=>evaluate(`!document.querySelector('#forecast-refresh').disabled&&!!document.querySelector('#start-wind-alert > table tr[data-alarm-key=lightning][data-wind-status=exceeded]')&&!document.querySelector('${allClearSelector}')`),'Lightning warning must remain expanded and never all-clear');
   await evaluate(`window.clearWeatherLightning='clear';document.querySelector('#forecast-refresh').click()`);
   await eventually(()=>evaluate(`!document.querySelector('#forecast-refresh').disabled&&document.querySelector('${allClearSelector}')?.open===false`),'All-clear after recovering from warning is collapsed');
-  await evaluate(`document.querySelector('${allClearSelector} summary').click();document.querySelector('#cancel-form').click();document.querySelector('#quick-trip-btn').click()`);
+  await evaluate(`(()=>{document.querySelector('${allClearSelector} summary').click();window.clearDialogClosed=false;document.querySelector('#trip-dialog').addEventListener('close',()=>window.clearDialogClosed=true,{once:true});const confirmBefore=window.confirm;try{window.confirm=()=>true;document.querySelector('#cancel-form').click();}finally{window.confirm=confirmBefore;}})()`);
+  await eventually(()=>evaluate('window.clearDialogClosed && !document.querySelector("#trip-dialog").open'),'Departure dialog must finish closing before reopening');
+  await evaluate('document.querySelector("#quick-trip-btn").click()');
   await eventually(()=>evaluate(`!document.querySelector('#forecast-refresh').disabled&&document.querySelector('${allClearSelector}')?.open===false`),'New departure dialog restores collapsed all-clear default');
   await evaluate('window.fetch=window.beforeWindWarningFetch;GraceDmi.observeCurrentWind=window.beforeWindWarningObservation;GraceDmi.observePressureTendency=window.departurePressureBefore');
   console.log('PASS '+clearLayoutChecks+' all-clear weather disclosure layouts (8 screens, three display modes, two languages), all seven checks, manual expansion, refresh, missing data, alarms and new dialog reset');
