@@ -7132,7 +7132,7 @@ async function exportProjectBackup(){
  }catch(error){status.textContent='Projektbackup kunne ikke klargøres. '+(error.message||'Prøv igen med internetforbindelse.');}
  finally{button.disabled=false;}
 }
-async function importProjectSettings(file,result){
+async function readProjectSettings(file){
  if(!/\.zip$/i.test(file.name))throw Error('Vælg den originale ZIP-fil fra projektbackup.');
  const settings=JSON.parse(await GraceProjectZip.read(file,'privat/indstillinger.json'));
  if(settings?.type!=='grace-project-settings'||settings.version!==1)throw Error('Indstillingerne kan ikke læses.');
@@ -7147,6 +7147,10 @@ async function importProjectSettings(file,result){
   !profile.vessel.trim()||profile.call&&!/^[A-Z0-9]{3,12}$/.test(profile.call)||profile.mmsi&&!/^\d{9}$/.test(profile.mmsi))){
   throw Error('Bådprofilen er ugyldig.');
  }
+ return settings;
+}
+async function importProjectSettings(file,result){
+ const settings=await readProjectSettings(file),profile=settings.boatProfile,seconds=settings.sidebarPreviewSeconds,idle=settings.sidebarIdleSeconds,logSettings=settings.logSettings;
  if(!confirm('Gendan de tilgængelige båd-, logbogs- og menuindstillinger fra projektbackuppen?')){result.textContent='Gendannelse annulleret.';return;}
  const updates=new Map([[sidebarPreviewKey,String(seconds)],[autoNightKey,JSON.stringify(settings.autoNight??GraceLog.autoNightDefault)]]);
  if(idle!==undefined)updates.set(sidebarIdleKey,String(idle));
@@ -7189,12 +7193,20 @@ async function importFile(file){
   const incomingSpecs=migrateBoatSpecs(data.boatSpecs,data.boatSpecsRevision),nextSpecs=mode==='replace'?incomingSpecs:incomingSpecs&&(mode==='update'||!boatSpecs)?incomingSpecs:boatSpecs;
   if(incomingSpecs&&boatSpecs&&JSON.stringify(incomingSpecs)!==JSON.stringify(boatSpecs)){c.conflicts.push(GraceVessel.name+' · teknik: de tekniske registreringer er forskellige');if(mode!=='merge')c.updated++;}
   const incomingHidden=cleanHiddenRecent(data.hiddenRecentDestinations),nextHidden=mode==='replace'?incomingHidden:cleanHiddenRecent([...hiddenRecentDestinations,...incomingHidden]);
-  const nextMaintenance=GraceMaintenance.merge(maintenanceBook,data.maintenanceBook,mode),nextPlan=GraceChecklist.merge(maintenancePlan,data.maintenancePlan,mode);
+  const nextPlan=GraceChecklist.merge(maintenancePlan,data.maintenancePlan,mode),nextMaintenance=GraceChecklist.reconcileServiceBook(nextPlan,GraceMaintenance.merge(maintenanceBook,data.maintenanceBook,mode));
   const settingsChanged=JSON.stringify([nextCrew,nextSpecs,nextHidden,nextMaintenance,nextPlan])!==JSON.stringify([crewNames,boatSpecs,hiddenRecentDestinations,maintenanceBook,maintenancePlan]);
-  const ledger=recalculateWithRefuels(nextEntries,nextRefuels);const action=mode==='merge'?'Behold eksisterende ved konflikt':mode==='update'?'Overskriv matchende registreringer med filens version':'Erstat alle registreringer med filens indhold';
-  const description=action+(mode==='replace'?'\nBemærk: Oplysninger, der ikke findes i filen, kan blive fjernet.':'')+'\n'+c.added+' nye · '+c.updated+' ændres · '+c.removed+' fjernes · '+c.conflicts.length+' konflikter'+(settingsChanged?' · Indstillinger ændres':'')+(c.conflicts.length?'\n\nForskelle:\n'+c.conflicts.slice(0,12).join('\n')+(c.conflicts.length>12?'\n… og '+(c.conflicts.length-12)+' flere':''):'');
+  const ledger=recalculateWithRefuels(nextEntries,nextRefuels);
+  const action=mode==='merge'?restoreText('Behold eksisterende ved konflikt','Keep existing data at conflicts'):mode==='update'?restoreText('Overskriv matchende registreringer med filens version','Use the file version of matching records'):restoreText('Erstat alle registreringer med filens indhold','Replace all records with the contents of this file');
+  const serviceCount=book=>Object.values(book.items).reduce((n,item)=>n+item.history.length,0);
+  const overview=[
+   ['Sejladser','Voyages',entries,nextEntries],['Notater','Notes',standaloneNotes,nextNotes],['Optankninger','Refuellings',refuels,nextRefuels],['Besætningsnavne','Crew names',crewNames,nextCrew],['Tilpassede steder','Customised places',GracePorts.getChanges(),nextPorts],
+   ['Stamkortposter','Technical records',boatSpecs??[],nextSpecs??[]],['Skjulte seneste steder','Hidden recent places',hiddenRecentDestinations,nextHidden],['Vedligeholdelsesrækker','Maintenance rows',maintenancePlan.rows,nextPlan.rows],['Reservedele','Spare parts',maintenancePlan.parts,nextPlan.parts],['Referencebilleder','Reference images',maintenancePlan.pictures,nextPlan.pictures]
+  ].map(([da,en,old,next])=>restoreText(da,en)+': '+old.length+' → '+next.length+(JSON.stringify(old)!==JSON.stringify(next)?restoreText(' (ændres)',' (changes)'):restoreText(' (uændret)',' (unchanged)')));
+  overview.push(restoreText('Serviceposter','Service records')+': '+serviceCount(maintenanceBook)+' → '+serviceCount(nextMaintenance)+(JSON.stringify(maintenanceBook)!==JSON.stringify(nextMaintenance)?restoreText(' (ændres)',' (changes)'):restoreText(' (uændret)',' (unchanged)')));
+  const description=action+(mode==='replace'?restoreText('\nBemærk: Oplysninger, der ikke findes i filen, kan blive fjernet.','\nRecords absent from the file may be removed.'):'')+'\n'+restoreText(`${c.added} nye · ${c.updated} ændres · ${c.removed} fjernes · ${c.conflicts.length} konflikter`,`${c.added} new · ${c.updated} changed · ${c.removed} removed · ${c.conflicts.length} conflicts`)+
+   '\n\n'+restoreText('Før → efter (antal poster):','Before → after (record counts):')+'\n'+overview.join('\n')+(c.conflicts.length?'\n\n'+restoreText('Forskelle:','Differences:')+'\n'+c.conflicts.slice(0,12).join('\n')+(c.conflicts.length>12?'\n… '+(c.conflicts.length-12)+' '+restoreText('flere','more'):''):'');
   if(!c.added&&!c.updated&&!c.removed&&!settingsChanged){result.textContent='Ingen nye registreringer. '+c.conflicts.length+' konflikter; eksisterende data er bevaret.'+(c.conflicts.length?'\n'+c.conflicts.slice(0,12).join('\n'):'');return c.conflicts.length===0;}
-  if(!confirm(description+(mode!=='merge'?'\n\nDer klargøres først en sikkerhedskopi af dine nuværende data. Kontrollér downloadmappen.':'')+'\n\nFortsæt?')){result.textContent='Gendannelse annulleret.';return;}
+  if(!confirm(description+(mode!=='merge'?'\n\nDer klargøres først en sikkerhedskopi af dine nuværende data. Kontrollér downloadmappen.':'')+'\n\nFortsæt?')){result.textContent=restoreText('Gendannelse annulleret.','Restore cancelled.');return;}
   if(mode!=='merge')await exportBackup(GraceVessel.filename+'-Companion-foer-import');
   GracePorts.applyChanges(nextPorts);entries=ledger.entries;crewNames=nextCrew;standaloneNotes=nextNotes;refuels=nextRefuels;boatSpecs=nextSpecs;hiddenRecentDestinations=nextHidden;maintenanceBook=nextMaintenance;maintenancePlan=nextPlan;rememberPlaces(entries,refuels);
   const saved=await persist(true,true,true);renderAll();retryQuickWeather();scheduleArchiveForecasts();
@@ -7368,29 +7380,67 @@ for(const button of document.querySelectorAll('[data-stage6-jump]'))button.addEv
  const target=$(button.dataset.stage6Jump);if(target.hidden)return;
  target.scrollIntoView({block:'start'});const heading=target.querySelector('h2');if(heading){heading.tabIndex=-1;heading.focus({preventScroll:true});}
 });
+let restoreSelection=null,restoreFileGeneration=0,restoreBusy=false;
 function renderRestoreMethod(){
- const mode=$('import-mode').value,help=$('restore-mode-help');
+ const mode=$('import-mode').value;
  $('stage6-restore-warning').hidden=mode!=='replace';
- const texts={
-  merge:['Tilføjer oplysninger, som du ikke allerede har. Findes samme sejlads begge steder, beholdes din nuværende version.','Add data you do not already have. If the same voyage is in both places, your current version is kept.','Eksempel: 12 sm i din logbog, 10 sm i kopien → 12 sm bevares.','Example: 12 nm in your logbook, 10 nm in the backup → 12 nm stays.'],
-  update:['Tilføjer manglende oplysninger og erstatter eksisterende versioner af samme registrering med kopiens version. Andre registreringer bevares.','Add missing data and replace existing versions of the same record with the backup version. Other records remain.','Eksempel: 12 sm i din logbog, 10 sm i kopien → ændres til 10 sm.','Example: 12 nm in your logbook, 10 nm in the backup → changes to 10 nm.'],
-  replace:['Brug kun ved en egentlig gendannelse. Registreringer, der ikke findes i kopien, kan blive fjernet.','Use only for a full recovery. Records not in the backup may be removed.'],
-  crew:['Indlæs kun navnelisten over besætning. Sejladser og øvrige registre ændres ikke.','Import the crew name list only. Voyages and other registers stay unchanged.'],
-  specs:['Indlæs oplysninger fra det tekniske stamkort. Sejladser ændres ikke.','Import technical register records. Voyages are unchanged.'],
-  'project-settings':['Indlæs indstillinger fra en samlet ZIP-projektbackup. Login og private nøgler indgår ikke.','Import settings from a full ZIP project backup. Sign-in and private keys are not included.']
- };
- const t=texts[mode]||texts.merge;help.replaceChildren(bilingualElement('p','',t[0],t[1]));
- if(t[2])help.append(bilingualElement('p','restore-example',t[2],t[3]));
+ for(const r of document.querySelectorAll('input[name=restore-option]'))r.checked=r.value===mode;
 }
+function restoreText(da,en){return GracePreferences.get().language==='en'?en:da;}
+function renderRestoreFile(){
+ const host=$('restore-file-summary'),selection=restoreSelection;
+ host.replaceChildren();host.hidden=!selection;
+ $('restore-choices').hidden=!selection?.modes?.length;
+ for(const card of document.querySelectorAll('[data-restore-mode]'))card.hidden=!selection?.modes?.includes(card.dataset.restoreMode);
+ $('restore-parts').hidden=!selection?.modes?.some(mode=>['crew','specs','project-settings'].includes(mode));
+ if(!selection)return;
+ host.append(el('strong','',selection.file.name));
+ if(selection.pending){host.append(el('p','',restoreText('Undersøger filen …','Checking file …')));return;}
+ if(selection.counts){const {trips,notes,refuels,crew,specs,plan}=selection.counts;host.append(el('p','',restoreText(`${trips} sejladser · ${notes} notater · ${refuels} optankninger`,`${trips} voyages · ${notes} notes · ${refuels} refuellings`)),el('p','small',restoreText(`${crew} besætningsnavne · ${specs} stamkortposter · ${plan} vedligeholdelsesrækker`,`${crew} crew names · ${specs} technical records · ${plan} maintenance rows`)));}
+ if(selection.modes.includes('project-settings'))host.append(el('p','small',restoreText('ZIP-filen indeholder også indstillinger. Du kan gendanne dem separat under Gendan kun dele.','The ZIP also contains settings. Restore them separately under Restore only selected parts.')));
+ if(selection.error)host.append(el('p','small',restoreText('Logbogen kunne ikke læses: ','Could not read the logbook: ')+selection.error));
+ if(selection.settingsError)host.append(el('p','small',restoreText('Indstillinger kan ikke gendannes fra denne fil.','Settings cannot be restored from this file.')));
+ if(!selection.modes.length)host.append(el('p','',restoreText('Ingen understøttede oplysninger i filen. Vælg en anden sikkerhedskopi.','No supported data in this file. Choose another backup.')));
+}
+async function inspectRestoreFile(file){
+ if(!file||restoreBusy)return;
+ const generation=++restoreFileGeneration,selection={file,pending:true,modes:[],counts:null,error:'',settingsError:''};restoreSelection=selection;
+ $('import-input').value='';$('import-result').textContent='';$('import-mode').value='merge';$('restore-parts').open=false;renderRestoreMethod();renderRestoreFile();
+ const zip=/\.zip$/i.test(file.name);
+ if(file.size>(zip?48:35)*1024*1024){selection.error=restoreText('Filen er for stor.','File is too large.');}
+ else{
+  try{
+   const data=JSON.parse(zip?await GraceProjectZip.read(file,'privat/logbog.json'):await file.text());
+   if(data?.type!=='grace-logbook'||data.version!==1)throw Error('Ikke en Grace-logbog / Not a Grace logbook.');
+   const crew=GraceLog.cleanRoster(data.crewNames??[]),specs=migrateBoatSpecs(data.boatSpecs,data.boatSpecsRevision)??[];
+   // A supported partial restore remains available even if another register is damaged.
+   if(crew.length)selection.modes.push('crew');if(specs.length)selection.modes.push('specs');
+   const trips=GraceLog.decode(data),notes=GraceLog.cleanStandaloneNotes(data.standaloneNotes??[]),refuelling=GraceLog.cleanRefuels(data.refuels);
+   GracePorts.cleanChanges(data.portChanges??[]);GraceMaintenance.clean(data.maintenanceBook);const plan=GraceChecklist.clean(data.maintenancePlan);
+   selection.counts={trips:trips.length,notes:notes.length,refuels:refuelling.length,crew:crew.length,specs:specs.length,plan:plan.rows.length};
+   selection.modes.unshift('merge','update','replace');
+  }catch(e){selection.error=String(e.message||e);}
+  if(zip)try{await readProjectSettings(file);selection.modes.push('project-settings');}catch(e){selection.settingsError=String(e.message||e);}
+ }
+ if(generation!==restoreFileGeneration)return;
+ selection.pending=false;$('import-mode').value=selection.modes[0]||'merge';
+ $('restore-parts').open=selection.modes.length>0&&!selection.modes.includes('merge');renderRestoreMethod();renderRestoreFile();
+}
+for(const r of document.querySelectorAll('input[name=restore-option]'))r.addEventListener('change',()=>{if(r.checked&&restoreSelection?.modes.includes(r.value)){$('import-mode').value=r.value;renderRestoreMethod();}});
 $('import-mode').addEventListener('change',renderRestoreMethod);renderRestoreMethod();
+$('restore-review').addEventListener('click',async()=>{
+ const selection=restoreSelection,mode=$('import-mode').value;if(restoreBusy||!selection?.modes.includes(mode))return;
+ restoreBusy=true;$('restore-review').disabled=$('import-btn').disabled=true;for(const r of document.querySelectorAll('input[name=restore-option]'))r.disabled=true;
+ try{await importFile(selection.file);}finally{restoreBusy=false;$('restore-review').disabled=$('import-btn').disabled=false;for(const r of document.querySelectorAll('input[name=restore-option]'))r.disabled=false;}
+});
 new MutationObserver(()=>{
  for(const kind of ['json','zip'])stage6BackupStatus(kind);
- stage6SyncStatus();renderLocalStorageWarning();
+ stage6SyncStatus();renderLocalStorageWarning();renderRestoreFile();
 }).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
 $('backup-btn').addEventListener('click',prepareUserJsonBackup);
 $('project-backup-btn').addEventListener('click',exportProjectBackup);
 $('csv-btn').addEventListener('click',()=>download(GraceVessel.filename+'-Companion-sejladser-'+csvTimestamp()+'.csv','text/csv;charset=utf-8',GraceLog.csv(GraceLog.filterTrips(entries))));
-$('import-btn').addEventListener('click',()=>$('import-input').click());$('import-input').addEventListener('change',ev=>importFile(ev.target.files[0]));
+$('import-btn').addEventListener('click',()=>$('import-input').click());$('import-input').addEventListener('change',ev=>inspectRestoreFile(ev.target.files[0]));
 const legacyBaseSpecs=[];
 const BOAT_SPECS_REVISION=4;
 const specKey=r=>r.group.trim().toLocaleLowerCase('da-DK')+'|'+r.label.trim().toLocaleLowerCase('da-DK');
@@ -9133,6 +9183,7 @@ function fullSyncSnapshot(){
 function planFullIncoming(revision,tripChanges,registerChanges){
  const current=fullSyncSnapshot();if(!current||current.revision!==revision)return null;
  const values={...current.registers};for(const [key,value] of registerChanges)values[key]=cleanSyncRegister(key,value);
+ if(registerChanges.has('maintenancePlan')&&values.maintenancePlan&&!(registerChanges.has('maintenanceBook')&&values.maintenanceBook===null)){const original=values.maintenanceBook??GraceMaintenance.empty(),reconciled=GraceChecklist.reconcileServiceBook(values.maintenancePlan,original);if(JSON.stringify(original)!==JSON.stringify(reconciled))values.maintenanceBook=reconciled;}
  const next=entries.filter(trip=>trip.quickActive||!tripChanges.has(trip.id));
  const activeIds=new Set(entries.filter(trip=>trip.quickActive).map(trip=>trip.id));
  for(const [id,trip] of tripChanges){
@@ -9180,14 +9231,15 @@ function renderSyncScopeLayout(){
  const registers=[
   ['Selvstændige optankninger','Standalone refuellings',scope.refuels],['Notater','Notes',scope.notes],['Besætningsmedlemmer','Crew members',scope.crew],
   ['Tilpassede havne og steder','Customised harbours and places',scope.ports],['Skjulte seneste steder','Hidden recent places',scope.hiddenPlaces],
-  ['Gemte stamkortoplysninger','Saved technical records',scope.specs],['Serviceintervaller','Service intervals',scope.intervals],['Registrerede serviceposter','Recorded service entries',scope.serviceRecords],
-  ['Rækker i vedligeholdelsesplan','Maintenance plan rows',scope.planRows],['Reservedele','Spare parts',scope.parts],['Referencebilleder','Reference images',scope.pictures],['Bådprofil og logbogsstandarder','Vessel profile and logbook defaults']
+  ['Gemte stamkortoplysninger','Saved technical records',scope.specs],['Serviceintervaller','Service intervals',scope.intervals],['Servicebogens historik','Service book history',scope.serviceRecords],['Billeder i servicebogen','Service book images',scope.servicePhotos],['Historik for egne intervaller','Custom interval history',scope.intervalRecords],
+  ['Vedligeholdelsesopgaver','Maintenance tasks',scope.planTasks],['Henvisninger og opslag','References and lookups',scope.planReferences],['Vedligeholdelseshistorik','Maintenance history',scope.planHistory],['Reservedele','Spare parts',scope.parts],['Referencebilleder','Reference images',scope.pictures],['Bådprofil og logbogsstandarder','Vessel profile and logbook defaults']
  ];
  section(full?'Omfattet af synkronisering':limited?'Kun sejladser synkroniseres endnu':'Afventer kontrol af synkronisering',full?'Included in sync':limited?'Only voyages are currently synced':'Awaiting sync check',full?[...voyages,...registers]:voyages);
  if(!full)section('Private registre · afventer kontrol','Private registers · check pending',registers);
  section('Forbliver kun på enheden','Remain on this device',[
   ['Aktive cockpitsejladser','Active cockpit voyages',scope.active],['Åbne kladder','Open drafts',scope.drafts],['Tidligere versioner af sejladser','Previous voyage versions',scope.revisions],['Sprog, visning og menutiming','Language, display and menu timing']
  ]);
+ host.append(bilingualElement('p','small sync-scope-note','Antal på denne enhed. Indholdet på andre enheder er ikke kontrolleret her.','Counts on this device. Content on other devices is not verified here.'));
 }
 const scopeHost=$('trip-sync-scope');
 if(scopeHost)new MutationObserver(renderSyncScopeLayout).observe(scopeHost,{childList:true});
@@ -9205,11 +9257,11 @@ window.GraceTripSyncStore={
     if(document.querySelector('dialog[open]'))return 'Luk åbne dialoger og vinduer, før du synkroniserer.';
     return '';
   },
-  scope(){return {
+  scope(){const planStats=GraceChecklist.stats(maintenancePlan),serviceHistory=Object.values(maintenanceBook.items).flatMap(r=>r.history??[]);return {
    completed:entries.filter(e=>!e.quickActive).length,active:entries.filter(e=>e.quickActive).length,refuels:refuels.length,notes:standaloneNotes.length,
    crew:crewNames.length,ports:GracePorts.getChanges().length,hiddenPlaces:hiddenRecentDestinations.length,specs:boatSpecs?.length??0,
-   intervals:maintenanceRows().length,serviceRecords:Object.values(maintenanceBook.items).reduce((n,r)=>n+(r.history?.length??0),0),
-   planRows:maintenancePlan.rows.length,parts:maintenancePlan.parts.length,pictures:maintenancePlan.pictures.length,
+   intervals:maintenanceRows().length,serviceRecords:serviceHistory.length,servicePhotos:serviceHistory.filter(r=>r.photo).length,
+   planRows:maintenancePlan.rows.length,planTasks:planStats.tasks,planReferences:planStats.references,planHistory:planStats.history,intervalRecords:maintenanceRows().reduce((n,r)=>n+(r.history?.length??0),0),parts:maintenancePlan.parts.length,pictures:maintenancePlan.pictures.length,
    drafts:localWork.draftCount(),revisions:localWork.history().length
   };},
   snapshot(){
@@ -9240,7 +9292,7 @@ setSavingState(true);
 // Automatic night mode is a local, temporary display override. It never
 // modifies the saved daytime display, voyage data, or ZIP settings digest.
 const autoNightSessionKey='Grace.Companion.AutoNightSession.v1';
-let nightSession=null,nightFix=null,nightWindow=null,nightGpsPending=false,nightGpsLast=0,nightGpsMessage='',nightGpsAttempted=false;
+let nightSession=null,nightFix=null,nightWindow=null,nightGpsPending=false,nightGpsLast=0,nightGpsMessage='',nightGpsAttempted=false,nightGpsAllowed=false;
 function readNightSession(){
  try{const v=JSON.parse(localStorage.getItem(autoNightSessionKey));if(v&&/^\d{4}-\d{2}-\d{2}$/.test(v.day)&&['asked','yes','no'].includes(v.decision)&&Number.isFinite(v.end)&&Number.isFinite(v.askedAt))return v;}catch{}
  return nightSession;
@@ -9258,9 +9310,11 @@ function renderAutoNightStatus(){
  if(nightGpsMessage&&!nightPosition()){nightText(status,nightGpsMessage,'Current position is unavailable. Check location permission in the device settings.');return;}
  if(!nightPosition()){nightText(status,'Afventer aktuel GPS-position.','Waiting for current GPS position.');return;}
  if(!nightWindow){nightText(status,'Ingen beregnelig solnedgang og solopgang ved positionen.','No calculable sunset and sunrise at this position.');return;}
- const time=nightDeviceTime(nightWindow.start);
- nightText(status,'Næste aften: '+time+' (enhedens lokale tid).','Next evening: '+time+' (device local time).');
+ const time=nightDeviceTime(nightWindow.start),zone=nightDeviceZone();
+ const age=Math.max(0,Math.floor((Date.now()-nightPosition().timestamp)/60000));
+ nightText(status,'Næste aften: '+time+' · '+zone+' (enhedens tidszone; geografisk tidszone ikke verificeret).'+(age>=5?' Position '+age+' min gammel.':''),'Next evening: '+time+' · '+zone+' (device time zone; geographical zone not verified).'+(age>=5?' Position '+age+' min old.':''));
 }
+function nightDeviceZone(){try{return Intl.DateTimeFormat().resolvedOptions().timeZone||'—';}catch{return '—';}}
 function nightDeviceTime(ms){return new Intl.DateTimeFormat('da-DK',{dateStyle:'short',timeStyle:'short'}).format(new Date(ms));}
 function nightPosition(){
  const fix=freshDevicePosition(15*60000);
@@ -9284,9 +9338,9 @@ async function refreshAutoNightPosition(explicit=false){
  if(nightGpsPending)return;
  nightGpsPending=true;nightGpsLast=Date.now();
  try{
-  if(!explicit){let state;try{state=(await navigator.permissions?.query({name:'geolocation'}))?.state;}catch{}if(state==='denied'){nightGpsMessage='GPS-adgang er slået fra. Kontrollér enhedens placeringstilladelser.';return;}if(state!=='granted'&&nightGpsAttempted)return;}
-  nightGpsAttempted=true;const fix=await cockpitGpsPosition();nightFix={...fix.pos,timestamp:fix.timestamp};nightGpsMessage='';
- }catch{nightGpsMessage='Aktuel position kunne ikke hentes. Kontrollér enhedens placeringstilladelser.';}
+  if(!explicit){let state;try{state=(await navigator.permissions?.query({name:'geolocation'}))?.state;}catch{}if(state==='denied'){nightGpsAllowed=false;nightFix=null;nightGpsMessage='GPS-adgang er slået fra. Kontrollér enhedens placeringstilladelser.';return;}if(state!=='granted'&&nightGpsAttempted&&!nightGpsAllowed)return;}
+  nightGpsAttempted=true;const fix=await cockpitGpsPosition();nightFix={...fix.pos,timestamp:fix.timestamp};nightGpsAllowed=true;nightGpsMessage='';
+ }catch(error){if(error?.code===1)nightGpsAllowed=false;nightGpsMessage='Aktuel position kunne ikke hentes. Kontrollér enhedens placeringstilladelser.';}
  finally{nightGpsPending=false;renderAutoNightStatus();}
 }
 async function autoNightTick({requestPosition=true}={}){
@@ -9294,7 +9348,7 @@ async function autoNightTick({requestPosition=true}={}){
  const config=readAutoNight(),now=Date.now();
  if(!config.enabled||GracePreferences.get().display==='night'){endAutoNight(false);return;}
  let current=readNightSession(),pos=nightPosition();
- if(requestPosition&&!pos&&now-nightGpsLast>=10*60000&&!nightGpsPending){await refreshAutoNightPosition(false);pos=nightPosition();}
+ if(requestPosition&&(!pos||now-pos.timestamp>=10*60000)&&now-nightGpsLast>=10*60000&&!nightGpsPending){await refreshAutoNightPosition(false);pos=nightPosition();}
  nightWindow=pos?GraceLog.solarNightWindow(now,pos.lat,pos.lon,config.offset):null;
  current=readNightSession();const inWindow=nightWindow&&now>=nightWindow.start&&now<nightWindow.end;
  if(current?.decision==='yes'&&now<current.end){
@@ -9317,7 +9371,7 @@ async function autoNightTick({requestPosition=true}={}){
  if(view==='safety'||document.querySelector('dialog[open]')){prompt.hidden=true;renderAutoNightStatus();return;}
  saveNightSession({day:nightWindow.day,decision:'asked',end:nightWindow.end,askedAt:now});
  const time=nightDeviceTime(nightWindow.sunset);
- nightText($('auto-night-prompt-text'),'Solnedgang: '+time+' (enhedens lokale tid). Skift tilbage ved solopgang.','Sunset: '+time+' (device local time). Return to normal display at sunrise.');
+ nightText($('auto-night-prompt-text'),'Solnedgang: '+time+' · '+nightDeviceZone()+' (enhedens tidszone). Skift tilbage ved solopgang.','Sunset: '+time+' · '+nightDeviceZone()+' (device time zone). Return to normal display at sunrise.');
  prompt.hidden=false;renderAutoNightStatus();
 }
 function answerNightPrompt(yes){
@@ -9342,6 +9396,7 @@ async function bootLogbook(){
   const recoveryInitialRaw=lastStored;
   await startRecoveryArchive(recoveryInitialRaw,localReadVerified);
   if(storageOk&&rememberPlaces(entries,refuels))await persist(false,false);
+  if(storageOk&&!recoveryPending){const previous=maintenanceBook,next=GraceChecklist.reconcileServiceBook(maintenancePlan,previous);if(JSON.stringify(previous)!==JSON.stringify(next)){maintenanceBook=next;if(!await persist(true,false))maintenanceBook=previous;}}
   startupComplete=true;renderAll();navigate(activeQuickTrip()?'sailing':'log');retryQuickWeather();scheduleArchiveForecasts();void autoNightTick();
   window.dispatchEvent(new Event('grace:trip-storage-changed'));
  }catch(error){warning('Logbogen kunne ikke åbnes sikkert. '+error.message);}

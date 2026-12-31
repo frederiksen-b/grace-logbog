@@ -276,7 +276,7 @@
   const byId=new Map(rows.map(r=>[r.id,r]));
   for(const r of rows){
    if(r.referenceTargets?.some(v=>v===r.id||!byId.has(v)||byId.get(v).kind!=='task'||byId.get(v).status==='elsewhere'))fail();
-   if(r.momentLinks?.some(v=>v===r.id||!isMomentRow(byId.get(v))))fail();
+   if(r.momentLinks?.some(v=>v===r.id||!momentData(byId.get(v))))fail();
    if(r.momentSpec&&r.kind!=='reference')fail();
   }
   const out={version:1,season,rows,parts,pictures};
@@ -296,7 +296,28 @@
   if(!col('C')||!col('D'))return null;
   return {category:col('A'),application:col('B'),component:col('C'),value:col('D'),condition:col('E'),source:'Excel · '+r.source.sheet+' '+r.source.row,confirmed:false};
  }
- const isMomentRow=r=>!!momentData(r);
+ const hasNumericTorque=value=>/\b\d+(?:[.,]\d+)?\s*(?:N\s*[·.⋅-]?\s*m|newtonmeter)\b/i.test(value??'');
+ const isMomentRow=r=>!!r?.momentSpec||hasNumericTorque(momentData(r)?.value);
+ // Find only explicit numeric Nm expressions in existing task instructions.
+ // Keep the source row intact and require the user to review the register entry.
+ function legacyTorqueCandidates(plan){
+  const result=[];
+  for(const r of plan.rows.filter(activeTask)){
+   if(r.momentLinks?.some(id=>isMomentRow(plan.rows.find(x=>x.id===id))))continue;
+   const text=readableText(r.instruction)||readableText(r.title),values=[...new Set([...text.matchAll(/\b\d+(?:[.,]\d+)?(?:\s*(?:–|—|-|\+|±)\s*\d+(?:[.,]\d+)?)?\s*N\s*[·.⋅-]?\s*m\b/gi)].map(m=>m[0].trim()))];if(values.length!==1)continue;
+   const hash=[...r.id].reduce((n,c)=>Math.imul(n^c.charCodeAt(0),16777619)>>>0,2166136261).toString(16),entryId='moment-from-'+r.id.slice(0,90)+'-'+hash;
+   if(plan.rows.some(p=>p.id===entryId))continue;
+   const source=r.source?'Excel · '+r.source.sheet+' '+r.source.row:'Tjekpunkt / Checklist item · '+r.id;
+   result.push({row:r,entryId,spec:{category:r.section.slice(0,200),application:r.subsection.slice(0,400),component:(readableText(r.title)||r.title).slice(0,400),value:values[0],condition:text.slice(0,4000),source,confirmed:false}});
+  }
+  return result;
+ }
+ function addLegacyTorque(plan,rowId){
+  const p=clean(plan),candidate=legacyTorqueCandidates(p).find(c=>c.row.id===rowId);if(!candidate)return p;
+  const {row,entryId,spec}=candidate;const title=spec.component||spec.value;
+  p.rows.push({...makeRow('reference',row.section,row.subsection),id:entryId,kind:'reference',title,instruction:'',source:row.source,momentSpec:spec});
+  row.momentLinks=[...new Set([...(row.momentLinks??[]),entryId])];return clean(p);
+ }
  const isReferenceTask=r=>r.kind==='task'&&r.status==='elsewhere';
  const activeTask=r=>r.kind==='task'&&!r.archived&&!isReferenceTask(r);
  function referenceTargets(plan,r){
@@ -310,7 +331,7 @@
   return [];
  }
  function matchingMoments(plan,r){
-  const moments=plan.rows.filter(x=>!x.archived&&isMomentRow(x));
+  const moments=plan.rows.filter(x=>!x.archived&&(isMomentRow(x)||r.momentLinks?.includes(x.id)&&momentData(x)));
   if(r.momentLinks!==undefined)return {linked:moments.filter(x=>r.momentLinks.includes(x.id)),suggested:[]};
   // Suggestions are not specifications: require exact component text rather than
   // broad categories, and display only a reference until the user confirms.
@@ -330,11 +351,12 @@
   const task=root.GraceMaintenance.catalog.find(t=>t.id===serviceId);if(!task)return null;
   const mappings=evidenceRows(plan,serviceId),mapped=task.tasks.filter(t=>mappings.some(m=>m.taskId===t.id)).map(t=>t.id);
   // All mapped constituent steps must share a date. Never combine separate services.
-  const rows=[...new Map(mappings.map(m=>[m.row.id,m.row])).values()];const byRow=rows.map(r=>completedHistory(r));
-  const days=[...new Set(byRow.flatMap(h=>h.map(x=>x.date)))].sort().reverse();
-  const candidates=[];for(const date of days){const matches=byRow.map(h=>h.filter(x=>x.date===date));if(!matches.every(x=>x.length===1))continue;
-   const refs=matches.flat(),meters=[...new Set(refs.map(r=>r.meter).filter(v=>v!==undefined))];
-   candidates.push({date,refs,meter:meters.length===1&&refs.every(r=>r.meter!==undefined)?meters[0]:null,conflicting:meters.length>1});}
+  const rows=[...new Map(mappings.map(m=>[m.row.id,m.row])).values()];
+  const byRow=rows.map(r=>{const groups=new Map();for(const h of r.history){if(!h.date||!date(h.date)||/^(kommentar|comment)$/i.test(h.sourceStatus))continue;const key=JSON.stringify([h.date,h.season??'']),previous=groups.get(key);const ambiguous=h.status==='done'&&previous?.status==='done'&&(previous.ambiguous||previous.meter!==h.meter);groups.set(key,{...h,ambiguous});}return new Map([...groups].filter(([,h])=>h.status==='done').map(([key,h])=>[key,{rowId:r.id,historyId:h.id,date:h.date,title:readableText(r.title)||r.title,note:h.comment,ambiguous:h.ambiguous,...(h.meter===undefined?{}:{meter:h.meter})}]));});
+  const groups=[...new Set(byRow.flatMap(h=>[...h.keys()]))].sort().reverse(),candidates=[];
+  for(const key of groups){const refs=byRow.map(h=>h.get(key));if(!refs.every(Boolean))continue;
+   const meters=[...new Set(refs.map(r=>r.meter).filter(v=>v!==undefined))];const conflicting=meters.length>1||refs.some(r=>r.ambiguous);candidates.push({date:refs[0].date,refs:refs.map(({ambiguous,...ref})=>ref),meter:!conflicting&&meters.length===1&&refs.every(r=>r.meter!==undefined)?meters[0]:null,conflicting});}
+  if(candidates.length>1&&candidates[0].date===candidates[1].date)candidates[0]={...candidates[0],meter:null,conflicting:true};
   const complete=mapped.length===task.tasks.length;
   return {mapped,total:task.tasks.length,candidate:complete?candidates[0]??null:null,referenceCount:rows.length};
  }
@@ -395,7 +417,7 @@
   return clean({version:1,season:(mode==='update'?b.season:a.season)||a.season||b.season,rows:combine(a.rows,b.rows,true),parts:combine(a.parts,b.parts),pictures:combine(a.pictures,b.pictures)});
  }
  function parseImport(raw){const v=JSON.parse(raw);if(!v||v.type!=='grace-maintenance-plan'||v.version!==1||!v.plan)fail();return clean(v.plan);}
- const stats=p=>({tasks:p.rows.filter(r=>r.kind==='task').length,references:p.rows.filter(r=>r.kind==='reference').length,parts:p.parts.length,pictures:p.pictures.length,history:p.rows.reduce((n,r)=>n+r.history.length,0)});
+ const stats=p=>({tasks:p.rows.filter(r=>r.kind==='task'&&!isReferenceTask(r)).length,references:p.rows.filter(r=>r.kind==='reference'||isReferenceTask(r)).length,parts:p.parts.length,pictures:p.pictures.length,history:p.rows.filter(r=>!isReferenceTask(r)).reduce((n,r)=>n+r.history.length,0)});
  function setTaskState(plan,taskId,status,comment,when=day(),meter=undefined){
   const p=clean(plan),r=p.rows.find(x=>x.id===taskId&&activeTask(x));if(!r)fail();option(status,statuses);date(when);str(comment,4000);if(!when)fail();
   r.status=status;r.note=comment;r.history.push({id:uuid(),date:when,status,comment,sourceStatus:'',season:p.season,...(meter===undefined?{}:{meter:validMeter(meter)})});return clean(p);
@@ -453,22 +475,22 @@
   const bar=mk('div',undefined,'gc-toolbar');const importDetails=mk('details',undefined,'gc-disclosure');
   importDetails.open=!!ui.preview||!hasData(plan);importDetails.append(mk('summary',t('Importér vedligeholdelsesplan (JSON)','Import maintenance plan (JSON)')));
   const file=mk('input');file.type='file';file.accept='.json,application/json';file.id='checklist-import-file';file.setAttribute('aria-label',t('Vælg privat vedligeholdelsesfil','Choose private maintenance file'));
-  importDetails.append(mk('p',t('Vælg din private importfil. Din logbog og eksisterende servicebog ændres ikke. Ved en gentaget import bevares lokale ændringer og historik.','Choose your private import file. Your logbook and existing service records are unaffected. Reimport keeps local edits and history.'),'small'),file);
+  importDetails.append(mk('p',t('Vælg din private importfil. Logbogen ændres ikke. Entydigt dokumenteret service kan ajourføre servicebogen. Ved gentagen import bevares lokale ændringer og historik.','Choose your private import file. Voyages are unaffected. Clearly documented service may update the service book. Reimport keeps local edits and history.'),'small'),file);
   file.addEventListener('change',async()=>{try{const f=file.files[0];if(!f)return;if(f.size>12*1024*1024)fail();ui.preview=parseImport(await f.text());ui.notice='';rerender();}catch(e){notice.textContent=e.message;}});
   if(ui.preview){const s=stats(ui.preview);importDetails.append(mk('p',s.tasks+' '+t('opgaver','tasks')+' · '+s.references+' '+t('opslag','references')+' · '+s.parts+' '+t('reservedele','parts')+' · '+s.pictures+' '+t('billeder','images')+' · '+s.history+' '+t('historikposter','history entries')),button(t('Importér og gem','Import and save'),async()=>{const preview=ui.preview;ui.preview=null;ui.phase='all';ui.status='all';ui.section='';ui.search='';ui.content.clear();ui.serviceFilter='';ui.rowTarget=null;ui.view='tasks';ui.groupLimits.clear();ui.groupOpen.clear();ui.groupClosed.clear();ui.partTarget=null;ui.partReturn=null;ui.partCategory='';ui.partStatus='all';if(!await commit(merge(plan,preview),t('Vedligeholdelsesplan importeret.','Maintenance plan imported.')))ui.preview=preview;},'button primary'),button(t('Annuller','Cancel'),()=>{ui.preview=null;rerender();}));}
   const notice=mk('p',ui.notice,'small gc-notice');notice.setAttribute('role','status');
   if(!hasData(plan)){host.append(mk('p',t('Ingen vedligeholdelsesplan er indlæst. Importér din private JSON-fil for at få alle tjekpunkter, billeder og reservedele, eller opret dit første punkt.','No maintenance plan has been loaded. Import your private JSON file to load all checklist items, images and spare parts, or create your first item.'),'small'),importDetails,button(t('Opret første servicepunkt','Create first task'),()=>{ui.editor={kind:'row',value:makeRow('water','')};rerender();}),notice);if(ui.editor)host.append(ui.editor.form??(ui.editor.form=editRow(ui.editor.value)));return;}
   const active=plan.rows.filter(activeTask),serviceLabel=id=>{const task=root.GraceMaintenance.catalog.find(v=>v.id===id);return task?t(task.da,task.en):id;},done=active.filter(r=>r.status==='done').length;
   bar.append(mk('strong',t('Sæson','Season')+' '+(plan.season||'–')+' · '+done+'/'+active.length+' '+t('udført','done')),mk('span',count.pictures+' '+t('billeder i planen','images in plan'),'small'));
-  const viewButtons=mk('div',undefined,'gc-buttons');for(const [v,txt,total] of [['tasks',t('Tjekliste','Checklist'),active.length],['parts',t('Reservedelsliste','Spare parts'),count.parts],['reference',t('Opslag','References'),plan.rows.filter(r=>r.kind==='reference'&&!isMomentRow(r)&&!r.archived).length],['moment',t('Moment og montage','Torque and assembly'),plan.rows.filter(r=>isMomentRow(r)&&!r.archived).length]]){const b=button(txt+' · '+total,()=>{ui.view=v;ui.section='';ui.search='';ui.serviceFilter='';ui.rowTarget=null;ui.partTarget=null;ui.partReturn=null;ui.partUseReturn=null;ui.referenceReturn=null;redraw();},'button compact'+(ui.view===v?' primary':''));b.dataset.gcView=v;b.setAttribute('aria-pressed',String(ui.view===v));viewButtons.append(b);}
+  const viewButtons=mk('div',undefined,'gc-buttons');for(const [v,txt,total] of [['tasks',t('Tjekliste','Checklist'),active.length],['parts',t('Reservedelsliste','Spare parts'),count.parts],['reference',t('Opslag','References'),plan.rows.filter(r=>r.kind==='reference'&&!isMomentRow(r)&&!r.archived).length],['moment',t('Tilspændingsmoment','Torque'),plan.rows.filter(r=>isMomentRow(r)&&!r.archived).length]]){const b=button(txt+' · '+total,()=>{ui.view=v;ui.section='';ui.search='';ui.serviceFilter='';ui.rowTarget=null;ui.partTarget=null;ui.partReturn=null;ui.partUseReturn=null;ui.referenceReturn=null;redraw();},'button compact'+(ui.view===v?' primary':''));b.dataset.gcView=v;b.setAttribute('aria-pressed',String(ui.view===v));viewButtons.append(b);}
   host.append(bar,viewButtons);
   if(ui.partUseReturn&&ui.view!=='parts'){
    const context=mk('div',undefined,'gc-related-context');
    context.append(button(t('← Tilbage til reservedel','← Back to spare part'),()=>{const back=ui.partUseReturn;restoreView(back.state);ui.partUseReturn=null;rerender();const target=[...host.querySelectorAll('[data-checklist-part-id]')].find(x=>x.dataset.checklistPartId===back.partId);target?.focus({preventScroll:true});target?.scrollIntoView({block:'center'});}));
    host.append(context);
   }
-  if(ui.referenceReturn){const context=mk('div',undefined,'gc-related-context');context.append(button(t('← Tilbage til oprindeligt punkt','← Back to original item'),()=>{const back=ui.referenceReturn;restoreView(back.state);ui.referenceReturn=null;rerender();host.querySelector('[data-checklist-id="'+back.rowId+'"]')?.scrollIntoView({block:'center'});}));host.append(context);}
-  function jumpRow(target,origin){const back=captureView();if(!selectView(isMomentRow(target)?'moment':target.kind==='task'?'tasks':'reference',{rowId:target.id}))return;ui.referenceReturn={state:back,rowId:origin.id};ui.groupOpen.add(rowGroupKey(target));ui.groupClosed.delete(rowGroupKey(target));ui.expanded.add(target.id);rerender();host.querySelector('[data-checklist-id="'+target.id+'"]')?.scrollIntoView({block:'center'});}
+  if(ui.referenceReturn){const context=mk('div',undefined,'gc-related-context');context.append(button(ui.referenceReturn.rowId?t('← Tilbage til oprindeligt punkt','← Back to original item'):t('← Tilbage til momentregistret','← Back to torque register'),()=>{const back=ui.referenceReturn;restoreView(back.state);ui.referenceReturn=null;rerender();host.querySelector('[data-checklist-id="'+back.rowId+'"]')?.scrollIntoView({block:'center'});}));host.append(context);}
+  function jumpRow(target,origin){const back=captureView();if(!selectView(isMomentRow(target)?'moment':target.kind==='task'?'tasks':'reference',{rowId:target.id}))return;ui.referenceReturn={state:back,rowId:origin?.id??null};ui.groupOpen.add(rowGroupKey(target));ui.groupClosed.delete(rowGroupKey(target));ui.expanded.add(target.id);rerender();host.querySelector('[data-checklist-id="'+target.id+'"]')?.scrollIntoView({block:'center'});}
   if(ui.editor){host.append(ui.editor.form??(ui.editor.form=ui.editor.kind==='row'?editRow(ui.editor.value):editPart(ui.editor.value)),notice);return;}
   const search=input(ui.search,'search');search.placeholder=t('Søg i plan, noter og reservedele','Search plan, notes and parts');search.setAttribute('aria-label',search.placeholder);
   const matches=r=>[r.title,r.section,r.subsection,r.instruction,r.note,r.name,r.number,r.application,r.partNote,r.statusText,...Object.values(r.momentSpec??{}),...(r.cells??[]).flatMap(c=>[c.value,c.comment,c.link]),...(r.parts??[]).flatMap(id=>{const p=partById.get(id);return p?[p.name,p.number,p.application,p.note]:[];})].join(' ').toLocaleLowerCase().includes(ui.search.toLocaleLowerCase());
@@ -496,7 +518,14 @@
    const section=select([['',t('Alle afsnit','All sections')],...sections.filter(Boolean).map(s=>[s,s])],ui.section);section.setAttribute('aria-label',t('Afsnit','Section'));section.addEventListener('change',()=>{ui.section=section.value;ui.groupLimits.clear();ui.groupClosed.clear();rerender();});
    const filter=select([['all',t('Alle opgaver','All tasks')],['open',t('Åbne','Open')],['husk',t('Husk','Remember')],['critical',t('Kritiske · åbne','Critical · open')],['done',t('Udførte','Done')],['na',statusNames.na],['elsewhere',statusNames.elsewhere],['archived',t('Arkiverede','Archived')]],ui.status);filter.setAttribute('aria-label',t('Status','Status'));filter.addEventListener('change',()=>{ui.status=filter.value;redraw();});
    const controls=mk('div',undefined,'gc-filters');controls.append(search,section);
-   if(ui.view==='moment')controls.append(button(t('Tilføj moment/montage','Add torque/assembly'),()=>{ui.editor={kind:'row',value:{...makeRow('reference',t('Moment og montage','Torque and assembly')),kind:'reference',momentSpec:{category:'',application:'',component:'',value:'',condition:'',source:'',confirmed:false}}};rerender();}));if(ui.view==='tasks')controls.append(filter,button(t('Tilføj punkt','Add task'),()=>{ui.editor={kind:'row',value:makeRow(phases.slice(0,3).includes(ui.phase)?ui.phase:'water',ui.section??'')};rerender();}));host.append(controls);
+   if(ui.view==='moment')controls.append(button(t('Tilføj moment','Add torque'),()=>{ui.editor={kind:'row',value:{...makeRow('reference',t('Tilspændingsmoment','Torque')),kind:'reference',momentSpec:{category:'',application:'',component:'',value:'',condition:'',source:'',confirmed:false}}};rerender();}));if(ui.view==='tasks')controls.append(filter,button(t('Tilføj punkt','Add task'),()=>{ui.editor={kind:'row',value:makeRow(phases.slice(0,3).includes(ui.phase)?ui.phase:'water',ui.section??'')};rerender();}));host.append(controls);
+   if(ui.view==='moment'){
+    const candidates=legacyTorqueCandidates(plan);if(candidates.length){
+     const pending=mk('details',undefined,'gc-disclosure');pending.append(mk('summary',t('Momentangivelser fundet i planen · gennemgå','Torque values found in the plan · review')+' · '+candidates.length),mk('p',t('Oprindelig vejledning bevares. Opret en særskilt, ikke-bekræftet momentpost med kilde og kobling til arbejdet. Kontrollér værdien i producentens dokumentation.','Original instructions are retained. Create a separate, unconfirmed torque entry with source and link to the task. Check the value in the manufacturer documentation.'),'small'));
+     for(const c of candidates){const row=mk('div',undefined,'gc-service-link-row');row.append(user('strong',c.spec.value+' · '+c.spec.component),button(t('Vis tjekpunkt','Show checklist item'),()=>jumpRow(c.row)),button(t('Gem som uverificeret moment','Save as unverified torque'),()=>change(next=>{const added=addLegacyTorque(next,c.row.id);next.rows=added.rows;})));pending.append(row);}
+     host.append(pending);
+    }
+   }
    if(ui.view==='tasks'){
     const service=select([['',t('Alle servicekoblinger','All service links')],...root.GraceMaintenance.catalog.map(v=>[v.id,t(v.da,v.en)])],ui.serviceFilter);
     service.id='gc-service-filter';service.setAttribute('aria-label',t('Relateret serviceplan','Related service plan'));service.addEventListener('change',()=>{ui.serviceFilter=service.value;ui.rowTarget=null;redraw();});
@@ -580,9 +609,9 @@
    const detail=mk('details',undefined,'gc-disclosure');detail.open=ui.expanded.has(r.id);detail.append(mk('summary',t('Vejledning, kommentar og historik','Instructions, note and history')));
    detail.addEventListener('toggle',()=>{if(detail.open)ui.expanded.add(r.id);else ui.expanded.delete(r.id);});
    const instruction=readableText(r.instruction);const spec=momentData(r);
-   if(spec){const info=mk('div',undefined,'gc-moment-info');info.append(user('strong',spec.component),user('p',spec.value,'gc-wrap'),user('p',[spec.category,spec.application,spec.condition,spec.source].filter(Boolean).join(' · '),'small gc-wrap'),mk('p',spec.confirmed?t('Kilde bekræftet af bruger','Source confirmed by user'):t('Importeret eller uverificeret montageoplysning – kontrollér den relevante producentkilde før brug.','Imported or unverified assembly information – check the applicable manufacturer source before use.'),'small'));detail.append(info);}
+   if(spec){const info=mk('div',undefined,'gc-moment-info');info.append(user('strong',spec.component),user('p',spec.value,'gc-wrap'),user('p',[spec.category,spec.application,spec.condition,spec.source].filter(Boolean).join(' · '),'small gc-wrap'),mk('p',spec.confirmed&&hasNumericTorque(spec.value)?t('Kilde bekræftet af bruger','Source confirmed by user'):t('Importeret eller uverificeret montageoplysning – kontrollér den relevante producentkilde før brug.','Imported or unverified assembly information – check the applicable manufacturer source before use.'),'small'));detail.append(info);}
    if(isReferenceTask(r)){const targets=referenceTargets(plan,r),box=mk('div',undefined,'gc-service-links');box.append(mk('strong',t('Henvisning – udføres et andet sted','Reference – performed elsewhere')),mk('p',targets.length?(targets.every(x=>['done','na'].includes(x.status))&&targets.some(x=>x.status==='done')?t('Tilknyttet arbejde udført','Linked work completed'):t('Se status for de tilknyttede opgaver nedenfor.','See status of linked tasks below.')):t('Ingen entydig aktivitet er knyttet endnu. Vælg den i Redigér.','No unambiguous activity linked yet. Select it in Edit.'),'small'));for(const x of targets){const b=button(x.section+' · '+readableText(x.title)+' · '+statusText(x),()=>jumpRow(x,r));box.append(b);}detail.append(box);}
-   if(activeTask(r)){const {linked,suggested}=matchingMoments(plan,r);if(linked.length||suggested.length){const box=mk('div',undefined,'gc-service-links');box.append(mk('strong',t('Moment og montage','Torque and assembly')));for(const x of linked){const m=momentData(x);box.append(user('p',m.component+' · '+m.value+(m.condition?' · '+m.condition:'')+(m.confirmed?'':t(' · Kontrollér kilde',' · Check source')),'gc-wrap'),button(t('Vis moment i register','Show register entry'),()=>jumpRow(x,r)));}for(const x of suggested)box.append(button(t('Muligt relevant opslag: ','Possible relevant reference: ')+momentData(x).component,()=>jumpRow(x,r)));detail.append(box);}}
+   if(activeTask(r)){const {linked,suggested}=matchingMoments(plan,r);if(linked.length||suggested.length){const box=mk('div',undefined,'gc-service-links');box.append(mk('strong',t('Tilspændingsmoment','Torque')));for(const x of linked){const m=momentData(x);box.append(user('p',m.component+' · '+m.value+(m.condition?' · '+m.condition:'')+(m.confirmed?'':t(' · Kontrollér kilde',' · Check source')),'gc-wrap'),button(t('Vis moment i register','Show register entry'),()=>jumpRow(x,r)));}for(const x of suggested)box.append(button(t('Muligt relevant opslag: ','Possible relevant reference: ')+momentData(x).component,()=>jumpRow(x,r)));detail.append(box);}}
    if(instruction&&instruction!==displayTitle)detail.append(user('p',instruction,'gc-wrap'));
    const relevantLinks=links(r);if(relevantLinks)detail.append(relevantLinks);
    const services=relatedServiceIds(r);
@@ -650,8 +679,8 @@
    const relation=mk('details',undefined,'gc-disclosure');relation.append(mk('summary',t('Henvisning til anden aktivitet','Reference to other task')),mk('p',t('Brug ved status Se andet sted. Vælg det faktiske tjekpunkt eller flere deltrin; de tælles kun én gang.','Use with See elsewhere status. Select the actual task or multiple steps; they are counted only once.'),'small'));
    const candidates=plan.rows.filter(x=>activeTask(x)&&x.id!==r.id),targetSearch=input('','search'),targetSelect=mk('select');targetSelect.multiple=true;targetSelect.size=7;
    const selectedTargets=new Set(referenceTargets(plan,r).map(x=>x.id));function populateTargets(){targetSelect.replaceChildren();for(const x of candidates.filter(x=>selectedTargets.has(x.id)||[x.section,x.subsection,x.title].join(' ').toLowerCase().includes(targetSearch.value.toLowerCase())).slice(0,100)){const o=mk('option',x.section+' · '+readableText(x.title));o.value=x.id;o.selected=selectedTargets.has(x.id);targetSelect.append(o);}}targetSelect.addEventListener('change',()=>{for(const o of targetSelect.options){if(o.selected)selectedTargets.add(o.value);else selectedTargets.delete(o.value);}});targetSearch.addEventListener('input',populateTargets);populateTargets();relation.append(label(t('Søg efter aktivitet','Find task'),targetSearch),label(t('Tilknyttede aktiviteter','Linked tasks'),targetSelect));if(r.kind==='task')form.append(relation);
-   const momentChoices=[];if(r.kind==='task'){const m=mk('details',undefined,'gc-disclosure');m.append(mk('summary',t('Knyt moment og montage','Link torque and assembly')));for(const x of plan.rows.filter(x=>!x.archived&&isMomentRow(x))){const spec=momentData(x),c=check(spec.component+' · '+spec.value,(r.momentLinks??[]).includes(x.id));momentChoices.push([x.id,c.x]);m.append(c.l);}form.append(m);}
-   const spec=momentData(r),specInputs={};let confirmSpec=null;if(spec){const m=mk('div',undefined,'gc-moment-info');for(const [key,caption] of [['category',t('System','System')],['application',t('Anvendelse','Application')],['component',t('Del eller fastgørelse','Component or fastening')],['value',t('Moment eller montageanvisning','Torque or assembly instruction')],['condition',t('Betingelser','Conditions')],['source',t('Kilde','Source')]]){const c=key==='condition'?area(spec[key]):input(spec[key],'text',key==='value'?1000:key==='source'?2000:400);specInputs[key]=c;m.append(label(caption,c));}confirmSpec=check(t('Jeg har kontrolleret værdien mod den relevante producentkilde','I checked the value against the applicable manufacturer source'),spec.confirmed);m.append(confirmSpec.l);form.append(m);}
+   const momentChoices=[];if(r.kind==='task'){const m=mk('details',undefined,'gc-disclosure');m.append(mk('summary',t('Knyt tilspændingsmoment','Link torque')));for(const x of plan.rows.filter(x=>!x.archived&&(isMomentRow(x)||r.momentLinks?.includes(x.id)&&momentData(x)))){const spec=momentData(x),c=check(spec.component+' · '+spec.value,(r.momentLinks??[]).includes(x.id));momentChoices.push([x.id,c.x]);m.append(c.l);}form.append(m);}
+   const spec=isMomentRow(r)?momentData(r):null,specInputs={};let confirmSpec=null;if(spec){const m=mk('div',undefined,'gc-moment-info');for(const [key,caption] of [['category',t('System','System')],['application',t('Anvendelse','Application')],['component',t('Del eller fastgørelse','Component or fastening')],['value',t('Moment og enhed','Torque and unit')],['condition',t('Betingelser','Conditions')],['source',t('Kilde','Source')]]){const c=key==='condition'?area(spec[key]):input(spec[key],'text',key==='value'?1000:key==='source'?2000:400);specInputs[key]=c;m.append(label(caption,c));}confirmSpec=check(t('Jeg har kontrolleret værdien mod den relevante producentkilde','I checked the value against the applicable manufacturer source'),spec.confirmed);m.append(confirmSpec.l);form.append(m);}
    const partList=mk('details',undefined,'gc-disclosure');partList.append(mk('summary',t('Knyt reservedele','Link parts')));const links=plan.parts.map(p=>{const c=check(p.name+(p.number?' · '+p.number:''),r.parts.includes(p.id));partList.append(c.l);return [p.id,c.x];});form.append(partList);
    const pictures=[],removed=new Set();for(const id of r.images){const p=plan.pictures.find(x=>x.id===id);if(p){const c=check(t('Fjern fra punkt','Remove from task')+' · '+p.name,false,v=>v?removed.add(id):removed.delete(id));form.append(c.l);}}
    const picture=mk('input');picture.type='file';picture.accept='image/*';const picStatus=mk('p','','small');form.append(label(t('Tilføj billede','Add image'),picture),picStatus);
@@ -660,7 +689,7 @@
    form.append(buttons);form.addEventListener('submit',async e=>{e.preventDefault();if(spec&&!title.value.trim())title.value=specInputs.component.value.trim();if(!title.value.trim()||!section.value.trim())return;const next={...r,title:title.value.trim(),section:section.value.trim(),subsection:subsection.value,phase:phase.value,instruction:instruction.value,note:note.value,status:status.value,remember:remember.x.checked,critical:critical.x.checked,parts:links.filter(([id,c])=>c.checked).map(([id])=>id),images:[...r.images.filter(x=>!removed.has(x)),...pictures.map(p=>p.id)]};
     if(r.kind==='task'&&manual.x.checked)next.serviceLinks=serviceChoices.filter(([,c])=>c.checked).map(([v])=>v);else delete next.serviceLinks;
     if(r.kind==='task'){const links=evidenceChoices.filter(([,c])=>c.checked).map(([v])=>v);if(links.length||r.serviceTaskLinks!==undefined)next.serviceTaskLinks=links;else delete next.serviceTaskLinks;const m=momentChoices.filter(([,c])=>c.checked).map(([v])=>v);if(m.length||r.momentLinks!==undefined)next.momentLinks=m;else delete next.momentLinks;if(next.status==='elsewhere')next.referenceTargets=[...selectedTargets];else delete next.referenceTargets;}
-    if(spec){next.momentSpec=Object.fromEntries(Object.entries(specInputs).map(([k,v])=>[k,v.value.trim()]));next.momentSpec.confirmed=confirmSpec.x.checked&&!!next.momentSpec.source;if(!next.momentSpec.component||!next.momentSpec.value)return;}
+    if(spec){next.momentSpec=Object.fromEntries(Object.entries(specInputs).map(([k,v])=>[k,v.value.trim()]));next.momentSpec.confirmed=confirmSpec.x.checked&&!!next.momentSpec.source&&hasNumericTorque(next.momentSpec.value);if(!next.momentSpec.component||!next.momentSpec.value)return;}
     if(next.status!==r.status||next.note!==r.note)next.history=[...r.history,{id:uuid(),date:day(),status:next.status,comment:next.note,sourceStatus:'',season:plan.season}];
     ui.phase=next.phase;ui.section=next.section;ui.status='all';ui.search='';ui.groupOpen.add(rowGroupKey(next));ui.groupClosed.delete(rowGroupKey(next));if(await change(p=>{const i=p.rows.findIndex(x=>x.id===r.id);if(i<0){p.rows.push(next);if(!p.season)p.season=day().slice(0,4);}else p.rows[i]=next;p.pictures.push(...pictures);}))drafts.delete(r.id);
    });return form;
@@ -674,5 +703,5 @@
   if(ui.editor)return false;
   ui.view=view;ui.serviceFilter=serviceFilter;ui.rowTarget=rowId;if(rowId)ui.expanded.add(rowId);ui.phase='all';ui.section='';ui.search='';ui.status=status;ui.partCategory='';ui.partStatus=partStatus;ui.partTarget=null;ui.partReturn=null;ui.partUseReturn=null;ui.referenceReturn=null;ui.content=new Set(content);ui.groupLimits.clear();ui.groupOpen.clear();ui.groupClosed.clear();return true;
  }
- root.GraceChecklist={empty,clean,merge,parseImport,stats,hasData,setTaskState,newSeason,contentMatches,partGroup,readableText,relatedServiceIds,linkedRows,completedHistory,latestCompletion,activeTask,isReferenceTask,referenceTargets,isMomentRow,momentData,matchingMoments,serviceEvidence,reconcileServiceBook,selectView,captureView,restoreView,render,hasDraft:()=>!!ui.editor||drafts.size>0||meterDrafts.size>0};
+ root.GraceChecklist={empty,clean,merge,parseImport,stats,hasData,setTaskState,newSeason,contentMatches,partGroup,readableText,relatedServiceIds,linkedRows,completedHistory,latestCompletion,activeTask,isReferenceTask,referenceTargets,isMomentRow,momentData,matchingMoments,legacyTorqueCandidates,addLegacyTorque,serviceEvidence,reconcileServiceBook,selectView,captureView,restoreView,render,hasDraft:()=>!!ui.editor||drafts.size>0||meterDrafts.size>0};
 })(globalThis);

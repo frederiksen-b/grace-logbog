@@ -3380,10 +3380,23 @@ main summary,dialog summary{align-content:center}
 .sync-scope dt{min-width:0;overflow-wrap:anywhere}
 .sync-scope dd{margin:0;font-weight:650;font-variant-numeric:tabular-nums}
 @media(min-width:761px){#view-help #about-technical .architecture-map{width:auto;max-width:100%;max-height:min(65vh,680px);height:auto;margin-inline:auto;display:block}}
-.restore-method{margin:12px 0}
-.restore-mode-help{background:var(--night-surface-f2f7f8,#f2f7f8);border:1px solid var(--line);border-radius:var(--control-radius);padding:10px 12px;color:var(--ink);font-size:.91rem}
-.restore-mode-help p{margin:0}
-.restore-mode-help .restore-example{margin-top:7px;font-weight:600}
+#restore-panel{min-width:0}
+.restore-file-summary{margin:12px 0;padding:12px;border:1px solid var(--line);border-radius:var(--control-radius);background:var(--night-surface-f2f7f8,#f2f7f8);overflow-wrap:anywhere}
+.restore-file-summary p{margin:5px 0 0}
+#restore-choices h3{margin:16px 0 8px}
+.restore-method-cards{display:grid;gap:8px}
+.restore-choice{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:start;gap:10px;padding:12px;border:1px solid var(--line);border-radius:var(--control-radius);color:var(--ink);cursor:pointer;min-width:0;min-height:44px;font-size:.92rem;line-height:1.45}
+.restore-choice[hidden]{display:none}
+.restore-choice input{align-self:start;margin:3px 0 0;accent-color:var(--blue);width:20px;height:20px}
+.restore-choice>span{display:grid;gap:5px;min-width:0}
+.restore-choice strong{color:var(--heading);font-size:1rem}
+.restore-choice:has(input:checked){border-color:var(--blue);box-shadow:inset 0 0 0 1px var(--blue);background:var(--night-surface-eaf3f5,#eaf3f5)}
+.restore-recommended{color:var(--green);font-weight:600}
+.restore-danger strong{color:var(--red)}
+.restore-danger:has(input:checked){border-color:var(--red);box-shadow:inset 0 0 0 1px var(--red)}
+#restore-parts{margin-top:12px}
+#restore-review{margin-top:12px}
+#restore-panel #import-result{overflow-wrap:anywhere}
 .guide-topic-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));gap:12px}
 .guide-topic{display:flex;flex-direction:column;gap:8px;min-width:0;padding:14px;border:1px solid var(--line);border-radius:var(--control-radius);background:var(--white)}
 .guide-topic h3{margin:0;color:var(--deep);font-size:1.04rem;line-height:1.35;padding-bottom:8px;border-bottom:1px solid var(--line)}
