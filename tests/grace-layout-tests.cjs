@@ -130,7 +130,7 @@ const eventually=async (fn,msg,timeout=20000)=>{
   await eventually(()=>evaluate('!document.querySelector("#cockpit-weather-now").disabled'),'Weather refresh control ready');
   await evaluate(`document.querySelector('#cockpit-weather-now').click()`);
   await eventually(()=>evaluate('!document.querySelector("#cockpit-weather-now").disabled && document.querySelectorAll("#cockpit-wind-chart-svg circle[data-weather-kind=measurement]").length>0'),'Synthetic measured weather is visible');
-  const screens=[[320,740,true],[390,844,true],[844,390,true],[768,1024,true],[1024,768,true],[1440,900,false],[1920,1080,false]];
+  const screens=[[320,740,true],[375,667,true],[390,844,true],[430,932,true],[667,375,true],[844,390,true],[932,430,true],[768,1024,true],[1024,768,true],[820,1180,true],[1180,820,true],[1024,1366,true],[1366,1024,true],[1280,720,false],[1440,900,false],[1920,1080,false]];
   const appPages=['sailing','log','analysis','stats','notes','crew','ports','calendar','boat','trim','safety','data','help'];
   const issues=[],results=[];
   for(const [width,height,mobile] of screens){
@@ -140,8 +140,49 @@ const eventually=async (fn,msg,timeout=20000)=>{
    for(const c of checks){results.push({width,height,...c});if(Object.keys(c.issues).length){issues.push({width,height,...c});console.log('AUDIT '+JSON.stringify({width,height,...c}));}}
    console.log('CHECKED '+width+'x'+height+' '+checks.length+' page states');
   }
-  assert.equal(results.length,273,'All thirteen pages at seven screen sizes and three modes');
+  assert.equal(results.length,13*screens.length*3,'All thirteen pages at all screen sizes and three modes');
   console.log('TOTAL '+results.length+' page states; '+issues.length+' with findings');
+  // The graph uses different controls according to input device, not merely
+  // viewport size. Verify alignment with each actual bin, choice targets,
+  // highlighted bars, default maxima and alternate selections in both languages.
+  let proposalChecks=0;
+  for(const [width,height,mobile] of screens){
+   await call('Emulation.setDeviceMetricsOverride',{width,height,mobile,deviceScaleFactor:1});
+   await call('Emulation.setTouchEmulationEnabled',{enabled:mobile,maxTouchPoints:mobile?5:1});
+   const checked=await evaluate(`(async()=>{
+    const {q,go,frame,visible}=layoutAudit,findings=[];
+    for(const language of ['da','en'])for(const display of ['normal','contrast','night']){
+     GracePreferences.apply({language,display},{save:false});go('stats');await frame();
+     const host=q('#annual-wind-history'),rail=host.querySelector('.wind-proposal-rail'),plot=host.querySelector('.start-wind-plot'),choices=host.querySelector('.wind-proposal-mobile'),scroll=host.querySelector('.wind-proposal-plot-scroll');
+     if(!rail||!plot||!choices||!scroll){findings.push({language,display,missing:true});continue;}
+     const touch=matchMedia('(pointer:coarse)').matches||innerWidth<=1180,rect=e=>e.getBoundingClientRect(),fail=(message)=>findings.push({language,display,message});
+     if(visible(rail)===touch||visible(choices)!==touch)fail('Wrong controls for screen or input device');
+     if(document.documentElement.scrollWidth>document.documentElement.clientWidth+2)fail('Page overflow');
+     for(const kind of ['measured','forecast']){
+      const buttons=[...rail.querySelectorAll('.wind-proposal-check.'+kind)],bars=buttons.map(b=>plot.children[0]&&[...plot.querySelectorAll('.start-wind-bin-group')][[...rail.children].indexOf(b.parentElement)].children[kind==='measured'?0:1]);
+      const picker=choices.querySelector('.wind-choice-'+kind+' select'),marked=()=>buttons.findIndex(b=>b.getAttribute('aria-pressed')==='true');
+      if(!buttons.length||!picker||marked()!==buttons.length-1||Number(picker.value)!==marked())fail('Default choice is not highest: '+kind);
+      if(!touch)for(let i=0;i<buttons.length;i++){
+       const c=rect(buttons[i]),b=rect(bars[i]);if(c.width<43.5||c.height<43.5||Math.abs(c.left-b.left)>1||Math.abs(c.width-b.width)>1||c.top<b.bottom)fail('Misaligned or undersized check target: '+kind+' '+i);
+      }
+      if(touch){
+       const r=rect(picker),outside=picker.closest('.wind-proposal-plot-scroll');
+       if(r.width<43.5||r.height<43.5||r.left<0||r.right>innerWidth+1||outside)fail('Mobile selector outside screen or inside scroll: '+kind);
+      }
+      const choose=i=>{if(touch){picker.value=String(i);picker.dispatchEvent(new Event('change',{bubbles:true}));}else buttons[i].click();};
+      const last=buttons.length-1;
+      if(last>=0){choose(0);if(marked()!==0||Number(picker.value)!==0||!bars[0].hasAttribute('data-proposed-limit')||bars.filter(b=>b.hasAttribute('data-proposed-limit')).length!==1)fail('Alternative selection failed: '+kind);choose(last);}
+     }
+     if(rect(scroll).right>innerWidth+1)fail('Plot scroll container outside viewport');
+     const picker=host.querySelector('.stage8-wind-picker select');if(touch&&(!visible(picker)||rect(picker).right>innerWidth+1))fail('Voyage details picker must stay visible');
+    }
+    return findings;
+   })()`);
+   assert.deepEqual(checked,[],'Wind proposal controls '+width+'x'+height);
+   proposalChecks+=6;
+  }
+  console.log('PASS '+proposalChecks+' wind proposal checks (all screen sizes, languages and display modes)');
+
   // Open the actual rendered dialogs with test fixtures. No save or external
   // service operation is performed. Specialized fullscreen dialogs are included.
   await evaluate(`window.auditDialogs=(()=>{
@@ -194,7 +235,7 @@ const eventually=async (fn,msg,timeout=20000)=>{
    }
    console.log('CHECKED '+width+'x'+height+' 51 dialog states');
   }
-  assert.equal(dialogs.length,357,'Seventeen dialogs at seven screen sizes and three modes');
+  assert.equal(dialogs.length,17*screens.length*3,'Seventeen dialogs at all screen sizes and three modes');
   console.log('TOTAL '+dialogs.length+' dialog states; '+dialogIssues.length+' with findings');
   // The actual content width, not the overall viewport, must determine
   // whether four cockpit actions fit. Exercise wider font metrics as well.

@@ -1444,6 +1444,12 @@ const eventually=async (fn,msg,timeout=20000)=>{
   // Freeze automatic retrieval only in the synthetic test harness while
   // individually testing failure and alarm responses to manual refreshes.
   await evaluate('cockpitAutoEnabled=false');
+  // The test can cross a real clock hour: a new gust measurement is legitimate.
+  // Check that every already visible point survives the failed lookup, not an
+  // arbitrary fixed count of observations.
+  const gustPointKeys=()=>evaluate(`[...document.querySelectorAll('#cockpit-wind-chart-svg circle[data-weather-kind=measurement]')].map(e=>[e.dataset.stationId,e.dataset.observedAt])`);
+  const gustBeforeFailure=await gustPointKeys();
+  assert.ok(gustBeforeFailure.length>0,'Expected at least one saved gust point before the failed lookup');
 
   await evaluate(`(()=>{window.originalWeatherLookup=GraceDmi.observeCurrentWind;window.originalPressureLookup=GraceDmi.observePressureTendency;GraceDmi.observePressureTendency=async()=>null;window.originalWeatherFetch=window.fetch;GraceDmi.observeCurrentWind=async()=>{throw Error('DMI unavailable');};window.fetch=async (input,init)=>String(input).startsWith('https://api.open-meteo.com/v1/forecast?')?new Response('{}',{status:500}):window.originalWeatherFetch(input,init);document.querySelector('#cockpit-weather-now').click();})()`);
   await eventually(()=>evaluate('!document.querySelector("#cockpit-weather-now").disabled && document.querySelector("#cockpit-weather-auto-status").textContent.includes("Vejrudsigt kunne ikke opdateres")'),'Failed manual weather lookup not reported');
@@ -1454,7 +1460,8 @@ const eventually=async (fn,msg,timeout=20000)=>{
   const absent=await evaluate(`(()=>{const host=document.querySelector('#cockpit-wind-alarm-rows'),summary=document.querySelector('#cockpit-wind-alarm-summary');const result={status:host.dataset.alertStatus,rows:[...host.querySelectorAll('tbody tr')].map(row=>[...row.cells].map(cell=>cell.textContent)),summary:summary.textContent};document.querySelector('#cockpit-wind-alarm-dismiss').click();return result;})()`);
   assert.equal(absent.status,'unknown');assert.equal(absent.rows.length,6);assert.ok(absent.rows.every(row=>row.length===3&&row[0]&&row[1]&&row[2]));assert.match(absent.rows[0][1],/Middelvind/);assert.equal(absent.rows[1][0],'DMI-måling · 10-min middelvind');assert.match(absent.rows[1][1],/Ingen brugbar måling/);assert.match(absent.rows[2][1],/Sigtbarhed/);assert.match(absent.rows[3][1],/Torden/);assert.match(absent.summary,/Manglende data er ikke en godkendelse/);
   await evaluate('GraceDmi.observeCurrentWind=window.originalWeatherLookup;GraceDmi.observePressureTendency=window.originalPressureLookup;window.fetch=window.originalWeatherFetch');
-  assert.equal(await evaluate('document.querySelectorAll("#cockpit-wind-chart-svg circle[data-weather-kind=measurement]").length'),1);
+  const gustAfterFailure=await gustPointKeys();
+  for(const key of gustBeforeFailure)assert.ok(gustAfterFailure.some(next=>next[0]===key[0]&&next[1]===key[1]),'Failed lookup removed a previously saved gust measurement: '+JSON.stringify(key));
   await evaluate(`(()=>{
    const q=s=>document.querySelector(s),geo=navigator.geolocation,lookup=GraceDmi.observeCurrentWind,fetchBefore=window.fetch;
    window.gpsButtonForecast=null;window.gpsButtonMeasurement=null;window.gpsButtonCalls=0;
