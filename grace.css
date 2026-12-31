@@ -3515,8 +3515,7 @@ main summary,dialog summary{align-content:center}
 .own-wind-time input[type="datetime-local"]{flex:0 1 17rem;width:min(17rem,100%);max-width:100%;min-width:0;box-sizing:border-box;min-height:44px}
 .wind-value-unit{display:grid;grid-template-columns:minmax(0,1fr) minmax(5rem,7rem);gap:8px;align-items:center;min-width:0}
 .wind-value-unit :is(input,select){width:100%;min-width:0;max-width:100%;box-sizing:border-box}
-.cockpit-series-key .cockpit-series-key-item{font:inherit;color:inherit;background:transparent;border:0;padding:5px 4px;display:inline-flex;align-items:center;gap:6px;min-height:36px;text-align:left;cursor:pointer}
-@media(pointer:coarse){.cockpit-series-key .cockpit-series-key-item{min-height:44px}}
+.cockpit-series-key .cockpit-series-key-item{font:inherit;color:inherit;background:transparent;border:0;padding:5px 4px;display:inline-flex;align-items:center;gap:6px;min-height:44px;text-align:left;cursor:pointer}
 .cockpit-series-key .cockpit-series-key-item:hover,.cockpit-series-key .cockpit-series-key-item:focus-visible{background:var(--light);outline:2px solid var(--blueDark);border-radius:6px}
 .cockpit-wind-chart svg [data-series-action]{cursor:pointer}
 .cockpit-series-dialog{width:min(420px,calc(100% - 24px));max-width:420px}
@@ -3526,7 +3525,7 @@ main summary,dialog summary{align-content:center}
 .cockpit-series-dialog .series-detail dd{margin:0 0 4px;overflow-wrap:break-word}
 .cockpit-series-dialog .series-detail-row{border-bottom:1px solid var(--line);padding-block:5px}
 .detail-wind-section{min-width:0;margin-block:12px}
-.detail-wind-section .analysis-chart{min-width:0}
+.detail-wind-section .analysis-chart{min-width:0;background:var(--white)}
 
 .own-wind-time input[type="datetime-local"]::-webkit-date-and-time-value{text-align:left;min-width:0}
 .start-weather-clear .start-wind-alert-table{font-size:.92em}
