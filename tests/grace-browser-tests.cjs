@@ -1358,7 +1358,7 @@ const eventually=async (fn,msg,timeout=20000)=>{
   assert.ok(await evaluate('!document.querySelector("#cockpit-forecast-place")'));
   assert.equal(await evaluate('document.querySelector("#cockpit-forecast-position-label").textContent'),'Opdatér for aktuel position');
   assert.ok(await evaluate('document.querySelector("#cockpit-forecast-title-place").textContent.trim().length>0 && document.querySelector("#cockpit-forecast-time-status").textContent.length>0 && document.querySelector("#cockpit-forecast-position-status").textContent.length>0'));
-  assert.ok(await evaluate('document.querySelectorAll("#cockpit-wind-chart-svg [data-graph-series-place]").length>0'));
+  assert.ok(await evaluate('document.querySelectorAll("#cockpit-series-key .cockpit-series-key-item").length>0&&!document.querySelector("#cockpit-wind-chart-svg [data-graph-series-place]")'),"Source labels belong outside the graph plot");
   assert.equal(await evaluate('document.querySelector("#cockpit-safety").textContent'),'MAYDAY');
   assert.ok(await evaluate('document.querySelector("#cockpit-more #cockpit-edit")!==null'));
   assert.match(await evaluate('document.querySelector("#cockpit-forecast-last-update").textContent'),/Senest opdateret: [0-9]/);
