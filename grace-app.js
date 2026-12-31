@@ -2270,11 +2270,12 @@ function manualMarineChecks(){
 function renderStartWindAlert(){
  const host=$('start-wind-alert'),keepOpen=host.querySelector('details.alarm-missing-panel')?.open??false,manualOpen=host.querySelector('.start-weather-manual details')?.open??false;host.replaceChildren();delete host.dataset.warningSignature;
  if(quickPhase!=='start'||!$('trip-dialog').open){host.hidden=true;return;}
+ const lightning={source:'DMI-måling · registrerede lyn',sourceEn:'DMI observation · recorded lightning',value:(Date.now()-startSafetyAt>1800000&&startSafetyAt?'Tidligere opslag er forældet. ':'')+$('start-lightning').textContent,limit:'20 sm · seneste 30 min',limitEn:'20 nm · last 30 min',status:Date.now()-startSafetyAt>1800000?'unknown':startLightningStatus,kind:'lightning',key:'lightning'};
  if(forecastState.loading){
-  host.hidden=false;host.classList.remove('wind-limit-exceeded');host.append(setAlarmText(el('strong'),'Henter vejrdata…','Retrieving weather data…'));return;
+  host.hidden=false;host.classList.toggle('wind-limit-exceeded',lightning.status==='exceeded');host.append(setAlarmText(el('strong'),'Henter vejrdata…','Retrieving weather data…'));if(lightning.status==='exceeded'){host.append(bilingualElement('strong','start-wind-alert-heading','Registrerede lyn','Recorded lightning'),startWindAlertTable([lightning]),manualMarineChecks());}return;
  }
  const checks=startWindAlert(),alarms=checks.filter(c=>c.status==='exceeded'),normal=checks.filter(c=>c.status==='clear'),unknown=checks.filter(c=>c.status==='unknown');
- const lightning={source:'DMI-måling · registrerede lyn',sourceEn:'DMI observation · recorded lightning',value:(Date.now()-startSafetyAt>1800000&&startSafetyAt?'Tidligere opslag er forældet. ':'')+$('start-lightning').textContent,limit:'20 sm · seneste 30 min',limitEn:'20 nm · last 30 min',status:Date.now()-startSafetyAt>1800000?'unknown':startLightningStatus,kind:'lightning',key:'lightning'};
+
  const row=c=>weatherAlarmRow(c,null,true),withLightning=(items,status)=>[...items.map(row),...(lightning.status===status?[lightning]:[])];
  const alarmRows=withLightning(alarms,'exceeded'),clearRows=withLightning(normal,'clear'),missingRows=withLightning(unknown,'unknown');
  host.hidden=false;host.classList.toggle('wind-limit-exceeded',!!alarmRows.length);

@@ -13,7 +13,7 @@
   const f=forecastFreshness(forecast,gps,now,km);
   setText($('cockpit-forecast-time-status'),f.age===null?'Tid: ingen prognose':f.expired?'Tid: prognosen er udløbet':(f.age===0?'Netop hentet':'Tid: hentet '+f.age+' min siden')+(f.current?'':' · ældre'),f.age===null?'Time: no forecast':f.expired?'Time: forecast expired':(f.age===0?'Just retrieved':'Time: retrieved '+f.age+' min ago')+(f.current?'':' · older'));
   const d=f.distance===null?null:Math.round(f.distance*10)/10;
-  setText($('cockpit-forecast-position-status'),d===null?'Position: ikke verificeret':d<=1?'Position: '+(place?place.replace(/^GPS · /,'nær '):'nær seneste GPS'):'Position: '+(place?place+' · ':'')+String(d).replace('.',',')+' km fra GPS',d===null?'Position: not verified':d<=1?'Position: '+(place?place.replace(/^GPS · /,'near ').replace(' sm fra ',' nm from '):'near latest GPS'):'Position: '+(place?place+' · ':'')+d+' km from GPS');
+  setText($('cockpit-forecast-position-status'),d===null?'Position: '+(place?place+' · GPS ikke verificeret':'ikke verificeret'):d<=1?'Position: '+(place?place.replace(/^GPS · /,'nær '):'nær seneste GPS'):'Position: '+(place?place+' · ':'')+String(d).replace('.',',')+' km fra GPS',d===null?'Position: '+(place?place+' · GPS not verified':'not verified'):d<=1?'Position: '+(place?place.replace(/^GPS · /,'near ').replace(' sm fra ',' nm from '):'near latest GPS'):'Position: '+(place?place+' · ':'')+d+' km from GPS');
  }
  function drawLabels(chart,svg,labels,bounds){
   const {left,right,top,bottom}=bounds,used=[];
