@@ -339,7 +339,7 @@ const eventually=async (fn,msg,timeout=20000)=>{
   await eventually(async()=>{const d=await stage4Read();return d.crewNames.includes(stage4Crew);},'Save long crew name');
   await eventually(()=>evaluate(`!document.querySelector('#roster-editor').open&&[...document.querySelectorAll('.stage4-crew-person strong')].some(e=>e.textContent===${JSON.stringify(stage4Crew)})`),'New crew card visible');
   await evaluate(`(()=>{const e=document.querySelector('#crew-sort');e.value='name';e.dispatchEvent(new Event('change',{bubbles:true}));})()`);
-  await evaluate(`([...document.querySelectorAll('.crew-row')].find(e=>e.querySelector('.stage4-crew-person').textContent===${JSON.stringify(stage4Crew)})).querySelector('button').click()`);
+  await evaluate(`([...document.querySelectorAll('.crew-row')].find(e=>e.querySelector('.stage4-crew-person strong').textContent===${JSON.stringify(stage4Crew)})).querySelector('button').click()`);
   assert.equal(await evaluate(`document.querySelector('#roster-name').value`),stage4Crew);await stage4Input('roster-name',stage4Crew+' X');await evaluate(`document.querySelector('#roster-form').requestSubmit()`);
   await eventually(async()=>{const d=await stage4Read();return d.crewNames.includes(stage4Crew+' X');},'Edit crew name');
   await eventually(()=>evaluate(`!document.querySelector('#roster-editor').open`),'Crew edit dialog closed');
@@ -396,7 +396,7 @@ const eventually=async (fn,msg,timeout=20000)=>{
   await evaluate(`window.stage4Confirm=window.confirm;window.confirm=()=>true`);
   await stage4Input('port-search','Testalias-unik');await evaluate(`document.querySelector('#port-list .port-record').click()`);await stage4Click('port-edit-selected');await stage4Click('port-delete');
   await eventually(async()=>{const d=await stage4Read();return !d.portChanges?.some(p=>p.name===stage4Place);},'Delete unused custom place');
-  await stage4Navigate('crew');await evaluate(`([...document.querySelectorAll('.crew-row')].find(e=>e.querySelector('.stage4-crew-person').textContent===${JSON.stringify(stage4Crew+' X')})).querySelector('.stage4-crew-remove').click()`);
+  await stage4Navigate('crew');await evaluate(`([...document.querySelectorAll('.crew-row')].find(e=>e.querySelector('.stage4-crew-person strong').textContent===${JSON.stringify(stage4Crew+' X')})).querySelector('.stage4-crew-remove').click()`);
   await eventually(async()=>{const d=await stage4Read();return !d.crewNames.includes(stage4Crew+' X');},'Remove only added crew member');
   await stage4Navigate('notes');await evaluate(`document.querySelector('#notes-list [data-action=note-delete]').click()`);
   await eventually(async()=>{const d=await stage4Read();return !d.standaloneNotes?.some(n=>n.text===stage4LongNote+' Redigeret.');},'Delete only added standalone note');

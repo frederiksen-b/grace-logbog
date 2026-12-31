@@ -2212,14 +2212,14 @@ function portGpsStatus(state){
  status.dataset.state=state;status.hidden=!state;
  const age=fix?Math.max(0,Math.floor((Date.now()-fix.at)/60000)):null;
  const detail=fix?' · '+(age===0?'under 1 min gammel':age+' min gammel')+(Number.isFinite(fix.accuracy)?' · ca. '+fmt(fix.accuracy,0)+' m':''):'';
- const labels={visible:'Blå prik: din aktuelle GPS-position'+detail,outside:'Din GPS-position er uden for kortudsnittet'+detail,loading:'Henter GPS-position …',unavailable:'GPS-signal mangler. Prøv Min position.',timeout:'Positionsopslag tog for lang tid. Prøv Min position.',denied:'Tillad placering i browseren for at vise din position.',retained:'Seneste GPS-position bevaret. Nyt opslag afventer'+detail};
+ const labels={visible:'Blå prik: din aktuelle GPS-position'+detail,outside:'Din GPS-position er uden for kortudsnittet'+detail,loading:'Henter GPS-position …',unavailable:'GPS-signal mangler. Prøv Min position.',timeout:'Positionsopslag tog for lang tid. Prøv Min position.',denied:'Tillad placering i browseren for at vise din position.',retained:'Seneste GPS-position bevaret. Nyt opslag afventer'+detail,retainedOutside:'Seneste GPS-position bevaret uden for kortudsnittet. Nyt opslag afventer'+detail};
  status.textContent=labels[state]||'';
 }
 function drawPortGps(c,canvas,projection,pixelScale){
  const fix=portGpsFresh();
  if(!fix){portGpsStatus(portGpsError||(portGpsPending?'loading':''));return;}
  const px=projection.x(fix.lon),py=projection.y(fix.lat);
- if(px<0||px>canvas.width||py<0||py>canvas.height){portGpsStatus('outside');return;}
+ if(px<0||px>canvas.width||py<0||py>canvas.height){portGpsStatus(portGpsError&&portGpsError!=='denied'?'retainedOutside':'outside');return;}
  c.beginPath();c.arc(px,py,7.5*pixelScale,0,Math.PI*2);c.fillStyle='#0878f1';c.fill();
  c.strokeStyle='#fff';c.lineWidth=2*pixelScale;c.stroke();
  portGpsStatus(portGpsError&&portGpsError!=='denied'?'retained':'visible');
