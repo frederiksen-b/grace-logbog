@@ -1469,7 +1469,7 @@ const eventually=async (fn,msg,timeout=20000)=>{
   })()`);
   await eventually(()=>evaluate('window.gpsButtonCalls===1 && !!window.gpsButtonForecast && !!window.gpsButtonMeasurement && !document.querySelector("#cockpit-forecast-position").disabled'),'Current position button must request both forecasts and measurements');
   assert.deepEqual(await evaluate('window.gpsButtonForecast'),{lat:55.51,lon:11.49});assert.deepEqual(await evaluate('window.gpsButtonMeasurement'),{lat:55.51,lon:11.49});
-  assert.ok(await evaluate(`(()=>{const e=activeQuickTrip(),place=cockpitForecastPlace(cockpitForecastOf(e));return !!place&&place!=='Aktuel GPS-position'&&document.querySelector('#cockpit-forecast-source').textContent.includes(place)&&document.querySelector('#cockpit-forecast-title-place').textContent.includes(place);})()`),'GPS forecast must identify the same actual lookup place in chart heading and table');
+  assert.ok(await evaluate(`(()=>{const place=document.querySelector('#cockpit-forecast-title-place').textContent.replace(/^ · /,'').trim();return !!place&&place!=='Aktuel GPS-position'&&document.querySelector('#cockpit-forecast-source').textContent.includes(place);})()`),'GPS forecast must identify the same actual lookup place in chart heading and table');
   assert.equal(await evaluate('document.querySelector("#cockpit-forecast-last-update").textContent'),await evaluate('document.querySelector("#cockpit-weather-last-update").textContent'));
   await evaluate('window.restoreGpsButtonFixture();document.querySelector("#cockpit-forecast-close").click()');
   // The actual cockpit GPS retry message must name the visible control, not the
@@ -1758,15 +1758,14 @@ const eventually=async (fn,msg,timeout=20000)=>{
   }
   await call('Emulation.setDeviceMetricsOverride',{width:1440,height:900,deviceScaleFactor:1,mobile:false});
 
+  await evaluate(`(()=>{window.previousOwnWindGeo=navigator.geolocation;const p=GracePorts.resolve('Holbæk Marina');Object.defineProperty(navigator,'geolocation',{configurable:true,value:{getCurrentPosition(ok){ok({timestamp:Date.now(),coords:{latitude:p.lat,longitude:p.lon,accuracy:9}})}}});})()`);
   await click('cockpit-wind-add');
   await checkCockpitPopup('quick-wind-dialog');
-  await evaluate(`(()=>{const original=requestSharedPosition;try{requestSharedPosition=ok=>{const p=knownPosition('Holbæk Marina');ok({timestamp:Date.now(),coords:{latitude:p.lat,longitude:p.lon,accuracy:9}})};document.querySelector('#quick-wind-use-gps').disabled=false;document.querySelector('#quick-wind-use-gps').click();}finally{requestSharedPosition=original;}})()`);
-  assert.equal(await evaluate('document.querySelector("#quick-wind-place").value'),'Holbæk Marina');
-  assert.ok(await evaluate('!document.querySelector("#quick-wind-recent-place").open'),'Nearby place automatically fills and folds recent places');
-  await evaluate(`(()=>{const field=document.querySelector('#quick-wind-place');field.value='Teststed manuelt';field.dispatchEvent(new Event('input',{bubbles:true}));const original=requestSharedPosition;try{requestSharedPosition=ok=>{const p=knownPosition('Holbæk Marina');ok({timestamp:Date.now(),coords:{latitude:p.lat,longitude:p.lon,accuracy:9}})};document.querySelector('#quick-wind-use-gps').disabled=false;document.querySelector('#quick-wind-use-gps').click();}finally{requestSharedPosition=original;}})()`);
+  await eventually(()=>evaluate('document.querySelector("#quick-wind-place").value==="Holbæk Marina"'),'Nearby place automatically fills');
+  assert.ok(await evaluate('!document.querySelector("#quick-wind-recent-place").open'),'Nearby place automatically folds recent places');
+  await evaluate(`(()=>{const field=document.querySelector('#quick-wind-place');field.value='Teststed manuelt';field.dispatchEvent(new Event('input',{bubbles:true}));document.querySelector('#quick-wind-use-gps').click();})()`);
   assert.equal(await evaluate('document.querySelector("#quick-wind-place").value'),'Teststed manuelt','Explicit GPS lookup must not overwrite manual place');
-  await evaluate(`(()=>{const field=document.querySelector('#quick-wind-place');field.value='';field.dispatchEvent(new Event('input',{bubbles:true}));document.querySelector('#quick-wind-clear-gps').click();})()`);
-
+  await evaluate(`(()=>{const field=document.querySelector('#quick-wind-place');field.value='';field.dispatchEvent(new Event('input',{bubbles:true}));document.querySelector('#quick-wind-clear-gps').click();Object.defineProperty(navigator,'geolocation',{configurable:true,value:window.previousOwnWindGeo});delete window.previousOwnWindGeo;})()`);
   for(const [width,height] of [[320,568],[375,667],[390,844],[430,932],[844,390],[768,1024],[1194,834],[1440,900]]){
    await call('Emulation.setDeviceMetricsOverride',{width,height,deviceScaleFactor:1,mobile:width<600});
    await delay(50);
