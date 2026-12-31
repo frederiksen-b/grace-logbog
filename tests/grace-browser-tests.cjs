@@ -1479,6 +1479,7 @@ const eventually=async (fn,msg,timeout=20000)=>{
   await evaluate('document.querySelector("#cockpit-wind-alarm-dismiss").click();window.visibilityValue=null;document.querySelector("#cockpit-alarm-test").click()');
   await eventually(()=>evaluate('window.visCalls>=4 && !document.querySelector("#cockpit-alarm-test").disabled && document.querySelector("#cockpit-wind-alarm-dialog").open'),'Missing data test');
   assert.equal(await evaluate('document.querySelector("#cockpit-wind-alarm-rows").dataset.alertStatus'),'unknown');
+  assert.ok(await evaluate(`(()=>{const rows=[...document.querySelectorAll('#cockpit-wind-alarm-rows tbody tr,#cockpit-wind-alarm-missing tbody tr')];return rows.length>0&&rows.every((r,i)=>r.classList.contains('alarm-group-start')===(i>0&&r.parentNode===rows[i-1].parentNode&&r.dataset.weatherGroup!==rows[i-1].dataset.weatherGroup))})()`),'Missing weather table uses the same category separator rule');
   await evaluate('document.querySelector("#cockpit-wind-alarm-dismiss").click();window.fogCode=45;document.querySelector("#cockpit-weather-now").click()');
   await eventually(()=>evaluate('window.visCalls>=5 && !document.querySelector("#cockpit-weather-now").disabled && document.querySelector("#cockpit-wind-alarm-dialog").open'),'Fog code must alarm without visibility data');
   assert.match(await evaluate('document.querySelector("#cockpit-wind-alarm-title").textContent'),/tåge/);
@@ -1505,12 +1506,12 @@ const eventually=async (fn,msg,timeout=20000)=>{
   await eventually(()=>evaluate('window.visCalls>=7 && !document.querySelector("#cockpit-alarm-test").disabled && document.querySelector("#cockpit-wind-alarm-dialog").open'),'Manual wind-only alarm');
   assert.equal(await evaluate('document.querySelector("#cockpit-wind-alarm-rows").dataset.alertStatus'),'exceeded');
   assert.equal(await evaluate('document.querySelectorAll("#cockpit-wind-alarm-rows tbody tr").length'),2,'Only the two exceeded wind readings should appear (departure forecast remains below threshold)');
+  assert.equal(await evaluate('document.querySelectorAll("#cockpit-wind-alarm-rows tbody tr.alarm-group-start").length'),0,'Do not split two wind rows in the warning panel');
   assert.match(await evaluate('document.querySelector("#cockpit-wind-alarm-rows").textContent'),/Maks\. næste 8 timer/);
   assert.doesNotMatch(await evaluate('document.querySelector("#cockpit-wind-alarm-rows").textContent'),/sigtbarhed|torden|5\.000 m/);
   await evaluate('document.querySelector("#cockpit-wind-alarm-dismiss").click();document.querySelector("#cockpit-alarm-clear").click()');
   await eventually(()=>evaluate('window.visCalls>=8 && !document.querySelector("#cockpit-alarm-clear").disabled && document.querySelector("#cockpit-wind-alarm-dialog").open'),'Green status check');
   assert.ok(await evaluate(`(()=>{const table=document.querySelector('#cockpit-wind-alarm-rows table'),rows=[...table.querySelectorAll('tbody tr')];return rows.length>1&&rows.every((r,i)=>r.classList.contains('alarm-group-start')===(i>0&&r.dataset.weatherGroup!==rows[i-1].dataset.weatherGroup))})()`),'Green weather panel divides distinct weather categories only');
-  assert.ok(await evaluate(`(()=>{const rows=['wind','wind','visibility','thunder','pressure','pressure'].map(kind=>({kind,source:'Test',value:'Test',limit:'Test',status:'unknown'})),table=startWindAlertTable(rows);return [...table.querySelectorAll('tbody tr')].map(r=>r.classList.contains('alarm-group-start')).join(',')==='false,false,true,true,true,false'})()`),'Shared separator structure covers warning and alarm tables');
 
   assert.equal(await evaluate('document.querySelector("#cockpit-wind-alarm-rows").dataset.alertStatus'),'clear');
   const green=await evaluate('document.querySelector("#cockpit-wind-alarm-rows").textContent');
