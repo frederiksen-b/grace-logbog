@@ -41,7 +41,7 @@ const GracePorts=(()=>{
   const [name,lat,lon,area,originalAliases,source]=r,aliases=withIsefjordAlias(originalAliases,i,name,area,lat,lon);
   const legacyLabel=counts.get(norm(name))>1?name+' · '+(area||'')+(areaCounts.get(norm(name)+'|'+norm(area))>1||!area?' ('+lat.toFixed(4)+'° N, '+lon.toFixed(4)+'° Ø)':''):name;
   const label=displayPlaceCoordinates(legacyLabel,{lat,lon},'dmm');
-  return {id:i,name,label,legacyLabel,lat,lon,area,aliases,source,keys:[...new Set([name,...aliases].map(norm))],stems:[...new Set([name,...aliases].map(stem).filter(Boolean))]};
+  return {id:i,name,label,legacyLabel,lat,lon,area,aliases,source,placeType:'harbour',keys:[...new Set([name,...aliases].map(norm))],stems:[...new Set([name,...aliases].map(stem).filter(Boolean))]};
  });
  const records=[...baseRecords];let changes=[],all=[...baseRecords];
  function cleanChanges(input){
@@ -52,12 +52,14 @@ const GracePorts=(()=>{
    const name=typeof c.name==='string'?c.name.trim():'',area=typeof c.area==='string'?c.area.trim():'';
    if(!name||name.length>160||area.length>120||!Array.isArray(c.aliases)||c.aliases.length>31||c.aliases.length===31&&!c.aliases.some(a=>norm(a)==='isefjord')||c.aliases.some(a=>typeof a!=='string'||a.length>120))throw Error('Kontrollér havnens navn, område og alternative navne.');
    const pos=c.lat==null&&c.lon==null&&c.id.startsWith('custom-')?{lat:null,lon:null}:GraceLog.cleanHarbourPosition({lat:c.lat,lon:c.lon});
-   return {id:c.id,name,area,aliases:withIsefjordAlias(c.aliases,c.id,name,area,pos.lat,pos.lon),...pos,deleted:c.deleted===true};
+   const types=['unknown','harbour','anchorage','waypoint','other'];
+   if(c.placeType!==undefined&&!types.includes(c.placeType))throw Error('Ugyldig stedtype.');
+   return {id:c.id,name,area,aliases:withIsefjordAlias(c.aliases,c.id,name,area,pos.lat,pos.lon),...pos,deleted:c.deleted===true,...(c.placeType!==undefined?{placeType:c.placeType}:{})};
   });
  }
  function applyChanges(input){
   const next=cleanChanges(input),by=new Map(next.map(c=>[c.id,c]));
-  const edited=(c,b)=>{const aliases=[...new Set([...c.aliases,...(b?[b.name,b.label,b.legacyLabel,...b.aliases]:[])])];return {...c,id:b?b.id:c.id,aliases:c.aliases,source:b?'Tilpasset register':'Egen havn',edited:true,keys:[...new Set([c.name,...aliases].map(norm))],stems:[...new Set([c.name,...aliases].map(stem).filter(Boolean))]};};
+  const edited=(c,b)=>{const aliases=[...new Set([...c.aliases,...(b?[b.name,b.label,b.legacyLabel,...b.aliases]:[])])];return {...c,id:b?b.id:c.id,placeType:c.placeType??b?.placeType??'unknown',aliases:c.aliases,source:b?'Tilpasset register':'Egen havn',edited:true,keys:[...new Set([c.name,...aliases].map(norm))],stems:[...new Set([c.name,...aliases].map(stem).filter(Boolean))]};};
   const items=[...baseRecords.map(b=>by.has(String(b.id))?edited(by.get(String(b.id)),b):{...b}),...next.filter(c=>c.id.startsWith('custom-')).map(c=>edited(c,null))];
   const visible=items.filter(r=>!r.deleted),byName=new Map();
   for(const r of visible){

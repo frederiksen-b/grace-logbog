@@ -339,22 +339,23 @@ const eventually=async (fn,msg,timeout=20000)=>{
   await eventually(async()=>{const d=await stage4Read();return d.crewNames.includes(stage4Crew);},'Save long crew name');
   await eventually(()=>evaluate(`!document.querySelector('#roster-editor').open&&[...document.querySelectorAll('.stage4-crew-person strong')].some(e=>e.textContent===${JSON.stringify(stage4Crew)})`),'New crew card visible');
   await evaluate(`(()=>{const e=document.querySelector('#crew-sort');e.value='name';e.dispatchEvent(new Event('change',{bubbles:true}));})()`);
-  await evaluate(`([...document.querySelectorAll('.crew-row')].find(e=>e.querySelector('.stage4-crew-person').textContent===${JSON.stringify(stage4Crew)})).querySelector('button').click()`);
+  await evaluate(`([...document.querySelectorAll('.crew-row')].find(e=>e.querySelector('.stage4-crew-person strong').textContent===${JSON.stringify(stage4Crew)})).querySelector('button').click()`);
   assert.equal(await evaluate(`document.querySelector('#roster-name').value`),stage4Crew);await stage4Input('roster-name',stage4Crew+' X');await evaluate(`document.querySelector('#roster-form').requestSubmit()`);
   await eventually(async()=>{const d=await stage4Read();return d.crewNames.includes(stage4Crew+' X');},'Edit crew name');
   await eventually(()=>evaluate(`!document.querySelector('#roster-editor').open`),'Crew edit dialog closed');
   await stage4Navigate('ports');await stage4Click('port-new');assert.ok(await evaluate(`!document.querySelector('#port-editor').hidden`),'New place opens editor');
-  await stage4Input('port-edit-name',stage4Place);await stage4Input('port-edit-aliases','Testalias-unik');
+  await stage4Input('port-edit-name',stage4Place);await stage4Input('port-edit-aliases','Testalias-unik');await stage4Input('port-edit-type','anchorage');
   await evaluate(`if(document.querySelector('#port-decimal-fields').hidden)document.querySelector('#port-coordinate-switch').click()`);
   await stage4Input('port-lat-decimal','55,72');await stage4Input('port-lon-decimal','11,76');await evaluate(`document.querySelector('#port-edit-form').requestSubmit()`);
-  await eventually(async()=>{const d=await stage4Read();return d.portChanges?.some(p=>p.name===stage4Place&&p.lat===55.72&&p.lon===11.76);},'Save place and exact coordinates');
+  await eventually(async()=>{const d=await stage4Read();return d.portChanges?.some(p=>p.name===stage4Place&&p.lat===55.72&&p.lon===11.76&&p.placeType==='anchorage');},'Save place and exact coordinates');
   await eventually(()=>evaluate(`document.querySelector('#port-editor').hidden&&!document.querySelector('#port-saved').hidden`),'Saved place hides editor and shows confirmation');
   await stage4Input('port-search','Testalias-unik');assert.equal(await evaluate(`document.querySelectorAll('#port-list .port-record').length`),1);
+  await evaluate(`(()=>{const p=document.querySelector('#port-type-filter');p.value='harbour';p.dispatchEvent(new Event('change',{bubbles:true}));})()`);assert.equal(await evaluate(`document.querySelectorAll('#port-list .port-record').length`),0);await evaluate(`(()=>{const p=document.querySelector('#port-type-filter');p.value='anchorage';p.dispatchEvent(new Event('change',{bubbles:true}));})()`);assert.equal(await evaluate(`document.querySelectorAll('#port-list .port-record').length`),1);await evaluate(`(()=>{const p=document.querySelector('#port-type-filter');p.value='';p.dispatchEvent(new Event('change',{bubbles:true}));})()`);
   assert.equal(await evaluate(`document.querySelector('#ports-layout').dataset.pane`),'list');
   await evaluate(`document.querySelector('#port-list .port-record').click()`);
   assert.ok(await evaluate(`document.querySelector('#ports-layout').dataset.pane==='map'&&document.querySelector('#port-editor').hidden&&!document.querySelector('#port-selection-actions').hidden`),'Select place reveals map without editor');
-  await stage4Click('port-edit-selected');await stage4Input('port-edit-area','Isefjord');await evaluate(`document.querySelector('#port-edit-form').requestSubmit()`);
-  await eventually(async()=>{const d=await stage4Read();return d.portChanges?.some(p=>p.name===stage4Place&&p.area==='Isefjord');},'Edit saved place');
+  await stage4Click('port-edit-selected');assert.equal(await evaluate(`document.querySelector('#port-edit-type').value`),'anchorage');await stage4Input('port-edit-area','Isefjord');await stage4Input('port-edit-type','waypoint');await evaluate(`document.querySelector('#port-edit-form').requestSubmit()`);
+  await eventually(async()=>{const d=await stage4Read();return d.portChanges?.some(p=>p.name===stage4Place&&p.area==='Isefjord'&&p.placeType==='waypoint');},'Edit saved place');
   await eventually(()=>evaluate(`document.querySelector('#port-editor').hidden`),'Place editor closes after change');
   // 3 pages, 7 emulated screens, 3 display modes. The map and list are tested
   // separately wherever the screen uses tabs, including the actual editor.
@@ -395,7 +396,7 @@ const eventually=async (fn,msg,timeout=20000)=>{
   await evaluate(`window.stage4Confirm=window.confirm;window.confirm=()=>true`);
   await stage4Input('port-search','Testalias-unik');await evaluate(`document.querySelector('#port-list .port-record').click()`);await stage4Click('port-edit-selected');await stage4Click('port-delete');
   await eventually(async()=>{const d=await stage4Read();return !d.portChanges?.some(p=>p.name===stage4Place);},'Delete unused custom place');
-  await stage4Navigate('crew');await evaluate(`([...document.querySelectorAll('.crew-row')].find(e=>e.querySelector('.stage4-crew-person').textContent===${JSON.stringify(stage4Crew+' X')})).querySelector('.stage4-crew-remove').click()`);
+  await stage4Navigate('crew');await evaluate(`([...document.querySelectorAll('.crew-row')].find(e=>e.querySelector('.stage4-crew-person strong').textContent===${JSON.stringify(stage4Crew+' X')})).querySelector('.stage4-crew-remove').click()`);
   await eventually(async()=>{const d=await stage4Read();return !d.crewNames.includes(stage4Crew+' X');},'Remove only added crew member');
   await stage4Navigate('notes');await evaluate(`document.querySelector('#notes-list [data-action=note-delete]').click()`);
   await eventually(async()=>{const d=await stage4Read();return !d.standaloneNotes?.some(n=>n.text===stage4LongNote+' Redigeret.');},'Delete only added standalone note');
@@ -451,6 +452,13 @@ const eventually=async (fn,msg,timeout=20000)=>{
   await stage4Navigate('trim');await evaluate(`document.querySelector('[data-trim-wind="12"]').click();document.querySelector('[data-trim-angle="90"]').click();document.querySelector('input[name=grace-trim-sea][value=waves]').click()`);
   assert.equal(await evaluate(`document.querySelector('#trim-wind').value`),'12');assert.equal(await evaluate(`document.querySelector('#trim-twa').value`),'90');
   assert.ok(await evaluate(`document.querySelector('#trim-advice').textContent.length>0&&document.querySelector('#trim-reef-recommendation').textContent.length>0`),'Trim and reef guidance updates');
+  await evaluate(`(()=>{const panel=document.querySelector('.trim-dmi-select');panel.open=true;window.savedTrimDmi=GraceDmi.observeCurrentWind;GraceDmi.observeCurrentWind=async(pos)=>{window.trimDmiPosition=pos;const at=new Date().toISOString();return {speed:7.2,stationId:'TEST',stationName:'Trim-teststation',distanceKm:3.4,observedAt:at,fetchedAt:at,gust:{value:11,stationName:'Vindstød-teststation',distanceKm:4.5,observedAt:at,fetchedAt:at}};};})()`);
+  await eventually(()=>evaluate(`document.querySelector('#trim-dmi-place').options.length>1`),'DMI trim location options');
+  await evaluate(`(()=>{const select=document.querySelector('#trim-dmi-place');select.value=[...select.options].find(o=>o.textContent.includes('Holbæk Marina')).value;document.querySelector('#trim-dmi-fetch').click();})()`);
+  await eventually(()=>evaluate(`document.querySelector('#trim-wind').value==='7.2'&&!document.querySelector('#trim-dmi-fetch').disabled`),'Manual trim DMI retrieval');
+  assert.ok(await evaluate(`document.querySelector('#trim-wind-source').textContent.includes('Trim-teststation')&&document.querySelector('#trim-gust-source').textContent.includes('Vindstød-teststation')&&document.querySelector('#trim-dmi-status').textContent.includes('Netop opdateret')&&document.querySelector('#trim-twa').value==='90'&&document.querySelector('input[name=grace-trim-sea][value=waves]').checked`),'Station source, relative fetch time, unchanged course and sea state');
+  await evaluate(`document.querySelector('[data-trim-wind="12"]').click();GraceDmi.observeCurrentWind=window.savedTrimDmi;delete window.savedTrimDmi;document.querySelector('.trim-dmi-select').open=false`);
+  assert.ok(await evaluate(`document.querySelector('#trim-wind-source').hidden&&document.querySelector('#trim-dmi-status').textContent.includes('justeret')`),'Manual override distinguishes previously fetched value');
   await evaluate(`document.querySelector('#trim-line-main button').click();document.querySelector('[data-line-action=haul]').click()`);
   assert.ok(await evaluate(`!document.querySelector('#trim-line-result').hidden&&document.querySelector('#trim-line-name').textContent.length>0&&document.querySelector('[data-line-action=haul]').getAttribute('aria-pressed')==='true'`),'Trim line and direction selection');
   await evaluate(`document.querySelector('[data-line-action=ease]').click()`);
@@ -632,6 +640,10 @@ const eventually=async (fn,msg,timeout=20000)=>{
   assert.ok(await evaluate(`[...document.querySelectorAll('#view-safety a[href^="tel:"]')].length>=3`),'Telephone links preserved without placing calls');
   await evaluate(`window.stage6Print=window.print;window.print=()=>{window.dispatchEvent(new Event('beforeprint'));window.stage6Printed=document.querySelector('.stage6-routine-vhf').open;window.dispatchEvent(new Event('afterprint'));};document.querySelector('#safety-print').click();window.print=window.stage6Print;delete window.stage6Print;`);
   assert.ok(await evaluate(`window.stage6Printed&&!document.querySelector('.stage6-routine-vhf').open`),'Print includes routine example and restores folded state');
+  await call('Emulation.setEmulatedMedia',{media:'print'});
+  assert.ok(await evaluate(`getComputedStyle(document.querySelector('#view-safety .safety-card')).breakInside.includes('avoid')&&getComputedStyle(document.querySelector('#safety-print')).display==='none'`),'Print keeps safety card together and hides print command');
+  const safetyPdf=await call('Page.printToPDF',{preferCSSPageSize:true,printBackground:true});assert.ok(safetyPdf.data.length>1000,'Safety print produces a real PDF');
+  await call('Emulation.setEmulatedMedia',{media:'screen'});
   await evaluate(`if(window.stage6Geo)Object.defineProperty(navigator,'geolocation',window.stage6Geo);else delete navigator.geolocation;delete window.stage6Geo;`);
 
   await stage4Navigate('data');
@@ -810,14 +822,14 @@ const eventually=async (fn,msg,timeout=20000)=>{
   await new Promise(resolve=>drillServer.listen(0,'127.0.0.1',resolve));
   const fixture=(id,date,mean,forecast)=>{
     const depart=date+'T10:00',arrive=date+'T12:00',at=Date.parse(date+'T08:00:00Z'),pos={lat:55.72,lon:11.76};
-    return {id,from:'Holbæk Marina',to:'Roskilde Marina',depart,arrive,harbourPosition:pos,crew:'Testperson',distance:12,speedObservations:[{at:date+'T11:00',knots:mean/2+2}],
+    return {id,from:'Holbæk Marina',to:'Roskilde Marina',depart,arrive,harbourPosition:pos,crew:'Testperson',distance:12,underway:2,speedObservations:[{at:date+'T11:00',knots:mean/2+2}],
       createdAt:new Date(at).toISOString(),updatedAt:new Date(at).toISOString(),
       windHistory:{source:'DMI Climate Data',stationId:'A',stationName:'Teststation',depart,arrive,points:[0,1].map(i=>({from:new Date(at+i*3600000).toISOString(),to:new Date(at+(i+1)*3600000).toISOString(),mean,peak:mean+1,gust:mean+2}))},
       departureForecast:{model:'dmi_harmonie_arome_europe',port:'Holbæk Marina',requested:pos,capturedAt:at-60000,rows:Array.from({length:8},(_,i)=>({at:at+i*3600000,wind:forecast,gust:forecast+2,direction:180,temperature:7,rain:0,weather:1}))}
     };
   };
   const boundaryTrip=fixture('chart-c','2026-08-14',7.4,5.5);
-  boundaryTrip.depart='2026-08-14T09:30';boundaryTrip.arrive='2026-08-14T12:30';boundaryTrip.windHistory.depart=boundaryTrip.depart;boundaryTrip.windHistory.arrive=boundaryTrip.arrive;boundaryTrip.departureForecast.capturedAt=Date.parse('2026-08-14T07:29:00Z');
+  boundaryTrip.depart='2026-08-14T09:30';boundaryTrip.arrive='2026-08-14T12:30';boundaryTrip.underway=3;boundaryTrip.windHistory.depart=boundaryTrip.depart;boundaryTrip.windHistory.arrive=boundaryTrip.arrive;boundaryTrip.departureForecast.capturedAt=Date.parse('2026-08-14T07:29:00Z');
   boundaryTrip.windHistory.points.unshift({from:'2026-08-14T07:00:00Z',to:'2026-08-14T08:00:00Z',mean:5,peak:6,gust:10});boundaryTrip.windHistory.points.push({from:'2026-08-14T10:00:00Z',to:'2026-08-14T11:00:00Z',mean:5,peak:6,gust:21});
   const drillSeed={...qualitySeed,portChanges:[{id:'custom-gps-test',name:'GPS-position · 55° 27,000′ N 11° 36,000′ Ø',area:'',aliases:[],lat:55.45,lon:11.6,deleted:false}],entries:[fixture('chart-a','2026-07-12',3.2,5.1),fixture('chart-b','2026-07-13',3.7,7.2),{...boundaryTrip,ownWindSample:4.2,ownWindUnit:'ms',ownWindAt:'2026-08-14T11:00',gust:7},fixture('chart-old','2025-07-12',2.2,3.1)]};
   const drillScript=await call('Page.addScriptToEvaluateOnNewDocument',{source:'if(location.search==="?wind-drilldown=1")localStorage.setItem("Grace.Companion.Logbog.v1",'+JSON.stringify(JSON.stringify(drillSeed))+')'});
@@ -1125,6 +1137,15 @@ const eventually=async (fn,msg,timeout=20000)=>{
   checkWindBars(await windBarAppearance('#annual-wind-history'));
   const transfer=await evaluate(`(()=>{const before=localStorage.getItem('Grace.Companion.LogSettings.v1'),button=document.querySelector('#annual-wind-history .wind-limit-transfer button');button.click();const fields=[document.querySelector('#settings-wind-alert-measured').valueAsNumber,document.querySelector('#settings-wind-alert-forecast').valueAsNumber],dirty=GraceSettingsDraft.dirty(),unchanged=localStorage.getItem('Grace.Companion.LogSettings.v1')===before;document.querySelector('#settings-discard-all').click();return {fields,dirty,unchanged,discarded:!GraceSettingsDraft.dirty()&&localStorage.getItem('Grace.Companion.LogSettings.v1')===before};})()`);
   assert.deepEqual(transfer.fields,[8.4,7.2]);assert.ok(transfer.dirty&&transfer.unchanged&&transfer.discarded);await evaluate('document.querySelector("nav [data-view=stats]").click()');
+  const chosenLimits=await evaluate(`(()=>{const q=s=>document.querySelector(s);q('#annual-wind-history .wind-proposal-check.measured[aria-pressed=false]').click();q('#annual-wind-history .wind-proposal-check.forecast[aria-pressed=false]').click();const checked=document.querySelectorAll('#annual-wind-history .wind-proposal-check[aria-pressed=true]').length;q('#annual-wind-history .wind-limit-transfer button').click();const values=[q('#settings-wind-alert-measured').valueAsNumber,q('#settings-wind-alert-forecast').valueAsNumber];q('#settings-discard-all').click();return {checked,values};})()`);
+  assert.deepEqual(chosenLimits,{checked:2,values:[4.7,5.5]});await evaluate('document.querySelector("nav [data-view=stats]").click()');
+  await evaluate('document.querySelector("#annual-sailing-summary summary").click()');
+  await eventually(()=>evaluate('document.querySelector("#annual-engine-summary").open&&document.querySelector("#annual-sailing-summary").open'),'Side-by-side annual panels open together');
+  await evaluate('document.querySelector("#annual-engine-summary summary").click()');
+  await eventually(()=>evaluate('!document.querySelector("#annual-engine-summary").open&&!document.querySelector("#annual-sailing-summary").open'),'Side-by-side annual panels close together');
+  const averageChart=await evaluate(`(()=>{const q=s=>document.querySelector(s),line=q('#annual-speed-hull-label').getBoundingClientRect(),bars=q('#annual-speed-bars').getBoundingClientRect();return {rail:line.left>=bars.right-1,averageDots:document.querySelectorAll('#annual-speed-average-line .annual-speed-average-dot').length,stat:q('#year-stats .stat-average-speed')?.textContent}})()`);assert.ok(averageChart.rail&&averageChart.averageDots===2&&averageChart.stat?.includes('km/t'),JSON.stringify(averageChart));
+  await evaluate('document.querySelector("#annual-speed-metrics .speed-coverage summary").click()');
+  assert.ok(await evaluate(`document.querySelector('#annual-speed-metrics .speed-coverage').open&&document.querySelectorAll('#annual-speed-metrics .speed-coverage .annual-trip-link').length===3`),'Coverage lists include all three voyages');
   console.log('PASS Stage C historic maxima transfer as unsaved alert-limit draft and cancel without changing any saved settings');
   assert.equal(await evaluate('document.querySelectorAll("#annual-speed-metrics .stat").length'),2);
   assert.ok(await evaluate('!!document.querySelector("#annual-speed-ranking details") && !document.querySelector("#annual-speed-ranking details").open'),'Speed ranking must be collapsed initially');
@@ -1132,7 +1153,7 @@ const eventually=async (fn,msg,timeout=20000)=>{
   assert.ok(await evaluate('document.querySelector("#annual-speed-ranking details").open'),'Speed ranking must open on demand');
   await evaluate('document.querySelector("#annual-speed-bars button:nth-child(7)").click()');
   assert.ok(await evaluate('document.querySelector("#annual-speed-ranking details").open'),'Manual expansion should persist when changing period');
-  await evaluate('document.querySelector("#annual-speed-ranking summary").click();document.querySelector("#annual-speed-reset").click()');
+  await evaluate('document.querySelector("#annual-speed-ranking summary").click();document.querySelector("#annual-speed-bars button:nth-child(7)").click()');
   assert.ok(await evaluate('!document.querySelector("#annual-speed-ranking details").open'),'Speed ranking must remain closed when switching period after collapsing');
   assert.ok(await evaluate('!document.querySelector("#annual-speed-metrics").textContent.includes("Gns. af sejladsernes højeste registrerede fart")'));
   await call('Emulation.setDeviceMetricsOverride',{width:320,height:740,deviceScaleFactor:1,mobile:true});
@@ -1147,7 +1168,7 @@ const eventually=async (fn,msg,timeout=20000)=>{
    q('.weekday-select').click();const monday=ids('.weekday-trip-list button');
    q('#annual-weekdays .annual-activity-header button').click();const all=ids('.weekday-trip-list button');
    q('#year-stats [data-kpi-month="6"]').click();const kpi=q('#annual-kpi-count button.annual-trip-link');kpi.click();const link=q('#detail-dialog').open;q('#finish-detail').click();
-   const julyBar=q('#annual-forecast-chart-bars button[value="07"]');if(julyBar.getAttribute('aria-pressed')!=='true')julyBar.click();if(!q('#annual-wind-metrics').textContent.includes('juli 2026')||q('#annual-wind-metrics').querySelector('[data-trip-id="chart-c"]'))throw Error('Annual KPI month filter failed');julyBar.click();if(q('#annual-forecast-chart-bars [aria-pressed=true]')||!q('#annual-forecast-chart-detail').hidden||!q('#annual-wind-metrics').textContent.includes('Hele 2026'))throw Error('Annual selection not cleared');julyBar.click();const period=q('#annual-forecast-chart-detail').textContent,removed=!q('#forecast-breakdown');
+   const julyBar=q('#annual-forecast-chart-bars button[value="07"]');if(julyBar.getAttribute('aria-pressed')!=='true')julyBar.click();if(!q('#annual-forecast-chart-explanation').textContent.toLowerCase().includes('juli 2026')||q('#annual-wind-metrics').querySelector('[data-trip-id="chart-c"]'))throw Error('Annual KPI month filter failed');julyBar.click();if(q('#annual-forecast-chart-bars [aria-pressed=true]')||!q('#annual-forecast-chart-detail').hidden||!q('#annual-forecast-chart-explanation').textContent.includes('Hele 2026'))throw Error('Annual selection not cleared');julyBar.click();const period=q('#annual-forecast-chart-detail').textContent,removed=!q('#forecast-breakdown');
    q('#annual-forecast-drill').click();(()=>{const b=q('#annual-forecast-chart-bars button[value="chart-a"]');if(b.getAttribute('aria-pressed')!=='true')b.click();})();q('#annual-forecast-drill').click();const hours=q('#annual-forecast-chart-detail .hourly-error-table')!==null;
    const windDots=document.querySelectorAll('#annual-speed-wind-line .annual-speed-wind-dot').length;
    q('#annual-speed-bars button:nth-child(7)').click();const windDetail=q('#annual-speed-detail').textContent;
@@ -1337,7 +1358,7 @@ const eventually=async (fn,msg,timeout=20000)=>{
   assert.ok(await evaluate('!document.querySelector("#cockpit-forecast-place")'));
   assert.equal(await evaluate('document.querySelector("#cockpit-forecast-position-label").textContent'),'Opdatér for aktuel position');
   assert.ok(await evaluate('document.querySelector("#cockpit-forecast-title-place").textContent.trim().length>0 && document.querySelector("#cockpit-forecast-time-status").textContent.length>0 && document.querySelector("#cockpit-forecast-position-status").textContent.length>0'));
-  assert.ok(await evaluate('document.querySelectorAll("#cockpit-wind-chart-svg [data-graph-series-place]").length>0'));
+  assert.ok(await evaluate('document.querySelectorAll("#cockpit-series-key .cockpit-series-key-item").length>0&&!document.querySelector("#cockpit-wind-chart-svg [data-graph-series-place]")'),"Source labels belong outside the graph plot");
   assert.equal(await evaluate('document.querySelector("#cockpit-safety").textContent'),'MAYDAY');
   assert.ok(await evaluate('document.querySelector("#cockpit-more #cockpit-edit")!==null'));
   assert.match(await evaluate('document.querySelector("#cockpit-forecast-last-update").textContent'),/Senest opdateret: [0-9]/);
@@ -1749,21 +1770,23 @@ const eventually=async (fn,msg,timeout=20000)=>{
   console.log('PASS backup reminder prepares JSON and focuses visible confirmation button without confirming automatically');
 
   // Default current-position overlay: use an isolated fake device location.
-  await evaluate(`(()=>{window.originalPortGeo=Object.getOwnPropertyDescriptor(navigator,'geolocation');window.portPositionRequests=0;window.portPositionDenied=false;Object.defineProperty(navigator,'geolocation',{configurable:true,value:{getCurrentPosition(ok,fail){window.portPositionRequests++;if(window.portPositionDenied)fail({code:1});else ok({coords:{latitude:57.1,longitude:10.05,accuracy:12},timestamp:Date.now()});}}});document.querySelector('nav [data-view=ports]').click();document.querySelector('#port-map-reset').click();})()`);
+  await evaluate(`(()=>{window.originalPortGeo=Object.getOwnPropertyDescriptor(navigator,'geolocation');window.portPositionRequests=0;window.portPositionDenied=false;Object.defineProperty(navigator,'geolocation',{configurable:true,value:{getCurrentPosition(ok,fail){window.portPositionRequests++;if(window.portPositionDenied)fail({code:1});else if(window.portPositionTimeout)fail({code:3});else ok({coords:{latitude:57.1,longitude:10.05,accuracy:12},timestamp:Date.now()});}}});document.querySelector('nav [data-view=ports]').click();document.querySelector('#port-map-reset').click();})()`);
   const gpsBlueCenter=()=>evaluate(`(()=>{const canvas=document.querySelector('#port-map'),d=canvas.getContext('2d').getImageData(Math.floor(canvas.width/2),Math.floor(canvas.height/2),1,1).data;return d[0]===8&&d[1]===120&&d[2]===241;})()`);
   await eventually(()=>evaluate('document.querySelector("#port-map-gps-status").dataset.state==="visible"'),'Default GPS dot is not visible');
   assert.equal(await gpsBlueCenter(),false,'Automatic lookup must not move the map');
   assert.ok(await evaluate(`(()=>{const c=document.querySelector('#port-map'),d=c.getContext('2d').getImageData(0,0,c.width,c.height).data;for(let i=0;i<d.length;i+=4)if(d[i]===8&&d[i+1]===120&&d[i+2]===241)return true;return false;})()`),'Blue current-position marker not drawn');
   await evaluate('document.querySelector("#port-map-position").click()');
-  assert.equal(await gpsBlueCenter(),true,'My position must center the GPS dot on demand');
+  await eventually(()=>gpsBlueCenter(),'My position must center the GPS dot on demand');
   assert.ok(await evaluate('!document.querySelector("#port-map-create-position").hidden'),'Explicit GPS lookup must offer creation');
   const gpsDraft=await evaluate(`(()=>{document.querySelector('#port-map-create-position').click();return {lat:Number(document.querySelector('#port-edit-lat').value),lon:Number(document.querySelector('#port-edit-lon').value),name:document.querySelector('#port-edit-name').value,visible:!document.querySelector('#port-editor').hidden,canSave:!document.querySelector('#port-save').disabled};})()`);
   assert.deepEqual(gpsDraft,{lat:57.1,lon:10.05,name:'',visible:true,canSave:true});
   await evaluate('document.querySelector("#port-cancel").click()');
   assert.ok(await evaluate('document.querySelector("#port-editor").hidden'),'Cancelling GPS place creation discards the draft');
   console.log('PASS Stage D GPS place creation requires explicit action, preserves coordinates, and can be cancelled');
-  await evaluate('window.portPositionDenied=true;document.querySelector("#port-map-position").click()');
-  assert.equal(await evaluate('document.querySelector("#port-map-gps-status").dataset.state'),'denied');
+  await evaluate('window.portPositionTimeout=true;document.querySelector("#port-map-position").click()');
+  await eventually(()=>evaluate('document.querySelector("#port-map-gps-status").dataset.state==="retained"'),'Previously fresh GPS fix retained on timeout');
+  await evaluate('window.portPositionTimeout=false;window.portPositionDenied=true;document.querySelector("#port-map-position").click()');
+  await eventually(()=>evaluate('document.querySelector("#port-map-gps-status").dataset.state==="denied"'),'Permission denial removes retained GPS fix');
   assert.ok(await evaluate('document.querySelector("#port-map-create-position").hidden'),'Denied GPS must not allow creation from a stale location');
   assert.equal(await gpsBlueCenter(),false,'Denied location must remove the old marker');
   await evaluate(`(()=>{document.querySelector('nav [data-view=log]').click();if(window.originalPortGeo)Object.defineProperty(navigator,'geolocation',window.originalPortGeo);else delete navigator.geolocation;})()`);

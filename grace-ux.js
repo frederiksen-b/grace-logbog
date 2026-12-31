@@ -177,6 +177,7 @@
   // headings to long prose only, and split when both languages have matching sentences.
   const rules=[[/alarm|advarsel|sikkerhed|nød/i,'Advarsler og sikkerhed','Alerts and safety'],[/backup|sikkerhedskopi|eksport|import|synkron/i,'Lagring og data','Storage and data'],[/beregn|gennemsnit|afstand|forbrug/i,'Beregning','Calculation'],[/kilde|DMI|prognose|måling|vejr/i,'Datagrundlag','Data sources'],[/service|vedligehold|motortimer/i,'Service og vedligeholdelse','Service and maintenance'],[/position|GPS|havn|sted/i,'Position og steder','Location and places'],[/opdater|tidspunkt|tidligere/i,'Tid og opdatering','Timing and updates']];
   function format(scope){
+   if(scope.dataset.uxNoHeading==='true')return;
    for(const p of scope.querySelectorAll(':scope > p')){
     if(p.dataset.uxFormatted||p.children.length||p.textContent.trim().length<230||p.previousElementSibling?.matches('h2,h3,h4,h5'))continue;
     p.dataset.uxFormatted='true';
@@ -195,7 +196,38 @@
   for(const detail of document.querySelectorAll(selector))format(detail);
   document.addEventListener('toggle',event=>{if(document.documentElement.lang==='da'&&event.target.matches?.(selector)&&event.target.open)format(event.target);},true);
  }
+ // Native text highlights colour semantic wind references without changing
+ // the text or translation tree. Older browsers retain ordinary readable prose.
+ function setupWindTextHighlights(){
+  if(typeof document==='undefined'||!globalThis.CSS?.highlights||typeof globalThis.Highlight!=='function')return;
+  const roots='#view-stats,#view-analysis,#view-sailing,#view-trim,#view-help,#trip-dialog';
+  const paragraphSelector='p, .forecast-metric-copy li, .metric-explanation li, .graph-notes li, .info-box li';
+  const terms=/(DMI-måling(?:er)?(?: · (?:10-min middelvind(?: \(maks\.\))?|time-middelvind|vindstød(?: \(time-maks\.\))?))?|DMI observation(?:s)?(?: · (?:10-min mean wind(?: \(max\.\))?|hourly mean wind|gust(?: \(hourly max\.\))?))?|DMI-vejrudsigt(?:en|er)?(?: · (?:middelvind|vindstød(?: \(time-maks\.\))?))?|DMI-prognose(?:n|r|værdi)?|DMI forecast(?:s)?(?: · (?:mean wind|gust(?: \(hourly max\.\))?))?|(?:Grace · )?(?:sand vindhastighed|højeste egne vindstød|true wind speed|highest onboard gusts)|10-min(?:utters)? middelvind|time-middelvind|timemiddelvind|middelvind(?:en|smålinger)?|vindstød(?:ene|smålinger)?|mean wind|gusts?)/gi;
+  let scheduled=false;
+  const highlight=()=>{
+   scheduled=false;const groups={measured:new Highlight(),forecast:new Highlight(),own:new Highlight(),mean:new Highlight(),gust:new Highlight()};
+   for(const root of document.querySelectorAll(roots)){
+    if(root.hidden)continue;
+    for(const paragraph of root.querySelectorAll(paragraphSelector)){
+     if(paragraph.closest('[data-user-text],.note-body,.trip-route-line,.trip-crew,[contenteditable],textarea,input,button,select,script,style'))continue;
+     const walker=document.createTreeWalker(paragraph,NodeFilter.SHOW_TEXT);let node;
+     while(node=walker.nextNode()){
+      if(node.parentElement.closest('[data-user-text],.note-body,button,select'))continue;
+      for(const match of node.nodeValue.matchAll(terms)){
+       const term=match[0].toLowerCase(),key=/^dmi[- ](?:måling|observation)/.test(term)?'measured':/^dmi[- ](?:vejrudsigt|prognose|forecast)/.test(term)?'forecast':/^(?:grace|sand vind|true wind|højeste egne|highest onboard)/.test(term)?'own':/vindstød|gust/.test(term)?'gust':'mean';
+       const range=document.createRange();range.setStart(node,match.index);range.setEnd(node,match.index+match[0].length);groups[key].add(range);
+      }
+     }
+    }
+   }
+   for(const [key,value] of Object.entries(groups))CSS.highlights.set('grace-wind-'+key,value);
+  };
+  const queue=()=>{if(scheduled)return;scheduled=true;requestAnimationFrame(highlight);};
+  const observer=new MutationObserver(queue);
+  for(const root of document.querySelectorAll(roots))observer.observe(root,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:['hidden']});
+  queue();
+ }
  root.GraceUX={historicWindMessage,forecastFreshness,updateForecast,drawLabels,briefWeather,refreshLabel,elapsedLabel,setText,prepareHelp,alarmChange,renderAlarmChange};
- if(typeof document!=='undefined')setup();
+ if(typeof document!=='undefined'){setup();setupWindTextHighlights();}
  if(typeof module!=='undefined')module.exports=root.GraceUX;
 })(globalThis);
