@@ -3509,6 +3509,12 @@ main summary,dialog summary{align-content:center}
  :root[lang=en] .start-wind-alert-table tbody tr td:last-child::before{content:'Limit: '}
 }
 .start-weather-clear{margin-block:8px;padding:10px;border:1px solid var(--green);border-radius:8px;background:var(--greenbg);color:var(--green)}
+details.start-weather-clear{padding:0}
+details.start-weather-clear>summary{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 10px;min-height:44px;color:inherit;font-weight:650;line-height:1.35;cursor:pointer;list-style:none;overflow-wrap:break-word}
+details.start-weather-clear>summary::-webkit-details-marker{display:none}
+details.start-weather-clear>summary::after{content:'';flex:none;width:7px;height:7px;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(45deg);margin:0 3px 4px 1px}
+details.start-weather-clear[open]>summary::after{transform:rotate(225deg);margin-top:5px}
+.start-weather-clear-content{padding:0 10px 10px;min-width:0}
 .start-weather-manual{margin-top:8px;padding:8px;border:1px solid var(--amber);border-radius:8px;background:var(--amberbg);color:var(--amber)}
 .start-weather-manual .buttons{flex-wrap:wrap}
 .own-wind-time{min-width:0}
