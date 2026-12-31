@@ -196,11 +196,42 @@
   for(const detail of document.querySelectorAll(selector))format(detail);
   document.addEventListener('toggle',event=>{if(document.documentElement.lang==='da'&&event.target.matches?.(selector)&&event.target.open)format(event.target);},true);
  }
+ // A single nonmodal chart preview for mouse, trackpad and keyboard. It lives
+ // outside the plot, never draws a label on top of a data series.
+ let activeChartPreview=null;
+ function attachChartPreview(anchor,chart,create,{plot=()=>chart}={}){
+  if(typeof HTMLElement==='undefined'||typeof HTMLElement.prototype.showPopover!=='function')return;
+  let showTimer,hideTimer,preview;
+  const hide=()=>{clearTimeout(showTimer);clearTimeout(hideTimer);if(preview){try{preview.hidePopover();}catch{}preview.remove();preview=null;}if(activeChartPreview?.anchor===anchor)activeChartPreview=null;};
+  const delayedHide=()=>{clearTimeout(showTimer);clearTimeout(hideTimer);hideTimer=setTimeout(hide,420);};
+  const show=()=>{
+   if(!anchor.isConnected||!anchor.getClientRects().length||preview?.isConnected)return;
+   activeChartPreview?.hide();preview=document.createElement('div');preview.className='historic-wind-hover chart-preview';preview.setAttribute('popover','manual');preview.setAttribute('role','region');
+   preview.setAttribute('aria-label',anchor.getAttribute('aria-label')||'Chart details');preview.append(create());chart.append(preview);preview.showPopover();
+   const bounds=plot().getBoundingClientRect(),point=anchor.getBoundingClientRect(),r=preview.getBoundingClientRect(),above=bounds.top-8,below=innerHeight-bounds.bottom-8,preferAbove=above>=r.height||above>below;
+   const available=Math.max(0,preferAbove?above:below);if(available<75){hide();return;}
+   preview.style.left=Math.max(8,Math.min(innerWidth-r.width-8,point.left+(point.width-r.width)/2))+'px';
+   preview.style.maxHeight=Math.min(320,available)+'px';const height=preview.getBoundingClientRect().height;
+   preview.style.top=(preferAbove?Math.max(8,bounds.top-height-8):bounds.bottom+8)+'px';
+   preview.addEventListener('pointerenter',()=>clearTimeout(hideTimer));preview.addEventListener('pointerleave',delayedHide);
+   preview.addEventListener('focusin',()=>clearTimeout(hideTimer));preview.addEventListener('focusout',delayedHide);
+   preview.addEventListener('click',event=>{if(event.target.closest('button,a'))hide();});
+   activeChartPreview={anchor,hide};
+  };
+  anchor.addEventListener('pointerenter',e=>{if(e.pointerType==='touch'||!matchMedia('(any-hover: hover) and (any-pointer: fine)').matches)return;clearTimeout(hideTimer);showTimer=setTimeout(show,180);});
+  anchor.addEventListener('pointerleave',delayedHide);anchor.addEventListener('focus',()=>{if(anchor.matches(':focus-visible')){clearTimeout(hideTimer);showTimer=setTimeout(show,180);}});
+  anchor.addEventListener('blur',delayedHide);anchor.addEventListener('click',hide);
+ }
+ if(typeof document!=='undefined'){
+  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&activeChartPreview){e.stopPropagation();activeChartPreview.hide();}},true);
+  document.addEventListener('scroll',e=>{if(activeChartPreview&&!e.target.closest?.('.chart-preview'))activeChartPreview.hide();},true);
+  window.addEventListener('resize',()=>activeChartPreview?.hide());
+ }
  // Native text highlights colour semantic wind references without changing
  // the text or translation tree. Older browsers retain ordinary readable prose.
  function setupWindTextHighlights(){
   if(typeof document==='undefined'||!globalThis.CSS?.highlights||typeof globalThis.Highlight!=='function')return;
-  const roots='#view-stats,#view-analysis,#view-sailing,#view-trim,#view-help,#trip-dialog';
+  const roots='[id^=view-],#trip-dialog,#settings-dialog';
   const paragraphSelector='p, .forecast-metric-copy li, .metric-explanation li, .graph-notes li, .info-box li';
   const terms=/(DMI-måling(?:er)?(?: · (?:10-min middelvind(?: \(maks\.\))?|time-middelvind|vindstød(?: \(time-maks\.\))?))?|DMI observation(?:s)?(?: · (?:10-min mean wind(?: \(max\.\))?|hourly mean wind|gust(?: \(hourly max\.\))?))?|DMI-vejrudsigt(?:en|er)?(?: · (?:middelvind|vindstød(?: \(time-maks\.\))?))?|DMI-prognose(?:n|r|værdi)?|DMI forecast(?:s)?(?: · (?:mean wind|gust(?: \(hourly max\.\))?))?|(?:Grace · )?(?:sand vindhastighed|højeste egne vindstød|true wind speed|highest onboard gusts)|10-min(?:utters)? middelvind|time-middelvind|timemiddelvind|middelvind(?:en|smålinger)?|vindstød(?:ene|smålinger)?|mean wind|gusts?)/gi;
   let scheduled=false;
@@ -227,7 +258,7 @@
   for(const root of document.querySelectorAll(roots))observer.observe(root,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:['hidden']});
   queue();
  }
- root.GraceUX={historicWindMessage,forecastFreshness,updateForecast,drawLabels,briefWeather,refreshLabel,elapsedLabel,setText,prepareHelp,alarmChange,renderAlarmChange};
+ root.GraceUX={historicWindMessage,forecastFreshness,updateForecast,drawLabels,briefWeather,refreshLabel,elapsedLabel,setText,prepareHelp,alarmChange,renderAlarmChange,attachChartPreview};
  if(typeof document!=='undefined'){setup();setupWindTextHighlights();}
  if(typeof module!=='undefined')module.exports=root.GraceUX;
 })(globalThis);

@@ -1598,7 +1598,7 @@ dialog{border:none;border-radius:var(--dialog-radius);padding:0;width:min(760px,
 .trim-leech-feedback{margin-top:17px;padding-top:12px;border-top:1px solid var(--line)}
 .trim-leech-feedback .trim-feedback-heading{margin-top:0}
 
-.trim-jib-illustration{display:block;width:100%;height:auto;aspect-ratio:320/128;border-radius:6px;background:linear-gradient(100deg,#e1edf0,#f6fafb);overflow:hidden}
+.trim-jib-illustration{display:block;width:100%;height:auto;aspect-ratio:320/180;border-radius:6px;background:linear-gradient(100deg,#e1edf0,#f6fafb);overflow:hidden}
 .trim-jib-illustration text{font:600 10px system-ui,sans-serif;fill:#3e6071}
 .trim-jib-illustration .jib-sail{fill:#eddcb7;fill-opacity:.88;stroke:#aa9163;stroke-width:1.3}
 .trim-jib-illustration .jib-seam{stroke:#c4b38d;stroke-width:.8;fill:none}
@@ -1617,7 +1617,7 @@ dialog{border:none;border-radius:var(--dialog-radius);padding:0;width:min(760px,
 @keyframes jib-lift{0%,100%{transform:rotate(-2deg)}50%{transform:rotate(4deg)}}
 @media(prefers-reduced-motion:reduce){.trim-jib-illustration .jib-tail{animation:none}}
 
-.trim-leech-illustration{display:block;width:100%;height:auto;aspect-ratio:320/128;border-radius:6px;background:linear-gradient(100deg,#e1edf0,#f6fafb);overflow:hidden}
+.trim-leech-illustration{display:block;width:100%;height:auto;aspect-ratio:320/180;border-radius:6px;background:linear-gradient(100deg,#e1edf0,#f6fafb);overflow:hidden}
 .trim-leech-illustration .leech-sail{fill:#cadfe6;stroke:#9eb9c4;stroke-width:1.1}
 .trim-leech-illustration .leech-seam{stroke:#aec7cf;stroke-width:1;fill:none}
 .trim-leech-illustration .leech-edge{stroke:#597e8a;stroke-width:2;fill:none}
@@ -3473,3 +3473,7 @@ main summary,dialog summary{align-content:center}
 ::highlight(grace-wind-mean){color:color-mix(in srgb,var(--kpi-mean) 88%,var(--ink))}
 ::highlight(grace-wind-gust){color:color-mix(in srgb,var(--kpi-gust) 88%,var(--ink))}
 .trip-fetched-data-heading{display:grid;gap:3px;padding-top:8px;border-top:1px solid var(--line);color:var(--muted)}
+
+.chart-preview-body{display:grid;gap:5px}.chart-preview-body>p{margin:0}.chart-preview-body .annual-trip-link{width:100%;text-align:left}.gc-report-overview{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,125px),1fr));gap:8px;margin:10px 0 16px}.gc-report-overview>div{border:1px solid var(--line);border-radius:8px;padding:8px 10px}.gc-report-overview strong{display:block;font-size:1.1rem}.gc-report-overview span{display:block;font-size:.82rem}.gc-report-planned{border-top:1px solid var(--line);margin-top:18px;padding-top:12px}.gc-report-planned ul{margin:4px 0 14px;padding-left:20px}.sync-scope-note{grid-column:1/-1;margin:0}
+
+.gc-view-context{font-size:1rem;margin:6px 0 2px;color:var(--ink);overflow-wrap:anywhere}.gc-related-context button,#boat-tech-back{white-space:normal;text-align:left;overflow-wrap:anywhere;max-width:100%}

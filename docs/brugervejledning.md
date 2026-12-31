@@ -26,6 +26,13 @@ Under **Teknik → Vedligeholdelsesplan** kan ejeren importere sin private, sær
 - Sæsonplan, Volvo Penta-servicebog og motortimeintervaller har hver deres grunddata. De indgår i det samlede vedligeholdelsesmodul og følger med i JSON og ZIP. Den synkroniseres som et privat register på samme vilkår som de øvrige registre.
 - **Firebase:** Hvis projektet bruger den tidligere adgangsregel med en liste over tilladte registernavne, skal den opdateres med `maintenancePlan`. Den opdaterede, ejerbegrænsede skabelon findes under Om appen og i ZIP-sikkerhedskopien. Kontrollér synkroniseringsstatus på begge enheder, når adgangsreglen er opdateret.
 
+- Servicerapporten kan afgrænses efter emne og dato. Aktuelle frister og åbne opgaver vises kun, hvis du vælger dem, i et særskilt afsnit fra udført arbejde.
+- Når du åbner en relateret reservedel, et opslag eller en serviceaktivitet, viser appen kontekst og en vej tilbage. Gem eller annullér igangværende redigeringer først.
+
+## Kort, vejr og grafer
+
+På PC kan du holde musen over en søjle i årsoversigten for at se oplysninger uden at vælge en periode; på touchskærme trykker du. Vælg samme måned igen for at nulstille valget. Sejlerkalenderens markerede havområder er vejledende planområder, ikke officielle grænser. Historiske vinddata er modelstatistik, ikke aktuel vejrudsigt. GPS kan kortvarigt være utilgængelig; kontrollér status, positionens alder og enhedens tilladelse.
+
 ## Beskyt og flyt dine oplysninger
 
 - **Lokalt lager:** Under arbejdet gemmes registreringerne på den aktuelle enhed, så appen kan bruges uden internet.
@@ -33,7 +40,7 @@ Under **Teknik → Vedligeholdelsesplan** kan ejeren importere sin private, sær
 - **ZIP:** samlet projektbackup med appfiler, logbog og indstillinger; kan også bruges til at overføre indstillinger.
 - **Firebase:** når ejeren har aktiveret adgang, og du er logget ind med samme konto på enhederne, synkroniseres afsluttede sejladser, optankninger, notater, besætning, havne, stamdata, vedligeholdelse, bådprofil og logbogsstandarder. Igangværende sejladser, ikke-gemte kladder, lokal revisionshistorik, sprog og visning forbliver lokale. Konflikter kræver et valg frem for automatisk overskrivning.
 
-Gem og bekræft sikkerhedskopier løbende. Ved gendannelse kan data flettes eller erstattes; appen viser ændringerne inden import. CSV er til analyse, ikke til gendannelse. Kontrollér synkroniseringsstatus, før du skifter enhed, og behold egne sikkerhedskopier.
+Gem og bekræft sikkerhedskopier løbende. Ved gendannelse kan du bevare din nuværende version af poster, der findes begge steder, eller vælge sikkerhedskopiens version af disse poster. Begge valg tilføjer manglende poster. Fuld gendannelse erstatter logbogen; appen viser ændringerne inden import. CSV er til analyse, ikke til gendannelse. Kontrollér synkroniseringsstatus, før du skifter enhed, og behold egne sikkerhedskopier.
 
 GitHub indeholder den offentlige appkode, ikke dine private logbogsdata. Gem aldrig private JSON- og ZIP-sikkerhedskopier i repositoryet.
 

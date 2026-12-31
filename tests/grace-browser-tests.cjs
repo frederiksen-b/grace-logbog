@@ -526,6 +526,7 @@ const eventually=async (fn,msg,timeout=20000)=>{
   await eventually(async()=>{const r=(await stage4Read()).maintenancePlan.rows[0];return r.status==='done'&&r.note==='Ny fiktiv kommentar'&&r.history.length===2&&r.history[1].meter===123.4;},'Complete task, local date, note and prior history');
   await eventually(()=>evaluate(`document.querySelector('[data-checklist-id=season-test] input[type=checkbox]').checked`),'Completion visible');
   await evaluate(`document.querySelector('[data-checklist-id=season-test] details').open=true`);
+  assert.ok(await evaluate(`(()=>{const row=document.querySelector('[data-checklist-id=season-test]'),heading=row.closest('.gc-group').querySelector(':scope > summary'),style=getComputedStyle(heading),nav=document.querySelector('#boat-tech-nav');return style.position==='sticky'&&Number.parseFloat(style.top)>=nav.getBoundingClientRect().height-1&&getComputedStyle(heading.parentElement).overflowY==='visible'})()`),'Checklist grouping header is sticky under the technical navigation');
   await eventually(()=>evaluate(`document.querySelector('[data-checklist-id=season-test] img')?.src.startsWith('data:image/png')`),'Local reference image');
   await evaluate(`document.querySelector('[data-checklist-id=season-test] .gc-image-button').click()`);
   assert.ok(await evaluate(`document.querySelector('.gc-image-dialog').open`),'Reference picture enlargement');
@@ -561,6 +562,9 @@ const eventually=async (fn,msg,timeout=20000)=>{
   await evaluate(`document.querySelector('[data-tech-section=report]').click();document.querySelector('#maint-report-photos').click()`);
   assert.ok(await evaluate(`document.querySelector('#maintenance-report-preview').textContent.includes('Ny fiktiv kommentar')&&document.querySelector('#maintenance-report-preview').textContent.includes('Fiktiv motortjeneste')&&document.querySelector('#maintenance-report-preview').textContent.includes('Tjekpunktshenvisning')&&!!document.querySelector('#maintenance-report-preview img')`),'Unified service report with local photos and notes');
   assert.ok(await evaluate(`document.querySelectorAll('#maintenance-report-preview .gc-report-section').length>=3`),'Report groups records by provenance and section');
+  await evaluate(`(()=>{const q=s=>document.querySelector(s),t=q('#maint-report-topic');t.value='season';t.dispatchEvent(new Event('change',{bubbles:true}));q('#maint-report-planned').click()})()`);
+  assert.ok(await evaluate(`(()=>{const h=document.querySelector('#maintenance-report-preview');return h.textContent.includes('Ny fiktiv kommentar')&&!h.textContent.includes('Fiktiv motortjeneste')&&!!h.querySelector('.gc-report-planned')&&h.textContent.includes('Seneste motortæller')})()`),'Report can distinguish seasonal history from current service status');
+  await evaluate(`(()=>{const q=s=>document.querySelector(s),t=q('#maint-report-topic');t.value='all';t.dispatchEvent(new Event('change',{bubbles:true}));q('#maint-report-planned').click()})()`);
   await evaluate(`window.testPrint=window.print;window.print=()=>{window.printReportSeen=!!document.querySelector('#maintenance-print-report');window.dispatchEvent(new Event('afterprint'))};document.querySelector('#maint-report-print').click()`);
   await eventually(()=>evaluate(`window.printReportSeen&&!document.querySelector('#maintenance-print-report')`),'Print report and cleanup');
   await evaluate(`window.print=window.testPrint;document.querySelector('#maint-report-photos').click();document.querySelector('[data-tech-section=overview]').click()`);
@@ -800,6 +804,18 @@ const eventually=async (fn,msg,timeout=20000)=>{
   assert.ok(await evaluate(`document.documentElement.dataset.display==='night'&&GracePreferences.get().display==='normal'&&localStorage.getItem('Grace.Companion.Display.v1')===window.stageBSavedDisplay`),'Automatic night display is temporary and does not change saved preferences');
   await evaluate(`Date.now=()=>Date.parse('2027-01-07T09:00:00Z');GraceAutoNight.check()`);
   assert.ok(await evaluate(`document.documentElement.dataset.display==='normal'&&document.querySelector('#auto-night-prompt').hidden`),'Wake after sunrise restores preferred display');
+  await call('Emulation.setTimezoneOverride',{timezoneId:'America/New_York'});
+  await evaluate(`(()=>{window.stageBPermissions=Object.getOwnPropertyDescriptor(navigator,'permissions');Object.defineProperty(navigator,'permissions',{configurable:true,value:undefined});window.stageBAutoGpsCalls=0;window.stageBAutoGpsError=3;Date.now=()=>Date.parse('2027-01-07T10:00:00Z');Object.defineProperty(navigator,'geolocation',{configurable:true,value:{getCurrentPosition(ok,fail){window.stageBAutoGpsCalls++;if(window.stageBAutoGpsError)fail({code:window.stageBAutoGpsError});else ok({coords:{latitude:40.7,longitude:-74,accuracy:20},timestamp:Date.now()});}}});return GraceAutoNight.check(true)})()`);
+  assert.equal(await evaluate('window.stageBAutoGpsCalls'),1,'Automatic GPS attempted without Permissions API');
+  await evaluate(`window.stageBAutoGpsError=0;Date.now=()=>Date.parse('2027-01-07T10:11:00Z');GraceAutoNight.check(true)`);
+  await eventually(()=>evaluate(`window.stageBAutoGpsCalls===2&&document.querySelector('#auto-night-status').textContent.includes('America/New_York')`),'Automatic GPS retries after a temporary failure and displays device time zone');
+  await evaluate(`window.stageBAutoGpsError=1;Date.now=()=>Date.parse('2027-01-07T10:31:00Z');GraceAutoNight.check(true)`);
+  await evaluate(`Date.now=()=>Date.parse('2027-01-07T10:42:00Z');GraceAutoNight.check(true)`);
+  assert.equal(await evaluate('window.stageBAutoGpsCalls'),3,'Permission denial does not repeat prompts');
+  await evaluate(`window.stageBAutoGpsError=0;document.querySelector('#auto-night-position').click()`);
+  await eventually(()=>evaluate('window.stageBAutoGpsCalls===4'),'Explicit retry can restore GPS');
+  await evaluate(`if(window.stageBPermissions)Object.defineProperty(navigator,'permissions',window.stageBPermissions);else delete navigator.permissions`);
+  await call('Emulation.setTimezoneOverride',{timezoneId:''});
   await evaluate(`(()=>{Date.now=window.stageBNativeNow;if(window.stageBGeo)Object.defineProperty(navigator,'geolocation',window.stageBGeo);else delete navigator.geolocation;if(window.stageBSession===null)localStorage.removeItem('Grace.Companion.AutoNightSession.v1');else localStorage.setItem('Grace.Companion.AutoNightSession.v1',window.stageBSession);})()`);
   console.log('PASS Stage B: save bar only for drafts, discard and restore colours, concrete independent backup changes, automatic night consent, next evening and sunrise without preference writes');
 
@@ -1174,6 +1190,14 @@ const eventually=async (fn,msg,timeout=20000)=>{
   await evaluate('document.querySelector("#annual-engine-summary summary").click()');
   await eventually(()=>evaluate('!document.querySelector("#annual-engine-summary").open&&!document.querySelector("#annual-sailing-summary").open'),'Side-by-side annual panels close together');
   const averageChart=await evaluate(`(()=>{const q=s=>document.querySelector(s),line=q('#annual-speed-hull-label').getBoundingClientRect(),bars=q('#annual-speed-bars').getBoundingClientRect();return {rail:line.left>=bars.right-1,averageDots:document.querySelectorAll('#annual-speed-average-line .annual-speed-average-dot').length,stat:q('#year-stats .stat-average-speed')?.textContent}})()`);assert.ok(averageChart.rail&&averageChart.averageDots===2&&averageChart.stat?.includes('km/t'),JSON.stringify(averageChart));
+  const hoverTarget=await evaluate(`(()=>{const b=document.querySelector('#annual-speed-bars button:nth-child(7)');b.scrollIntoView({block:'center'});b.blur();const r=b.getBoundingClientRect();return {x:r.x+r.width/2,y:r.y+r.height/2,pressed:b.getAttribute('aria-pressed'),hover:matchMedia('(any-hover: hover) and (any-pointer: fine)').matches}})()`);
+  if(hoverTarget.hover){
+   await call('Input.dispatchMouseEvent',{type:'mouseMoved',x:hoverTarget.x,y:hoverTarget.y});
+   await eventually(()=>evaluate(`!!document.querySelector('.chart-preview:popover-open')`),'Speed chart preview on desktop hover');
+   assert.ok(await evaluate(`(()=>{const p=document.querySelector('.chart-preview:popover-open').getBoundingClientRect(),b=document.querySelector('#annual-speed-bars').getBoundingClientRect();return (p.bottom<=b.top+1||p.top>=b.bottom-1)&&document.querySelector('#annual-speed-bars button:nth-child(7)').getAttribute('aria-pressed')===${JSON.stringify(hoverTarget.pressed)}})()`),'Preview keeps graph and selection unobscured');
+   await evaluate(`document.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true}))`);
+   assert.ok(await evaluate(`!document.querySelector('.chart-preview:popover-open')`),'Escape closes preview');
+  }
   await evaluate('document.querySelector("#annual-speed-metrics .speed-coverage summary").click()');
   assert.ok(await evaluate(`document.querySelector('#annual-speed-metrics .speed-coverage').open&&document.querySelectorAll('#annual-speed-metrics .speed-coverage .annual-trip-link').length===3`),'Coverage lists include all three voyages');
   console.log('PASS Stage C historic maxima transfer as unsaved alert-limit draft and cancel without changing any saved settings');
