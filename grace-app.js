@@ -4743,6 +4743,60 @@ function attachOwnWindPointReadout(canvas){
 }
 function windGraphDisplayedHours(history,includePartial=false){return includePartial?history.points:GraceLog.tripHistoryPoints(history);}
 const windGraphFilter={partialHours:false,gust:true,mean:true,peak:false,forecastWind:true,forecastGust:true,measured:true,forecast:true,own:true,ownMean:true,ownGust:true,labelMean:false,labelPeak:false,labelGust:false,labelForecastWind:false,labelForecastGust:false};
+// Independent of the curve/selected-hour controls: an interpretation of the
+// voyage as a whole, using the same full-hour data shown by the default graph.
+function renderWindGraphInterpretation(history){
+ const {total,mean,gust,trend}=GraceLog.windGraphInterpretation(history);
+ const box=el('section','wind-graph-interpretation');
+ box.append(bilingualElement('h4','','Hvad fortæller grafen?','What does the graph tell us?'));
+ const rows=el('ul','wind-interpretation-list');
+ const reading=(label,enLabel,da,en)=>{
+  const li=el('li');if(label)li.append(bilingualElement('strong','',label,enLabel));li.append(bilingualElement('span','',da,en));rows.append(li);
+ };
+ const numeric=(n,lang)=>n.toLocaleString(lang,{maximumFractionDigits:1}).replaceAll(' ','\u00a0')+'\u00a0m/s';
+ const comparison=(m,isGust)=>{
+  if(!m.count)return [' Ingen timer med både måling og prognose.',' No hours with both observation and forecast.'];
+  if(m.count<Math.ceil(total/2))return [' Kun '+m.count+' af '+total+' hele timer kan sammenlignes.',' Only '+m.count+' of '+total+' complete hours can be compared.'];
+  const noun=isGust?['Vindstødene','Gusts']:['Vinden','The wind'];
+  let da,en;
+  if(m.close===m.count){da='Prognosen lå tæt på målingerne.';en='The forecast was close to observations.';}
+  else if(m.stronger>m.count/2){da=noun[0]+' var oftest kraftigere end forventet.';en=noun[1]+' '+(isGust?'were':'was')+' usually stronger than forecast.';}
+  else if(m.weaker>m.count/2){da=noun[0]+' var oftest svagere end forventet.';en=noun[1]+' '+(isGust?'were':'was')+' usually weaker than forecast.';}
+  else if(m.close>m.count/2){da='Prognosen ramte de fleste timer';en='The forecast was close in most hours';}
+  else {da='Prognosen havde flere afvigelser';en='There were several forecast deviations';}
+  if(!da.endsWith('.')){
+   const suffix=m.stronger&&m.weaker?[', men afveg i begge retninger.',', with errors in both directions.']:m.stronger?['; nogle timer var kraftigere end ventet.','; some hours were stronger than forecast.']:['; nogle timer var svagere end ventet.','; some hours were weaker than forecast.'];
+   da+=suffix[0];en+=suffix[1];
+  }
+  // An isolated large error must not disappear behind an otherwise good fit.
+  if(Math.max(m.maxStronger??0,m.maxWeaker??0)>=(isGust?3:2)){
+   const high=(m.maxStronger??0)>=(m.maxWeaker??0),v=high?m.maxStronger:m.maxWeaker;
+   da+=' Største afvigelse: '+numeric(v,'da-DK')+(high?' kraftigere.':' svagere.');
+   en+=' Largest deviation: '+numeric(v,'en-GB')+(high?' stronger.':' weaker.');
+  }
+  if(m.count<3||m.count<total){
+   da+=' ('+m.count+(m.count<total?' af '+total:'')+(m.count===1&&m.count===total?' time)':' timer)');
+   en+=' ('+m.count+(m.count<total?' of '+total:'')+(m.count===1&&m.count===total?' hour)':' hours)');
+  }
+  return [' '+da,' '+en];
+ };
+ for(const [m,isGust,label,enLabel] of [[mean,false,'Middelvind: ','Mean wind: '],[gust,true,'Vindstød: ','Gusts: ']]){
+  if(!m.observed&&!m.forecast)continue;
+  const describe=lang=>!m.observed?(lang==='da-DK'?'Ingen målinger.':'No observations.'):
+   isGust?(lang==='da-DK'?'Målt op til ':'Observed up to ')+numeric(m.max,lang)+'.':
+   (lang==='da-DK'?'Målt ':'Observed ')+(m.min===m.max?numeric(m.max,lang):numeric(m.min,lang).replace('\u00a0m/s','')+'–'+numeric(m.max,lang))+'.';
+  const [da,en]=m.observed?comparison(m,isGust):['',''];
+  reading(label,enLabel,describe('da-DK')+da,describe('en-GB')+en);
+ }
+ if(trend){
+  const rising=trend.direction==='rising';
+  reading('Udvikling: ','Trend: ','Middelvinden '+(rising?'tiltog':'aftog')+' mod slutningen'+(trend.moreThanExpected?' mere end forventet.':'.'),
+    'Mean wind '+(rising?'increased':'decreased')+' towards the end'+(trend.moreThanExpected?' more than forecast.':'.'));
+ }
+ if(!rows.childElementCount)reading('','',total?'Ingen DMI-timeværdier at fortolke.':'Ingen hele klokketimer at sammenligne.',total?'No hourly DMI data to interpret.':'No complete hours to compare.');
+ box.append(rows,bilingualElement('p','small','Hele sejladsen · DMI-station og afgangshavnens prognose.','Entire voyage · DMI station and departure port forecast.'));
+ return box;
+}
 function renderCombinedWindGraph(host,e,rows,priorHour='',sourceBar=null){
  const data=combinedWindData(e,rows);if(!data)return;
  const graph=el('section','analysis-chart'),legend=el('div','analysis-legend'),controls=el('div','graph-series-controls'),keys=new Map();
@@ -4812,8 +4866,9 @@ function renderCombinedWindGraph(host,e,rows,priorHour='',sourceBar=null){
  const notes=el('details','graph-notes'),caption=el('p','history-caption'),canvas=el('canvas'),noData=el('p','small','Ingen data for de valgte kurver.');
  notes.append(el('summary','','Om grafen og datagrundlaget'),caption,bilingualElement('p','small','Fyldt cirkel (●): DMI-stationens målte værdi. Åben cirkel (○) og stiplet linje: DMI-prognosens værdi. De lodrette spyd viser vindstødet fra middelvindens niveau, når begge værdier findes; ellers vises kun punktet. DMI-målingens vindstød er den højeste 3-sekunders værdi i timen. Vejrudsigten viser det forventede kraftigste vindstød i timen.','Filled circle (●): DMI station observation. Open circle (○) and dashed line: DMI forecast. Gust stems begin at the mean wind level when both values exist; otherwise only the gust point is shown. The observed gust is the highest 3-second value of the hour; the forecast is the expected highest gust of the hour.'),bilingualElement('p','small','Blågrøn kurve: middelvind; okkerfarvet spyd: vindstød; orange: højeste 10-minutters middelvind i timen. Ruder (◇) er særskilte DMI-målinger ved afgang og ankomst. Egne observationer er særskilte grønne punkter: fyldt for vindhastighed, åbent for vindstød. Lyse punkter ved delvise timer kan også være åbne målepunkter. Farvefelt: rød = vejrudsigten var for høj, blågrøn = for lav, mellem sammenhængende hele timer med begge middelvindsværdier. Gråt område: tid uden for sejladsen.','Teal curve: mean wind; ochre stem: gust; orange: highest 10-minute mean wind in the hour. Diamonds (◇) are separate DMI observations at departure and arrival. Own observations are separate green points: filled for wind speed, open for gust. Pale points in partial hours can also be open observation points. Red shading: forecast too high; teal: too low, between consecutive complete hours with both mean wind values. Grey: time outside the voyage.'));
  notes.append(bilingualElement('p','small','Timer, der kun delvist ligger inden for sejladsen, vises ikke som standard. De kan slås til under Vis kurver og tal og indgår ikke i statistikken. Særskilte målinger ved afgang og ankomst bevares.','Hours only partly within the voyage are hidden by default. They can be enabled under Show series and values and are excluded from statistics. Separate departure and arrival observations are retained.'));
+ notes.append(bilingualElement('p','small','Fortolkningen bruger kun hele klokketimer uanset valgte kurver. Prognosen anses for tæt på målingen ved højst 1 m/s afvigelse for middelvind og 1,5 m/s for vindstød. Det er beskrivende tolerancer, ikke alarmgrænser.','The interpretation uses only complete hours regardless of selected curves. The forecast is considered close to the observation when the difference is at most 1 m/s for mean wind or 1.5 m/s for gusts. These are descriptive tolerances, not alert limits.'));
  for(const key of ['measured','forecast']){const source=sources[key];const line=el('p','small');line.append(el('strong','',source.title+' · '),el('span','',source.meta));notes.append(line);}
- attachWindGraphNotes(canvas,graph,notes,!!data.history.stationName);graph.append(mainKey,styles,notes,noData);host.append(graph);host.historyCanvas=canvas;canvas.setAttribute('role','img');
+ attachWindGraphNotes(canvas,graph,notes,!!data.history.stationName);graph.append(mainKey,styles,renderWindGraphInterpretation(data.history),notes,noData);host.append(graph);host.historyCanvas=canvas;canvas.setAttribute('role','img');
  canvas.comparisonStyle=true;attachOwnWindPointReadout(canvas);
  const hour=el('div','analysis-hour'),live=el('p','analysis-hour-values'),reset=el('button','button compact','Vis hele sejladsen');
  live.setAttribute('aria-live','polite');reset.type='button';hour.append(live,reset);graph.append(hour);

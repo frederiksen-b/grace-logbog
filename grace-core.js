@@ -1041,6 +1041,35 @@ const GraceLog = (() => {
    };
    return {total,gust:measure('measuredGust','gust'),wind:measure('measuredWind','wind')};
   }
+  // Descriptive comparison, not alarm limits. Only complete hours and like-for-like
+  // DMI station/model values are eligible; missing values are never zero.
+  function windGraphInterpretation(history){
+    const bounds=fullTripHourBounds(history?.depart,history?.arrive),total=bounds?.count??0;
+    const valid=v=>Number.isFinite(v)&&v>=0;
+    const hours=[...new Map(tripHistoryPoints(history).map(p=>[Date.parse(p.to),p])).values()].sort((a,b)=>Date.parse(a.to)-Date.parse(b.to));
+    const metric=(observed,forecast,tolerance)=>{
+      const values=hours.map(p=>p[observed]).filter(valid);
+      const pairs=hours.filter(p=>valid(p[observed])&&valid(p[forecast])).map(p=>p[observed]-p[forecast]);
+      const stronger=pairs.filter(d=>d>tolerance+1e-9),weaker=pairs.filter(d=>d< -tolerance-1e-9);
+      return {observed:values.length,min:values.length?Math.min(...values):null,max:values.length?Math.max(...values):null,
+        count:pairs.length,close:pairs.length-stronger.length-weaker.length,stronger:stronger.length,weaker:weaker.length,
+        maxStronger:stronger.length?Math.max(...stronger):null,maxWeaker:weaker.length?-Math.min(...weaker):null,
+        forecast:hours.filter(p=>valid(p[forecast])).length};
+    };
+    const mean=metric('mean','forecastWind',1),gust=metric('gust','forecastGust',1.5);
+    // Compare the first two and last two complete hours, not the instantaneous
+    // endpoint readings. Require coverage of both ends and most of the voyage.
+    let trend=null;
+    if(total>=4&&mean.observed>=Math.ceil(total*.75)){
+      const byTime=new Map(hours.map(p=>[Date.parse(p.to),p]));
+      const edge=[bounds.start+3600000,bounds.start+7200000,bounds.end-3600000,bounds.end].map(t=>byTime.get(t));
+      const change=key=>edge.every(p=>valid(p?.[key]))?(edge[2][key]+edge[3][key]-edge[0][key]-edge[1][key])/2:null;
+      const measured=change('mean'),predicted=change('forecastWind');
+      if(measured!==null&&Math.abs(measured)>=1-1e-9)
+        trend={direction:measured>0?'rising':'falling',moreThanExpected:predicted!==null&&Math.sign(measured)*(measured-predicted)>=1-1e-9};
+    }
+    return {total,mean,gust,trend};
+  }
   // Period figures use completed voyages grouped by departure year, and the same
   // full-hour observations and paired forecast errors as the individual voyage.
   function periodWindObservations(list){
@@ -1191,5 +1220,5 @@ const GraceLog = (() => {
    for(let d=day-1;d<=day+1;d++){const today=times(d),tomorrow=times(d+1);if(today&&tomorrow){const start=today.set+offset*60000;if(start<tomorrow.rise)windows.push({day:new Date(d*dayMs).toISOString().slice(0,10),sunset:today.set,start,end:tomorrow.rise});}}
    return windows.find(w=>at>=w.start&&at<w.end)??windows.find(w=>w.start>at)??null;
   }
-  return {historicalWeatherReferences,autoNightDefault,validAutoNight,solarNightWindow,weatherAlarmAssessment,acknowledgeDepartureWeather,advanceWeatherAlarms,underwayDmiGaps,mergeUnderwayDmiSeries,fields,textFields,numFields,clean,topBoatSpeed,manualRows,projectManualRows,cleanManualRows,measurementRecords,withoutMeasurement,cleanRoutePoints,cleanDepartureChecks,departureCheckKeys,cleanRefuels,refuelLedger,cleanDepartureForecast,kpiCatalog,validKpiPreferences,kpiLabel,dmiWindLabels,windLabels,windMasterdata,fixedWindKpiKeys,windAlertDefaults,pressureAlertLimit,pressureForecastStatus,pressureMeasuredStatus,validWindAlertLimit,windAlertStatus,visibilityAlertDefault,validVisibilityAlertLimit,forecastHasFog,visibilityAlertStatus,thunderAlertStatus,cleanUnderwayDmiWind,addUnderwayDmiWind,cleanUnderwayDmiGust,addUnderwayDmiGust,forecastComparison,comparableForecast,forecastAccuracy,periodWindObservations,periodForecastMetric,sameSingleHourlyMean,forecastRankingRows,forecastSortMetric,forecastSortSpec,archiveRunAt,archiveForecastCutoff,archiveForecastCycle,cleanWindHistory,windHistoryBounds,fullTripHourBounds,isFullTripHour,tripHistoryPoints,windHistoryMax,tripMeanWind,ownWindMs,observationMs,ownWindObservations,maximumObservation,cleanWindObservation,plottedObservations,danishUtc,danishUtcChoices,danishLocalTime,fullEndBalance,tripFuelBalance,fuelCalibration,tripQuality,decode,backup,merge,aggregate,filterTrips,logDateSearch,tripSortValue,csv,localDateValid,elapsedHours,cleanRoster,cleanStandaloneNotes,cleanHarbourPosition,nameKey,calculatedFuel,tankBalance,windClass,latestMeterTrip,latestFuelTrip,latestSavedTrip,chronological,previousTrip,fuelCarry,inferCarry,recalculate};
+  return {historicalWeatherReferences,autoNightDefault,validAutoNight,solarNightWindow,weatherAlarmAssessment,acknowledgeDepartureWeather,advanceWeatherAlarms,underwayDmiGaps,mergeUnderwayDmiSeries,fields,textFields,numFields,clean,topBoatSpeed,manualRows,projectManualRows,cleanManualRows,measurementRecords,withoutMeasurement,cleanRoutePoints,cleanDepartureChecks,departureCheckKeys,cleanRefuels,refuelLedger,cleanDepartureForecast,kpiCatalog,validKpiPreferences,kpiLabel,dmiWindLabels,windLabels,windMasterdata,fixedWindKpiKeys,windAlertDefaults,pressureAlertLimit,pressureForecastStatus,pressureMeasuredStatus,validWindAlertLimit,windAlertStatus,visibilityAlertDefault,validVisibilityAlertLimit,forecastHasFog,visibilityAlertStatus,thunderAlertStatus,cleanUnderwayDmiWind,addUnderwayDmiWind,cleanUnderwayDmiGust,addUnderwayDmiGust,forecastComparison,comparableForecast,forecastAccuracy,windGraphInterpretation,periodWindObservations,periodForecastMetric,sameSingleHourlyMean,forecastRankingRows,forecastSortMetric,forecastSortSpec,archiveRunAt,archiveForecastCutoff,archiveForecastCycle,cleanWindHistory,windHistoryBounds,fullTripHourBounds,isFullTripHour,tripHistoryPoints,windHistoryMax,tripMeanWind,ownWindMs,observationMs,ownWindObservations,maximumObservation,cleanWindObservation,plottedObservations,danishUtc,danishUtcChoices,danishLocalTime,fullEndBalance,tripFuelBalance,fuelCalibration,tripQuality,decode,backup,merge,aggregate,filterTrips,logDateSearch,tripSortValue,csv,localDateValid,elapsedHours,cleanRoster,cleanStandaloneNotes,cleanHarbourPosition,nameKey,calculatedFuel,tankBalance,windClass,latestMeterTrip,latestFuelTrip,latestSavedTrip,chronological,previousTrip,fuelCarry,inferCarry,recalculate};
 })();

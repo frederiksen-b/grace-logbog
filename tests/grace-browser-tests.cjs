@@ -931,11 +931,12 @@ const eventually=async (fn,msg,timeout=20000)=>{
     const detail=document.querySelector('#detail-dialog'),names=detail.querySelector('#detail-crew'),graph=detail.querySelector('.detail-wind-section'),notes=graph.querySelector('.graph-notes');
     const crewHeading=!names.hidden&&names.textContent==='Besætning: Testperson'&&names.closest('.modal-head')!==null&&![...detail.querySelectorAll('.detail-item>span')].some(n=>n.textContent==='Besætning');
     const graphOrder=!!(graph.querySelector('.wind-chart-options').compareDocumentPosition(graph.querySelector('canvas'))&Node.DOCUMENT_POSITION_FOLLOWING)&&!!(graph.querySelector('.wind-style-key').compareDocumentPosition(notes)&Node.DOCUMENT_POSITION_FOLLOWING)&&!notes.open;
+    const recap=graph.querySelector('.wind-graph-interpretation'),recapOK=!!recap&&recap.textContent.includes('Hvad fortæller grafen?')&&recap.querySelectorAll('li').length<=3&&!!(graph.querySelector('canvas').compareDocumentPosition(recap)&Node.DOCUMENT_POSITION_FOLLOWING);
     document.querySelector('#finish-detail').click();document.querySelector('#start-wind-trips-done').click();
     forecasts[0].click();const forecast=getIds();document.querySelector('#start-wind-trips-done').click();
-    return {measured,forecast,nested,crew,crewHeading,graphOrder,formPreserved:document.querySelector('#trip-dialog').open&&document.querySelector('#from').value===from};
+    return {measured,forecast,nested,crew,crewHeading,graphOrder,recapOK,formPreserved:document.querySelector('#trip-dialog').open&&document.querySelector('#from').value===from};
   })()`);
-  assert.deepEqual(drilldown,{measured:['chart-b','chart-a'],forecast:['chart-c','chart-a'],nested:true,crew:true,crewHeading:true,graphOrder:true,formPreserved:true});
+  assert.deepEqual(drilldown,{measured:['chart-b','chart-a'],forecast:['chart-c','chart-a'],nested:true,crew:true,crewHeading:true,graphOrder:true,recapOK:true,formPreserved:true});
   assert.ok(await evaluate(`!document.querySelector('#start-wind-history .start-wind-counts') && !document.querySelector('#start-wind-history .start-wind-distribution .stage3-period-picker') && document.querySelector('#start-wind-history .info-box').textContent.includes('10-min middelvind (maks.)') && document.querySelector('#start-wind-history .info-box').textContent.includes('næste 8 timer')`));
   assert.match(await evaluate('document.querySelector("#start-wind-verdict").textContent'),/Sammenligning med tidligere sejladser/);
   const verdictSnapshot=()=>evaluate(`(()=>{const box=document.querySelector('#start-wind-verdict'),bar=box.querySelector('.start-verdict-bar'),legend=[...box.querySelectorAll('.start-verdict-legend-item')];return {text:box.textContent,counts:legend.map(n=>[n.dataset.kind,Number(n.dataset.count)]),segments:[...bar?.children??[]].map(n=>({kind:n.dataset.kind,fraction:n.getBoundingClientRect().width/bar.getBoundingClientRect().width})),labels:legend.map(n=>n.textContent)};})()`);
@@ -1138,6 +1139,27 @@ const eventually=async (fn,msg,timeout=20000)=>{
   }
   await evaluate(`document.querySelector('#analysis-wind-masterdata').open=false`);
   console.log('PASS eight shared wind master-data definitions, English and responsive layout');
+  const recapSelector='#view-analysis .wind-graph-interpretation';
+  const recapText=await evaluate(`document.querySelector('${recapSelector}').textContent`);
+  assert.match(recapText,/Hvad fortæller grafen/);assert.match(recapText,/Middelvind/);assert.match(recapText,/Vindstød/);
+  assert.match(recapText,/9,4\s*m\/s/);assert.doesNotMatch(recapText,/21\s*m\/s/);assert.match(recapText,/2 timer/);
+  const recapStable=await evaluate(`(()=>{const q=s=>document.querySelector(s),box=q('${recapSelector}'),canvas=q('#view-analysis .analysis-chart canvas'),partial=q('#view-analysis [data-wind-partial-hours]'),before=box.textContent;partial.click();canvas.dispatchEvent(new KeyboardEvent('keydown',{key:'ArrowRight',bubbles:true}));const stable=before===box.textContent;canvas.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true}));partial.click();return stable&&before===box.textContent;})()`);
+  assert.ok(recapStable,'Whole-voyage interpretation must not change with selected or partial hours');
+  await evaluate(`GracePreferences.apply({language:'en',display:'normal'},{save:false})`);
+  await eventually(()=>evaluate(`document.querySelector('${recapSelector}').textContent.includes('What does the graph tell us?')&&document.querySelector('${recapSelector}').textContent.includes('9.4')`),'English interpretation and formatted values');
+  await evaluate(`GracePreferences.apply({language:'da',display:'normal'},{save:false})`);
+  let recapLayouts=0;
+  for(const [width,height,mobile] of [[320,740,true],[390,844,true],[844,390,true],[768,1024,true],[1440,900,false]]){
+   await call('Emulation.setDeviceMetricsOverride',{width,height,deviceScaleFactor:1,mobile});
+   for(const display of ['normal','contrast','night']){
+    await evaluate(`GracePreferences.apply({language:'da',display:'${display}'},{save:false})`);
+    assert.ok(await evaluate(`(()=>{const box=document.querySelector('${recapSelector}'),r=box.getBoundingClientRect();return r.width>0&&box.scrollWidth<=box.clientWidth+1&&[...box.querySelectorAll('li,p,h4')].every(e=>e.scrollWidth<=e.clientWidth+1&&e.getBoundingClientRect().right<=r.right+1);})()`),'Wind interpretation layout '+width+' '+display);
+    recapLayouts++;
+   }
+  }
+  await evaluate(`GracePreferences.apply({language:'da',display:'normal'},{save:false})`);
+  await call('Emulation.setDeviceMetricsOverride',{width:1440,height:900,deviceScaleFactor:1,mobile:false});
+  console.log('PASS wind interpretation in detail and weather view, 15 responsive layouts, English, and stable full-hour interpretation');
   const stageCReading=await evaluate(`(()=>{const host=document.querySelector('#analysis-forecast-content'),canvas=host.querySelector('.analysis-chart canvas'),cards=host.querySelector('.wind-comparison-cards'),source=host.querySelector('.wind-comparison-sources');return {source:source.textContent,sourceCount:host.querySelectorAll('.wind-comparison-sources').length,noDuplicate:!host.querySelector('.stage3-wind-summary'),labels:canvas.windLabelSeries.map(s=>s[0]),stems:canvas.windGustStems,shades:canvas.windShadedSegments,groups:[...cards.querySelectorAll('.analysis-kpis')].map(e=>e.dataset.metric),values:['dmi','dmi-peak','own'].map(k=>cards.querySelector('.analysis-kpis[data-metric=wind] [data-kind='+k+']>strong')?.textContent),gust:cards.querySelector('.analysis-kpis[data-metric=gust] [data-kind=dmi]>strong').textContent,oldFolded:!host.querySelector('.wind-error-details').open,rects:[...cards.querySelectorAll('.analysis-wind-metric-group')].map(e=>{const r=e.getBoundingClientRect();return [r.width,r.height,r.top]})};})()`);
   assert.equal(stageCReading.sourceCount,1);assert.match(stageCReading.source,/Teststation/);assert.match(stageCReading.source,/HARMONIE AROME/);assert.ok(stageCReading.noDuplicate&&stageCReading.oldFolded);assert.deepEqual(stageCReading.labels,[]);assert.ok(stageCReading.stems>0&&stageCReading.shades>0);assert.deepEqual(stageCReading.groups,['wind','gust']);assert.deepEqual(stageCReading.values,['7,4 m/s','8,4 m/s','4,2 m/s']);assert.equal(stageCReading.gust,'9,4 m/s');
   assert.ok(stageCReading.rects[0].every((v,i)=>Math.abs(v-stageCReading.rects[1][i])<2),'Two cards must have equal dimensions and be aligned on PC');
