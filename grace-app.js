@@ -2314,7 +2314,7 @@ let startHistoryYear=null,startWindVerdictDismissed='',startWindCenterObserver=n
 function startWindYear(){return Number(nowLocal().slice(0,4));}
 function startWindVerdict(comparison){
  const overview=document.querySelector('.start-wind-overview');let panel=$('start-wind-verdict');
- if(!panel){panel=el('div','start-wind-verdict');panel.id='start-wind-verdict';const text=el('div','start-wind-verdict-text');text.setAttribute('role','status');const dismiss=bilingualElement('button','button compact','Luk','Close');dismiss.type='button';dismiss.addEventListener('click',()=>{startWindVerdictDismissed=panel.dataset.signature;panel.hidden=true;});panel.append(text,dismiss);overview.append(panel);}
+ if(!panel){panel=el('div','start-wind-verdict');panel.id='start-wind-verdict';const text=el('div','start-wind-verdict-text');text.setAttribute('role','status');const dismiss=bilingualElement('button','button compact','Luk','Close');dismiss.type='button';dismiss.addEventListener('click',()=>{startWindVerdictDismissed=panel.dataset.signature;panel.hidden=true;});panel.append(text,dismiss);overview.prepend(panel);}
  const signature=JSON.stringify([startHistoryYear,comparison?.peak??null,comparison?.coverage??0,comparison?.lower??0,comparison?.similar??0,comparison?.higher??0,comparison?.history?.map(h=>h.value)??[]]);
  panel.hidden=quickPhase!=='start'||forecastState.loading||getLogSettings().showWindHistoryVerdict===false||signature===startWindVerdictDismissed;
  if(panel.dataset.signature===signature)return;panel.dataset.signature=signature;
