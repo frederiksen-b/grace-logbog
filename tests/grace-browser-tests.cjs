@@ -235,11 +235,15 @@ const eventually=async (fn,msg,timeout=20000)=>{
     const rows=[...document.querySelectorAll('#trip-rows>tr')],first=rows[0],root=document.querySelector('#tablewrap'),rect=root.getBoundingClientRect();
     const fit=rows.every(r=>{const b=r.getBoundingClientRect();return b.left>=rect.left-1&&b.right<=rect.right+1&&r.scrollWidth<=r.clientWidth+1;});
     const primary=first.querySelector('[data-action=view]'),b=primary.getBoundingClientRect(),labels=[...first.querySelectorAll('.log-card-label')].map(e=>e.textContent);
-    primary.click();const detail=document.querySelector('#detail-dialog').open;document.querySelector('#finish-detail').click();
+    primary.click();const detail=document.querySelector('#detail-dialog').open&&document.querySelector('#detail-body').firstElementChild.classList.contains('detail-wind-section');document.querySelector('#finish-detail').click();
     return {count:rows.length,card:getComputedStyle(first).display,fit,hit:b.width>=43&&b.height>=43,detail,labels,time:first.querySelector('.log-cell-underway').textContent,scroll:root.scrollHeight<=root.clientHeight+1};
   })()`);
   assert.equal(cards.count,48);assert.equal(cards.card,'grid');assert.ok(cards.fit&&cards.hit&&cards.detail&&cards.scroll,JSON.stringify(cards));assert.ok(cards.labels.includes('Tid undervejs'));assert.match(cards.time,/2 t/);
   await eventually(()=>evaluate(`!document.querySelector('#detail-dialog').open&&!document.querySelector('#view-log').hidden`),'Logbook detail must close before filtering');
+  await evaluate("document.querySelector('#add-btn').click()");
+  assert.ok(await evaluate(`(()=>{const d=document.querySelector('#trip-dialog');return d.open&&document.activeElement.id==='form-title'&&d.querySelector('.modal-body').scrollTop===0&&d.scrollTop===0})()`),'Retrospective voyage initially opens at the top without focusing an editable field');
+  await evaluate("document.querySelector('#cancel-form').click()");
+  await eventually(()=>evaluate("!document.querySelector('#trip-dialog').open"),'Retrospective voyage dialog closes');
   await evaluate(`(()=>{const search=document.querySelector('#search');search.value='usædvanligt';search.dispatchEvent(new Event('input',{bubbles:true}));})()`);
   await eventually(()=>evaluate(`document.querySelectorAll('#trip-rows>tr').length===1`),'The long harbour name must match exactly one card');
   await evaluate(`(()=>{const search=document.querySelector('#search');search.value='';search.dispatchEvent(new Event('input',{bubbles:true}));})()`);
@@ -953,6 +957,7 @@ const eventually=async (fn,msg,timeout=20000)=>{
   await call('Emulation.setDeviceMetricsOverride',{width:1440,height:900,deviceScaleFactor:1,mobile:false});
   const warning=await evaluate('document.querySelector("#start-wind-alert").textContent');
   assert.ok(await evaluate('document.querySelector("#start-safety").hidden && !!document.querySelector("#start-wind-alert .start-weather-manual")'));
+  assert.ok(await evaluate(`(()=>{const manual=document.querySelector('#start-wind-alert .start-weather-manual');return !manual.textContent.includes('Søgningen efter registrerede lyn')&&manual.querySelectorAll('a').length>=4})()`),'Manual sources remain available without automatic lightning explanation');
   assert.ok(await evaluate('!document.querySelector("#start-about-forecast").hidden && document.querySelector("#departure-forecast-detail").contains(document.querySelector("#start-about-forecast"))'));
 
   assert.match(warning,/7,2 m\/s.*7,1 m\/s/);assert.match(warning,/7,3 m\/s.*7,0 m\/s/);
@@ -1384,7 +1389,8 @@ const eventually=async (fn,msg,timeout=20000)=>{
   await call('Emulation.setDeviceMetricsOverride',{width:1440,height:900,deviceScaleFactor:1,mobile:false});
   await evaluate('document.querySelector("#cockpit-series-key [data-series-key=limit-0]").click()');
   assert.match(await evaluate('document.querySelector("#cockpit-series-dialog-title").textContent'),/Alarmgrænse/);
-  assert.match(await evaluate('document.querySelector("#cockpit-wind-chart-sources").textContent'),/Ved ændring i Indstillinger/);
+  assert.match(await evaluate('document.querySelector("#cockpit-wind-chart-sources").textContent'),/Din alarmgrænse/);
+  assert.ok(await evaluate('!!document.querySelector("#cockpit-wind-chart-sources .cockpit-settings-link")'));
   await evaluate('document.querySelector("#cockpit-series-dismiss").click()');
   await evaluate(`(()=>{const item=document.querySelector('#cockpit-wind-chart-svg circle[data-weather-kind=measurement]');item.dispatchEvent(new MouseEvent('click',{bubbles:true}));})()`);
   assert.ok(await evaluate('document.querySelector("#cockpit-chart-sources-details").open'));

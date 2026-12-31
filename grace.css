@@ -3530,3 +3530,19 @@ main summary,dialog summary{align-content:center}
 .own-wind-time input[type="datetime-local"]::-webkit-date-and-time-value{text-align:left;min-width:0}
 .start-weather-clear .start-wind-alert-table{font-size:.92em}
 .cockpit-series-dialog .modal-head h2{overflow-wrap:break-word;min-width:0}
+
+/* Compact, responsive reference controls and historical verdict. */
+.start-wind-verdict{display:grid;grid-template-columns:minmax(0,1fr);align-items:start;gap:8px}
+.start-wind-verdict-text{overflow-wrap:normal;gap:8px}
+.start-wind-verdict .button{justify-self:end}
+.start-verdict-value{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:3px 12px}
+.start-verdict-value strong{font-size:1.04em;font-variant-numeric:tabular-nums;white-space:nowrap}
+.cockpit-history-toggle{display:inline-flex;align-items:center;gap:7px;min-height:44px;font-size:.88rem;white-space:nowrap}
+.cockpit-history-toggle input{width:18px;height:18px;flex:none;margin:0;accent-color:var(--deep)}
+.cockpit-chart-solid.historical{background:none;border-top:2px dashed var(--series-color);height:0}
+.cockpit-settings-link{margin-top:8px;align-self:start;color:var(--muted);background:transparent}
+
+#trip-dialog.keyboard-viewport{position:fixed;top:calc(var(--trip-vv-top) + 8px);bottom:auto;margin:0 auto;max-height:calc(var(--trip-vv-height) - 16px);overflow:auto}
+#trip-dialog.keyboard-viewport .app-dialog-form{display:block;max-height:none}
+#trip-dialog.keyboard-viewport .modal-body{overflow:visible}
+.cockpit-settings-link{border:0;text-decoration:underline;min-height:44px}

@@ -110,5 +110,9 @@ const GracePorts=(()=>{
   }
   return out.sort((a,b)=>a.distance-b.distance).slice(0,5);
  }
- return {records,norm,stem,matches,resolve,suggest,same,position,nearby,cleanChanges,applyChanges,getChanges,allRecords,isHidden};
+ function harbourCandidates(pos,accuracy){
+  if(!Number.isFinite(accuracy)||accuracy<0||accuracy>150)return [];
+  return nearby(pos,records.filter(p=>p.placeType==='harbour'),false).filter(p=>p.distance+accuracy/1000<=0.5);
+ }
+ return {harbourCandidates,records,norm,stem,matches,resolve,suggest,same,position,nearby,cleanChanges,applyChanges,getChanges,allRecords,isHidden};
 })();

@@ -449,7 +449,7 @@ function drawWindHistory(canvas,w,selected='',series=deps.historySeries){
  canvas.style.height=H+'px';canvas.width=Math.round(W*dpr);canvas.height=Math.round(H*dpr);
  if(typeof c.setTransform==='function')c.setTransform(dpr,0,0,dpr,0,0);
  canvas.historyDrawnWidth=W;canvas.windSelection=selected;
- const L=W<420?78:125,R=W<420?24:30,T=62+annotationHeight,B=65,plotW=W-L-R,plotH=H-T-B;
+ const L=W<420?Math.min(110,Math.floor(W*.43)):125,R=W<420?18:30,T=62+annotationHeight,B=65,plotW=W-L-R,plotH=H-T-B;
  const bounds=graphBounds(w.depart,w.arrive),start=bounds.start,end=bounds.end,count=bounds.count;
  const own=w.ownObservations??[],endpoints=w.endpointReadings??[],max=Math.max(5,...endpoints.map(p=>p.value),...w.points.flatMap(p=>series.map(([k])=>p[k]).filter(Number.isFinite)),...own.flatMap(o=>[o.speed,o.gust].filter(Number.isFinite))),step=max<=5?1:max<=10?2:max<=25?5:max<=60?10:20,top=Math.ceil(max/step)*step;
  // Equal time margins outside the actual trip, retaining every measured hour.
@@ -461,7 +461,7 @@ function drawWindHistory(canvas,w,selected='',series=deps.historySeries){
  c.fillStyle=background;c.fillRect(0,0,W,H);c.font='15px system-ui, sans-serif';c.lineWidth=1;c.textAlign='right';c.textBaseline='middle';
  if(chosen){c.fillStyle=theme?.getPropertyValue('--night-surface-e5f1f3').trim()||'#dcebf6';c.fillRect(x(Date.parse(chosen.from)),T,x(Date.parse(chosen.to))-x(Date.parse(chosen.from)),plotH);}
  c.fillStyle=theme?.getPropertyValue('--night-surface-f2f6f7').trim()||'#eef2f3';c.fillRect(L,T,x(a)-L,plotH);c.fillRect(x(b),T,W-R-x(b),plotH);
- for(let v=0;v<=top;v+=step){const Y=y(v);c.strokeStyle=grid;c.beginPath();c.moveTo(L,Y);c.lineTo(W-R,Y);c.stroke();c.fillStyle=ink;c.font='11px system-ui, sans-serif';c.fillText(GraceLog.windClass(v).label+' · '+v,L-7,Y);}
+ for(let v=0;v<=top;v+=step){const Y=y(v);c.strokeStyle=grid;c.beginPath();c.moveTo(L,Y);c.lineTo(W-R,Y);c.stroke();c.fillStyle=ink;c.font='11px system-ui, sans-serif';c.fillText(GraceLog.windClass(v).label+' · '+v,L-7,Y,L-12);}
  c.textAlign='left';c.font='12px system-ui, sans-serif';c.fillText('Beaufort · m/s',8,11+annotationHeight);
  const fmtTime=new Intl.DateTimeFormat('da-DK',{timeZone:'Europe/Copenhagen',hour:'2-digit',minute:'2-digit',hourCycle:'h23'});
  const fmtDay=new Intl.DateTimeFormat('da-DK',{timeZone:'Europe/Copenhagen',day:'2-digit',month:'2-digit'});

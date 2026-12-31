@@ -1013,6 +1013,24 @@ const GraceLog = (() => {
    if(f?.kind==='archive'&&(f.referenceAt!==danishUtc(e.depart)||nameKey(f.port)!==nameKey(e.from)))return {reason:'Afgangstiden er ændret. Afventer ny arkiveret vejrudsigt.',rows:[]};
    return forecastComparison(e);
   }
+  // Comparable complete-hour data only; a historical reference is not an alarm.
+  function historicalWeatherReferences(trips,year,metric){
+   if(!['wind','gust','visibility'].includes(metric))return [];
+   const result={forecast:[],measured:[]},extreme=metric==='visibility'?Math.min:Math.max;
+   for(const trip of trips){
+    if(!trip.arrive||Number(trip.depart?.slice(0,4))!==year)continue;
+    const total=fullTripHourBounds(trip.depart,trip.arrive)?.count??0;
+    if(!total)continue;
+    const required=Math.ceil(total/2);
+    const predicted=comparableForecast(trip).rows.map(p=>p[metric]).filter(Number.isFinite);
+    if(predicted.length>=required)result.forecast.push(extreme(...predicted));
+    if(metric!=='visibility'){
+     const observed=tripHistoryPoints(trip.windHistory).map(p=>p[metric==='wind'?'peak':'gust']).filter(Number.isFinite);
+     if(observed.length>=required)result.measured.push(extreme(...observed));
+    }
+   }
+   return Object.entries(result).filter(([,values])=>values.length).map(([source,values])=>({source,value:extreme(...values),count:values.length,year}));
+  }
   function forecastAccuracy(e,rows=comparableForecast(e).rows){
    const bounds=fullTripHourBounds(e.depart,e.arrive),total=bounds?.count??0;
    const eligible=rows.filter(r=>isFullTripHour(r.at,bounds));
@@ -1152,11 +1170,11 @@ const GraceLog = (() => {
   }
   csvColumns.push(['Steder undervejs','routePointsText'],['Højeste loggede bådfart (kn)','topBoatSpeed'],['Egne målinger (alle felter)','allManualMeasurements']);
   function csv(list){return '\uFEFF'+[csvColumns.map(c=>csvCell(c[0])).join(';'),...list.map(e=>csvColumns.map(c=>csvCell(csvValue(e,c[1]))).join(';'))].join('\r\n');}
-  const autoNightDefault=Object.freeze({enabled:true,offset:-30});
+  const autoNightDefault=Object.freeze({enabled:true,offset:30});
   function validAutoNight(v){return !!v&&typeof v.enabled==='boolean'&&Number.isInteger(v.offset)&&v.offset>=-120&&v.offset<=120;}
   // Approximate apparent sunrise and sunset at latitude/longitude, from
   // solar declination and equation of time. Used only for display comfort.
-  function solarNightWindow(at,lat,lon,offset=-30){
+  function solarNightWindow(at,lat,lon,offset=30){
    if(!Number.isFinite(at)||!Number.isFinite(lat)||!Number.isFinite(lon)||Math.abs(lat)>90||Math.abs(lon)>180||!validAutoNight({enabled:true,offset}))return null;
    const dayMs=86400000,rad=Math.PI/180,day=Math.floor((at+lon*dayMs/360)/dayMs);
    const times=d=>{
@@ -1173,5 +1191,5 @@ const GraceLog = (() => {
    for(let d=day-1;d<=day+1;d++){const today=times(d),tomorrow=times(d+1);if(today&&tomorrow){const start=today.set+offset*60000;if(start<tomorrow.rise)windows.push({day:new Date(d*dayMs).toISOString().slice(0,10),sunset:today.set,start,end:tomorrow.rise});}}
    return windows.find(w=>at>=w.start&&at<w.end)??windows.find(w=>w.start>at)??null;
   }
-  return {autoNightDefault,validAutoNight,solarNightWindow,weatherAlarmAssessment,acknowledgeDepartureWeather,advanceWeatherAlarms,underwayDmiGaps,mergeUnderwayDmiSeries,fields,textFields,numFields,clean,topBoatSpeed,manualRows,projectManualRows,cleanManualRows,measurementRecords,withoutMeasurement,cleanRoutePoints,cleanDepartureChecks,departureCheckKeys,cleanRefuels,refuelLedger,cleanDepartureForecast,kpiCatalog,validKpiPreferences,kpiLabel,dmiWindLabels,windLabels,windMasterdata,fixedWindKpiKeys,windAlertDefaults,pressureAlertLimit,pressureForecastStatus,pressureMeasuredStatus,validWindAlertLimit,windAlertStatus,visibilityAlertDefault,validVisibilityAlertLimit,forecastHasFog,visibilityAlertStatus,thunderAlertStatus,cleanUnderwayDmiWind,addUnderwayDmiWind,cleanUnderwayDmiGust,addUnderwayDmiGust,forecastComparison,comparableForecast,forecastAccuracy,periodWindObservations,periodForecastMetric,sameSingleHourlyMean,forecastRankingRows,forecastSortMetric,forecastSortSpec,archiveRunAt,archiveForecastCutoff,archiveForecastCycle,cleanWindHistory,windHistoryBounds,fullTripHourBounds,isFullTripHour,tripHistoryPoints,windHistoryMax,tripMeanWind,ownWindMs,observationMs,ownWindObservations,maximumObservation,cleanWindObservation,plottedObservations,danishUtc,danishUtcChoices,danishLocalTime,fullEndBalance,tripFuelBalance,fuelCalibration,tripQuality,decode,backup,merge,aggregate,filterTrips,logDateSearch,tripSortValue,csv,localDateValid,elapsedHours,cleanRoster,cleanStandaloneNotes,cleanHarbourPosition,nameKey,calculatedFuel,tankBalance,windClass,latestMeterTrip,latestFuelTrip,latestSavedTrip,chronological,previousTrip,fuelCarry,inferCarry,recalculate};
+  return {historicalWeatherReferences,autoNightDefault,validAutoNight,solarNightWindow,weatherAlarmAssessment,acknowledgeDepartureWeather,advanceWeatherAlarms,underwayDmiGaps,mergeUnderwayDmiSeries,fields,textFields,numFields,clean,topBoatSpeed,manualRows,projectManualRows,cleanManualRows,measurementRecords,withoutMeasurement,cleanRoutePoints,cleanDepartureChecks,departureCheckKeys,cleanRefuels,refuelLedger,cleanDepartureForecast,kpiCatalog,validKpiPreferences,kpiLabel,dmiWindLabels,windLabels,windMasterdata,fixedWindKpiKeys,windAlertDefaults,pressureAlertLimit,pressureForecastStatus,pressureMeasuredStatus,validWindAlertLimit,windAlertStatus,visibilityAlertDefault,validVisibilityAlertLimit,forecastHasFog,visibilityAlertStatus,thunderAlertStatus,cleanUnderwayDmiWind,addUnderwayDmiWind,cleanUnderwayDmiGust,addUnderwayDmiGust,forecastComparison,comparableForecast,forecastAccuracy,periodWindObservations,periodForecastMetric,sameSingleHourlyMean,forecastRankingRows,forecastSortMetric,forecastSortSpec,archiveRunAt,archiveForecastCutoff,archiveForecastCycle,cleanWindHistory,windHistoryBounds,fullTripHourBounds,isFullTripHour,tripHistoryPoints,windHistoryMax,tripMeanWind,ownWindMs,observationMs,ownWindObservations,maximumObservation,cleanWindObservation,plottedObservations,danishUtc,danishUtcChoices,danishLocalTime,fullEndBalance,tripFuelBalance,fuelCalibration,tripQuality,decode,backup,merge,aggregate,filterTrips,logDateSearch,tripSortValue,csv,localDateValid,elapsedHours,cleanRoster,cleanStandaloneNotes,cleanHarbourPosition,nameKey,calculatedFuel,tankBalance,windClass,latestMeterTrip,latestFuelTrip,latestSavedTrip,chronological,previousTrip,fuelCarry,inferCarry,recalculate};
 })();
