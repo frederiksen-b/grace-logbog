@@ -18,6 +18,9 @@ Udviklingsfiler er samlet i `tests/` og `tools/`. Appens publicerede filstier er
 | Sider, dialoger og navigation | `index.html`, `grace-app.js`, `grace-ux.js` |
 | Design, mobilvisning og temaer | `grace.css`, `grace-preferences.js` |
 | Logbog og fælles beregninger | `grace-core.js`, `grace-insights.js`, `grace-app.js` |
+| Årsoversigt, månedsdiagrammer, rækkevidde og årsstatistik | `grace-annual-view.js` |
+| Havneregister, koordinater, kort, målestationer og GPS-visning | `grace-port-view.js`, `grace-ports.js`, `grace-map-data.js` |
+| Vindgrafens formkurver, målepunkter og visningsdetaljer | `grace-wind-charts.js`, `grace-dmi.js` |
 | DMI, vejr og analyse | `grace-dmi.js`, `grace-insights.js`, `grace-app.js` |
 | Service og vedligeholdelse | `grace-maintenance.js`, `grace-app.js` |
 | Sejlerkalender, ruter og havne | `grace-calendar.js`, `grace-ports.js`, `grace-map-data.js`, `grace-gpx.js` |
@@ -74,3 +77,11 @@ Appens 46 offline-ressourcer fylder ved etape 5 samlet ca. 5,6 MiB (ukomprimeret
 * Offentlig kode: GitHub Pages og standard GitHub-hostede Actions-runners for offentlige repositories. [GitHub Pages-grænser](https://docs.github.com/en/pages/getting-started-with-github-pages/github-pages-limits) og [Actions-afregning](https://docs.github.com/en/billing/managing-billing-for-your-products/managing-billing-for-github-actions/about-billing-for-github-actions). Fortsat ét samlet testjob pr. ændringsforslag, merge og manuel kontrol, ingen ekstra jobs eller produktionsafhængigheder.
 * Firebase: [Cloud Firestore-kvoter](https://firebase.google.com/docs/firestore/quotas) angiver 1 GiB lagring, 50.000 læsninger, 20.000 skrivninger og 20.000 sletninger pr. dag samt 10 GiB udgående trafik pr. måned på den gratis kvote. Kvoterne er ikke en garanti for faktisk forbrug. Backup/PITR i Firestore har særskilte betalingskrav; Grace bruger fortsat egne lokale kopier/eksport. Ingen ændring af eksisterende synkronisering, adgangsregler, betalingsplan eller netkald.
 * Brug en separat testprofil og syntetiske data. Ved ændringer af lager eller synkronisering, kontrollér beregninger, offline- og gendannelsestests, samt at antallet af læsninger/skrivninger ikke øges unødigt. Hvis fremtidigt faktisk forbrug nærmer sig en kvote, vurder det særskilt inden ændringer.
+
+### Videre modulopdeling – fra 3.9.77
+
+Den private appkoordinator i `grace-app.js` beholder den eksisterende fælles tilstand, eventregistrering, lagring og indlæsningsrækkefølge. De tre nye visningsmoduler indeholder 113 flyttede funktioner, fordelt på årsoversigt (31), havne/kort (42) og vindgrafer (40). De initialiseres via `create(deps)` med eksplicitte levende accessorer fra koordinatoren; de læser ingen tilstand ved oprettelse og opretter ikke egne globale datakopier. Kun de funktioner, som andre dele faktisk bruger, eksporteres. HTML, Service Worker og ZIP-manifestet indlæser de tre filer i samme version før koordinatoren.
+
+For fremtidige ændringer: start direkte i det pågældende visningsmodul; brug koordinatoren kun ved ændring af fælles tilstand, eventbindings eller domænegrænser. Ændr ikke semantik, tilstand eller dataformat alene for at flytte kode. Nye udskrivninger/afhængigheder skal være eksplicitte. De tre factory-tests kontrollerer bl.a. ingen ivrig læsning af tilstand, levende tilstand, kumulativ kortprojektion, zoom og selection i grafen; den fulde browserpakke dækker de virkelige arbejdsgange.
+
+Hovedfilens linjer er reduceret fra 9.426 til 7.842 (16,8 %); den omfatter stadig bl.a. logbogsformular, sync- og historiekoordinering, eventbinding, backup, alarmer og tilstand. Det er en vedligeholdelsesoptimering, ikke en dokumenteret hastighedsforbedring i brugerens browser eller en garanti for lavere udviklingsomkostning. Ingen nye produktionsafhængigheder eller byggeproces.
