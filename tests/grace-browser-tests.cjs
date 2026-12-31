@@ -1637,9 +1637,9 @@ const eventually=async (fn,msg,timeout=20000)=>{
   await call('Input.dispatchKeyEvent',{type:'keyDown',key:'Tab',code:'Tab',windowsVirtualKeyCode:9});
   await call('Input.dispatchKeyEvent',{type:'keyUp',key:'Tab',code:'Tab',windowsVirtualKeyCode:9});
   assert.ok(await evaluate(`(()=>{const s=document.querySelector('${manualSelector} summary'),style=getComputedStyle(s);return document.activeElement===s&&s.matches(':focus-visible')&&style.outlineWidth==='2px'&&style.outlineOffset==='-3px';})()`),'Keyboard focus on the disclosure remains visible and restrained');
-  await call('Input.dispatchKeyEvent',{type:'keyDown',key:'Enter',code:'Enter',windowsVirtualKeyCode:13});
-  await call('Input.dispatchKeyEvent',{type:'keyUp',key:'Enter',code:'Enter',windowsVirtualKeyCode:13});
-  assert.ok(await evaluate(`document.querySelector('${manualSelector}').open`),'Keyboard can expand the disclosure');
+  await call('Input.dispatchKeyEvent',{type:'keyDown',key:'Enter',code:'Enter',windowsVirtualKeyCode:13,nativeVirtualKeyCode:13,text:'\r',unmodifiedText:'\r'});
+  await call('Input.dispatchKeyEvent',{type:'keyUp',key:'Enter',code:'Enter',windowsVirtualKeyCode:13,nativeVirtualKeyCode:13});
+  await eventually(()=>evaluate(`document.querySelector('${manualSelector}').open`),'Keyboard can expand the disclosure');
   await evaluate(`document.querySelector('${manualSelector} summary').click();document.querySelector('#cockpit-wind-alarm-title').focus()`);
   console.log('PASS '+manualLayouts+' compact marine-check layouts, initial title focus, keyboard expansion and separate missing-data panel');
 
