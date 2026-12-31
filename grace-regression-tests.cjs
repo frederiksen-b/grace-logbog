@@ -224,7 +224,7 @@ if(process.argv.includes('--clock')){
 
  }
  const storage=new Map(),elements=new Map([['app-version',{textContent:'3.7.1'}]]);let payload={entries:[{id:'sample'}],backupMeta:{changes:3},exportedAt:''},saved=false;
- const mock={GraceLog:G,crypto:webcrypto,TextEncoder,Uint8Array,localStorage:{getItem:k=>storage.get(k)||null,setItem:(k,v)=>storage.set(k,String(v)),removeItem:k=>storage.delete(k)},$:(id)=>{if(!elements.has(id))elements.set(id,{dataset:{},addEventListener(){}});return elements.get(id)},GracePreferences:{get:()=>({language:'da'})},GraceVessel:{filename:'test'},GraceDmi:{localTime:x=>x},confirm:()=>true,download(){},toast(){},projectBackupSettings:()=>({example:true}),renderLastProjectBackup(){},renderBackupReminder(){},backupPayload:()=>({...payload,exportedAt:new Date().toISOString()}),persist:()=>{saved=true;return true}};
+ const mock={GraceLog:G,crypto:webcrypto,TextEncoder,Uint8Array,localStorage:{getItem:k=>storage.get(k)||null,setItem:(k,v)=>storage.set(k,String(v)),removeItem:k=>storage.delete(k)},$:(id)=>{if(!elements.has(id))elements.set(id,{dataset:{},addEventListener(){}});return elements.get(id)},GracePreferences:{get:()=>({language:'da'})},GraceVessel:{filename:'test'},GraceDmi:{localTime:x=>x},confirm:()=>{throw Error('Backup confirmation must not open another dialog');},download(){},toast(){},projectBackupSettings:()=>({example:true}),renderLastProjectBackup(){},renderBackupReminder(){},backupPayload:()=>({...payload,exportedAt:new Date().toISOString()}),persist:()=>{saved=true;return true}};
  vm.createContext(mock);
  vm.runInContext("let backupMeta={changes:3,lastExportAt:null,lastConfirmedAt:null};const emptyBackupMeta=(lastExportAt,lastConfirmedAt)=>({lastExportAt,lastConfirmedAt,changes:0});"+block("const backupReceiptPrefix=", "function mergeRecords("),mock);
  vm.runInContext(block('async function backupSettingDigests(', 'let settingsBackupGeneration=0;'),mock);
@@ -237,7 +237,7 @@ if(process.argv.includes('--clock')){
  saved=false;await run("confirmPreparedBackup('json')");assert.equal(run('backupMeta.changes'),3);assert.equal(saved,false);
  assert.match(elements.get('backup-confirm-json-status').textContent,/ændret data/);
  await run("rememberPreparedBackup('json','new.json','2026-12-28T10:00:00Z',currentBackupContent('json'))");
- await run("confirmPreparedBackup('json')");assert.equal(run('backupMeta.changes'),0);assert.equal(run('backupMeta.lastConfirmedAt'),'2026-12-28T10:00:00Z');assert.equal(saved,true);assert.equal(elements.get('stage6-json-verified').dataset.confirmed,'true');assert.equal(elements.get('stage6-json-pending').hidden,true);
+ await run("confirmPreparedBackup('json')");assert.equal(run('backupMeta.changes'),0);assert.equal(run('backupMeta.lastConfirmedAt'),'2026-12-28T10:00:00Z');assert.equal(saved,true);assert.equal(elements.get('stage6-json-verified').dataset.confirmed,'true');assert.equal(elements.get('stage6-json-pending').hidden,true);assert.equal(elements.get('backup-confirm-json-status').textContent,'');
  run('backupMeta.changes=2');
  await run("rememberPreparedBackup('zip','new.zip','2026-12-28T10:00:00Z',currentBackupContent('zip'))");
  await run("confirmPreparedBackup('zip')");assert.equal(run('backupMeta.changes'),2);const confirmedZip=JSON.parse(storage.get('grace-companion-backup-receipt-v1-zip-confirmed'));assert.ok(confirmedZip.settingsDigest);assert.ok(Object.values(confirmedZip.groupDigests).every(x=>typeof x==='string'&&x.length===64));
@@ -251,6 +251,12 @@ if(process.argv.includes('--clock')){
  const gpsContext={GracePorts:{norm:s=>String(s??'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim(),records:[{name:'GPS-position · 55° 27′',label:'GPS-position · 55° 27′',lat:55.45,lon:11.6},{name:'Navngiven havn',label:'Navngiven havn',lat:55.7,lon:11.6}],nearby:(pos,places)=>places.filter(p=>Math.abs(p.lat-pos.lat)<=.09).map(p=>({...p,distance:0}))},GraceDmi:{km:(pos,p)=>Math.abs(pos.lat-p.lat)*111},rememberedPorts:()=>[]};vm.createContext(gpsContext);vm.runInContext(block('function isNamedGpsPlace','function findNearbyPorts'),gpsContext);
  const gpsNoPort=gpsContext.gpsTripPlaces({lat:55.45,lon:11.6});assert.equal(gpsNoPort.nearby.length,0);assert.equal(gpsNoPort.closest.label,'Navngiven havn');assert.ok(gpsNoPort.closest.distance>10);assert.equal(gpsContext.gpsTripPlaces({lat:55.7,lon:11.6}).nearby.length,1);
  console.log('PASS GPS suggestions exclude unnamed saved coordinates and explain nearest registered place');
+ const carryAgeContext={GracePreferences:{get:()=>({language:'da'})},nowLocal:()=> '2026-12-31T12:00',dformat:x=>x.slice(0,10)};vm.createContext(carryAgeContext);vm.runInContext(block('function carryAgeText','function updateMeterCarry'),carryAgeContext);
+ assert.equal(carryAgeContext.carryAgeText('2026-11-07T10:00','2026-12-31T12:00'),'for 54 dage siden');
+ assert.equal(carryAgeContext.carryAgeText('2026-12-31T10:00','2026-12-31T12:00'),'i dag');
+ assert.equal(carryAgeContext.carryAgeText('2026-11-07T10:00','2026-11-08T12:00'),'1 dag før afgang');
+ console.log('PASS elapsed days for carried engine counter, today and historic entry');
+
  // Ensure comparison excludes partially overlapping hourly measurement periods.
  const d='2026-07-12T07:30',a='2026-07-12T18:36',bounds=G.windHistoryBounds(d,a),pos={lat:55.7,lon:11.7};
  const rows=Array.from({length:bounds.count},(_,i)=>({at:bounds.start+(i+1)*3600000,wind:4,gust:i===bounds.count-1?30:6}));

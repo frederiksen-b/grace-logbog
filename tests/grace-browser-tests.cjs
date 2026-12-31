@@ -649,7 +649,7 @@ const eventually=async (fn,msg,timeout=20000)=>{
   const stage6Json=JSON.parse(fs.readFileSync(path.join(stage6DownloadDir,stage6JsonFile),'utf8'));
   assert.equal(stage6Json.entries.length,stage6Before.entries.length,'Downloaded logbook contains synthetic voyages');
   assert.deepEqual(stage6Json.maintenancePlan,stage6Before.maintenancePlan,'JSON backup retains the entire seasonal checklist');
-  await evaluate(`window.stage6Confirm=window.confirm;window.confirm=()=>true`);await stage4Click('backup-confirm-json');
+  await evaluate(`window.stage6Confirm=window.confirm;window.confirm=()=>{throw Error('Duplicate confirmation dialog');}`);await stage4Click('backup-confirm-json');
   await eventually(()=>evaluate(`document.querySelector('#stage6-json-pending').hidden&&document.querySelector('#stage6-json-verified').dataset.confirmed==='true'`),'JSON confirmation and top status agree');
   assert.notEqual((await stage4Read()).backupMeta.lastConfirmedAt,stage6Before.backupMeta.lastConfirmedAt);
   await stage4Click('project-backup-btn');
@@ -1509,6 +1509,9 @@ const eventually=async (fn,msg,timeout=20000)=>{
   assert.doesNotMatch(await evaluate('document.querySelector("#cockpit-wind-alarm-rows").textContent'),/sigtbarhed|torden|5\.000 m/);
   await evaluate('document.querySelector("#cockpit-wind-alarm-dismiss").click();document.querySelector("#cockpit-alarm-clear").click()');
   await eventually(()=>evaluate('window.visCalls>=8 && !document.querySelector("#cockpit-alarm-clear").disabled && document.querySelector("#cockpit-wind-alarm-dialog").open'),'Green status check');
+  assert.ok(await evaluate(`(()=>{const table=document.querySelector('#cockpit-wind-alarm-rows table'),rows=[...table.querySelectorAll('tbody tr')];return rows.length>1&&rows.every((r,i)=>r.classList.contains('alarm-group-start')===(i>0&&r.dataset.weatherGroup!==rows[i-1].dataset.weatherGroup))})()`),'Green weather panel divides distinct weather categories only');
+  assert.ok(await evaluate(`(()=>{const rows=['wind','wind','visibility','thunder','pressure','pressure'].map(kind=>({kind,source:'Test',value:'Test',limit:'Test',status:'unknown'})),table=startWindAlertTable(rows);return [...table.querySelectorAll('tbody tr')].map(r=>r.classList.contains('alarm-group-start')).join(',')==='false,false,true,true,true,false'})()`),'Shared separator structure covers warning and alarm tables');
+
   assert.equal(await evaluate('document.querySelector("#cockpit-wind-alarm-rows").dataset.alertStatus'),'clear');
   const green=await evaluate('document.querySelector("#cockpit-wind-alarm-rows").textContent');
   assert.match(green,/5\.000 m/);assert.match(green,/Ingen torden/);assert.doesNotMatch(green,/9,0 m\/s/);
@@ -1678,6 +1681,9 @@ const eventually=async (fn,msg,timeout=20000)=>{
 
   await click('cockpit-wind-add');
   await checkCockpitPopup('quick-wind-dialog');
+  const compass=await evaluate(`(()=>{const q=s=>document.querySelector(s),fold=q('#quick-wind-dialog .compact-wind-compass'),select=q('#quick-wind-direction');const beganClosed=!fold.open;fold.querySelector('summary').click();const buttons=[...fold.querySelectorAll('.compass-choice')];const large=buttons.length===8&&buttons.every(b=>b.getBoundingClientRect().width>=44&&b.getBoundingClientRect().height>=44);const fits=fold.getBoundingClientRect().right<=innerWidth+1;buttons.find(b=>b.dataset.directionValue==='NØ').click();const selected=select.value==='NØ'&&!fold.open&&fold.querySelector('summary').textContent.includes('NØ');fold.querySelector('summary').click();fold.querySelector('[data-direction-value=""]').click();return {beganClosed,large,fits,selected,cleared:select.value===''&&!fold.open}})()`);
+  assert.ok(Object.values(compass).every(Boolean),'Compact direction rose opens on demand, fits a phone, retains 44px targets, saves and clears exact value');
+
   await evaluate(`(()=>{const wind=document.querySelector('#quick-wind-speed'),gust=document.querySelector('#quick-wind-gust');wind.value='6';gust.value='5';document.querySelector('#quick-wind-unit').value='ms';gust.dispatchEvent(new Event('input',{bubbles:true}));})()`);
   assert.equal(await evaluate('document.querySelector("#quick-gust-validation").hidden'),false);
   await evaluate('document.querySelector("#quick-wind-form").requestSubmit()');
