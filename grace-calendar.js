@@ -371,12 +371,12 @@
         svg.append(overlay,passedLayer,ship,windBubble);
         const cacheKey='grace-route-era5-2021-2025-v1';
         let cache=new Map();try{cache=validateWindCache(JSON.parse(localStorage.getItem(cacheKey)||'{}'));}catch{}
-        let track=null,identity='',choice='A',time=0,frame=0,lastFrame=0,playing=false,geometry=null,requests=[],controller=null,message='',lastText='',visitGroups=[],furthest=0;
+        let track=null,identity='',choice='A',time=0,frame=0,lastFrame=0,playing=false,geometry=null,requests=[],controller=null,pendingPlay=false,attemptedIdentity='',message='',lastText='',visitGroups=[],furthest=0;
         const dateFull=d=>new Intl.DateTimeFormat(lang()?'en-GB':'da-DK',{day:'numeric',month:'short',year:'numeric',timeZone:'UTC'}).format(d);
         const dateShort=d=>new Intl.DateTimeFormat(lang()?'en-GB':'da-DK',{day:'numeric',month:'numeric',year:'2-digit',timeZone:'UTC'}).format(d);
         const windNumber=v=>Number.isFinite(v)?v.toLocaleString(lang()?'en-GB':'da-DK',{maximumFractionDigits:1,minimumFractionDigits:1})+' m/s':'—';
         const visitKind=k=>({arrival:t('Ankomst','Arrival'),departure:t('Afgang','Departure'),passage:t('Passage (skøn)','Passage (est.)')})[k];
-        function stop(){playing=false;cancelAnimationFrame(frame);frame=0;lastFrame=0;windStatus.setAttribute('aria-live','polite');set(play,'▶ Afspil','▶ Play');}
+        function stop(){pendingPlay=false;playing=false;cancelAnimationFrame(frame);frame=0;lastFrame=0;windStatus.setAttribute('aria-live','polite');set(play,'▶ Afspil','▶ Play');}
         function persistCache(){try{localStorage.setItem(cacheKey,JSON.stringify(Object.fromEntries([...cache].slice(-2000))));}catch{}}
         function updateWeather(state){
           const value=cache.get(windKey(state.position,state.month)),distance=Math.round(distanceSm(state.ship,state.position));
@@ -430,15 +430,21 @@
           if(lastFrame)time=Math.min(track.last,time+Math.min(100,now-lastFrame)*DAY*Number(speed.value)/1000);
           lastFrame=now;render();if(time>=track.last)stop();else frame=requestAnimationFrame(tick);
         }
-        play.addEventListener('click',()=>{if(!track)return;if(playing){stop();return;}if(time>=track.last)time=track.first;playing=true;windStatus.setAttribute('aria-live','off');set(play,'Ⅱ Pause','Ⅱ Pause');lastFrame=0;frame=requestAnimationFrame(tick);});
+        function beginPlayback(){if(!track||panel.hidden||document.hidden)return;pendingPlay=false;if(time>=track.last)time=track.first;playing=true;windStatus.setAttribute('aria-live','off');set(play,'Ⅱ Pause','Ⅱ Pause');lastFrame=0;frame=requestAnimationFrame(tick);}
+        play.addEventListener('click',()=>{
+          if(!track)return;if(playing||pendingPlay){stop();return;}
+          if(requests.every(r=>cache.has(r.key))||attemptedIdentity===identity){beginPlayback();return;}
+          pendingPlay=true;set(play,'Afventer vinddata · Annullér','Waiting for wind data · Cancel');
+          if(!controller)void loadWind(true);
+        });
         reset.addEventListener('click',()=>{if(track)seek(track.first);});
         slider.addEventListener('input',()=>{if(track)seek(track.first+Number(slider.value)*DAY);});
         document.addEventListener('visibilitychange',()=>{if(document.hidden)stop();});
-        function cancelLoad(){if(controller){controller.abort();controller=null;}}
-        async function loadWind(){
-          if(controller){cancelLoad();message=t('Hentning stoppet.','Loading stopped.');render(true);return;}
-          if(navigator.onLine===false){message=t('Offline – gemte ruteprøver kan stadig anvendes.','Offline – cached route samples remain available.');render(true);return;}
-          const active=new AbortController();controller=active;message='';render(true);
+        function cancelLoad(){pendingPlay=false;if(controller){controller.abort();controller=null;}if(!playing)set(play,'▶ Afspil','▶ Play');}
+        async function loadWind(auto=false){
+          if(controller){if(auto)return;cancelLoad();message=t('Hentning stoppet.','Loading stopped.');render(true);return;}
+          if(navigator.onLine===false){message=t('Offline – gemte ruteprøver kan stadig anvendes.','Offline – cached route samples remain available.');attemptedIdentity=identity;const resume=pendingPlay;stop();render(true);if(resume)beginPlayback();return;}
+          const active=new AbortController(),loadIdentity=identity;controller=active;message='';render(true);
           let unavailable=0;const timeout=setTimeout(()=>active.abort('timeout'),180000);
           try{
             const pending=requests.filter(r=>!cache.has(r.key));
@@ -463,9 +469,9 @@
             }
             if(unavailable)message=t('Nogle ruteprøver mangler tilstrækkelige modeldata.','Some route samples lack sufficient model data.');
           }catch(error){if(controller===active)message=active.signal.aborted?t('Hentningen tog for lang tid. Gemt statistik bevares.','Loading timed out. Cached statistics retained.'):t('Kunne ikke hente alle vinddata'+(/^HTTP \d+$/.test(error.message)?' ('+error.message+')':'')+'. Gemt statistik bevares.','Could not load all wind data. Cached statistics retained.');}
-          finally{clearTimeout(timeout);if(controller===active){controller=null;render(true);}}
+          finally{clearTimeout(timeout);if(controller===active){controller=null;attemptedIdentity=loadIdentity;const resume=pendingPlay&&identity===loadIdentity;pendingPlay=false;set(play,'▶ Afspil','▶ Play');render(true);if(resume)beginPlayback();}}
         }
-        fetchButton.addEventListener('click',loadWind);
+        fetchButton.addEventListener('click',()=>void loadWind());
         function groupVisits(){
           const grouped=new Map();
           for(const visit of track.visits){const arr=grouped.get(visit.key)||[];arr.push(visit);grouped.set(visit.key,arr);}
@@ -516,7 +522,7 @@
           if(!next){stop();cancelLoad();track=null;panel.hidden=true;overlay.style.display=ship.style.display=windBubble.style.display=passedLayer.style.display='none';return;}
           panel.hidden=!visible;overlay.style.display=ship.style.display=windBubble.style.display=passedLayer.style.display=visible?'':'none';
           if(!visible){stop();cancelLoad();}
-          if(identity!==nextIdentity){stop();cancelLoad();identity=nextIdentity;choice=nextChoice;track=next;time=track.first;furthest=track.first;lastText='';message='';requests=windRequests(track);visitGroups=groupVisits();slider.max=String((track.last-track.first)/DAY);from.textContent=dateFull(track.first);to.textContent=dateFull(track.last);buildDestinations();}
+          if(identity!==nextIdentity){stop();cancelLoad();identity=nextIdentity;attemptedIdentity='';choice=nextChoice;track=next;time=track.first;furthest=track.first;lastText='';message='';requests=windRequests(track);visitGroups=groupVisits();slider.max=String((track.last-track.first)/DAY);from.textContent=dateFull(track.first);to.textContent=dateFull(track.last);buildDestinations();}
           layoutLabels();render(true);
         }
         return {configure,resize(w,h,s,ox,oy,occupied){geometry={w,h,s,ox,oy,occupied};layoutLabels();render(true);}};

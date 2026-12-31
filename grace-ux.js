@@ -9,11 +9,11 @@
  }
  function setText(node,da,en){if(!node)return;node.dataset.en=en;node.textContent=da;}
  const $=id=>document.getElementById(id);
- function updateForecast(forecast,gps,now,km){
+ function updateForecast(forecast,gps,now,km,place=''){
   const f=forecastFreshness(forecast,gps,now,km);
-  setText($('cockpit-forecast-time-status'),f.age===null?'Tid: ingen prognose':f.expired?'Tid: prognosen er udløbet':'Tid: hentet '+f.age+' min siden'+(f.current?'':' · ældre'),f.age===null?'Time: no forecast':f.expired?'Time: forecast expired':'Time: retrieved '+f.age+' min ago'+(f.current?'':' · older'));
+  setText($('cockpit-forecast-time-status'),f.age===null?'Tid: ingen prognose':f.expired?'Tid: prognosen er udløbet':(f.age===0?'Netop hentet':'Tid: hentet '+f.age+' min siden')+(f.current?'':' · ældre'),f.age===null?'Time: no forecast':f.expired?'Time: forecast expired':(f.age===0?'Just retrieved':'Time: retrieved '+f.age+' min ago')+(f.current?'':' · older'));
   const d=f.distance===null?null:Math.round(f.distance*10)/10;
-  setText($('cockpit-forecast-position-status'),d===null?'Position: ikke verificeret':d<=1?'Position: nær seneste GPS':'Position: '+String(d).replace('.',',')+' km fra GPS',d===null?'Position: not verified':d<=1?'Position: near latest GPS':'Position: '+d+' km from GPS');
+  setText($('cockpit-forecast-position-status'),d===null?'Position: '+(place?place+' · GPS ikke verificeret':'ikke verificeret'):d<=1?'Position: '+(place?place.replace(/^GPS · /,'nær '):'nær seneste GPS'):'Position: '+(place?place+' · ':'')+String(d).replace('.',',')+' km fra GPS',d===null?'Position: '+(place?place+' · GPS not verified':'not verified'):d<=1?'Position: '+(place?place.replace(/^GPS · /,'near ').replace(' sm fra ',' nm from '):'near latest GPS'):'Position: '+(place?place+' · ':'')+d+' km from GPS');
  }
  function drawLabels(chart,svg,labels,bounds){
   const {left,right,top,bottom}=bounds,used=[];
@@ -113,15 +113,15 @@
  // Historical comparison describes only the numerical wind data, never safety.
  function historicWindMessage(c){
   if(!c||!Number.isFinite(c.peak))return ['Ingen vejrudsigt at sammenligne med.','No forecast available for comparison.'];
-  if(c.coverage<8)return ['Ufuldstændig vejrudsigt – sammenligningen er usikker.','Incomplete forecast – comparison is uncertain.'];
+  if(c.coverage!==8)return ['Ufuldstændig vejrudsigt – sammenligningen er usikker.','Incomplete forecast – comparison is uncertain.'];
   const {lower,similar,higher,total}=c;
   if(!total)return ['Ingen tidligere sejladser med sammenlignelige vindmålinger i året.','No previous voyages with comparable wind observations in this year.'];
   if(total<3)return ['Kun '+total+' '+(total===1?'tidligere sejlads':'tidligere sejladser')+' – begrænset sammenligningsgrundlag.','Only '+total+' previous '+(total===1?'voyage':'voyages')+' – limited comparison.'];
   if(lower===total)return ['Kraftigere forventet middelvind end ved alle tidligere sejladser i året.','Stronger forecast mean wind than on all previous voyages in this year.'];
-  if(higher===total)return ['Roligere forventet vind end ved alle tidligere sejladser i året.','Lighter forecast wind than on all previous voyages in this year.'];
-  if(lower>total/2)return ['Kraftigere forventet vind end ved de fleste tidligere sejladser i året.','Stronger forecast wind than on most previous voyages in this year.'];
-  if(higher>total/2)return ['Roligere forventet vind end ved de fleste tidligere sejladser i året.','Lighter forecast wind than on most previous voyages in this year.'];
-  return ['Forventet vind inden for spændet fra tidligere sejladser i året.','Forecast wind within the range of previous voyages in this year.'];
+  if(higher===total)return ['Lavere forventet middelvind end ved alle tidligere sejladser i året.','Lighter forecast wind than on all previous voyages in this year.'];
+  if(lower>total/2)return ['Kraftigere forventet middelvind end ved de fleste tidligere sejladser i året.','Stronger forecast wind than on most previous voyages in this year.'];
+  if(higher>total/2)return ['Lavere forventet middelvind end ved de fleste tidligere sejladser i året.','Lighter forecast wind than on most previous voyages in this year.'];
+  return ['Prognosens maks. middelvind ligger inden for spændet af tidligere målte maksimummer.','Forecast maximum mean wind is within the range of previously observed maxima.'];
  }
  function elapsedLabel(hours){
   if(!Number.isFinite(hours))return ['Starttidspunkt ukendt','Start time unknown'];
