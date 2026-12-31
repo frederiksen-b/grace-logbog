@@ -526,6 +526,7 @@ const eventually=async (fn,msg,timeout=20000)=>{
   await eventually(async()=>{const r=(await stage4Read()).maintenancePlan.rows[0];return r.status==='done'&&r.note==='Ny fiktiv kommentar'&&r.history.length===2&&r.history[1].meter===123.4;},'Complete task, local date, note and prior history');
   await eventually(()=>evaluate(`document.querySelector('[data-checklist-id=season-test] input[type=checkbox]').checked`),'Completion visible');
   await evaluate(`document.querySelector('[data-checklist-id=season-test] details').open=true`);
+  assert.ok(await evaluate(`(()=>{const row=document.querySelector('[data-checklist-id=season-test]'),heading=row.closest('.gc-group').querySelector(':scope > summary'),style=getComputedStyle(heading),nav=document.querySelector('#boat-tech-nav');return style.position==='sticky'&&Number.parseFloat(style.top)>=nav.getBoundingClientRect().height-1&&getComputedStyle(heading.parentElement).overflowY==='visible'})()`),'Checklist grouping header is sticky under the technical navigation');
   await eventually(()=>evaluate(`document.querySelector('[data-checklist-id=season-test] img')?.src.startsWith('data:image/png')`),'Local reference image');
   await evaluate(`document.querySelector('[data-checklist-id=season-test] .gc-image-button').click()`);
   assert.ok(await evaluate(`document.querySelector('.gc-image-dialog').open`),'Reference picture enlargement');
@@ -1188,7 +1189,6 @@ const eventually=async (fn,msg,timeout=20000)=>{
   await eventually(()=>evaluate('document.querySelector("#annual-engine-summary").open&&document.querySelector("#annual-sailing-summary").open'),'Side-by-side annual panels open together');
   await evaluate('document.querySelector("#annual-engine-summary summary").click()');
   await eventually(()=>evaluate('!document.querySelector("#annual-engine-summary").open&&!document.querySelector("#annual-sailing-summary").open'),'Side-by-side annual panels close together');
-  assert.ok(await evaluate(`(()=>{const style=[...document.styleSheets].flatMap(s=>{try{return [...s.cssRules]}catch{return []}}).find(r=>r.selectorText==='#season-checklist .gc-group>summary'&&r.style.position==='sticky');return !!style})()`),'Checklist grouping header is sticky');
   const averageChart=await evaluate(`(()=>{const q=s=>document.querySelector(s),line=q('#annual-speed-hull-label').getBoundingClientRect(),bars=q('#annual-speed-bars').getBoundingClientRect();return {rail:line.left>=bars.right-1,averageDots:document.querySelectorAll('#annual-speed-average-line .annual-speed-average-dot').length,stat:q('#year-stats .stat-average-speed')?.textContent}})()`);assert.ok(averageChart.rail&&averageChart.averageDots===2&&averageChart.stat?.includes('km/t'),JSON.stringify(averageChart));
   const hoverTarget=await evaluate(`(()=>{const b=document.querySelector('#annual-speed-bars button:nth-child(7)');b.scrollIntoView({block:'center'});b.blur();const r=b.getBoundingClientRect();return {x:r.x+r.width/2,y:r.y+r.height/2,pressed:b.getAttribute('aria-pressed'),hover:matchMedia('(any-hover: hover) and (any-pointer: fine)').matches}})()`);
   if(hoverTarget.hover){
