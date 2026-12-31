@@ -53,3 +53,5 @@ Ved en funktionel version opdateres først `release.json` og appens versions- og
 En appopdatering må ikke overskrive private logbogsdata. Gendannelse af appens kode og gendannelse af brugerdata er to forskellige handlinger.
 
 Etape 5: Den samlede test omfatter også offline-genindlæsning ved 16 enhedsstørrelser og 192 offline-sidevisninger i tre visningsmåder. Projektets eget offline-budget er 20 MiB, kontrolleret i samme testjob; der er ikke tilføjet nye betalte tjenester. Se [ressourcebudget og kvoter](docs/arkitektur.md#etape-5--afsluttende-kontrol-og-ressourcebudget).
+
+Fra 3.9.77 ligger visningslogik for årsoversigt, havne/kort og vindgrafer i tre særskilte JavaScript-moduler med eksplicitte afhængigheder; den private koordinator, eksisterende lagring og offline-/ZIP-kontrakter er bevaret. Se filoversigten i [arkitekturbeskrivelsen](docs/arkitektur.md).

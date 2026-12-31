@@ -503,6 +503,43 @@ if(process.argv.includes('--clock')){
  assert.ok(track.distance>119&&track.distance<121);assert.equal(track.segments,2);assert.equal(track.first,0);assert.equal(track.last,10800000);assert.equal(track.estimatedMaxSpeed,null);
  assert.throws(()=>gpxContext.GraceGpx.summarise([[{lat:91,lon:0}]]),/koordinater/);
  console.log('PASS GPX segment distance, time coverage and coordinate validation');
+ {
+ // The three view factories must be lazy: initialization reads no shared state,
+ // and selected interfaces use current state, not a stale snapshot.
+ const viewContext={GraceLog:G,requestAnimationFrame:cb=>{viewContext.frame=cb;return 7;}};
+ vm.createContext(viewContext);
+ const viewFiles=[['grace-annual-view.js','GraceAnnualView'],['grace-port-view.js','GracePortView'],['grace-wind-charts.js','GraceWindCharts']];
+ for(const [file,name] of viewFiles){
+  vm.runInContext(read(file),viewContext);
+  const api=viewContext[name].create(new Proxy({}, {get(){throw Error('Eager state access: '+name);}}));
+  assert.ok(Object.isFrozen(api)&&Object.values(api).every(value=>typeof value==='function'));
+  assert.ok(h.indexOf('./'+file+'?v=')>=0&&h.indexOf('./'+file+'?v=')<h.indexOf('./grace-app.js?v='),'View module must load before coordinator: '+file);
+ }
+ const annualState={view:'stats',annualRangeInput:[[],{}],annualResizeFrame:0,annualSummaryPanels:[{getBoundingClientRect:()=>({width:200,top:50,left:0})},{getBoundingClientRect:()=>({width:200,top:50,left:210})}]};
+ const annualView=viewContext.GraceAnnualView.create(annualState);
+ assert.equal(annualView.annualSummarySideBySide(),true);
+ annualState.annualSummaryPanels[1]={getBoundingClientRect:()=>({width:200,top:280,left:0})};
+ assert.equal(annualView.annualSummarySideBySide(),false,'Use current responsive layout');
+ annualView.queueAnnualRange();assert.equal(annualState.annualResizeFrame,7);
+ annualState.view='log';viewContext.frame();assert.equal(annualState.annualResizeFrame,0,'Reset coordinator frame when navigation changes');
+ const position={lat:55.72,lon:11.76,zoom:1};
+ const portsState={portView:position,mercatorY:lat=>(1-Math.log(Math.tan(Math.PI/4+lat*Math.PI/360))/Math.PI)/2,portTouches:new Map([[1,{x:10,y:15}],[2,{x:30,y:15}]]),portGesture:{distance:20}};
+ const portView=viewContext.GracePortView.create(portsState),canvas={width:800,height:500},projection=portView.portProjection(canvas);
+ assert.ok(Math.abs(projection.x(position.lon)-400)<1e-8&&Math.abs(projection.y(position.lat)-250)<1e-8);
+ assert.ok(Math.abs(projection.lat(projection.y(56.5))-56.5)<1e-8&&Math.abs(projection.lon(projection.x(12.5))-12.5)<1e-8);
+ const moved=portView.movePortView(canvas,position,{x:400,y:250,distance:20},{x:400,y:250,distance:80},3);
+ assert.equal(moved.zoom,3);assert.ok(Math.abs(moved.lat-position.lat)<1e-8&&Math.abs(moved.lon-position.lon)<1e-8);
+ assert.equal(position.zoom,1,'Pinch must not mutate supplied position');
+ portView.releasePortTouch({pointerId:1});assert.equal(portsState.portGesture,null);assert.equal(portsState.portTouches.size,1);
+ const clock=new Intl.DateTimeFormat('da-DK',{timeZone:'Europe/Copenhagen',hour:'2-digit',minute:'2-digit'}),day=new Intl.DateTimeFormat('da-DK',{timeZone:'Europe/Copenhagen',day:'numeric',month:'numeric'});
+ const windView=viewContext.GraceWindCharts.create({windBarClockFormat:clock,windBarDayFormat:day,windTimeRange:()=> 'full range'});
+ const start=Date.parse('2026-03-01T10:00:00Z'),end=start+7200000,points=[{from:new Date(start).toISOString(),to:new Date(start+3600000).toISOString()},{from:new Date(start+3600000).toISOString(),to:new Date(end).toISOString()}];
+ const graph={windPlot:{left:10,top:5,width:200,height:100,start,end},historyDrawnWidth:220,style:{height:'110px'},getBoundingClientRect:()=>({left:0,top:0,width:220,height:110})};
+ assert.equal(windView.windGraphPointAt(graph,points,90,30),points[0]);assert.equal(windView.windGraphPointAt(graph,points,190,30),points[1]);assert.equal(windView.windGraphPointAt(graph,points,3,30),null);
+ assert.equal(windView.windBarShortPeriod(start,end,start),clock.format(start)+'–'+clock.format(end));
+ assert.equal(windView.windBarShortPeriod(start,end,start-86400000),'full range');
+ console.log('PASS independent annual, port and wind view factories, live coordinator state, map projection and zoom, and wind graph selection');
+ }
  const insightContext={};vm.createContext(insightContext);vm.runInContext(read('grace-insights.js'),insightContext);
  const insight=insightContext.GraceInsights;
  // Baseline for extracted, side-effect-free voyage statistics. These fixtures
