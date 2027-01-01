@@ -3609,7 +3609,9 @@ details.start-weather-clear[open]>summary::after{transform:rotate(225deg);margin
 #season-checklist .filter-recovery-actions{justify-content:flex-start}
 
 /* Secondary share action and browser fallback. */
-#app-share{min-height:44px}
+#view-help .about-share-action{display:flex;justify-content:flex-end;margin:0}
+#app-share{min-height:44px;display:inline-flex;align-items:center;gap:8px;color:var(--blueDark);border-color:transparent}
+.about-share-icon{display:inline-flex;align-items:center}
 #app-share-dialog{--dialog-width:440px}
 #app-share-dialog .modal-foot>form{flex:1;min-width:0;margin:0}
 #app-share-dialog .modal-foot>form>.button{width:100%}
@@ -3628,10 +3630,10 @@ dialog [data-reading-dialog-title][tabindex="-1"]:focus{outline:none}
 .secondary-actions-panel{display:grid;gap:var(--space-1);margin-top:var(--space-1);padding:var(--space-1);border:1px solid var(--line);border-radius:var(--control-radius);background:var(--white)}
 .secondary-actions-panel .button{width:100%;text-align:left;justify-content:flex-start;min-height:44px}
 .log-map-preview{margin:0;overflow:hidden;border-radius:var(--control-radius);background:var(--port-map-water)}
-.log-map-canvas{display:block;width:100%;height:clamp(126px,42cqw,180px);background:var(--port-map-water)}
+.log-map-image{display:block;width:100%;height:auto;aspect-ratio:18/7;background:var(--port-map-water)}
 .log-map-caption{display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 8px;padding:4px 8px;font-size:.7rem;line-height:1.35;color:var(--muted);background:var(--bg)}
-:root[data-display=night] .log-map-canvas{filter:brightness(.48) sepia(.35)}
-:root[data-display=contrast] .log-map-canvas{filter:contrast(1.2)}
+:root[data-display=night] .log-map-image{filter:brightness(.48) sepia(.35)}
+:root[data-display=contrast] .log-map-image{filter:contrast(1.2)}
 @media screen{
  @container logbook (max-width:1060px){
   #view-log .trips .log-trip-record{gap:var(--space-2) var(--space-1);padding:var(--space-3)}

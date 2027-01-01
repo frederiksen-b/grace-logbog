@@ -85,6 +85,8 @@ const eventually=async (fn,msg,timeout=20000)=>{
   assert.ok(phoneNav.nav[0]<=phoneNav.nav[1]+1&&phoneNav.bar[0]<=phoneNav.bar[1]+1&&phoneNav.buttons.length>=4&&phoneNav.buttons.every(([w,h])=>w>=44&&h>=44),'Phone navigation fits viewport with touch targets');
   // The secondary share action always sends only the canonical public URL.
   // Native share and clipboard are mocked: no system share sheet or external recipient is used.
+  await evaluate(`document.querySelector('nav [data-view=help]').click()`);
+  await eventually(()=>evaluate(`!document.querySelector('#view-help').hidden&&!!document.querySelector('#view-help #app-share')&&!document.querySelector('#app-navigation #app-share')`),'Share action is under About the app');
   const shareResult=await evaluate(`(async()=>{
    const q=id=>document.getElementById(id),button=q('app-share'),dialog=q('app-share-dialog'),link=q('app-share-link'),status=q('app-share-status'),copy=q('app-share-copy');
    const keys=['share','canShare','clipboard'],saved=Object.fromEntries(keys.map(k=>[k,Object.getOwnPropertyDescriptor(navigator,k)]));
@@ -108,7 +110,7 @@ const eventually=async (fn,msg,timeout=20000)=>{
     set('clipboard',{writeText:()=>Promise.reject(new DOMException('Not allowed','NotAllowedError'))});
     copy.click();await settle();data.manual=!status.hidden&&document.activeElement===link&&link.selectionStart===0&&link.selectionEnd===link.value.length;
     dialog.querySelector('form button').click();await settle();data.closed=!dialog.open;
-    data.navUnchanged=!q('view-log').hidden;
+    data.navUnchanged=!q('view-help').hidden;
     return data;
    }finally{
     if(dialog.open)dialog.close();
@@ -121,6 +123,7 @@ const eventually=async (fn,msg,timeout=20000)=>{
   for(const key of ['nativeClosed','cancelClosed','failureFallback','unsupportedFallback','fallback','readonly','dialogFit','copyFeedback','manual','closed','navUnchanged'])assert.ok(shareResult[key],'Share app '+key);
   assert.ok(shareResult.width>=44&&shareResult.height>=44,'Share app has a phone touch target');
   console.log('PASS app sharing uses only the public link, cancellation and clipboard fallback');
+  await evaluate(`document.querySelector('nav [data-view=log]').click()`);
   // Exercise the real navigation events at the mobile width.
   for(const name of ['analysis','stats','ports','trim','boat','safety','data','log']){
    await evaluate('document.querySelector("nav [data-view='+name+']").click()');
@@ -288,14 +291,14 @@ const eventually=async (fn,msg,timeout=20000)=>{
   })()`);
   assert.equal(cards.count,48);assert.equal(cards.card,'grid');assert.ok(cards.fit&&cards.hit&&cards.detail&&cards.scroll,JSON.stringify(cards));assert.ok(cards.labels.includes('Tid undervejs'));assert.match(cards.time,/2 t/);
   await eventually(()=>evaluate(`!document.querySelector('#detail-dialog').open&&!document.querySelector('#view-log').hidden`),'Logbook detail must close before filtering');
-  await evaluate(`document.querySelector('#trip-rows>tr .log-cell-map').scrollIntoView({block:'center'})`);
-  await eventually(()=>evaluate(`document.querySelector('#trip-rows>tr canvas.log-map-canvas')?.dataset.mapRendered==='true'`),'Offline place map draws when visible');
+  await evaluate(`document.querySelector('#trip-rows .log-map-image').scrollIntoView({block:'center'})`);
+  await eventually(()=>evaluate(`document.querySelector('#trip-rows .log-map-image')?.naturalWidth>0`),'Offline place map draws when visible');
   const logPreview=await evaluate(`(()=>{
-    const r=document.querySelector('#trip-rows>tr'),map=r.querySelector('.log-map-canvas'),menu=r.querySelector('.secondary-actions'),summary=menu.querySelector('summary'),analysis=menu.querySelector('[data-action=analysis]'),edit=menu.querySelector('[data-action=edit]');
+    const map=document.querySelector('#trip-rows .log-map-image'),r=map.closest('tr'),menu=r.querySelector('.secondary-actions'),summary=menu.querySelector('summary'),analysis=menu.querySelector('[data-action=analysis]'),edit=menu.querySelector('[data-action=edit]');
     const shown=n=>n.getClientRects().length>0,closed=!menu.open&&!shown(analysis)&&!shown(edit);
     summary.click();const opened=menu.open&&shown(analysis)&&shown(edit),hit=summary.getBoundingClientRect();
     summary.focus();summary.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true}));
-    return {map:map.getAttribute('aria-label').includes('Ikke et GPS-spor'),places:map.logPlaces.length>0,card:shown(r.querySelector('.log-compact-route'))&&shown(r.querySelector('.log-cell-average'))&&!shown(r.querySelector('.log-cell-engine'))&&!shown(r.querySelector('.log-cell-weather')),speed:r.querySelector('.log-cell-average').textContent.includes('6 kn'),closed,opened,escape:!menu.open&&document.activeElement===summary,hit:hit.height>=43&&hit.width>=43};
+    return {map:map.alt.includes('Ikke et GPS-spor'),places:Number(map.dataset.placeCount)>0&&logMapCell({from:'__ukendt__',to:'__ukendt__',arrive:'2026-01-01T12:00'}).classList.contains('log-map-empty'),card:shown(r.querySelector('.log-compact-route'))&&shown(r.querySelector('.log-cell-average'))&&!shown(r.querySelector('.log-cell-engine'))&&!shown(r.querySelector('.log-cell-weather')),speed:r.querySelector('.log-cell-average').textContent.includes('6 kn'),closed,opened,escape:!menu.open&&document.activeElement===summary,hit:hit.height>=43&&hit.width>=43};
   })()`);
   assert.ok(Object.values(logPreview).every(Boolean),JSON.stringify(logPreview));
   await evaluate(`(()=>{const menu=document.querySelector('#trip-rows>tr .secondary-actions');menu.querySelector('summary').click();menu.querySelector('[data-action=analysis]').click();})()`);

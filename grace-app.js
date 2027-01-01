@@ -1222,7 +1222,7 @@ function logMapCoast(land){
  logMapCoastCache.set(land,polygons);return polygons;
 }
 function drawLogMap(canvas,places){
- const w=canvas.clientWidth,h=canvas.clientHeight;if(!w||!h)return false;
+ const w=360,h=140;
  const density=Math.min(window.devicePixelRatio||1,2);
  canvas.width=Math.round(w*density);canvas.height=Math.round(h*density);
  const ctx=canvas.getContext('2d');if(!ctx)return false;
@@ -1258,25 +1258,32 @@ function drawLogMap(canvas,places){
    ctx.fillStyle='#ffffffed';ctx.fillRect(b.x,b.y,b.w,b.h);ctx.fillStyle='#183d4e';ctx.fillText(label,b.x+5,b.y+8.5);occupied.push(b);break;
   }
  }
- canvas.dataset.mapRendered='true';return true;
+ return true;
 }
-let logMapObserver=null,logMapResize=null;
-function observeLogMaps(){
- logMapObserver?.disconnect();logMapResize?.disconnect();
- const maps=[...$('trip-rows').querySelectorAll('canvas.log-map-canvas')];
- if(!('IntersectionObserver' in window)){for(const canvas of maps)drawLogMap(canvas,canvas.logPlaces);return;}
- if('ResizeObserver' in window)logMapResize=new ResizeObserver(items=>{for(const item of items){const c=item.target;if(c.dataset.mapRendered==='true'&&c.clientWidth&&c.clientHeight)drawLogMap(c,c.logPlaces);}});
- logMapObserver=new IntersectionObserver(items=>{for(const item of items)if(item.isIntersecting&&drawLogMap(item.target,item.target.logPlaces)){logMapResize?.observe(item.target);logMapObserver.unobserve(item.target);}},{rootMargin:'160px'});
- for(const canvas of maps)logMapObserver.observe(canvas);
+// A detached canvas generates reusable local previews. Images decode lazily
+// in the browser, so hidden tabs or asynchronous intersection callbacks cannot
+// leave an otherwise valid map blank.
+const logMapPreviews=new Map();
+function logMapPreview(places){
+ const key=JSON.stringify(places.map(p=>[p.lat,p.lon,p.name,[...p.kinds]]))+'@'+Math.min(window.devicePixelRatio||1,2);
+ if(logMapPreviews.has(key))return logMapPreviews.get(key);
+ const canvas=el('canvas');
+ if(!drawLogMap(canvas,places))return '';
+ const preview=canvas.toDataURL('image/png');
+ logMapPreviews.set(key,preview);
+ if(logMapPreviews.size>64)logMapPreviews.delete(logMapPreviews.keys().next().value);
+ return preview;
 }
 function logMapCell(e){
  const cell=stage3LogCell(el('td','log-card-only'),'map'),places=logMapPlaces(e);
  if(!places.length){cell.classList.add('log-map-empty');return cell;}
- const figure=el('figure','log-map-preview'),canvas=el('canvas','log-map-canvas');
- canvas.logPlaces=places;canvas.setAttribute('role','img');canvas.setAttribute('aria-label','Oversigtskort over registrerede steder: '+places.map(p=>p.name).join(', ')+'. Ikke et GPS-spor.');
+ const src=logMapPreview(places);if(!src){cell.classList.add('log-map-empty');return cell;}
+ const figure=el('figure','log-map-preview'),img=el('img','log-map-image');
+ img.alt='Oversigtskort over registrerede steder: '+places.map(p=>p.name).join(', ')+'. Ikke et GPS-spor.';
+ img.width=360;img.height=140;img.loading='lazy';img.decoding='async';img.src=src;img.dataset.placeCount=String(places.length);
  const caption=el('figcaption','log-map-caption');
  caption.append(bilingualElement('span','','Registrerede steder · ikke GPS-spor','Recorded places · not GPS track'),el('span','','Natural Earth'));
- figure.append(canvas,caption);cell.append(figure);return cell;
+ figure.append(img,caption);cell.append(figure);return cell;
 }
 function logCompactRoute(e){
  const host=el('div','log-card-only log-compact-route'),points=e.routePoints??[];
@@ -1363,7 +1370,7 @@ function renderLog(){
   if(['pending','incomplete'].includes(e.quickWeatherState)&&!quickWeatherJobs.has(e.id))wrap.append(buildButton('Hent vejr','quick-weather',e.id,'button ghost compact'));
   wrap.append(buildButton('Detaljer','view',e.id,'button compact log-card-details'),secondaryActions(buildButton('Vejranalyse','analysis',e.id,'button ghost compact'),buildButton('Redigér','edit',e.id,'button ghost compact')));action.append(wrap);row.append(stage3LogCell(action,'actions'));rows.append(row);
  }
- $('trip-rows').replaceChildren(rows);observeLogMaps();
+ $('trip-rows').replaceChildren(rows);
  $('print-btn').disabled=mixed.length===0;
 }
 function renderPrintDetails(){
