@@ -3739,17 +3739,21 @@ dialog [data-reading-dialog-title][tabindex="-1"]:focus{outline:none}
 #grace-world-seasons .world-passed-wind{cursor:pointer;outline:none}
 #grace-world-seasons .world-passed-wind .world-wind-hit{fill:transparent;stroke:none}
 #grace-world-seasons .world-passed-wind:is(:focus-visible,[aria-pressed=true]) circle:first-of-type{stroke:var(--ink);stroke-width:3}
-#view-analysis .analysis-secondary-actions{position:relative;width:44px;align-self:end}
-#view-analysis .analysis-secondary-actions>.secondary-actions-panel{position:absolute;z-index:10;right:0;top:100%;width:13rem;max-width:calc(100vw - 48px);box-shadow:0 6px 20px #0002}
+/* Keep the narrow action trigger beside the voyage picker. The opened panel
+   occupies real row height, so weather update controls cannot be covered. */
+#view-analysis .analysis-controls{display:grid;grid-template-columns:minmax(0,1fr) 44px;align-items:start}
+#view-analysis .analysis-controls>.field{display:contents}
+#view-analysis #analysis-trip-label{grid-column:1/-1}
+#view-analysis #analysis-trip{grid-row:2;grid-column:1;min-width:0}
+#view-analysis .analysis-secondary-actions{grid-row:2;grid-column:-2/-1;position:relative;width:44px;align-self:start}
+#view-analysis .analysis-secondary-actions>.secondary-actions-panel{position:static;width:min(13rem,calc(100vw - 64px));margin-inline-start:calc(44px - min(13rem,calc(100vw - 64px)));margin-block-start:calc(var(--space-1) + max(0px,var(--analysis-picker-height,44px) - 44px))}
 #view-analysis .analysis-secondary-actions[open]>summary{margin:0}
-#view-analysis .analysis-controls .field{flex:1 1 270px}
-#view-analysis .analysis-controls{display:flex;flex-wrap:wrap;align-items:end}
+#view-analysis #analysis-add-wind{grid-row:3;grid-column:1/-1;justify-self:start}
 @media screen and (max-width:760px){
  .shell>aside .mobile-navigation-bar{grid-template-columns:repeat(3,minmax(0,1fr));position:relative}
  .shell>aside .mobile-navigation-bar:has(#mobile-sailing-nav:not([hidden])){grid-template-columns:repeat(4,minmax(0,1fr))}
  /* Retain an accessible menu trigger for keyboard and assistive technology. */
  .shell>aside .mobile-navigation-bar>#sidebar-toggle{position:absolute;clip-path:inset(50%);width:1px;height:1px;min-width:0;min-height:0;padding:0;overflow:hidden;white-space:nowrap}
  .shell>aside .mobile-navigation-bar>#sidebar-toggle:focus-visible{clip-path:none;z-index:12;right:0;top:100%;width:auto;height:auto;min-width:44px;min-height:44px;padding:8px}
- #view-analysis .analysis-controls .field{flex:1 1 calc(100% - 60px);min-width:0}
- #view-analysis .analysis-controls #analysis-add-wind:not([hidden]){order:2;width:100%}
+ #view-analysis .analysis-controls #analysis-add-wind:not([hidden]){width:100%}
 }
