@@ -4569,7 +4569,7 @@ function renderTripRevisionList(){
     const previous=GraceLog.clean({...r.trip,updatedAt:new Date().toISOString()},{imported:true});
     const result=recalculateWithRefuels([...entries.filter(e=>e.id!==previous.id),previous]);
     const issues=GraceLog.tripQuality(result.entries).filter(w=>w.id===previous.id&&w.kind!=='open');
-    if(!confirm((live?'Erstat den nuværende sejlads med denne version?':'Gendan den slettede sejlads?')+'\n'+backupTripLabel(previous)+'\nDieselregnskabet genberegnes, og ændringen kan synkroniseres.'+(issues.length?'\nKontrollér: '+issues.map(w=>w.reason).join('; '):'')))return;
+    if(!confirm((live?'Erstat den nuværende sejlads med denne version?':'Gendan den slettede sejlads?')+'\n'+backupTripLabel(previous)+'\nDieselregnskabet genberegnes, og ændringen kan synkroniseres.'+(issues.length?'\nKontrollér:\n• '+issues.map(w=>w.reason).join('\n• '):'')))return;
     const before=entries;entries=result.entries;
     if(!await persist()){entries=before;throw Error('Gendannelsen kunne ikke gemmes.');}
     rememberTripRevision(live,'restored');renderAll();renderTripRevisionList();$('trip-revision-status').textContent='Versionen er gendannet.';
@@ -5063,7 +5063,7 @@ function renderWindGraphInterpretation(history){
   else if(m.close>m.count/2){da='Prognosen ramte de fleste timer';en='The forecast was close in most hours';}
   else {da='Prognosen havde flere afvigelser';en='There were several forecast deviations';}
   if(!da.endsWith('.')){
-   const suffix=m.stronger&&m.weaker?[', men afveg i begge retninger.',', with errors in both directions.']:m.stronger?['; nogle timer var kraftigere end ventet.','; some hours were stronger than forecast.']:['; nogle timer var svagere end ventet.','; some hours were weaker than forecast.'];
+   const suffix=m.stronger&&m.weaker?['. Der var afvigelser i begge retninger.','. There were errors in both directions.']:m.stronger?['. Nogle timer var kraftigere end ventet.','. Some hours were stronger than forecast.']:['. Nogle timer var svagere end ventet.','. Some hours were weaker than forecast.'];
    da+=suffix[0];en+=suffix[1];
   }
   // An isolated large error must not disappear behind an otherwise good fit.
@@ -5266,7 +5266,7 @@ function renderCombinedWindGraph(host,e,rows,priorHour='',sourceBar=null){
   caption.textContent=haveHours?windGraphTimingText({...history,points:history.points.map(p=>({...p,mean:windGraphFilter.mean?p.mean:null,gust:windGraphFilter.gust?p.gust:null,peak:windGraphFilter.peak?p.peak:null}))},series):'';caption.hidden=!shown||!caption.textContent;canvas.hidden=!shown;noData.hidden=shown;canvas.endpointKey.hidden=!history.endpointReadings.length;canvas.contextKey.hidden=!shown||!windGraphContextText(history,series);if(!shown)canvas.windEndpointReadout.hidden=true;footer.hidden=!shown;
   footer.textContent='Dansk tid.'+(series.length?' Huller mellem hele timer betyder manglende data.':'');
   notes.hidden=!partialExists&&(!shown||(!series.length&&!history.endpointReadings.length));
-  fullLabel='Vindgraf for hele sejladsen. '+series.map(([key,name,,forecast])=>{const maximum=Math.max(...GraceLog.tripHistoryPoints(history).map(p=>p[key]).filter(Number.isFinite));return (name.startsWith('DMI-')?'':forecast?'Vejrudsigt: ':term('measured')+': ')+name+(Number.isFinite(maximum)?', maks. i hele timer '+fixed1(maximum)+' m/s':', ingen data i hele timer');}).join('. ')+(history.ownObservations.length?'. Egne observationer: '+history.ownObservations.map(o=>dtformat(o.at)+' · '+ownObservationText(o)).join('; '):'')+(series.length?'. Vælg et timeinterval for de præcise tal.':'');
+  fullLabel='Vindgraf for hele sejladsen. '+series.map(([key,name,,forecast])=>{const maximum=Math.max(...GraceLog.tripHistoryPoints(history).map(p=>p[key]).filter(Number.isFinite));return (name.startsWith('DMI-')?'':forecast?'Vejrudsigt: ':term('measured')+': ')+name+(Number.isFinite(maximum)?', maks. i hele timer '+fixed1(maximum)+' m/s':', ingen data i hele timer');}).join('. ')+(history.ownObservations.length?'. Egne observationer: '+history.ownObservations.map(o=>dtformat(o.at)+' · '+ownObservationText(o)).join('. '):'')+(series.length?'. Vælg et timeinterval for de præcise tal.':'');
   available=haveHours?history.points:[];
   selectedHour=available.some(p=>p.from===old)?old:'';selectionHelp.hidden=!available.length;update();
   if(!initial&&old&&!selectedHour)canvas.dispatchEvent(new CustomEvent('wind-hour-selection',{detail:''}));
@@ -6338,7 +6338,8 @@ window.addEventListener('beforeprint',()=>{if(view==='log')renderPrintDetails();
 window.addEventListener('afterprint',()=>{$('print-details').replaceChildren();notesOpenedForPrint.forEach(detail=>detail.open=false);notesOpenedForPrint=[];stage5OpenedForPrint.forEach(detail=>detail.open=false);stage5OpenedForPrint=[];});
 function stage6SyncStatus(){
  const panel=$('trip-sync-panel'),node=$('stage6-sync-status'),en=GracePreferences.get().language==='en';
- const source=$('trip-sync-status').textContent.trim();
+ const status=$('trip-sync-status'),raw=status.textContent.trim(),source=GracePreferences.syncStatusCopy(raw);
+ if(source!==raw)status.textContent=source;
  node.dataset.userText='';
  node.textContent=panel.hidden?(en?'Sync is unavailable here':'Synkronisering er ikke tilgængelig her'):source;
  document.querySelector('[data-stage6-jump="trip-sync-panel"]').disabled=panel.hidden;

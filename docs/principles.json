@@ -912,7 +912,11 @@
         "issue-118"
       ],
       "checks": {
-        "automatic": [],
+        "automatic": [
+          "app copy audit:",
+          "Danish and English wind graph copy:",
+          "English route wind help and partial sync status with unchanged data and safety caveats"
+        ],
         "manual": [
           "Læs nye dansk/engelske tekster. #142 er fortsat åben for den eksisterende app."
         ]

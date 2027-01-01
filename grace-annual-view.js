@@ -62,7 +62,7 @@ function renderMonthlyChart(chart,months,values,list){
  const distanceTitle=deps.el('span','month-axis-title month-title-distance','Sømil'),countTitle=deps.el('span','month-axis-title month-title-count','Antal');distanceTitle.dataset.en='Nautical miles';countTitle.dataset.en='Count';grid.append(distanceTitle,countTitle,numbers,left,plot,right,labels);
  const picker=deps.stage3PeriodPicker('Måned','Month',[['','Alle måneder','All months'],...deps.stage3MonthOptions()],value=>deps.selectAnnualActivityMonth(value===''?null:Number(value),list));
  picker.select.value=deps.annualActivityMonth===null?'':String(deps.annualActivityMonth);chart.append(legend,grid,picker.control);
- chart.setAttribute('aria-label',months.map((m,i)=>m+': '+(values[i].distanceCount?deps.unit(values[i].distance,'sm',1):'ingen registreret distance')+'; '+deps.sejladsCount(values[i].count)).join('; '));
+ chart.setAttribute('aria-label',months.map((m,i)=>m+': '+(values[i].distanceCount?deps.unit(values[i].distance,'sm',1):'ingen registreret distance')+', '+deps.sejladsCount(values[i].count)).join('. '));
 }
 
 function mostUsedDeparture(list){

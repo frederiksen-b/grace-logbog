@@ -78,6 +78,7 @@ if(!process.argv.includes('--clock')){
  if(process.argv.includes('--check-source-counts')||process.argv.includes('--update-source-counts'))process.exit(0);
  // Use the existing test run, not a separate CI job or extra dependency.
  execFileSync(process.execPath,[path.join(__dirname,'tools','check-code.cjs')],{stdio:'inherit'});
+ execFileSync(process.execPath,[path.join(__dirname,'tools','copy-audit.cjs')],{stdio:'inherit'});
  execFileSync(process.execPath,[path.join(__dirname,'tools','development-count.cjs'),'--test'],{stdio:'inherit'});
  execFileSync(process.execPath,[path.join(__dirname,'tools','development-count.cjs'),process.env.GITHUB_ACTIONS==='true'?'--check':'--check-snapshot'],{stdio:'inherit'});
  execFileSync(process.execPath,[path.join(__dirname,'tools','issue-audit-count.cjs')],{stdio:'inherit'});
@@ -87,6 +88,17 @@ if(!process.argv.includes('--clock')){
 const root=__dirname,h=fs.readFileSync(path.join(root,'index.html'),'utf8'),read=name=>fs.readFileSync(path.join(root,name),'utf8'),core=read('grace-core.js'),app=read('grace-app.js');
 const block=(a,b)=>{const start=app.indexOf(a),end=app.indexOf(b,start);assert.ok(start>=0&&end>start,a);return app.slice(start,end);};
 const env={localStorage:{getItem:()=>null}};vm.createContext(env);vm.runInContext(core,env);const G=vm.runInContext('GraceLog',env);
+{
+ const settings={localStorage:{getItem:()=>JSON.stringify({language:'en',display:'normal'})}};
+ vm.createContext(settings);vm.runInContext(read('grace-preferences.js'),settings);
+ const p=settings.GracePreferences,legacy='Sejladser er synkroniseret; øvrige registre afventer Firebase-adgang · 18.00.';
+ const da='Sejladser er synkroniseret. Øvrige registre afventer Firebase-adgang · 18.00.';
+ assert.equal(p.syncStatusCopy(legacy),da);assert.equal(p.syncStatusCopy(da),da);
+ assert.equal(p.t(legacy,'trip-sync-status'),'Voyages are synchronised. Other registers are awaiting Firebase access · 18.00.');
+ assert.equal(p.syncStatusCopy('Eget notat; behold teksten'),'Eget notat; behold teksten');
+ console.log('PASS isolated sync status copy preserves the partial-access condition, timestamp and unrelated text');
+}
+
 {
  const plain=v=>JSON.parse(JSON.stringify(v));
  assert.deepEqual(plain(G.refuellingStats([{fuelAdded:12},{fuelAdded:0},{fuelAdded:null}],[{litres:5}])),{tripCount:1,standaloneCount:1,count:2,litres:17,known:true,zeroCount:1,missingCount:1});
@@ -408,6 +420,19 @@ if(process.argv.includes('--clock')){
  const short=G.windGraphInterpretation({...recapHistory,arrive:'2026-07-12T08:20'});assert.equal(short.total,0);assert.equal(short.gust.max,null);
  const tolerance=G.windGraphInterpretation({...recapHistory,points:recapHistory.points.map(p=>({...p,mean:7,forecastWind:6,gust:10.5,forecastGust:9}))});assert.equal(tolerance.mean.close,10);assert.equal(tolerance.gust.close,10);
  console.log('PASS wind graph interpretation: complete hours, separate metrics, zero/missing values, opposite deviations, trend, coverage and descriptive tolerances');
+ // Render actual application-authored graph text for all the comparison branches.
+ const node=(tag,cls='',da='',en='')=>({tag,cls,da,en,children:[],append(...items){this.children.push(...items);},get childElementCount(){return this.children.length;}});
+ let interpretation;
+ const copyContext={GraceLog:{windGraphInterpretation:()=>interpretation},el:node,bilingualElement:node};
+ vm.createContext(copyContext);vm.runInContext(block('function renderWindGraphInterpretation','function renderCombinedWindGraph'),copyContext);
+ const collect=(n,key)=>[n[key],...n.children.flatMap(c=>collect(c,key))].join(' ');
+ for(const [stronger,weaker,close,da,en] of [[2,0,3,'Nogle timer var kraftigere','Some hours were stronger'],[0,2,3,'Nogle timer var svagere','Some hours were weaker'],[1,1,3,'Der var afvigelser i begge retninger','There were errors in both directions']]){
+  interpretation={total:5,mean:{count:5,observed:5,forecast:5,min:4,max:7,stronger,weaker,close,maxStronger:stronger?1.5:0,maxWeaker:weaker?1.5:0},gust:{observed:0,forecast:0},trend:null};
+  const result=copyContext.renderWindGraphInterpretation({});
+  assert.ok(collect(result,'da').includes(da));assert.ok(collect(result,'en').includes(en));
+  assert.doesNotMatch(collect(result,'da'),/;/);assert.doesNotMatch(collect(result,'en'),/;/);
+ }
+ console.log('PASS Danish and English wind graph copy: opposite deviations preserved, sentences without semicolons');
  const now=Date.parse('2026-07-12T10:00Z'),reading={speed:7.2,stationId:'A',stationName:'Teststation',distanceKm:4,observedAt:new Date(now-60000).toISOString()};
  const future=Array.from({length:8},(_,i)=>({at:now+(i+1)*3600000,wind:i===2?7.1:6}));
  let alert=G.windAlertStatus(reading,future,{},now);assert.equal(alert.measuredExceeded,true);assert.equal(alert.forecastExceeded,true);assert.equal(alert.coverage,8);
