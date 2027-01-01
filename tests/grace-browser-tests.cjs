@@ -1914,7 +1914,12 @@ const eventually=async (fn,msg,timeout=20000)=>{
   await evaluate('document.querySelector("#cockpit-alarm-test").click()');
   await eventually(()=>evaluate('document.querySelector("#cockpit-wind-alarm-dialog").open && !document.querySelector("#cockpit-weather-now").disabled'),'Missing weather dialog must open');
   const absent=await evaluate(`(()=>{const host=document.querySelector('#cockpit-wind-alarm-rows'),summary=document.querySelector('#cockpit-wind-alarm-summary');const result={status:host.dataset.alertStatus,rows:[...host.querySelectorAll('tbody tr')].map(row=>[...row.cells].map(cell=>cell.textContent)),summary:summary.textContent};document.querySelector('#cockpit-wind-alarm-dismiss').click();return result;})()`);
-  assert.equal(absent.status,'unknown');assert.equal(absent.rows.length,6);assert.ok(absent.rows.every(row=>row.length===3&&row[0]&&row[1]&&row[2]));assert.match(absent.rows[0][1],/Middelvind/);assert.equal(absent.rows[1][0],'DMI-måling · 10-min middelvind');assert.match(absent.rows[1][1],/Ingen brugbar måling/);assert.match(absent.rows[2][1],/Sigtbarhed/);assert.match(absent.rows[3][1],/Torden/);assert.match(absent.summary,/Manglende data er ikke en godkendelse/);
+  assert.equal(absent.status,'unknown');assert.equal(absent.rows.length,8);assert.ok(absent.rows.every(row=>row.length===3&&row[0]&&row[1]&&row[2]));
+  assert.match(absent.rows[0][0],/middelvind/);assert.match(absent.rows[0][1],/Ingen brugbar prognose/);
+  assert.equal(absent.rows[1][0],'DMI-måling · 10-min middelvind');assert.match(absent.rows[1][1],/Ingen brugbar måling/);
+  assert.match(absent.rows[2][0],/DMI-måling · vindstød/);assert.match(absent.rows[3][0],/DMI-vejrudsigt · vindstød/);
+  assert.ok(absent.rows.slice(2,4).every(row=>row[1].includes('Ingen personlig grænse indstillet')&&row[2]==='Ikke indstillet'));
+  assert.match(absent.rows[4][1],/Sigtbarhed/);assert.match(absent.rows[5][1],/Torden/);assert.match(absent.summary,/Manglende data er ikke en godkendelse/);
   await evaluate('GraceDmi.observeCurrentWind=window.originalWeatherLookup;GraceDmi.observePressureTendency=window.originalPressureLookup;window.fetch=window.originalWeatherFetch');
   const gustAfterFailure=await gustPointKeys();
   for(const key of gustBeforeFailure)assert.ok(gustAfterFailure.some(next=>next[0]===key[0]&&next[1]===key[1]),'Failed lookup removed a previously saved gust measurement: '+JSON.stringify(key));
