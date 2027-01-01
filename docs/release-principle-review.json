@@ -21,7 +21,7 @@
       },
       "manualReview": {
         "state": "preflight-verified",
-        "note": "Forrige version verificeret, omfang fastlagt i #168/#169 og samlet forhåndsgodkendt arbejdsplan. Kandidat, main og Pages afventer.",
+        "note": "Forrige version verificeret, omfang fastlagt i den afgrænsede og samlet forhåndsgodkendte arbejdsplan. Kandidat, main og Pages afventer.",
         "evidenceUrl": "https://github.com/frederiksen-b/grace-logbog/tree/gendannelse/3.9.108-vejr-og-kvalitet"
       }
     },

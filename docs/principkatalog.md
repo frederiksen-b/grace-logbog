@@ -90,7 +90,7 @@ Sporbarhed gør det muligt at følge fejl uden dubletter.
 
 **Relevans 3.9.109:** Relevant. Berørt af positionsvalg, søgning, ankomst, backupkvittering eller releasekontrol.
 
-**Manuel kontrol for 3.9.109:** Forberedelse verificeret – obligatorisk releaseopfølgning afventer. Forrige version verificeret, omfang fastlagt i #168/#169 og samlet forhåndsgodkendt arbejdsplan. Kandidat, main og Pages afventer. [Evidens](https://github.com/frederiksen-b/grace-logbog/tree/gendannelse/3.9.108-vejr-og-kvalitet).
+**Manuel kontrol for 3.9.109:** Forberedelse verificeret – obligatorisk releaseopfølgning afventer. Forrige version verificeret, omfang fastlagt i den afgrænsede og samlet forhåndsgodkendte arbejdsplan. Kandidat, main og Pages afventer. [Evidens](https://github.com/frederiksen-b/grace-logbog/tree/gendannelse/3.9.108-vejr-og-kvalitet).
 
 **Obligatorisk releaseopfølgning (ikke gennemført i kandidaten):** Før sammenfletning: Kontrollér PR-omfang og backlog mod godkendelsen. Efter sammenfletning: Luk først issue efter verificeret levering.
 
