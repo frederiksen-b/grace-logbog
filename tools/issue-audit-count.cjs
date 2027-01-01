@@ -42,8 +42,10 @@ function block(s) {
     .map(([key, da, en]) => '<div data-issue-count="' + key + '"><strong>' + c[key] + '</strong><span data-en="' + en + '">' + da + '</span></div>').join('');
   const date = s.date.split('-').reverse().join('.');
   return '<!-- grace-issue-count:start --><h3 data-en="GitHub code history">Kodehistorik på GitHub</h3>' +
+    '<p id="issue-snapshot-scope" class="small" data-en="Public code repository: grace-logbog. The current task list is separate. These counts are not the current backlog.">Offentligt koderepository: grace-logbog. Den aktuelle opgaveliste føres særskilt. Tallene viser kodehistorikken, ikke de aktuelle åbne opgaver.</p>' +
     '<div class="code-counts" id="issue-counts" data-repository="' + s.repository + '" data-through="' + s.through + '" data-base-version="' + s.baseVersion + '">' + cards + '</div>' +
-    '<p class="small" data-en="Public code repository: grace-logbog. The current task list is separate. These counts are not the current backlog. Snapshot at version ' + s.baseVersion + ' on ' + s.date + ' through record #' + s.through + ' (not live). Pull requests: ' + c.pulls + ' total, ' + c.merged + ' merged, ' + c.unmerged + ' closed unmerged, ' + c.pending + ' open. Closed issues include all closure reasons. Counts do not measure individual user requests or quality.">Offentligt koderepository: grace-logbog. Den aktuelle opgaveliste føres særskilt. Tallene viser kodehistorikken, ikke de aktuelle åbne opgaver. Øjebliksbillede ved version ' + s.baseVersion + ' · ' + date + ' · til og med #' + s.through + ' (ikke live). Pull requests: ' + c.pulls + ' i alt, ' + c.merged + ' sammenflettede, ' + c.unmerged + (c.unmerged === 1 ? ' lukket' : ' lukkede') + ' uden sammenfletning, ' + c.pending + ' åbne. Lukkede issues omfatter alle lukkeårsager. Tallene måler ikke individuelle brugerønsker eller kvalitet.</p><!-- grace-issue-count:end -->';
+    '<p id="issue-snapshot-date" class="small" data-en="Snapshot at version ' + s.baseVersion + ' on ' + s.date + ' through record #' + s.through + ' (not live).">Øjebliksbillede ved version ' + s.baseVersion + ' · ' + date + ' · til og med #' + s.through + ' (ikke live).</p>' +
+    '<p id="issue-snapshot-method" class="small" data-en="Pull requests: ' + c.pulls + ' total, ' + c.merged + ' merged, ' + c.unmerged + ' closed unmerged, ' + c.pending + ' open. Closed issues include all closure reasons. Counts do not measure individual user requests or quality.">Pull requests: ' + c.pulls + ' i alt, ' + c.merged + ' sammenflettede, ' + c.unmerged + (c.unmerged === 1 ? ' lukket' : ' lukkede') + ' uden sammenfletning, ' + c.pending + ' åbne. Lukkede issues omfatter alle lukkeårsager. Tallene måler ikke individuelle brugerønsker eller kvalitet.</p><!-- grace-issue-count:end -->';
 }
 function replace(html, s) {
   assert.equal([...html.matchAll(marker)].length, 1, 'Expected exactly one issue snapshot');
@@ -71,6 +73,11 @@ function selfTest() {
   assert.match(generated,/data-repository="frederiksen-b\/grace-logbog" data-through="6" data-base-version="1.2.3"/);
   assert.match(generated,/ikke de aktuelle åbne opgaver/);
   assert.match(generated,/not the current backlog/);
+  // Keep the scope, date and method as short independent paragraphs. The app's
+  // shared help formatter splits longer prose into newly created elements.
+  const notes=[...generated.matchAll(/<p id="issue-snapshot-(scope|date|method)" class="small" data-en="([^"]+)">([^<]+)<\/p>/g)];
+  assert.equal(notes.length,3);
+  assert.ok(notes.every(([,id,en,da])=>en.length<230&&da.length<230),'Snapshot notes must remain individually readable by the shared help formatter');
   assert.throws(()=>replace(generated+generated,s),/exactly one/);
 }
 if (require.main === module) {
