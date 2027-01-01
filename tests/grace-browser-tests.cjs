@@ -869,23 +869,6 @@ const eventually=async (fn,msg,timeout=20000)=>{
 
   const stage6DownloadDir=path.join(profile,'stage6-downloads');fs.mkdirSync(stage6DownloadDir);
   await call('Page.setDownloadBehavior',{behavior:'allow',downloadPath:stage6DownloadDir});
-  const sharedReceiptUi=await evaluate(`(async()=>{
-   const owner=GraceTripSyncStore.deletionOwner,old=backupMeta,originalCrew=crewNames,oldZip=localStorage.getItem(backupReceiptPrefix+'zip-confirmed');
-   try{
-    GraceTripSyncStore.deletionOwner=()=> 'synthetic-receipt-account';
-    backupMeta={...old,changes:3};localStorage.removeItem(backupReceiptPrefix+'zip-confirmed');
-    const log=await backupDigest(stableBackupContent(JSON.parse(currentBackupContent('json')))),zip=await backupDigest(stableBackupContent([JSON.parse(currentBackupContent('json')),JSON.parse(currentBackupContent('zip'))[1],document.querySelector('#app-version').textContent.trim()]));
-    const stamp=new Date().toISOString(),rows=[{kind:'zip',version:'3.9.109',digest:zip,logDigest:log,stamp}];
-    const cover=(rows,l,z)=>({json:null,zipLog:rows.find(r=>r.logDigest===l)??null,zip:rows.find(r=>r.logDigest===l&&r.digest===z)??null});
-    let valid=true;await GraceTripSyncStore.acceptSharedBackupReceipts('synthetic-receipt-account',rows,()=>valid,cover);
-    const exact=!backupNeeds().needJson&&!backupNeeds().needZip&&backupMeta.changes===3;
-    crewNames=[...crewNames,'Synthetic unsynced crew'];const divergence=backupNeeds().needJson&&backupMeta.changes===3;
-    crewNames=originalCrew;valid=false;const account=backupNeeds().needJson;
-    return {exact,divergence,account};
-   }finally{GraceTripSyncStore.deletionOwner=owner;backupMeta=old;crewNames=originalCrew;if(oldZip!==null)localStorage.setItem(backupReceiptPrefix+'zip-confirmed',oldZip);GraceTripSyncStore.clearSharedBackup();}
-  })()`);
-  assert.deepEqual(sharedReceiptUi,{exact:true,divergence:true,account:true},'Exact shared receipt only overlays reminders without deleting the local change journal; divergence and session fencing remain');
-  console.log('PASS shared backup receipt UI: exact matching ZIP covers log and settings, changed local data and account fence preserve local warning');
   await stage4Click('backup-btn');
   await eventually(()=>evaluate(`!document.querySelector('#backup-confirm-json').hidden&&!document.querySelector('#stage6-json-pending').hidden`),'JSON prepared, not yet confirmed');
   assert.equal((await stage4Read()).backupMeta.lastConfirmedAt,stage6Before.backupMeta.lastConfirmedAt,'Preparing JSON must not count as confirmation');
@@ -908,6 +891,32 @@ const eventually=async (fn,msg,timeout=20000)=>{
   const zipSettings=JSON.parse(require('node:child_process').execFileSync('python3',['-c','import sys,zipfile;sys.stdout.buffer.write(zipfile.ZipFile(sys.argv[1]).read("privat/indstillinger.json"))',path.join(stage6DownloadDir,stage6ZipFile)],{maxBuffer:10*1024*1024}));
   assert.ok(['boatProfile','logSettings','maintenanceIntervals','displayPreferences','sidebarPreviewSeconds','sidebarIdleSeconds'].every(k=>Object.hasOwn(zipSettings,k)));
   assert.ok(['session','drafts'].every(k=>!Object.hasOwn(zipSettings,k)));
+  // Compare a real downloaded synthetic ZIP with the visible backup status,
+  // without reading any private app coordinator variables.
+  const zipLog=JSON.parse(require('node:child_process').execFileSync('python3',['-c','import sys,zipfile;sys.stdout.buffer.write(zipfile.ZipFile(sys.argv[1]).read("privat/logbog.json"))',path.join(stage6DownloadDir,stage6ZipFile)],{maxBuffer:10*1024*1024}));
+  const {exportedAt:ignoredExport,backupMeta:ignoredMeta,...logContent}=zipLog;
+  const stable=value=>JSON.stringify(value,(_,v)=>v&&typeof v==='object'&&!Array.isArray(v)?Object.fromEntries(Object.keys(v).sort().map(k=>[k,v[k]])):v);
+  const digest=value=>require('node:crypto').createHash('sha256').update(stable(value)).digest('hex');
+  const appVersion=await evaluate(`document.querySelector('#app-version').textContent.trim()`);
+  const row={kind:'zip',version:appVersion,logDigest:digest(logContent),digest:digest([logContent,zipSettings,appVersion]),stamp:new Date().toISOString()};
+  const journalBefore=(await stage4Read()).backupMeta;
+  const sharedReceiptUi=await evaluate(`(async()=>{
+   const owner=GraceTripSyncStore.deletionOwner,uid='synthetic-receipt-account',q=s=>document.querySelector(s),row=${JSON.stringify(row)};
+   try{
+    GraceTripSyncStore.deletionOwner=()=>uid;
+    await GraceTripSyncStore.acceptSharedBackupReceipts(uid,[row],()=>true);
+    const exact=q('#stage6-zip-verified').dataset.confirmed==='true'&&q('#stage6-zip-verified').textContent.includes('delt kvittering')&&!q('#stage6-zip-pending').hidden&&!localStorage.getItem('grace-companion-backup-receipt-v1-zip-confirmed');
+    await GraceTripSyncStore.acceptSharedBackupReceipts(uid,[{...row,digest:'f'.repeat(64)}],()=>true);
+    const divergence=q('#stage6-zip-verified').dataset.confirmed==='false'&&!q('#backup-storage-warning').hidden;
+    GraceTripSyncStore.clearSharedBackup();
+    await GraceTripSyncStore.acceptSharedBackupReceipts(uid,[row],()=>false);
+    const fenced=q('#stage6-zip-verified').dataset.confirmed==='false';
+    return {exact,divergence,fenced};
+   }finally{GraceTripSyncStore.deletionOwner=owner;GraceTripSyncStore.clearSharedBackup();}
+  })()`);
+  assert.deepEqual(sharedReceiptUi,{exact:true,divergence:true,fenced:true},'Exact shared receipt only overlays reminders; diverging ZIP and account fence preserve local warning');
+  assert.deepEqual((await stage4Read()).backupMeta,journalBefore,'Shared confirmation never clears the local journal');
+  console.log('PASS shared backup receipt UI: real downloaded ZIP, exact matching, different settings fingerprint, account fence and unchanged local journal');
   await stage4Click('backup-confirm-zip');
   await eventually(()=>evaluate(`document.querySelector('#stage6-zip-pending').hidden&&document.querySelector('#stage6-zip-verified').dataset.confirmed==='true'`),'ZIP confirmation and top status agree');
   assert.ok(await evaluate(`localStorage.getItem('grace-companion-backup-receipt-v1-zip-confirmed')`),'ZIP confirmation stored independently');
@@ -2408,22 +2417,22 @@ const eventually=async (fn,msg,timeout=20000)=>{
   console.log('PASS backup reminder prepares JSON and focuses visible confirmation button without confirming automatically');
 
   // Map preview retains the existing selected record and must never carry
-  // an old name/area/aliases into a point on another island.
-  await evaluate(`document.querySelector('nav [data-view=ports]').click();document.querySelector('#port-show-map').click();`);
-  for(const [width,height,zoom] of [[390,844,1],[844,390,4],[1440,900,8]]){
+  // an old name/area/aliases into a point on another island. The actual
+  // UI and synthetic GPS fix establish the map centre at each zoom.
+  await evaluate(`(()=>{window.mapPreviewGeo=Object.getOwnPropertyDescriptor(navigator,'geolocation');Object.defineProperty(navigator,'geolocation',{configurable:true,value:{getCurrentPosition(ok){ok({coords:{latitude:55.18,longitude:14.94,accuracy:10},timestamp:Date.now()});}}});document.querySelector('nav [data-view=ports]').click();})()`);
+  for(const [width,height,zoomClicks] of [[390,844,0],[844,390,2],[1440,900,4]]){
    await call('Emulation.setDeviceMetricsOverride',{width,height,deviceScaleFactor:1,mobile:width<600});
-   const result=await evaluate(`(()=>{const q=s=>document.querySelector(s),fyn=GracePorts.records.find(p=>p.lon>10&&p.lon<10.6&&p.lat>55.1&&p.lat<55.55),before=JSON.stringify(GracePorts.getChanges());selectRegistryPort(fyn);portView={lat:55.18,lon:14.94,zoom:${zoom}};drawPortMap();
-   const c=q('#port-map'),r=c.getBoundingClientRect(),style=getComputedStyle(c),left=parseFloat(style.borderLeftWidth),right=parseFloat(style.borderRightWidth),top=parseFloat(style.borderTopWidth),bottom=parseFloat(style.borderBottomWidth),projection=portProjection(c),point={lat:55.18,lon:14.94};
-   q('#port-map-pick').click();c.dispatchEvent(new MouseEvent('click',{bubbles:true,clientX:r.left+left+projection.x(point.lon)*(r.width-left-right)/c.width,clientY:r.top+top+projection.y(point.lat)*(r.height-top-bottom)/c.height}));
-   const preview=q('#port-map-candidate').textContent,selected=portSelected===String(fyn.id),oldName=q('#port-edit-name').value,actual=portMapCandidate?.pos,noWrite=before===JSON.stringify(GracePorts.getChanges()),visible=!q('#port-map-create-position').hidden;
-   q('#port-map-cancel-candidate').click();const cancelled=!portMapCandidate&&q('#port-edit-name').value===oldName&&q('#port-map-create-position').hidden&&portSelected===String(fyn.id);
-   return {preview,selected,noWrite,actual,visible,cancelled};})()`);
-   assert.ok(result.selected&&result.noWrite&&result.visible&&result.cancelled&&result.preview.includes('Ny position'),JSON.stringify(result));
-   assert.ok(Math.abs(result.actual.lat-55.18)<.02&&Math.abs(result.actual.lon-14.94)<.03,JSON.stringify(result));
+   await evaluate(`(()=>{const q=s=>document.querySelector(s),search=q('#port-search');search.value='Kerteminde';search.dispatchEvent(new Event('input',{bubbles:true}));q('#port-list .port-record').click();q('#port-map-reset').click();for(let i=0;i<${zoomClicks};i++)q('#port-zoom-in').click();q('#port-map-position').click();})()`);
+   await eventually(()=>evaluate(`(()=>{const c=document.querySelector('#port-map'),d=c.getContext('2d').getImageData(Math.floor(c.width/2),Math.floor(c.height/2),1,1).data;return d[0]===8&&d[1]===120&&d[2]===241;})()`),'Synthetic Bornholm GPS fix centred at each zoom');
+   const result=await evaluate(`(()=>{const q=s=>document.querySelector(s),c=q('#port-map'),r=c.getBoundingClientRect(),oldName=q('#port-edit-name').value,before=JSON.stringify(GracePorts.getChanges());q('#port-map-pick').click();c.dispatchEvent(new PointerEvent('pointerdown',{pointerType:'mouse'}));c.dispatchEvent(new MouseEvent('click',{bubbles:true,clientX:r.left+r.width/2,clientY:r.top+r.height/2}));
+    const preview=q('#port-map-candidate').textContent,oldUnchanged=q('#port-edit-name').value===oldName,noWrite=before===JSON.stringify(GracePorts.getChanges()),visible=!q('#port-map-create-position').hidden;
+    q('#port-map-cancel-candidate').click();const cancelled=q('#port-map-candidate').hidden&&q('#port-edit-name').value===oldName&&q('#port-map-create-position').hidden;
+    return {preview,oldName,oldUnchanged,noWrite,visible,cancelled};})()`);
+   assert.ok(result.oldName.includes('Kerteminde')&&result.oldUnchanged&&result.noWrite&&result.visible&&result.cancelled&&result.preview.includes('Ny position'),JSON.stringify(result));
   }
-  await evaluate(`(()=>{const q=s=>document.querySelector(s),c=q('#port-map'),r=c.getBoundingClientRect();q('#port-map-pick').click();c.dispatchEvent(new MouseEvent('click',{bubbles:true,clientX:r.left+r.width/2,clientY:r.top+r.height/2}));q('#port-map-create-position').click();})()`);
-  assert.ok(await evaluate(`(()=>{const q=s=>document.querySelector(s);return portSelected===null&&q('#port-edit-name').value==='Ny position'&&q('#port-edit-aliases').value===''&&Math.abs(Number(q('#port-edit-lon').value)-14.94)<.03&&!q('#port-editor').hidden;})()`),'Explicit creation uses the preview position and a new identity, not Fyn');
-  await evaluate(`document.querySelector('#port-cancel').click();document.querySelector('nav [data-view=log]').click()`);
+  await evaluate(`(()=>{const q=s=>document.querySelector(s),c=q('#port-map'),r=c.getBoundingClientRect();q('#port-map-pick').click();c.dispatchEvent(new PointerEvent('pointerdown',{pointerType:'mouse'}));c.dispatchEvent(new MouseEvent('click',{bubbles:true,clientX:r.left+r.width/2,clientY:r.top+r.height/2}));q('#port-map-create-position').click();})()`);
+  assert.ok(await evaluate(`(()=>{const q=s=>document.querySelector(s);return q('#port-editor-title').textContent==='Opret sted'&&q('#port-edit-name').value==='Ny position'&&q('#port-edit-aliases').value===''&&Math.abs(Number(q('#port-edit-lon').value)-14.94)<.03&&Math.abs(Number(q('#port-edit-lat').value)-55.18)<.02&&!q('#port-editor').hidden;})()`),'Explicit creation uses the preview position and a new identity, not Fyn');
+  await evaluate(`(()=>{document.querySelector('#port-cancel').click();document.querySelector('nav [data-view=log]').click();if(window.mapPreviewGeo)Object.defineProperty(navigator,'geolocation',window.mapPreviewGeo);else delete navigator.geolocation;})()`);
   console.log('PASS Stage 109 map preview and cancellation: Bornholm after Fyn, three viewport/zoom levels, explicit draft creation without data mutation');
   // Default current-position overlay: use an isolated fake device location.
   await evaluate(`(()=>{window.originalPortGeo=Object.getOwnPropertyDescriptor(navigator,'geolocation');window.portPositionRequests=0;window.portPositionDenied=false;Object.defineProperty(navigator,'geolocation',{configurable:true,value:{getCurrentPosition(ok,fail){window.portPositionRequests++;if(window.portPositionDenied)fail({code:1});else if(window.portPositionTimeout)fail({code:3});else ok({coords:{latitude:57.1,longitude:10.05,accuracy:12},timestamp:Date.now()});}}});document.querySelector('nav [data-view=ports]').click();document.querySelector('#port-map-reset').click();})()`);
