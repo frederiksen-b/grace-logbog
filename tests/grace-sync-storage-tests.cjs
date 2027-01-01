@@ -303,3 +303,28 @@ async function testConflictComparison(){
  docs.delete('maintenancePlan--0001');await assert.rejects(()=>decodeRegisters(docs,(key,v)=>C.clean(v)));
  console.log('PASS private seasonal maintenance register chunks, checksum, photo and season conflict, bounded commit');
 })().catch(error=>{console.error(error);process.exitCode=1;});
+
+ ;(async()=>{
+ const {cleanBackupReceipts,mergeBackupReceipts,coveringBackupReceipts,planFull,encodeRegister,decodeRegisters}=await import('../grace-register-sync.mjs');
+ const a='a'.repeat(64),b='b'.repeat(64),c='c'.repeat(64),z='d'.repeat(64),stamp=new Date().toISOString();
+ const json={kind:'json',version:'3.9.109',digest:a,logDigest:a,stamp};
+ const zip={kind:'zip',version:'3.9.109',digest:z,logDigest:a,stamp};
+ assert.deepEqual(coveringBackupReceipts([json,zip],a,z),{json,zipLog:zip,zip});
+ assert.deepEqual(coveringBackupReceipts([json,zip],b,z),{json:null,zipLog:null,zip:null});
+ assert.deepEqual(coveringBackupReceipts([json,zip],a,c),{json,zipLog:zip,zip:null},'Different local settings must not be covered by ZIP');
+ assert.throws(()=>cleanBackupReceipts([{...json,digest:b}]));
+ assert.throws(()=>cleanBackupReceipts([json,json]));
+ assert.deepEqual(mergeBackupReceipts([json],[{...json,privatePath:'never sent'},zip]),[json,zip]);
+ const base={cloud:new Map(),documents:new Map(),remoteRegisters:new Map(),tripBaseline:new Map(),registerBaseline:new Map(),uid:'synthetic',choices:new Map(),tripSignature:async()=>null,planTrip:()=>null};
+ const run=(local,remote)=>planFull({...base,remoteRegisters:remote,before:{trips:[],deletions:new Map(),registers:{backupReceipts:local},sharedReceiptsCheck:true}});
+ let result=await run([json],new Map());
+ assert.equal(result.writes.length,0,'No unapproved register write before explicit activation');
+ assert.equal(result.registerUpdates.get('backupReceipts'),null);
+ const seeded=await encodeRegister('backupReceipts',[]);
+ const remote=await decodeRegisters(new Map([...seeded].map(([key,v])=>[key,{...v,time:'t1'}])),(_,value)=>value);
+ result=await run([json],remote);assert.equal(result.writes.length,2);
+ const online=await decodeRegisters(new Map(result.writes.map(w=>[w.id,{...w,time:'t2'}])),(_,value)=>value);
+ result=await run([],online);assert.deepEqual(result.registerUpdates.get('backupReceipts'),[json]);assert.equal(result.writes.length,0);
+ result=await run([zip],online);assert.deepEqual(result.registerUpdates.get('backupReceipts'),[json,zip]);
+ console.log('PASS shared backup receipts: two synthetic devices, exact log and settings hashes, scoped fields, and no writes before explicit register activation');
+})().catch(err=>{console.error(err);process.exitCode=1;});

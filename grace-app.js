@@ -94,6 +94,7 @@ const {canDeletePort,commitPortChanges,drawPortMap,fitPortMap,fitStationMap,load
  get portGpsTimer(){return portGpsTimer;},set portGpsTimer(value){portGpsTimer=value;},
  get portInput(){return portInput;},
  get portMapFrame(){return portMapFrame;},set portMapFrame(value){portMapFrame=value;},
+ get portMapCandidate(){return portMapCandidate;},set portMapCandidate(value){portMapCandidate=value;},
  get portPicking(){return portPicking;},set portPicking(value){portPicking=value;},
  get portPins(){return portPins;},set portPins(value){portPins=value;},
  get portRecordsLimit(){return portRecordsLimit;},set portRecordsLimit(value){portRecordsLimit=value;},
@@ -1736,7 +1737,7 @@ window.addEventListener('grace:preferences-changed',()=>{if(view==='data')render
 function renderData(){ if($('trip-revision-details').open)renderTripRevisionList();renderBackupReminder();renderLastProjectBackup();renderRecoveryStatus();void renderPersistentStorage();$('backup-count').textContent=entries.length+' '+(entries.length===1?'registreret sejlads':'registrerede sejladser')+' · '+standaloneNotes.length+' selvstændige notater · '+crewNames.length+' gemte navne · '+GracePorts.getChanges().length+' tilpassede havne · '+refuels.length+' selvstændige optankninger.';$('csv-btn').disabled=!entries.length;$('refuel-export').disabled=!refuels.length&&!entries.some(trip=>trip.fuelAdded>0);if(storageOk)$('data-status').textContent='Lokal lagring er aktiv på denne enhed.'; }
 
 let pendingPortField=null;
-let portSelected=null,portPicking=false,portView={lat:55.8,lon:11.85,zoom:1},portPins=[];
+let portSelected=null,portPicking=false,portMapCandidate=null,portView={lat:55.8,lon:11.85,zoom:1},portPins=[];
 let portRecordsLimit=40;
 
 $('port-show-list').addEventListener('click',()=>stage4PortPane('list'));
@@ -1829,6 +1830,7 @@ $('port-new').addEventListener('click',()=>{if($('port-filter').value==='dmi'){$
 const applyPortFilter=()=>{
  portStationListLimit=80;portRecordsLimit=40;
  if($('port-filter').value==='dmi'){
+  portMapCandidate=null;portPicking=false;portGpsOfferCreate=false;$('port-map-pick').setAttribute('aria-pressed','false');
   if(!portStationsVisible){portStationsVisible=true;portStationSelected=null;renderPortStationControls(true);void loadPortStations();}
   else {fitStationMap();renderPorts();}
   return;
@@ -1881,20 +1883,46 @@ $('port-restore').addEventListener('click',async ()=>{
   await commitPortChanges(next,String(p.id));
  }catch(e){portError(e.message);}
 });
-$('port-zoom-in').addEventListener('click',()=>{const p=$('port-filter').value==='dmi'?portStationGroups.get(portStationSelected):GracePorts.allRecords().find(p=>String(p.id)===portSelected);if(Number.isFinite(p?.lat)){portView.lat=p.lat;portView.lon=p.lon;}portView.zoom=Math.min(detailedPortMap?256:16,portView.zoom*1.6);drawPortMap();});
+$('port-zoom-in').addEventListener('click',()=>{const p=portMapCandidate?.pos??($('port-filter').value==='dmi'?portStationGroups.get(portStationSelected):GracePorts.allRecords().find(p=>String(p.id)===portSelected));if(Number.isFinite(p?.lat)){portView.lat=p.lat;portView.lon=p.lon;}portView.zoom=Math.min(detailedPortMap?256:16,portView.zoom*1.6);drawPortMap();});
 $('port-zoom-out').addEventListener('click',()=>{portView.zoom=Math.max(1,portView.zoom/1.6);if(portView.zoom===1)portView={lat:55.8,lon:11.85,zoom:1};drawPortMap();});
 $('port-map-reset').addEventListener('click',()=>{portView={lat:55.8,lon:11.85,zoom:1};drawPortMap();});
-$('port-map-position').addEventListener('click',()=>refreshPortGps(true));
+// A picked point is a preview, not an edit to the current registry record.
+function portPositionSuggestion(pos,accuracy=0){
+ if(!Number.isFinite(accuracy)||accuracy<0||accuracy>100)return null;
+ const matches=GracePorts.nearby(pos).filter(p=>p.distance+accuracy/1000<=0.1);
+ return matches.length===1?matches[0]:null;
+}
+function portPositionArea(pos){
+ const nearby=GracePorts.nearby(pos).filter(p=>p.distance<=3&&p.area);
+ const areas=[...new Set(nearby.map(p=>p.area))];
+ return areas.length===1?areas[0]:'';
+}
+function clearPortCandidate(){
+ portMapCandidate=null;portPicking=false;portGpsOfferCreate=false;
+ $('port-map-pick').setAttribute('aria-pressed','false');
+ drawPortMap();
+}
+$('port-map-position').addEventListener('click',()=>{clearPortCandidate();refreshPortGps(true);});
+$('port-map-cancel-candidate').addEventListener('click',()=>{clearPortCandidate();$('port-map-status').textContent='Positionsvalget er annulleret.';});
+$('port-map-edit-position').addEventListener('click',()=>{
+ if(!portMapCandidate||(!portSelected&&$('port-editor').hidden))return;
+ const pos=portMapCandidate.pos;clearPortCandidate();setRegistryCoordinates(pos);markPortEdited();
+ stage4ShowPortEditor();drawPortMap();
+});
 $('port-map-create-position').addEventListener('click',()=>{
- const fix=portGpsFresh();
- if(!fix){refreshPortGps(true);return;}
- let pos;try{pos=GraceLog.cleanHarbourPosition({lat:fix.lat,lon:fix.lon});}
+ const candidate=portMapCandidate,fix=portGpsOfferCreate?portGpsFresh():null;
+ if(!candidate&&(!fix||portGpsError==='denied'))return;
+ let pos;try{pos=GraceLog.cleanHarbourPosition(candidate?.pos??{lat:fix.lat,lon:fix.lon});}
  catch(e){toast(e.message,true);return;}
  if(!$('port-editor').hidden&&!$('port-save').disabled&&!confirm('Du har ikke-gemte ændringer til et sted. Vil du oprette et nyt sted i stedet?'))return;
+ const suggested=candidate?.suggested??(!candidate?portPositionSuggestion(pos,fix.accuracy):null);
  $('port-search').value='';$('port-region').value='';$('port-filter').value='';$('port-type-filter').value='';applyPortFilter();
  selectRegistryPort(null);setRegistryCoordinates(pos);markPortEdited();
+ $('port-edit-name').value=suggested?.name??(candidate?'Ny position':'');
+ $('port-edit-area').value=suggested?.area||portPositionArea(pos);
+ // Aliases of an existing place are never copied to a new identity.
  portView.lat=pos.lat;portView.lon=pos.lon;portGpsOfferCreate=false;
- $('port-map-status').textContent='GPS-position valgt. Indtast et stednavn og tryk Gem sted.';
+ $('port-map-status').textContent='Kontrollér stedets navn og koordinater, før du gemmer.';
  stage4ShowPortEditor();drawPortMap();
 });
 document.addEventListener('visibilitychange',()=>{if(view==='ports'){if(document.hidden)stopPortGps();else refreshPortGps();}});
@@ -1911,7 +1939,7 @@ $('port-map-layer').addEventListener('click',()=>{
 });
 window.addEventListener('online',()=>{if(view==='ports'&&detailedPortMap)drawPortMap();});
 window.addEventListener('offline',()=>{if(view==='ports'&&detailedPortMap)drawPortMap();});
-$('port-map-pick').addEventListener('click',()=>{if($('port-filter').value==='dmi'){$('port-filter').value='';applyPortFilter();}portPicking=!portPicking;$('port-map-pick').setAttribute('aria-pressed',String(portPicking));$('port-map-status').textContent=portPicking?'Klik på kortet for at indsætte koordinater. Tryk derefter \'Gem sted\'.':'Vælg et sted på listen eller klik på dens position. Oversigtskort – ikke til navigation.';});
+$('port-map-pick').addEventListener('click',()=>{if($('port-filter').value==='dmi'){$('port-filter').value='';applyPortFilter();}const picking=!portPicking;clearPortCandidate();portPicking=picking;$('port-map-pick').setAttribute('aria-pressed',String(portPicking));$('port-map-status').textContent=portPicking?'Klik på kortet for at vælge en position.':'Vælg et sted på listen eller klik på dens position. Oversigtskort – ikke til navigation.';});
 const portCanvas=$('port-map'),portDialog=$('port-map-dialog'),portTouches=new Map();
 let portGesture=null,portGestureUsed=false,portMapFrame=0;
 
@@ -1948,7 +1976,14 @@ for(const type of ['pointerup','pointercancel','lostpointercapture'])portCanvas.
 portCanvas.addEventListener('click',e=>{
  if(portGestureUsed)return;
  const canvas=portCanvas,{x:px,y:py}=portCanvasPoint(e.clientX,e.clientY);
- if(portPicking){const proj=portProjection(canvas),pos={lat:Number(proj.lat(py).toFixed(5)),lon:Number(proj.lon(px).toFixed(5))};try{GraceLog.cleanHarbourPosition(pos);setRegistryCoordinates(pos);markPortEdited();portPicking=false;$('port-map-pick').setAttribute('aria-pressed','false');$('port-map-status').textContent='Position valgt. Kontrollér koordinaterne og tryk \'Gem sted\'.';portError('');stage4ShowPortEditor();queuePortMap();}catch(e){if(portDialog.open)portDialog.close();portError(e.message);}return;}
+ if(portPicking){
+  try{
+   if(px<0||py<0||px>canvas.width||py>canvas.height)return;
+   const proj=portProjection(canvas),pos=GraceLog.cleanHarbourPosition({lat:Number(proj.lat(py).toFixed(5)),lon:Number(proj.lon(px).toFixed(5))});
+   portMapCandidate={pos,suggested:portPositionSuggestion(pos)};portPicking=false;portGpsOfferCreate=false;
+   $('port-map-pick').setAttribute('aria-pressed','false');$('port-map-status').textContent='Kontrollér positionen. Vælg derefter, om du vil oprette et sted.';portError('');drawPortMap();
+  }catch(e){$('port-map-status').textContent=e.message;}return;
+ }
  let near=null,station=null,dist=13;
  for(const a of portPins){const d=Math.hypot(a.x-px,a.y-py);if(d<dist){near=a.p;dist=d;}}
  for(const pin of portStationPins){
@@ -5507,6 +5542,55 @@ function currentBackupContent(kind){
  const log=backupSnapshotContent(backupPayload());
  return kind==='zip'?JSON.stringify([log,projectBackupSettings()]):log;
 }
+// Shared confirmations use a stable digest of exactly the backed-up
+// content. Array order is preserved and exportedAt/backupMeta are excluded.
+function stableBackupContent(value){return JSON.stringify(value,(_,v)=>v&&typeof v==='object'&&!Array.isArray(v)?Object.fromEntries(Object.keys(v).sort().map(k=>[k,v[k]])):v);}
+const sharedBackupPrefix='grace-companion-shared-backup-v1-',sharedBackupState={match:null,checkedUid:null};
+function sharedBackupAccount(){return typeof window!=='undefined'?window.GraceTripSyncStore?.deletionOwner?.()??null:null;}
+function readSharedBackupReceipts(uid){
+ try{const rows=JSON.parse(localStorage.getItem(sharedBackupPrefix+uid)||'[]');return cleanSyncRegister('backupReceipts',rows)??[];}catch{return [];}
+}
+async function recordSharedBackup(kind,content,stamp,uid){
+ if(!uid||sharedBackupAccount()!==uid)return;
+ const version=$('app-version').textContent.trim();
+ const parts=kind==='zip'?JSON.parse(content):null,log=JSON.parse(parts?parts[0]:content);
+ const logDigest=await backupDigest(stableBackupContent(log));
+ const digest=parts?await backupDigest(stableBackupContent([log,parts[1],version])):logDigest;
+ if(!digest||!logDigest||sharedBackupAccount()!==uid)return;
+ const rows=readSharedBackupReceipts(uid).filter(r=>r.kind!==kind||r.digest!==digest);
+ rows.unshift({kind,version,digest,logDigest,stamp});
+ try{localStorage.setItem(sharedBackupPrefix+uid,JSON.stringify(rows.slice(0,40)));window.dispatchEvent(new Event('grace:trip-storage-changed'));}catch{}
+}
+function matchingSharedBackup(){
+ const match=sharedBackupState.match;
+ if(!match||typeof window==='undefined'||sharedBackupAccount()!==match.uid||!match.currentSession()||!storageOk||storageWrites||!sameStorageRevision()||window.GraceTripSyncStore.pauseReason()||pendingTripDeletions.size)return {};
+ if(currentBackupContent('json')!==match.log)return {hasZip:match.hasZip};
+ return {...match.receipts,zip:currentBackupContent('zip')===match.zip?match.receipts.zip:null,hasZip:match.hasZip};
+}
+function coveringSharedBackupReceipts(rows,logDigest,zipDigest){
+ return {json:rows.find(r=>r.kind==='json'&&r.digest===logDigest)??null,zipLog:rows.find(r=>r.kind==='zip'&&r.logDigest===logDigest)??null,zip:rows.find(r=>r.kind==='zip'&&r.logDigest===logDigest&&r.digest===zipDigest)??null};
+}
+async function acceptSharedBackupReceipts(uid,rows,currentSession,covering=coveringSharedBackupReceipts){
+ if(!currentSession()||sharedBackupAccount()!==uid)return;
+ const store=window.GraceTripSyncStore;
+ if(store.pauseReason()||pendingTripDeletions.size)return;
+ const log=currentBackupContent('json'),zip=currentBackupContent('zip'),revision=lastStored;
+ const payload=JSON.parse(log),settings=JSON.parse(zip)[1],version=$('app-version').textContent.trim();
+ const [logDigest,zipDigest]=await Promise.all([backupDigest(stableBackupContent(payload)),backupDigest(stableBackupContent([payload,settings,version]))]);
+ if(!logDigest||!zipDigest||!currentSession()||sharedBackupAccount()!==uid||store.pauseReason()||pendingTripDeletions.size||revision!==lastStored||log!==currentBackupContent('json')||zip!==currentBackupContent('zip'))return;
+ const receipts=covering(rows,logDigest,zipDigest);
+ sharedBackupState.match={uid,log,zip,receipts,currentSession,hasZip:rows.some(r=>r.kind==='zip')};sharedBackupState.checkedUid=uid;
+ const status=$('shared-backup-status');
+ status.hidden=true;status.textContent='';
+ renderBackupReminder();renderLastProjectBackup();
+}
+function sharedBackupUnavailable(uid,denied){
+ if(sharedBackupAccount()!==uid)return;
+ sharedBackupState.match=null;sharedBackupState.checkedUid=uid;
+ const status=$('shared-backup-status');status.hidden=false;
+ GraceUX.setText(status,denied?'Delte backupkvitteringer afventer Firebase-adgang. Lokale kvitteringer gælder fortsat.':'Delte backupkvitteringer kunne ikke kontrolleres. Lokale kvitteringer gælder fortsat.',denied?'Shared backup receipts require Firebase access. Local confirmations remain valid.':'Shared backup receipts could not be checked. Local confirmations remain valid.');
+ renderBackupReminder();renderLastProjectBackup();
+}
 async function backupDigest(content){
  if(!globalThis.crypto?.subtle)return null;
  try{return Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(content))),b=>b.toString(16).padStart(2,'0')).join('');}catch{return null;}
@@ -5514,11 +5598,14 @@ async function backupDigest(content){
 // Backup overview reports confirmed copies, independently of prepared downloads.
 function stage6BackupStatus(kind){
  const node=$('stage6-'+kind+'-verified'),pending=$('stage6-'+kind+'-pending');
+ const shared=matchingSharedBackup();
  let stamp=kind==='json'?backupMeta.lastConfirmedAt:null;
  if(kind==='zip')try{stamp=JSON.parse(localStorage.getItem(backupReceiptPrefix+'zip-confirmed')||'null')?.stamp;}catch{}
+ const remote=shared[kind];
+ const localStamp=stamp;if(remote&&(!stamp||Date.parse(remote.stamp)>Date.parse(stamp)))stamp=remote.stamp;
  const valid=!!stamp&&Number.isFinite(Date.parse(stamp)),en=GracePreferences.get().language==='en';
  node.dataset.userText='';node.dataset.confirmed=String(valid);
- node.textContent=valid?(en?'Confirmed: ':'Bekræftet: ')+GraceDmi.localTime(stamp):en?'None confirmed on this device':'Ingen bekræftet på denne enhed';
+ node.textContent=valid?(en?'Confirmed: ':'Bekræftet: ')+GraceDmi.localTime(stamp)+(remote&&stamp!==localStamp?(en?' · shared receipt':' · delt kvittering'):''):kind==='json'&&shared.zipLog?(en?'Logbook covered by verified ZIP':'Logbogen dækket af bekræftet ZIP'):en?'None confirmed on this device':'Ingen bekræftet på denne enhed';
  pending.hidden=!backupReceipts[kind];
 }
 function renderBackupReceipt(kind){
@@ -5540,7 +5627,7 @@ async function rememberPreparedBackup(kind,name,stamp,content){
  return receipt;
 }
 async function confirmPreparedBackup(kind){
- const receipt=backupReceipts[kind],status=$('backup-confirm-'+kind+'-status');
+ const receipt=backupReceipts[kind],status=$('backup-confirm-'+kind+'-status'),uid=sharedBackupAccount();
  if(!receipt||receipt.busy)return;
  receipt.busy=true;renderBackupReceipt(kind);
  try{
@@ -5562,6 +5649,7 @@ async function confirmPreparedBackup(kind){
    renderLastProjectBackup();
   }
   backupReceipts[kind]=null;try{localStorage.removeItem(backupReceiptPrefix+kind);}catch{}
+  if(uid)void recordSharedBackup(kind,current,receipt.stamp,uid);
   status.textContent='';if(kind==='zip')$('project-backup-status').textContent='';
  }catch{status.textContent='Bekræftelsen kunne ikke registreres. Behold filen, og prøv igen.';}
  finally{receipt.busy=false;renderBackupReceipt(kind);}
@@ -5743,10 +5831,11 @@ function renderLastProjectBackup(){
  let confirmed=null;
  try{confirmed=JSON.parse(localStorage.getItem(backupReceiptPrefix+'zip-confirmed')||'null');}catch{}
  const prepared=lastProjectBackup&&Number.isFinite(Date.parse(lastProjectBackup))?'Seneste ZIP klargjort: '+GraceDmi.localTime(lastProjectBackup):'Ingen ZIP klargjort i denne browser.';
- const verified=confirmed&&Number.isFinite(Date.parse(confirmed.stamp))?' · Seneste bekræftede ZIP: '+GraceDmi.localTime(confirmed.stamp):' · Ingen ZIP bekræftet.';
+ const shared=matchingSharedBackup().zip;
+ const verified=shared?' · Delt ZIP-kvittering: '+GraceDmi.localTime(shared.stamp):confirmed&&Number.isFinite(Date.parse(confirmed.stamp))?' · Seneste bekræftede ZIP: '+GraceDmi.localTime(confirmed.stamp):' · Ingen ZIP bekræftet.';
  $('project-backup-last').textContent=prepared+verified;
  const status=$('settings-backup-status'),generation=++settingsBackupGeneration;
- if(!confirmed?.settingsDigest){settingsBackupDirty=false;settingsBackupChanges=[];renderLocalStorageWarning();status.textContent='Indstillinger: ingen bekræftet ZIP med registreret indstillingsstatus.';}
+ if(!confirmed?.settingsDigest){settingsBackupDirty=false;settingsBackupChanges=[];renderLocalStorageWarning();status.textContent=shared?'Indstillinger: dækket af bekræftet delt ZIP.':'Indstillinger: ingen bekræftet ZIP med registreret indstillingsstatus.';}
  else{
   const settings=projectBackupSettings(),content=JSON.stringify(settings);
   status.textContent='Kontrollerer indstillinger …';
@@ -5756,7 +5845,7 @@ function renderLastProjectBackup(){
    const comparable=Object.keys(backupSettingLabels).every(key=>groups[key]&&confirmed.groupDigests?.[key]);
    settingsBackupChanges=comparable?Object.keys(backupSettingLabels).filter(key=>groups[key]!==confirmed.groupDigests[key]):[];
    settingsBackupDirty=comparable?settingsBackupChanges.length>0:!!digest&&digest!==confirmed.settingsDigest;renderLocalStorageWarning();
-   status.textContent=!digest?'Indstillinger: status kan ikke kontrolleres.':!settingsBackupDirty?'Indstillinger: uændrede siden den bekræftede ZIP.':'Indstillinger: ændret siden den bekræftede ZIP. Gem en ny projektbackup.';
+   status.textContent=matchingSharedBackup().zip?'Indstillinger: dækket af bekræftet delt ZIP.':!digest?'Indstillinger: status kan ikke kontrolleres.':!settingsBackupDirty?'Indstillinger: uændrede siden den bekræftede ZIP.':'Indstillinger: ændret siden den bekræftede ZIP. Gem en ny projektbackup.';
   });
  }
  renderBackupReceipt('zip');
@@ -7771,10 +7860,18 @@ $('cockpit-trim').addEventListener('click',()=>{
 let trimDmiRequest=null,trimDmiRecord=null,trimDmiApplying=false;
 const trimDmiPanel=$('trim-dmi-fetch').closest('details');
 function fillTrimDmiPlaces(){
- const select=$('trim-dmi-place'),old=select.value||'gps';
- const options=[new Option('Aktuel GPS-position','gps'),...GracePorts.records.filter(p=>Number.isFinite(p.lat)&&Number.isFinite(p.lon)).sort((a,b)=>a.name.localeCompare(b.name,'da')).map(p=>new Option(p.label||p.name,String(p.id)))];
+ const select=$('trim-dmi-place'),query=$('trim-dmi-search').value.trim(),old=select.value||'gps';
+ const eligible=p=>p&&p.id!=null&&Number.isFinite(p.lat)&&Number.isFinite(p.lon);
+ const known=GracePorts.records.find(p=>String(p.id)===old);
+ const results=query.length>=2?placeFieldSuggestions(query).filter(p=>eligible(p)&&GracePorts.records.some(r=>String(r.id)===String(p.id))).slice(0,5):[];
+ const options=[new Option('Aktuel GPS-position','gps')];
+ if(eligible(known)&&!results.some(p=>String(p.id)===old))options.push(new Option(known.label||known.name,old));
+ for(const p of results)options.push(new Option(p.label||p.name,String(p.id)));
  options[0].dataset.en='Current GPS position';select.replaceChildren(...options);select.value=options.some(o=>o.value===old)?old:'gps';
+ if(query.length>=2)GraceUX.setText($('trim-dmi-place-status'),results.length?results.length+' forslag. Vælg et sted.':'Ingen steder fundet.',results.length?results.length+' suggestions. Select a place.':'No places found.');
+ else GraceUX.setText($('trim-dmi-place-status'),'','');
 }
+$('trim-dmi-search').addEventListener('input',fillTrimDmiPlaces);
 trimDmiPanel.addEventListener('toggle',()=>{if(trimDmiPanel.open)fillTrimDmiPlaces();});
 function trimDmiSourceText(reading,location){
  const distance=Number.isFinite(reading.distanceKm)?' · '+unit1(reading.distanceKm,'km')+' fra '+location:' · '+location;
@@ -7796,7 +7893,7 @@ $('trim-gust').addEventListener('input',()=>manualTrimWind('gust'));
 $('trim-dmi-fetch').addEventListener('click',async()=>{
  if(trimDmiRequest)return;
  const request=new AbortController();trimDmiRequest=request;let succeeded=false;
- const button=$('trim-dmi-fetch'),select=$('trim-dmi-place'),status=$('trim-dmi-status');button.disabled=select.disabled=true;
+ const button=$('trim-dmi-fetch'),select=$('trim-dmi-place'),status=$('trim-dmi-status');button.disabled=select.disabled=$('trim-dmi-search').disabled=true;
  GraceUX.setText(status,'Henter DMI-vind…','Retrieving DMI wind…');
  const timer=setTimeout(()=>request.abort(),25000);
  try{
@@ -7816,7 +7913,7 @@ $('trim-dmi-fetch').addEventListener('click',async()=>{
   if(!gust){const source=$('trim-gust-source');source.hidden=false;source.textContent='Ingen nye vindstød. Den tidligere indtastning er bevaret.';}
   trimDmiRecord={location,fetched:Date.parse(mean?data.fetchedAt:data.gust.fetchedAt),meanChanged:false,gustChanged:false};succeeded=true;
  }catch(error){GraceUX.setText(status,'DMI-vind blev ikke opdateret. '+(request.signal.aborted?'Hentningen blev afbrudt.':error.message||'Kontrollér GPS og forbindelse.'),'DMI wind was not updated. Check location and connection.');}
- finally{clearTimeout(timer);trimDmiApplying=false;trimDmiRequest=null;button.disabled=select.disabled=false;if(succeeded){status.dataset.failed='false';renderTrimDmiAge();}else status.dataset.failed='true';}
+ finally{clearTimeout(timer);trimDmiApplying=false;trimDmiRequest=null;button.disabled=select.disabled=$('trim-dmi-search').disabled=false;if(succeeded){status.dataset.failed='false';renderTrimDmiAge();}else status.dataset.failed='true';}
 });
 window.setInterval(()=>{if(view==='trim'&&trimDmiRecord&&$('trim-dmi-status').dataset.failed!=='true')renderTrimDmiAge();},60000);
 $('cockpit-forecast-position').addEventListener('click',()=>refreshCockpitForecast(true));
@@ -8061,8 +8158,11 @@ $('refuel-export').addEventListener('click',()=>{
 function backupTripLabel(trip){return [tripDateWithCrew(trip,trip.depart,dtformat),routeText(trip)].filter(Boolean).join(' · ');}
 function backupNeeds(){
  const last=backupMeta.lastConfirmedAt,changes=backupMeta.changes;
- const first=!last&&entries.length>0,needJson=!!changes||first||!storageOk;
- return {needJson,needZip:settingsBackupDirty,first,changes,last};
+ const shared=typeof matchingSharedBackup==='function'?matchingSharedBackup():{},covered=!!(shared.json||shared.zipLog);
+ const first=!covered&&!last&&entries.length>0,needJson=!storageOk||!covered&&(!!changes||first);
+ let localZip=false;if(shared.hasZip)try{localZip=!!JSON.parse(localStorage.getItem(backupReceiptPrefix+'zip-confirmed')||'null')?.settingsDigest;}catch{}
+ const zipUncovered=!!shared.hasZip&&!shared.zip&&!localZip;
+ return {needJson,needZip:(settingsBackupDirty||zipUncovered)&&!shared.zip,zipUncovered,first,changes:covered&&storageOk?0:changes,last:shared.json?.stamp??shared.zipLog?.stamp??last};
 }
 function backupChangeElement(tag,da,en){const n=el(tag,'',da);n.dataset.en=en;return n;}
 function renderBackupChanges(){
@@ -8112,11 +8212,11 @@ function renderLocalStorageWarning(){
  if(!storageOk)reasons.push(en?'The browser cannot save the logbook.':'Browseren kan ikke gemme logbogen.');
  if(need.changes)reasons.push(need.changes+(en?(need.changes===1?' change since confirmed JSON copy.':' changes since confirmed JSON copy.'):(need.changes===1?' ændring siden bekræftet JSON-kopi.':' ændringer siden bekræftet JSON-kopi.')));
  else if(need.first)reasons.push(en?'No confirmed JSON copy.':'Ingen bekræftet JSON-kopi.');
- if(need.needZip)reasons.push(en?'Settings changed since confirmed ZIP copy.':'Indstillinger ændret siden bekræftet ZIP-kopi.');
+ if(need.needZip)reasons.push(need.zipUncovered?(en?'This device’s ZIP has no matching confirmation.':'Denne enheds ZIP mangler en matchende kvittering.'):(en?'Settings changed since confirmed ZIP copy.':'Indstillinger ændret siden bekræftet ZIP-kopi.'));
  message.textContent=reasons.join(' ');
  const backupLive=$('backup-scope-live');
- const backupDa=[need.changes?need.changes+(need.changes===1?' ændring siden bekræftet JSON-kopi.':' ændringer siden bekræftet JSON-kopi.'):need.first?'Ingen bekræftet JSON-kopi.':'',need.needZip?'Indstillinger ændret siden bekræftet ZIP-kopi.':''].filter(Boolean).join(' ');
- const backupEn=[need.changes?need.changes+(need.changes===1?' change since confirmed JSON copy.':' changes since confirmed JSON copy.'):need.first?'No confirmed JSON copy.':'',need.needZip?'Settings changed since confirmed ZIP copy.':''].filter(Boolean).join(' ');
+ const backupDa=[need.changes?need.changes+(need.changes===1?' ændring siden bekræftet JSON-kopi.':' ændringer siden bekræftet JSON-kopi.'):need.first?'Ingen bekræftet JSON-kopi.':'',need.needZip?(need.zipUncovered?'Denne enheds ZIP mangler en matchende kvittering.':'Indstillinger ændret siden bekræftet ZIP-kopi.'):''].filter(Boolean).join(' ');
+ const backupEn=[need.changes?need.changes+(need.changes===1?' change since confirmed JSON copy.':' changes since confirmed JSON copy.'):need.first?'No confirmed JSON copy.':'',need.needZip?(need.zipUncovered?'This device’s ZIP has no matching confirmation.':'Settings changed since confirmed ZIP copy.'):''].filter(Boolean).join(' ');
  GraceUX.setStatusText(backupLive,show&&storageOk?'Sikkerhedskopi bør opdateres. '+backupDa:'',show&&storageOk?'Backup needs updating. '+backupEn:'');
  const detail=$('stage6-storage-warning-details');
  if(!storageOk&&detail.dataset.storageFailed!=='true')detail.open=true;
@@ -8131,8 +8231,8 @@ function renderLocalStorageWarning(){
 }
 function renderBackupReminder(){
  renderLocalStorageWarning();
- const last=backupMeta.lastConfirmedAt,prepared=backupMeta.lastExportAt;
- $('backup-last').textContent=(prepared?'Seneste JSON klargjort: '+GraceDmi.localTime(prepared):'Ingen JSON klargjort.')+(last?' · Seneste bekræftet JSON: '+GraceDmi.localTime(last):' · Ingen JSON bekræftet.');
+ const last=backupMeta.lastConfirmedAt,prepared=backupMeta.lastExportAt,shared=matchingSharedBackup();
+ $('backup-last').textContent=(prepared?'Seneste JSON klargjort: '+GraceDmi.localTime(prepared):'Ingen JSON klargjort.')+(shared.json?' · Delt JSON-kvittering: '+GraceDmi.localTime(shared.json.stamp):shared.zipLog?' · Logbogen dækket af bekræftet ZIP: '+GraceDmi.localTime(shared.zipLog.stamp):last?' · Seneste bekræftet JSON: '+GraceDmi.localTime(last):' · Ingen JSON bekræftet.');
  renderBackupReceipt('json');
 }
 $('backup-change-details').addEventListener('toggle',renderBackupChanges);
@@ -8152,6 +8252,13 @@ const syncSettingKeys={boatProfile:GraceVessel.profileKey,logSettings:logSetting
 function cleanSyncRegister(key,value){
  if(value===null)return null;
  switch(key){
+  case 'backupReceipts':{
+   if(!Array.isArray(value)||value.length>40)throw Error('Ugyldige backupkvitteringer.');
+   const seen=new Set();return value.map(r=>{
+    if(!r||!['json','zip'].includes(r.kind)||!/^\d+\.\d+\.\d+$/.test(r.version)||!/^[a-f0-9]{64}$/.test(r.digest)||!/^[a-f0-9]{64}$/.test(r.logDigest)||typeof r.stamp!=='string'||r.stamp.length>30||!Number.isFinite(Date.parse(r.stamp))||Date.parse(r.stamp)>Date.now()+300000||r.kind==='json'&&r.digest!==r.logDigest||seen.has(r.kind+':'+r.digest))throw Error('Ugyldig backupkvittering.');
+    seen.add(r.kind+':'+r.digest);return {kind:r.kind,version:r.version,digest:r.digest,logDigest:r.logDigest,stamp:r.stamp};
+   });
+  }
   case 'crewNames':return GraceLog.cleanRoster(value);
   case 'standaloneNotes':return GraceLog.cleanStandaloneNotes(value);
   case 'refuels':return GraceLog.cleanRefuels(value);
@@ -8183,7 +8290,9 @@ function syncSettingsSnapshot(){
 function fullSyncSnapshot(){
  const base=window.GraceTripSyncStore.snapshot();if(!base)return null;
  const settings=syncSettingsSnapshot(),nonempty=a=>a.length?a:null;
- return {...base,revision:base.revision+'\n'+JSON.stringify(settings),registers:{crewNames:nonempty(crewNames),standaloneNotes:nonempty(standaloneNotes),refuels:nonempty(refuels),portChanges:nonempty(GracePorts.getChanges()),hiddenRecentDestinations:nonempty(hiddenRecentDestinations),boatSpecs,maintenanceBook:Object.keys(maintenanceBook.items).length?maintenanceBook:null,maintenancePlan:GraceChecklist.hasData(maintenancePlan)?maintenancePlan:null,...settings}};
+ const uid=typeof sharedBackupAccount==='function'?sharedBackupAccount():null,receiptRows=uid?readSharedBackupReceipts(uid):[];
+ const receiptFields=uid?{backupReceipts:receiptRows}:{};
+ return {...base,sharedReceiptsCheck:!!uid&&sharedBackupState.checkedUid!==uid,revision:base.revision+'\n'+JSON.stringify(settings)+(uid?'\n'+uid+'\n'+JSON.stringify(receiptRows):''),registers:{...receiptFields,crewNames:nonempty(crewNames),standaloneNotes:nonempty(standaloneNotes),refuels:nonempty(refuels),portChanges:nonempty(GracePorts.getChanges()),hiddenRecentDestinations:nonempty(hiddenRecentDestinations),boatSpecs,maintenanceBook:Object.keys(maintenanceBook.items).length?maintenanceBook:null,maintenancePlan:GraceChecklist.hasData(maintenancePlan)?maintenancePlan:null,...settings}};
 }
 function planFullIncoming(revision,tripChanges,registerChanges){
  const current=fullSyncSnapshot();if(!current||current.revision!==revision)return null;
@@ -8200,6 +8309,17 @@ function planFullIncoming(revision,tripChanges,registerChanges){
 }
 async function applyFullIncoming(revision,tripChanges,registerChanges,acknowledged){
  const plan=planFullIncoming(revision,tripChanges,registerChanges);if(!plan)return false;
+ const uid=sharedBackupAccount(),hasReceipts=registerChanges.has('backupReceipts'),rows=plan.values.backupReceipts;
+ const dataChanges=new Map(registerChanges);dataChanges.delete('backupReceipts');
+ const updateReceipts=async()=>{
+  if(!uid||sharedBackupAccount()!==uid||!hasReceipts)return;
+  if(rows===null){sharedBackupUnavailable(uid,true);return;}
+  if(Array.isArray(rows)){
+   if(hasReceipts)try{localStorage.setItem(sharedBackupPrefix+uid,JSON.stringify(rows));}catch{return;}
+   await acceptSharedBackupReceipts(uid,rows,()=>sharedBackupAccount()===uid);
+  }
+ };
+ if(!tripChanges.size&&!dataChanges.size&&!acknowledged.size){await updateReceipts();return true;}
  const previous={entries,crewNames,standaloneNotes,refuels,ports:GracePorts.getChanges(),hiddenRecentDestinations,boatSpecs,maintenanceBook,maintenancePlan,pendingTripDeletions},rawSettings=new Map();
  // Settings are restored if their write or the primary commit fails. No
  // destructive local operation is performed before the entire bundle validates.
@@ -8217,12 +8337,12 @@ async function applyFullIncoming(revision,tripChanges,registerChanges,acknowledg
   hiddenRecentDestinations=plan.values.hiddenRecentDestinations??[];boatSpecs=plan.values.boatSpecs??null;maintenanceBook=plan.values.maintenanceBook??GraceMaintenance.empty();maintenancePlan=plan.values.maintenancePlan??GraceChecklist.empty();
   GracePorts.applyChanges(plan.values.portChanges??[]);
   pendingTripDeletions=new Map(pendingTripDeletions);for(const id of acknowledged)pendingTripDeletions.delete(id);
-  if(!await persist(tripChanges.size>0||registerChanges.size>0,false,true)){restore();return false;}
+  if(!await persist(tripChanges.size>0||dataChanges.size>0,false,true)){restore();return false;}
  }catch(error){restore();throw error;}
  if(registerChanges.has('boatProfile'))window.dispatchEvent(new Event('grace-vessel-profile-restored'));
  if(view==='help'&&!settingsDraftDirty())resetSettingsDraft();if(view==='boat'){renderBoatSpecs();renderMaintenance();}
  if(view==='ports')renderPorts();
- renderAll();return true;
+ renderAll();await updateReceipts();return true;
 }
 // Present the scope reported by the existing sync module as compact grouped
 // counts. Authentication and the sync protocol stay entirely unchanged.
@@ -8246,9 +8366,15 @@ function renderSyncScopeLayout(){
  ]);
  host.append(bilingualElement('p','small sync-scope-note','Antal på denne enhed. Indholdet på andre enheder er ikke kontrolleret her.','Counts on this device. Content on other devices is not verified here.'));
 }
+const loginState=$('trip-sync-actions');
+if(loginState)new MutationObserver(()=>{
+ if(sharedBackupState.checkedUid!==null&&sharedBackupState.checkedUid!==sharedBackupAccount())window.GraceTripSyncStore?.clearSharedBackup();
+}).observe(loginState,{attributes:true,attributeFilter:['hidden']});
 const scopeHost=$('trip-sync-scope');
-if(scopeHost)new MutationObserver(renderSyncScopeLayout).observe(scopeHost,{childList:true});
+if(scopeHost)new MutationObserver(()=>{renderSyncScopeLayout();if(sharedBackupState.checkedUid!==null&&sharedBackupState.checkedUid!==sharedBackupAccount())window.GraceTripSyncStore?.clearSharedBackup();}).observe(scopeHost,{childList:true});
 window.GraceTripSyncStore={
+  sharedBackupSnapshot:readSharedBackupReceipts,acceptSharedBackupReceipts,sharedBackupUnavailable,
+  clearSharedBackup(){sharedBackupState.match=null;sharedBackupState.checkedUid=null;$('shared-backup-status').hidden=true;renderBackupReminder();renderLastProjectBackup();},
   fullSnapshot:fullSyncSnapshot,cleanRegister:cleanSyncRegister,
   validateFull(revision,trips,registers){return !!planFullIncoming(revision,trips,registers);},
   applyFull:applyFullIncoming,

@@ -3838,3 +3838,6 @@ dialog [data-reading-dialog-title][tabindex="-1"]:focus{outline:none}
 #preview-wind-chart .cockpit-history-toggle{white-space:normal;max-width:100%;overflow-wrap:anywhere}
 #preview-wind-chart .cockpit-history-toggle input{flex-shrink:0}
 #preview-wind-chart .panel-top>*{min-width:0;overflow-wrap:anywhere}
+
+/* Keep the planned destination in the expanded finish form, not the arrival workflow. */
+#trip-form[data-quick-phase="finish"]:not([data-quick-expanded="true"]) #trip-planned-destination{display:none}

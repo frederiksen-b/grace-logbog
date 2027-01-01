@@ -127,3 +127,30 @@ Den foldbare sammenligning under Data er en beskrivelse af formaterne, ikke en k
 `GraceUX.setStatusText` bevarer den logiske besked, så uændret indhold ikke skrives igen ved genrendering. Ved almindelige statusbeskeder bruges persistente, visuelt klippede `role=status`-elementer. Alvorlig lagringsfejl har én dedikeret `role=alert`; den synlige lageradvarsel, cockpitstatus og backupstatus er samme situations forklaringer, ikke ekstra alarmer. Ved modal betjening vælges den aktive dialogs live-region, og lagringsfejl under inert gemning formidles efter transaktionens afslutning. Kortvarige normale baggrundsgemninger giver ikke yderligere fremdriftsoplæsning.
 
 Vedligeholdelsens resultat- og meddelelsesregioner ligger uden for den genopbyggede tjekliste. Tankstatus formidler manglende eller forældet beregning, ikke en ny måling. Formularens eksplicitte afvisning kan fokusere fejlsammendraget, mens dynamisk feltfeedback bruger en særskilt region og knytter meddelelsen til feltet uden fokusskift. Ingen ændring af gemme-, brændstof- eller alarmberegninger. Automatiske DOM-/tilgængelighedstræ- og fokuskontroller er ikke det samme som en fysisk skærmlæserprøve.
+
+
+### Delte backupkvitteringer (3.9.109)
+
+Kvitteringer er metadata, ikke synkroniserede logbogsregistreringer. Først når brugeren
+har bekræftet en konkret, gemt JSON- eller ZIP-fil på den aktuelle konto, registreres en
+kvittering med type, versionsnummer, tidspunkt og SHA-256-kontrolsummer. Der sendes
+ingen filnavne, stier, enhedsnavne, billeder eller registreringer. ZIP-kvitteringen kan
+dække logbogsdelen særskilt fra indstillinger og appversion. Kladder og lokal
+revisionshistorik er fortsat uden for disse eksportformater.
+
+Kvitteringer bruger et særskilt ejerbegrænset register under `users/{uid}/registers`.
+Der oprettes aldrig et kvitteringsregister automatisk. Først når ejeren har aktiveret
+adgangen og oprettet et tomt, checksum-verificeret registerindeks med ét segment,
+inkluderes kvitteringer i den eksisterende versionstjekkede synkronisering.
+Højst 40 kvitteringer bevares. Ældre klienter kan fortsat ignorere dette register.
+Appen sammenligner indholdet på ny, før en delt kvittering kan skjule en påmindelse.
+Den lokale ændringsjournal slettes ikke. Afvigende data eller indstillinger, en
+skiftet konto, lagerfejl eller manglende registeraktivering kan ikke nulstille lokale behov.
+
+**Ekstern aktivering:** GitHub Pages kan ikke ændre Firebase-adgangsregler.
+Den ejerbegrænsede skabelon i Om appen indeholder en særskilt regel for netop
+backupReceipts og backupReceipts--0000. Regler og et tomt register skal aktiveres
+i Firebase med relevant adgang, godkendelse og syntetisk test. Indtil da fortsætter
+eksisterende synkronisering og lokale kvitteringer uændret, og appen forklarer,
+at delte kvitteringer afventer adgang. Ingen videre adgangsregler eller nøgleændringer
+er nødvendige.

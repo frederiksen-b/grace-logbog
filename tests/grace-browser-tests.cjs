@@ -635,7 +635,9 @@ const eventually=async (fn,msg,timeout=20000)=>{
   assert.equal(await evaluate(`document.querySelector('#trim-wind').value`),'12');assert.equal(await evaluate(`document.querySelector('#trim-twa').value`),'90');
   assert.ok(await evaluate(`document.querySelector('#trim-advice').textContent.length>0&&document.querySelector('#trim-reef-recommendation').textContent.length>0`),'Trim and reef guidance updates');
   await evaluate(`(()=>{const panel=document.querySelector('.trim-dmi-select');panel.open=true;window.savedTrimDmi=GraceDmi.observeCurrentWind;GraceDmi.observeCurrentWind=async(pos)=>{window.trimDmiPosition=pos;const at=new Date().toISOString();return {speed:7.2,stationId:'TEST',stationName:'Trim-teststation',distanceKm:3.4,observedAt:at,fetchedAt:at,gust:{value:11,stationName:'Vindstød-teststation',distanceKm:4.5,observedAt:at,fetchedAt:at}};};})()`);
-  await eventually(()=>evaluate(`document.querySelector('#trim-dmi-place').options.length>1`),'DMI trim location options');
+  await eventually(()=>evaluate(`document.querySelector('#trim-dmi-place').options.length===1`),'Trim initially offers GPS only');
+  await stage4Input('trim-dmi-search','Holbæk');
+  await eventually(()=>evaluate(`document.querySelector('#trim-dmi-place').options.length>1&&document.querySelector('#trim-dmi-place').options.length<=6`),'Bounded common location search');
   await evaluate(`(()=>{const select=document.querySelector('#trim-dmi-place');select.value=[...select.options].find(o=>o.textContent.includes('Holbæk Marina')).value;document.querySelector('#trim-dmi-fetch').click();})()`);
   await eventually(()=>evaluate(`document.querySelector('#trim-wind').value==='7.2'&&!document.querySelector('#trim-dmi-fetch').disabled`),'Manual trim DMI retrieval');
   assert.ok(await evaluate(`document.querySelector('#trim-wind-source').textContent.includes('Trim-teststation')&&document.querySelector('#trim-gust-source').textContent.includes('Vindstød-teststation')&&document.querySelector('#trim-dmi-status').textContent.includes('Netop opdateret')&&document.querySelector('#trim-twa').value==='90'&&document.querySelector('input[name=grace-trim-sea][value=waves]').checked`),'Station source, relative fetch time, unchanged course and sea state');
@@ -889,6 +891,32 @@ const eventually=async (fn,msg,timeout=20000)=>{
   const zipSettings=JSON.parse(require('node:child_process').execFileSync('python3',['-c','import sys,zipfile;sys.stdout.buffer.write(zipfile.ZipFile(sys.argv[1]).read("privat/indstillinger.json"))',path.join(stage6DownloadDir,stage6ZipFile)],{maxBuffer:10*1024*1024}));
   assert.ok(['boatProfile','logSettings','maintenanceIntervals','displayPreferences','sidebarPreviewSeconds','sidebarIdleSeconds'].every(k=>Object.hasOwn(zipSettings,k)));
   assert.ok(['session','drafts'].every(k=>!Object.hasOwn(zipSettings,k)));
+  // Compare a real downloaded synthetic ZIP with the visible backup status,
+  // without reading any private app coordinator variables.
+  const zipLog=JSON.parse(require('node:child_process').execFileSync('python3',['-c','import sys,zipfile;sys.stdout.buffer.write(zipfile.ZipFile(sys.argv[1]).read("privat/logbog.json"))',path.join(stage6DownloadDir,stage6ZipFile)],{maxBuffer:10*1024*1024}));
+  const {exportedAt:ignoredExport,backupMeta:ignoredMeta,...logContent}=zipLog;
+  const stable=value=>JSON.stringify(value,(_,v)=>v&&typeof v==='object'&&!Array.isArray(v)?Object.fromEntries(Object.keys(v).sort().map(k=>[k,v[k]])):v);
+  const digest=value=>require('node:crypto').createHash('sha256').update(stable(value)).digest('hex');
+  const appVersion=await evaluate(`document.querySelector('#app-version').textContent.trim()`);
+  const row={kind:'zip',version:appVersion,logDigest:digest(logContent),digest:digest([logContent,zipSettings,appVersion]),stamp:new Date().toISOString()};
+  const journalBefore=(await stage4Read()).backupMeta;
+  const sharedReceiptUi=await evaluate(`(async()=>{
+   const owner=GraceTripSyncStore.deletionOwner,uid='synthetic-receipt-account',q=s=>document.querySelector(s),row=${JSON.stringify(row)};
+   try{
+    GraceTripSyncStore.deletionOwner=()=>uid;
+    await GraceTripSyncStore.acceptSharedBackupReceipts(uid,[row],()=>true);
+    const exact=q('#stage6-zip-verified').dataset.confirmed==='true'&&q('#stage6-zip-verified').textContent.includes('delt kvittering')&&!q('#stage6-zip-pending').hidden&&!localStorage.getItem('grace-companion-backup-receipt-v1-zip-confirmed');
+    await GraceTripSyncStore.acceptSharedBackupReceipts(uid,[{...row,digest:'f'.repeat(64)}],()=>true);
+    const divergence=q('#stage6-zip-verified').dataset.confirmed==='false'&&!q('#backup-storage-warning').hidden;
+    GraceTripSyncStore.clearSharedBackup();
+    await GraceTripSyncStore.acceptSharedBackupReceipts(uid,[row],()=>false);
+    const fenced=q('#stage6-zip-verified').dataset.confirmed==='false';
+    return {exact,divergence,fenced};
+   }finally{GraceTripSyncStore.deletionOwner=owner;GraceTripSyncStore.clearSharedBackup();}
+  })()`);
+  assert.deepEqual(sharedReceiptUi,{exact:true,divergence:true,fenced:true},'Exact shared receipt only overlays reminders; diverging ZIP and account fence preserve local warning');
+  assert.deepEqual((await stage4Read()).backupMeta,journalBefore,'Shared confirmation never clears the local journal');
+  console.log('PASS shared backup receipt UI: real downloaded ZIP, exact matching, different settings fingerprint, account fence and unchanged local journal');
   await stage4Click('backup-confirm-zip');
   await eventually(()=>evaluate(`document.querySelector('#stage6-zip-pending').hidden&&document.querySelector('#stage6-zip-verified').dataset.confirmed==='true'`),'ZIP confirmation and top status agree');
   assert.ok(await evaluate(`localStorage.getItem('grace-companion-backup-receipt-v1-zip-confirmed')`),'ZIP confirmation stored independently');
@@ -2336,6 +2364,7 @@ const eventually=async (fn,msg,timeout=20000)=>{
   await checkCockpitPopup('trip-dialog');
   assert.equal(await evaluate('document.activeElement.id'),'form-title','Completion editor should focus the heading, not arrival port');
   assert.ok(await evaluate('document.querySelector("#dmi-arr-mode").value'),'Completion editor keeps the suggested destination');
+  assert.ok(await evaluate(`(()=>{const q=s=>document.querySelector(s),planned=q('#trip-planned-destination'),selected=q('#dmi-arr-mode').value,lat=q('#dmi-arr-lat').value,lon=q('#dmi-arr-lon').value,hidden=!planned.getClientRects().length;q('#quick-trip-expand').click();const expanded=planned.getClientRects().length>0;q('#quick-trip-expand').click();return hidden&&expanded&&!planned.getClientRects().length&&q('#dmi-arr-mode').value===selected&&q('#dmi-arr-lat').value===lat&&q('#dmi-arr-lon').value===lon;})()`),'Planned destination is secondary at finish and expanding preserves the arrival choice and coordinates');
   const finishWaypoint=await evaluate(`(()=>{const q=s=>document.querySelector(s),recent=q('#recent-via-wrap'),rows=q('#waypoint-rows');return {legacyHidden:recent.hidden&&!recent.open&&!recent.querySelector('.recent-list').children.length&&recent.getClientRects().length===0,rows:rows.children.length,name:rows.querySelector('.waypoint-row input[type=text]')?.value,addVisible:q('#waypoint-add').getClientRects().length>0};})()`);
   assert.ok(finishWaypoint.legacyHidden&&finishWaypoint.addVisible);assert.equal(finishWaypoint.rows,1);assert.match(finishWaypoint.name,/Holbæk Havn/);
   await click('waypoint-add');
@@ -2387,6 +2416,29 @@ const eventually=async (fn,msg,timeout=20000)=>{
   assert.match(await evaluate('document.querySelector("#backup-confirm-json-status").textContent'),/Kontrollér/);
   console.log('PASS backup reminder prepares JSON and focuses visible confirmation button without confirming automatically');
 
+  // Map preview retains the existing selected record and must never carry
+  // an old name/area/aliases into a point on another island. The actual
+  // UI and synthetic GPS fix establish the map centre at each zoom.
+  await evaluate(`(()=>{window.mapPreviewGeo=Object.getOwnPropertyDescriptor(navigator,'geolocation');Object.defineProperty(navigator,'geolocation',{configurable:true,value:{getCurrentPosition(ok){ok({coords:{latitude:55.18,longitude:14.94,accuracy:10},timestamp:Date.now()});}}});document.querySelector('nav [data-view=ports]').click();})()`);
+  for(const [width,height,zoomClicks] of [[390,844,0],[844,390,2],[1440,900,4]]){
+   await call('Emulation.setDeviceMetricsOverride',{width,height,deviceScaleFactor:1,mobile:width<600});
+   await evaluate(`(()=>{const q=s=>document.querySelector(s),search=q('#port-search');search.value='Kerteminde';search.dispatchEvent(new Event('input',{bubbles:true}));q('#port-list .port-record').click();q('#port-map-reset').click();for(let i=0;i<${zoomClicks};i++)q('#port-zoom-in').click();q('#port-map-position').click();})()`);
+   await eventually(()=>evaluate(`(()=>{const c=document.querySelector('#port-map'),d=c.getContext('2d').getImageData(Math.floor(c.width/2),Math.floor(c.height/2),1,1).data;return d[0]===8&&d[1]===120&&d[2]===241;})()`),'Synthetic Bornholm GPS fix centred at each zoom');
+   const result=await evaluate(`(async()=>{const q=s=>document.querySelector(s),c=q('#port-map'),oldName=q('#port-edit-name').value,oldLon=Number(q('#port-edit-lon').value),before=JSON.stringify(GracePorts.getChanges());
+    q('#port-map-pick').click();await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));const r=c.getBoundingClientRect();
+    c.dispatchEvent(new PointerEvent('pointerdown',{pointerType:'mouse'}));c.dispatchEvent(new MouseEvent('click',{bubbles:true,clientX:r.left+r.width/2,clientY:r.top+r.height/2}));
+    const preview=q('#port-map-candidate').textContent,oldUnchanged=q('#port-edit-name').value===oldName,noWrite=before===JSON.stringify(GracePorts.getChanges()),visible=!q('#port-map-create-position').hidden;
+    q('#port-map-cancel-candidate').click();const cancelled=q('#port-map-candidate').hidden&&q('#port-edit-name').value===oldName&&q('#port-map-create-position').hidden;
+    return {preview,oldName,oldLon,oldUnchanged,noWrite,visible,cancelled};})()`);
+   assert.ok(result.oldName&&result.oldLon>9&&result.oldLon<11&&result.oldUnchanged&&result.noWrite&&result.visible&&result.cancelled&&result.preview.includes('Ny position'),JSON.stringify(result));
+   const parts=result.preview.match(/(\d+)° (\d+),(\d+)′ N\s+(\d+)° (\d+),(\d+)′ Ø/);
+   assert.ok(parts,JSON.stringify(result));const lat=Number(parts[1])+Number(parts[2]+'.'+parts[3])/60,lon=Number(parts[4])+Number(parts[5]+'.'+parts[6])/60;
+   assert.ok(Math.abs(lat-55.18)<.02&&Math.abs(lon-14.94)<.03,JSON.stringify(result));
+  }
+  await evaluate(`(async()=>{const q=s=>document.querySelector(s),c=q('#port-map');q('#port-map-pick').click();await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));const r=c.getBoundingClientRect();c.dispatchEvent(new PointerEvent('pointerdown',{pointerType:'mouse'}));c.dispatchEvent(new MouseEvent('click',{bubbles:true,clientX:r.left+r.width/2,clientY:r.top+r.height/2}));q('#port-map-create-position').click();})()`);
+  assert.ok(await evaluate(`(()=>{const q=s=>document.querySelector(s);return q('#port-editor-title').textContent==='Opret sted'&&q('#port-edit-name').value==='Ny position'&&q('#port-edit-aliases').value===''&&Math.abs(Number(q('#port-edit-lon').value)-14.94)<.03&&Math.abs(Number(q('#port-edit-lat').value)-55.18)<.02&&!q('#port-editor').hidden;})()`),'Explicit creation uses the preview position and a new identity, not Fyn');
+  await evaluate(`(()=>{document.querySelector('#port-cancel').click();document.querySelector('nav [data-view=log]').click();if(window.mapPreviewGeo)Object.defineProperty(navigator,'geolocation',window.mapPreviewGeo);else delete navigator.geolocation;})()`);
+  console.log('PASS Stage 109 map preview and cancellation: Bornholm after Fyn, three viewport/zoom levels, explicit draft creation without data mutation');
   // Default current-position overlay: use an isolated fake device location.
   await evaluate(`(()=>{window.originalPortGeo=Object.getOwnPropertyDescriptor(navigator,'geolocation');window.portPositionRequests=0;window.portPositionDenied=false;Object.defineProperty(navigator,'geolocation',{configurable:true,value:{getCurrentPosition(ok,fail){window.portPositionRequests++;if(window.portPositionDenied)fail({code:1});else if(window.portPositionTimeout)fail({code:3});else ok({coords:{latitude:57.1,longitude:10.05,accuracy:12},timestamp:Date.now()});}}});document.querySelector('nav [data-view=ports]').click();document.querySelector('#port-map-reset').click();})()`);
   const gpsBlueCenter=()=>evaluate(`(()=>{const canvas=document.querySelector('#port-map'),d=canvas.getContext('2d').getImageData(Math.floor(canvas.width/2),Math.floor(canvas.height/2),1,1).data;return d[0]===8&&d[1]===120&&d[2]===241;})()`);

@@ -1,8 +1,32 @@
 // A full-register snapshot is split into bounded documents, with a hash-checked
 // manifest. Every changed trip and register is written in one Firestore Commit.
 // The local version is checked before and after the network round trip.
-export const registerNames=['crewNames','standaloneNotes','refuels','portChanges','hiddenRecentDestinations','boatSpecs','maintenanceBook','boatProfile','logSettings','maintenanceIntervals','maintenancePlan'];
-export const registerLabels={crewNames:'Besætning',standaloneNotes:'Notater',refuels:'Selvstændige optankninger',portChanges:'Havne og steder',hiddenRecentDestinations:'Skjulte ruteforslag',boatSpecs:'Teknisk stamkort',maintenanceBook:'Vedligeholdelsesbog',boatProfile:'Bådprofil',logSettings:'Logbogsindstillinger',maintenanceIntervals:'Egne serviceintervaller',maintenancePlan:'Vedligeholdelsesplan'};
+export const registerNames=['crewNames','standaloneNotes','refuels','portChanges','hiddenRecentDestinations','boatSpecs','maintenanceBook','boatProfile','logSettings','maintenanceIntervals','maintenancePlan','backupReceipts'];
+export const registerLabels={crewNames:'Besætning',standaloneNotes:'Notater',refuels:'Selvstændige optankninger',portChanges:'Havne og steder',hiddenRecentDestinations:'Skjulte ruteforslag',boatSpecs:'Teknisk stamkort',maintenanceBook:'Vedligeholdelsesbog',boatProfile:'Bådprofil',logSettings:'Logbogsindstillinger',maintenanceIntervals:'Egne serviceintervaller',maintenancePlan:'Vedligeholdelsesplan',backupReceipts:'Backupkvitteringer'};
+export function cleanBackupReceipts(rows){
+ if(!Array.isArray(rows)||rows.length>40)throw Error('Ugyldige backupkvitteringer.');
+ const seen=new Set();
+ return rows.map(row=>{
+  if(!row||!['json','zip'].includes(row.kind)||!/^\d+\.\d+\.\d+$/.test(row.version)||!/^[a-f0-9]{64}$/.test(row.digest)||!/^[a-f0-9]{64}$/.test(row.logDigest)||typeof row.stamp!=='string'||!Number.isFinite(Date.parse(row.stamp))||row.stamp.length>30||Date.parse(row.stamp)>Date.now()+300000||row.kind==='json'&&row.digest!==row.logDigest)throw Error('Ugyldig backupkvittering.');
+  const key=row.kind+':'+row.digest;
+  if(seen.has(key))throw Error('Gentaget backupkvittering.');seen.add(key);
+  return {kind:row.kind,version:row.version,digest:row.digest,logDigest:row.logDigest,stamp:row.stamp};
+ });
+}
+export function mergeBackupReceipts(a,b){
+ const byKey=new Map();
+ for(const row of [...cleanBackupReceipts(a),...cleanBackupReceipts(b)]){
+  const key=row.kind+':'+row.digest,old=byKey.get(key);
+  if(!old||Date.parse(row.stamp)>Date.parse(old.stamp))byKey.set(key,row);
+ }
+ return [...byKey.values()].sort((a,b)=>Date.parse(b.stamp)-Date.parse(a.stamp)||a.digest.localeCompare(b.digest)).slice(0,40);
+}
+export function coveringBackupReceipts(rows,logDigest,zipDigest){
+ const valid=cleanBackupReceipts(rows);
+ return {json:valid.find(r=>r.kind==='json'&&r.digest===logDigest)??null,
+  zipLog:valid.find(r=>r.kind==='zip'&&r.logDigest===logDigest)??null,
+  zip:valid.find(r=>r.kind==='zip'&&r.logDigest===logDigest&&r.digest===zipDigest)??null};
+}
 const bytes=value=>new TextEncoder().encode(value).length;
 export function stable(value){return JSON.stringify(value,(_,v)=>v&&typeof v==='object'&&!Array.isArray(v)?Object.fromEntries(Object.keys(v).sort().map(k=>[k,v[k]])):v);}
 export async function registerHash(value){
@@ -76,6 +100,7 @@ export async function decodeRegisters(documents,clean){
  for(const key of registerNames){
   const main=documents.get(key);
   if(!main)continue;
+  try{
   if(main.deleted){if(main.payload!=='')throw Error('Ugyldig slettemarkering i '+registerLabels[key]);values.set(key,{value:null,time:main.time});continue;}
   const index=JSON.parse(main.payload);
   if(index.version!==1||!Number.isInteger(index.chunks)||index.chunks<1||index.chunks>150||!/^[a-f0-9]{64}$/.test(index.hash))throw Error('Ugyldigt registerindeks: '+registerLabels[key]);
@@ -88,7 +113,7 @@ export async function decodeRegisters(documents,clean){
   const raw=parts.join('');if(bytes(raw)>9*1024*1024)throw Error('Registeret er for stort: '+registerLabels[key]);
   const value=JSON.parse(raw);
   if(value===null||await registerHash(value)!==index.hash)throw Error('Registerets kontrolsum stemmer ikke: '+registerLabels[key]);
-  let cleaned=clean(key,value),deletedNoteIds=[],portAliases=[];
+  let cleaned=key==='backupReceipts'?cleanBackupReceipts(value):clean(key,value),deletedNoteIds=[],portAliases=[];
   if(index.deletedNoteIds!==undefined||index.deletedNoteIdsHash!==undefined){
    if(key!=='standaloneNotes')throw Error('Uventede slettemarkeringer.');
    deletedNoteIds=cleanDeletedNoteIds(index.deletedNoteIds);const deletedIds=new Set(deletedNoteIds);
@@ -102,6 +127,7 @@ export async function decodeRegisters(documents,clean){
    if(cleaned.length===0)cleaned=null;
   }
   values.set(key,{value:cleaned,time:main.time,...(deletedNoteIds.length?{deletedNoteIds}:{}),...(portAliases.length?{portAliases}:{})});
+  }catch(error){if(key!=='backupReceipts')throw error;}
  }
  return values;
 }
@@ -234,6 +260,20 @@ export async function planFull({before,cloud,documents,remoteRegisters,tripBasel
   result.tripBaseline.set(id,action==='pull'?thereSig:hereSig);
  }
  for(const key of registerNames){
+  if(key==='backupReceipts'){
+   // An owner explicitly enables this register by creating the empty,
+   // checksum-validated manifest. Never attempt to create it implicitly.
+   const row=remoteRegisters.get(key),here=before.registers[key]??[];
+   if(!row||row.value===null){if(before.sharedReceiptsCheck)result.registerUpdates.set(key,null);continue;}
+   const remote=cleanBackupReceipts(row.value),desired=mergeBackupReceipts(remote,cleanBackupReceipts(here));
+   if(!valuesEqual(here,desired)||before.sharedReceiptsCheck)result.registerUpdates.set(key,desired);
+   const desiredSig=await registerHash(desired);
+   if(!valuesEqual(remote,desired)){
+    const encoded=await encodeRegister(key,desired);
+    for(const [id,value] of encoded)result.writes.push({collection:'registers',id,...value,time:documents.get(id)?.time});
+   }
+   result.registerBaseline.set(key,desiredSig);continue;
+  }
   const rawHere=before.registers[key]??null,row=remoteRegisters.get(key),there=row?.value??null,notes=key==='standaloneNotes';
   const deleted=new Set(notes?(row?.deletedNoteIds??[]):[]);
   // A stale local record with an acknowledged cloud deletion is never eligible for upload.
