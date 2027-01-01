@@ -840,9 +840,9 @@ const eventually=async (fn,msg,timeout=20000)=>{
   const stage6Before=await stage4Read();
   // Earlier contrast checks deliberately open all details. Reset only this disclosure before testing keyboard use.
   await evaluate(`document.querySelector('#backup-scope-details').open=false`);
-  await evaluate(`document.querySelector('#backup-scope-details summary').focus()`);
-  await call('Input.dispatchKeyEvent',{type:'keyDown',key:'Enter',code:'Enter',windowsVirtualKeyCode:13});
-  await call('Input.dispatchKeyEvent',{type:'keyUp',key:'Enter',code:'Enter',windowsVirtualKeyCode:13});
+  assert.ok(await evaluate(`(()=>{const s=document.querySelector('#backup-scope-details summary');s.scrollIntoView({block:'center'});s.focus();return document.activeElement===s})()`),'Comparison summary receives keyboard focus');
+  await call('Input.dispatchKeyEvent',{type:'keyDown',key:'Enter',code:'Enter',windowsVirtualKeyCode:13,nativeVirtualKeyCode:13,text:'\r',unmodifiedText:'\r'});
+  await call('Input.dispatchKeyEvent',{type:'keyUp',key:'Enter',code:'Enter',windowsVirtualKeyCode:13,nativeVirtualKeyCode:13});
   await eventually(()=>evaluate(`document.querySelector('#backup-scope-details').open`),'Keyboard opens native comparison');
   await evaluate(`document.querySelector('#backup-scope-details').open=false`);
   assert.deepEqual((await stage4Read()).entries,stage6Before.entries,'Comparison is read-only');
