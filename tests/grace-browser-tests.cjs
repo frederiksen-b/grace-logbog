@@ -79,6 +79,15 @@ const eventually=async (fn,msg,timeout=20000)=>{
   };
   await eventually(()=>evaluate('document.querySelector("#view-log .section-photo").complete && document.querySelector("#view-log .section-photo").naturalWidth>0'),'Log photo not loaded');
   await checkBanner('Logbook at 390px');
+  // A connected live region receives the message only once, without focus movement.
+  const statusResult=await evaluate(`(async()=>{const q=s=>document.querySelector(s),field=q('#search'),live=q('#app-toast-live'),old=GracePreferences.get();field.focus();const before=document.activeElement,changes=[];const observer=new MutationObserver(r=>changes.push(...r));observer.observe(live,{childList:true,characterData:true,subtree:true});GraceUX.announceStatus('toast','Fiktiv status','Synthetic status');GraceUX.announceStatus('toast','Fiktiv status','Synthetic status');await Promise.resolve();const one=changes.length===1&&live.textContent==='Fiktiv status'&&document.activeElement===before;observer.disconnect();GracePreferences.apply({...old,language:'en'},{save:false});const english=live.textContent==='Synthetic status';GracePreferences.apply(old,{save:false});const danish=live.textContent==='Fiktiv status';return {one,english,danish,connected:live.isConnected&&!live.closest('[hidden],[inert]'),focus:document.activeElement===before,atomic:live.getAttribute('aria-atomic')==='true'};})()`);
+  assert.ok(Object.values(statusResult).every(Boolean),JSON.stringify(statusResult));
+  const liveObject=(await call('Runtime.evaluate',{expression:"document.querySelector('#app-toast-live')"})).result.objectId;
+  const ax=await call('Accessibility.getPartialAXTree',{objectId:liveObject,fetchRelatives:false});
+  assert.ok(ax.nodes.some(n=>!n.ignored&&n.role?.value==='status'&&n.properties?.some(p=>p.name==='live'&&p.value?.value==='polite')),'Chromium exposes a polite status region in its accessibility tree');
+  await evaluate(`GraceUX.clearStatusChannel('toast');document.querySelector('#search').blur()`);
+  assert.ok(await evaluate(`document.querySelector('#latest-fuel-live').getAttribute('role')==='status'&&!document.querySelector('#latest-fuel-live').hidden&&!document.querySelector('#cockpit-status').hasAttribute('role')`),'Tank status and single mirrored storage warning');
+
   assert.ok(await evaluate(`(()=>{const d=document.querySelector('#backup-scope-details'),t=d.querySelector('table');return !d.open&&d.previousElementSibling.classList.contains('stage6-status-grid')&&t.tBodies[0].rows.length===10&&[...t.tBodies[0].rows].every(r=>r.cells.length===5&&r.cells[0].scope==='row')})()`),'Compact comparison starts closed under backup status cards');
   // The phone's primary navigation has no hidden horizontally scrolling items.
   await evaluate(`(()=>{const shell=document.querySelector('#app-shell');if(shell.classList.contains('is-sidebar-collapsed'))document.querySelector('#sidebar-toggle').click();})()`);
@@ -362,6 +371,8 @@ const eventually=async (fn,msg,timeout=20000)=>{
   // External data must never be shown as editable voyage fields.
   await evaluate(`document.querySelector('#trip-rows>tr [data-action=view]').click();document.querySelector('#edit-detail').click()`);
   await eventually(()=>evaluate(`document.querySelector('#trip-dialog').open&&document.querySelector('#trip-form').dataset.foldSections==='true'`),'Existing voyage editor did not open');
+  assert.ok(await evaluate(`(()=>{const q=s=>document.querySelector(s),focus=q('#close-form'),field=q('#fuelCapacity'),error=q('#form-error'),check=q('#fuel-start-full'),timing=q('#fuel-fill-timing'),old=field.getAttribute('aria-describedby'),value=field.value,checked=check.checked,when=timing.value;focus.focus();field.value='';timing.value='after';check.checked=true;check.dispatchEvent(new Event('change',{bubbles:true}));const ok=document.activeElement===focus&&!error.hidden&&field.getAttribute('aria-describedby').split(' ').includes(error.id)&&q('#form-error-live').textContent===error.textContent&&q('#form-error-live').getAttribute('role')==='alert';field.value=value;field.dispatchEvent(new Event('input',{bubbles:true}));check.checked=checked;timing.value=when;return ok&&field.getAttribute('aria-describedby')===old&&error.hidden})()`),'Dynamic field error names the field, retains focus and removes description on clear');
+
   assert.ok(await evaluate(`document.querySelector('#history-auto').checked&&document.querySelector('#trip-planned-destination').hidden`),'Existing voyage requests only missing historic wind by default and hides planned destination');
   const weatherEditor=await evaluate(`(()=>{const q=s=>document.querySelector(s),own=q('#trip-weather-section'),fetched=q('#trip-fetched-weather-section'),head=s=>s.querySelector('.trip-fold-heading'),shown=e=>e.getBoundingClientRect().width>0;
     const initiallyClosed=[own,fetched].every(s=>head(s).getAttribute('aria-expanded')==='false');
@@ -690,7 +701,11 @@ const eventually=async (fn,msg,timeout=20000)=>{
   await eventually(async()=>{const d=await stage4Read();return d.maintenancePlan?.rows.length===2;},'Season import preserved in primary database');
   assert.ok(await evaluate(`document.querySelector('[data-gc-phase=all]').getAttribute('aria-pressed')==='true'&&document.querySelectorAll('#season-checklist .gc-group').length===2`),'All phases and sections shown by default');
   await evaluate(`(()=>{const search=document.querySelector('#season-checklist input[type=search]');search.value='__ingen_match__';search.dispatchEvent(new Event('input',{bubbles:true}));})()`);
+  assert.ok(await evaluate(`(()=>{const live=document.querySelector('#maintenance-results-live'),search=document.querySelector('#season-checklist input[type=search]');window.statusTestMaintenanceNode=live;return live.getAttribute('role')==='status'&&live.textContent.startsWith('0 af ')&&document.activeElement===search;})()`),'Maintenance empty result is announced without losing search context');
+
   assert.ok(await evaluate(`(()=>{const host=document.querySelector('#season-checklist'),b=host.querySelector('.filter-recovery-actions .filter-reset');if(!b||b.getBoundingClientRect().height<43||b.closest('details'))return false;b.click();return host.querySelectorAll('.gc-group').length===2&&host.querySelector('input[type=search]').value===''&&document.activeElement===host.querySelector('input[type=search]');})()`),'Checklist recovery is visible outside the advanced filter and restores all phases');
+
+  assert.ok(await evaluate(`window.statusTestMaintenanceNode===document.querySelector('#maintenance-results-live')&&document.querySelector('#maintenance-results-live').textContent.startsWith('2 af ')`),'Reset updates the same connected live region');await evaluate(`delete window.statusTestMaintenanceNode`);
   await evaluate(`for(const key of ['images','parts','links','history'])document.querySelector('[data-gc-content-filter='+key+']').click()`);
   await eventually(()=>evaluate(`!!document.querySelector('[data-checklist-id=season-test]')&&!document.querySelector('[data-checklist-id=land-test]')`),'Combined content filters');
   await evaluate(`for(const key of ['images','parts','links','history'])document.querySelector('[data-gc-content-filter='+key+']').click();document.querySelector('[data-gc-phase=water]').click()`);
@@ -838,6 +853,8 @@ const eventually=async (fn,msg,timeout=20000)=>{
   assert.ok(await evaluate(`document.querySelector('#stage6-restore-warning').hidden`));
   assert.ok(await evaluate(`document.querySelector('#restore-choices').hidden`),'No restore options before the file is inspected');
   const stage6Before=await stage4Read();
+  assert.ok(await evaluate(`(async()=>{const n=document.querySelector('#backup-scope-live'),focus=document.querySelector('#backup-scope-details summary');focus.focus();const message=n.textContent,changes=[];const observer=new MutationObserver(r=>changes.push(...r));observer.observe(n,{childList:true,characterData:true,subtree:true});document.documentElement.setAttribute('lang',document.documentElement.lang);await Promise.resolve();document.documentElement.setAttribute('lang',document.documentElement.lang);await Promise.resolve();observer.disconnect();return n.getAttribute('role')==='status'&&n.textContent===message&&!changes.length&&document.activeElement===focus})()`),'Backup warning is persistent and unchanged rerenders remain silent');
+
   // Earlier contrast checks deliberately open all details. Reset only this disclosure before testing keyboard use.
   await evaluate(`document.querySelector('#backup-scope-details').open=false`);
   assert.ok(await evaluate(`(()=>{const s=document.querySelector('#backup-scope-details summary');s.scrollIntoView({block:'center'});s.focus();return document.activeElement===s})()`),'Comparison summary receives keyboard focus');
@@ -2318,10 +2335,16 @@ const eventually=async (fn,msg,timeout=20000)=>{
   await eventually(()=>evaluate('document.readyState==="complete" && !document.querySelector("#recovery-repair").hidden'),'Corrupt primary not recognized');
   assert.match(await evaluate('GraceTripSyncStore.pauseReason()'),/pause|gendannelseskopi/);
   assert.equal(await evaluate('localStorage.getItem('+JSON.stringify(key)+')'),corrupt,'Corrupt original must not be overwritten automatically');
+  await eventually(()=>evaluate(`(()=>{const a=document.querySelector('#app-storage-live'),w=document.querySelector('#storage-warning');return a.getAttribute('role')==='alert'&&a.textContent===w.textContent&&a.textContent.length>0&&!w.hasAttribute('role')})()`),'Single connected urgent alert for real storage corruption');
+  const storageStatusResult=await evaluate(`(async()=>{const a=document.querySelector('#app-storage-live'),controls=[...document.querySelectorAll('#recovery-open,#search,.mobile-navigation-bar button')];let focus=null;for(const c of controls){if(c.disabled||c.closest('[hidden],[inert]')||!c.getClientRects().length)continue;c.focus();if(document.activeElement===c){focus=c;break;}}const changes=[];const o=new MutationObserver(r=>changes.push(...r));o.observe(a,{childList:true,characterData:true,subtree:true});GraceUX.announceStatus('storage',a.textContent);await new Promise(r=>setTimeout(r,30));o.disconnect();return {focused:!!focus,unchanged:document.activeElement===focus,mutations:changes.length}})()`);assert.deepEqual(storageStatusResult,{focused:true,unchanged:true,mutations:0},'Storage warning does not repeat or steal focus');
+
   await evaluate('document.querySelector("nav [data-view=data]").click()');
   await click('recovery-repair');
   await eventually(async()=>{const data=await read();return data?.entries?.[0]?.id===tripId&&data.refuels.length===1&&!data.pendingTripDeletions;},'Recovery did not restore both records: '+await evaluate('document.querySelector("#recovery-result").textContent'));
   await eventually(()=>evaluate('document.querySelector("#storage-warning").hidden'),'Recovery did not finish');
+  await eventually(()=>evaluate(`document.querySelector('#app-storage-live').textContent===''`),'Successful recovery clears the urgent status');
+  console.log('PASS VIS-005 status browser: persistent accessible regions, single urgent storage alert, duplicate suppression, Danish and English, unchanged focus, maintenance results and field error association');
+
   assert.equal((await evaluate(inspectArchive)).damaged.raw,corrupt,'Damaged original preserved');
   assert.equal(JSON.parse((await evaluate('GracePrimary.create(indexedDB).read()')).raw).entries[0].id,tripId,'Recovery committed to primary');
   assert.equal(await evaluate('GraceTripSyncStore.pauseReason()'),'','Sync should be unpaused after repair');

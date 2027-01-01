@@ -29,6 +29,53 @@
  }
  function setText(node,da,en){if(!node)return;node.dataset.en=en;node.textContent=da;}
  const $=id=>document.getElementById(id);
+ // Live nodes remain connected. Compare logical messages rather than the
+ // translated DOM text, so a routine rerender does not announce again.
+ const statusMessages=new WeakMap();
+ function setStatusText(node,text,en){
+  if(!node)return false;
+  const message=String(text??''),previous=statusMessages.get(node);
+  if(previous?.message===message&&previous?.en===en)return false;
+  statusMessages.set(node,{message,en});
+  if(node.classList?.contains('status-live')){
+   node.dataset.userText='';writeLiveText(node,{message,en});
+  }else{
+   if(en!==undefined)node.dataset.en=en;
+   if(node.textContent!==message)node.textContent=message;
+  }
+  return true;
+ }
+ function writeLiveText(node,{message,en}){
+  const prefs=root.GracePreferences,field=node.dataset.statusChannel==='storage'?'storage-warning':node.dataset.statusChannel==='toast'?'toast':node.id;
+  const value=prefs?.get().language==='en'?(en??prefs.t(message,field)):message;
+  if(node.textContent!==value)node.textContent=value;
+ }
+ function refreshStatusLanguage(){
+  for(const node of document.querySelectorAll('.status-live')){
+   const state=statusMessages.get(node);if(state)writeLiveText(node,state);
+  }
+ }
+ function prepareStatusRegions(){
+  for(const dialog of document.querySelectorAll('dialog')){
+   for(const [channel,role] of [['storage','alert'],['save','status'],['toast','status']]){
+    if(dialog.querySelector('[data-status-channel="'+channel+'"]'))continue;
+    const node=document.createElement('div');node.className='status-live';node.dataset.statusChannel=channel;
+    node.setAttribute('role',role);node.setAttribute('aria-atomic','true');dialog.append(node);
+   }
+  }
+ }
+ // Use exactly one live region, in the active modal if present, or outside
+ // the temporarily inert application shell. Never focus a live region.
+ function announceStatus(channel,text,en){
+  const selector='[data-status-channel="'+channel+'"]';
+  const modal=[...document.querySelectorAll('dialog[open]:not([inert])')].at(-1);
+  const target=modal?.querySelector(selector)??document.getElementById('app-'+channel+'-live');
+  return setStatusText(target,text,en);
+ }
+ function clearStatusChannel(channel){
+  for(const node of document.querySelectorAll('[data-status-channel="'+channel+'"]'))setStatusText(node,'');
+ }
+
  function updateForecast(forecast,gps,now,km,place=''){
   const f=forecastFreshness(forecast,gps,now,km);
   setText($('cockpit-forecast-time-status'),f.age===null?'Tid: ingen prognose':f.expired?'Tid: prognosen er udløbet':(f.age===0?'Netop hentet':'Tid: hentet '+f.age+' min siden')+(f.current?'':' · ældre'),f.age===null?'Time: no forecast':f.expired?'Time: forecast expired':(f.age===0?'Just retrieved':'Time: retrieved '+f.age+' min ago')+(f.current?'':' · older'));
@@ -198,6 +245,7 @@
   for(const name of ['pointerdown','touchstart','wheel','keydown'])document.addEventListener(name,cancel,{capture:true,passive:true});
  }
  function setup(){
+  prepareStatusRegions();
   setupMobileNavigation();
   setupAppShare();
   setupDisclosureAnchoring();
@@ -411,7 +459,7 @@
   if(scroll)target.scrollIntoView({block:'start',inline:'nearest',behavior:'instant'});
   return true;
  }
- root.GraceUX={weatherIcons,weatherIcon,weatherIconKind,focusContextTarget,openReadingDialog,historicWindYear,windLimitComparison,windLimitTone,historyAutoPolicy,forecastFreshness,updateForecast,drawLabels,briefWeather,refreshLabel,elapsedLabel,setText,prepareHelp,alarmChange,renderAlarmChange,attachChartPreview,filterRecovery};
+ root.GraceUX={setStatusText,announceStatus,clearStatusChannel,refreshStatusLanguage,weatherIcons,weatherIcon,weatherIconKind,focusContextTarget,openReadingDialog,historicWindYear,windLimitComparison,windLimitTone,historyAutoPolicy,forecastFreshness,updateForecast,drawLabels,briefWeather,refreshLabel,elapsedLabel,setText,prepareHelp,alarmChange,renderAlarmChange,attachChartPreview,filterRecovery};
  if(typeof document!=='undefined'){setup();setupWindTextHighlights();}
  if(typeof module!=='undefined')module.exports=root.GraceUX;
 })(globalThis);

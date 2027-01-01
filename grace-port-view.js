@@ -324,7 +324,7 @@ function resetRegistryFilters(stations=false){
 }
 function renderPortStationList(parent){
  const stations=matchingPortStations().sort((a,b)=>a[1].label.localeCompare(b[1].label,'da'));
- deps.$('port-list-count').textContent=stations.length+' '+(stations.length===1?'stationsposition':'stationspositioner');
+ GraceUX.setStatusText(deps.$('port-list-count'),stations.length+' '+(stations.length===1?'stationsposition':'stationspositioner'));
  if(!stations.length){
   if(deps.portStationGroups.size&&deps.$('port-search').value.trim()){
    const recovery=GraceUX.filterRecovery('Ingen målestationer matcher søgningen.','No weather stations match your search.',()=>resetRegistryFilters(true),{searchOnly:true});parent.append(recovery);
@@ -423,7 +423,7 @@ function renderPorts(list=portFiltered()){
  deps.$('port-search').placeholder=stationMode?'Fx Holbæk Flyveplads eller 29038':'Fx Holbæk, Falster, Sjælland';
  deps.$('restore-recent').hidden=stationMode||!deps.hiddenRecentDestinations.length;
  if(stationMode){renderPortStationList(parent);drawPortMap();return;}
- deps.$('port-list-count').textContent=list.length+' '+(list.length===1?'sted':'steder');
+ GraceUX.setStatusText(deps.$('port-list-count'),list.length+' '+(list.length===1?'sted':'steder'));
  if(!list.length){
   const filtered=['port-search','port-filter','port-region','port-type-filter'].some(id=>deps.$(id).value.trim());
   if(filtered){

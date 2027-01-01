@@ -1616,6 +1616,7 @@ Delvist skyet|Partly cloudy
   observer?.disconnect();
   if(prefs.language==='en'||previousLanguage==='en')walk(document,true);
   observe();
+  root.GraceUX?.refreshStatusLanguage();
  }
  function apply(v,{save=true}={}){
   if(!valid(v))throw Error('Ugyldige visningsindstillinger.');

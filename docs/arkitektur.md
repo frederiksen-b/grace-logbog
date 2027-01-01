@@ -121,3 +121,9 @@ Den foldbare sammenligning under Data er en beskrivelse af formaterne, ikke en k
 | Loginsession | Lokal session i `trip-sync.mjs`, ikke en sikkerhedskopi |
 
 `fullSyncSnapshot()` omfatter afsluttede sejladser og relevante registre, men adgang, login og en afsluttet synkronisering er forudsætninger for, at data faktisk findes på en anden enhed. Regressionstesten sammenholder oversigtens celler med de virkelige payload-byggere ved brug af syntetiske data.
+
+### Dynamiske statusbeskeder
+
+`GraceUX.setStatusText` bevarer den logiske besked, så uændret indhold ikke skrives igen ved genrendering. Ved almindelige statusbeskeder bruges persistente, visuelt klippede `role=status`-elementer. Alvorlig lagringsfejl har én dedikeret `role=alert`; den synlige lageradvarsel, cockpitstatus og backupstatus er samme situations forklaringer, ikke ekstra alarmer. Ved modal betjening vælges den aktive dialogs live-region, og lagringsfejl under inert gemning formidles efter transaktionens afslutning. Kortvarige normale baggrundsgemninger giver ikke yderligere fremdriftsoplæsning.
+
+Vedligeholdelsens resultat- og meddelelsesregioner ligger uden for den genopbyggede tjekliste. Tankstatus formidler manglende eller forældet beregning, ikke en ny måling. Formularens eksplicitte afvisning kan fokusere fejlsammendraget, mens dynamisk feltfeedback bruger en særskilt region og knytter meddelelsen til feltet uden fokusskift. Ingen ændring af gemme-, brændstof- eller alarmberegninger. Automatiske DOM-/tilgængelighedstræ- og fokuskontroller er ikke det samme som en fysisk skærmlæserprøve.

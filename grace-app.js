@@ -245,8 +245,14 @@ const unit1=(v,u)=>Number.isFinite(v)?fixed1(v)+' '+u:'–';
 const unit=(v,u,max=1)=>v===null||v===undefined?'–':fmt(v,max)+' '+u;
 const nowLocal=()=>GraceLog.danishLocalTime();
 const id=()=>globalThis.crypto?.randomUUID?.()??('trip-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2));
+// The alert is announced once, after any inert save transaction has ended.
+let storageNotice='',lastStorageNotice='',storageNoticeTimer=null,saveNoticeTimer=null,saveNoticeShown=false;
+function flushStorageWarning(){
+ if(storageWrites||!storageNotice||storageNotice===lastStorageNotice||storageNoticeTimer!==null)return;
+ storageNoticeTimer=setTimeout(()=>{storageNoticeTimer=null;if(storageWrites||storageOk||!storageNotice||storageNotice===lastStorageNotice)return;lastStorageNotice=storageNotice;GraceUX.announceStatus('storage',storageNotice);},0);
+}
 function warning(text){
-  storageOk=false;$('storage-warning').textContent=text;$('storage-warning').hidden=false;
+  storageOk=false;storageNotice=text;flushStorageWarning();$('storage-warning').textContent=text;$('storage-warning').hidden=false;
   $('save-status').hidden=false;$('save-status').className='status warn';$('save-status').textContent='Kun i denne session';
   $('data-status').textContent='Browserlagring er ikke tilgængelig eller kan ikke overskrives. Gem en sikkerhedskopi, før du lukker appen.';
 }
@@ -666,8 +672,18 @@ async function initializePrimary(){
 }
 function setSavingState(busy){
  const shell=$('app-shell');shell.inert=busy;for(const dialog of document.querySelectorAll('dialog'))dialog.inert=busy&&dialog.open;
- if(busy){$('save-status').hidden=false;$('save-status').textContent='Gemmer lokalt …';}
- else if(storageOk){$('save-status').hidden=true;$('save-status').textContent='';}
+ if(busy){
+  $('save-status').hidden=false;$('save-status').textContent='Gemmer lokalt …';
+  if(saveNoticeTimer===null&&!saveNoticeShown)saveNoticeTimer=setTimeout(()=>{
+   saveNoticeTimer=null;if(!storageWrites||!storageOk||document.querySelector('dialog[open]'))return;
+   saveNoticeShown=true;GraceUX.announceStatus('save','Gemmer lokalt …','Saving locally …');
+  },700);
+ }else{
+  clearTimeout(saveNoticeTimer);saveNoticeTimer=null;
+  if(storageOk){$('save-status').hidden=true;$('save-status').textContent='';if(saveNoticeShown)GraceUX.announceStatus('save','Gemt lokalt.','Saved locally.');else GraceUX.clearStatusChannel('save');}
+  else {GraceUX.clearStatusChannel('save');flushStorageWarning();}
+  saveNoticeShown=false;
+ }
 }
 
 function parseLocalLogbook(raw){
@@ -731,7 +747,10 @@ function persist(countChange=true,notifySync=true,includePorts=false){
  writeQueue=task.catch(()=>false);return task;
 }
 function toast(text,bad=false){
-  const t=$('toast');t.textContent=text;t.classList.toggle('bad',bad);t.hidden=false;clearTimeout(toastTimer);toastTimer=setTimeout(()=>{t.hidden=true;},4500);
+  const t=$('toast');t.textContent=text;t.classList.toggle('bad',bad);t.hidden=false;
+  // A generic backup instruction would only repeat the urgent storage alert.
+  if(!(bad&&!storageOk&&text==='Gem en sikkerhedskopi.'))GraceUX.announceStatus('toast',text);
+  clearTimeout(toastTimer);toastTimer=setTimeout(()=>{t.hidden=true;GraceUX.clearStatusChannel('toast');},4500);
 }
 function el(tag,cls='',text){
  const n=document.createElement(tag);if(cls)n.className=cls;if(text!==undefined)n.textContent=text;return n;
@@ -1375,7 +1394,7 @@ function renderLog(){
  if(dateSort)mixed.sort((a,b)=>(sort==='asc'?1:-1)*a.at.localeCompare(b.at));else mixed.splice(list.length,fills.length,...fills.sort((a,b)=>b.at.localeCompare(a.at)).map(r=>({at:r.at,refuel:r})));
  
  showStats($('log-stats'),GraceLog.aggregate(list),null,year,GraceLog.refuellingStats(list,fills));
- $('result-count').textContent=(list.length===entries.length?sejladsCount(list.length)+' i logbogen':list.length+' af '+sejladsCount(entries.length))+(fills.length?' · '+fills.length+' selvstændige optankninger'+(!dateSort?' (sidst i denne sortering)':''):'')+(GraceLog.forecastSortMetric(sort)?' · '+(GraceLog.forecastSortSpec(sort).field==='bias'?term('bias'):term('mae'))+' for '+(GraceLog.forecastSortMetric(sort)==='gust'?'vindstød':'vindhastighed')+' ('+(GraceLog.forecastSortSpec(sort).field==='bias'?(GraceLog.forecastSortSpec(sort).ascending?'for lav → for høj':'for høj → for lav'):(GraceLog.forecastSortSpec(sort).ascending?'mindst fejl først':'størst fejl først'))+'). Sejladser uden sammenlignelige data sidst.':sort.startsWith('dmi-')?' · DMI-stationens historiske timeværdier. Sejladser uden data sidst.':!['desc','asc'].includes(sort)?' · Sejladser uden registreret værdi sidst.':'');
+ GraceUX.setStatusText($('result-count'),(list.length===entries.length?sejladsCount(list.length)+' i logbogen':list.length+' af '+sejladsCount(entries.length))+(fills.length?' · '+fills.length+' selvstændige optankninger'+(!dateSort?' (sidst i denne sortering)':''):'')+(GraceLog.forecastSortMetric(sort)?' · '+(GraceLog.forecastSortSpec(sort).field==='bias'?term('bias'):term('mae'))+' for '+(GraceLog.forecastSortMetric(sort)==='gust'?'vindstød':'vindhastighed')+' ('+(GraceLog.forecastSortSpec(sort).field==='bias'?(GraceLog.forecastSortSpec(sort).ascending?'for lav → for høj':'for høj → for lav'):(GraceLog.forecastSortSpec(sort).ascending?'mindst fejl først':'størst fejl først'))+'). Sejladser uden sammenlignelige data sidst.':sort.startsWith('dmi-')?' · DMI-stationens historiske timeværdier. Sejladser uden data sidst.':!['desc','asc'].includes(sort)?' · Sejladser uden registreret værdi sidst.':''));
  const rows=document.createDocumentFragment();$('tablewrap').hidden=mixed.length===0;$('empty-view').hidden=mixed.length!==0;
  const hasRecords=!!(entries.length||refuels.length);
  GraceUX.setText($('empty-title'),hasRecords?'Ingen registreringer matcher':'Logbogen er klar',hasRecords?'No matching records':'Your logbook is ready');
@@ -1472,7 +1491,7 @@ function renderNotes(){
   }else card.append(el('div','note-body',item.content));
   buttons.classList.add('stage4-note-actions');card.append(buttons);parent.append(card);
  }
- $('notes-count').textContent=records.length+' '+(records.length===1?'registrering':'registreringer');
+ GraceUX.setStatusText($('notes-count'),records.length+' '+(records.length===1?'registrering':'registreringer'));
  const hasNotes=!!(standaloneNotes.length||entries.some(e=>e.notes||e.maintenance));
  $('notes-empty').hidden=records.length!==0;$('notes-clear-filters').hidden=!hasNotes;$('notes-empty-add').hidden=hasNotes;
  GraceUX.setText($('notes-empty-message'),!hasNotes?'Du har endnu ingen notater.':onlyFollowUp?'Ingen åbne opgaver matcher filtrene.':'Ingen notater matcher filtrene.',!hasNotes?'You have no notes yet.':onlyFollowUp?'No open tasks match the filters.':'No notes match the filters.');
@@ -1959,7 +1978,7 @@ function renderLatestFuel(){
 
  const c=GraceLog.fuelCarry(fuelLedger()),lastSaved=c.previous,latest=Number.isFinite(c.value)?lastSaved:c.lastKnown;
  $('latest-fuel-panel').hidden=!latest;
- if(!latest){$('latest-fuel-kind').textContent='Ingen beregnelig tankbeholdning';$('latest-fuel-date').textContent='';$('latest-fuel-context').hidden=true;$('latest-fuel-warning').hidden=true;return;}
+ if(!latest){GraceUX.setStatusText($('latest-fuel-live'),'Ingen beregnelig tankbeholdning.','No calculable fuel level.');$('latest-fuel-kind').textContent='Ingen beregnelig tankbeholdning';$('latest-fuel-date').textContent='';$('latest-fuel-context').hidden=true;$('latest-fuel-warning').hidden=true;return;}
  const reconstructed=Number.isFinite(c.value)&&c.through>0,remaining=reconstructed?c.value:latest.fuelRemaining;
  const percent=reconstructed?(Number.isFinite(latest.fuelCapacity)&&latest.fuelCapacity>0?remaining/latest.fuelCapacity*100:null):latest.fuelPercent;
  const meter=$('latest-fuel-meter');
@@ -1974,9 +1993,12 @@ function renderLatestFuel(){
  const messages=[reconstructed?'Beregnet gennem '+c.through+' '+(c.through===1?'sejlads':'sejladser'):'',!latest.arrive?'Turen er ikke afsluttet.':'',stale?(missingFuelReason(c.blocked??lastSaved??{})||'Nyere registrering uden beregnelig restmængde.') :'',tankWarning?'Kontrollér tids- eller motortællerkonflikt.':''].filter(Boolean);
  context.textContent=messages.join(' · ');context.hidden=!messages.length;
  const alert=$('latest-fuel-warning');alert.hidden=!(stale||tankWarning);alert.textContent=stale?' · Ikke opdateret':tankWarning?' · Kontrollér':'';
+ const fuelStatus=stale?'Tankbeholdning: det seneste beregnede skøn er ikke opdateret.':tankWarning?'Tankbeholdning: kontrollér tids- eller motortællerkonflikt.':!Number.isFinite(percent)||!Number.isFinite(hours)?'Tankbeholdning: procent eller resterende motortid er ukendt.':'';
+ const fuelStatusEn=stale?'Fuel level: the latest estimate is not up to date.':tankWarning?'Fuel level: check for a time or engine-hour conflict.':!Number.isFinite(percent)||!Number.isFinite(hours)?'Fuel level: percentage or remaining engine time is unknown.':'';
+ GraceUX.setStatusText($('latest-fuel-live'),fuelStatus,fuelStatusEn);
  $('latest-fuel').title=$('latest-fuel-date').textContent+' · '+$('latest-fuel-kind').textContent+(messages.length?' · '+messages.join(' · '):'');
 }
-function renderAll(){applyKpiSettings();refreshYears();renderLog();if($('trip-dialog').open||$('quick-wind-dialog').open||$('cockpit-entry-dialog').open&&cockpitEntryMode==='point')renderRecents();if(view==='sailing'){if(activeQuickTrip())renderCockpit();else navigate('log');}if(view==='safety')renderSafetyCrew();if(view==='analysis')renderWeatherAnalysis();if(view==='stats')renderStats();if(view==='notes')renderNotes();renderRoster();renderData();renderLatestFuel();if(storageOk){$('save-status').hidden=true;$('save-status').textContent='';}}
+function renderAll(){applyKpiSettings();refreshYears();renderLog();if($('trip-dialog').open||$('quick-wind-dialog').open||$('cockpit-entry-dialog').open&&cockpitEntryMode==='point')renderRecents();if(view==='sailing'){if(activeQuickTrip())renderCockpit();else navigate('log');}if(view==='safety')renderSafetyCrew();if(view==='analysis')renderWeatherAnalysis();if(view==='stats')renderStats();if(view==='notes')renderNotes();renderRoster();renderData();renderLatestFuel();if(storageOk&&!storageWrites){$('save-status').hidden=true;$('save-status').textContent='';if(storageNotice){storageNotice='';lastStorageNotice='';GraceUX.clearStatusChannel('storage');}}}
 const sidebarToggle=$('sidebar-toggle'),sidebarMobile=window.matchMedia('(max-width:760px)');
 const appShell=$('app-shell'),sidebarPreviewInput=$('sidebar-preview-seconds');
 const sidebarPreviewKey='grace-companion-sidebar-preview-seconds',sidebarTransitionMs=650;
@@ -4109,7 +4131,16 @@ function formSnapshot(){
  raw.dmiAuto=[dmiEl(dmiStates.dep,'auto').checked,dmiEl(dmiStates.arr,'auto').checked];
  return JSON.stringify(raw);
 }
-function setError(text){const e=$('form-error');e.textContent=text;e.hidden=!text;if(text){e.scrollIntoView({block:'nearest',behavior:'auto'});e.focus({preventScroll:true});}}
+let formErrorField=null;
+function setError(text,{focus=true,field=null}={}){
+ const e=$('form-error');
+ if(formErrorField){const ids=(formErrorField.getAttribute('aria-describedby')||'').split(/\s+/).filter(x=>x&&x!==e.id);if(ids.length)formErrorField.setAttribute('aria-describedby',ids.join(' '));else formErrorField.removeAttribute('aria-describedby');formErrorField=null;}
+ e.textContent=text;e.hidden=!text;
+ if(text&&field){formErrorField=field;field.setAttribute('aria-describedby',[field.getAttribute('aria-describedby'),e.id].filter(Boolean).join(' '));}
+ GraceUX.setStatusText($('form-error-live'),text&&!focus?text:'');
+ if(text&&focus){e.scrollIntoView({block:'nearest',behavior:'auto'});e.focus({preventScroll:true});}
+}
+$('fuelCapacity').addEventListener('input',()=>{if(formErrorField===$('fuelCapacity'))setError('');});
 function formatHours(hours){
  if(hours===null||!Number.isFinite(hours))return '–';
  const minutes=Math.round(hours*60);
@@ -6251,7 +6282,7 @@ function markFullStart(){
  if(cap!==null&&cap>0){
    if(!fuelStartBeforeCheckpoint)fuelStartBeforeCheckpoint={carried:fuelStartCarried,value:formNumber('fuelStart')};
    $('fuel-start-full').checked=true;fuelStartCarried=false;setFuelStart(cap);updateFuelCarry();updateFuelCalc();
- }else{$('fuel-start-full').checked=false;setError('Indtast tankkapacitet først.');}
+ }else{$('fuel-start-full').checked=false;setError('Indtast tankkapacitet først.',{focus:false,field:$('fuelCapacity')});}
 }
 
 $('fuel-start-full').addEventListener('change',()=>{if($('fuel-start-full').checked)markFullStart();else{clearFullStart();updateFuelCalc();}});
@@ -6544,7 +6575,7 @@ function stage5FilterSpecs(){
   if(query&&visible)sec.open=true;else if(!query&&stage5SpecBeforeSearch!==null)sec.open=stage5SpecBeforeSearch.has(sec.dataset.specGroup);
  }
  if(!query)stage5SpecBeforeSearch=null;
- const result=$('spec-search-count');result.textContent=count+' oplysninger';result.dataset.en=count+' entries';
+ const result=$('spec-search-count');GraceUX.setStatusText(result,count+' oplysninger',count+' entries');
  const empty=$('spec-empty');empty.replaceChildren();
  if(query&&!count)empty.append(GraceUX.filterRecovery('Ingen tekniske oplysninger matcher søgningen.','No technical entries match your search.',()=>{$('spec-search').value='';stage5FilterSpecs();$('spec-search').focus();},{searchOnly:true}));
 }
@@ -8113,6 +8144,10 @@ function renderLocalStorageWarning(){
  else if(need.first)reasons.push(en?'No confirmed JSON copy.':'Ingen bekræftet JSON-kopi.');
  if(need.needZip)reasons.push(en?'Settings changed since confirmed ZIP copy.':'Indstillinger ændret siden bekræftet ZIP-kopi.');
  message.textContent=reasons.join(' ');
+ const backupLive=$('backup-scope-live');
+ const backupDa=[need.changes?need.changes+(need.changes===1?' ændring siden bekræftet JSON-kopi.':' ændringer siden bekræftet JSON-kopi.'):need.first?'Ingen bekræftet JSON-kopi.':'',need.needZip?'Indstillinger ændret siden bekræftet ZIP-kopi.':''].filter(Boolean).join(' ');
+ const backupEn=[need.changes?need.changes+(need.changes===1?' change since confirmed JSON copy.':' changes since confirmed JSON copy.'):need.first?'No confirmed JSON copy.':'',need.needZip?'Settings changed since confirmed ZIP copy.':''].filter(Boolean).join(' ');
+ GraceUX.setStatusText(backupLive,show&&storageOk?'Sikkerhedskopi bør opdateres. '+backupDa:'',show&&storageOk?'Backup needs updating. '+backupEn:'');
  const detail=$('stage6-storage-warning-details');
  if(!storageOk&&detail.dataset.storageFailed!=='true')detail.open=true;
  detail.dataset.storageFailed=String(!storageOk);
