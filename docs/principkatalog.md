@@ -480,7 +480,7 @@ Mindre scroll må ikke koste læsbarhed.
 
 **Relevans 3.9.108:** Relevant. Berørt af nye vindgrænser, vejrgraf, vejrtabel eller releasekontrol.
 
-**Manuel kontrol for 3.9.108:** Verificeret. Kildegennemgang: fleksible grid/flexkontroller, separat scroll for bred vejrtabel og 44 px mål for grafvalg. Chromium: valgt sted på tre skærmstørrelser, 48 grænselayouts og syv dialogstørrelser. Tekstforstørrelsestest tilføjet, kørsel afventer. Ingen fysisk telefon. [Evidens](https://github.com/frederiksen-b/grace-logbog/actions/runs/53205918811).
+**Manuel kontrol for 3.9.108:** Verificeret. Kildegennemgang: fleksible grid/flexkontroller, separat scroll for bred vejrtabel og 44 px mål for grafvalg. Chromium: valgt sted på tre skærmstørrelser, 48 grænselayouts, syv dialogstørrelser og 200 % tekst i den nye previewgraf bestået. Ingen fysisk telefon. [Evidens](https://github.com/frederiksen-b/grace-logbog/actions/runs/53207731063).
 
 **Produktejerens beslutning:** [2027-01-01](https://github.com/frederiksen-b/grace-logbog/issues/146#issuecomment-8286446329) Godkendt uden ændring ved områdevis gennemgang.
 
@@ -542,7 +542,7 @@ Brugere må kunne forstå status uden at se farven.
 
 **Relevans 3.9.108:** Relevant. Berørt af nye vindgrænser, vejrgraf, vejrtabel eller releasekontrol.
 
-**Manuel kontrol for 3.9.108:** Afventer. Kildegennemgang udført. Ny særskilt Chromium-test af tastatur, tilgængelighedstræ, returfokus, 200 % tekst og reflow samt farveuafhængige symboler er tilføjet. Resultat afventer. Fysisk iOS/NVDA/VoiceOver er ikke tilgængelig.
+**Manuel kontrol for 3.9.108:** Verificeret. Kilde-/semantikgennemgang af statusord og forskellige punktformer. Særskilt Chromium-test med achromatopsia bekræfter rombe for prognose, cirkel for måling, tekst for manglende grænse og navngivne grafnøgler. Tilgængelighedstræ kontrolleret. Ingen fysisk skærmlæser eller faktisk oplæsning. [Evidens](https://github.com/frederiksen-b/grace-logbog/actions/runs/53207731063).
 
 **Produktejerens beslutning:** [2027-01-01](https://github.com/frederiksen-b/grace-logbog/issues/146#issuecomment-8286446329) Godkendt uden ændring ved områdevis gennemgang.
 
@@ -573,7 +573,7 @@ Først indhold, derefter betjeningskontroller.
 
 **Relevans 3.9.108:** Relevant. Berørt af nye vindgrænser, vejrgraf, vejrtabel eller releasekontrol.
 
-**Manuel kontrol for 3.9.108:** Afventer. Kildegennemgang udført. Ny særskilt Chromium-test af tastatur, tilgængelighedstræ, returfokus, 200 % tekst og reflow samt farveuafhængige symboler er tilføjet. Resultat afventer. Fysisk iOS/NVDA/VoiceOver er ikke tilgængelig.
+**Manuel kontrol for 3.9.108:** Verificeret. Manuel kilde- og semantikgennemgang af kildevinduet, native modal og fælles læsevinduesfokus. Særskilt Chromium-test bruger Enter, kontrollerer fokus på overskriften, navngivet dialog i tilgængelighedstræ samt returfokus til målingens grafnøgle. Fysisk iOS/NVDA/VoiceOver og faktisk oplæsning er ikke afprøvet. [Evidens](https://github.com/frederiksen-b/grace-logbog/actions/runs/53207731063).
 
 **Produktejerens beslutning:** [2027-01-01](https://github.com/frederiksen-b/grace-logbog/issues/146#issuecomment-8286446329) Godkendt uden ændring ved områdevis gennemgang.
 
@@ -631,7 +631,7 @@ Større tekst og zoom kan afsløre fejl, som viewporttest alene ikke finder.
 
 **Relevans 3.9.108:** Relevant. Berørt af nye vindgrænser, vejrgraf, vejrtabel eller releasekontrol.
 
-**Manuel kontrol for 3.9.108:** Afventer. Kildegennemgang udført. Ny særskilt Chromium-test af tastatur, tilgængelighedstræ, returfokus, 200 % tekst og reflow samt farveuafhængige symboler er tilføjet. Resultat afventer. Fysisk iOS/NVDA/VoiceOver er ikke tilgængelig.
+**Manuel kontrol for 3.9.108:** Verificeret. Gennemgået grafens fleksible layout og selvstændige tabelscroll. Chromium-test bestået med 200 % rodfont (30 px) i preview ved 844 CSS-pixel og tilsvarende desktop-reflow ved 640 CSS-pixel med deviceScaleFactor 2. Kontrollerede grafens bredde, native valg, minimumsbetjeningsmål og at dialogen ikke flyder ud. Dette er simuleret tekststørrelse/reflow, ikke fysisk iOS-zoom eller manuel browserzoom. Den tværgående kontrol af øvrige visninger fortsætter separat. [Evidens](https://github.com/frederiksen-b/grace-logbog/actions/runs/53207731063).
 
 **Produktejerens beslutning:** [2027-01-01](https://github.com/frederiksen-b/grace-logbog/issues/146#issuecomment-8286446329) Godkendt uden ændring ved områdevis gennemgang.
 

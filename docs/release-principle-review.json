@@ -244,8 +244,8 @@
       },
       "manualReview": {
         "state": "verified",
-        "note": "Kildegennemgang: fleksible grid/flexkontroller, separat scroll for bred vejrtabel og 44 px mål for grafvalg. Chromium: valgt sted på tre skærmstørrelser, 48 grænselayouts og syv dialogstørrelser. Tekstforstørrelsestest tilføjet, kørsel afventer. Ingen fysisk telefon.",
-        "evidenceUrl": "https://github.com/frederiksen-b/grace-logbog/actions/runs/53205918811"
+        "note": "Kildegennemgang: fleksible grid/flexkontroller, separat scroll for bred vejrtabel og 44 px mål for grafvalg. Chromium: valgt sted på tre skærmstørrelser, 48 grænselayouts, syv dialogstørrelser og 200 % tekst i den nye previewgraf bestået. Ingen fysisk telefon.",
+        "evidenceUrl": "https://github.com/frederiksen-b/grace-logbog/actions/runs/53207731063"
       }
     },
     {
@@ -279,8 +279,9 @@
         "limitation": "Navngivne PASS-markører i den verificerede main-kontrol af 3.9.107; ikke bevis for kandidatens ændringer eller fysisk enhedstest."
       },
       "manualReview": {
-        "state": "pending",
-        "note": "Kildegennemgang udført. Ny særskilt Chromium-test af tastatur, tilgængelighedstræ, returfokus, 200 % tekst og reflow samt farveuafhængige symboler er tilføjet. Resultat afventer. Fysisk iOS/NVDA/VoiceOver er ikke tilgængelig."
+        "state": "verified",
+        "note": "Kilde-/semantikgennemgang af statusord og forskellige punktformer. Særskilt Chromium-test med achromatopsia bekræfter rombe for prognose, cirkel for måling, tekst for manglende grænse og navngivne grafnøgler. Tilgængelighedstræ kontrolleret. Ingen fysisk skærmlæser eller faktisk oplæsning.",
+        "evidenceUrl": "https://github.com/frederiksen-b/grace-logbog/actions/runs/53207731063"
       }
     },
     {
@@ -296,8 +297,9 @@
         "limitation": "Navngivne PASS-markører i den verificerede main-kontrol af 3.9.107; ikke bevis for kandidatens ændringer eller fysisk enhedstest."
       },
       "manualReview": {
-        "state": "pending",
-        "note": "Kildegennemgang udført. Ny særskilt Chromium-test af tastatur, tilgængelighedstræ, returfokus, 200 % tekst og reflow samt farveuafhængige symboler er tilføjet. Resultat afventer. Fysisk iOS/NVDA/VoiceOver er ikke tilgængelig."
+        "state": "verified",
+        "note": "Manuel kilde- og semantikgennemgang af kildevinduet, native modal og fælles læsevinduesfokus. Særskilt Chromium-test bruger Enter, kontrollerer fokus på overskriften, navngivet dialog i tilgængelighedstræ samt returfokus til målingens grafnøgle. Fysisk iOS/NVDA/VoiceOver og faktisk oplæsning er ikke afprøvet.",
+        "evidenceUrl": "https://github.com/frederiksen-b/grace-logbog/actions/runs/53207731063"
       }
     },
     {
@@ -328,8 +330,9 @@
         "limitation": "Ingen særskilt automatisk markør i den verificerede main-kontrol af 3.9.107."
       },
       "manualReview": {
-        "state": "pending",
-        "note": "Kildegennemgang udført. Ny særskilt Chromium-test af tastatur, tilgængelighedstræ, returfokus, 200 % tekst og reflow samt farveuafhængige symboler er tilføjet. Resultat afventer. Fysisk iOS/NVDA/VoiceOver er ikke tilgængelig."
+        "state": "verified",
+        "note": "Gennemgået grafens fleksible layout og selvstændige tabelscroll. Chromium-test bestået med 200 % rodfont (30 px) i preview ved 844 CSS-pixel og tilsvarende desktop-reflow ved 640 CSS-pixel med deviceScaleFactor 2. Kontrollerede grafens bredde, native valg, minimumsbetjeningsmål og at dialogen ikke flyder ud. Dette er simuleret tekststørrelse/reflow, ikke fysisk iOS-zoom eller manuel browserzoom. Den tværgående kontrol af øvrige visninger fortsætter separat.",
+        "evidenceUrl": "https://github.com/frederiksen-b/grace-logbog/actions/runs/53207731063"
       }
     },
     {
