@@ -251,9 +251,32 @@ const eventually=async (fn,msg,timeout=20000)=>{
   assert.equal(cards.count,48);assert.equal(cards.card,'grid');assert.ok(cards.fit&&cards.hit&&cards.detail&&cards.scroll,JSON.stringify(cards));assert.ok(cards.labels.includes('Tid undervejs'));assert.match(cards.time,/2 t/);
   await eventually(()=>evaluate(`!document.querySelector('#detail-dialog').open&&!document.querySelector('#view-log').hidden`),'Logbook detail must close before filtering');
   await evaluate("document.querySelector('#add-btn').click()");
-  assert.ok(await evaluate(`(()=>{const d=document.querySelector('#trip-dialog');return d.open&&document.activeElement.id==='form-title'&&d.querySelector('.modal-body').scrollTop===0&&d.scrollTop===0})()`),'Retrospective voyage initially opens at the top without focusing an editable field');
+  assert.ok(await evaluate(`(()=>{const d=document.querySelector('#trip-dialog');return d.open&&document.activeElement.id==='form-title'&&d.querySelector('.modal-body').scrollTop===0&&d.scrollTop===0&&document.querySelector('#trip-fetched-weather-section').getBoundingClientRect().width>0})()`),'Retrospective voyage initially opens at the top without focusing an editable field');
   await evaluate("document.querySelector('#cancel-form').click()");
   await eventually(()=>evaluate("!document.querySelector('#trip-dialog').open"),'Retrospective voyage dialog closes');
+
+  // External data must never be shown as editable voyage fields.
+  await evaluate(`document.querySelector('#trip-rows>tr [data-action=view]').click();document.querySelector('#edit-detail').click()`);
+  await eventually(()=>evaluate(`document.querySelector('#trip-dialog').open&&document.querySelector('#trip-form').dataset.foldSections==='true'`),'Existing voyage editor did not open');
+  const weatherEditor=await evaluate(`(()=>{const q=s=>document.querySelector(s),own=q('#trip-weather-section'),fetched=q('#trip-fetched-weather-section'),head=s=>s.querySelector('.trip-fold-heading'),shown=e=>e.getBoundingClientRect().width>0;
+    const initiallyClosed=[own,fetched].every(s=>head(s).getAttribute('aria-expanded')==='false');
+    head(own).click();const editOnly=own.contains(q('#edit-trip-measurements'))&&own.contains(q('.sea-choices'))&&shown(q('#edit-trip-measurements'))&&!own.contains(q('#dmi-result'))&&!own.contains(q('#wave-summary'))&&!shown(q('.dmi-grid'));
+    head(fetched).click();const readOnly= head(fetched).querySelector('.trip-edit-cue').textContent==='Vis'&&fetched.querySelector('.trip-fetched-data-note').textContent.includes('kun visning')&&['#dmi-result','#dmi-arr-result','#dmi-fetch','#dmi-arr-fetch','#history-fetch','#wave-fetch'].every(id=>fetched.contains(q(id)))&&!fetched.contains(q('#edit-trip-measurements'))&&shown(q('.dmi-grid'))&&[q('#dmi-value'),q('#dmi-arr-value'),q('#history-result')].every(e=>!e.querySelector('input,textarea,[contenteditable=true]'));
+    q('#dmi-settings').open=true;const sourceOnly=shown(q('#dmi-wind-station-map'))&&!shown(q('#dmi-dep-port'))&&!shown(q('#port-gps-dep'));q('#dmi-settings').open=false;
+    return {initiallyClosed,editOnly,readOnly,sourceOnly,separate:own.parentNode===fetched.parentNode&&Boolean(q('#trip-notes-section').compareDocumentPosition(fetched)&Node.DOCUMENT_POSITION_FOLLOWING)};
+  })()`);
+  assert.ok(Object.values(weatherEditor).every(Boolean),JSON.stringify(weatherEditor));
+  for(const width of [320,390,768,1440]){
+   await call('Emulation.setDeviceMetricsOverride',{width,height:844,deviceScaleFactor:1,mobile:width<800});
+   assert.ok(await evaluate(`(()=>['#trip-weather-section','#trip-fetched-weather-section'].every(id=>{const b=document.querySelector(id+' .trip-fold-heading'),r=b.getBoundingClientRect();return r.height>=44&&b.scrollWidth<=b.clientWidth+1&&r.right<=document.documentElement.clientWidth+1;}))()`),'Weather editor headings fit at '+width+'px');
+  }
+  await evaluate(`GracePreferences.apply({language:'en',display:'normal'},{save:false})`);
+  await eventually(()=>evaluate(`document.querySelector('#trip-fetched-weather-section .trip-fold-heading').textContent.includes('Retrieved weather data')&&document.querySelector('#trip-fetched-weather-section .trip-edit-cue').textContent==='View'`),'English retrieved weather disclosure');
+  await evaluate(`(()=>{GracePreferences.apply({language:'da',display:'normal'},{save:false});const before=window.confirm;try{window.confirm=()=>true;document.querySelector('#cancel-form').click();}finally{window.confirm=before;}})()`);
+  await eventually(()=>evaluate("!document.querySelector('#trip-dialog').open"),'Existing voyage editor closes without saving');
+  await call('Emulation.setDeviceMetricsOverride',{width:390,height:844,deviceScaleFactor:1,mobile:true});
+  console.log('PASS own observations and sea state separated from view-only retrieved weather and source retrieval controls, four screen sizes and English');
+
   await evaluate(`(()=>{const search=document.querySelector('#search');search.value='usædvanligt';search.dispatchEvent(new Event('input',{bubbles:true}));})()`);
   await eventually(()=>evaluate(`document.querySelectorAll('#trip-rows>tr').length===1`),'The long harbour name must match exactly one card');
   await evaluate(`(()=>{const search=document.querySelector('#search');search.value='';search.dispatchEvent(new Event('input',{bubbles:true}));})()`);

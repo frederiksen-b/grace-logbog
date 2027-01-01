@@ -393,6 +393,9 @@ Tilbage i tanken|Remaining in tank
 Tankfyldning|Tank level
 Dieselregnskab|Fuel ledger
 Vejr og søforhold|Weather and sea state
+Egne målinger og søforhold|Own observations and sea state
+Hentede vejrdata|Retrieved weather data
+Målinger og vejrdata|Observations and weather data
 Egne vindobservationer|Own wind observations
 Ikke angivet|Not specified
 Skiftende|Variable
@@ -406,6 +409,7 @@ Eget lufttryk ved afgang (hPa)|Own air pressure at departure (hPa)
 Eget lufttryk ved ankomst (hPa)|Own air pressure at arrival (hPa)
 Samme som afgang|Same as departure
 Havn og DMI-indstillinger|Port and DMI settings
+Kilde og opslag|Source and retrieval
 Automatisk|Automatic
 Hent automatisk|Retrieve automatically
 Havn ved afgang|Departure port
