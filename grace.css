@@ -3757,3 +3757,57 @@ dialog [data-reading-dialog-title][tabindex="-1"]:focus{outline:none}
  .shell>aside .mobile-navigation-bar>#sidebar-toggle:focus-visible{clip-path:none;z-index:12;right:0;top:100%;width:auto;height:auto;min-width:44px;min-height:44px;padding:8px}
  #view-analysis .analysis-controls #analysis-add-wind:not([hidden]){width:100%}
 }
+
+/* 3.9.99: compact logbook navigation and departure crew choices. */
+#view-log .log-trip-panel .log-trip-top{display:grid;grid-template-columns:minmax(0,1fr) 44px;align-items:start;gap:4px var(--space-2)}
+#view-log .log-list-actions{grid-column:2;grid-row:1;position:relative;width:44px}
+#view-log .log-list-actions>summary{margin:0}
+#view-log .log-list-actions>.secondary-actions-panel{position:static;width:min(17rem,calc(100vw - 64px));margin-inline-start:calc(44px - min(17rem,calc(100vw - 64px)));margin-block-start:calc(var(--space-1) + max(0px,var(--log-title-height,44px) - 44px))}
+#view-log .log-list-actions .log-wind-guide{padding-inline:var(--space-2)}
+#view-log .log-trip-top #save-status{grid-column:1/-1}
+#crew-expand{justify-self:start;min-height:44px;text-align:left}
+#forecast-source{margin:var(--space-2) 0}
+.forecast-foot{justify-content:flex-end}
+@media print{#view-log .log-list-actions{display:none!important}}
+/* Transpose both numeric axes on a standing phone; the same controls remain
+   in the DOM, preserving the selected year and the voyage drill-down. */
+.portrait-axis-title{display:none}
+@media(max-width:600px) and (orientation:portrait){
+ #start-wind-history .start-wind-distribution{overflow:visible}
+ #start-wind-history .start-wind-axis-title{justify-content:space-between}
+ #start-wind-history .portrait-axis-title{display:inline;order:-1}
+ #start-wind-history .start-wind-axis-grid{min-width:0!important;margin-right:0;grid-template-columns:1.55em minmax(0,1fr) 23px;grid-template-rows:calc(var(--wind-bins)*89px) 25px auto;column-gap:4px}
+ #start-wind-history .start-wind-plot{grid-row:1;grid-column:2;grid-template-columns:minmax(0,1fr);grid-template-rows:repeat(var(--wind-bins),minmax(0,1fr));gap:0;align-items:stretch;border-bottom:1px solid var(--line);border-left:1px solid var(--line)}
+ #start-wind-history .start-wind-bin-group{height:100%;display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:repeat(2,minmax(0,1fr));gap:0;border-top:1px solid var(--line);align-items:stretch}
+ #start-wind-history .start-wind-bin{height:100%!important;width:100%;min-height:0;background:transparent!important;border-radius:0;text-align:left;position:relative}
+ #start-wind-history .start-wind-plot button.start-wind-bin{height:100%!important;min-height:43.5px;min-width:0;pointer-events:auto!important}
+ #start-wind-history .start-wind-plot button.start-wind-bin::before{content:'';position:absolute;inset:4px auto 4px 0;width:var(--wind-bar-height);height:auto;background:var(--start-wind-measured);border-radius:0 6px 6px 0;pointer-events:none}
+ #start-wind-history .start-wind-bin.historical-forecast::before{background:var(--start-wind-forecast)}
+ #start-wind-history .start-wind-plot button.start-wind-bin .start-wind-bin-value,#start-wind-history .start-wind-plot button.short-bin .start-wind-bin-value{position:absolute;inset:4px auto 4px 0;height:auto;width:var(--wind-bar-height);min-width:0;display:flex;flex-direction:row;align-items:center;justify-content:center;gap:4px;overflow:hidden;padding:0 3px;color:var(--start-wind-number);font-size:.72rem}
+ #start-wind-history .start-wind-plot button.start-wind-bin.horizontal-label-outside .start-wind-bin-value{left:var(--wind-bar-height);width:calc(100% - var(--wind-bar-height));color:var(--ink);justify-content:flex-start;padding-inline:5px}
+ #start-wind-history .horizontal-label-range .start-wind-bin-value>span{display:none}
+ #start-wind-history .horizontal-label-range .start-wind-bin-value::after{content:attr(data-range);white-space:nowrap}
+ #start-wind-history .start-wind-y-axis{grid-row:2;grid-column:2}
+ #start-wind-history .start-wind-y-axis span{bottom:auto!important;top:5px;right:auto;left:var(--axis-pos);transform:translateX(-50%)}
+ #start-wind-history .start-wind-gridline{bottom:0!important;left:var(--axis-pos);right:auto;top:0;border-top:0;border-left:1px solid var(--line)}
+ #start-wind-history .start-wind-scale{grid-row:1;grid-column:1}
+ #start-wind-history .start-wind-scale span{visibility:visible;left:auto!important;right:3px;top:var(--axis-pos);transform:translateY(-50%)}
+ #start-wind-history .start-wind-scale span::before{display:none}
+ #start-wind-history .start-wind-marker-band{grid-row:1;grid-column:3;height:100%;margin:0;border-block:0;border-inline:1px solid var(--line)}
+ #start-wind-history .start-wind-x-marker{top:var(--axis-pos);left:0!important;width:100%;height:0;border-left:0;border-top:4px solid var(--start-wind-measured);transform:translateY(-50%)}
+ #start-wind-history .start-wind-x-marker.forecast{border-top:4px dashed var(--start-wind-forecast)}
+ #start-wind-history .start-wind-x-title{grid-row:3;grid-column:2/-1}
+}
+
+/* Common category icons: decorative, independent of status and fully offline. */
+[data-weather-icon="wind"]{--weather-symbol:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%221.8%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M2%208h13a3%203%200%201%200-3-3M2%2012h17a2.5%202.5%200%201%201-2.5%202.5M2%2016h8a2%202%200%201%201-2%202%22%2F%3E%3C%2Fsvg%3E")}
+[data-weather-icon="gust"]{--weather-symbol:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%221.8%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M2%207h15l-4-3M17%207l-4%203M5%2012h16l-4-3M21%2012l-4%203M2%2017h12l-3-3M14%2017l-3%203%22%2F%3E%3C%2Fsvg%3E")}
+[data-weather-icon="visibility"]{--weather-symbol:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%221.8%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M2%2012s4-6%2010-6%2010%206%2010%206-4%206-10%206-10-6-10-6Z%22%2F%3E%3Ccircle%20cx%3D%2212%22%20cy%3D%2212%22%20r%3D%222.8%22%2F%3E%3C%2Fsvg%3E")}
+[data-weather-icon="thunder"]{--weather-symbol:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%221.8%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M7%2016H6a4%204%200%200%201-.2-8A6%206%200%200%201%2017%207a4%204%200%200%201%201%208h-1M12%2012l-3%206h4l-2%204%206-7h-5l2-3%22%2F%3E%3C%2Fsvg%3E")}
+[data-weather-icon="lightning"]{--weather-symbol:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%221.8%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22m13%202-8%2012h7l-1%208L20%209h-7l2-7Z%22%2F%3E%3C%2Fsvg%3E")}
+[data-weather-icon="pressure"]{--weather-symbol:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%221.8%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M4%2019a10%2010%200%201%201%2016%200M12%2012l5-5M12%203v2M4%2010l2%201M20%2010l-2%201%22%2F%3E%3Ccircle%20cx%3D%2212%22%20cy%3D%2212%22%20r%3D%221.5%22%2F%3E%3C%2Fsvg%3E")}
+[data-weather-icon="rain"]{--weather-symbol:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%221.8%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M7%2014H6a4%204%200%200%201-.2-8A6%206%200%200%201%2017%205a4%204%200%200%201%201%208H9M9%2017l-2%204M14%2017l-2%204M19%2017l-2%204%22%2F%3E%3C%2Fsvg%3E")}
+[data-weather-icon="temperature"]{--weather-symbol:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%221.8%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M9%2014V5a3%203%200%200%201%206%200v9a5%205%200%201%201-6%200Zm3-5v7%22%2F%3E%3Ccircle%20cx%3D%2212%22%20cy%3D%2218%22%20r%3D%221.5%22%2F%3E%3C%2Fsvg%3E")}
+[data-weather-icon="wave"]{--weather-symbol:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%221.8%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M2%207c3%200%203-3%205-3s3%203%205%203%203-3%205-3%203%203%205%203M2%2012c3%200%203-3%205-3s3%203%205%203%203-3%205-3%203%203%205%203M2%2017c3%200%203-3%205-3s3%203%205%203%203-3%205-3%203%203%205%203%22%2F%3E%3C%2Fsvg%3E")}
+[data-weather-icon="waterLevel"]{--weather-symbol:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%221.8%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M6%204v15m-3-12%203-3%203%203m-6%209%203%203%203-3M12%209c2-3%204%203%206%200s3%200%204%200M12%2015c2-3%204%203%206%200s3%200%204%200%22%2F%3E%3C%2Fsvg%3E")}
+[data-weather-icon]::before{content:"";display:inline-block;width:1em;height:1em;margin-inline-end:.32em;vertical-align:-.13em;background:currentColor;mask:var(--weather-symbol) center/contain no-repeat;-webkit-mask:var(--weather-symbol) center/contain no-repeat;flex:none}
