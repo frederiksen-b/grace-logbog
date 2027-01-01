@@ -336,7 +336,7 @@
   return ['',''];
  }
  function alarmChange(events,checks,clock,format,rows){
-  const names={measured:['Målt middelvind','Observed mean wind'],forecast:['Forventet middelvind','Forecast mean wind'],departure:['Middelvind ved afgang','Departure mean wind forecast'],visibility:['Sigtbarhed','Visibility'],thunder:['Torden','Thunderstorms'],pressureMeasured:['Målt trykfald','Observed pressure drop'],pressureForecast:['Forventet trykfald','Forecast pressure drop']};
+  const names={measuredGust:['Målt vindstød','Observed gust'],forecastGust:['Forventet vindstød','Forecast gust'],departureGust:['Vindstød ved afgang','Departure gust forecast'],measured:['Målt middelvind','Observed mean wind'],forecast:['Forventet middelvind','Forecast mean wind'],departure:['Middelvind ved afgang','Departure mean wind forecast'],visibility:['Sigtbarhed','Visibility'],thunder:['Torden','Thunderstorms'],pressureMeasured:['Målt trykfald','Observed pressure drop'],pressureForecast:['Forventet trykfald','Forecast pressure drop']};
   const states={new:['over grænsen','above limit'],worse:['forværret','worsened'],reconfirmed:['fortsat over grænsen','still above limit'],resolved:['nu inden for grænsen','now within limit'],available:['data igen · inden for grænsen','data restored · within limit'],unavailable:['data mangler · ikke afklaret','data missing · not cleared'],expired:['prognosen er udløbet','forecast expired']};
   const priority=['new','worse','reconfirmed','unavailable','resolved','available','expired'];
   const sorted=[...events].sort((a,b)=>priority.indexOf(a.event)-priority.indexOf(b.event));
