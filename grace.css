@@ -3429,7 +3429,8 @@ main summary,dialog summary{align-content:center}
 /* The hull reference is in a dedicated rail, never on a bar or data line. */
 #annual-speed{--speed-label-rail:clamp(114px,13vw,165px);--avg-speed-color:#386b42}
 :root[data-display=night] #annual-speed{--avg-speed-color:#a7d6aa}
-.annual-speed-plot{padding-right:var(--speed-label-rail);min-width:min(580px,calc(100vw - 40px));box-sizing:border-box}
+.annual-speed-plot{padding-right:var(--speed-label-rail);min-width:calc(var(--period-count,12) * var(--speed-period-min,32px) + var(--speed-label-rail));box-sizing:border-box}
+#annual-speed-bars{gap:0}
 #annual-speed-reference{right:0;border-color:var(--kpi-hullSpeed)}
 #annual-speed-hull-label{position:absolute;right:0;width:calc(var(--speed-label-rail) - 5px);top:0;transform:translateY(-100%);padding:0 4px 2px;text-align:right;font-size:.72rem;font-weight:600;color:var(--kpi-hullSpeed);line-height:1.2;overflow-wrap:normal}
 #annual-speed-wind-line,#annual-speed-average-line{right:var(--speed-label-rail)}
