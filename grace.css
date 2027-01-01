@@ -3689,10 +3689,7 @@ dialog [data-reading-dialog-title][tabindex="-1"]:focus{outline:none}
  .section-banner::before{background:linear-gradient(90deg,rgba(8,33,45,.92),rgba(8,33,45,.78) 65%,rgba(8,33,45,.28) 100%)}
  @media(max-width:540px){.section-banner::before{background:rgba(8,33,45,.78)}}
 }
-.graph-series-controls .analysis-line-key.gust-stem{box-sizing:border-box;width:3px;height:20px;flex:0 0 3px;border-top:0;border-left:3px solid currentColor;margin-inline:8px}
-.graph-series-controls .analysis-line-key.gust-stem.forecast{border-left-style:dashed}
-@media(max-width:540px){.graph-series-controls .graph-curve-key .analysis-line-key.gust-stem{margin-top:0}}
-.wind-style-key .wind-source-key{white-space:nowrap;max-width:100%;overflow-wrap:normal}
+.wind-style-key .wind-source-key{white-space:normal;max-width:100%;overflow-wrap:break-word}
 .wind-style-key .wind-source-endpoint{white-space:normal}
 .wind-comparison-key[hidden],.wind-comparison-key [hidden],.wind-style-key[hidden],.wind-style-key [hidden]{display:none!important}
 
@@ -3811,3 +3808,11 @@ dialog [data-reading-dialog-title][tabindex="-1"]:focus{outline:none}
 [data-weather-icon="wave"]{--weather-symbol:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%221.8%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M2%207c3%200%203-3%205-3s3%203%205%203%203-3%205-3%203%203%205%203M2%2012c3%200%203-3%205-3s3%203%205%203%203-3%205-3%203%203%205%203M2%2017c3%200%203-3%205-3s3%203%205%203%203-3%205-3%203%203%205%203%22%2F%3E%3C%2Fsvg%3E")}
 [data-weather-icon="waterLevel"]{--weather-symbol:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%221.8%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M6%204v15m-3-12%203-3%203%203m-6%209%203%203%203-3M12%209c2-3%204%203%206%200s3%200%204%200M12%2015c2-3%204%203%206%200s3%200%204%200%22%2F%3E%3C%2Fsvg%3E")}
 [data-weather-icon]::before{content:"";display:inline-block;width:1em;height:1em;margin-inline-end:.32em;vertical-align:-.13em;background:currentColor;mask:var(--weather-symbol) center/contain no-repeat;-webkit-mask:var(--weather-symbol) center/contain no-repeat;flex:none}
+
+/* Shared comparison signatures: the same SVG in the chooser and the visible legend. */
+.wind-series-symbol{display:block;width:30px;height:24px;flex:0 0 30px}
+.wind-series-legend{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:4px 16px;min-width:0}
+.wind-legend-series,.own-wind-controls .graph-curve-key{display:flex;align-items:center;gap:6px;min-width:0;line-height:1.4}
+.wind-legend-series>span,.own-wind-controls .graph-curve-key>span{min-width:0;overflow-wrap:break-word}
+.wind-comparison-key .wind-series-legend[hidden]{display:none}
+.wind-style-key{line-height:1.45}
