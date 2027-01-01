@@ -103,31 +103,16 @@ if(process.argv.includes('--clock')){
  assert.equal(ux.forecastFreshness({...forecast,capturedAt:now-660000},null,now,()=>0).current,false);
  assert.equal(ux.forecastFreshness({...forecast,rows:[{at:now-1}]},null,now,()=>0).expired,true);
  assert.equal(ux.forecastFreshness(null,null,now,()=>0).age,null);
- const compare=(lower,similar,higher,coverage=8)=>({peak:6,total:lower+similar+higher,lower,similar,higher,coverage});
- for(const counts of [[0,0,3],[3,0,0],[2,0,1],[0,3,0],[1,1,1],[9,1,3]]){
-  const c=compare(...counts);
-  assert.deepEqual(ux.historicWindDistribution(c),counts);
- }
- assert.match(ux.historicWindMessage(compare(1,0,0),2027,2027)[0],/Begrænset/);
- assert.deepEqual(ux.historicWindDistribution(compare(1,0,0)),[1,0,0]);
- assert.match(ux.historicWindMessage(compare(0,0,0),2027,2027)[0],/Ingen sammenlignelige.*2027/);
- assert.equal(ux.historicWindDistribution(compare(0,0,0)),null);
- assert.match(ux.historicWindMessage(compare(3,0,0,7))[0],/Ufuldstændig/);
- assert.equal(ux.historicWindDistribution(compare(3,0,0,7)),null);
- assert.equal(ux.historicWindDistribution({...compare(2,1,0),peak:null}),null);
- assert.equal(ux.historicWindDistribution({...compare(2,1,0),total:4}),null);
- assert.equal(ux.historicWindDistribution({...compare(2,1,0),lower:-1}),null);
- const level=(peak,values,coverage=8)=>({peak,total:values.length,coverage,history:values.map(value=>({value}))});
- assert.deepEqual(ux.historicWindLevel(level(7.8,[8.6,1.6,5.4])),{median:5.4,difference:2.4,percent:44,direction:'above'});
- assert.match(ux.historicWindMessage(level(7.8,[8.6,1.6,5.4]),2026,2027)[0],/Over.*2026/);
- assert.deepEqual(ux.historicWindLevel(level(4,[8.6,1.6,5.4])),{median:5.4,difference:-1.4,percent:26,direction:'below'});
- assert.match(ux.historicWindMessage(level(4,[8.6,1.6,5.4]),2027,2027)[0],/Under årets/);
- assert.equal(ux.historicWindLevel(level(5.5,[1,5.4,5.6,9])).direction,'same');
- assert.equal(ux.historicWindLevel(level(5.5,[1,5.4,5.5,9])).median,5.5);
- assert.equal(ux.historicWindLevel(level(2,[0,0,0])).percent,null);
- assert.equal(ux.historicWindLevel(level(4,[1,2],8)),null);
- assert.equal(ux.historicWindLevel(level(4,[1,2,3],7)),null);
- assert.equal(ux.historicWindLevel(level(null,[1,2,3])),null);
+ const compare=(value,limit,status)=>ux.windLimitComparison({value,limit,status});
+ assert.deepEqual(compare(6.7,7,'clear'),{direction:'below',difference:0.3});
+ assert.deepEqual(compare(7.8,7,'exceeded'),{direction:'above',difference:0.8});
+ assert.deepEqual(compare(7,7,'clear'),{direction:'same',difference:0});
+ assert.deepEqual(compare(7.01,7,'exceeded'),{direction:'above',difference:0});
+ assert.deepEqual(compare(6.7,7,'unknown'),{direction:'incomplete',difference:null});
+ assert.deepEqual(compare(null,7,'unknown'),{direction:'missing',difference:null});
+ assert.deepEqual(compare(6.1,8.6,'clear'),{direction:'below',difference:2.5});
+ assert.deepEqual(compare(0,0,'clear'),{direction:'same',difference:0});
+ assert.deepEqual(ux.windLimitComparison(null),{direction:'missing',difference:null});
  assert.equal(ux.historicWindYear(2027,{2027:0,2026:13,2025:22}),2026);
  assert.equal(ux.historicWindYear(2027,{2027:2,2026:13}),2026);
  assert.equal(ux.historicWindYear(2027,{2027:3,2026:13}),2027);
@@ -135,7 +120,7 @@ if(process.argv.includes('--clock')){
  assert.equal(ux.historicWindYear(2027,{2027:1,2026:2}),2027);
  assert.equal(ux.historicWindYear(2027,{2027:0,2026:1}),2026);
  assert.equal(ux.historicWindYear(2027,{2027:0,2028:99}),2027);
- console.log('PASS median forecast comparison above, below, equal, limited coverage, zero baseline and year rollover');
+ console.log('PASS personal wind-limit comparison above, below, equal, limited coverage, missing data and historical chart year rollover');
 
  assert.deepEqual(ux.elapsedLabel(2.25),['Startede for 2 t 15 min siden','Started 2 h 15 min ago']);
  assert.deepEqual(ux.refreshLabel(now-120000,now,false),['Opdateret for 2 min siden','Updated 2 min ago']);

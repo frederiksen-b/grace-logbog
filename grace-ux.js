@@ -129,30 +129,13 @@
   const years=Object.keys(yearCounts).map(Number).filter(y=>Number.isInteger(y)&&y<=currentYear).sort((a,b)=>b-a);
   return years.find(y=>yearCounts[y]>=minWindReferenceVoyages)??(yearCounts[currentYear]>0?currentYear:years.find(y=>yearCounts[y]>0))??currentYear;
  }
- function historicWindLevel(c){
-  if(!c||!Number.isFinite(c.peak)||c.coverage!==8||c.total<minWindReferenceVoyages)return null;
-  const values=(c.history??[]).map(h=>h.value).filter(v=>Number.isFinite(v)&&v>=0).sort((a,b)=>a-b);
-  if(values.length!==c.total)return null;
-  // Compare at the displayed precision so the headline cannot contradict the displayed values.
-  const middle=Math.floor(values.length/2);
-  const median=Math.round((values.length%2?values[middle]:(values[middle-1]+values[middle])/2)*10)/10;
-  const peak=Math.round(c.peak*10)/10,difference=Math.round((peak-median)*10)/10;
-  return {median,difference,percent:median>0?Math.round(Math.abs(difference)/median*100):null,direction:difference>0?'above':difference<0?'below':'same'};
- }
- function historicWindMessage(c,year,currentYear){
-  if(!c||!Number.isFinite(c.peak))return ['Ingen vejrudsigt at sammenligne med.','No forecast available for comparison.'];
-  if(c.coverage!==8)return ['Ufuldstændig vejrudsigt – sammenligningen er usikker.','Incomplete forecast – comparison is uncertain.'];
-  const {total}=c,level=historicWindLevel(c);
-  if(!total)return ['Ingen sammenlignelige vindmålinger i '+year+'.','No comparable wind observations in '+year+'.'];
-  if(!level)return ['Begrænset sammenligningsgrundlag · '+year,'Limited basis for comparison · '+year];
-  const reference=year===currentYear?'årets normale vindniveau':'det normale vindniveau i '+year,referenceEn=year===currentYear?'this year’s typical wind level':'the typical wind level in '+year;
-  return level.direction==='above'?['↑ Over '+reference,'↑ Above '+referenceEn]:level.direction==='below'?['↓ Under '+reference,'↓ Below '+referenceEn]:['På niveau med '+reference,'In line with '+referenceEn];
- }
- function historicWindDistribution(c){
-  if(!c||!Number.isFinite(c.peak)||c.coverage!==8||!Number.isInteger(c.total)||c.total<=0)return null;
-  const counts=[c.lower,c.similar,c.higher];
-  if(!counts.every(n=>Number.isInteger(n)&&n>=0)||counts.reduce((sum,n)=>sum+n,0)!==c.total)return null;
-  return counts;
+ // The departure verdict uses the same forecast check as the alarm panel.
+ function windLimitComparison(check){
+  if(!check||!Number.isFinite(check.value)||!Number.isFinite(check.limit))return {direction:'missing',difference:null};
+  const delta=check.value-check.limit,difference=Math.round(Math.abs(delta)*10)/10;
+  if(check.status==='exceeded')return {direction:'above',difference};
+  if(check.status!=='clear')return {direction:'incomplete',difference:null};
+  return {direction:delta<0?'below':'same',difference};
  }
  function elapsedLabel(hours){
   if(!Number.isFinite(hours))return ['Starttidspunkt ukendt','Start time unknown'];
@@ -289,7 +272,7 @@
   for(const root of document.querySelectorAll(roots))observer.observe(root,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:['hidden']});
   queue();
  }
- root.GraceUX={historicWindYear,historicWindLevel,historicWindMessage,historicWindDistribution,forecastFreshness,updateForecast,drawLabels,briefWeather,refreshLabel,elapsedLabel,setText,prepareHelp,alarmChange,renderAlarmChange,attachChartPreview,filterRecovery};
+ root.GraceUX={historicWindYear,windLimitComparison,forecastFreshness,updateForecast,drawLabels,briefWeather,refreshLabel,elapsedLabel,setText,prepareHelp,alarmChange,renderAlarmChange,attachChartPreview,filterRecovery};
  if(typeof document!=='undefined'){setup();setupWindTextHighlights();}
  if(typeof module!=='undefined')module.exports=root.GraceUX;
 })(globalThis);
