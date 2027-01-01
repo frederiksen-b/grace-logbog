@@ -2,6 +2,27 @@
 // Domain-specific view functions; all shared app state is provided explicitly by the private app coordinator.
 (function(root){
  function create(deps){
+// Scroll only the plot, once per data context. Hidden charts wait until
+// their scroll area has a real width; later redraws preserve the user's scroll.
+const periodScrolls=new WeakMap();
+function showFirstDataPeriod(bars,index,key){
+ const scroll=bars.closest('.annual-forecast-chart-scroll');if(!scroll)return;
+ const signature=key+':'+index,old=periodScrolls.get(scroll);
+ if(old?.signature===signature)return;
+ old?.observer?.disconnect();
+ const state={signature,observer:null,applied:false};periodScrolls.set(scroll,state);
+ if(index<0){scroll.scrollLeft=0;return;}
+ const position=()=>{
+  if(periodScrolls.get(scroll)!==state||state.applied||!scroll.clientWidth)return;
+  const target=bars.children[index],max=scroll.scrollWidth-scroll.clientWidth;
+  if(!target||max<=1)return;
+  const left=target.getBoundingClientRect().left-scroll.getBoundingClientRect().left-scroll.clientLeft+scroll.scrollLeft;
+  scroll.scrollLeft=Math.max(0,Math.min(max,left));
+  state.applied=true;state.observer?.disconnect();
+ };
+ if(typeof ResizeObserver==='function'){state.observer=new ResizeObserver(position);state.observer.observe(scroll);}
+ requestAnimationFrame(position);
+}
 function monthAxisScales(values){return GraceInsights.monthAxisScales(values);}
 
 function renderMonthlyChart(chart,months,values,list){
@@ -405,7 +426,7 @@ function renderAnnualForecastChart(list,quality,year,trip=null,periodId='',clear
  bars.toggleAttribute('data-by-year',!year&&!trip&&!byPeriod);
  bars.toggleAttribute('data-by-hour',!!trip);
  bars.toggleAttribute('data-by-trip',byPeriod);
- bars.parentElement.style.minWidth=(Math.max(1,periods.length)*(trip?50:byPeriod?58:year?32:44)+(values?0:94))+'px';
+ bars.parentElement.style.minWidth=(Math.max(1,periods.length)*(trip?50:byPeriod?58:year?34:44)+(values?0:94))+'px';
  const withData=periods.filter(period=>period.gust.count||period.wind.count);
  const mode=trip?'trip:'+trip.id:byPeriod?'period:'+year+':'+periodId:'year:'+year;
  const sameMode=bars.dataset.forecastMode===mode,unselected=sameMode&&bars.dataset.selectedPeriod==='',keep=sameMode&&periods.find(p=>p.id===bars.dataset.selectedPeriod);
@@ -469,6 +490,7 @@ function renderAnnualForecastChart(list,quality,year,trip=null,periodId='',clear
   deps.annualChartPreview(button,chart,period.label,[describe(deps.term('gust'),period.gust),describe(deps.term('mean'),period.wind)],previewTrips,()=>'',bars);
  }
  bars.replaceChildren(...buttons);select(clearSelection||unselected?null:keep||(trip?withData[0]||periods[0]:null));
+ showFirstDataPeriod(bars,periods.findIndex(p=>annualForecastModeValues(p,errorMode).some(Number.isFinite)),mode+':'+errorMode);
 }
 
 function updateAnnualForecastSelection(){
@@ -650,12 +672,13 @@ function renderAnnualSpeed(list,year){
  const windLine=deps.$('annual-speed-wind-line');windLine.replaceChildren();windLine.hidden=!hasWind;
  const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');svg.setAttribute('viewBox','0 0 1000 100');svg.setAttribute('preserveAspectRatio','none');
  let segment=[];const flush=()=>{if(segment.length>1){const line=document.createElementNS(svg.namespaceURI,'polyline');line.setAttribute('points',segment.join(' '));svg.append(line);}segment=[];};
- for(const [i,p] of periods.entries()){if(p.wind.value===null){flush();continue;}const x=(i+.5)/periods.length*1000,y=100-p.wind.value/windMax*100;segment.push(x+','+y);const dot=deps.el('span','annual-speed-wind-dot');dot.style.left=x/10+'%';dot.style.top=y+'%';windLine.append(dot);}flush();windLine.prepend(svg);
+ for(const [i,p] of periods.entries()){if(p.wind.value===null){flush();continue;}const x=(i+.5)/periods.length*1000,y=100-p.wind.value/windMax*100;segment.push(x+','+y);const dot=deps.el('span','annual-speed-wind-dot');dot.dataset.periodIndex=String(i);dot.style.left=x/10+'%';dot.style.top=y+'%';windLine.append(dot);}flush();windLine.prepend(svg);
  const avgLine=deps.$('annual-speed-average-line');avgLine.replaceChildren();const avgSvg=document.createElementNS(svg.namespaceURI,'svg');avgSvg.setAttribute('viewBox','0 0 1000 100');avgSvg.setAttribute('preserveAspectRatio','none');
- let avgSegment=[];const flushAvg=()=>{if(avgSegment.length>1){const line=document.createElementNS(svg.namespaceURI,'polyline');line.setAttribute('points',avgSegment.join(' '));avgSvg.append(line);}avgSegment=[];};for(const [i,p] of periods.entries()){if(!Number.isFinite(p.avg)){flushAvg();continue;}const x=(i+.5)/periods.length*1000,y=100-p.avg/max*100;avgSegment.push(x+','+y);const dot=deps.el('span','annual-speed-average-dot');dot.style.left=x/10+'%';dot.style.top=y+'%';avgLine.append(dot);}flushAvg();avgLine.prepend(avgSvg);avgLine.hidden=!periods.some(p=>Number.isFinite(p.avg));deps.$('annual-speed-average-key').hidden=avgLine.hidden;
+ let avgSegment=[];const flushAvg=()=>{if(avgSegment.length>1){const line=document.createElementNS(svg.namespaceURI,'polyline');line.setAttribute('points',avgSegment.join(' '));avgSvg.append(line);}avgSegment=[];};for(const [i,p] of periods.entries()){if(!Number.isFinite(p.avg)){flushAvg();continue;}const x=(i+.5)/periods.length*1000,y=100-p.avg/max*100;avgSegment.push(x+','+y);const dot=deps.el('span','annual-speed-average-dot');dot.dataset.periodIndex=String(i);dot.style.left=x/10+'%';dot.style.top=y+'%';avgLine.append(dot);}flushAvg();avgLine.prepend(avgSvg);avgLine.hidden=!periods.some(p=>Number.isFinite(p.avg));deps.$('annual-speed-average-key').hidden=avgLine.hidden;
  deps.$('annual-speed-wind-key').hidden=!hasWind;deps.$('annual-speed-wind-key').textContent=GraceLog.dmiWindLabels.peak+' · højeste (højre akse)';
  deps.$('annual-speed-reference').style.setProperty('--speed-hull-ratio',String(deps.boatHullSpeed/max));
  bars.style.setProperty('--period-count',String(periods.length));
+ const plot=bars.closest('.annual-speed-plot');plot.style.setProperty('--period-count',String(periods.length));plot.style.setProperty('--speed-period-min',year?'32px':'42px');
  bars.toggleAttribute('data-by-year',!year);
  const buttons=[];let selectedOnce=false,selectedPeriod=null;
  const picker=deps.stage3PeriodPicker('Vælg periode','Select period',[['','Hele perioden','Entire period'],...periods.map(p=>[p.key,p.caption])],value=>selectPeriod(periods.find(p=>p.key===value)??null));
@@ -701,6 +724,7 @@ function renderAnnualSpeed(list,year){
   deps.annualChartPreview(button,deps.$('annual-speed-content'),period.caption,[deps.term('boatMax')+': '+(Number.isFinite(period.max)?deps.unit(period.max,'kn',2):'–'),deps.term('boatAverage')+': '+(Number.isFinite(period.avg)?deps.unit(period.avg,'kn',2)+' · '+deps.fmt(period.avg*1.852,1)+' km/t':'–'),period.wind.count?GraceLog.dmiWindLabels.peak+': '+deps.unit1(period.wind.value,'m/s'):''],period.allRows,t=>Number.isFinite(GraceLog.topBoatSpeed(t))?deps.unit(GraceLog.topBoatSpeed(t),'kn',2):'',bars);
  }
  bars.replaceChildren(...buttons);reset.onclick=()=>selectPeriod();selectPeriod();
+ showFirstDataPeriod(bars,periods.findIndex(p=>[p.max,p.mean,p.avg,p.wind.value].some(Number.isFinite)),'speed:'+year);
 }
 
 function annualSummarySideBySide(){const [a,b]=deps.annualSummaryPanels.map(p=>p.getBoundingClientRect());return a.width>0&&b.width>0&&Math.abs(a.top-b.top)<4&&Math.abs(a.left-b.left)>10;}

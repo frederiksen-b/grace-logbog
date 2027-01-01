@@ -1485,7 +1485,22 @@ const eventually=async (fn,msg,timeout=20000)=>{
   await eventually(()=>evaluate('document.querySelector("#annual-engine-summary").open&&document.querySelector("#annual-sailing-summary").open'),'Side-by-side annual panels open together');
   await evaluate('document.querySelector("#annual-engine-summary summary").click()');
   await eventually(()=>evaluate('!document.querySelector("#annual-engine-summary").open&&!document.querySelector("#annual-sailing-summary").open'),'Side-by-side annual panels close together');
+  // The detailed explanation is opt-in and follows the chart, while
+  // a narrow plot reveals its first nonempty period without vertical scrolling.
+  await call('Emulation.setDeviceMetricsOverride',{width:390,height:844,mobile:false,deviceScaleFactor:1});
+  assert.ok(await evaluate(`(()=>{const q=s=>document.querySelector(s),info=q('#annual-forecast-chart-info');return !info.open&&info.contains(q('#annual-forecast-chart-explanation'))&&!!(q('#annual-forecast-chart-bars').compareDocumentPosition(info)&Node.DOCUMENT_POSITION_FOLLOWING)})()`),'Annual graph explanation is folded below the plot');
+  await evaluate(`(()=>{const q=s=>document.querySelector(s);q('#annual-forecast-chart [data-error-mode=signed]').click();q('#annual-forecast-chart [data-error-mode=absolute]').click()})()`);
+  await eventually(()=>evaluate(`(()=>{const q=s=>document.querySelector(s),scroll=q('#annual-forecast-chart .annual-forecast-chart-scroll'),bar=[...q('#annual-forecast-chart-bars').children].find(b=>b.querySelector('[data-value]'));if(!bar)return false;const b=bar.getBoundingClientRect(),r=scroll.getBoundingClientRect();return b.left>=r.left-2&&b.right<=r.right+2})()`),'First populated forecast period is visible on the phone');
+  await call('Emulation.setDeviceMetricsOverride',{width:1440,height:900,mobile:false,deviceScaleFactor:1});
   const averageChart=await evaluate(`(()=>{const q=s=>document.querySelector(s),line=q('#annual-speed-hull-label').getBoundingClientRect(),bars=q('#annual-speed-bars').getBoundingClientRect();return {rail:line.left>=bars.right-1,averageDots:document.querySelectorAll('#annual-speed-average-line .annual-speed-average-dot').length,stat:q('#year-stats .stat-average-speed')?.textContent}})()`);assert.ok(averageChart.rail&&averageChart.averageDots===2&&averageChart.stat?.includes('km/t'),JSON.stringify(averageChart));
+  // Every curve and column shares the same horizontal scale even when
+  // twelve minimum-width months do not fit on a phone.
+  for(const width of [320,390,768,1440]){
+   await call('Emulation.setDeviceMetricsOverride',{width,height:844,mobile:false,deviceScaleFactor:1});
+   const align=await evaluate(`(()=>{const q=s=>document.querySelector(s),bars=q('#annual-speed-bars'),rect=bars.getBoundingClientRect(),scroll=q('#annual-speed .annual-forecast-chart-scroll'),dots=[...document.querySelectorAll('#annual-speed-wind-line .annual-speed-wind-dot,#annual-speed-average-line .annual-speed-average-dot')];const axis=['#annual-speed-wind-line','#annual-speed-average-line'].filter(s=>!q(s).hidden).every(s=>Math.abs(q(s).getBoundingClientRect().width-rect.width)<1.5);return {axis,tracks:Math.abs(bars.lastElementChild.getBoundingClientRect().right-rect.right)<1.5,dots:dots.length>0&&dots.every(dot=>{const b=bars.children[Number(dot.dataset.periodIndex)].getBoundingClientRect(),r=dot.getBoundingClientRect();return Math.abs(b.left+b.width/2-(r.left+r.width/2))<1.5}),scrollable:scroll.scrollWidth>=scroll.clientWidth};})()`);
+   assert.ok(Object.values(align).every(Boolean),JSON.stringify({width,...align}));
+  }
+  await call('Emulation.setDeviceMetricsOverride',{width:1440,height:900,mobile:false,deviceScaleFactor:1});
   const hoverTarget=await evaluate(`(()=>{const b=document.querySelector('#annual-speed-bars button:nth-child(7)');b.scrollIntoView({block:'center'});b.blur();const r=b.getBoundingClientRect();return {x:r.x+r.width/2,y:r.y+r.height/2,pressed:b.getAttribute('aria-pressed'),hover:matchMedia('(any-hover: hover) and (any-pointer: fine)').matches}})()`);
   if(hoverTarget.hover){
    await call('Input.dispatchMouseEvent',{type:'mouseMoved',x:hoverTarget.x,y:hoverTarget.y});

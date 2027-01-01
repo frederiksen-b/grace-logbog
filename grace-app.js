@@ -2649,12 +2649,12 @@ function renderHistoricWindComparison(rows,annualHost=null,trips=entries){
  legends.append(past);if(!annualHost)legends.append(current);
  host.append(legends);
  if(annualHost){
-  const transfer=el('div','wind-limit-transfer'),selection=el('div','wind-limit-selection'),button=bilingualElement('button','button compact','Brug valgte værdier som forslag','Use selected values as proposals');button.type='button';
-  const instruction=bilingualElement('span','small wind-proposal-desktop-help','Vælg en søjle i hver farve med fluebenet under grafen.','Select one bar of each colour using the check mark beneath the chart.');
+  const transfer=el('div','wind-limit-transfer'),selection=el('div','wind-limit-selection'),button=bilingualElement('button','button compact','Overfør forslag til Indstillinger','Transfer proposals to Settings');button.type='button';
+  const instruction=bilingualElement('span','small wind-proposal-desktop-help','Vælg en søjle i hver farve som forslag til dine vindalarmgrænser.','Select one bar of each colour as a proposal for your wind alert limits.');
   const mobileChoices=el('div','wind-proposal-mobile'),mobilePickers={};
   for(const kind of ['measured','forecast']){
    const items=proposalControls.filter(item=>item.kind===kind),measured=kind==='measured';
-   const picker=stage3PeriodPicker(measured?'Måling':'Vejrudsigt',measured?'Observation':'Forecast',items.length?items.map((item,i)=>[i,unit1(item.value,'m/s'),unit1(item.value,'m/s')]):[['','Ingen data','No data']],value=>{
+   const picker=stage3PeriodPicker(measured?'Forslag til alarmgrænse · måling':'Forslag til alarmgrænse · vejrudsigt',measured?'Proposed alert limit · observation':'Proposed alert limit · forecast',items.length?items.map((item,i)=>[i,unit1(item.value,'m/s'),unit1(item.value,'m/s')]):[['','Ingen data','No data']],value=>{
     if(items[Number(value)]){proposalSelection[kind]=items[Number(value)];updateProposal();}
    });
    picker.control.classList.add('wind-choice-'+kind);picker.select.disabled=!items.length;
@@ -2663,7 +2663,7 @@ function renderHistoricWindComparison(rows,annualHost=null,trips=entries){
   updateProposal=()=>{
    for(const item of proposalControls){const checked=proposalSelection[item.kind]===item;item.radio.setAttribute('aria-pressed',String(checked));item.bar.toggleAttribute('data-proposed-limit',checked);}
    for(const [kind,picker] of Object.entries(mobilePickers))picker.select.value=proposalSelection[kind]?String(picker.items.indexOf(proposalSelection[kind])):'';
-   selection.replaceChildren(...['measured','forecast'].map(kind=>{const item=proposalSelection[kind],measured=kind==='measured',value=item?unit1(item.value,'m/s'):null;return bilingualElement('span','wind-choice-'+kind,(measured?'Måling: ':'Vejrudsigt: ')+(value??'Ingen data'),(measured?'Observation: ':'Forecast: ')+(value??'No data'));}));
+   selection.replaceChildren(...['measured','forecast'].map(kind=>{const item=proposalSelection[kind],measured=kind==='measured',value=item?unit1(item.value,'m/s'):null;return bilingualElement('span','wind-choice-'+kind,(measured?'Forslag til alarmgrænse · måling: ':'Forslag til alarmgrænse · vejrudsigt: ')+(value??'Ingen data'),(measured?'Proposed alert limit · observation: ':'Proposed alert limit · forecast: ')+(value??'No data'));}));
    button.disabled=!proposalSelection.measured||!proposalSelection.forecast;
   };
   transfer.append(instruction,selection,mobileChoices,button);updateProposal();

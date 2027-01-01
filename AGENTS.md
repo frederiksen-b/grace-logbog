@@ -46,3 +46,7 @@ Kildegrundlag: [W3C – Modal Dialog Pattern](https://www.w3.org/WAI/ARIA/apg/pa
 - Brug kortvisning i smalle logbogsvisninger: stedoversigt, rute og dato, besætning og tre centrale nøgletal (distance, tid, gennemsnitsfart). Vis den valgte sorteringsværdi, hvis den ikke allerede er blandt nøgletallene. Øvrige værdier er tilgængelige i Detaljer; behold tabelvisningen ved god plads og til udskrift.
 - Brug tre prikker til grupper af sekundære handlinger i gentagne poster; behold primære handlinger, aktive alarmer og nødhandlinger tydelige. Menupunkter skal have hver deres navn og være tastaturbetjenelige.
 - Kort over registrerede steder må ikke tegne et opdigtet GPS-spor. Brug gemte koordinater eller havneregisteret, og angiv kortgrundlag. Vis ikke et kort uden kendte koordinater.
+
+### Års- og periodegrafer
+- Lange grafforklaringer, beregningsmetoder og detaljeret datagrundlag samles i et som udgangspunkt lukket afsnit under grafen. Bevar relevante nøgletal og betjeningskontroller synlige.
+- Vandret scroll i års- og periodegrafer må initialt vise første datapunkt uden at ændre sidens lodrette placering. Ved opdatering af samme data bevares brugerens vandrette position. Kurver og søjler skal dele samme periodeskala.
