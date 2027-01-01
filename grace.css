@@ -3664,3 +3664,13 @@ dialog [data-reading-dialog-title][tabindex="-1"]:focus{outline:none}
   #view-log .trips .log-trip-record .secondary-actions-panel{min-width:9rem}
  }
 }
+
+/* Wind readings are not themselves an alarm; status is confined to the comparison. */
+#departure-forecast .forecast-wind-value,#departure-forecast .current-wind-value strong,.start-verdict-numbers .weather-reading-value{color:var(--ink)}
+.start-verdict-value[data-limit-tone=clear] .start-verdict-difference{color:var(--green)}
+.start-verdict-value[data-limit-tone=near] .start-verdict-difference{color:var(--amber)}
+.start-verdict-value[data-limit-tone=exceeded] .start-verdict-difference{color:var(--red)}
+.start-verdict-value[data-limit-tone=unknown] .start-verdict-difference{color:var(--muted)}
+#weather-preview-dialog .modal-body{min-width:0}
+#weather-preview-content{display:grid;gap:var(--space-3);min-width:0;margin-top:var(--space-4)}
+#weather-preview-dialog .modal-foot form,#weather-preview-dialog .modal-foot .button{width:100%}

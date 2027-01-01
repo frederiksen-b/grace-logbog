@@ -190,6 +190,13 @@
   if(check.status!=='clear')return {direction:'incomplete',difference:null};
   return {direction:delta<0?'below':'same',difference};
  }
+ // Display-only margin, not an alarm threshold or assessment of safe sailing.
+ function windLimitTone(check){
+  const {direction}=windLimitComparison(check);
+  if(direction==='above')return 'exceeded';
+  if(direction==='same'||direction==='below'&&check.limit-check.value<=1)return 'near';
+  return direction==='below'?'clear':'unknown';
+ }
  function elapsedLabel(hours){
   if(!Number.isFinite(hours))return ['Starttidspunkt ukendt','Start time unknown'];
   const mins=Math.max(0,Math.round(hours*60)),h=Math.floor(mins/60),m=mins%60;
@@ -325,7 +332,7 @@
   for(const root of document.querySelectorAll(roots))observer.observe(root,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:['hidden']});
   queue();
  }
- root.GraceUX={openReadingDialog,historicWindYear,windLimitComparison,forecastFreshness,updateForecast,drawLabels,briefWeather,refreshLabel,elapsedLabel,setText,prepareHelp,alarmChange,renderAlarmChange,attachChartPreview,filterRecovery};
+ root.GraceUX={openReadingDialog,historicWindYear,windLimitComparison,windLimitTone,forecastFreshness,updateForecast,drawLabels,briefWeather,refreshLabel,elapsedLabel,setText,prepareHelp,alarmChange,renderAlarmChange,attachChartPreview,filterRecovery};
  if(typeof document!=='undefined'){setup();setupWindTextHighlights();}
  if(typeof module!=='undefined')module.exports=root.GraceUX;
 })(globalThis);

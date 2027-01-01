@@ -112,6 +112,11 @@ if(process.argv.includes('--clock')){
  assert.deepEqual(compare(null,7,'unknown'),{direction:'missing',difference:null});
  assert.deepEqual(compare(6.1,8.6,'clear'),{direction:'below',difference:2.5});
  assert.deepEqual(compare(0,0,'clear'),{direction:'same',difference:0});
+ assert.equal(ux.windLimitTone({value:6.2,limit:7,status:'clear'}),'near');
+ assert.equal(ux.windLimitTone({value:4.6,limit:8.6,status:'clear'}),'clear');
+ assert.equal(ux.windLimitTone({value:7.01,limit:7,status:'exceeded'}),'exceeded');
+ assert.equal(ux.windLimitTone({value:7,limit:7,status:'clear'}),'near');
+ assert.equal(ux.windLimitTone({value:6.2,limit:7,status:'unknown'}),'unknown');
  assert.deepEqual(ux.windLimitComparison(null),{direction:'missing',difference:null});
  assert.equal(ux.historicWindYear(2027,{2027:0,2026:13,2025:22}),2026);
  assert.equal(ux.historicWindYear(2027,{2027:2,2026:13}),2026);
