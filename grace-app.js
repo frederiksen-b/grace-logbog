@@ -177,6 +177,38 @@ function numericFieldError(field){
  if(numberValidator.validity.stepMismatch)return 'Kontrollér antallet af decimaler i tallet.';
  return '';
 }
+// Keep native validation and existing custom rules; show the same message beside
+// the field so it remains visible after the browser bubble disappears.
+let validationMessageId=0;
+const inlineFieldErrors=new WeakMap();
+function clearInlineFieldError(field){
+ const state=inlineFieldErrors.get(field);if(!state)return;
+ state.message.remove();inlineFieldErrors.delete(field);
+ delete field.dataset.graceInlineError;
+ if(field.getAttribute('aria-invalid')==='true')field.removeAttribute('aria-invalid');
+ const ids=(field.getAttribute('aria-describedby')||'').split(/\s+/).filter(id=>id&&id!==state.message.id);
+ if(ids.length)field.setAttribute('aria-describedby',ids.join(' '));else field.removeAttribute('aria-describedby');
+}
+document.addEventListener('invalid',event=>{
+ const field=event.target,wrapper=field.closest?.('.field');
+ if(!wrapper||field.parentElement!==wrapper||!field.matches('input:not([type=hidden],[type=checkbox],[type=radio]),select,textarea')||
+    !field.getClientRects().length||(!inlineFieldErrors.has(field)&&field.hasAttribute('aria-invalid')))return;
+ const message=field.validationMessage;if(!message)return;
+ let state=inlineFieldErrors.get(field);
+ if(!state){
+  const node=el('p','field-validation-message');
+  node.id='grace-field-error-'+(++validationMessageId);
+  state={message:node};inlineFieldErrors.set(field,state);
+  field.insertAdjacentElement('afterend',node);
+  field.setAttribute('aria-describedby',[field.getAttribute('aria-describedby'),node.id].filter(Boolean).join(' '));
+ }
+ state.message.textContent=message;
+ field.dataset.graceInlineError='true';field.setAttribute('aria-invalid','true');
+},true);
+for(const event of ['input','change'])document.addEventListener(event,e=>clearInlineFieldError(e.target),true);
+function clearFormInlineErrors(host){for(const field of host.querySelectorAll('[data-grace-inline-error]'))clearInlineFieldError(field);}
+document.addEventListener('reset',e=>clearFormInlineErrors(e.target),true);
+document.addEventListener('close',e=>{if(e.target instanceof HTMLDialogElement&&!e.target.open)clearFormInlineErrors(e.target);},true);
 document.addEventListener('submit',event=>{
  for(const field of event.target.querySelectorAll('input[data-number-field]')){
   const foldedEditField=event.target.id==='trip-form'&&event.target.dataset.foldSections==='true'&&field.closest('[data-trip-folded]')&&!field.closest('[hidden],.legacy-wind-measurements');
@@ -2971,12 +3003,14 @@ const windBarDayFormat=new Intl.DateTimeFormat('da-DK',{timeZone:'Europe/Copenha
 function appendWindHistoryInfo(extras,w,dep=null,arr=null,withForecast=false,options={}){
  const bounds=w?GraceLog.windHistoryBounds(w.depart,w.arrive):null;
  if(!bounds&&!options.forecast)return;
- const info=el('details','info-box');info.setAttribute('data-measurement-guide','true');info.append(el('summary','','Om målingerne'));
+ // One disclosure for the graph symbols, interpretation, methods and sources.
+ const graphNotes=options.analysis?extras.querySelector('.analysis-chart > .graph-notes'):null;
+ const info=el('details','info-box');info.setAttribute('data-measurement-guide','true');info.append(bilingualElement('summary','','Om målingerne','About the observations'));
  const forecast=options.forecast||withForecast;
  const heading=(text,section=false)=>info.append(el('h4','measurement-info-heading'+(section?' measurement-info-section':''),text));
  const list=()=>el('ul','analysis-explanation');
  const item=(label,explanation)=>{const line=el('li','');line.append(el('strong','',label+': '),document.createTextNode(explanation));return line;};
- if(forecast)heading('Vejrudsigt vs. faktiske målinger',true);
+ if(forecast)heading(graphNotes?'Datagrundlag og målinger':'Vejrudsigt vs. faktiske målinger',true);
  if(bounds){
   heading(options.analysis?'Faktiske vindmålinger (fuldt optrukne linjer og spyd)':'Faktiske vindmålinger (fuldt optrukne kurver)');
   const measured=list();
@@ -3041,7 +3075,10 @@ function appendWindHistoryInfo(extras,w,dep=null,arr=null,withForecast=false,opt
  for(const a of [dmi,om]){a.target='_blank';a.rel='noopener noreferrer';}
  if(bounds)links.append(dmi);if(forecast){if(bounds)links.append(document.createTextNode(' · '));links.append(om);}coverage.append(links);info.append(coverage);
  if(bounds){const box=el('div','history-comparisons');populateHistoryComparisons(box,w,dep,arr);info.append(box);}
- extras.append(info);
+ if(graphNotes){
+  graphNotes.setAttribute('data-measurement-guide','true');
+  graphNotes.append(...Array.from(info.children).slice(1));
+ }else extras.append(info);
 }
 function renderWindHistory(){
  const container=$('history-result'),extras=$('history-extras');
@@ -4880,7 +4917,7 @@ function renderCombinedWindGraph(host,e,rows,priorHour='',sourceBar=null){
  for(const [da,en] of [['━ ● DMI-måling','━ ● DMI observation'],['┄ ○ DMI-vejrudsigt','┄ ○ DMI forecast'],['│ Vindstød · fra middelvind til vindstødets værdi','│ Gust · from mean wind to gust value'],['◇ Særskilt DMI-måling ved afgang eller ankomst','◇ Separate DMI observation at departure or arrival']])styles.append(bilingualElement('span','',da,en));
  const optionRow=el('div','wind-graph-disclosures');optionRow.append(filterBox);graph.append(optionRow);
  const notes=el('details','graph-notes'),caption=el('p','history-caption'),canvas=el('canvas'),noData=el('p','small','Ingen data for de valgte kurver.');
- notes.append(el('summary','','Om grafen og datagrundlaget'),caption,bilingualElement('p','small','Fyldt cirkel (●): DMI-stationens målte værdi. Åben cirkel (○) og stiplet linje: DMI-prognosens værdi. De lodrette spyd viser vindstødet fra middelvindens niveau, når begge værdier findes; ellers vises kun punktet. DMI-målingens vindstød er den højeste 3-sekunders værdi i timen. Vejrudsigten viser det forventede kraftigste vindstød i timen.','Filled circle (●): DMI station observation. Open circle (○) and dashed line: DMI forecast. Gust stems begin at the mean wind level when both values exist; otherwise only the gust point is shown. The observed gust is the highest 3-second value of the hour; the forecast is the expected highest gust of the hour.'),bilingualElement('p','small','Blågrøn kurve: middelvind; okkerfarvet spyd: vindstød; orange: højeste 10-minutters middelvind i timen. Ruder (◇) er særskilte DMI-målinger ved afgang og ankomst. Egne observationer er særskilte grønne punkter: fyldt for vindhastighed, åbent for vindstød. Lyse punkter ved delvise timer kan også være åbne målepunkter. Farvefelt: rød = vejrudsigten var for høj, blågrøn = for lav, mellem sammenhængende hele timer med begge middelvindsværdier. Gråt område: tid uden for sejladsen.','Teal curve: mean wind; ochre stem: gust; orange: highest 10-minute mean wind in the hour. Diamonds (◇) are separate DMI observations at departure and arrival. Own observations are separate green points: filled for wind speed, open for gust. Pale points in partial hours can also be open observation points. Red shading: forecast too high; teal: too low, between consecutive complete hours with both mean wind values. Grey: time outside the voyage.'));
+ notes.append(bilingualElement('summary','','Om grafen og datagrundlaget','About the chart and data'),caption,bilingualElement('p','small','Fyldt cirkel (●): DMI-stationens målte værdi. Åben cirkel (○) og stiplet linje: DMI-prognosens værdi. De lodrette spyd viser vindstødet fra middelvindens niveau, når begge værdier findes; ellers vises kun punktet. DMI-målingens vindstød er den højeste 3-sekunders værdi i timen. Vejrudsigten viser det forventede kraftigste vindstød i timen.','Filled circle (●): DMI station observation. Open circle (○) and dashed line: DMI forecast. Gust stems begin at the mean wind level when both values exist; otherwise only the gust point is shown. The observed gust is the highest 3-second value of the hour; the forecast is the expected highest gust of the hour.'),bilingualElement('p','small','Blågrøn kurve: middelvind; okkerfarvet spyd: vindstød; orange: højeste 10-minutters middelvind i timen. Ruder (◇) er særskilte DMI-målinger ved afgang og ankomst. Egne observationer er særskilte grønne punkter: fyldt for vindhastighed, åbent for vindstød. Lyse punkter ved delvise timer kan også være åbne målepunkter. Farvefelt: rød = vejrudsigten var for høj, blågrøn = for lav, mellem sammenhængende hele timer med begge middelvindsværdier. Gråt område: tid uden for sejladsen.','Teal curve: mean wind; ochre stem: gust; orange: highest 10-minute mean wind in the hour. Diamonds (◇) are separate DMI observations at departure and arrival. Own observations are separate green points: filled for wind speed, open for gust. Pale points in partial hours can also be open observation points. Red shading: forecast too high; teal: too low, between consecutive complete hours with both mean wind values. Grey: time outside the voyage.'));
  notes.append(bilingualElement('p','small','Timer, der kun delvist ligger inden for sejladsen, vises ikke som standard. De kan slås til under Vis kurver og tal og indgår ikke i statistikken. Særskilte målinger ved afgang og ankomst bevares.','Hours only partly within the voyage are hidden by default. They can be enabled under Show series and values and are excluded from statistics. Separate departure and arrival observations are retained.'));
  notes.append(bilingualElement('p','small','Fortolkningen bruger kun hele klokketimer uanset valgte kurver. Prognosen anses for tæt på målingen ved højst 1 m/s afvigelse for middelvind og 1,5 m/s for vindstød. Det er beskrivende tolerancer, ikke alarmgrænser.','The interpretation uses only complete hours regardless of selected curves. The forecast is considered close to the observation when the difference is at most 1 m/s for mean wind or 1.5 m/s for gusts. These are descriptive tolerances, not alert limits.'));
  for(const key of ['measured','forecast']){const source=sources[key];const line=el('p','small');line.append(el('strong','',source.title+' · '),el('span','',source.meta));notes.append(line);}

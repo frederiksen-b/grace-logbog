@@ -64,6 +64,11 @@
   active();new MutationObserver(active).observe(nav,{attributes:true,subtree:true,attributeFilter:['aria-current']});
   const aside=head.closest('aside'),phone=matchMedia('(max-width:760px)');
   const updateScrollInset=()=>{const sticky=phone.matches&&getComputedStyle(aside).position==='sticky';document.documentElement.style.setProperty('--app-top-inset',(sticky?Math.ceil(aside.getBoundingClientRect().height):0)+'px');};
+  const quickActions=document.querySelector('#view-sailing .cockpit-quick-actions');
+  if(quickActions){
+   const updateBottomInset=()=>document.documentElement.style.setProperty('--app-bottom-inset',(phone.matches?Math.ceil(quickActions.getBoundingClientRect().height):0)+'px');
+   new ResizeObserver(updateBottomInset).observe(quickActions);phone.addEventListener('change',updateBottomInset);updateBottomInset();
+  }
   new ResizeObserver(updateScrollInset).observe(aside);new MutationObserver(updateScrollInset).observe(aside.parentElement,{attributes:true,attributeFilter:['class']});phone.addEventListener('change',updateScrollInset);updateScrollInset();
   const guide=$('about-getting-started')?.querySelector('.guide-steps');
   if(guide){const li=document.createElement('li'),strong=document.createElement('strong'),span=document.createElement('span');setText(strong,'Navigation på telefonen','Phone navigation');setText(span,'Sejlads, Logbog, Vejr og MAYDAY er hurtigt tilgængelige. Tryk Menu for alle øvrige sider.','Sailing, Logbook, Weather and MAYDAY are quickly accessible. Tap Menu for all other pages.');li.append(strong,span);guide.append(li);}
