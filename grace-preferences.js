@@ -1338,7 +1338,7 @@ Stormende kuling|Strong gale
 Storm|Storm
 Stærk storm|Violent storm
 Orkan|Hurricane
-Ingen alarmgrænse indstillet for vindstød. De viste vindgrænser gælder middelvind.|No alert limit is set for gusts. The wind limits shown apply to mean wind.
+Ingen alarmgrænse for vindstød.|No gust alert limit set.
 Ingen sigtbarhedsprognose tilgængelig. Opdatér vejrdata.|No visibility forecast available. Refresh weather data.
 Ingen gemte vinddata endnu. Opdatér vejrdata eller tilføj en egen måling.|No saved wind data yet. Refresh weather data or add an observation.
 Sigtbarhed er en prognose, ikke en faktisk måling. Advarsel ved sigt under din grænse eller varslet tåge.|Visibility is forecast, not observed. An alert is issued for visibility below your limit or forecast fog.

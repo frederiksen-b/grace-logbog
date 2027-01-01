@@ -533,9 +533,8 @@ dialog{border:none;border-radius:var(--dialog-radius);padding:0;width:min(760px,
 .forecast-table thead th{background:var(--night-surface-f7fafb,#f7fafb);color:var(--heading);font-size:.77rem;line-height:1.15}
 .forecast-table tbody tr:last-child>*{border-bottom:0}
 .forecast-table td{font-variant-numeric:tabular-nums}
-.forecast-table td.forecast-wind{color:var(--night-text-145c70,#145c70);font-weight:650}
-.forecast-table td.forecast-gust{color:var(--night-text-94521b,#94521b);font-weight:650}
-.forecast-table .forecast-max{background:var(--night-surface-f8eedb,#f8eedb)}
+.forecast-table td.forecast-wind{color:var(--ink);font-weight:650}
+.forecast-table td.forecast-gust{color:var(--ink);font-weight:650}
 .forecast-dir{display:inline-flex;align-items:center;gap:3px;font-size:.76rem}
 .forecast-arrow{display:inline-block;font-size:1.1rem;line-height:1;color:var(--night-text-176378,#176378)}
 .forecast-icon{font-size:1.2rem;line-height:1}
@@ -3822,3 +3821,20 @@ dialog [data-reading-dialog-title][tabindex="-1"]:focus{outline:none}
 /* Persistent live regions are visually clipped, not hidden from assistive technology. */
 .status-live{position:absolute!important;width:1px!important;height:1px!important;min-width:0!important;min-height:0!important;padding:0!important;margin:0!important;overflow:hidden!important;clip-path:inset(50%);white-space:nowrap;pointer-events:none}
 @media print{.status-live{display:none!important}}
+
+/* Forecast table: neutral numeric values, explicit status labels. */
+.forecast-limit-status{display:block;font-size:.7rem;line-height:1.25;font-weight:600;white-space:normal;margin-top:3px}
+.forecast-table [data-limit-direction="above"] .forecast-limit-status{color:var(--amber)}
+.forecast-table [data-limit-direction="below"] .forecast-limit-status{color:var(--green)}
+.forecast-table [data-limit-direction="same"] .forecast-limit-status{color:var(--amber)}
+.forecast-table [data-limit-direction="missing"] .forecast-limit-status{color:var(--muted)}
+#preview-wind-chart{min-width:0;margin:0}
+#preview-wind-chart .panel-top select{min-height:44px}
+#preview-wind-chart-sources{container-type:inline-size;min-width:0}
+
+/* Standalone weather chart: preserve controls at increased text size. */
+#preview-wind-chart .cockpit-wind-chart-options{min-width:0;justify-content:flex-start}
+#preview-wind-chart .cockpit-wind-chart-options select{max-width:100%;min-width:0}
+#preview-wind-chart .cockpit-history-toggle{white-space:normal;max-width:100%;overflow-wrap:anywhere}
+#preview-wind-chart .cockpit-history-toggle input{flex-shrink:0}
+#preview-wind-chart .panel-top>*{min-width:0;overflow-wrap:anywhere}

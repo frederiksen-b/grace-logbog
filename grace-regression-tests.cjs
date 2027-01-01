@@ -270,7 +270,7 @@ if(process.argv.includes('--clock')){
  assert.match(G.windMasterdata.find(x=>x.key==='peak').da,/foregående 60 minutter/);
  assert.match(G.windMasterdata.find(x=>x.key==='forecastMean').da,/ikke et gennemsnit/);
  assert.equal((h.match(/data-wind-masterdata>/g)||[]).length,4);
- const alarmRowContext={GraceLog:G,routeDisplayName:v=>v,unit1:(v,u)=>v+' '+u,fmt:(v,n)=>v.toFixed(n).replace('.',','),Intl};vm.createContext(alarmRowContext);
+ const alarmRowContext={GraceLog:G,GraceUX:require("./grace-ux.js"),routeDisplayName:v=>v,unit1:(v,u)=>v+' '+u,fmt:(v,n)=>v.toFixed(n).replace('.',','),Intl};vm.createContext(alarmRowContext);
  vm.runInContext(block('const forecastClock=', 'function renderVisibilityAlert('),alarmRowContext);
  vm.runInContext(block('function weatherAlarmRow(', 'function startWindAlertTable('),alarmRowContext);
  const exampleAt=Date.parse('2026-12-31T23:15:00Z');
@@ -499,8 +499,8 @@ if(process.argv.includes('--clock')){
  const departure={port:'A',rows:[{at:now-1,wind:100},{at:now+3600000,wind:8},{at:now+9*3600000,wind:100}]};
  const updated={port:'B',rows:[{at:now+3600000,wind:9,gust:20}]};
  const checks=G.weatherAlarmAssessment({departure,snapshot:updated,actual:reading,now});
- assert.deepEqual(Array.from(checks.filter(c=>c.kind==='wind'),r=>r.key),['departure','forecast','measured']);
- assert.deepEqual(Array.from(checks.filter(c=>c.kind==='wind'),r=>r.value),[8,9,7.2]);
+ assert.deepEqual(Array.from(checks.filter(c=>c.kind==='wind'&&c.metric!=='gust'),r=>r.key),['departure','forecast','measured']);
+ assert.deepEqual(Array.from(checks.filter(c=>c.kind==='wind'&&c.metric!=='gust'),r=>r.value),[8,9,7.2]);
  let alarmState=G.advanceWeatherAlarms({},checks);
  assert.deepEqual(Array.from(alarmState.events,e=>e.key),['departure','forecast','measured']);
  alarmState=G.advanceWeatherAlarms(alarmState.states,checks);assert.equal(alarmState.events.length,0);
@@ -537,10 +537,10 @@ if(process.argv.includes('--clock')){
  // departure and underway. Below/equal wind and visibility limits do not alarm.
  const badRows=pressureRows.map((r,i)=>({...r,wind:9,visibility:800,weather:i===2?95:0}));
  const dock={...testForecast,rows:badRows},startChecks=G.weatherAlarmAssessment({starting:true,snapshot:dock,actual:reading,pressure:measured,now});
- assert.equal(startChecks.length,6);assert.ok(startChecks.every(c=>c.status==='exceeded'));
+ assert.equal(startChecks.length,8);assert.ok(startChecks.filter(c=>c.metric!=='gust').every(c=>c.status==='exceeded'));assert.ok(startChecks.filter(c=>c.metric==='gust').every(c=>c.status==='unknown'));
  const ack=G.acknowledgeDepartureWeather(startChecks);
  const same=G.weatherAlarmAssessment({departure:dock,snapshot:dock,actual:reading,pressure:measured,now});
- assert.equal(same.length,7);assert.equal(G.advanceWeatherAlarms(ack,same).events.length,0);
+ assert.equal(same.length,9);assert.equal(G.advanceWeatherAlarms(ack,same).events.length,0);
  const other=G.weatherAlarmAssessment({departure:dock,snapshot:{...dock,port:'GPS',requested:{lat:55.1,lon:11.2}},actual:reading,pressure:measured,now});
  const different=G.advanceWeatherAlarms(ack,other);
  assert.deepEqual(Array.from(different.events,e=>e.key),['forecast','visibility','thunder','pressureForecast']);
@@ -552,7 +552,7 @@ if(process.argv.includes('--clock')){
  assert.equal(G.advanceWeatherAlarms(stepped.states,worsened).events.length,0);
  const normalRows=badRows.map(r=>({...r,wind:7,visibility:2000,weather:0,pressure:1010}));
  const clearChecks=G.weatherAlarmAssessment({snapshot:{...dock,rows:normalRows},actual:{...reading,speed:7.1},pressure:{...measured,to:{at:now,pressure:1018}},now});
- assert.ok(clearChecks.every(c=>c.status==='clear'));
+ assert.ok(clearChecks.filter(c=>c.metric!=='gust').every(c=>c.status==='clear'));
  const recoveredState=G.advanceWeatherAlarms(stepped.states,clearChecks);
  assert.equal(recoveredState.events.filter(e=>e.event==='resolved').length,6);
  assert.equal(recoveredState.events.filter(e=>e.event==='expired').length,1);
@@ -563,6 +563,20 @@ if(process.argv.includes('--clock')){
  assert.equal(incompleteAlert.find(c=>c.key==='forecast').status,'exceeded');assert.equal(incompleteAlert.find(c=>c.key==='visibility').status,'exceeded');
  const gustOnly=G.weatherAlarmAssessment({snapshot:{...dock,rows:normalRows.map(r=>({...r,gust:50}))},actual:{...reading,speed:4,gust:{value:50}},now});
  assert.ok(gustOnly.every(c=>c.status!=='exceeded'));
+ const gustSettings={gustAlertForecast:12,gustAlertMeasured:15};
+ const gustRows=normalRows.map(r=>({...r,gust:13}));
+ const gustActual={...reading,speed:4,gust:{...reading,value:15}};
+ const gustChecks=G.weatherAlarmAssessment({starting:true,snapshot:{...dock,rows:gustRows},actual:gustActual,settings:gustSettings,now});
+ assert.equal(gustChecks.find(c=>c.key==='forecastGust').status,'exceeded');
+ assert.equal(gustChecks.find(c=>c.key==='measuredGust').status,'clear');
+ assert.equal(gustChecks.find(c=>c.key==='measuredGust').value,15);
+ assert.equal(gustChecks.find(c=>c.key==='measured').status,'clear');
+ const partial=G.weatherAlarmAssessment({snapshot:{...dock,rows:gustRows.slice(1).map(r=>({...r,gust:11}))},actual:{...gustActual,gust:{...gustActual.gust,observedAt:new Date(now-3600001).toISOString()}},settings:gustSettings,now});
+ assert.equal(partial.find(c=>c.key==='forecastGust').status,'unknown');
+ assert.equal(partial.find(c=>c.key==='measuredGust').status,'unknown');
+ assert.equal(gustOnly.find(c=>c.key==='forecastGust').status,'unknown');
+ console.log('PASS independent optional measured and forecast gust limits, equality, partial forecast, stale and unset limits');
+
  const wrongHorizon=G.weatherAlarmAssessment({snapshot:{...dock,rows:[...normalRows,{at:now+9*3600000,wind:100,visibility:1,weather:95,pressure:900}]},actual:reading,now});
  assert.equal(wrongHorizon.find(c=>c.key==='forecast').status,'clear');
  assert.equal(wrongHorizon.find(c=>c.key==='thunder').status,'clear');

@@ -1,4 +1,5 @@
 name: Grace regression tests
+run-name: Regression · ${{ github.event_name }} · ${{ github.head_ref || github.ref_name }}
 on:
   # Only the published branch gets push-triggered checks. Work and restore
   # branches do not trigger duplicate checks just by being created or pushed.
@@ -38,9 +39,21 @@ jobs:
         if: always()
         env:
           TEST_OUTCOME: ${{ steps.regression_tests.outcome }}
+          EVENT: ${{ github.event_name }}
+          REF: ${{ github.ref }}
+          TESTED_SHA: ${{ github.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
         run: |
           {
             echo '## Grace Companion – kvalitetskontrol'
+            echo
+            printf 'Hændelse: %s · reference: %s\n\n' "$EVENT" "$REF"
+            printf 'Testet commit: `%s`\n\n' "$TESTED_SHA"
+            case "$EVENT" in
+              pull_request) printf 'Kandidatens head: `%s`. Denne kontrol gælder kandidaten, ikke den publicerede app.\n\n' "$HEAD_SHA" ;;
+              push) echo 'Kontrol af publiceret main; kontrollér separat Pages-udrulning og version.' ;;
+              *) echo 'Manuelt startet kontrol af den angivne reference.' ;;
+            esac
             echo
             case "$TEST_OUTCOME" in
               success)

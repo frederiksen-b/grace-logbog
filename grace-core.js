@@ -489,10 +489,26 @@ const GraceLog = (() => {
     const dep=departure?.kind==='archive'?null:departure;
     if(!starting&&alertHours(dep?.rows,now).length)forecastCheck('departure',dep,true);
     // Keep source order stable during an active voyage; the start view puts the actual observation first.
-    const measured=()=>add('measured','wind',wind.measured===null?'unknown':wind.measuredExceeded?'exceeded':'clear',{value:wind.measured,limit:wind.measuredLimit,at:wind.measured===null?null:Date.parse(actual.observedAt),place:actual?.stationName??'',origin:actual?.stationId??null,reason:actual?.meanReason??''});
+    const measured=()=>add('measured','wind',wind.measured===null?'unknown':wind.measuredExceeded?'exceeded':'clear',{value:wind.measured,limit:wind.measuredLimit,at:wind.measured===null?null:Date.parse(actual.observedAt),place:actual?.stationName??'',distanceKm:actual?.distanceKm??null,origin:actual?.stationId??null,reason:actual?.meanReason??''});
     if(starting)measured();
     forecastCheck('forecast',snapshot);
     if(!starting)measured();
+    // Gusts use their own hourly maximum and optional personal limits.
+    // No configured limit or stale/missing data is a neutral unknown, never clear.
+    const gustLimit=key=>validWindAlertLimit(settings[key])?settings[key]:null;
+    const g=actual?.gust,gustAge=now-Date.parse(g?.observedAt);
+    const measuredGust=Number.isFinite(g?.value)&&gustAge>=0&&gustAge<=3600000?g.value:null;
+    const measuredGustLimit=gustLimit('gustAlertMeasured');
+    const gustStatus=(value,limit,complete)=>limit===null||value===null?'unknown':value>limit?'exceeded':complete?'clear':'unknown';
+    const forecastGust=(key,f,reference=false)=>{
+      const hours=alertHours(f?.rows,now),known=hours.filter(r=>Number.isFinite(r.gust));
+      const peak=known.reduce((best,row)=>!best||row.gust>best.gust?row:best,null),limit=gustLimit('gustAlertForecast');
+      const complete=(reference?hours.length>0:fullAlertHours(hours,now))&&known.length===hours.length;
+      add(key,'wind',gustStatus(peak?.gust??null,limit,complete),{metric:'gust',value:peak?.gust??null,limit,at:peak?.at??null,place:f?.port??'',origin:origin(f),coverage:known.length,reference});
+    };
+    if(!starting&&alertHours(dep?.rows,now).length&&gustLimit('gustAlertForecast')!==null)forecastGust('departureGust',dep,true);
+    add('measuredGust','wind',gustStatus(measuredGust,measuredGustLimit,measuredGust!==null),{metric:'gust',value:measuredGust,limit:measuredGustLimit,at:measuredGust===null?null:Date.parse(g.observedAt),place:g?.stationName??'',distanceKm:g?.distanceKm??null,origin:g?.stationId??null,reason:actual?.gustReason??''});
+    forecastGust('forecastGust',snapshot);
     const vis=visibilityAlertStatus(snapshot?.rows,settings,now),thunder=thunderAlertStatus(snapshot?.rows,now);
     add('visibility','visibility',vis.active?'exceeded':vis.complete&&thunder.complete?'clear':'unknown',{detail:vis,value:vis.minimum?.visibility??null,limit:vis.limit,at:vis.first?.at??null,fog:!!vis.fog,origin:origin(snapshot),place:snapshot?.port??''});
     add('thunder','thunder',thunder.active?'exceeded':thunder.complete?'clear':'unknown',{detail:thunder,limit:null,at:thunder.storms[0]?.at??null,origin:origin(snapshot),place:snapshot?.port??''});
@@ -512,6 +528,7 @@ const GraceLog = (() => {
       if(c.status==='unknown')continue;
       states[c.key]=weatherAlarmState(c,true);
       if(c.key==='forecast')states.departure=weatherAlarmState(c);
+      if(c.key==='forecastGust')states.departureGust=weatherAlarmState(c);
     }
     return states;
   }
@@ -549,7 +566,7 @@ const GraceLog = (() => {
       states[c.key]=next;
       if(event)events.push({key:c.key,event});
     }
-    if(previous?.departure?.above&&!Object.hasOwn(states,'departure'))events.push({key:'departure',event:'expired'});
+    for(const key of ['departure','departureGust'])if(previous?.[key]?.above&&!Object.hasOwn(states,key))events.push({key,event:'expired'});
     return {states,events};
   }
   function cleanStationId(v){if(v===undefined||v===null||v==='')return '';if(typeof v!=='string'||!/^[-a-zA-Z0-9_]{1,30}$/.test(v))throw Error('Ugyldig vindstation.');return v;}
