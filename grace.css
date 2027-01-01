@@ -3576,7 +3576,12 @@ details.start-weather-clear[open]>summary::after{transform:rotate(225deg);margin
 
 /* Wind reference first; optional details retain the original distribution. */
 .start-verdict-difference{font-variant-numeric:tabular-nums}
-.start-verdict-details{min-width:0;border-top:1px solid var(--line);padding-top:4px}
-.start-verdict-details summary{cursor:pointer;color:var(--deep);min-height:44px;display:list-item;padding-block:10px;font-size:.88rem}
-.start-verdict-detail-body{display:grid;gap:8px;min-width:0}
+/* The disclosure and the independent close button share the first action row.
+   Expanded details keep the whole card width. */
+.start-verdict-actions{--verdict-dismiss-width:4.25rem;display:grid;grid-template-columns:minmax(0,1fr);align-items:start;min-width:0;gap:0}
+.start-verdict-actions:has(.start-verdict-details){border-top:1px solid var(--line);padding-top:4px}
+.start-verdict-actions>.button{grid-area:1/1;justify-self:end;align-self:start;inline-size:var(--verdict-dismiss-width);padding-inline:6px}
+.start-verdict-details{grid-area:1/1;min-width:0}
+.start-verdict-details summary{cursor:pointer;color:var(--deep);min-height:max(44px,var(--control-height));display:list-item;margin-inline-end:calc(var(--verdict-dismiss-width) + 8px);padding-block:10px;font-size:.88rem;overflow-wrap:break-word}
+.start-verdict-detail-body{display:grid;gap:8px;min-width:0;padding-top:6px}
 .start-verdict-detail-body p{margin:0}

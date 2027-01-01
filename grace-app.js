@@ -2326,12 +2326,12 @@ let startHistoryYear=null,startHistoryYearOverride=null,startWindVerdictDismisse
 function startWindYear(){return Number(nowLocal().slice(0,4));}
 function startWindVerdict(comparison){
  const overview=document.querySelector('.start-wind-overview');let panel=$('start-wind-verdict');
- if(!panel){panel=el('div','start-wind-verdict');panel.id='start-wind-verdict';const text=el('div','start-wind-verdict-text');text.setAttribute('role','status');const dismiss=bilingualElement('button','button compact','Luk','Close');dismiss.type='button';dismiss.addEventListener('click',()=>{startWindVerdictDismissed=panel.dataset.signature;panel.hidden=true;});panel.append(text,dismiss);overview.prepend(panel);}
+ if(!panel){panel=el('div','start-wind-verdict');panel.id='start-wind-verdict';const text=el('div','start-wind-verdict-text');text.setAttribute('role','status');const dismiss=bilingualElement('button','button compact','Luk','Close');dismiss.type='button';dismiss.addEventListener('click',()=>{startWindVerdictDismissed=panel.dataset.signature;panel.hidden=true;});const actions=el('div','start-verdict-actions');actions.append(dismiss);panel.append(text,actions);overview.prepend(panel);}
  const signature=JSON.stringify([startHistoryYear,startWindYear(),comparison?.peak??null,comparison?.coverage??0,comparison?.lower??0,comparison?.similar??0,comparison?.higher??0,comparison?.history?.map(h=>h.value)??[]]);
  panel.hidden=quickPhase!=='start'||forecastState.loading||getLogSettings().showWindHistoryVerdict===false||signature===startWindVerdictDismissed;
  if(panel.dataset.signature===signature)return;const hadSignature=!!panel.dataset.signature;panel.dataset.signature=signature;
- const [da,en]=GraceUX.historicWindMessage(comparison,startHistoryYear,startWindYear()),text=panel.firstElementChild;
- const detailsOpen=hadSignature&&!!text.querySelector('details')?.open,level=GraceUX.historicWindLevel(comparison);
+ const [da,en]=GraceUX.historicWindMessage(comparison,startHistoryYear,startWindYear()),text=panel.firstElementChild,actions=panel.lastElementChild;
+ const oldDetails=actions.querySelector('details'),detailsOpen=hadSignature&&!!oldDetails?.open,level=GraceUX.historicWindLevel(comparison);oldDetails?.remove();
  const values=comparison?.history?.map(h=>h.value)??[],range=values.length?unit1(Math.min(...values),'m/s')+' – '+unit1(Math.max(...values),'m/s'):null;
  const peak=Number.isFinite(comparison?.peak)?unit1(comparison.peak,'m/s'):null,distribution=GraceUX.historicWindDistribution(comparison);
  text.replaceChildren(bilingualElement('strong','',da,en));
@@ -2353,7 +2353,7 @@ function startWindVerdict(comparison){
  if(distribution||range){
   const details=el('details','start-verdict-details');details.open=detailsOpen;
   details.append(bilingualElement('summary','','Fordeling og datagrundlag','Distribution and data basis'));
-  const detailBody=el('div','start-verdict-detail-body');details.append(detailBody);text.append(details);
+  const detailBody=el('div','start-verdict-detail-body');details.append(detailBody);actions.prepend(details);
   if(distribution){
   const graph=el('div','start-verdict-distribution'),bar=el('div','start-verdict-bar'),legend=el('ul','start-verdict-legend');
   bar.setAttribute('aria-hidden','true');
