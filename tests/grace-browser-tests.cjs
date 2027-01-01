@@ -79,6 +79,7 @@ const eventually=async (fn,msg,timeout=20000)=>{
   };
   await eventually(()=>evaluate('document.querySelector("#view-log .section-photo").complete && document.querySelector("#view-log .section-photo").naturalWidth>0'),'Log photo not loaded');
   await checkBanner('Logbook at 390px');
+  assert.ok(await evaluate(`(()=>{const d=document.querySelector('#backup-scope-details'),t=d.querySelector('table');return !d.open&&d.previousElementSibling.classList.contains('stage6-status-grid')&&t.tBodies[0].rows.length===10&&[...t.tBodies[0].rows].every(r=>r.cells.length===5&&r.cells[0].scope==='row')})()`),'Compact comparison starts closed under backup status cards');
   // The phone's primary navigation has no hidden horizontally scrolling items.
   await evaluate(`(()=>{const shell=document.querySelector('#app-shell');if(shell.classList.contains('is-sidebar-collapsed'))document.querySelector('#sidebar-toggle').click();})()`);
   const phoneNav=await evaluate(`(()=>{const nav=document.querySelector('#app-navigation'),bar=document.querySelector('.mobile-navigation-bar'),visible=e=>!e.hidden&&e.id!=='sidebar-toggle'&&getComputedStyle(e).display!=='none'&&e.getBoundingClientRect().width>0;return {nav:[nav.scrollWidth,nav.clientWidth],bar:[bar.scrollWidth,bar.clientWidth],buttons:[...bar.querySelectorAll('button')].filter(visible).map(e=>{const r=e.getBoundingClientRect();return [r.width,r.height];})};})()`);
@@ -837,7 +838,8 @@ const eventually=async (fn,msg,timeout=20000)=>{
   assert.ok(await evaluate(`document.querySelector('#stage6-restore-warning').hidden`));
   assert.ok(await evaluate(`document.querySelector('#restore-choices').hidden`),'No restore options before the file is inspected');
   const stage6Before=await stage4Read();
-  assert.ok(await evaluate(`(()=>{const d=document.querySelector('#backup-scope-details'),t=d.querySelector('table');return !d.open&&d.previousElementSibling.classList.contains('stage6-status-grid')&&t.tBodies[0].rows.length===10&&[...t.tBodies[0].rows].every(r=>r.cells.length===5&&r.cells[0].scope==='row')})()`),'Compact comparison starts closed under backup status cards');
+  // Earlier contrast checks deliberately open all details. Reset only this disclosure before testing keyboard use.
+  await evaluate(`document.querySelector('#backup-scope-details').open=false`);
   await evaluate(`document.querySelector('#backup-scope-details summary').focus()`);
   await call('Input.dispatchKeyEvent',{type:'keyDown',key:'Enter',code:'Enter',windowsVirtualKeyCode:13});
   await call('Input.dispatchKeyEvent',{type:'keyUp',key:'Enter',code:'Enter',windowsVirtualKeyCode:13});
