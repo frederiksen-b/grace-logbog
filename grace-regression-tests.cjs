@@ -103,6 +103,10 @@ if(process.argv.includes('--clock')){
  assert.equal(ux.forecastFreshness({...forecast,capturedAt:now-660000},null,now,()=>0).current,false);
  assert.equal(ux.forecastFreshness({...forecast,rows:[{at:now-1}]},null,now,()=>0).expired,true);
  assert.equal(ux.forecastFreshness(null,null,now,()=>0).age,null);
+ assert.equal(ux.historyAutoPolicy(true,false,false),true);
+ assert.equal(ux.historyAutoPolicy(false,false,false),false);
+ assert.equal(ux.historyAutoPolicy(true,true,false),false);
+ assert.equal(ux.historyAutoPolicy(false,true,true),true);
  const compare=(value,limit,status)=>ux.windLimitComparison({value,limit,status});
  assert.deepEqual(compare(6.7,7,'clear'),{direction:'below',difference:0.3});
  assert.deepEqual(compare(7.8,7,'exceeded'),{direction:'above',difference:0.8});

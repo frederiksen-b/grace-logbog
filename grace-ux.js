@@ -236,6 +236,9 @@
   return {direction:delta<0?'below':'same',difference};
  }
  // Display-only margin, not an alarm threshold or assessment of safe sailing.
+ // An unchecked one-time lookup control in an existing voyage is not a
+ // request to overwrite the previously saved automatic lookup preference.
+ function historyAutoPolicy(saved,changed,checked){return changed?checked:saved;}
  function windLimitTone(check){
   const {direction}=windLimitComparison(check);
   if(direction==='above')return 'exceeded';
@@ -377,7 +380,7 @@
   for(const root of document.querySelectorAll(roots))observer.observe(root,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:['hidden']});
   queue();
  }
- root.GraceUX={openReadingDialog,historicWindYear,windLimitComparison,windLimitTone,forecastFreshness,updateForecast,drawLabels,briefWeather,refreshLabel,elapsedLabel,setText,prepareHelp,alarmChange,renderAlarmChange,attachChartPreview,filterRecovery};
+ root.GraceUX={openReadingDialog,historicWindYear,windLimitComparison,windLimitTone,historyAutoPolicy,forecastFreshness,updateForecast,drawLabels,briefWeather,refreshLabel,elapsedLabel,setText,prepareHelp,alarmChange,renderAlarmChange,attachChartPreview,filterRecovery};
  if(typeof document!=='undefined'){setup();setupWindTextHighlights();}
  if(typeof module!=='undefined')module.exports=root.GraceUX;
 })(globalThis);

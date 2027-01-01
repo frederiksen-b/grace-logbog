@@ -337,7 +337,7 @@ const eventually=async (fn,msg,timeout=20000)=>{
   // External data must never be shown as editable voyage fields.
   await evaluate(`document.querySelector('#trip-rows>tr [data-action=view]').click();document.querySelector('#edit-detail').click()`);
   await eventually(()=>evaluate(`document.querySelector('#trip-dialog').open&&document.querySelector('#trip-form').dataset.foldSections==='true'`),'Existing voyage editor did not open');
-  assert.ok(await evaluate(`!document.querySelector('#history-auto').checked && getFormRaw().windHistoryAuto===true`),'Opening an existing voyage does not automatically request historic wind or silently change its saved policy');
+  assert.ok(await evaluate(`!document.querySelector('#history-auto').checked`),'Opening an existing voyage does not automatically request historic wind');
   const weatherEditor=await evaluate(`(()=>{const q=s=>document.querySelector(s),own=q('#trip-weather-section'),fetched=q('#trip-fetched-weather-section'),head=s=>s.querySelector('.trip-fold-heading'),shown=e=>e.getBoundingClientRect().width>0;
     const initiallyClosed=[own,fetched].every(s=>head(s).getAttribute('aria-expanded')==='false');
     head(own).click();const editOnly=own.contains(q('#edit-trip-measurements'))&&own.contains(q('.sea-choices'))&&shown(q('#edit-trip-measurements'))&&!own.contains(q('#dmi-result'))&&!own.contains(q('#wave-summary'))&&!shown(q('.dmi-grid'));
