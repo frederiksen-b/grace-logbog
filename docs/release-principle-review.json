@@ -1,49 +1,49 @@
 {
   "schema": 1,
   "catalogRevision": 1,
-  "version": "3.9.104",
-  "scope": "Kortere brugerrettede tekster uden semikolon, automatisk tekstkontrol, dansk/engelsk regression og sammenhørende versionsmetadata. Godkendte principper og datafunktioner bevares.",
+  "version": "3.9.105",
+  "scope": "Dateret statistik for offentligt koderepository gennem 3.9.104 med tydelig afgrænsning fra den aktuelle opgaveliste, dansk/engelsk kontrol og uændret datafunktion.",
   "baseline": {
-    "version": "3.9.103",
+    "version": "3.9.104",
     "date": "2027-01-01",
-    "commit": "cd6f976ec85f96b920abb1072d7b76e2c085e4c3",
-    "runUrl": "https://github.com/frederiksen-b/grace-logbog/actions/runs/53174139523"
+    "commit": "f5b06a244b49ebccc08842e1f80d8b46f18e617d",
+    "runUrl": "https://github.com/frederiksen-b/grace-logbog/actions/runs/53184729159"
   },
   "entries": [
     {
       "id": "REL-001",
       "applicability": "relevant",
-      "reason": "Godkendt afgrænset sprogopgave på særskilt releasegren.",
+      "reason": "Afgrænset historikstatistik. Historikafstemning fortsætter i separat opgaveliste.",
       "baseline": {
         "status": "not-tested",
         "markers": [],
-        "limitation": "Ingen navngiven automatisk evidens i baseline 3.9.103. Ny kontrol dokumenteres i kandidaten."
+        "limitation": "Ingen navngiven automatisk evidens i baseline 3.9.104."
       },
       "manualReview": {
         "state": "preflight-verified",
-        "note": "Godkendt forberedelse og afgrænsning verificeret. Ingen lukning før verificeret levering.",
-        "evidenceUrl": "https://github.com/frederiksen-b/grace-logbog/issues/142#issuecomment-8287131991"
+        "note": "Brugerens fortsættelsesgodkendelse og registreret opgave er afklaret. Separat produktionstilladelse afventer.",
+        "evidenceUrl": "https://github.com/frederiksen-b/grace-logbog/issues/145"
       }
     },
     {
       "id": "REL-002",
       "applicability": "relevant",
-      "reason": "Ny release med særskilt godkendelse og gendannelsespunkt.",
+      "reason": "Særskilt kandidat og gendannelsespunkt.",
       "baseline": {
         "status": "not-tested",
         "markers": [],
-        "limitation": "Ingen navngiven automatisk evidens i baseline 3.9.103. Ny kontrol dokumenteres i kandidaten."
+        "limitation": "Ingen navngiven automatisk evidens i baseline 3.9.104."
       },
       "manualReview": {
         "state": "preflight-verified",
-        "note": "Gendannelsespunktet 3.9.103 og main er verificeret identiske. Produktionsgodkendelse, PR/main-test og Pages afventer.",
-        "evidenceUrl": "https://github.com/frederiksen-b/grace-logbog/tree/gendannelse/3.9.103-godkendt-principkatalog"
+        "note": "3.9.104 main og gendannelsespunkt er verificeret på samme commit. Ny releasegodkendelse og udgivelsesevidens afventer.",
+        "evidenceUrl": "https://github.com/frederiksen-b/grace-logbog/tree/gendannelse/3.9.104-tekstkontrol"
       }
     },
     {
       "id": "REL-003",
       "applicability": "relevant",
-      "reason": "Uændret fuld regression med nye tekstkontroller.",
+      "reason": "Uændret fuld regression og nye kontroller af statistikafgrænsning.",
       "baseline": {
         "status": "partial",
         "markers": [
@@ -51,346 +51,350 @@
           "verified Git history:",
           "real Chromium: fresh app, desktop/mobile banner"
         ],
-        "limitation": "Bestået CI 3.9.103. Kun testens konkrete omfang; ikke ny funktions- eller enhedsverifikation."
+        "limitation": "Bestået CI 3.9.104. Kun testens konkrete omfang, ikke fuld efterlevelse eller fysisk enhedsverifikation."
       },
       "manualReview": {
         "state": "preflight-verified",
-        "note": "Den fulde testpakke og udgivelsesrækkefølgen er bevaret. Faktiske CI-resultater og fysisk enhedstest dokumenteres særskilt.",
-        "evidenceUrl": "https://github.com/frederiksen-b/grace-logbog/blob/release/3.9.104-copy-audit/docs/tekstkontrol.md"
+        "note": "Baseline-test bestået. Den fulde nye kandidattest og main-test afventer.",
+        "evidenceUrl": "https://github.com/frederiksen-b/grace-logbog/actions/runs/53184729159"
       }
     },
     {
       "id": "REL-004",
       "applicability": "relevant",
-      "reason": "Versions- og udviklingssnapshot opdateres. Eksisterende dateret issue-snapshot bevares.",
+      "reason": "Fornyet offentligt øjebliksbillede med eksplicit kilde og afgrænsning, verificerede typer og numre.",
       "baseline": {
         "status": "verified",
         "markers": [
           "distinct GitHub issue and pull request snapshot counts:",
           "distinct GitHub issue and pull request counts visible in Danish and English"
         ],
-        "limitation": "Bestået CI 3.9.103. Kun testens konkrete omfang; ikke ny funktions- eller enhedsverifikation."
+        "limitation": "Bestået CI 3.9.104. Kun testens konkrete omfang, ikke fuld efterlevelse eller fysisk enhedsverifikation."
       },
       "manualReview": {
         "state": "not-required",
-        "note": "Automatisk kontrol af versions- og historikvisning."
+        "note": "Kilde, totaler, sammenfletninger, status, dato og synlig afgrænsning kontrolleres automatisk."
       }
     },
     {
       "id": "REL-005",
       "applicability": "relevant",
-      "reason": "Kontrolmetode udvides for allerede godkendt TXT-001. Ingen nye normative principper, ændrede acceptkriterier eller nye godkendelser.",
+      "reason": "Uændret godkendt katalog, nyt afgrænset review.",
       "baseline": {
         "status": "partial",
         "markers": [
           "principle catalogue, owner decisions and release-review validation",
           "principle snapshot and review status visible in Danish and English"
         ],
-        "limitation": "Bestået CI 3.9.103. Kun testens konkrete omfang; ikke ny funktions- eller enhedsverifikation."
+        "limitation": "Bestået CI 3.9.104. Kun testens konkrete omfang, ikke fuld efterlevelse eller fysisk enhedsverifikation."
       },
       "manualReview": {
         "state": "verified",
-        "note": "Sammenlignet kataloget med den godkendte revision. Kun automatiske kontrolmarkører for eksisterende TXT-001 tilføjes i denne afgrænsede etape.",
-        "evidenceUrl": "https://github.com/frederiksen-b/grace-logbog/blob/release/3.9.104-copy-audit/docs/tekstkontrol.md"
+        "note": "Ingen nye eller ændrede godkendte principper. Samme katalogrevision og beslutninger.",
+        "evidenceUrl": "https://github.com/frederiksen-b/grace-logbog/blob/gendannelse/3.9.104-tekstkontrol/docs/principkatalog.md"
       }
     },
     {
       "id": "UX-001",
       "applicability": "not-relevant",
-      "reason": "Ingen ændring af dette princips funktion eller adfærd i 3.9.104. Tekstændringer gennemgås under TXT, hele eksisterende regression køres.",
+      "reason": "Ingen ændring af dette princips funktion eller adfærd. Eksisterende fælles komponenter og hele regressionstesten bevares.",
       "baseline": {
         "status": "partial",
         "markers": [
           "main-content activity automatically collapses sidebar",
           "48 all-clear weather disclosure layouts"
         ],
-        "limitation": "Bestået CI 3.9.103. Kun testens konkrete omfang; ikke ny funktions- eller enhedsverifikation."
+        "limitation": "Bestået CI 3.9.104. Kun testens konkrete omfang, ikke fuld efterlevelse eller fysisk enhedsverifikation."
       },
       "manualReview": {
         "state": "not-relevant",
-        "note": "Ingen særskilt manuel funktionskontrol for denne tekstetape."
+        "note": "Ingen ny særskilt manuel funktionskontrol for denne statistikændring."
       }
     },
     {
       "id": "UX-002",
       "applicability": "not-relevant",
-      "reason": "Ingen ændring af dette princips funktion eller adfærd i 3.9.104. Tekstændringer gennemgås under TXT, hele eksisterende regression køres.",
+      "reason": "Ingen ændring af dette princips funktion eller adfærd. Eksisterende fælles komponenter og hele regressionstesten bevares.",
       "baseline": {
         "status": "partial",
         "markers": [
           "30 compact marine-check layouts",
           "contextual source and alarm dialogs"
         ],
-        "limitation": "Bestået CI 3.9.103. Kun testens konkrete omfang; ikke ny funktions- eller enhedsverifikation."
+        "limitation": "Bestået CI 3.9.104. Kun testens konkrete omfang, ikke fuld efterlevelse eller fysisk enhedsverifikation."
       },
       "manualReview": {
         "state": "not-relevant",
-        "note": "Ingen særskilt manuel funktionskontrol for denne tekstetape."
+        "note": "Ingen ny særskilt manuel funktionskontrol for denne statistikændring."
       }
     },
     {
       "id": "UX-003",
       "applicability": "not-relevant",
-      "reason": "Ingen ændring af dette princips funktion eller adfærd i 3.9.104. Tekstændringer gennemgås under TXT, hele eksisterende regression køres.",
+      "reason": "Ingen ændring af dette princips funktion eller adfærd. Eksisterende fælles komponenter og hele regressionstesten bevares.",
       "baseline": {
         "status": "not-tested",
         "markers": [],
-        "limitation": "Ingen navngiven automatisk evidens i baseline 3.9.103. Ny kontrol dokumenteres i kandidaten."
+        "limitation": "Ingen navngiven automatisk evidens i baseline 3.9.104."
       },
       "manualReview": {
         "state": "not-relevant",
-        "note": "Ingen særskilt manuel funktionskontrol for denne tekstetape."
+        "note": "Ingen ny særskilt manuel funktionskontrol for denne statistikændring."
       }
     },
     {
       "id": "UX-004",
       "applicability": "not-relevant",
-      "reason": "Ingen ændring af dette princips funktion eller adfærd i 3.9.104. Tekstændringer gennemgås under TXT, hele eksisterende regression køres.",
+      "reason": "Ingen ændring af dette princips funktion eller adfærd. Eksisterende fælles komponenter og hele regressionstesten bevares.",
       "baseline": {
         "status": "partial",
         "markers": [
           "analysis links select voyage year, month and signed mean or signed maximum",
           "Stage 7: five independently selected sections"
         ],
-        "limitation": "Bestået CI 3.9.103. Kun testens konkrete omfang; ikke ny funktions- eller enhedsverifikation."
+        "limitation": "Bestået CI 3.9.104. Kun testens konkrete omfang, ikke fuld efterlevelse eller fysisk enhedsverifikation."
       },
       "manualReview": {
         "state": "not-relevant",
-        "note": "Ingen særskilt manuel funktionskontrol for denne tekstetape."
+        "note": "Ingen ny særskilt manuel funktionskontrol for denne statistikændring."
       }
     },
     {
       "id": "UX-005",
       "applicability": "not-relevant",
-      "reason": "Ingen ændring af dette princips funktion eller adfærd i 3.9.104. Tekstændringer gennemgås under TXT, hele eksisterende regression køres.",
+      "reason": "Ingen ændring af dette princips funktion eller adfærd. Eksisterende fælles komponenter og hele regressionstesten bevares.",
       "baseline": {
         "status": "verified",
         "markers": [
           "order-independent search, Danish characters, date and text, exact registry suggestions"
         ],
-        "limitation": "Bestået CI 3.9.103. Kun testens konkrete omfang; ikke ny funktions- eller enhedsverifikation."
+        "limitation": "Bestået CI 3.9.104. Kun testens konkrete omfang, ikke fuld efterlevelse eller fysisk enhedsverifikation."
       },
       "manualReview": {
         "state": "not-relevant",
-        "note": "Ingen særskilt manuel funktionskontrol for denne tekstetape."
+        "note": "Ingen ny særskilt manuel funktionskontrol for denne statistikændring."
       }
     },
     {
       "id": "UX-006",
       "applicability": "not-relevant",
-      "reason": "Ingen ændring af dette princips funktion eller adfærd i 3.9.104. Tekstændringer gennemgås under TXT, hele eksisterende regression køres.",
+      "reason": "Ingen ændring af dette princips funktion eller adfærd. Eksisterende fælles komponenter og hele regressionstesten bevares.",
       "baseline": {
         "status": "partial",
         "markers": [
           "48 shared table/card records, long-place search"
         ],
-        "limitation": "Bestået CI 3.9.103. Kun testens konkrete omfang; ikke ny funktions- eller enhedsverifikation."
+        "limitation": "Bestået CI 3.9.104. Kun testens konkrete omfang, ikke fuld efterlevelse eller fysisk enhedsverifikation."
       },
       "manualReview": {
         "state": "not-relevant",
-        "note": "Ingen særskilt manuel funktionskontrol for denne tekstetape."
+        "note": "Ingen ny særskilt manuel funktionskontrol for denne statistikændring."
       }
     },
     {
       "id": "UX-007",
       "applicability": "not-relevant",
-      "reason": "Ingen ændring af dette princips funktion eller adfærd i 3.9.104. Tekstændringer gennemgås under TXT, hele eksisterende regression køres.",
+      "reason": "Ingen ændring af dette princips funktion eller adfærd. Eksisterende fælles komponenter og hele regressionstesten bevares.",
       "baseline": {
         "status": "partial",
         "markers": [
           "common settings save, pending edit warning",
           "Stage B: save bar only for drafts"
         ],
-        "limitation": "Bestået CI 3.9.103. Kun testens konkrete omfang; ikke ny funktions- eller enhedsverifikation."
+        "limitation": "Bestået CI 3.9.104. Kun testens konkrete omfang, ikke fuld efterlevelse eller fysisk enhedsverifikation."
       },
       "manualReview": {
         "state": "not-relevant",
-        "note": "Ingen særskilt manuel funktionskontrol for denne tekstetape."
+        "note": "Ingen ny særskilt manuel funktionskontrol for denne statistikændring."
       }
     },
     {
       "id": "UX-008",
       "applicability": "not-relevant",
-      "reason": "Ingen ændring af dette princips funktion eller adfærd i 3.9.104. Tekstændringer gennemgås under TXT, hele eksisterende regression køres.",
+      "reason": "Ingen ændring af dette princips funktion eller adfærd. Eksisterende fælles komponenter og hele regressionstesten bevares.",
       "baseline": {
         "status": "verified",
         "markers": [
           "GPS, typed and recent place choices restore focus without focusing date picker or changing departure time"
         ],
-        "limitation": "Bestået CI 3.9.103. Kun testens konkrete omfang; ikke ny funktions- eller enhedsverifikation."
+        "limitation": "Bestået CI 3.9.104. Kun testens konkrete omfang, ikke fuld efterlevelse eller fysisk enhedsverifikation."
       },
       "manualReview": {
         "state": "not-relevant",
-        "note": "Ingen særskilt manuel funktionskontrol for denne tekstetape."
+        "note": "Ingen ny særskilt manuel funktionskontrol for denne statistikændring."
       }
     },
     {
       "id": "VIS-001",
       "applicability": "not-relevant",
-      "reason": "Ingen ændring af dette princips funktion eller adfærd i 3.9.104. Tekstændringer gennemgås under TXT, hele eksisterende regression køres.",
+      "reason": "Ingen ændring af dette princips funktion eller adfærd. Eksisterende fælles komponenter og hele regressionstesten bevares.",
       "baseline": {
         "status": "partial",
         "markers": [
           "shared dialog structure, responsive date/time controls, touch targets",
           "Stage 7: five independently selected sections"
         ],
-        "limitation": "Bestået CI 3.9.103. Kun testens konkrete omfang; ikke ny funktions- eller enhedsverifikation."
+        "limitation": "Bestået CI 3.9.104. Kun testens konkrete omfang, ikke fuld efterlevelse eller fysisk enhedsverifikation."
       },
       "manualReview": {
         "state": "not-relevant",
-        "note": "Ingen særskilt manuel funktionskontrol for denne tekstetape."
+        "note": "Ingen ny særskilt manuel funktionskontrol for denne statistikændring."
       }
     },
     {
       "id": "VIS-002",
       "applicability": "not-relevant",
-      "reason": "Ingen ændring af dette princips funktion eller adfærd i 3.9.104. Tekstændringer gennemgås under TXT, hele eksisterende regression køres.",
+      "reason": "Ingen ændring af dette princips funktion eller adfærd. Eksisterende fælles komponenter og hele regressionstesten bevares.",
       "baseline": {
         "status": "partial",
         "markers": [
           "shared dialog structure, responsive date/time controls, touch targets",
           "actual keyboard and touch, modal focus"
         ],
-        "limitation": "Bestået CI 3.9.103. Kun testens konkrete omfang; ikke ny funktions- eller enhedsverifikation."
+        "limitation": "Bestået CI 3.9.104. Kun testens konkrete omfang, ikke fuld efterlevelse eller fysisk enhedsverifikation."
       },
       "manualReview": {
         "state": "not-relevant",
-        "note": "Ingen særskilt manuel funktionskontrol for denne tekstetape."
+        "note": "Ingen ny særskilt manuel funktionskontrol for denne statistikændring."
       }
     },
     {
       "id": "VIS-003",
       "applicability": "not-relevant",
-      "reason": "Ingen ændring af dette princips funktion eller adfærd i 3.9.104. Tekstændringer gennemgås under TXT, hele eksisterende regression køres.",
+      "reason": "Ingen ændring af dette princips funktion eller adfærd. Eksisterende fælles komponenter og hele regressionstesten bevares.",
       "baseline": {
         "status": "partial",
         "markers": [
           "departure warning distinguishes actual below-limit reading and unavailable mean wind",
           "shared wind series signatures for DMI, forecast, own and endpoints"
         ],
-        "limitation": "Bestået CI 3.9.103. Kun testens konkrete omfang; ikke ny funktions- eller enhedsverifikation."
+        "limitation": "Bestået CI 3.9.104. Kun testens konkrete omfang, ikke fuld efterlevelse eller fysisk enhedsverifikation."
       },
       "manualReview": {
         "state": "not-relevant",
-        "note": "Ingen særskilt manuel funktionskontrol for denne tekstetape."
+        "note": "Ingen ny særskilt manuel funktionskontrol for denne statistikændring."
       }
     },
     {
       "id": "VIS-004",
       "applicability": "not-relevant",
-      "reason": "Ingen ændring af dette princips funktion eller adfærd i 3.9.104. Tekstændringer gennemgås under TXT, hele eksisterende regression køres.",
+      "reason": "Ingen ændring af dette princips funktion eller adfærd. Eksisterende fælles komponenter og hele regressionstesten bevares.",
       "baseline": {
         "status": "partial",
         "markers": [
           "contextual source and alarm dialogs",
           "actual keyboard and touch, modal focus"
         ],
-        "limitation": "Bestået CI 3.9.103. Kun testens konkrete omfang; ikke ny funktions- eller enhedsverifikation."
+        "limitation": "Bestået CI 3.9.104. Kun testens konkrete omfang, ikke fuld efterlevelse eller fysisk enhedsverifikation."
       },
       "manualReview": {
         "state": "not-relevant",
-        "note": "Ingen særskilt manuel funktionskontrol for denne tekstetape."
+        "note": "Ingen ny særskilt manuel funktionskontrol for denne statistikændring."
       }
     },
     {
       "id": "VIS-005",
       "applicability": "not-relevant",
-      "reason": "Ingen ændring af dette princips funktion eller adfærd i 3.9.104. Tekstændringer gennemgås under TXT, hele eksisterende regression køres.",
+      "reason": "Ingen ændring af dette princips funktion eller adfærd. Eksisterende fælles komponenter og hele regressionstesten bevares.",
       "baseline": {
         "status": "not-tested",
         "markers": [],
-        "limitation": "Ingen navngiven automatisk evidens i baseline 3.9.103. Ny kontrol dokumenteres i kandidaten."
+        "limitation": "Ingen navngiven automatisk evidens i baseline 3.9.104."
       },
       "manualReview": {
         "state": "not-relevant",
-        "note": "Ingen særskilt manuel funktionskontrol for denne tekstetape."
+        "note": "Ingen ny særskilt manuel funktionskontrol for denne statistikændring."
       }
     },
     {
       "id": "VIS-006",
       "applicability": "not-relevant",
-      "reason": "Ingen ændring af dette princips funktion eller adfærd i 3.9.104. Tekstændringer gennemgås under TXT, hele eksisterende regression køres.",
+      "reason": "Ingen ændring af dette princips funktion eller adfærd. Eksisterende fælles komponenter og hele regressionstesten bevares.",
       "baseline": {
         "status": "not-tested",
         "markers": [],
-        "limitation": "Ingen navngiven automatisk evidens i baseline 3.9.103. Ny kontrol dokumenteres i kandidaten."
+        "limitation": "Ingen navngiven automatisk evidens i baseline 3.9.104."
       },
       "manualReview": {
         "state": "not-relevant",
-        "note": "Ingen særskilt manuel funktionskontrol for denne tekstetape."
+        "note": "Ingen ny særskilt manuel funktionskontrol for denne statistikændring."
       }
     },
     {
       "id": "TXT-001",
       "applicability": "relevant",
-      "reason": "Etapens kerneleverance: tekstrettelser og automatisk audit.",
+      "reason": "Kort dansk og engelsk afgrænsning af offentlig statistik.",
       "baseline": {
-        "status": "not-tested",
-        "markers": [],
-        "limitation": "Ingen navngiven automatisk evidens i baseline 3.9.103. Ny kontrol dokumenteres i kandidaten."
+        "status": "partial",
+        "markers": [
+          "app copy audit:",
+          "Danish and English wind graph copy:",
+          "English route wind help and partial sync status with unchanged data and safety caveats"
+        ],
+        "limitation": "Bestået CI 3.9.104. Kun testens konkrete omfang, ikke fuld efterlevelse eller fysisk enhedsverifikation."
       },
       "manualReview": {
         "state": "verified",
-        "note": "Kildegennemgang af ændrede danske og engelske tekster, kilder, advarsler og tekniske undtagelser. Automatiske kontroller supplerer.",
-        "evidenceUrl": "https://github.com/frederiksen-b/grace-logbog/blob/release/3.9.104-copy-audit/docs/tekstkontrol.md"
+        "note": "Nye danske og engelske sætninger læst i kildekoden. Kilde, dato, begrænsning og betydning er bevaret. Automatisk kontrol og browserkontrol afventer kandidat.",
+        "evidenceUrl": "https://github.com/frederiksen-b/grace-logbog/issues/145"
       }
     },
     {
       "id": "TXT-002",
       "applicability": "relevant",
-      "reason": "Nye tekster og oversættelser, samme registrerings- og visningslogik.",
+      "reason": "Ændrede etiketter og forklaring på dansk/engelsk uden ændret datafunktion.",
       "baseline": {
         "status": "partial",
         "markers": [
           "language switching, unchanged import mode",
           "Stage 7: five independently selected sections"
         ],
-        "limitation": "Bestået CI 3.9.103. Kun testens konkrete omfang; ikke ny funktions- eller enhedsverifikation."
+        "limitation": "Bestået CI 3.9.104. Kun testens konkrete omfang, ikke fuld efterlevelse eller fysisk enhedsverifikation."
       },
       "manualReview": {
         "state": "verified",
-        "note": "Gennemgået danske og engelske tekstpar samt den afgrænsede oversættelse af statusbeskeder. Ingen ændring af gemte data.",
-        "evidenceUrl": "https://github.com/frederiksen-b/grace-logbog/blob/release/3.9.104-copy-audit/docs/tekstkontrol.md"
+        "note": "Dansk og engelsk label, opgavestatus og datobegrænsning er sammenholdt i den genererede sektion. Ingen ændring af gemte data. Den nye browserkontrol afventer.",
+        "evidenceUrl": "https://github.com/frederiksen-b/grace-logbog/issues/145"
       }
     },
     {
       "id": "DATA-001",
       "applicability": "not-relevant",
-      "reason": "Ingen ændring af dette princips funktion eller adfærd i 3.9.104. Tekstændringer gennemgås under TXT, hele eksisterende regression køres.",
+      "reason": "Ingen ændring af dette princips funktion eller adfærd. Eksisterende fælles komponenter og hele regressionstesten bevares.",
       "baseline": {
         "status": "verified",
         "markers": [
           "own observations and sea state separated from view-only retrieved weather and source retrieval controls"
         ],
-        "limitation": "Bestået CI 3.9.103. Kun testens konkrete omfang; ikke ny funktions- eller enhedsverifikation."
+        "limitation": "Bestået CI 3.9.104. Kun testens konkrete omfang, ikke fuld efterlevelse eller fysisk enhedsverifikation."
       },
       "manualReview": {
         "state": "not-relevant",
-        "note": "Ingen særskilt manuel funktionskontrol for denne tekstetape."
+        "note": "Ingen ny særskilt manuel funktionskontrol for denne statistikændring."
       }
     },
     {
       "id": "DATA-002",
       "applicability": "relevant",
-      "reason": "Kontrollér at releaseændringerne ikke medfører brugerdata eller private referencer.",
+      "reason": "Offentlig kodestatistik holdes adskilt fra privat opgaveliste.",
       "baseline": {
         "status": "partial",
         "markers": [
           "offline resource budget:",
           "app sharing uses only the public link"
         ],
-        "limitation": "Bestået CI 3.9.103. Kun testens konkrete omfang; ikke ny funktions- eller enhedsverifikation."
+        "limitation": "Bestået CI 3.9.104. Kun testens konkrete omfang, ikke fuld efterlevelse eller fysisk enhedsverifikation."
       },
       "manualReview": {
         "state": "verified",
-        "note": "Kildeændringerne og de syntetiske testtilføjelser er gennemgået. Ingen private registreringer, samtaler eller nye adgangsoplysninger.",
-        "evidenceUrl": "https://github.com/frederiksen-b/grace-logbog/blob/release/3.9.104-copy-audit/docs/tekstkontrol.md"
+        "note": "Snapshot indeholder alene offentlige issue-/PR-numre og tilstande samt offentligt repository og commit. Ingen private samtaler, opgavelisteoptællinger eller registreringer.",
+        "evidenceUrl": "https://github.com/frederiksen-b/grace-logbog/issues/145"
       }
     },
     {
       "id": "DATA-003",
       "applicability": "not-relevant",
-      "reason": "Ingen ændring af dette princips funktion eller adfærd i 3.9.104. Tekstændringer gennemgås under TXT, hele eksisterende regression køres.",
+      "reason": "Ingen ændring af dette princips funktion eller adfærd. Eksisterende fælles komponenter og hele regressionstesten bevares.",
       "baseline": {
         "status": "partial",
         "markers": [
@@ -398,17 +402,17 @@
           "recovery archive keeps committed, previous and stale-safe snapshots",
           "local draft recovery across an actual offline reload"
         ],
-        "limitation": "Bestået CI 3.9.103. Kun testens konkrete omfang; ikke ny funktions- eller enhedsverifikation."
+        "limitation": "Bestået CI 3.9.104. Kun testens konkrete omfang, ikke fuld efterlevelse eller fysisk enhedsverifikation."
       },
       "manualReview": {
         "state": "not-relevant",
-        "note": "Ingen særskilt manuel funktionskontrol for denne tekstetape."
+        "note": "Ingen ny særskilt manuel funktionskontrol for denne statistikændring."
       }
     },
     {
       "id": "DATA-004",
       "applicability": "not-relevant",
-      "reason": "Ingen ændring af dette princips funktion eller adfærd i 3.9.104. Tekstændringer gennemgås under TXT, hele eksisterende regression køres.",
+      "reason": "Ingen ændring af dette princips funktion eller adfærd. Eksisterende fælles komponenter og hele regressionstesten bevares.",
       "baseline": {
         "status": "partial",
         "markers": [
@@ -416,17 +420,17 @@
           "real Chromium: readable conflicts at 320px",
           "exact place identity deduplication"
         ],
-        "limitation": "Bestået CI 3.9.103. Kun testens konkrete omfang; ikke ny funktions- eller enhedsverifikation."
+        "limitation": "Bestået CI 3.9.104. Kun testens konkrete omfang, ikke fuld efterlevelse eller fysisk enhedsverifikation."
       },
       "manualReview": {
         "state": "not-relevant",
-        "note": "Ingen særskilt manuel funktionskontrol for denne tekstetape."
+        "note": "Ingen ny særskilt manuel funktionskontrol for denne statistikændring."
       }
     },
     {
       "id": "DATA-005",
       "applicability": "relevant",
-      "reason": "Opdateret appversion og service worker cacheversion.",
+      "reason": "Ny cacheversion og release uden ændringer i lagring eller synkronisering.",
       "baseline": {
         "status": "partial",
         "markers": [
@@ -434,35 +438,35 @@
           "real Chromium: fresh app, desktop/mobile banner",
           "16 offline reloads, 192 offline page states"
         ],
-        "limitation": "Bestået CI 3.9.103. Kun testens konkrete omfang; ikke ny funktions- eller enhedsverifikation."
+        "limitation": "Bestået CI 3.9.104. Kun testens konkrete omfang, ikke fuld efterlevelse eller fysisk enhedsverifikation."
       },
       "manualReview": {
         "state": "preflight-verified",
-        "note": "Kandidaten har samstemmende version og ressourceversion. CI og direkte Pages-kontrol skal gennemføres efter deres respektive trin.",
-        "evidenceUrl": "https://github.com/frederiksen-b/grace-logbog/blob/release/3.9.104-copy-audit/docs/tekstkontrol.md"
+        "note": "Eksisterende offlineaktiver bevares. Ny version, revisionsmærke og øvrige releasekontroller afprøves i fuld test. Direkte kontrol af publiceret service worker udestår.",
+        "evidenceUrl": "https://github.com/frederiksen-b/grace-logbog/tree/gendannelse/3.9.104-tekstkontrol"
       }
     },
     {
       "id": "DATA-006",
       "applicability": "not-relevant",
-      "reason": "Ingen ændring af dette princips funktion eller adfærd i 3.9.104. Tekstændringer gennemgås under TXT, hele eksisterende regression køres.",
+      "reason": "Ingen ændring af dette princips funktion eller adfærd. Eksisterende fælles komponenter og hele regressionstesten bevares.",
       "baseline": {
         "status": "verified",
         "markers": [
           "actual positive refuellings, unknown vs zero, standalone fills",
           "pure voyage statistics: actual GraceLog observations"
         ],
-        "limitation": "Bestået CI 3.9.103. Kun testens konkrete omfang; ikke ny funktions- eller enhedsverifikation."
+        "limitation": "Bestået CI 3.9.104. Kun testens konkrete omfang, ikke fuld efterlevelse eller fysisk enhedsverifikation."
       },
       "manualReview": {
         "state": "not-relevant",
-        "note": "Ingen særskilt manuel funktionskontrol for denne tekstetape."
+        "note": "Ingen ny særskilt manuel funktionskontrol for denne statistikændring."
       }
     },
     {
       "id": "WEA-001",
       "applicability": "not-relevant",
-      "reason": "Ingen ændring af dette princips funktion eller adfærd i 3.9.104. Tekstændringer gennemgås under TXT, hele eksisterende regression køres.",
+      "reason": "Ingen ændring af dette princips funktion eller adfærd. Eksisterende fælles komponenter og hele regressionstesten bevares.",
       "baseline": {
         "status": "partial",
         "markers": [
@@ -470,34 +474,34 @@
           "unified departure/underway alarms",
           "departure warning distinguishes actual below-limit reading and unavailable mean wind"
         ],
-        "limitation": "Bestået CI 3.9.103. Kun testens konkrete omfang; ikke ny funktions- eller enhedsverifikation."
+        "limitation": "Bestået CI 3.9.104. Kun testens konkrete omfang, ikke fuld efterlevelse eller fysisk enhedsverifikation."
       },
       "manualReview": {
         "state": "not-relevant",
-        "note": "Ingen særskilt manuel funktionskontrol for denne tekstetape."
+        "note": "Ingen ny særskilt manuel funktionskontrol for denne statistikændring."
       }
     },
     {
       "id": "WEA-002",
       "applicability": "not-relevant",
-      "reason": "Ingen ændring af dette princips funktion eller adfærd i 3.9.104. Tekstændringer gennemgås under TXT, hele eksisterende regression køres.",
+      "reason": "Ingen ændring af dette princips funktion eller adfærd. Eksisterende fælles komponenter og hele regressionstesten bevares.",
       "baseline": {
         "status": "verified",
         "markers": [
           "personal wind-limit comparison above, below, equal, limited coverage, missing data",
           "48 personal wind-limit layouts"
         ],
-        "limitation": "Bestået CI 3.9.103. Kun testens konkrete omfang; ikke ny funktions- eller enhedsverifikation."
+        "limitation": "Bestået CI 3.9.104. Kun testens konkrete omfang, ikke fuld efterlevelse eller fysisk enhedsverifikation."
       },
       "manualReview": {
         "state": "not-relevant",
-        "note": "Ingen særskilt manuel funktionskontrol for denne tekstetape."
+        "note": "Ingen ny særskilt manuel funktionskontrol for denne statistikændring."
       }
     },
     {
       "id": "WEA-003",
       "applicability": "not-relevant",
-      "reason": "Ingen ændring af dette princips funktion eller adfærd i 3.9.104. Tekstændringer gennemgås under TXT, hele eksisterende regression køres.",
+      "reason": "Ingen ændring af dette princips funktion eller adfærd. Eksisterende fælles komponenter og hele regressionstesten bevares.",
       "baseline": {
         "status": "partial",
         "markers": [
@@ -505,33 +509,33 @@
           "real active-voyage refresh recovers and stores every missing ten-minute observation",
           "wind analysis cards and hourly error detail identify measurement source"
         ],
-        "limitation": "Bestået CI 3.9.103. Kun testens konkrete omfang; ikke ny funktions- eller enhedsverifikation."
+        "limitation": "Bestået CI 3.9.104. Kun testens konkrete omfang, ikke fuld efterlevelse eller fysisk enhedsverifikation."
       },
       "manualReview": {
         "state": "not-relevant",
-        "note": "Ingen særskilt manuel funktionskontrol for denne tekstetape."
+        "note": "Ingen ny særskilt manuel funktionskontrol for denne statistikændring."
       }
     },
     {
       "id": "WEA-004",
       "applicability": "not-relevant",
-      "reason": "Ingen ændring af dette princips funktion eller adfærd i 3.9.104. Tekstændringer gennemgås under TXT, hele eksisterende regression køres.",
+      "reason": "Ingen ændring af dette princips funktion eller adfærd. Eksisterende fælles komponenter og hele regressionstesten bevares.",
       "baseline": {
         "status": "partial",
         "markers": [
           "30 compact marine-check layouts"
         ],
-        "limitation": "Bestået CI 3.9.103. Kun testens konkrete omfang; ikke ny funktions- eller enhedsverifikation."
+        "limitation": "Bestået CI 3.9.104. Kun testens konkrete omfang, ikke fuld efterlevelse eller fysisk enhedsverifikation."
       },
       "manualReview": {
         "state": "not-relevant",
-        "note": "Ingen særskilt manuel funktionskontrol for denne tekstetape."
+        "note": "Ingen ny særskilt manuel funktionskontrol for denne statistikændring."
       }
     },
     {
       "id": "GRA-001",
       "applicability": "not-relevant",
-      "reason": "Ingen ændring af dette princips funktion eller adfærd i 3.9.104. Tekstændringer gennemgås under TXT, hele eksisterende regression køres.",
+      "reason": "Ingen ændring af dette princips funktion eller adfærd. Eksisterende fælles komponenter og hele regressionstesten bevares.",
       "baseline": {
         "status": "partial",
         "markers": [
@@ -539,17 +543,17 @@
           "conditional wind-source, own and comparison legends, vertical gust symbols",
           "96 wind proposal checks"
         ],
-        "limitation": "Bestået CI 3.9.103. Kun testens konkrete omfang; ikke ny funktions- eller enhedsverifikation."
+        "limitation": "Bestået CI 3.9.104. Kun testens konkrete omfang, ikke fuld efterlevelse eller fysisk enhedsverifikation."
       },
       "manualReview": {
         "state": "not-relevant",
-        "note": "Ingen særskilt manuel funktionskontrol for denne tekstetape."
+        "note": "Ingen ny særskilt manuel funktionskontrol for denne statistikændring."
       }
     },
     {
       "id": "GRA-002",
       "applicability": "not-relevant",
-      "reason": "Ingen ændring af dette princips funktion eller adfærd i 3.9.104. Tekstændringer gennemgås under TXT, hele eksisterende regression køres.",
+      "reason": "Ingen ændring af dette princips funktion eller adfærd. Eksisterende fælles komponenter og hele regressionstesten bevares.",
       "baseline": {
         "status": "partial",
         "markers": [
@@ -557,17 +561,17 @@
           "Stage C one source bar, equal cards in mean/gust order",
           "actual keyboard and touch, modal focus"
         ],
-        "limitation": "Bestået CI 3.9.103. Kun testens konkrete omfang; ikke ny funktions- eller enhedsverifikation."
+        "limitation": "Bestået CI 3.9.104. Kun testens konkrete omfang, ikke fuld efterlevelse eller fysisk enhedsverifikation."
       },
       "manualReview": {
         "state": "not-relevant",
-        "note": "Ingen særskilt manuel funktionskontrol for denne tekstetape."
+        "note": "Ingen ny særskilt manuel funktionskontrol for denne statistikændring."
       }
     },
     {
       "id": "GRA-003",
       "applicability": "not-relevant",
-      "reason": "Ingen ændring af dette princips funktion eller adfærd i 3.9.104. Tekstændringer gennemgås under TXT, hele eksisterende regression køres.",
+      "reason": "Ingen ændring af dette princips funktion eller adfærd. Eksisterende fælles komponenter og hele regressionstesten bevares.",
       "baseline": {
         "status": "verified",
         "markers": [
@@ -575,34 +579,34 @@
           "individual voyage error modes use matching signed or absolute bars",
           "all three annual error modes also update both voyage rankings"
         ],
-        "limitation": "Bestået CI 3.9.103. Kun testens konkrete omfang; ikke ny funktions- eller enhedsverifikation."
+        "limitation": "Bestået CI 3.9.104. Kun testens konkrete omfang, ikke fuld efterlevelse eller fysisk enhedsverifikation."
       },
       "manualReview": {
         "state": "not-relevant",
-        "note": "Ingen særskilt manuel funktionskontrol for denne tekstetape."
+        "note": "Ingen ny særskilt manuel funktionskontrol for denne statistikændring."
       }
     },
     {
       "id": "LOG-001",
       "applicability": "not-relevant",
-      "reason": "Ingen ændring af dette princips funktion eller adfærd i 3.9.104. Tekstændringer gennemgås under TXT, hele eksisterende regression køres.",
+      "reason": "Ingen ændring af dette princips funktion eller adfærd. Eksisterende fælles komponenter og hele regressionstesten bevares.",
       "baseline": {
         "status": "partial",
         "markers": [
           "locally derived voyage card titles:",
           "48 shared table/card records"
         ],
-        "limitation": "Bestået CI 3.9.103. Kun testens konkrete omfang; ikke ny funktions- eller enhedsverifikation."
+        "limitation": "Bestået CI 3.9.104. Kun testens konkrete omfang, ikke fuld efterlevelse eller fysisk enhedsverifikation."
       },
       "manualReview": {
         "state": "not-relevant",
-        "note": "Ingen særskilt manuel funktionskontrol for denne tekstetape."
+        "note": "Ingen ny særskilt manuel funktionskontrol for denne statistikændring."
       }
     },
     {
       "id": "LOG-002",
       "applicability": "not-relevant",
-      "reason": "Ingen ændring af dette princips funktion eller adfærd i 3.9.104. Tekstændringer gennemgås under TXT, hele eksisterende regression køres.",
+      "reason": "Ingen ændring af dette princips funktion eller adfærd. Eksisterende fælles komponenter og hele regressionstesten bevares.",
       "baseline": {
         "status": "partial",
         "markers": [
@@ -610,17 +614,17 @@
           "GPX segment distance, time coverage and coordinate validation",
           "default GPS dot, stable map"
         ],
-        "limitation": "Bestået CI 3.9.103. Kun testens konkrete omfang; ikke ny funktions- eller enhedsverifikation."
+        "limitation": "Bestået CI 3.9.104. Kun testens konkrete omfang, ikke fuld efterlevelse eller fysisk enhedsverifikation."
       },
       "manualReview": {
         "state": "not-relevant",
-        "note": "Ingen særskilt manuel funktionskontrol for denne tekstetape."
+        "note": "Ingen ny særskilt manuel funktionskontrol for denne statistikændring."
       }
     },
     {
       "id": "LOG-003",
       "applicability": "not-relevant",
-      "reason": "Ingen ændring af dette princips funktion eller adfærd i 3.9.104. Tekstændringer gennemgås under TXT, hele eksisterende regression køres.",
+      "reason": "Ingen ændring af dette princips funktion eller adfærd. Eksisterende fælles komponenter og hele regressionstesten bevares.",
       "baseline": {
         "status": "partial",
         "markers": [
@@ -628,11 +632,11 @@
           "explicit evidence links, same-date and same-meter service reconciliation",
           "seasonal maintenance import, phase filter"
         ],
-        "limitation": "Bestået CI 3.9.103. Kun testens konkrete omfang; ikke ny funktions- eller enhedsverifikation."
+        "limitation": "Bestået CI 3.9.104. Kun testens konkrete omfang, ikke fuld efterlevelse eller fysisk enhedsverifikation."
       },
       "manualReview": {
         "state": "not-relevant",
-        "note": "Ingen særskilt manuel funktionskontrol for denne tekstetape."
+        "note": "Ingen ny særskilt manuel funktionskontrol for denne statistikændring."
       }
     }
   ]

@@ -1045,11 +1045,19 @@ const eventually=async (fn,msg,timeout=20000)=>{
   assert.deepEqual(enIssues.map(r=>r.value),issueKeys.map(k=>expectedIssues[k]));
   assert.deepEqual(enIssues.map(r=>r.label),['Registered issues','Closed issues','Open issues','Merged pull requests']);
   assert.ok(enIssues.every(r=>r.visible));
+  const issueScope=()=>evaluate(`(()=>{const c=document.querySelector('#issue-counts'),notes=['scope','date','method'].map(k=>document.querySelector('#issue-snapshot-'+k));return {repository:c.dataset.repository,through:Number(c.dataset.through),version:c.dataset.baseVersion,scope:notes[0]?.textContent??'',date:notes[1]?.textContent??'',method:notes[2]?.textContent??'',visible:notes.every(n=>n?.getClientRects().length>0&&getComputedStyle(n).visibility!=='hidden')}})()`);
+  const snapshot=require('../docs/issue-audit-snapshot.json');
+  const enScope=await issueScope();
+  assert.equal(enScope.repository,snapshot.repository);assert.equal(enScope.through,snapshot.through);assert.equal(enScope.version,snapshot.baseVersion);
+  assert.ok(enScope.visible,'English source, date and method must be visible beside the count cards');assert.match(enScope.scope,/Public code repository: grace-logbog/);assert.match(enScope.scope,/not the current backlog/);assert.ok(enScope.date.includes(snapshot.baseVersion));assert.match(enScope.date,/not live/);assert.match(enScope.method,/Closed issues include all closure reasons/);
   await evaluate(`GracePreferences.apply({language:'da',display:'normal'},{save:false})`);
   assert.equal(await evaluate(`document.querySelector('#code-count-version').textContent.trim()`),'Optalt for version '+version);
   const daIssues=await visibleIssues();
   assert.deepEqual(daIssues.map(r=>r.value),issueKeys.map(k=>expectedIssues[k]));
   assert.deepEqual(daIssues.map(r=>r.label),['Registrerede issues','Lukkede issues','Åbne issues','Sammenflettede pull requests']);
+  const daScope=await issueScope();
+  assert.equal(daScope.repository,enScope.repository);assert.equal(daScope.version,enScope.version);assert.equal(daScope.through,enScope.through);
+  assert.ok(daScope.visible,'Danish source, date and method must be visible beside the count cards');assert.match(daScope.scope,/Offentligt koderepository: grace-logbog/);assert.match(daScope.scope,/ikke de aktuelle åbne opgaver/);assert.ok(daScope.date.includes(snapshot.baseVersion));assert.match(daScope.date,/ikke live/);assert.match(daScope.method,/Lukkede issues omfatter alle lukkeårsager/);
   console.log('PASS distinct GitHub issue and pull request counts visible in Danish and English');
   // The new snapshot must remain compact, dated, and explicitly separate from owner approval.
   const principleTools=require('../tools/principle-review.cjs'),principleData=principleTools.read();

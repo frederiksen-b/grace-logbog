@@ -54,11 +54,11 @@ Oprindelser: Eksisterende godkendt projektregel · Tidligere brugerkrav · Produ
 
 ## Senest dokumenterede testgrundlag
 
-Version 3.9.103 · [01.01.2027 / GitHub-test](https://github.com/frederiksen-b/grace-logbog/actions/runs/53174139523) · commit `cd6f976ec85f96b920abb1072d7b76e2c085e4c3`.
+Version 3.9.104 · [01.01.2027 / GitHub-test](https://github.com/frederiksen-b/grace-logbog/actions/runs/53184729159) · commit `f5b06a244b49ebccc08842e1f80d8b46f18e617d`.
 
-Verificeret afgrænset: 7 · Delvist verificeret: 24 · Ikke testet: 6 · Afvigelser: 0. Tallene tæller principper, ikke krav eller procentvis efterlevelse. Kun navngivne tests, der er fundet i testloggen, er anvendt som evidens. Fravær af en registreret afvigelse er ikke bevis for fravær af fejl.
+Verificeret afgrænset: 7 · Delvist verificeret: 25 · Ikke testet: 5 · Afvigelser: 0. Tallene tæller principper, ikke krav eller procentvis efterlevelse. Kun navngivne tests, der er fundet i testloggen, er anvendt som evidens. Fravær af en registreret afvigelse er ikke bevis for fravær af fejl.
 
-Udgivelse 3.9.104: Kortere brugerrettede tekster uden semikolon, automatisk tekstkontrol, dansk/engelsk regression og sammenhørende versionsmetadata. Godkendte principper og datafunktioner bevares.
+Udgivelse 3.9.105: Dateret statistik for offentligt koderepository gennem 3.9.104 med tydelig afgrænsning fra den aktuelle opgaveliste, dansk/engelsk kontrol og uændret datafunktion.
 
 Relevant: 9 · Ikke direkte relevant: 28. Sidstnævnte er begrundet i releaseafgrænsningen og fritages ikke fra den fulde regressionstest.
 
@@ -86,11 +86,11 @@ Sporbarhed gør det muligt at følge fejl uden dubletter.
 - Ingen navngiven automatisk kontrol endnu.
 - Manuel: Gennemgå issue, PR, backlog og brugerens godkendelse.
 
-**Baseline: Ikke testet.** Ingen navngiven automatisk evidens i baseline 3.9.103. Ny kontrol dokumenteres i kandidaten.
+**Baseline: Ikke testet.** Ingen navngiven automatisk evidens i baseline 3.9.104.
 
-**Relevans 3.9.104:** Relevant. Godkendt afgrænset sprogopgave på særskilt releasegren.
+**Relevans 3.9.105:** Relevant. Afgrænset historikstatistik. Historikafstemning fortsætter i separat opgaveliste.
 
-**Manuel kontrol for 3.9.104:** Forberedelse verificeret – obligatorisk releaseopfølgning afventer. Godkendt forberedelse og afgrænsning verificeret. Ingen lukning før verificeret levering. [Evidens](https://github.com/frederiksen-b/grace-logbog/issues/142#issuecomment-8287131991).
+**Manuel kontrol for 3.9.105:** Forberedelse verificeret – obligatorisk releaseopfølgning afventer. Brugerens fortsættelsesgodkendelse og registreret opgave er afklaret. Separat produktionstilladelse afventer. [Evidens](https://github.com/frederiksen-b/grace-logbog/issues/145).
 
 **Obligatorisk releaseopfølgning (ikke gennemført i kandidaten):** Før sammenfletning: Kontrollér PR-omfang og backlog mod godkendelsen. Efter sammenfletning: Luk først issue efter verificeret levering.
 
@@ -117,11 +117,11 @@ En testet produktionsversion skal kunne genfindes.
 - Ingen navngiven automatisk kontrol endnu.
 - Manuel: Kontrollér recovery-SHA, godkendelse, PR-test, main-test og Pages manuelt.
 
-**Baseline: Ikke testet.** Ingen navngiven automatisk evidens i baseline 3.9.103. Ny kontrol dokumenteres i kandidaten.
+**Baseline: Ikke testet.** Ingen navngiven automatisk evidens i baseline 3.9.104.
 
-**Relevans 3.9.104:** Relevant. Ny release med særskilt godkendelse og gendannelsespunkt.
+**Relevans 3.9.105:** Relevant. Særskilt kandidat og gendannelsespunkt.
 
-**Manuel kontrol for 3.9.104:** Forberedelse verificeret – obligatorisk releaseopfølgning afventer. Gendannelsespunktet 3.9.103 og main er verificeret identiske. Produktionsgodkendelse, PR/main-test og Pages afventer. [Evidens](https://github.com/frederiksen-b/grace-logbog/tree/gendannelse/3.9.103-godkendt-principkatalog).
+**Manuel kontrol for 3.9.105:** Forberedelse verificeret – obligatorisk releaseopfølgning afventer. 3.9.104 main og gendannelsespunkt er verificeret på samme commit. Ny releasegodkendelse og udgivelsesevidens afventer. [Evidens](https://github.com/frederiksen-b/grace-logbog/tree/gendannelse/3.9.104-tekstkontrol).
 
 **Obligatorisk releaseopfølgning (ikke gennemført i kandidaten):** Før sammenfletning: Verificér aktuelt gendannelsespunkt, bestået PR-test og særskilt produktionsgodkendelse. Efter sammenfletning: Verificér bestået main-test, publicerede appfiler og nyt navngivet gendannelsespunkt.
 
@@ -150,11 +150,11 @@ Fejl må ikke skjules, og versions- og kildetal skal stemme.
 - Automatisk: real Chromium: fresh app, desktop/mobile banner
 - Manuel: Bekræft at hele workflowet faktisk er grønt. Fysisk enhedstest dokumenteres særskilt.
 
-**Baseline: Delvist verificeret.** Bestået CI 3.9.103. Kun testens konkrete omfang; ikke ny funktions- eller enhedsverifikation.
+**Baseline: Delvist verificeret.** Bestået CI 3.9.104. Kun testens konkrete omfang, ikke fuld efterlevelse eller fysisk enhedsverifikation.
 
-**Relevans 3.9.104:** Relevant. Uændret fuld regression med nye tekstkontroller.
+**Relevans 3.9.105:** Relevant. Uændret fuld regression og nye kontroller af statistikafgrænsning.
 
-**Manuel kontrol for 3.9.104:** Forberedelse verificeret – obligatorisk releaseopfølgning afventer. Den fulde testpakke og udgivelsesrækkefølgen er bevaret. Faktiske CI-resultater og fysisk enhedstest dokumenteres særskilt. [Evidens](https://github.com/frederiksen-b/grace-logbog/blob/release/3.9.104-copy-audit/docs/tekstkontrol.md).
+**Manuel kontrol for 3.9.105:** Forberedelse verificeret – obligatorisk releaseopfølgning afventer. Baseline-test bestået. Den fulde nye kandidattest og main-test afventer. [Evidens](https://github.com/frederiksen-b/grace-logbog/actions/runs/53184729159).
 
 **Obligatorisk releaseopfølgning (ikke gennemført i kandidaten):** Før sammenfletning: Kontrollér hele PR-workflowets faktiske resultat. Efter sammenfletning: Kontrollér hele main-workflowets resultat. Dokumentér fysisk enhedsafprøvning særskilt.
 
@@ -180,11 +180,11 @@ Issues, PR og commits er ikke det samme.
 - Automatisk: distinct GitHub issue and pull request snapshot counts:
 - Automatisk: distinct GitHub issue and pull request counts visible in Danish and English
 
-**Baseline: Verificeret afgrænset.** Bestået CI 3.9.103. Kun testens konkrete omfang; ikke ny funktions- eller enhedsverifikation.
+**Baseline: Verificeret afgrænset.** Bestået CI 3.9.104. Kun testens konkrete omfang, ikke fuld efterlevelse eller fysisk enhedsverifikation.
 
-**Relevans 3.9.104:** Relevant. Versions- og udviklingssnapshot opdateres. Eksisterende dateret issue-snapshot bevares.
+**Relevans 3.9.105:** Relevant. Fornyet offentligt øjebliksbillede med eksplicit kilde og afgrænsning, verificerede typer og numre.
 
-**Manuel kontrol for 3.9.104:** Ikke påkrævet. Automatisk kontrol af versions- og historikvisning.
+**Manuel kontrol for 3.9.105:** Ikke påkrævet. Kilde, totaler, sammenfletninger, status, dato og synlig afgrænsning kontrolleres automatisk.
 
 **Produktejerens beslutning:** [2027-01-01](https://github.com/frederiksen-b/grace-logbog/issues/146#issuecomment-8286408115) Godkendt uden ændring ved områdevis gennemgang.
 
@@ -209,11 +209,11 @@ Et katalog må ikke foregive at alle brede krav er opfyldt.
 - Automatisk: principle snapshot and review status visible in Danish and English
 - Manuel: Gennemgå samtlige nye og ændrede principper med produktejeren.
 
-**Baseline: Delvist verificeret.** Bestået CI 3.9.103. Kun testens konkrete omfang; ikke ny funktions- eller enhedsverifikation.
+**Baseline: Delvist verificeret.** Bestået CI 3.9.104. Kun testens konkrete omfang, ikke fuld efterlevelse eller fysisk enhedsverifikation.
 
-**Relevans 3.9.104:** Relevant. Kontrolmetode udvides for allerede godkendt TXT-001. Ingen nye normative principper, ændrede acceptkriterier eller nye godkendelser.
+**Relevans 3.9.105:** Relevant. Uændret godkendt katalog, nyt afgrænset review.
 
-**Manuel kontrol for 3.9.104:** Verificeret. Sammenlignet kataloget med den godkendte revision. Kun automatiske kontrolmarkører for eksisterende TXT-001 tilføjes i denne afgrænsede etape. [Evidens](https://github.com/frederiksen-b/grace-logbog/blob/release/3.9.104-copy-audit/docs/tekstkontrol.md).
+**Manuel kontrol for 3.9.105:** Verificeret. Ingen nye eller ændrede godkendte principper. Samme katalogrevision og beslutninger. [Evidens](https://github.com/frederiksen-b/grace-logbog/blob/gendannelse/3.9.104-tekstkontrol/docs/principkatalog.md).
 
 **Produktejerens beslutning:** [2027-01-01](https://github.com/frederiksen-b/grace-logbog/issues/146#issuecomment-8286408115) Godkendt uden ændring ved områdevis gennemgang.
 
@@ -243,11 +243,11 @@ Vigtige funktioner skal kunne findes hurtigt, også under sejlads.
 - Automatisk: 48 all-clear weather disclosure layouts
 - Manuel: Visuel gennemgang af ændrede skærme og vigtigste handlinger.
 
-**Baseline: Delvist verificeret.** Bestået CI 3.9.103. Kun testens konkrete omfang; ikke ny funktions- eller enhedsverifikation.
+**Baseline: Delvist verificeret.** Bestået CI 3.9.104. Kun testens konkrete omfang, ikke fuld efterlevelse eller fysisk enhedsverifikation.
 
-**Relevans 3.9.104:** Ikke direkte relevant. Ingen ændring af dette princips funktion eller adfærd i 3.9.104. Tekstændringer gennemgås under TXT, hele eksisterende regression køres.
+**Relevans 3.9.105:** Ikke direkte relevant. Ingen ændring af dette princips funktion eller adfærd. Eksisterende fælles komponenter og hele regressionstesten bevares.
 
-**Manuel kontrol for 3.9.104:** Ikke direkte relevant. Ingen særskilt manuel funktionskontrol for denne tekstetape.
+**Manuel kontrol for 3.9.105:** Ikke direkte relevant. Ingen ny særskilt manuel funktionskontrol for denne statistikændring.
 
 **Produktejerens beslutning:** [2027-01-01](https://github.com/frederiksen-b/grace-logbog/issues/146#issuecomment-8286431598) Godkendt uden ændring ved områdevis gennemgang.
 
@@ -275,11 +275,11 @@ Ikoner skal beskrive, hvilken type funktion de udfører.
 - Automatisk: contextual source and alarm dialogs
 - Manuel: Kontrollér tastatur, skærmlæser og ens ikonbetydning i ændrede afsnit.
 
-**Baseline: Delvist verificeret.** Bestået CI 3.9.103. Kun testens konkrete omfang; ikke ny funktions- eller enhedsverifikation.
+**Baseline: Delvist verificeret.** Bestået CI 3.9.104. Kun testens konkrete omfang, ikke fuld efterlevelse eller fysisk enhedsverifikation.
 
-**Relevans 3.9.104:** Ikke direkte relevant. Ingen ændring af dette princips funktion eller adfærd i 3.9.104. Tekstændringer gennemgås under TXT, hele eksisterende regression køres.
+**Relevans 3.9.105:** Ikke direkte relevant. Ingen ændring af dette princips funktion eller adfærd. Eksisterende fælles komponenter og hele regressionstesten bevares.
 
-**Manuel kontrol for 3.9.104:** Ikke direkte relevant. Ingen særskilt manuel funktionskontrol for denne tekstetape.
+**Manuel kontrol for 3.9.105:** Ikke direkte relevant. Ingen ny særskilt manuel funktionskontrol for denne statistikændring.
 
 **Produktejerens beslutning:** [2027-01-01](https://github.com/frederiksen-b/grace-logbog/issues/146#issuecomment-8286431598) Godkendt uden ændring ved områdevis gennemgang.
 
@@ -302,11 +302,11 @@ Udfoldning må ikke få brugeren til at miste kontekst.
 - Ingen navngiven automatisk kontrol endnu.
 - Manuel: Afprøv gentagne udfoldninger i stående/liggende mobil, dialog og med hurtige brugerbevægelser.
 
-**Baseline: Ikke testet.** Ingen navngiven automatisk evidens i baseline 3.9.103. Ny kontrol dokumenteres i kandidaten.
+**Baseline: Ikke testet.** Ingen navngiven automatisk evidens i baseline 3.9.104.
 
-**Relevans 3.9.104:** Ikke direkte relevant. Ingen ændring af dette princips funktion eller adfærd i 3.9.104. Tekstændringer gennemgås under TXT, hele eksisterende regression køres.
+**Relevans 3.9.105:** Ikke direkte relevant. Ingen ændring af dette princips funktion eller adfærd. Eksisterende fælles komponenter og hele regressionstesten bevares.
 
-**Manuel kontrol for 3.9.104:** Ikke direkte relevant. Ingen særskilt manuel funktionskontrol for denne tekstetape.
+**Manuel kontrol for 3.9.105:** Ikke direkte relevant. Ingen ny særskilt manuel funktionskontrol for denne statistikændring.
 
 **Produktejerens beslutning:** [2027-01-01](https://github.com/frederiksen-b/grace-logbog/issues/146#issuecomment-8286431598) Godkendt uden ændring ved områdevis gennemgang.
 
@@ -332,11 +332,11 @@ En genvej skal føre direkte til brugerens mål.
 - Automatisk: Stage 7: five independently selected sections
 - Manuel: Kontrollér nye genveje på tastatur og touch.
 
-**Baseline: Delvist verificeret.** Bestået CI 3.9.103. Kun testens konkrete omfang; ikke ny funktions- eller enhedsverifikation.
+**Baseline: Delvist verificeret.** Bestået CI 3.9.104. Kun testens konkrete omfang, ikke fuld efterlevelse eller fysisk enhedsverifikation.
 
-**Relevans 3.9.104:** Ikke direkte relevant. Ingen ændring af dette princips funktion eller adfærd i 3.9.104. Tekstændringer gennemgås under TXT, hele eksisterende regression køres.
+**Relevans 3.9.105:** Ikke direkte relevant. Ingen ændring af dette princips funktion eller adfærd. Eksisterende fælles komponenter og hele regressionstesten bevares.
 
-**Manuel kontrol for 3.9.104:** Ikke direkte relevant. Ingen særskilt manuel funktionskontrol for denne tekstetape.
+**Manuel kontrol for 3.9.105:** Ikke direkte relevant. Ingen ny særskilt manuel funktionskontrol for denne statistikændring.
 
 **Produktejerens beslutning:** [2027-01-01](https://github.com/frederiksen-b/grace-logbog/issues/146#issuecomment-8286431598) Godkendt uden ændring ved områdevis gennemgang.
 
@@ -359,11 +359,11 @@ Brugeren skal kunne finde en registrering uden at kende ordstillingen.
 **Kontrolmetode**
 - Automatisk: order-independent search, Danish characters, date and text, exact registry suggestions
 
-**Baseline: Verificeret afgrænset.** Bestået CI 3.9.103. Kun testens konkrete omfang; ikke ny funktions- eller enhedsverifikation.
+**Baseline: Verificeret afgrænset.** Bestået CI 3.9.104. Kun testens konkrete omfang, ikke fuld efterlevelse eller fysisk enhedsverifikation.
 
-**Relevans 3.9.104:** Ikke direkte relevant. Ingen ændring af dette princips funktion eller adfærd i 3.9.104. Tekstændringer gennemgås under TXT, hele eksisterende regression køres.
+**Relevans 3.9.105:** Ikke direkte relevant. Ingen ændring af dette princips funktion eller adfærd. Eksisterende fælles komponenter og hele regressionstesten bevares.
 
-**Manuel kontrol for 3.9.104:** Ikke direkte relevant. Ingen særskilt manuel funktionskontrol for denne tekstetape.
+**Manuel kontrol for 3.9.105:** Ikke direkte relevant. Ingen ny særskilt manuel funktionskontrol for denne statistikændring.
 
 **Produktejerens beslutning:** [2027-01-01](https://github.com/frederiksen-b/grace-logbog/issues/146#issuecomment-8286431598) Godkendt uden ændring ved områdevis gennemgang.
 
@@ -388,11 +388,11 @@ Feedback skal hjælpe brugeren videre.
 - Automatisk: 48 shared table/card records, long-place search
 - Manuel: Kontrollér tomme og filtrerede endestater, fokus og skærmlæser.
 
-**Baseline: Delvist verificeret.** Bestået CI 3.9.103. Kun testens konkrete omfang; ikke ny funktions- eller enhedsverifikation.
+**Baseline: Delvist verificeret.** Bestået CI 3.9.104. Kun testens konkrete omfang, ikke fuld efterlevelse eller fysisk enhedsverifikation.
 
-**Relevans 3.9.104:** Ikke direkte relevant. Ingen ændring af dette princips funktion eller adfærd i 3.9.104. Tekstændringer gennemgås under TXT, hele eksisterende regression køres.
+**Relevans 3.9.105:** Ikke direkte relevant. Ingen ændring af dette princips funktion eller adfærd. Eksisterende fælles komponenter og hele regressionstesten bevares.
 
-**Manuel kontrol for 3.9.104:** Ikke direkte relevant. Ingen særskilt manuel funktionskontrol for denne tekstetape.
+**Manuel kontrol for 3.9.105:** Ikke direkte relevant. Ingen ny særskilt manuel funktionskontrol for denne statistikændring.
 
 **Produktejerens beslutning:** [2027-01-01](https://github.com/frederiksen-b/grace-logbog/issues/146#issuecomment-8286431598) Godkendt uden ændring ved områdevis gennemgang.
 
@@ -418,11 +418,11 @@ Brugeren skal kunne annullere eller gemme bevidst.
 - Automatisk: Stage B: save bar only for drafts
 - Manuel: Gennemgå nye formularer med tomme og ugyldige værdier.
 
-**Baseline: Delvist verificeret.** Bestået CI 3.9.103. Kun testens konkrete omfang; ikke ny funktions- eller enhedsverifikation.
+**Baseline: Delvist verificeret.** Bestået CI 3.9.104. Kun testens konkrete omfang, ikke fuld efterlevelse eller fysisk enhedsverifikation.
 
-**Relevans 3.9.104:** Ikke direkte relevant. Ingen ændring af dette princips funktion eller adfærd i 3.9.104. Tekstændringer gennemgås under TXT, hele eksisterende regression køres.
+**Relevans 3.9.105:** Ikke direkte relevant. Ingen ændring af dette princips funktion eller adfærd. Eksisterende fælles komponenter og hele regressionstesten bevares.
 
-**Manuel kontrol for 3.9.104:** Ikke direkte relevant. Ingen særskilt manuel funktionskontrol for denne tekstetape.
+**Manuel kontrol for 3.9.105:** Ikke direkte relevant. Ingen ny særskilt manuel funktionskontrol for denne statistikændring.
 
 **Produktejerens beslutning:** [2027-01-01](https://github.com/frederiksen-b/grace-logbog/issues/146#issuecomment-8286431598) Godkendt uden ændring ved områdevis gennemgang.
 
@@ -445,11 +445,11 @@ Valg af sted er ikke et ønske om tidsredigering.
 **Kontrolmetode**
 - Automatisk: GPS, typed and recent place choices restore focus without focusing date picker or changing departure time
 
-**Baseline: Verificeret afgrænset.** Bestået CI 3.9.103. Kun testens konkrete omfang; ikke ny funktions- eller enhedsverifikation.
+**Baseline: Verificeret afgrænset.** Bestået CI 3.9.104. Kun testens konkrete omfang, ikke fuld efterlevelse eller fysisk enhedsverifikation.
 
-**Relevans 3.9.104:** Ikke direkte relevant. Ingen ændring af dette princips funktion eller adfærd i 3.9.104. Tekstændringer gennemgås under TXT, hele eksisterende regression køres.
+**Relevans 3.9.105:** Ikke direkte relevant. Ingen ændring af dette princips funktion eller adfærd. Eksisterende fælles komponenter og hele regressionstesten bevares.
 
-**Manuel kontrol for 3.9.104:** Ikke direkte relevant. Ingen særskilt manuel funktionskontrol for denne tekstetape.
+**Manuel kontrol for 3.9.105:** Ikke direkte relevant. Ingen ny særskilt manuel funktionskontrol for denne statistikændring.
 
 **Produktejerens beslutning:** [2027-01-01](https://github.com/frederiksen-b/grace-logbog/issues/146#issuecomment-8286431598) Godkendt uden ændring ved områdevis gennemgang.
 
@@ -476,11 +476,11 @@ Mindre scroll må ikke koste læsbarhed.
 - Automatisk: Stage 7: five independently selected sections
 - Manuel: Afprøv nye visninger ved tekstforstørrelse og på fysisk telefon.
 
-**Baseline: Delvist verificeret.** Bestået CI 3.9.103. Kun testens konkrete omfang; ikke ny funktions- eller enhedsverifikation.
+**Baseline: Delvist verificeret.** Bestået CI 3.9.104. Kun testens konkrete omfang, ikke fuld efterlevelse eller fysisk enhedsverifikation.
 
-**Relevans 3.9.104:** Ikke direkte relevant. Ingen ændring af dette princips funktion eller adfærd i 3.9.104. Tekstændringer gennemgås under TXT, hele eksisterende regression køres.
+**Relevans 3.9.105:** Ikke direkte relevant. Ingen ændring af dette princips funktion eller adfærd. Eksisterende fælles komponenter og hele regressionstesten bevares.
 
-**Manuel kontrol for 3.9.104:** Ikke direkte relevant. Ingen særskilt manuel funktionskontrol for denne tekstetape.
+**Manuel kontrol for 3.9.105:** Ikke direkte relevant. Ingen ny særskilt manuel funktionskontrol for denne statistikændring.
 
 **Produktejerens beslutning:** [2027-01-01](https://github.com/frederiksen-b/grace-logbog/issues/146#issuecomment-8286446329) Godkendt uden ændring ved områdevis gennemgang.
 
@@ -507,11 +507,11 @@ Betjening ombord skal fungere også på mindre skærme.
 - Automatisk: actual keyboard and touch, modal focus
 - Manuel: Gennemgå fysiske touchmål, tastaturrækkefølge og zoom.
 
-**Baseline: Delvist verificeret.** Bestået CI 3.9.103. Kun testens konkrete omfang; ikke ny funktions- eller enhedsverifikation.
+**Baseline: Delvist verificeret.** Bestået CI 3.9.104. Kun testens konkrete omfang, ikke fuld efterlevelse eller fysisk enhedsverifikation.
 
-**Relevans 3.9.104:** Ikke direkte relevant. Ingen ændring af dette princips funktion eller adfærd i 3.9.104. Tekstændringer gennemgås under TXT, hele eksisterende regression køres.
+**Relevans 3.9.105:** Ikke direkte relevant. Ingen ændring af dette princips funktion eller adfærd. Eksisterende fælles komponenter og hele regressionstesten bevares.
 
-**Manuel kontrol for 3.9.104:** Ikke direkte relevant. Ingen særskilt manuel funktionskontrol for denne tekstetape.
+**Manuel kontrol for 3.9.105:** Ikke direkte relevant. Ingen ny særskilt manuel funktionskontrol for denne statistikændring.
 
 **Produktejerens beslutning:** [2027-01-01](https://github.com/frederiksen-b/grace-logbog/issues/146#issuecomment-8286446329) Godkendt uden ændring ved områdevis gennemgang.
 
@@ -538,11 +538,11 @@ Brugere må kunne forstå status uden at se farven.
 - Automatisk: shared wind series signatures for DMI, forecast, own and endpoints
 - Manuel: Afprøv med farvesynssimulering og skærmlæser.
 
-**Baseline: Delvist verificeret.** Bestået CI 3.9.103. Kun testens konkrete omfang; ikke ny funktions- eller enhedsverifikation.
+**Baseline: Delvist verificeret.** Bestået CI 3.9.104. Kun testens konkrete omfang, ikke fuld efterlevelse eller fysisk enhedsverifikation.
 
-**Relevans 3.9.104:** Ikke direkte relevant. Ingen ændring af dette princips funktion eller adfærd i 3.9.104. Tekstændringer gennemgås under TXT, hele eksisterende regression køres.
+**Relevans 3.9.105:** Ikke direkte relevant. Ingen ændring af dette princips funktion eller adfærd. Eksisterende fælles komponenter og hele regressionstesten bevares.
 
-**Manuel kontrol for 3.9.104:** Ikke direkte relevant. Ingen særskilt manuel funktionskontrol for denne tekstetape.
+**Manuel kontrol for 3.9.105:** Ikke direkte relevant. Ingen ny særskilt manuel funktionskontrol for denne statistikændring.
 
 **Produktejerens beslutning:** [2027-01-01](https://github.com/frederiksen-b/grace-logbog/issues/146#issuecomment-8286446329) Godkendt uden ændring ved områdevis gennemgang.
 
@@ -569,11 +569,11 @@ Først indhold, derefter betjeningskontroller.
 - Automatisk: actual keyboard and touch, modal focus
 - Manuel: Afprøv NVDA/VoiceOver og returfokus på fysisk enhed.
 
-**Baseline: Delvist verificeret.** Bestået CI 3.9.103. Kun testens konkrete omfang; ikke ny funktions- eller enhedsverifikation.
+**Baseline: Delvist verificeret.** Bestået CI 3.9.104. Kun testens konkrete omfang, ikke fuld efterlevelse eller fysisk enhedsverifikation.
 
-**Relevans 3.9.104:** Ikke direkte relevant. Ingen ændring af dette princips funktion eller adfærd i 3.9.104. Tekstændringer gennemgås under TXT, hele eksisterende regression køres.
+**Relevans 3.9.105:** Ikke direkte relevant. Ingen ændring af dette princips funktion eller adfærd. Eksisterende fælles komponenter og hele regressionstesten bevares.
 
-**Manuel kontrol for 3.9.104:** Ikke direkte relevant. Ingen særskilt manuel funktionskontrol for denne tekstetape.
+**Manuel kontrol for 3.9.105:** Ikke direkte relevant. Ingen ny særskilt manuel funktionskontrol for denne statistikændring.
 
 **Produktejerens beslutning:** [2027-01-01](https://github.com/frederiksen-b/grace-logbog/issues/146#issuecomment-8286446329) Godkendt uden ændring ved områdevis gennemgang.
 
@@ -598,11 +598,11 @@ Vigtige statusændringer bør kunne opfattes med hjælpemidler.
 - Ingen navngiven automatisk kontrol endnu.
 - Manuel: Manuel audit med skærmlæser og tastatur af kritiske dynamiske statusbeskeder.
 
-**Baseline: Ikke testet.** Ingen navngiven automatisk evidens i baseline 3.9.103. Ny kontrol dokumenteres i kandidaten.
+**Baseline: Ikke testet.** Ingen navngiven automatisk evidens i baseline 3.9.104.
 
-**Relevans 3.9.104:** Ikke direkte relevant. Ingen ændring af dette princips funktion eller adfærd i 3.9.104. Tekstændringer gennemgås under TXT, hele eksisterende regression køres.
+**Relevans 3.9.105:** Ikke direkte relevant. Ingen ændring af dette princips funktion eller adfærd. Eksisterende fælles komponenter og hele regressionstesten bevares.
 
-**Manuel kontrol for 3.9.104:** Ikke direkte relevant. Ingen særskilt manuel funktionskontrol for denne tekstetape.
+**Manuel kontrol for 3.9.105:** Ikke direkte relevant. Ingen ny særskilt manuel funktionskontrol for denne statistikændring.
 
 **Produktejerens beslutning:** [2027-01-01](https://github.com/frederiksen-b/grace-logbog/issues/146#issuecomment-8286446329) Godkendt uden ændring ved områdevis gennemgang.
 
@@ -626,11 +626,11 @@ Større tekst og zoom kan afsløre fejl, som viewporttest alene ikke finder.
 - Ingen navngiven automatisk kontrol endnu.
 - Manuel: Test tekstforstørrelse og browserzoom med relevante hjælpeværktøjer.
 
-**Baseline: Ikke testet.** Ingen navngiven automatisk evidens i baseline 3.9.103. Ny kontrol dokumenteres i kandidaten.
+**Baseline: Ikke testet.** Ingen navngiven automatisk evidens i baseline 3.9.104.
 
-**Relevans 3.9.104:** Ikke direkte relevant. Ingen ændring af dette princips funktion eller adfærd i 3.9.104. Tekstændringer gennemgås under TXT, hele eksisterende regression køres.
+**Relevans 3.9.105:** Ikke direkte relevant. Ingen ændring af dette princips funktion eller adfærd. Eksisterende fælles komponenter og hele regressionstesten bevares.
 
-**Manuel kontrol for 3.9.104:** Ikke direkte relevant. Ingen særskilt manuel funktionskontrol for denne tekstetape.
+**Manuel kontrol for 3.9.105:** Ikke direkte relevant. Ingen ny særskilt manuel funktionskontrol for denne statistikændring.
 
 **Produktejerens beslutning:** [2027-01-01](https://github.com/frederiksen-b/grace-logbog/issues/146#issuecomment-8286446329) Godkendt uden ændring ved områdevis gennemgang.
 
@@ -657,11 +657,11 @@ Kort tekst gør appen mere anvendelig i stående mobilvisning.
 - Automatisk: English route wind help and partial sync status with unchanged data and safety caveats
 - Manuel: Læs nye dansk/engelske tekster. #142 er fortsat åben for den eksisterende app.
 
-**Baseline: Ikke testet.** Ingen navngiven automatisk evidens i baseline 3.9.103. Ny kontrol dokumenteres i kandidaten.
+**Baseline: Delvist verificeret.** Bestået CI 3.9.104. Kun testens konkrete omfang, ikke fuld efterlevelse eller fysisk enhedsverifikation.
 
-**Relevans 3.9.104:** Relevant. Etapens kerneleverance: tekstrettelser og automatisk audit.
+**Relevans 3.9.105:** Relevant. Kort dansk og engelsk afgrænsning af offentlig statistik.
 
-**Manuel kontrol for 3.9.104:** Verificeret. Kildegennemgang af ændrede danske og engelske tekster, kilder, advarsler og tekniske undtagelser. Automatiske kontroller supplerer. [Evidens](https://github.com/frederiksen-b/grace-logbog/blob/release/3.9.104-copy-audit/docs/tekstkontrol.md).
+**Manuel kontrol for 3.9.105:** Verificeret. Nye danske og engelske sætninger læst i kildekoden. Kilde, dato, begrænsning og betydning er bevaret. Automatisk kontrol og browserkontrol afventer kandidat. [Evidens](https://github.com/frederiksen-b/grace-logbog/issues/145).
 
 **Produktejerens beslutning:** [2027-01-01](https://github.com/frederiksen-b/grace-logbog/issues/146#issuecomment-8286461010) Godkendt uden ændring ved områdevis gennemgang.
 
@@ -686,11 +686,11 @@ Visningsvalg må ikke påvirke gemte data.
 - Automatisk: Stage 7: five independently selected sections
 - Manuel: Kontrollér nye labels, læsbarhed og oversættelser.
 
-**Baseline: Delvist verificeret.** Bestået CI 3.9.103. Kun testens konkrete omfang; ikke ny funktions- eller enhedsverifikation.
+**Baseline: Delvist verificeret.** Bestået CI 3.9.104. Kun testens konkrete omfang, ikke fuld efterlevelse eller fysisk enhedsverifikation.
 
-**Relevans 3.9.104:** Relevant. Nye tekster og oversættelser, samme registrerings- og visningslogik.
+**Relevans 3.9.105:** Relevant. Ændrede etiketter og forklaring på dansk/engelsk uden ændret datafunktion.
 
-**Manuel kontrol for 3.9.104:** Verificeret. Gennemgået danske og engelske tekstpar samt den afgrænsede oversættelse af statusbeskeder. Ingen ændring af gemte data. [Evidens](https://github.com/frederiksen-b/grace-logbog/blob/release/3.9.104-copy-audit/docs/tekstkontrol.md).
+**Manuel kontrol for 3.9.105:** Verificeret. Dansk og engelsk label, opgavestatus og datobegrænsning er sammenholdt i den genererede sektion. Ingen ændring af gemte data. Den nye browserkontrol afventer. [Evidens](https://github.com/frederiksen-b/grace-logbog/issues/145).
 
 **Produktejerens beslutning:** [2027-01-01](https://github.com/frederiksen-b/grace-logbog/issues/146#issuecomment-8286461010) Godkendt uden ændring ved områdevis gennemgang.
 
@@ -713,11 +713,11 @@ En bruger skal vide, hvilke oplysninger der kan ændres.
 **Kontrolmetode**
 - Automatisk: own observations and sea state separated from view-only retrieved weather and source retrieval controls
 
-**Baseline: Verificeret afgrænset.** Bestået CI 3.9.103. Kun testens konkrete omfang; ikke ny funktions- eller enhedsverifikation.
+**Baseline: Verificeret afgrænset.** Bestået CI 3.9.104. Kun testens konkrete omfang, ikke fuld efterlevelse eller fysisk enhedsverifikation.
 
-**Relevans 3.9.104:** Ikke direkte relevant. Ingen ændring af dette princips funktion eller adfærd i 3.9.104. Tekstændringer gennemgås under TXT, hele eksisterende regression køres.
+**Relevans 3.9.105:** Ikke direkte relevant. Ingen ændring af dette princips funktion eller adfærd. Eksisterende fælles komponenter og hele regressionstesten bevares.
 
-**Manuel kontrol for 3.9.104:** Ikke direkte relevant. Ingen særskilt manuel funktionskontrol for denne tekstetape.
+**Manuel kontrol for 3.9.105:** Ikke direkte relevant. Ingen ny særskilt manuel funktionskontrol for denne statistikændring.
 
 **Produktejerens beslutning:** [2027-01-01](https://github.com/frederiksen-b/grace-logbog/issues/146#issuecomment-8286477989) Godkendt uden ændring ved områdevis gennemgang.
 
@@ -743,11 +743,11 @@ Privat logbog, billeder og adgangsoplysninger skal ikke offentliggøres.
 - Automatisk: app sharing uses only the public link
 - Manuel: Kontrollér staged/published diff for private oplysninger. Testfiler og kildehenvisninger må ikke indeholde private samtaler.
 
-**Baseline: Delvist verificeret.** Bestået CI 3.9.103. Kun testens konkrete omfang; ikke ny funktions- eller enhedsverifikation.
+**Baseline: Delvist verificeret.** Bestået CI 3.9.104. Kun testens konkrete omfang, ikke fuld efterlevelse eller fysisk enhedsverifikation.
 
-**Relevans 3.9.104:** Relevant. Kontrollér at releaseændringerne ikke medfører brugerdata eller private referencer.
+**Relevans 3.9.105:** Relevant. Offentlig kodestatistik holdes adskilt fra privat opgaveliste.
 
-**Manuel kontrol for 3.9.104:** Verificeret. Kildeændringerne og de syntetiske testtilføjelser er gennemgået. Ingen private registreringer, samtaler eller nye adgangsoplysninger. [Evidens](https://github.com/frederiksen-b/grace-logbog/blob/release/3.9.104-copy-audit/docs/tekstkontrol.md).
+**Manuel kontrol for 3.9.105:** Verificeret. Snapshot indeholder alene offentlige issue-/PR-numre og tilstande samt offentligt repository og commit. Ingen private samtaler, opgavelisteoptællinger eller registreringer. [Evidens](https://github.com/frederiksen-b/grace-logbog/issues/145).
 
 **Produktejerens beslutning:** [2027-01-01](https://github.com/frederiksen-b/grace-logbog/issues/146#issuecomment-8286477989) Godkendt uden ændring ved områdevis gennemgang.
 
@@ -773,11 +773,11 @@ Brugeren må ikke miste gyldige data ved fejl.
 - Automatisk: local draft recovery across an actual offline reload
 - Manuel: Afprøv privat installation kun efter aftale, aldrig med testimport i produktionslogbogen.
 
-**Baseline: Delvist verificeret.** Bestået CI 3.9.103. Kun testens konkrete omfang; ikke ny funktions- eller enhedsverifikation.
+**Baseline: Delvist verificeret.** Bestået CI 3.9.104. Kun testens konkrete omfang, ikke fuld efterlevelse eller fysisk enhedsverifikation.
 
-**Relevans 3.9.104:** Ikke direkte relevant. Ingen ændring af dette princips funktion eller adfærd i 3.9.104. Tekstændringer gennemgås under TXT, hele eksisterende regression køres.
+**Relevans 3.9.105:** Ikke direkte relevant. Ingen ændring af dette princips funktion eller adfærd. Eksisterende fælles komponenter og hele regressionstesten bevares.
 
-**Manuel kontrol for 3.9.104:** Ikke direkte relevant. Ingen særskilt manuel funktionskontrol for denne tekstetape.
+**Manuel kontrol for 3.9.105:** Ikke direkte relevant. Ingen ny særskilt manuel funktionskontrol for denne statistikændring.
 
 **Produktejerens beslutning:** [2027-01-01](https://github.com/frederiksen-b/grace-logbog/issues/146#issuecomment-8286477989) Godkendt uden ændring ved områdevis gennemgang.
 
@@ -803,11 +803,11 @@ Konflikter må ikke overskrive uafhængige registreringer.
 - Automatisk: exact place identity deduplication
 - Manuel: Bekræft kun eksterne adgangsindstillinger med særskilt adgang og godkendelse.
 
-**Baseline: Delvist verificeret.** Bestået CI 3.9.103. Kun testens konkrete omfang; ikke ny funktions- eller enhedsverifikation.
+**Baseline: Delvist verificeret.** Bestået CI 3.9.104. Kun testens konkrete omfang, ikke fuld efterlevelse eller fysisk enhedsverifikation.
 
-**Relevans 3.9.104:** Ikke direkte relevant. Ingen ændring af dette princips funktion eller adfærd i 3.9.104. Tekstændringer gennemgås under TXT, hele eksisterende regression køres.
+**Relevans 3.9.105:** Ikke direkte relevant. Ingen ændring af dette princips funktion eller adfærd. Eksisterende fælles komponenter og hele regressionstesten bevares.
 
-**Manuel kontrol for 3.9.104:** Ikke direkte relevant. Ingen særskilt manuel funktionskontrol for denne tekstetape.
+**Manuel kontrol for 3.9.105:** Ikke direkte relevant. Ingen ny særskilt manuel funktionskontrol for denne statistikændring.
 
 **Produktejerens beslutning:** [2027-01-01](https://github.com/frederiksen-b/grace-logbog/issues/146#issuecomment-8286477989) Godkendt uden ændring ved områdevis gennemgang.
 
@@ -834,11 +834,11 @@ Appen bruges også med svag eller manglende forbindelse.
 - Automatisk: 16 offline reloads, 192 offline page states
 - Manuel: Kontrollér udgivet index, service worker og release-manifest. Test eventuelt fysisk iOS PWA.
 
-**Baseline: Delvist verificeret.** Bestået CI 3.9.103. Kun testens konkrete omfang; ikke ny funktions- eller enhedsverifikation.
+**Baseline: Delvist verificeret.** Bestået CI 3.9.104. Kun testens konkrete omfang, ikke fuld efterlevelse eller fysisk enhedsverifikation.
 
-**Relevans 3.9.104:** Relevant. Opdateret appversion og service worker cacheversion.
+**Relevans 3.9.105:** Relevant. Ny cacheversion og release uden ændringer i lagring eller synkronisering.
 
-**Manuel kontrol for 3.9.104:** Forberedelse verificeret – obligatorisk releaseopfølgning afventer. Kandidaten har samstemmende version og ressourceversion. CI og direkte Pages-kontrol skal gennemføres efter deres respektive trin. [Evidens](https://github.com/frederiksen-b/grace-logbog/blob/release/3.9.104-copy-audit/docs/tekstkontrol.md).
+**Manuel kontrol for 3.9.105:** Forberedelse verificeret – obligatorisk releaseopfølgning afventer. Eksisterende offlineaktiver bevares. Ny version, revisionsmærke og øvrige releasekontroller afprøves i fuld test. Direkte kontrol af publiceret service worker udestår. [Evidens](https://github.com/frederiksen-b/grace-logbog/tree/gendannelse/3.9.104-tekstkontrol).
 
 **Obligatorisk releaseopfølgning (ikke gennemført i kandidaten):** Før sammenfletning: Kontrollér den endelige kandidats versions- og cachekonsistens. Efter sammenfletning: Kontrollér publiceret index, service worker og release-manifest.
 
@@ -864,11 +864,11 @@ Nul registrerede liter er ikke en faktisk optankning.
 - Automatisk: actual positive refuellings, unknown vs zero, standalone fills
 - Automatisk: pure voyage statistics: actual GraceLog observations
 
-**Baseline: Verificeret afgrænset.** Bestået CI 3.9.103. Kun testens konkrete omfang; ikke ny funktions- eller enhedsverifikation.
+**Baseline: Verificeret afgrænset.** Bestået CI 3.9.104. Kun testens konkrete omfang, ikke fuld efterlevelse eller fysisk enhedsverifikation.
 
-**Relevans 3.9.104:** Ikke direkte relevant. Ingen ændring af dette princips funktion eller adfærd i 3.9.104. Tekstændringer gennemgås under TXT, hele eksisterende regression køres.
+**Relevans 3.9.105:** Ikke direkte relevant. Ingen ændring af dette princips funktion eller adfærd. Eksisterende fælles komponenter og hele regressionstesten bevares.
 
-**Manuel kontrol for 3.9.104:** Ikke direkte relevant. Ingen særskilt manuel funktionskontrol for denne tekstetape.
+**Manuel kontrol for 3.9.105:** Ikke direkte relevant. Ingen ny særskilt manuel funktionskontrol for denne statistikændring.
 
 **Produktejerens beslutning:** [2027-01-01](https://github.com/frederiksen-b/grace-logbog/issues/146#issuecomment-8286477989) Godkendt uden ændring ved områdevis gennemgang.
 
@@ -896,11 +896,11 @@ En manglende måling betyder ikke sikkert vejr.
 - Automatisk: departure warning distinguishes actual below-limit reading and unavailable mean wind
 - Manuel: Kontrollér relevans og fysisk beredskabsbetjening. Ændr aldrig alarmudløsning for at få test til at bestå.
 
-**Baseline: Delvist verificeret.** Bestået CI 3.9.103. Kun testens konkrete omfang; ikke ny funktions- eller enhedsverifikation.
+**Baseline: Delvist verificeret.** Bestået CI 3.9.104. Kun testens konkrete omfang, ikke fuld efterlevelse eller fysisk enhedsverifikation.
 
-**Relevans 3.9.104:** Ikke direkte relevant. Ingen ændring af dette princips funktion eller adfærd i 3.9.104. Tekstændringer gennemgås under TXT, hele eksisterende regression køres.
+**Relevans 3.9.105:** Ikke direkte relevant. Ingen ændring af dette princips funktion eller adfærd. Eksisterende fælles komponenter og hele regressionstesten bevares.
 
-**Manuel kontrol for 3.9.104:** Ikke direkte relevant. Ingen særskilt manuel funktionskontrol for denne tekstetape.
+**Manuel kontrol for 3.9.105:** Ikke direkte relevant. Ingen ny særskilt manuel funktionskontrol for denne statistikændring.
 
 **Produktejerens beslutning:** [2027-01-01](https://github.com/frederiksen-b/grace-logbog/issues/146#issuecomment-8286492636) Godkendt uden ændring ved områdevis gennemgang.
 
@@ -924,11 +924,11 @@ Prognosetal må ikke forveksles med grænseoverskridelser.
 - Automatisk: personal wind-limit comparison above, below, equal, limited coverage, missing data
 - Automatisk: 48 personal wind-limit layouts
 
-**Baseline: Verificeret afgrænset.** Bestået CI 3.9.103. Kun testens konkrete omfang; ikke ny funktions- eller enhedsverifikation.
+**Baseline: Verificeret afgrænset.** Bestået CI 3.9.104. Kun testens konkrete omfang, ikke fuld efterlevelse eller fysisk enhedsverifikation.
 
-**Relevans 3.9.104:** Ikke direkte relevant. Ingen ændring af dette princips funktion eller adfærd i 3.9.104. Tekstændringer gennemgås under TXT, hele eksisterende regression køres.
+**Relevans 3.9.105:** Ikke direkte relevant. Ingen ændring af dette princips funktion eller adfærd. Eksisterende fælles komponenter og hele regressionstesten bevares.
 
-**Manuel kontrol for 3.9.104:** Ikke direkte relevant. Ingen særskilt manuel funktionskontrol for denne tekstetape.
+**Manuel kontrol for 3.9.105:** Ikke direkte relevant. Ingen ny særskilt manuel funktionskontrol for denne statistikændring.
 
 **Produktejerens beslutning:** [2027-01-01](https://github.com/frederiksen-b/grace-logbog/issues/146#issuecomment-8286492636) Godkendt uden ændring ved områdevis gennemgang.
 
@@ -956,11 +956,11 @@ Måling, vejrudsigt og egne observationer er forskellige datakilder.
 - Automatisk: wind analysis cards and hourly error detail identify measurement source
 - Manuel: Kontrollér eksterne tjenesters aktuelle tilgængelighed særskilt, ikke med privat data.
 
-**Baseline: Delvist verificeret.** Bestået CI 3.9.103. Kun testens konkrete omfang; ikke ny funktions- eller enhedsverifikation.
+**Baseline: Delvist verificeret.** Bestået CI 3.9.104. Kun testens konkrete omfang, ikke fuld efterlevelse eller fysisk enhedsverifikation.
 
-**Relevans 3.9.104:** Ikke direkte relevant. Ingen ændring af dette princips funktion eller adfærd i 3.9.104. Tekstændringer gennemgås under TXT, hele eksisterende regression køres.
+**Relevans 3.9.105:** Ikke direkte relevant. Ingen ændring af dette princips funktion eller adfærd. Eksisterende fælles komponenter og hele regressionstesten bevares.
 
-**Manuel kontrol for 3.9.104:** Ikke direkte relevant. Ingen særskilt manuel funktionskontrol for denne tekstetape.
+**Manuel kontrol for 3.9.105:** Ikke direkte relevant. Ingen ny særskilt manuel funktionskontrol for denne statistikændring.
 
 **Produktejerens beslutning:** [2027-01-01](https://github.com/frederiksen-b/grace-logbog/issues/146#issuecomment-8286492636) Godkendt uden ændring ved områdevis gennemgang.
 
@@ -984,11 +984,11 @@ Manglende datadækning må ikke tolkes som fravær af fare.
 - Automatisk: 30 compact marine-check layouts
 - Manuel: Verificér officiel driftskilde, status og dækning før eventuel automatisering.
 
-**Baseline: Delvist verificeret.** Bestået CI 3.9.103. Kun testens konkrete omfang; ikke ny funktions- eller enhedsverifikation.
+**Baseline: Delvist verificeret.** Bestået CI 3.9.104. Kun testens konkrete omfang, ikke fuld efterlevelse eller fysisk enhedsverifikation.
 
-**Relevans 3.9.104:** Ikke direkte relevant. Ingen ændring af dette princips funktion eller adfærd i 3.9.104. Tekstændringer gennemgås under TXT, hele eksisterende regression køres.
+**Relevans 3.9.105:** Ikke direkte relevant. Ingen ændring af dette princips funktion eller adfærd. Eksisterende fælles komponenter og hele regressionstesten bevares.
 
-**Manuel kontrol for 3.9.104:** Ikke direkte relevant. Ingen særskilt manuel funktionskontrol for denne tekstetape.
+**Manuel kontrol for 3.9.105:** Ikke direkte relevant. Ingen ny særskilt manuel funktionskontrol for denne statistikændring.
 
 **Produktejerens beslutning:** [2027-01-01](https://github.com/frederiksen-b/grace-logbog/issues/146#issuecomment-8286492636) Godkendt uden ændring ved områdevis gennemgang.
 
@@ -1016,11 +1016,11 @@ Samme data må ikke have modstridende symboler.
 - Automatisk: 96 wind proposal checks
 - Manuel: Kontrollér de ændrede grafer visuelt på mobil og desktop.
 
-**Baseline: Delvist verificeret.** Bestået CI 3.9.103. Kun testens konkrete omfang; ikke ny funktions- eller enhedsverifikation.
+**Baseline: Delvist verificeret.** Bestået CI 3.9.104. Kun testens konkrete omfang, ikke fuld efterlevelse eller fysisk enhedsverifikation.
 
-**Relevans 3.9.104:** Ikke direkte relevant. Ingen ændring af dette princips funktion eller adfærd i 3.9.104. Tekstændringer gennemgås under TXT, hele eksisterende regression køres.
+**Relevans 3.9.105:** Ikke direkte relevant. Ingen ændring af dette princips funktion eller adfærd. Eksisterende fælles komponenter og hele regressionstesten bevares.
 
-**Manuel kontrol for 3.9.104:** Ikke direkte relevant. Ingen særskilt manuel funktionskontrol for denne tekstetape.
+**Manuel kontrol for 3.9.105:** Ikke direkte relevant. Ingen ny særskilt manuel funktionskontrol for denne statistikændring.
 
 **Produktejerens beslutning:** [2027-01-01](https://github.com/frederiksen-b/grace-logbog/issues/146#issuecomment-8286507684) Godkendt uden ændring ved områdevis gennemgang.
 
@@ -1048,11 +1048,11 @@ Vigtig grafik skal ses uden unødigt scroll.
 - Automatisk: actual keyboard and touch, modal focus
 - Manuel: Se ændrede grafer i stående/liggende telefon, iPad og desktop ved et tæt datasæt.
 
-**Baseline: Delvist verificeret.** Bestået CI 3.9.103. Kun testens konkrete omfang; ikke ny funktions- eller enhedsverifikation.
+**Baseline: Delvist verificeret.** Bestået CI 3.9.104. Kun testens konkrete omfang, ikke fuld efterlevelse eller fysisk enhedsverifikation.
 
-**Relevans 3.9.104:** Ikke direkte relevant. Ingen ændring af dette princips funktion eller adfærd i 3.9.104. Tekstændringer gennemgås under TXT, hele eksisterende regression køres.
+**Relevans 3.9.105:** Ikke direkte relevant. Ingen ændring af dette princips funktion eller adfærd. Eksisterende fælles komponenter og hele regressionstesten bevares.
 
-**Manuel kontrol for 3.9.104:** Ikke direkte relevant. Ingen særskilt manuel funktionskontrol for denne tekstetape.
+**Manuel kontrol for 3.9.105:** Ikke direkte relevant. Ingen ny særskilt manuel funktionskontrol for denne statistikændring.
 
 **Produktejerens beslutning:** [2027-01-01](https://github.com/frederiksen-b/grace-logbog/issues/146#issuecomment-8286507684) Godkendt uden ændring ved områdevis gennemgang.
 
@@ -1078,11 +1078,11 @@ Absolut og fortegnet fejl og forskellige middelvindstyper må ikke blandes.
 - Automatisk: individual voyage error modes use matching signed or absolute bars
 - Automatisk: all three annual error modes also update both voyage rankings
 
-**Baseline: Verificeret afgrænset.** Bestået CI 3.9.103. Kun testens konkrete omfang; ikke ny funktions- eller enhedsverifikation.
+**Baseline: Verificeret afgrænset.** Bestået CI 3.9.104. Kun testens konkrete omfang, ikke fuld efterlevelse eller fysisk enhedsverifikation.
 
-**Relevans 3.9.104:** Ikke direkte relevant. Ingen ændring af dette princips funktion eller adfærd i 3.9.104. Tekstændringer gennemgås under TXT, hele eksisterende regression køres.
+**Relevans 3.9.105:** Ikke direkte relevant. Ingen ændring af dette princips funktion eller adfærd. Eksisterende fælles komponenter og hele regressionstesten bevares.
 
-**Manuel kontrol for 3.9.104:** Ikke direkte relevant. Ingen særskilt manuel funktionskontrol for denne tekstetape.
+**Manuel kontrol for 3.9.105:** Ikke direkte relevant. Ingen ny særskilt manuel funktionskontrol for denne statistikændring.
 
 **Produktejerens beslutning:** [2027-01-01](https://github.com/frederiksen-b/grace-logbog/issues/146#issuecomment-8286507684) Godkendt uden ændring ved områdevis gennemgang.
 
@@ -1111,11 +1111,11 @@ Skimning af kort skal give overblik uden opdigtede forhold.
 - Automatisk: 48 shared table/card records
 - Manuel: Visuel gennemgang af kort, lange stednavne og menu.
 
-**Baseline: Delvist verificeret.** Bestået CI 3.9.103. Kun testens konkrete omfang; ikke ny funktions- eller enhedsverifikation.
+**Baseline: Delvist verificeret.** Bestået CI 3.9.104. Kun testens konkrete omfang, ikke fuld efterlevelse eller fysisk enhedsverifikation.
 
-**Relevans 3.9.104:** Ikke direkte relevant. Ingen ændring af dette princips funktion eller adfærd i 3.9.104. Tekstændringer gennemgås under TXT, hele eksisterende regression køres.
+**Relevans 3.9.105:** Ikke direkte relevant. Ingen ændring af dette princips funktion eller adfærd. Eksisterende fælles komponenter og hele regressionstesten bevares.
 
-**Manuel kontrol for 3.9.104:** Ikke direkte relevant. Ingen særskilt manuel funktionskontrol for denne tekstetape.
+**Manuel kontrol for 3.9.105:** Ikke direkte relevant. Ingen ny særskilt manuel funktionskontrol for denne statistikændring.
 
 **Produktejerens beslutning:** [2027-01-01](https://github.com/frederiksen-b/grace-logbog/issues/146#issuecomment-8286532898) Godkendt uden ændring ved områdevis gennemgang.
 
@@ -1143,11 +1143,11 @@ Vis ikke en opdigtet rute eller en ukendt position.
 - Automatisk: default GPS dot, stable map
 - Manuel: Gennemgå kortgrundlag. #130 om kystlinje forbliver åben.
 
-**Baseline: Delvist verificeret.** Bestået CI 3.9.103. Kun testens konkrete omfang; ikke ny funktions- eller enhedsverifikation.
+**Baseline: Delvist verificeret.** Bestået CI 3.9.104. Kun testens konkrete omfang, ikke fuld efterlevelse eller fysisk enhedsverifikation.
 
-**Relevans 3.9.104:** Ikke direkte relevant. Ingen ændring af dette princips funktion eller adfærd i 3.9.104. Tekstændringer gennemgås under TXT, hele eksisterende regression køres.
+**Relevans 3.9.105:** Ikke direkte relevant. Ingen ændring af dette princips funktion eller adfærd. Eksisterende fælles komponenter og hele regressionstesten bevares.
 
-**Manuel kontrol for 3.9.104:** Ikke direkte relevant. Ingen særskilt manuel funktionskontrol for denne tekstetape.
+**Manuel kontrol for 3.9.105:** Ikke direkte relevant. Ingen ny særskilt manuel funktionskontrol for denne statistikændring.
 
 **Produktejerens beslutning:** [2027-01-01](https://github.com/frederiksen-b/grace-logbog/issues/146#issuecomment-8286532898) Godkendt uden ændring ved områdevis gennemgang.
 
@@ -1174,11 +1174,11 @@ Forbundne planer bør være sporbare og uden dubletter.
 - Automatisk: seasonal maintenance import, phase filter
 - Manuel: Gennemgå konkrete katalogrelationer i privat installation kun efter aftale.
 
-**Baseline: Delvist verificeret.** Bestået CI 3.9.103. Kun testens konkrete omfang; ikke ny funktions- eller enhedsverifikation.
+**Baseline: Delvist verificeret.** Bestået CI 3.9.104. Kun testens konkrete omfang, ikke fuld efterlevelse eller fysisk enhedsverifikation.
 
-**Relevans 3.9.104:** Ikke direkte relevant. Ingen ændring af dette princips funktion eller adfærd i 3.9.104. Tekstændringer gennemgås under TXT, hele eksisterende regression køres.
+**Relevans 3.9.105:** Ikke direkte relevant. Ingen ændring af dette princips funktion eller adfærd. Eksisterende fælles komponenter og hele regressionstesten bevares.
 
-**Manuel kontrol for 3.9.104:** Ikke direkte relevant. Ingen særskilt manuel funktionskontrol for denne tekstetape.
+**Manuel kontrol for 3.9.105:** Ikke direkte relevant. Ingen ny særskilt manuel funktionskontrol for denne statistikændring.
 
 **Produktejerens beslutning:** [2027-01-01](https://github.com/frederiksen-b/grace-logbog/issues/146#issuecomment-8286532898) Godkendt uden ændring ved områdevis gennemgang.
 
