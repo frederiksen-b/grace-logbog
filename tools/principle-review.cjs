@@ -1,6 +1,6 @@
 'use strict';
 // Catalogue and release-review metadata are versioned separately from app data.
-// No network or private records are required. The catalogue itself is not approved.
+// No network or private records are required. Explicit owner decisions activate the catalogue.
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
@@ -16,7 +16,15 @@ const origins = {
 };
 const decisions = {pending:'Afventer gennemgang',accepted:'Godkendt',rejected:'Ikke godkendt',retired:'Udgået'};
 const titles = {verified:'Verificeret afgrænset',partial:'Delvist verificeret','not-tested':'Ikke testet',deviation:'Afvigelse'};
-const manualTitles={pending:'Afventer', 'not-required':'Ikke påkrævet', 'not-relevant':'Ikke direkte relevant',verified:'Verificeret',deviation:'Afvigelse'};
+const manualTitles={pending:'Afventer', 'preflight-verified':'Forberedelse verificeret – obligatorisk releaseopfølgning afventer', 'not-required':'Ikke påkrævet', 'not-relevant':'Ikke direkte relevant',verified:'Verificeret',deviation:'Afvigelse'};
+// These steps cannot be completed by the candidate before its own PR/main runs.
+// A preflight review must document the preparation and evidence, not claim completion.
+const lifecycle = {
+  'REL-001': {before:'Kontrollér PR-omfang og backlog mod godkendelsen.',after:'Luk først issue efter verificeret levering.'},
+  'REL-002': {before:'Verificér aktuelt gendannelsespunkt, bestået PR-test og særskilt produktionsgodkendelse.',after:'Verificér bestået main-test, publicerede appfiler og nyt navngivet gendannelsespunkt.'},
+  'REL-003': {before:'Kontrollér hele PR-workflowets faktiske resultat.',after:'Kontrollér hele main-workflowets resultat. Dokumentér fysisk enhedsafprøvning særskilt.'},
+  'DATA-005': {before:'Kontrollér den endelige kandidats versions- og cachekonsistens.',after:'Kontrollér publiceret index, service worker og release-manifest.'}
+};
 const version = /^\d+\.\d+\.\d+$/;
 const date = /^\d{4}-\d{2}-\d{2}$/;
 const sha = /^[a-f0-9]{40}$/;
@@ -71,7 +79,12 @@ function validate(catalog, review, release) {
       text(p.ownerDecision.reason,'Owner decision rationale');
     }else assert.ok(!p.ownerDecision,'Pending decision cannot have approval evidence');
   }
-  if(catalog.review==='approved')assert.ok(catalog.principles.every(p=>p.review!=='pending'),'Cannot activate a pending catalogue');
+  if(catalog.review==='approved'){
+    assert.ok(catalog.principles.every(p=>p.review!=='pending'),'Cannot activate a pending catalogue');
+    assert.ok(catalog.approval,'Explicit catalogue approval is required');
+    assert.match(catalog.approval.date,date);url(catalog.approval.url);text(catalog.approval.reason,'Catalogue approval rationale');
+    assert.equal(catalog.approval.revision,catalog.revision,'Stale catalogue approval');
+  }else assert.ok(!catalog.approval,'Draft catalogue cannot contain final approval');
   assert.equal(review.schema,1);
   assert.equal(review.catalogRevision,catalog.revision,'Stale review revision');
   assert.match(review.version,version);assert.equal(review.version,release.version,'Stale release principle review');
@@ -98,11 +111,21 @@ function validate(catalog, review, release) {
     }
     if(e.baseline.status==='not-tested')assert.equal(e.baseline.markers.length,0,'Untested is not a verified result');
     if(e.baseline.status==='deviation'){text(e.baseline.remediation,'Deviation requires remediation');}
-    assert.ok(e.manualReview && ['pending','not-required','not-relevant','verified','deviation'].includes(e.manualReview.state),'Manual status is required for '+e.id);
+    assert.ok(e.manualReview && ['pending','not-required','not-relevant','verified','preflight-verified','deviation'].includes(e.manualReview.state),'Manual status is required for '+e.id);
     text(e.manualReview.note,'Manual status needs a reason');
     if(e.applicability==='not-relevant')assert.equal(e.manualReview.state,'not-relevant','Irrelevant changes need an explicit manual status');
     if(e.applicability==='relevant')assert.notEqual(e.manualReview.state,'not-relevant','Relevant change cannot be marked not-relevant');
     if(e.manualReview.state==='not-required')assert.equal(p.checks.manual.length,0,'Manual checks exist for '+e.id);
+    if(e.manualReview.state==='preflight-verified'){
+      assert.ok(Object.hasOwn(lifecycle,e.id),'Preflight is limited to release lifecycle checks');
+      assert.equal(e.applicability,'relevant');
+      assert.ok(p.checks.manual.length,'Preflight requires a manual check');
+      url(e.manualReview.evidenceUrl);
+    }
+    if(catalog.review==='approved'&&p.review==='accepted'&&Object.hasOwn(lifecycle,e.id)){
+      assert.equal(e.applicability,'relevant','Release lifecycle is always relevant');
+      assert.notEqual(e.manualReview.state,'verified','Release lifecycle cannot be fully verified in the candidate');
+    }
     if(e.manualReview.state==='verified'){
       assert.ok(p.checks.manual.length,'No manual check to verify');
       url(e.manualReview.evidenceUrl);
@@ -128,8 +151,8 @@ function block(catalog,review,release){
   const cards=[['verified','Verificeret afgrænset','Verified within scope'],['partial','Delvist verificeret','Partly verified'],['not-tested','Ikke testet','Not tested'],['deviation','Registrerede afvigelser','Recorded deviations']]
     .map(([k,da,en])=>'<div data-principle-count="'+k+'"><strong>'+c[k]+'</strong><span data-en="'+en+'">'+da+'</span></div>').join('');
   const pending=catalog.review==='pending';
-  const reviewDa=pending?'Kataloget afventer godkendelse. Eksisterende godkendte projektregler gælder fortsat.':'Kataloget er godkendt. Se kataloget for aktive og udgåede principper.';
-  const reviewEn=pending?'Catalogue awaits approval. Existing approved project rules still apply.':'Catalogue approved. See the catalogue for active and retired principles.';
+  const reviewDa=pending?'Kataloget afventer godkendelse. Eksisterende godkendte projektregler gælder fortsat.':'Kataloget er godkendt og gælder for kommende udgivelser. Se kataloget for principper og kontrolstatus.';
+  const reviewEn=pending?'Catalogue awaits approval. Existing approved project rules still apply.':'Catalogue approved. It governs future releases. See the catalogue for principles and review status.';
   const da='Testgrundlag: version '+review.baseline.version+' ('+daDate(review.baseline.date)+'). '+c.total+' principper. Tallene er et dateret øjebliksbillede af afgrænsede kontroller, ikke en fuld efterlevelsesprocent. Nyere kontroller fremgår af udgivelsesrapporten.';
   const en='Test evidence: version '+review.baseline.version+' ('+review.baseline.date+'). '+c.total+' principles. Counts are a dated snapshot of scoped checks, not a full compliance percentage. Newer checks appear in the release report.';
   return '<!-- grace-principles:start --><details id="principle-status" class="info-box" data-review="'+catalog.review+'"><summary data-en="App principles and quality checks">App-principper og kvalitetskontrol</summary>'+
@@ -155,7 +178,7 @@ function doc(catalog,review,release){
     '',
     'Henvis til det stabile ID (fx UX-001). Du kan godkende, ændre, tilføje eller afvise et princip i samtalen eller på GitHub-issue #146. Kataloget opdateres i en særskilt ændring efter din beslutning. Ved ændring bevares ID og historik. Ved fjernelse markeres ID som udgået, så det ikke genbruges. En godkendt release er ikke i sig selv en godkendelse af nye katalogregler.',
     '',
-    'Oprindelser: '+Object.values(origins).join(' · ')+'. Prioritet **skal** eller **bør** er foreslået for kataloget, ikke en automatisk aktivering. Alle uafklarede forslag må vurderes uden at blokere funktioner på et uautoriseret grundlag.',
+    'Oprindelser: '+Object.values(origins).join(' · ')+'. Prioritet **skal** eller **bør** fremgår af hvert princip. '+(catalog.review==='approved'?'Godkendte principper er udviklings- og reviewgrundlag. [Samlet godkendelse '+catalog.approval.date+']('+catalog.approval.url+').':'Prioriteter er forslag, ikke en automatisk aktivering. Uafklarede forslag må vurderes uden at blokere funktioner på et uautoriseret grundlag.'),
     '',
     '## Oversigt',
     '',
@@ -180,14 +203,16 @@ function doc(catalog,review,release){
     const e=entries.get(p.id);
     lines.push('', '### '+p.id, '', '**'+p.title+'**', '', p.category+' · '+p.scope+' · Prioritet: '+p.priority+' · '+origins[p.origin]+' · '+decisions[p.review], '', p.rationale, '', '**Acceptkriterier**', ...p.acceptance.map(t=>'- '+t), '', '**Kilder**', ...p.sources.map(k=>'- ['+catalog.sources[k].label+']('+catalog.sources[k].url+')'+(catalog.sources[k].verified?' (kontrolleret '+daDate(catalog.sources[k].verified)+')':'')), '', '**Kontrolmetode**', ...(p.checks.automatic.length?p.checks.automatic.map(t=>'- Automatisk: '+t):['- Ingen navngiven automatisk kontrol endnu.']), ...p.checks.manual.map(t=>'- Manuel: '+t), '', '**Baseline: '+titles[e.baseline.status]+'.** '+e.baseline.limitation, '', '**Relevans '+release.version+':** '+(e.applicability==='relevant'?'Relevant':'Ikke direkte relevant')+'. '+e.reason);
     lines.push('','**Manuel kontrol for '+release.version+':** '+manualTitles[e.manualReview.state]+'. '+e.manualReview.note+(e.manualReview.evidenceUrl?' [Evidens]('+e.manualReview.evidenceUrl+').':''));
+    if(e.manualReview.state==='preflight-verified')lines.push('','**Obligatorisk releaseopfølgning (ikke gennemført i kandidaten):** Før sammenfletning: '+lifecycle[e.id].before+' Efter sammenfletning: '+lifecycle[e.id].after);
     if(e.exception)lines.push('','**Afvigelse i denne release:** '+e.exception.reason+' Afhjælpning: '+e.exception.remediation+(e.exception.ownerApprovalUrl?' [Godkendt undtagelse]('+e.exception.ownerApprovalUrl+').':' Afventer godkendelse.'));
     if(p.ownerDecision)lines.push('','**Produktejerens beslutning:** ['+p.ownerDecision.date+']('+p.ownerDecision.url+') '+p.ownerDecision.reason);
     if(e.baseline.remediation)lines.push('','**Afhjælpning:** '+e.baseline.remediation);
   }
   lines.push('', '## Ved fremtidige udgivelser','',
     'Opdatér `docs/release-principle-review.json` til den nye releaseversion og relevante afgrænsning for hvert ID. Brug kun en afsluttet, bestået, publiceret main-test som baseline. Verificér navngivne markører i den faktiske log. Angiv manglende evidens og manuelle kontroller uden at estimere en efterlevelsesprocent.',
-    '', 'Kør `node tools/principle-review.cjs --prepare` for at generere denne fil og det korte Om appen-afsnit. Den eksisterende regressionstest validerer derefter data, genereret indhold og sidevisningen. GitHub-rapporten viser den aktuelle kørsels egne kontrolmarkører og resterende manuelle punkter, uden at ændre appfiler eller gøre katalogudkastet normativt.',
-    '', 'Ved godkendelse: dokumentér den offentlige, ikke-følsomme beslutningsreference og dato for hvert godkendt, ændret, afvist eller udgået ID. Eksisterende projektregler ændres ikke automatisk af kataloget. Uafklarede eller afvigende forhold registreres som sådanne. Manuelle kontroller dokumenteres i manualReview med status, begrundelse og evidens ved verificering. En afvigelse skal have forklaring og afhjælpningsplan; den må ikke omskrives til et bestået resultat. Når hele kataloget er godkendt, kontrollerer CI automatisk relevante, godkendte principper mod kørslens markører og dokumenterede manuelle kontroller. En manglende kontrol kræver afklaring eller dokumenteret godkendt undtagelse. En fejlet regressionstest kan aldrig tilsidesættes af en undtagelse.', '');
+    '', 'Kør `node tools/principle-review.cjs --prepare` for at generere denne fil og det korte Om appen-afsnit. Den eksisterende regressionstest validerer derefter data, genereret indhold og sidevisningen. GitHub-rapporten viser den aktuelle kørsels egne kontrolmarkører og resterende manuelle punkter, uden at ændre appfiler. Udkast aktiveres ikke automatisk.',
+    '', 'Ved godkendelse: dokumentér den offentlige, ikke-følsomme beslutningsreference og dato for hvert godkendt, ændret, afvist eller udgået ID. Eksisterende projektregler ændres ikke automatisk af kataloget. Uafklarede eller afvigende forhold registreres som sådanne. Manuelle kontroller dokumenteres i manualReview med status, begrundelse og evidens ved verificering. En afvigelse skal have forklaring og afhjælpningsplan; den må ikke omskrives til et bestået resultat. Når hele kataloget er godkendt, kontrollerer CI automatisk relevante, godkendte principper mod kørslens markører og dokumenterede manuelle kontroller. En manglende kontrol kræver afklaring eller dokumenteret godkendt undtagelse. En fejlet regressionstest kan aldrig tilsidesættes af en undtagelse.', '',
+    'Kontroller, som først kan gennemføres ved PR-godkendelse eller efter publicering (REL-001, REL-002, REL-003 og DATA-005), har særskilt forberedelsesstatus og dokumenteret evidens. Kun disse faste livscyklus-ID’er kan anvende denne status. Før sammenfletning og efter publicering skal de angivne kontroller gennemføres og dokumenteres i release-issue/PR. En grøn kandidattest er ikke en attest for disse senere handlinger. Udgivelsen må ikke meldes færdig eller issue lukkes før afsluttende kontrol.', '');
   return lines.join('\n');
 }
 function passPrefixes(log){
@@ -215,11 +240,11 @@ function report(catalog,review,release,log,outcome){
     const p=map.get(e.id),rel=e.applicability==='relevant';
     const found=evidenceMatches(p.checks.automatic,log).length,total=p.checks.automatic.length;
     const auto=outcome!=='success'?'Ikke verificeret – samlet test ikke bestået':total===0?'Ingen navngiven automatisk kontrol':found===total?'Navngivne kontroller fundet ('+found+'/'+total+')':found>0?'Delvis evidens ('+found+'/'+total+')':'Ingen matchende evidens (0/'+total+')';
-    const manual=manualTitles[e.manualReview.state]+': '+e.manualReview.note+(rel&&p.checks.manual.length?' Kontrolmetode: '+p.checks.manual.join(' / '):'')+(e.manualReview.evidenceUrl?' [Evidens]('+e.manualReview.evidenceUrl+')':'')+(e.exception?' Afvigelse: '+e.exception.reason+' Afhjælpning: '+e.exception.remediation+(e.exception.ownerApprovalUrl?' [Godkendt undtagelse]('+e.exception.ownerApprovalUrl+')':' Afventer godkendelse'):'');
+    const manual=manualTitles[e.manualReview.state]+': '+e.manualReview.note+(rel&&p.checks.manual.length?' Kontrolmetode: '+p.checks.manual.join(' / '):'')+(e.manualReview.evidenceUrl?' [Evidens]('+e.manualReview.evidenceUrl+')':'')+(e.manualReview.state==='preflight-verified'?' Før sammenfletning (afventer): '+lifecycle[e.id].before+' Efter sammenfletning (afventer): '+lifecycle[e.id].after:'')+(e.exception?' Afvigelse: '+e.exception.reason+' Afhjælpning: '+e.exception.remediation+(e.exception.ownerApprovalUrl?' [Godkendt undtagelse]('+e.exception.ownerApprovalUrl+')':' Afventer godkendelse'):'');
     rows.push('| '+p.id+' | '+decisions[p.review]+' | '+cell((rel?'Relevant: ':'Ikke direkte relevant: ')+e.reason)+' | '+cell(auto)+' | '+cell(manual)+' |');
   }
   const incomplete=activeCheckGaps(catalog,review,log,outcome);
-  rows.push('',catalog.review==='pending'?'**Udkast.** Nye katalogprincipper er ikke releasekrav endnu.':incomplete.length?'**Godkendte relevante principper kræver afklaring:** '+incomplete.join(', '):'**Kontrol af godkendte relevante principper:** ingen uafklarede kontrolpunkter i denne rapport.');
+  rows.push('',catalog.review==='pending'?'**Udkast.** Nye katalogprincipper er ikke releasekrav endnu.':incomplete.length?'**Godkendte relevante principper kræver afklaring:** '+incomplete.join(', '):'**Kontrol af godkendte relevante principper:** ingen uafklarede kontroller i denne fase. Obligatoriske senere releasehandlinger fremgår særskilt.');
   return rows.join('\n')+'\n';
 }
 function activeCheckGaps(catalog,review,log,outcome){
@@ -231,7 +256,7 @@ function activeCheckGaps(catalog,review,log,outcome){
     if(p.review!=='accepted'||e.applicability!=='relevant')return false;
     if(outcome!=='success')return true;
     const auto=evidenceMatches(p.checks.automatic,log).length===p.checks.automatic.length;
-    const manual=['not-required','verified'].includes(e.manualReview.state);
+    const manual=['not-required','verified'].includes(e.manualReview.state)||(e.manualReview.state==='preflight-verified'&&Object.hasOwn(lifecycle,e.id)&&Boolean(e.manualReview.evidenceUrl));
     const approvedException=Boolean(e.exception?.ownerApprovalUrl);
     return !(auto&&manual&&!e.exception)&&!approvedException;
   }).map(e=>e.id);
@@ -259,8 +284,22 @@ function selfTest(){
   assert.match(report(cat,rev,rel,'PASS exact marker','failure'),/Ikke verificeret/);
   assert.match(report(cat,rev,rel,'nothing','success'),/Ingen matchende evidens/);
   assert.deepEqual(activeCheckGaps(cat,rev,'nothing','success'),[],'Draft catalogue cannot gate releases');
-  const approved={...cat,review:'approved',principles:[{...p,review:'accepted',ownerDecision:{date:'2027-01-01',url:'https://example.test/approval',reason:'Owner approved'}}]};
+  const approved={...cat,review:'approved',approval:{revision:1,date:'2027-01-01',url:'https://example.test/approval',reason:'Whole catalogue approved'},principles:[{...p,review:'accepted',ownerDecision:{date:'2027-01-01',url:'https://example.test/approval',reason:'Owner approved'}}]};
   validate(approved,rev,rel);
+  assert.throws(()=>validate({...approved,approval:undefined},rev,rel),/Explicit catalogue approval/);
+  assert.throws(()=>validate({...approved,approval:{...approved.approval,revision:2}},rev,rel),/Stale catalogue approval/);
+  assert.throws(()=>validate(approved,{...rev,entries:[{...e,manualReview:{state:'preflight-verified',note:'Not allowed',evidenceUrl:'https://example.test/check'}}]},rel),/limited to release lifecycle/);
+  const lifecycleP={...approved.principles[0],id:'REL-002',checks:{automatic:['exact marker'],manual:['Check PR and live release']}};
+  const lifecycleCat={...approved,principles:[lifecycleP]};
+  const lifecycleE={...e,id:lifecycleP.id,baseline:{...e.baseline,status:'partial'},manualReview:{state:'preflight-verified',note:'Preparation checked; later steps pending',evidenceUrl:'https://example.test/check'}};
+  const lifecycleRev={...rev,entries:[lifecycleE]};
+  validate(lifecycleCat,lifecycleRev,rel);
+  assert.deepEqual(activeCheckGaps(lifecycleCat,lifecycleRev,'PASS exact marker','success'),[]);
+  assert.deepEqual(activeCheckGaps(lifecycleCat,lifecycleRev,'nothing','success'),['REL-002']);
+  assert.deepEqual(activeCheckGaps(lifecycleCat,lifecycleRev,'PASS exact marker','failure'),['REL-002']);
+  assert.match(report(lifecycleCat,lifecycleRev,rel,'PASS exact marker','success'),/Efter sammenfletning \(afventer\)/);
+  assert.throws(()=>validate(lifecycleCat,{...lifecycleRev,entries:[{...lifecycleE,manualReview:{state:'verified',note:'Premature',evidenceUrl:'https://example.test/check'}}]},rel),/cannot be fully verified/);
+  assert.throws(()=>validate(lifecycleCat,{...lifecycleRev,entries:[{...lifecycleE,applicability:'not-relevant',manualReview:{state:'not-relevant',note:'Skip'}}]},rel),/always relevant/);
   assert.deepEqual(activeCheckGaps(approved,rev,'nothing','success'),[p.id]);
   assert.deepEqual(activeCheckGaps(approved,rev,'PASS exact marker','success'),[]);
   assert.deepEqual(activeCheckGaps(approved,rev,'PASS exact marker','failure'),[p.id]);
