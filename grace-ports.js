@@ -57,6 +57,30 @@ const GracePorts=(()=>{
    return {id:c.id,name,area,aliases:withIsefjordAlias(c.aliases,c.id,name,area,pos.lat,pos.lon),...pos,deleted:c.deleted===true,...(c.placeType!==undefined?{placeType:c.placeType}:{})};
   });
  }
+ // Identical custom places sometimes have independent IDs after an import or
+ // offline sync. Only group the same name at the same displayed DMM position;
+ // conflicting nonempty areas or types are kept separate. Raw records survive.
+ function duplicatePlaceGroups(items){
+  const groups=new Map();
+  for(const p of items){
+   if(!String(p.id).startsWith('custom-')||!Number.isFinite(p.lat)||!Number.isFinite(p.lon))continue;
+   const key=JSON.stringify([GraceLog.nameKey(p.name),Math.round(p.lat*60000),Math.round(p.lon*60000),!!p.deleted]);
+   const list=groups.get(key)??[];list.push(p);groups.set(key,list);
+  }
+  for(const group of groups.values()){
+   if(group.length<2)continue;
+   const areas=new Set(group.map(p=>norm(p.area)).filter(Boolean)),types=new Set(group.map(p=>p.placeType).filter(t=>t&&t!=='unknown'));
+   if(areas.size>1||types.size>1)continue;
+   const aliases=[...new Set(group.flatMap(p=>p.aliases))];if(aliases.length>30)continue;
+   group.sort((a,b)=>Number(!!b.area)-Number(!!a.area)||Number(b.placeType!=='unknown')-Number(a.placeType!=='unknown')||b.aliases.length-a.aliases.length||String(a.id).localeCompare(String(b.id)));
+   const [primary,...duplicates]=group;
+   primary.aliases=aliases;primary.placeType=[...types][0]??primary.placeType;
+   primary.duplicateIds=duplicates.map(p=>p.id);
+   for(const p of duplicates)p.duplicateOf=primary.id;
+   primary.keys=[...new Set(group.flatMap(p=>[p.name,p.label,p.legacyLabel,...p.keys]).map(norm))];
+   primary.stems=[...new Set(group.flatMap(p=>p.stems))];
+  }
+ }
  function applyChanges(input){
   const next=cleanChanges(input),by=new Map(next.map(c=>[c.id,c]));
   const edited=(c,b)=>{const aliases=[...new Set([...c.aliases,...(b?[b.name,b.label,b.legacyLabel,...b.aliases]:[])])];return {...c,id:b?b.id:c.id,placeType:c.placeType??b?.placeType??'unknown',aliases:c.aliases,source:b?'Tilpasset register':'Egen havn',edited:true,keys:[...new Set([c.name,...aliases].map(norm))],stems:[...new Set([c.name,...aliases].map(stem).filter(Boolean))]};};
@@ -73,10 +97,29 @@ const GracePorts=(()=>{
    r.legacyLabel=group?.count>1&&descriptor?r.name+' · '+descriptor:r.name;
    r.label=displayPlaceCoordinates(r.legacyLabel,Number.isFinite(r.lat)?r:null,'dmm');
   }
-  changes=next;all=items;records.splice(0,records.length,...visible);
+  duplicatePlaceGroups(items);
+  // Preserve old labels (including coordinate/area suffixes) for trip matching,
+  // but do not show redundant descriptors when just one real place remains.
+  for(const p of items.filter(r=>r.duplicateIds?.length)){
+   if(!items.some(r=>r!==p&&!r.deleted&&!r.duplicateOf&&norm(r.name)===norm(p.name))){
+    p.keys=[...new Set([...p.keys,norm(p.label),norm(p.legacyLabel)])];
+    p.label=p.legacyLabel=p.name;
+   }
+  }
+  changes=next;all=items;records.splice(0,records.length,...visible.filter(p=>!p.duplicateOf));
  }
  function getChanges(){return JSON.parse(JSON.stringify(changes));}
  function allRecords(){return all;}
+ function displayedRecords(){return all.filter(p=>!p.duplicateOf);}
+ function canonicalRecord(id){const p=all.find(p=>String(p.id)===String(id));return p?.duplicateOf?all.find(r=>r.id===p.duplicateOf):p;}
+ // Explicit operations on the one displayed place also apply to its grouped
+ // copies, so hidden/edited copies do not reappear. Do not remove either ID.
+ function synchronizeDuplicateEdit(next,selected){
+  const primary=canonicalRecord(selected);
+  if(!primary?.duplicateIds?.length)return next;
+  const edited=next.find(p=>p.id===String(primary.id));if(!edited)return next;
+  return next.map(p=>primary.duplicateIds.includes(p.id)?{...edited,id:p.id}:p);
+ }
  function isHidden(q){const n=norm(q);return !!n&&!resolve(q)&&all.some(r=>r.deleted&&(norm(r.label)===n||norm(r.legacyLabel)===n||r.keys.includes(n)));}
  function matches(q){
   const n=norm(q);if(!n)return [];
@@ -92,7 +135,7 @@ const GracePorts=(()=>{
  function suggest(q){
   const n=norm(q);if(n.length<2)return [];
   const m=matches(q);if(m.length)return m;
-  return records.filter(r=>r.keys.some(k=>k.startsWith(n)||k.includes(n))).sort((a,b)=>Number(!a.keys.some(k=>k.startsWith(n)))-Number(!b.keys.some(k=>k.startsWith(n)))||a.name.localeCompare(b.name,'da-DK')).slice(0,8);
+  return records.filter(r=>GraceLog.matchesSearch([r.name,r.area,r.label,...r.aliases].join(' '),n,norm)).sort((a,b)=>Number(!a.keys.some(k=>k.startsWith(n)))-Number(!b.keys.some(k=>k.startsWith(n)))||a.name.localeCompare(b.name,'da-DK')).slice(0,8);
  }
  function same(a,b){
   if(!norm(a)||!norm(b))return false;
@@ -114,5 +157,5 @@ const GracePorts=(()=>{
   if(!Number.isFinite(accuracy)||accuracy<0||accuracy>150)return [];
   return nearby(pos,records.filter(p=>p.placeType==='harbour'),false).filter(p=>p.distance+accuracy/1000<=0.5);
  }
- return {harbourCandidates,records,norm,stem,matches,resolve,suggest,same,position,nearby,cleanChanges,applyChanges,getChanges,allRecords,isHidden};
+ return {harbourCandidates,records,norm,stem,matches,resolve,suggest,same,position,nearby,cleanChanges,applyChanges,getChanges,allRecords,displayedRecords,canonicalRecord,synchronizeDuplicateEdit,isHidden};
 })();

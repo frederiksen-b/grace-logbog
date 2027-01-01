@@ -51,7 +51,7 @@ function tripRouteNames(trip){
 }
 
 function canDeletePort(place){
- if(!String(place?.id).startsWith('custom-'))return false;
+ if(!String(place?.id).startsWith('custom-')||place.duplicateIds?.length)return false;
  const names=new Set(deps.entries.flatMap(trip=>[
   ...tripRouteNames(trip), ...GraceLog.ownWindObservations(trip).map(observation=>observation.location?.name)
  ]).concat(deps.refuels.map(fill=>fill.place)).filter(Boolean).map(GracePorts.norm));
@@ -75,11 +75,11 @@ function portFiltered(){
   }
   for(const name of usedNames){const place=GracePorts.resolve(name);if(place)usedIds.add(place.id);}
  }
- return GracePorts.allRecords().filter(p=>{
+ return GracePorts.displayedRecords().filter(p=>{
   if(f==='hidden'?!p.deleted:p.deleted||(f==='edited'&&!p.edited))return false;
   if(f==='used'&&!usedIds.has(p.id)&&!usedNames.has(GraceLog.nameKey(p.label)))return false;
   const tags=portRegionTags(p);if(region&&!tags.includes(region)||type&&p.placeType!==type)return false;
-  return !q||(exactRegion?tags.includes(exactRegion):GracePorts.norm([p.name,p.area,p.label,...p.aliases,...tags].join(' ')).includes(q));
+  return !q||(exactRegion?tags.includes(exactRegion):GraceLog.matchesSearch([p.name,p.area,p.label,...p.aliases,...tags,...(deps.placeTypeLabels[p.placeType]??[])].join(' '),q,GracePorts.norm));
  }).sort((a,b)=>a.name.localeCompare(b.name,'da-DK')||(a.area||'').localeCompare(b.area||'','da-DK'));
 }
 
@@ -313,7 +313,7 @@ async function loadPortStations(){
 function matchingPortStations(){
  const query=GracePorts.norm(deps.$('port-search').value);
  return [...deps.portStationGroups].filter(([,group])=>!query||[...group.entries.values()].some(entry=>
-  GracePorts.norm(entry.name+' '+entry.id+' '+deps.portStationSources[entry.source]).includes(query)
+  GraceLog.matchesSearch(entry.name+' '+entry.id+' '+deps.portStationSources[entry.source],query,GracePorts.norm)
  ));
 }
 
@@ -482,7 +482,7 @@ function returnFromRegistry(p=null){
 function registryOption(field){const b=deps.el('button','button compact port-new-option','＋ Opret sted i registret');b.type='button';b.addEventListener('click',()=>openRegistryFromTrip(field));return b;}
 
 async function commitPortChanges(next,selected){
- GracePorts.applyChanges(next);const saved=await deps.persist(true,true,true);deps.renderData();deps.renderRecents();const selectedPort=GracePorts.allRecords().find(p=>String(p.id)===selected)??null;selectRegistryPort(selectedPort);
+ GracePorts.applyChanges(GracePorts.synchronizeDuplicateEdit(next,selected));const saved=await deps.persist(true,true,true);deps.renderData();deps.renderRecents();const selectedPort=GracePorts.canonicalRecord(selected)??null;selectRegistryPort(selectedPort);
  if(deps.pendingPortField&&selectedPort&&!selectedPort.deleted)returnFromRegistry(selectedPort);
  deps.toast(saved?'Stedregistret er gemt.':'Stedregistret er opdateret i denne session. Gem en sikkerhedskopi.',!saved);
  return saved;

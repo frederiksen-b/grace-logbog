@@ -430,7 +430,7 @@ $('kpi-settings-reset').addEventListener('click',()=>{fillKpiSettings({});update
 $('kpi-colors-reset').addEventListener('click',()=>{for(const picker of $('kpi-settings-rows').querySelectorAll('[data-kpi-color-key]'))picker.value=GraceLog.kpiCatalog[picker.dataset.kpiColorKey].color;updateSettingsDraftStatus();});
 function configuredFuelCalibration(list,cutoff=null){const cal=GraceLog.fuelCalibration(list,cutoff);return cal.periods?cal:{...cal,rate:getLogSettings().rate};}
 function configuredHomePort(v=getLogSettings()){
- return (v.homeId&&GracePorts.records.find(p=>String(p.id)===v.homeId))||GracePorts.resolve(v.home)||null;
+ const canonical=v.homeId?GracePorts.canonicalRecord(v.homeId):null;return (canonical&&!canonical.deleted?canonical:null)||GracePorts.resolve(v.home)||null;
 }
 function selectedPositionFormat(){return document.querySelector('input[name="settings-position-format"]:checked')?.value??'dmm';}
 function updatePositionExample(){
@@ -1358,7 +1358,7 @@ function renderLog(){
  }
  const year=$('year-filter').value,search=$('search').value,list=GraceLog.filterTrips(entries,{year,search,sort});
  firstLogTripId=list[0]?.id??null;
- const q=GraceLog.nameKey(search.trim()),fills=refuels.filter(r=>(!year||r.at.slice(0,4)===year)&&(!q||GraceLog.logDateSearch(r.at,r.at,q)||GraceLog.nameKey(['optankning','diesel',r.place,r.at].join(' ')).includes(q)));
+ const q=GraceLog.nameKey(search.trim()),fills=refuels.filter(r=>(!year||r.at.slice(0,4)===year)&&GraceLog.matchesDatedSearch(['optankning','diesel',r.place,r.at].join(' '),q,r.at,r.at));
  const mixed=[...list.map(e=>({at:e.depart,trip:e})),...fills.map(r=>({at:r.at,refuel:r}))];
  if(dateSort)mixed.sort((a,b)=>(sort==='asc'?1:-1)*a.at.localeCompare(b.at));else mixed.splice(list.length,fills.length,...fills.sort((a,b)=>b.at.localeCompare(a.at)).map(r=>({at:r.at,refuel:r})));
  
@@ -1435,13 +1435,13 @@ function renderNotes(){
  for(const e of GraceLog.filterTrips(entries,{year,sort:'desc'})){
   for(const key of ['notes','maintenance']){
    const content=e[key],kind=noteKinds[key],followUp=e[key+'FollowUp']===true;if(!content||(type&&type!==key)||(onlyFollowUp&&!followUp))continue;
-   if(q&&!GraceLog.nameKey([content,e.from,e.via,e.to,e.crew,e.depart,kind.label].join(' ')).includes(q))continue;
+   if(q&&!GraceLog.matchesDatedSearch([content,e.from,e.via,e.to,e.arrivalHarbour,e.crew,e.depart,kind.label].join(' '),q,e.depart,e.arrive))continue;
    records.push({date:e.depart,type:key,content,trip:e,followUp});
   }
  }
  for(const n of standaloneNotes){
   if((year&&n.date.slice(0,4)!==year)||(type&&type!==n.type)||(onlyFollowUp&&!n.followUp))continue;
-  if(q&&!GraceLog.nameKey([n.text,n.date,noteKinds[n.type].label].join(' ')).includes(q))continue;
+  if(q&&!GraceLog.matchesDatedSearch([n.text,n.date,noteKinds[n.type].label].join(' '),q,n.date,n.date))continue;
   records.push({date:n.date+'T23:59',type:n.type,content:n.text,note:n,followUp:n.followUp===true});
  }
  records.sort((a,b)=>b.date.localeCompare(a.date));
@@ -1819,6 +1819,8 @@ $('port-edit-form').addEventListener('submit',async e=>{
   if(attempted&&(!latText||!lonText))throw Error('Udfyld begge koordinater, eller ryd koordinatfelterne.');
   if(!attempted&&portSelected&&!portSelected.startsWith('custom-'))throw Error('Udfyld begge koordinater for havnen i grundregistret.');
   const p={id:portSelected??('custom-'+id()),name,area:$('port-edit-area').value,aliases:$('port-edit-aliases').value.split(';').map(a=>a.trim()).filter(Boolean),lat:latText?Number(latText.replace(',','.')):null,lon:lonText?Number(lonText.replace(',','.')):null,deleted:false};
+  const duplicate=!portSelected&&Number.isFinite(p.lat)&&Number.isFinite(p.lon)&&GracePorts.records.find(r=>String(r.id).startsWith('custom-')&&GraceLog.nameKey(r.name)===GraceLog.nameKey(p.name)&&Math.round(r.lat*60000)===Math.round(p.lat*60000)&&Math.round(r.lon*60000)===Math.round(p.lon*60000));
+  if(duplicate){selectRegistryPort(duplicate);stage4ShowPortEditor();portError('Stedet er allerede registreret. Redigér det eksisterende sted.');return;}
   const old=GracePorts.getChanges().find(c=>c.id===p.id),current=GracePorts.allRecords().find(c=>String(c.id)===p.id),picked=$('port-edit-type').value;if(old?.placeType!==undefined||picked!==(current?.placeType??'unknown'))p.placeType=picked;
   const saved=await commitPortChanges([...GracePorts.getChanges().filter(c=>c.id!==p.id),p],p.id);
   $('port-save').disabled=saved;
@@ -3416,8 +3418,8 @@ function rememberPlaces(trips, fills=[]){
   ...GraceLog.manualRows(e).flatMap(o=>[[o.location?.name,o.location?.position],...(o.speedLocation?[[o.speedLocation.name,o.speedLocation.position]]:[])])]);
  candidates.push(...fills.map(r=>[r.place,null]));
  const previous=GracePorts.getChanges(),byId=new Map(previous.map(p=>[p.id,p])),known=new Map();
- for(const record of GracePorts.allRecords()){
-  for(const name of [record.name,record.label,record.legacyLabel,...record.aliases]){
+ for(const record of GracePorts.displayedRecords()){
+  for(const name of [record.name,record.label,record.legacyLabel,...record.aliases,...record.keys??[]]){
    const key=GracePorts.norm(name);if(key&&!known.has(key))known.set(key,record);
   }
  }
@@ -3510,7 +3512,7 @@ function optionButton(place,field,distance=false){
 function portSuggestions(port){
  const n=GracePorts.norm(port),registered=GracePorts.suggest(port).filter(p=>!hiddenRecentDestinations.includes(GraceLog.nameKey(p.label)));
  if(n.length<2||GracePorts.matches(port).length)return registered;
- const remembered=rememberedPorts().filter(p=>!GracePorts.resolve(p.label)&&GracePorts.norm(p.label).includes(n)&&!hiddenRecentDestinations.includes(GraceLog.nameKey(p.label)));
+ const remembered=rememberedPorts().filter(p=>!GracePorts.resolve(p.label)&&GraceLog.matchesSearch(p.label,n,GracePorts.norm)&&!hiddenRecentDestinations.includes(GraceLog.nameKey(p.label)));
  return [...registered,...remembered].slice(0,8);
 }
 function placeFieldSuggestions(value){
@@ -6443,7 +6445,7 @@ function stage5FilterSpecs(){
  if(query&&stage5SpecBeforeSearch===null)stage5SpecBeforeSearch=new Set(sections.filter(e=>e.open).map(e=>e.dataset.specGroup));
  let count=0;
  for(const sec of sections){
-  let visible=0;for(const row of sec.querySelectorAll('tr[data-spec-search]')){row.hidden=!!query&&!row.dataset.specSearch.includes(query);if(!row.hidden)visible++;}
+  let visible=0;for(const row of sec.querySelectorAll('tr[data-spec-search]')){row.hidden=!!query&&!GraceLog.matchesSearch(row.dataset.specSearch,query);if(!row.hidden)visible++;}
   count+=visible;sec.hidden=!!query&&!visible;
   if(query&&visible)sec.open=true;else if(!query&&stage5SpecBeforeSearch!==null)sec.open=stage5SpecBeforeSearch.has(sec.dataset.specGroup);
  }
@@ -6691,7 +6693,7 @@ function drawSafetyMap(p,accuracy,manual,good){
  const partialCoverage=west>0||east<w||north>0||south<h;
  if(partialCoverage){c.fillStyle=document.documentElement.dataset.display==='night'?'#514740':'#e2e7e9';c.fillRect(0,0,west,h);c.fillRect(east,0,w-east,h);c.fillRect(west,0,east-west,north);c.fillRect(west,south,east-west,h-south);}
  const used=[];c.font='15px system-ui';c.textAlign='left';c.textBaseline='middle';
- const ports=GracePorts.allRecords().filter(q=>!q.deleted&&Number.isFinite(q.lat)&&Number.isFinite(q.lon)).map(q=>({q,x:x(q.lon),y:y(q.lat),d:GraceDmi.km(p,q)})).filter(a=>a.x>12&&a.x<w-12&&a.y>18&&a.y<h-35).sort((a,b)=>a.d-b.d);
+ const ports=GracePorts.displayedRecords().filter(q=>!q.deleted&&Number.isFinite(q.lat)&&Number.isFinite(q.lon)).map(q=>({q,x:x(q.lon),y:y(q.lat),d:GraceDmi.km(p,q)})).filter(a=>a.x>12&&a.x<w-12&&a.y>18&&a.y<h-35).sort((a,b)=>a.d-b.d);
  for(const a of ports.slice(0,14)){
   if(Math.hypot(a.x-centerX,a.y-centerY)<34||used.some(v=>Math.abs(v.x-a.x)<35&&Math.abs(v.y-a.y)<24))continue;
   c.beginPath();c.arc(a.x,a.y,3.8,0,Math.PI*2);c.fillStyle=color('port','#477583');c.fill();used.push(a);

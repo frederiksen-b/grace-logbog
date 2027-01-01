@@ -3728,3 +3728,6 @@ dialog [data-reading-dialog-title][tabindex="-1"]:focus{outline:none}
 .field :is(input[type=date],input[type=time],input[type=datetime-local])::-webkit-date-and-time-value{min-height:0;text-align:left;margin:0}
 .field :is(input[type=date],input[type=time],input[type=datetime-local])::-webkit-datetime-edit{padding:0}
 .field .time-parts select{width:4.5rem;min-width:44px;padding-inline:var(--space-1)}
+/* The menu's trigger stays compact; its popover starts below the tallest
+   control in the row, including wrapped labels in high-contrast mode. */
+#view-notes .stage4-note-actions>.secondary-actions{align-self:stretch}
