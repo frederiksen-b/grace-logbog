@@ -1933,7 +1933,7 @@ function navigate(next,{fromMenu=false,after=null}={}){
  after?.();void autoNightTick({requestPosition:false});return true;
 }
 const form=$('trip-form');
-const tripFoldIds=['trip-route-section','trip-waypoint-section','trip-motor-section','trip-fuel-section','trip-weather-section','trip-notes-section'];
+const tripFoldIds=['trip-route-section','trip-waypoint-section','trip-motor-section','trip-fuel-section','trip-weather-section','trip-notes-section','trip-fetched-weather-section'];
 function setTripSectionFold(section,folded){
  section.dataset.tripFolded=String(folded);
  section.querySelector('.trip-fold-heading')?.setAttribute('aria-expanded',String(!folded));
@@ -1948,7 +1948,7 @@ function setTripSectionFolding(enabled){
   if(!heading)continue;
   const title=heading.querySelector('.trip-fold-heading .trip-fold-title')?.textContent||heading.textContent;
   if(enabled){
-   const button=el('button','trip-fold-heading');button.type='button';button.append(el('span','trip-fold-title',title),bilingualElement('span','trip-edit-cue','Redigér','Edit'));
+   const button=el('button','trip-fold-heading');button.type='button';const fetched=id==='trip-fetched-weather-section';button.append(el('span','trip-fold-title',title),bilingualElement('span','trip-edit-cue',fetched?'Vis':'Redigér',fetched?'View':'Edit'));
    button.addEventListener('click',()=>setTripSectionFold(section,section.dataset.tripFolded!=='true'));
    heading.replaceChildren(button);setTripSectionFold(section,true);
   }else{
@@ -4221,7 +4221,7 @@ function openForm(e=null,phase='',onlyWeather=false,noteField=''){
  if(phase==='finish'){$('arrive').value=nowLocal();$('auto-underway').checked=true;}
  if(e)$('fuel-rate-help').textContent=Number.isFinite(e.fuelRate)?'Gemt rate for denne sejlads – ændres ikke af senere kalibreringer. Bruges ved beregning af dieselforbruget.':'Ingen tidligere gemt rate. Feltet viser standarden beregnet for afgangstidspunktet.';else syncDefaultRate();
  syncDateParts('depart');syncDateParts('arrive');syncUnderwayParts();renderRecents(true);renderCrewChoices();syncVisualPickers();updateFuelCarry();updateMeterCarry();updateCalc();initDmi(e);initWaves(e);initWindHistory(e);updateWeatherAuto();initialWeatherKeys=weatherFormKeys();
- if(weatherOnly){$('form-title').textContent='Redigér vejrdata';$('trip-form-subtitle').textContent=dtformat(e.depart)+' · '+routeText(e);$('trip-save').textContent='Gem vejrdata';}
+ if(weatherOnly){$('form-title').textContent='Målinger og vejrdata';$('trip-form-subtitle').textContent=dtformat(e.depart)+' · '+routeText(e);$('trip-save').textContent='Gem vejrdata';}
  $('form-title').setAttribute('autofocus','');$('form-title').tabIndex=-1;
  $('trip-dialog').showModal();resetTripDialogScroll();fitTripVisualViewport();
  if(noteField==='notes'||noteField==='maintenance')focusTripField($(noteField));

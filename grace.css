@@ -504,9 +504,9 @@ dialog{border:none;border-radius:var(--dialog-radius);padding:0;width:min(760px,
 .gps-place-prompt .button{text-align:left;white-space:normal}
 #trip-form[data-quick-phase="start"] .route-entry-grid .port-hint[data-kind="ok"],#trip-form[data-quick-phase="finish"] .route-entry-grid .port-hint[data-kind="ok"]{font-size:.76rem;white-space:normal;overflow-wrap:normal}
 #trip-form[data-quick-phase="start"] .crew-check:focus-within{outline:2px solid #176378;outline-offset:2px}
-#trip-form[data-quick-phase="start"] #trip-motor-section,#trip-form[data-quick-phase="start"] #trip-fuel-section,#trip-form[data-quick-phase="start"] #trip-weather-section,#trip-form[data-quick-phase="start"] #trip-notes-section,#trip-form[data-quick-phase="start"] .field:has(> #via),#trip-form[data-quick-phase="start"] .field:has(> #to),#trip-form[data-quick-phase="start"] .field:has(> #arrive){display:none}
+#trip-form[data-quick-phase="start"] #trip-motor-section,#trip-form[data-quick-phase="start"] #trip-fuel-section,#trip-form[data-quick-phase="start"] #trip-weather-section,#trip-form[data-quick-phase="start"] #trip-fetched-weather-section,#trip-form[data-quick-phase="start"] #trip-notes-section,#trip-form[data-quick-phase="start"] .field:has(> #via),#trip-form[data-quick-phase="start"] .field:has(> #to),#trip-form[data-quick-phase="start"] .field:has(> #arrive){display:none}
 #trip-form[data-quick-phase="finish"]:not([data-quick-expanded="true"]) #trip-fuel-section,#trip-form[data-quick-phase="finish"]:not([data-quick-expanded="true"]) .field:has(> #from),#trip-form[data-quick-phase="finish"]:not([data-quick-expanded="true"]) .field:has(> #crew),#trip-form[data-quick-phase="finish"]:not([data-quick-expanded="true"]) .field:has(> #depart),#trip-form[data-quick-phase="finish"]:not([data-quick-expanded="true"]) .field:has(> #underway),#trip-form[data-quick-phase="finish"]:not([data-quick-expanded="true"]) .field:has(> #calc-text){display:none}
-#trip-form[data-quick-phase="finish"]:not([data-quick-expanded="true"]) #trip-weather-section>.form-grid{display:none}
+#trip-form[data-quick-phase="finish"]:not([data-quick-expanded="true"]) #trip-weather-section>.form-grid,#trip-form[data-quick-phase="finish"]:not([data-quick-expanded="true"]) #trip-fetched-weather-section{display:none}
 #trip-form[data-quick-phase="finish"]:not([data-quick-expanded="true"]) #trip-weather-section .edit-trip-measurements{margin-bottom:0}
 /* Four related entries form one aligned row in the short finish workflow. */
 #trip-form[data-quick-phase="finish"]:not([data-quick-expanded="true"]) .distance-motor-grid{grid-template-columns:repeat(4,minmax(0,1fr));align-items:start}
@@ -3485,7 +3485,7 @@ main summary,dialog summary{align-content:center}
 ::highlight(grace-wind-own){color:color-mix(in srgb,var(--kpi-own) 88%,var(--ink))}
 ::highlight(grace-wind-mean){color:color-mix(in srgb,var(--kpi-mean) 88%,var(--ink))}
 ::highlight(grace-wind-gust){color:color-mix(in srgb,var(--kpi-gust) 88%,var(--ink))}
-.trip-fetched-data-heading{display:grid;gap:3px;padding-top:8px;border-top:1px solid var(--line);color:var(--muted)}
+.trip-fetched-data-note{margin:0;color:var(--muted)}
 
 .chart-preview-body{display:grid;gap:5px}.chart-preview-body>p{margin:0}.chart-preview-body .annual-trip-link{width:100%;text-align:left}.gc-report-overview{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,125px),1fr));gap:8px;margin:10px 0 16px}.gc-report-overview>div{border:1px solid var(--line);border-radius:8px;padding:8px 10px}.gc-report-overview strong{display:block;font-size:1.1rem}.gc-report-overview span{display:block;font-size:.82rem}.gc-report-planned{border-top:1px solid var(--line);margin-top:18px;padding-top:12px}.gc-report-planned ul{margin:4px 0 14px;padding-left:20px}.sync-scope-note{grid-column:1/-1;margin:0}
 
