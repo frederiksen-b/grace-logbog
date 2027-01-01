@@ -1285,12 +1285,30 @@ function logMapCell(e){
  caption.append(bilingualElement('span','','Registrerede steder · ikke GPS-spor','Recorded places · not GPS track'),el('span','','Natural Earth'));
  figure.append(img,caption);cell.append(figure);return cell;
 }
+// A derived title, never saved as trip data. Named places are the recorded names.
+function logCardDescription(e,start,end,via){
+ const h=Number(e.depart?.match(/T(\d{2}):/)?.[1]),timed=Number.isInteger(h)&&h>=0&&h<24;
+ const periods=h<5?['Nattur','Night trip']:h<10?['Morgentur','Morning trip']:h<12?['Formiddagstur','Late morning trip']:h<17?['Eftermiddagstur','Afternoon trip']:h<22?['Aftentur','Evening trip']:['Nattur','Night trip'];
+ const [da,en]=timed?periods:['Sejltur','Voyage'];
+ const same=!!start&&!!end&&GraceLog.nameKey(start)===GraceLog.nameKey(end);
+ const seen=new Set(),stops=via.filter(name=>{const key=GraceLog.nameKey(name);if(!key||seen.has(key)||key===GraceLog.nameKey(start)||key===GraceLog.nameKey(end))return false;seen.add(key);return true;});
+ if(!e.arrive){
+  return {da:(e.quickActive?'I gang':'Sejlads')+(end&&!same?' · mod '+end:start?' · fra '+start:''),en:(e.quickActive?'Underway':'Voyage')+(end&&!same?' · toward '+end:start?' · from '+start:''),routeDa:[start,end].filter(Boolean).join(' → '),routeEn:[start,end].filter(Boolean).join(' → '),remaining:stops};
+ }
+ if(same&&stops.length){
+  const first=stops[0];return {da:da+' via '+first,en:en+' via '+first,routeDa:'Rundtur fra '+start,routeEn:'Round trip from '+start,remaining:stops.slice(1)};
+ }
+ if(end&&!same){return {da:da+' til '+end,en:en+' to '+end,routeDa:start?'Fra '+start:'',routeEn:start?'From '+start:'',remaining:stops};}
+ return {da:da+(start?' fra '+start:''),en:en+(start?' from '+start:''),routeDa:same?'Rundtur':'',routeEn:same?'Round trip':'',remaining:stops};
+}
 function logCompactRoute(e){
  const host=el('div','log-card-only log-compact-route'),points=e.routePoints??[];
  const start=routeDisplayName(e.from),end=routeDisplayName(e.arrive?(e.arrivalHarbour||e.to):e.to);
  const via=[...(e.via&&!points.some(p=>GraceLog.nameKey(p.name)===GraceLog.nameKey(e.via))?[e.via]:[]),...points.map(p=>p.name)].map(routeDisplayName).filter(Boolean);
- const title=el('div','log-route-title',[start,end].filter(Boolean).join(' → '));title.dataset.userText='';host.append(title);
- if(via.length){const line=el('div','log-route-via','Via '+via.join(' · '));line.dataset.userText='';host.append(line);}
+ const description=logCardDescription(e,start,end,via);
+ host.append(bilingualElement('div','log-route-title',description.da,description.en));
+ if(description.routeDa)host.append(bilingualElement('div','log-route-via',description.routeDa,description.routeEn));
+ if(description.remaining.length){const line=el('div','log-route-via');line.append(bilingualElement('span','','Via ','Via '),el('span','',description.remaining.join(' · ')));line.lastElementChild.dataset.userText='';host.append(line);}
  return host;
 }
 function compactLogWindCell(e){

@@ -85,6 +85,19 @@ if(!process.argv.includes('--clock')){
 const root=__dirname,h=fs.readFileSync(path.join(root,'index.html'),'utf8'),read=name=>fs.readFileSync(path.join(root,name),'utf8'),core=read('grace-core.js'),app=read('grace-app.js');
 const block=(a,b)=>{const start=app.indexOf(a),end=app.indexOf(b,start);assert.ok(start>=0&&end>start,a);return app.slice(start,end);};
 const env={localStorage:{getItem:()=>null}};vm.createContext(env);vm.runInContext(core,env);const G=vm.runInContext('GraceLog',env);
+{
+ const context={GraceLog:G};vm.createContext(context);vm.runInContext(block('function logCardDescription','function logCompactRoute'),context);
+ const describe=(e,start,end,via=[])=>JSON.parse(JSON.stringify(context.logCardDescription(e,start,end,via)));
+ const evening={depart:'2026-07-12T19:00',arrive:'2026-07-12T23:00'};
+ assert.deepEqual(describe(evening,'Havn A','Havn A',['Havn B','Havn B','Havn A']),{da:'Aftentur via Havn B',en:'Evening trip via Havn B',routeDa:'Rundtur fra Havn A',routeEn:'Round trip from Havn A',remaining:[]});
+ assert.equal(describe({depart:'2026-07-12T10:00',arrive:'2026-07-12T11:00'},'Havn A','Havn B').da,'Formiddagstur til Havn B');
+ assert.equal(describe({depart:'2026-07-12T23:00',arrive:'2026-07-13T01:00'},'Havn A','Havn A').da,'Nattur fra Havn A');
+ assert.equal(describe({arrive:'2026-07-12T12:00'},'Havn A','').da,'Sejltur fra Havn A');
+ assert.equal(describe({depart:'2026-07-12T10:00',quickActive:true},'Havn A','Havn B').da,'I gang · mod Havn B');
+ assert.equal(describe(evening,'Havn A','Havn B',['Havn C']).remaining[0],'Havn C');
+ console.log('PASS locally derived voyage card titles: time of day, round trip, waypoints, route, language, midnight and active trip');
+}
+
 if(process.argv.includes('--clock')){
  assert.equal(G.elapsedHours('2026-03-29T01:30','2026-03-29T04:30'),2);
  assert.equal(G.elapsedHours('2026-10-25T01:30','2026-10-25T04:30'),4);
