@@ -103,3 +103,21 @@ Ved ny release opdateres reviewversion, omfang, relevans og eventuelt verificere
 Manuelle kontroller har egen status og dokumenteret evidens ved verificering. Under en godkendt katalogrevision kontrollerer release-rapporten godkendte, relevante principper og afviser uafklarede automatiske eller manuelle kontroller, medmindre der findes en dokumenteret udtrykkelig undtagelse og en afhjælpningsplan. Dette aktiveres ikke for katalogudkastet. En undtagelse kan aldrig tilsidesætte en fejlet regressionstest.
 
 De fire faste livscyklusprincipper REL-001, REL-002, REL-003 og DATA-005 har dokumenteret forberedelseskontrol og obligatorisk efterfølgende kontrol før sammenfletning og efter publicering. Rapporten opregner de senere handlinger som afventende, ikke som beståede. De skal dokumenteres separat i issue/PR, før release kan afsluttes. Kun disse ID’er kan bruge forberedelsesstatus.
+
+### Dataomfang i backupoversigten
+
+Den foldbare sammenligning under Data er en beskrivelse af formaterne, ikke en kvittering for en faktisk backup eller synkronisering. `backupPayload()` bruges til primær lokal lagring, JSON-eksport og ZIP-filens `privat/logbog.json`. ZIP indeholder herudover `privat/indstillinger.json` fra `projectBackupSettings()` samt appfiler.
+
+| Oplysninger | Kodegrundlag |
+|---|---|
+| Afsluttede og igangværende gemte sejladser | `entries`; sync-snapshot udelader igangværende sejladser |
+| Selvstændige optankninger | `refuels` |
+| Notater og besætning | `standaloneNotes`, `crewNames` |
+| Egne steder og skjulte forslag | `portChanges`, `hiddenRecentDestinations` |
+| Teknik og vedligeholdelse | `boatSpecs`, `maintenanceBook`, `maintenancePlan` (inkl. historik og billeder) |
+| Bådprofil og logbogs-/serviceindstillinger | `projectBackupSettings()`, `syncSettingsSnapshot()` |
+| Sprog, visning, nattilstand og menu | ZIP-indstillinger og lokal lagring, ikke registersync |
+| Kladder og lokale revisioner | `grace-local-work.js`, ikke eksporteret |
+| Loginsession | Lokal session i `trip-sync.mjs`, ikke en sikkerhedskopi |
+
+`fullSyncSnapshot()` omfatter afsluttede sejladser og relevante registre, men adgang, login og en afsluttet synkronisering er forudsætninger for, at data faktisk findes på en anden enhed. Regressionstesten sammenholder oversigtens celler med de virkelige payload-byggere ved brug af syntetiske data.

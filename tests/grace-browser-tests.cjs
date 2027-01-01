@@ -837,6 +837,14 @@ const eventually=async (fn,msg,timeout=20000)=>{
   assert.ok(await evaluate(`document.querySelector('#stage6-restore-warning').hidden`));
   assert.ok(await evaluate(`document.querySelector('#restore-choices').hidden`),'No restore options before the file is inspected');
   const stage6Before=await stage4Read();
+  assert.ok(await evaluate(`(()=>{const d=document.querySelector('#backup-scope-details'),t=d.querySelector('table');return !d.open&&d.previousElementSibling.classList.contains('stage6-status-grid')&&t.tBodies[0].rows.length===10&&[...t.tBodies[0].rows].every(r=>r.cells.length===5&&r.cells[0].scope==='row')})()`),'Compact comparison starts closed under backup status cards');
+  await evaluate(`document.querySelector('#backup-scope-details summary').focus()`);
+  await call('Input.dispatchKeyEvent',{type:'keyDown',key:'Enter',code:'Enter',windowsVirtualKeyCode:13});
+  await call('Input.dispatchKeyEvent',{type:'keyUp',key:'Enter',code:'Enter',windowsVirtualKeyCode:13});
+  await eventually(()=>evaluate(`document.querySelector('#backup-scope-details').open`),'Keyboard opens native comparison');
+  await evaluate(`document.querySelector('#backup-scope-details').open=false`);
+  assert.deepEqual((await stage4Read()).entries,stage6Before.entries,'Comparison is read-only');
+
   const stage6DownloadDir=path.join(profile,'stage6-downloads');fs.mkdirSync(stage6DownloadDir);
   await call('Page.setDownloadBehavior',{behavior:'allow',downloadPath:stage6DownloadDir});
   await stage4Click('backup-btn');
@@ -846,6 +854,8 @@ const eventually=async (fn,msg,timeout=20000)=>{
   const stage6Json=JSON.parse(fs.readFileSync(path.join(stage6DownloadDir,stage6JsonFile),'utf8'));
   assert.equal(stage6Json.entries.length,stage6Before.entries.length,'Downloaded logbook contains synthetic voyages');
   assert.deepEqual(stage6Json.maintenancePlan,stage6Before.maintenancePlan,'JSON backup retains the entire seasonal checklist');
+  assert.ok(['entries','refuels','standaloneNotes','crewNames','portChanges','hiddenRecentDestinations','boatSpecs','maintenanceBook','maintenancePlan'].every(k=>Object.hasOwn(stage6Json,k)));
+  assert.ok(['boatProfile','displayPreferences','session','drafts'].every(k=>!Object.hasOwn(stage6Json,k)));
   await evaluate(`window.stage6Confirm=window.confirm;window.confirm=()=>{throw Error('Duplicate confirmation dialog');}`);await stage4Click('backup-confirm-json');
   await eventually(()=>evaluate(`document.querySelector('#stage6-json-pending').hidden&&document.querySelector('#stage6-json-verified').dataset.confirmed==='true'`),'JSON confirmation and top status agree');
   assert.notEqual((await stage4Read()).backupMeta.lastConfirmedAt,stage6Before.backupMeta.lastConfirmedAt);
@@ -856,6 +866,9 @@ const eventually=async (fn,msg,timeout=20000)=>{
   assert.equal(fs.readFileSync(path.join(stage6DownloadDir,stage6ZipFile)).subarray(0,2).toString(),'PK','ZIP file has archive signature');
   const zipChecklist=JSON.parse(require('node:child_process').execFileSync('python3',['-c','import sys,zipfile;sys.stdout.buffer.write(zipfile.ZipFile(sys.argv[1]).read("privat/logbog.json"))',path.join(stage6DownloadDir,stage6ZipFile)],{maxBuffer:10*1024*1024})).maintenancePlan;
   assert.deepEqual(zipChecklist,stage6Before.maintenancePlan,'ZIP retains seasonal checklist, history and pictures');
+  const zipSettings=JSON.parse(require('node:child_process').execFileSync('python3',['-c','import sys,zipfile;sys.stdout.buffer.write(zipfile.ZipFile(sys.argv[1]).read("privat/indstillinger.json"))',path.join(stage6DownloadDir,stage6ZipFile)],{maxBuffer:10*1024*1024}));
+  assert.ok(['boatProfile','logSettings','maintenanceIntervals','displayPreferences','sidebarPreviewSeconds','sidebarIdleSeconds'].every(k=>Object.hasOwn(zipSettings,k)));
+  assert.ok(['session','drafts'].every(k=>!Object.hasOwn(zipSettings,k)));
   await stage4Click('backup-confirm-zip');
   await eventually(()=>evaluate(`document.querySelector('#stage6-zip-pending').hidden&&document.querySelector('#stage6-zip-verified').dataset.confirmed==='true'`),'ZIP confirmation and top status agree');
   assert.ok(await evaluate(`localStorage.getItem('grace-companion-backup-receipt-v1-zip-confirmed')`),'ZIP confirmation stored independently');
@@ -928,7 +941,13 @@ const eventually=async (fn,msg,timeout=20000)=>{
   assert.equal(stage6Failures.length,0,'Stage 6 touch targets, responsive layout, maps and tables');
   await stage4Navigate('data');await evaluate(`GracePreferences.apply({language:'en',display:'normal'},{save:false})`);
   await eventually(()=>evaluate(`document.querySelector('#stage6-status-heading').textContent==='Backup and sync status'&&document.querySelector('#stage6-json-verified').textContent.startsWith('Confirmed: ')`),'Stage 6 English backup labels');
-  await evaluate(`GracePreferences.apply({language:'da',display:'normal'},{save:false})`);
+  for(const [width,height,mobile] of [[320,740,true],[390,844,true],[844,390,true],[1440,900,false]]){
+   await call('Emulation.setDeviceMetricsOverride',{width,height,mobile,deviceScaleFactor:1});
+   await evaluate(`document.querySelector('#backup-scope-details').open=true`);
+   await eventually(()=>evaluate(`(()=>{const d=document.querySelector('#backup-scope-details'),w=d.querySelector('.backup-matrix-wrap');return d.querySelector('summary').textContent==='Where is my data stored?'&&d.querySelector('[data-coverage=sync]').textContent==='If synced'&&w.scrollWidth<=w.clientWidth+2&&document.documentElement.scrollWidth<=document.documentElement.clientWidth+2})()`),'English backup matrix fits '+width);
+  }
+  await evaluate(`document.querySelector('#backup-scope-details').open=false;GracePreferences.apply({language:'da',display:'normal'},{save:false})`);
+  console.log('PASS backup scope browser: native keyboard disclosure, real JSON and ZIP keys, Danish and English responsive comparison, unchanged voyages');
   assert.deepEqual((await stage4Read()).entries,stage6Before.entries,'Stage 6 preserves voyages');
   await call('Emulation.clearDeviceMetricsOverride');
   console.log('PASS Stage 6: GPS denial and manual fix, themed offline map, print, real JSON and ZIP downloads and independent confirmations, cancelled restore, mirrored sync status, seven sizes and three modes, English labels and unchanged voyages');
