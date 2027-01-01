@@ -131,6 +131,10 @@ const eventually=async (fn,msg,timeout=20000)=>{
   await eventually(()=>evaluate('!document.querySelector("#cockpit-weather-now").disabled'),'Weather refresh control ready');
   await evaluate(`document.querySelector('#cockpit-weather-now').click()`);
   await eventually(()=>evaluate('!document.querySelector("#cockpit-weather-now").disabled && document.querySelectorAll("#cockpit-wind-chart-svg circle[data-weather-kind=measurement]").length>0'),'Synthetic measured weather is visible');
+  // The audit needs the synthetic completed voyages, not the current
+  // calendar year (which may have changed since the fixture was written).
+  await evaluate(`(()=>{layoutAudit.go('stats');const year=document.querySelector('#stats-year');year.value='2026';year.dispatchEvent(new Event('change',{bubbles:true}));})()`);
+  assert.ok(await evaluate(`document.querySelector('#stats-year').value==='2026'&&!!document.querySelector('#annual-wind-history .wind-proposal-rail')`),'Layout fixture year has comparable completed voyages');
   const screens=[[320,740,true],[375,667,true],[390,844,true],[430,932,true],[667,375,true],[844,390,true],[932,430,true],[768,1024,true],[1024,768,true],[820,1180,true],[1180,820,true],[1024,1366,true],[1366,1024,true],[1280,720,false],[1440,900,false],[1920,1080,false]];
   const appPages=['sailing','log','analysis','stats','notes','crew','ports','calendar','boat','trim','safety','data','help'];
   const issues=[],results=[];
