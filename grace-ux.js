@@ -362,7 +362,7 @@
    for(const root of document.querySelectorAll(roots)){
     if(root.hidden)continue;
     for(const paragraph of root.querySelectorAll(paragraphSelector)){
-     if(paragraph.closest('[data-user-text],.note-body,.trip-route-line,.trip-crew,[contenteditable],textarea,input,button,select,script,style'))continue;
+     if(paragraph.closest('.section-banner,[data-user-text],.note-body,.trip-route-line,.trip-crew,[contenteditable],textarea,input,button,select,script,style'))continue;
      const walker=document.createTreeWalker(paragraph,NodeFilter.SHOW_TEXT);let node;
      while(node=walker.nextNode()){
       if(node.parentElement.closest('[data-user-text],.note-body,button,select'))continue;

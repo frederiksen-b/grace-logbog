@@ -11,6 +11,12 @@ Dette dokument fastholder den arbejdsgang, Brian har godkendt til den trinvise o
 
 GitHub skal fortsat udføre hele testpakken for ændringsforslag til `main`, for ændringer på `main` og ved en manuel test. Almindelige arbejdsgrene og gendannelsespunkter skal ikke alene udløse en ekstra test. Ægte testfejl skal forblive synlige; opsætningen skal ikke skjule dem. Personlige mailindstillinger styres af brugeren.
 
+## Registrering af alle brugerrettelser
+- Registrér enhver fejlmelding, rettelse eller forbedring fra Brian straks som et GitHub-issue, før implementering. Søg efter eksisterende relevante issues og opdatér dem i stedet for at oprette dubletter.
+- Bekræft først registreringen efter vellykket GitHub-oprettelse/opdatering, altid med nummer og direkte link. Angiv også kort og sandfærdigt, om implementeringen fortsætter nu eller afventer. Hvis GitHub ikke kan tilgås, gør Brian opmærksom på det; kvittér ikke for en ikke-bekræftet registrering.
+- Beskriv screenshot og acceptkrav, men upload ikke private logbogsdata, private billeder, nøgler eller andre følsomme oplysninger til det offentlige repository. Brug syntetiske testdata.
+- Hold issuet åbent indtil løsningen er implementeret, testet og udgivelsen verificeret. Når arbejde i etaper er godkendt, fortsæt med de aftalte opgaver uden at vente på særskilt godkendelse af hvert trin.
+
 ## Fælles UX-standard
 
 - Prioritér handlinger og vigtige oplysninger, derefter detaljer. Grønne, allerede kontrollerede vejrforhold kan samles i en lukket opsummering; aktive alarmer, manglende data og nødprocedurer må ikke skjules bag en valgfri forklaring.
@@ -43,7 +49,7 @@ Kildegrundlag: [Apple HIG – Buttons](https://developer.apple.com/design/human-
 Kildegrundlag: [W3C – Modal Dialog Pattern](https://www.w3.org/WAI/ARIA/apg/patterns/dialog-modal/), [WCAG – Consistent Identification](https://www.w3.org/WAI/WCAG22/Understanding/consistent-identification.html), [WCAG – Labels or Instructions](https://www.w3.org/WAI/WCAG22/Understanding/labels-or-instructions), [Apple HIG – Labels](https://developer.apple.com/design/human-interface-guidelines/labels).
 
 ### Logbogens kort og sekundære handlinger
-- Brug kortvisning i smalle logbogsvisninger: stedoversigt, rute og dato, besætning og tre centrale nøgletal (distance, tid, gennemsnitsfart). Vis den valgte sorteringsværdi, hvis den ikke allerede er blandt nøgletallene. Øvrige værdier er tilgængelige i Detaljer; behold tabelvisningen ved god plads og til udskrift.
+- Brug kortvisning i smalle logbogsvisninger: stedoversigt, rute og dato, besætning og tre centrale nøgletal (distance, tid, højeste målte 10-minutters middelvind). Vis datakilde og manglende eller ufuldstændig måledækning. Vis den valgte sorteringsværdi, hvis den ikke allerede er blandt nøgletallene. Øvrige værdier og Detaljer er tilgængelige i trepriksmenuen ved datoen; behold tabelvisningen ved god plads og til udskrift.
 - Brug tre prikker til grupper af sekundære handlinger i gentagne poster; behold primære handlinger, aktive alarmer og nødhandlinger tydelige. Menupunkter skal have hver deres navn og være tastaturbetjenelige.
 - Kort over registrerede steder må ikke tegne et opdigtet GPS-spor. Brug gemte koordinater eller havneregisteret, og angiv kortgrundlag. Vis ikke et kort uden kendte koordinater.
 

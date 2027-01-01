@@ -1293,6 +1293,18 @@ function logCompactRoute(e){
  if(via.length){const line=el('div','log-route-via','Via '+via.join(' · '));line.dataset.userText='';host.append(line);}
  return host;
 }
+function compactLogWindCell(e){
+ const value=GraceLog.tripSortValue(e,'dmi-peak'),cell=stage3LogCell(el('td','num log-card-only'),'wind-peak','Maks. middelvind','Max. mean wind');
+ cell.append(el('strong','log-card-wind-value',Number.isFinite(value)?unit1(value,'m/s'):'–'),bilingualElement('span','log-card-wind-source','DMI · 10 min','DMI · 10 min'));
+ if(!Number.isFinite(value))cell.append(bilingualElement('span','log-card-wind-missing','Ingen måling','No observation'));
+ const history=e.windHistory,covered=history?GraceLog.tripHistoryPoints(history).filter(p=>Number.isFinite(p.peak)).length:0,total=history?GraceLog.fullTripHourBounds(history.depart,history.arrive)?.count??0:0;
+ if(Number.isFinite(value)&&total&&covered<total)cell.append(bilingualElement('span','log-card-wind-source',covered+'/'+total+' timer',covered+'/'+total+' hours'));
+ return cell;
+}
+function compactLogActions(e){
+ const menu=secondaryActions(buildButton('Detaljer','view',e.id,'button ghost compact'),buildButton('Vejranalyse','analysis',e.id,'button ghost compact'),buildButton('Redigér','edit',e.id,'button ghost compact'));
+ menu.classList.add('log-card-menu','log-card-only');return menu;
+}
 function compactLogDate(e){
  const box=el('div','log-card-only log-compact-date');
  const same=e.depart&&e.arrive&&e.depart.slice(0,10)===e.arrive.slice(0,10);
@@ -1340,7 +1352,7 @@ function renderLog(){
  for(const record of mixed){
   if(record.refuel){appendRefuelTableRow(rows,record.refuel,!!(spec||metric),dateSort);continue;}const e=record.trip;
   const row=el('tr','log-trip-record');row.dataset.tripId=e.id;row.dataset.sort=sort;
-  const date=el('td','date mono log-cell-date');appendTripDate(date,'Afg.',e.depart,dateSort);appendTripDate(date,'Ank.',e.arrive);date.append(compactLogDate(e));row.append(date);
+  const date=el('td','date mono log-cell-date');appendTripDate(date,'Afg.',e.depart,dateSort);appendTripDate(date,'Ank.',e.arrive);date.append(compactLogDate(e),compactLogActions(e));row.append(date);
   const route=el('td','route-cell'),names=routeNames(e);
   names.forEach((name,i)=>route.append(el('div','trip-route-line',routeDisplayName(name)+(i<names.length-1?' →':''))));
   route.append(logCompactRoute(e));
@@ -1364,11 +1376,12 @@ function renderLog(){
   if(spec)row.append(stage3LogCell(buildForecastQualityCell(e,spec),'metric',heading.textContent));
   else if(metric)row.append(stage3LogCell(buildLogMetricCell(e,sort,metric),'metric',metric.label));
   row.append(stage3LogTime(Number.isFinite(e.underway)?formatHours(e.underway):'–'));
-  row.append(stage3LogCell(el('td','num log-card-only',unit(GraceLog.tripSortValue(e,'average-speed'),'kn',2)),'average','Gns. fart','Avg. speed'),logMapCell(e));
+  row.append(compactLogWindCell(e),logMapCell(e));
   const action=el('td');const wrap=el('div','tr-actions');
    if(e.quickActive&&!e.arrive)wrap.append(buildButton('Tilføj måling','quick-wind',e.id,'button compact'),buildButton('Afslut','quick-finish',e.id,'button primary compact'));
   if(['pending','incomplete'].includes(e.quickWeatherState)&&!quickWeatherJobs.has(e.id))wrap.append(buildButton('Hent vejr','quick-weather',e.id,'button ghost compact'));
-  wrap.append(buildButton('Detaljer','view',e.id,'button compact log-card-details'),secondaryActions(buildButton('Vejranalyse','analysis',e.id,'button ghost compact'),buildButton('Redigér','edit',e.id,'button ghost compact')));action.append(wrap);row.append(stage3LogCell(action,'actions'));rows.append(row);
+  const hasPrimary=wrap.childElementCount>0;
+  const desktop=el('div','log-table-actions');desktop.append(buildButton('Detaljer','view',e.id,'button compact log-card-details'),secondaryActions(buildButton('Vejranalyse','analysis',e.id,'button ghost compact'),buildButton('Redigér','edit',e.id,'button ghost compact')));wrap.append(desktop);action.append(wrap);if(!hasPrimary)action.classList.add('log-no-primary-actions');row.append(stage3LogCell(action,'actions'));rows.append(row);
  }
  $('trip-rows').replaceChildren(rows);
  $('print-btn').disabled=mixed.length===0;
@@ -1412,11 +1425,11 @@ function renderNotes(){
  }
  records.sort((a,b)=>b.date.localeCompare(a.date));
  for(const item of records){
-  const kind=noteKinds[item.type],card=el('article','note-card '+kind.cls+(item.followUp?' followup':'')),head=el('div','note-card-top'),text=el('div'),buttons=el('div','buttons');
-  if(item.trip){const e=item.trip;text.append(el('div','note-kind',kind.label),el('h3','',routeText(e)),el('p','small',dtformat(e.depart)+(e.crew?' · '+e.crew:'')));const edit=buildButton('Redigér','edit',e.id);edit.dataset.noteField=item.type;buttons.append(buildButton('Vis tur','view',e.id),secondaryActions(edit));}
-  else{const n=item.note;text.append(el('div','note-kind',kind.label),el('h3','',dformat(n.date)),el('p','small','Selvstændigt notat'));buttons.append(buildButton('Redigér','note-edit',n.id),secondaryActions(buildButton('Slet','note-delete',n.id,'button danger compact')));}
+  const kind=noteKinds[item.type],card=el('article','note-card '+kind.cls+(item.followUp?' followup':'')),head=el('div','note-card-top'),text=el('div'),buttons=el('div','buttons');let secondaryMenu;
+  if(item.trip){const e=item.trip;text.append(el('div','note-kind',kind.label),el('h3','',routeText(e)),el('p','small',dtformat(e.depart)+(e.crew?' · '+e.crew:'')));const edit=buildButton('Redigér','edit',e.id);edit.dataset.noteField=item.type;buttons.append(buildButton('Vis tur','view',e.id));secondaryMenu=secondaryActions(edit);}
+  else{const n=item.note;text.append(el('div','note-kind',kind.label),el('h3','',dformat(n.date)),el('p','small','Selvstændigt notat'));buttons.append(buildButton('Redigér','note-edit',n.id));secondaryMenu=secondaryActions(buildButton('Slet','note-delete',n.id,'button danger compact'));}
   if(item.followUp)text.append(el('div','note-followup-status','Til opfølgning'));
-  const follow=buildButton(item.followUp?'Afslut opfølgning':'Følg op senere',item.trip?'trip-followup':'standalone-followup',(item.trip??item.note).id,'button compact'+(item.followUp?' followup-action':''));follow.dataset.noteType=item.type;buttons.append(follow);
+  const follow=buildButton(item.followUp?'Afslut opfølgning':'Følg op senere',item.trip?'trip-followup':'standalone-followup',(item.trip??item.note).id,'button compact'+(item.followUp?' followup-action':''));follow.dataset.noteType=item.type;buttons.append(follow,secondaryMenu);
   head.append(text);card.append(head);
   const lines=item.content.split('\n'),preview=Array.from(lines.slice(0,4).join('\n')).slice(0,320).join('');
   if(preview.length<item.content.length){
@@ -5031,7 +5044,7 @@ function renderCombinedWindGraph(host,e,rows,priorHour='',sourceBar=null){
   sourceControls.set(key,group);controls.append(group);
  }
  const curveKey=(key)=>{
-  const spec=[...historySeries,...forecastHistorySeries].find(s=>s[0]===key),node=el('span','graph-curve-key'),swatch=el('i','analysis-line-key'+(spec[3]?' forecast':''));
+  const spec=[...historySeries,...forecastHistorySeries].find(s=>s[0]===key),node=el('span','graph-curve-key'),swatch=el('i','analysis-line-key'+(spec[3]?' forecast':'')+(['gust','forecastGust'].includes(key)?' gust-stem':''));
   swatch.style.color=spec[2];swatch.setAttribute('aria-hidden','true');node.append(swatch,el('span','',spec[1]));node.title=availableKeys.has(key)?spec[1]:'Ingen data for denne kurve';keys.set(key,node);return node;
  };
  for(const [key,source] of [['gust','measured'],['mean','measured'],['peak','measured'],['forecastGust','forecast'],['forecastWind','forecast']]){
@@ -5063,16 +5076,20 @@ function renderCombinedWindGraph(host,e,rows,priorHour='',sourceBar=null){
  if(partialExists){
   const options=el('div','wind-label-options'),label=el('label','checkline');toggle(label,'partialHours','windPartialHours',true,'Vis delvise timer før og efter sejladsen');label.append(bilingualElement('span','','Vis delvise timer ved afgang og ankomst','Show partial hours at departure and arrival'));options.append(label);filterBox.append(options);
  }
- const mainKey=el('div','wind-comparison-key'),keyRows={};
+ const mainKey=el('div','wind-comparison-key'),keyRows={},legendKeys=new Map();
  for(const [key,da,en] of [['mean',term('mean'),'Mean wind'],['gust',term('gust'),'Gusts'],['dmiPeak',term('dmiPeak'),'DMI observation · 10-min mean wind (max.)'],['own',term('own'),'Own observations'],['over',term('over'),'Overestimated'],['under',term('under'),'Underestimated']]){
   if(key==='own'&&!data.history.ownObservations.length)continue;
   const line=el('span','wind-key-'+key);line.style.setProperty('--swatch','var(--kpi-'+key+')');line.append(bilingualElement('span','',da,en));
   const group=key==='mean'||key==='gust'?'wind':key==='over'||key==='under'?'deviation':key;
   if(!keyRows[group]){keyRows[group]=el('div','wind-comparison-key-row');keyRows[group].dataset.legendGroup=group;mainKey.append(keyRows[group]);}
-  keyRows[group].append(line);
+  keyRows[group].append(line);legendKeys.set(key,line);
  }
  const styles=el('div','small wind-style-key');
- for(const [da,en] of [['● DMI-måling','● DMI observation'],['○ DMI-vejrudsigt','○ DMI forecast'],['│ Vindstød · fra middelvind til vindstødets værdi','│ Gust · from mean wind to gust value'],['◇ Særskilt DMI-måling ved afgang eller ankomst','◇ Separate DMI observation at departure or arrival']])styles.append(bilingualElement('span','',da,en));
+ const styleKeys=new Map();
+ for(const [key,da,en] of [['measured','● DMI-måling','● DMI observation'],['forecast','○ DMI-vejrudsigt','○ DMI forecast'],['endpoint','◇ DMI-måling ved afgang/ankomst','◇ DMI observation at departure/arrival']]){
+  const item=bilingualElement('span','wind-source-key wind-source-'+key,da,en);
+  styleKeys.set(key,item);styles.append(item);
+ }
  const optionRow=el('div','wind-graph-disclosures');optionRow.append(filterBox);graph.append(optionRow);
  const notes=el('details','graph-notes'),caption=el('p','history-caption'),canvas=el('canvas'),noData=el('p','small','Ingen data for de valgte kurver.');
  notes.append(bilingualElement('summary','','Om grafen og datagrundlaget','About the chart and data'),caption,bilingualElement('p','small','Fyldt cirkel (●): DMI-stationens målte værdi. Åben cirkel (○) og stiplet linje: DMI-prognosens værdi. De lodrette spyd viser vindstødet fra middelvindens niveau, når begge værdier findes; ellers vises kun punktet. DMI-målingens vindstød er den højeste 3-sekunders værdi i timen. Vejrudsigten viser det forventede kraftigste vindstød i timen.','Filled circle (●): DMI station observation. Open circle (○) and dashed line: DMI forecast. Gust stems begin at the mean wind level when both values exist; otherwise only the gust point is shown. The observed gust is the highest 3-second value of the hour; the forecast is the expected highest gust of the hour.'),bilingualElement('p','small','Blågrøn kurve: middelvind; okkerfarvet spyd: vindstød; orange: højeste 10-minutters middelvind i timen. Ruder (◇) er særskilte DMI-målinger ved afgang og ankomst. Egne observationer er særskilte grønne punkter: fyldt for vindhastighed, åbent for vindstød. Lyse punkter ved delvise timer kan også være åbne målepunkter. Farvefelt: rød = vejrudsigten var for høj, blågrøn = for lav, mellem sammenhængende hele timer med begge middelvindsværdier. Gråt område: tid uden for sejladsen.','Teal curve: mean wind; ochre stem: gust; orange: highest 10-minute mean wind in the hour. Diamonds (◇) are separate DMI observations at departure and arrival. Own observations are separate green points: filled for wind speed, open for gust. Pale points in partial hours can also be open observation points. Red shading: forecast too high; teal: too low, between consecutive complete hours with both mean wind values. Grey: time outside the voyage.'));
@@ -5122,6 +5139,18 @@ function renderCombinedWindGraph(host,e,rows,priorHour='',sourceBar=null){
   }
   history={...data.history,points:windGraphDisplayedHours(data.history,windGraphFilter.partialHours),endpointReadings:data.history.endpointReadings.filter(p=>windGraphFilter.measured&&windGraphFilter[p.kind]),ownObservations:windGraphFilter.own?data.history.ownObservations.map(o=>({...o,speed:windGraphFilter.ownMean?o.speed:null,sample:windGraphFilter.ownMean?o.sample:null,gust:windGraphFilter.ownGust?o.gust:null})).filter(o=>Number.isFinite(o.speed)||Number.isFinite(o.gust)):[]};
   for(const [key,node] of ownKeys)node.classList.toggle('inactive',!windGraphFilter.own||!windGraphFilter[key]);
+  const plotted=key=>series.some(([k])=>k===key)&&history.points.some(p=>Number.isFinite(p[key]));
+  const endpoint=key=>history.endpointReadings.some(p=>p.kind===key);
+  const meanShown=plotted('mean')||plotted('forecastWind')||endpoint('mean'),gustShown=plotted('gust')||plotted('forecastGust')||endpoint('gust');
+  const compareShown=plotted('mean')&&plotted('forecastWind');
+  const activeLegend={mean:meanShown,gust:gustShown,dmiPeak:plotted('peak')||endpoint('peak'),own:!!history.ownObservations.length,over:compareShown,under:compareShown};
+  for(const [key,node] of legendKeys)node.hidden=!activeLegend[key];
+  for(const row of Object.values(keyRows))row.hidden=!Array.from(row.children).some(n=>!n.hidden);
+  mainKey.hidden=!Array.from(legendKeys.values()).some(n=>!n.hidden);
+  styleKeys.get('measured').hidden=!['mean','gust','peak'].some(plotted);
+  styleKeys.get('forecast').hidden=!['forecastWind','forecastGust'].some(plotted);
+  styleKeys.get('endpoint').hidden=!history.endpointReadings.length;
+  styles.hidden=!Array.from(styleKeys.values()).some(n=>!n.hidden);
   const haveHours=history.points.some(p=>series.some(([k])=>Number.isFinite(p[k]))),shown=!!(haveHours||history.ownObservations.length||history.endpointReadings.length);
   noData.textContent=partialExists&&!windGraphFilter.partialHours&&series.length&&!haveHours?'Ingen data i hele klokketimer. Delvise timer kan slås til under Vis kurver og tal.':'Ingen data for de valgte kurver.';
   caption.textContent=haveHours?windGraphTimingText({...history,points:history.points.map(p=>({...p,mean:windGraphFilter.mean?p.mean:null,gust:windGraphFilter.gust?p.gust:null,peak:windGraphFilter.peak?p.peak:null}))},series):'';caption.hidden=!shown||!caption.textContent;canvas.hidden=!shown;noData.hidden=shown;canvas.endpointKey.hidden=!history.endpointReadings.length;canvas.contextKey.hidden=!shown||!windGraphContextText(history,series);if(!shown)canvas.windEndpointReadout.hidden=true;footer.hidden=!shown;

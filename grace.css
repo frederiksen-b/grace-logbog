@@ -3648,11 +3648,10 @@ dialog [data-reading-dialog-title][tabindex="-1"]:focus{outline:none}
   #view-log .trips .log-route-via{font-size:.875rem;line-height:1.4;color:var(--muted);margin-top:2px}
   #view-log .trips .log-weather-status{display:block;color:var(--amber);margin-top:4px}
   #view-log .trips .log-trip-record .log-cell-route{order:0}
-  #view-log .trips .log-trip-record :is(.log-cell-distance,.log-cell-underway,.log-cell-average){
+  #view-log .trips .log-trip-record :is(.log-cell-distance,.log-cell-underway){
    display:block;grid-column:span 2;background:transparent;border-radius:0;padding:var(--space-2) var(--space-1);font-size:.94rem;font-weight:650;line-height:1.35;overflow-wrap:normal;white-space:normal
   }
-  #view-log .trips .log-trip-record :is(.log-cell-underway,.log-cell-average){border-left:1px solid var(--line);padding-left:var(--space-2)}
-  #view-log .trips .log-trip-record .log-cell-average{order:4}
+  #view-log .trips .log-trip-record .log-cell-underway{border-left:1px solid var(--line);padding-left:var(--space-2)}
   #view-log .trips .log-trip-record .log-card-label{font-size:.76rem;line-height:1.25;margin-bottom:4px;font-weight:500}
   #view-log .trips .log-trip-record :is(.log-cell-engine,.log-cell-used,.log-cell-added,.log-cell-weather){display:none}
   #view-log .trips .log-trip-record[data-sort=engineHours] .log-cell-engine,
@@ -3677,3 +3676,40 @@ dialog [data-reading-dialog-title][tabindex="-1"]:focus{outline:none}
 #weather-preview-dialog .modal-foot form,#weather-preview-dialog .modal-foot .button{width:100%}
 
 .secondary-actions:not([open])>.secondary-actions-panel{display:none}
+
+/* Compact, independent note actions: opening the secondary menu does not stretch neighbouring buttons. */
+#view-notes .note-card .stage4-note-actions{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr) 44px;align-items:start;gap:var(--space-2)}
+#view-notes .stage4-note-actions>.button{width:100%;min-width:0;min-height:44px;white-space:normal;overflow-wrap:anywhere;padding-inline:var(--space-2);grid-column:auto}
+#view-notes .stage4-note-actions>.secondary-actions{position:relative;justify-self:end;width:44px}
+#view-notes .stage4-note-actions .secondary-actions-panel{position:absolute;z-index:10;right:0;top:100%;width:10rem;max-width:calc(100vw - 48px);box-shadow:0 6px 20px #0002}
+#view-notes .stage4-note-actions .secondary-actions-panel .button{grid-column:auto}
+@media(min-width:761px){#view-notes .note-card .stage4-note-actions{grid-template-columns:minmax(0,auto) minmax(0,auto) 44px;justify-content:start}}
+/* White banner text is not a data-series label; maintain contrast across the photo. */
+@media screen{
+ .section-banner::before{background:linear-gradient(90deg,rgba(8,33,45,.92),rgba(8,33,45,.78) 65%,rgba(8,33,45,.28) 100%)}
+ @media(max-width:540px){.section-banner::before{background:rgba(8,33,45,.78)}}
+}
+.graph-series-controls .analysis-line-key.gust-stem{box-sizing:border-box;width:3px;height:20px;flex:0 0 3px;border-top:0;border-left:3px solid currentColor;margin-inline:8px}
+.graph-series-controls .analysis-line-key.gust-stem.forecast{border-left-style:dashed}
+@media(max-width:540px){.graph-series-controls .graph-curve-key .analysis-line-key.gust-stem{margin-top:0}}
+.wind-style-key .wind-source-key{white-space:nowrap;max-width:100%;overflow-wrap:normal}
+.wind-style-key .wind-source-endpoint{white-space:normal}
+.wind-comparison-key[hidden],.wind-comparison-key [hidden],.wind-style-key[hidden],.wind-style-key [hidden]{display:none!important}
+
+/* Keep the compact voyage menu by its date instead of occupying a full footer row. */
+.log-table-actions{display:flex;align-items:flex-start;justify-content:flex-end;gap:var(--space-1)}
+#view-log .log-card-menu{display:none}
+@media screen{
+ @container logbook (max-width:1060px){
+  #view-log .trips .log-trip-record .log-cell-date{display:flex;align-items:center;justify-content:space-between;gap:var(--space-2)}
+  #view-log .trips .log-trip-record .log-compact-date{min-width:0;overflow-wrap:anywhere}
+  #view-log .trips .log-trip-record .log-card-menu{display:block;position:relative;flex:0 0 44px}
+  #view-log .trips .log-trip-record .log-card-menu .secondary-actions-panel{position:absolute;z-index:10;right:0;top:100%;width:10rem;max-width:calc(100vw - 48px);background:var(--white);box-shadow:0 6px 20px #0002}
+  #view-log .trips .log-trip-record .log-table-actions,#view-log .trips .log-trip-record .log-no-primary-actions{display:none}
+  #view-log .trips .log-trip-record .log-cell-wind-peak{display:block;grid-column:span 2;order:4;min-width:0;background:transparent;border-radius:0;border-left:1px solid var(--line);padding:var(--space-2) var(--space-1) var(--space-2) var(--space-2);font-size:.94rem;line-height:1.35}
+  #view-log .trips .log-card-wind-value{font-weight:650;overflow-wrap:anywhere}
+  #view-log .trips :is(.log-card-wind-source,.log-card-wind-missing){display:block;font-size:.7rem;font-weight:400;color:var(--muted);line-height:1.3}
+  #view-log .trips .log-trip-record[data-sort=average-speed] .log-cell-metric{display:block}
+  #view-log .trips .log-trip-record[data-sort=dmi-peak] .log-cell-metric{display:none}
+ }
+}
