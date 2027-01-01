@@ -40,6 +40,7 @@ Grace · teknisk stamkort|Grace · technical record
 Nødkommunikation|Emergency communications
 Sikkerhedskopiering|Backups
 Om appen|About the app
+Del appen|Share the app
 Indstillinger|Settings
 Sejlads i gang|Voyage underway
 Til logbog|Back to logbook
@@ -594,6 +595,9 @@ E-mail|Email
 Kontrollerer enhedens lokale lagring …|Checking local storage …
 Kontrollerer browserens gendannelseslager …|Checking the browser recovery archive …
 Udfyld felter med *. Brug 'Tab' eller 'Enter' til næste felt.|Complete fields marked *. Use Tab or Enter to move to the next field.
+Felter med * skal udfyldes.|Fields marked * are required.
+Vælg afgangshavn, besætning og tidspunkt. Kontrollér vejrforholdene.|Choose departure port, crew and time. Check the weather conditions.
+Registrér ankomst, distance, motortæller og evt. optankning. Vejrdata hentes efter turen.|Record arrival, distance, engine meter and any refuelling. Weather data is retrieved after the voyage.
 Det planlagte mål for turen. Ankomsthavnen viser, hvor du faktisk lagde til.|The planned destination. The arrival port records where you actually moored.
 Henter vejrudsigt…|Retrieving forecast …
 Lokal vejrudsigt ved afgangshavnen – ikke for hele sejlruten. Vindstød og nedbør gælder timen frem til det viste klokkeslæt. Tjek også|Local forecast for the departure port, not the whole route. Gusts and precipitation cover the hour ending at the displayed time. Also check

@@ -83,6 +83,44 @@ const eventually=async (fn,msg,timeout=20000)=>{
   await evaluate(`(()=>{const shell=document.querySelector('#app-shell');if(shell.classList.contains('is-sidebar-collapsed'))document.querySelector('#sidebar-toggle').click();})()`);
   const phoneNav=await evaluate(`(()=>{const nav=document.querySelector('#app-navigation'),bar=document.querySelector('.mobile-navigation-bar'),visible=e=>!e.hidden&&getComputedStyle(e).display!=='none'&&e.getBoundingClientRect().width>0;return {nav:[nav.scrollWidth,nav.clientWidth],bar:[bar.scrollWidth,bar.clientWidth],buttons:[...bar.querySelectorAll('button')].filter(visible).map(e=>{const r=e.getBoundingClientRect();return [r.width,r.height];})};})()`);
   assert.ok(phoneNav.nav[0]<=phoneNav.nav[1]+1&&phoneNav.bar[0]<=phoneNav.bar[1]+1&&phoneNav.buttons.length>=4&&phoneNav.buttons.every(([w,h])=>w>=44&&h>=44),'Phone navigation fits viewport with touch targets');
+  // The secondary share action always sends only the canonical public URL.
+  // Native share and clipboard are mocked: no system share sheet or external recipient is used.
+  const shareResult=await evaluate(`(async()=>{
+   const q=id=>document.getElementById(id),button=q('app-share'),dialog=q('app-share-dialog'),link=q('app-share-link'),status=q('app-share-status'),copy=q('app-share-copy');
+   const keys=['share','canShare','clipboard'],saved=Object.fromEntries(keys.map(k=>[k,Object.getOwnPropertyDescriptor(navigator,k)]));
+   const set=(k,value)=>Object.defineProperty(navigator,k,{value,configurable:true});
+   const settle=()=>new Promise(resolve=>setTimeout(resolve,0));
+   const rectangle=button.getBoundingClientRect(),data={width:rectangle.width,height:rectangle.height};
+   try{
+    set('canShare',()=>true);set('share',value=>{data.payload=value;return Promise.resolve()});
+    button.click();await settle();data.nativeClosed=!dialog.open;
+    set('share',()=>Promise.reject(new DOMException('Cancelled','AbortError')));
+    button.click();await settle();data.cancelClosed=!dialog.open;
+    set('share',()=>Promise.reject(new DOMException('Not allowed','NotAllowedError')));
+    button.focus();button.click();await settle();data.failureFallback=dialog.open;dialog.close();await settle();
+    set('share',()=>{throw new Error('Unsupported payload should not be shared')});set('canShare',()=>false);
+    button.click();await settle();data.unsupportedFallback=dialog.open;dialog.close();await settle();
+    set('share',undefined);set('canShare',undefined);
+    button.click();await settle();data.fallback=dialog.open;data.link=link.value;data.readonly=link.readOnly;
+    data.dialogFit=dialog.getBoundingClientRect().right<=document.documentElement.clientWidth+1;
+    set('clipboard',{writeText:value=>{data.copied=value;return Promise.resolve()}});
+    copy.click();await settle();data.copyFeedback=!status.hidden&&status.textContent.includes('kopieret');
+    set('clipboard',{writeText:()=>Promise.reject(new DOMException('Not allowed','NotAllowedError'))});
+    copy.click();await settle();data.manual=!status.hidden&&document.activeElement===link&&link.selectionStart===0&&link.selectionEnd===link.value.length;
+    dialog.querySelector('form button').click();await settle();data.closed=!dialog.open;
+    data.navUnchanged=!q('view-log').hidden;
+    return data;
+   }finally{
+    if(dialog.open)dialog.close();
+    for(const k of keys){if(saved[k])Object.defineProperty(navigator,k,saved[k]);else delete navigator[k];}
+   }
+  })()`);
+  const appShareUrl='https://frederiksen-b.github.io/grace-logbog/';
+  assert.deepEqual(shareResult.payload,{title:'Grace Companion',url:appShareUrl});
+  assert.equal(shareResult.link,appShareUrl);assert.equal(shareResult.copied,appShareUrl);
+  for(const key of ['nativeClosed','cancelClosed','failureFallback','unsupportedFallback','fallback','readonly','dialogFit','copyFeedback','manual','closed','navUnchanged'])assert.ok(shareResult[key],'Share app '+key);
+  assert.ok(shareResult.width>=44&&shareResult.height>=44,'Share app has a phone touch target');
+  console.log('PASS app sharing uses only the public link, cancellation and clipboard fallback');
   // Exercise the real navigation events at the mobile width.
   for(const name of ['analysis','stats','ports','trim','boat','safety','data','log']){
    await evaluate('document.querySelector("nav [data-view='+name+']").click()');
@@ -991,6 +1029,7 @@ const eventually=async (fn,msg,timeout=20000)=>{
     bars[0].click();const measured=getIds(),crew=document.querySelector('#start-wind-trips-list button').textContent.includes('Testperson');
     document.querySelector('#start-wind-trips-list button').click();
     const nested=document.querySelector('#detail-dialog').open&&document.querySelector('#trip-dialog').open&&document.querySelector('#start-wind-trips-dialog').open&&document.querySelector('#edit-detail').hidden&&document.querySelector('#detail-subtitle').textContent.includes('13.07.2026');
+    if(document.activeElement.id!=='detail-title')throw new Error('Trip detail does not start at its heading');
     const detail=document.querySelector('#detail-dialog'),names=detail.querySelector('#detail-crew'),graph=detail.querySelector('.detail-wind-section'),notes=graph.querySelector('.graph-notes');
     const crewHeading=!names.hidden&&names.textContent==='Besætning: Testperson'&&names.closest('.modal-head')!==null&&![...detail.querySelectorAll('.detail-item>span')].some(n=>n.textContent==='Besætning');
     const graphOrder=!!(graph.querySelector('.wind-chart-options').compareDocumentPosition(graph.querySelector('canvas'))&Node.DOCUMENT_POSITION_FOLLOWING)&&!!(graph.querySelector('.wind-style-key').compareDocumentPosition(notes)&Node.DOCUMENT_POSITION_FOLLOWING)&&!notes.open;
@@ -1064,6 +1103,7 @@ const eventually=async (fn,msg,timeout=20000)=>{
   await call('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:target.x,y:target.y}]});
   await call('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
   await eventually(()=>evaluate('document.querySelector("#start-wind-trips-dialog").open'),'Tap on phone histogram should open voyage list');
+  assert.equal(await evaluate('document.activeElement.id'),'start-wind-trips-title','Reading list starts at the heading');
   await evaluate('document.querySelector("#start-wind-trips-done").click()');
   await call('Emulation.setTouchEmulationEnabled',{enabled:false});
   await call('Emulation.setDeviceMetricsOverride',{width:1440,height:900,deviceScaleFactor:1,mobile:false});
@@ -1555,6 +1595,7 @@ const eventually=async (fn,msg,timeout=20000)=>{
   await evaluate('document.querySelector("#cockpit-series-key [data-series-key=measured]").click()');
   assert.ok(await evaluate('document.querySelector("#cockpit-chart-sources-details").open'));
   assert.match(await evaluate('document.querySelector("#cockpit-series-dialog-title").textContent'),/DMI-måling/);
+  assert.equal(await evaluate('document.activeElement.id'),'cockpit-series-dialog-title','Read-only source dialog begins at its title');
   assert.match(await evaluate('document.querySelector("#cockpit-wind-chart-sources").textContent'),/4,7 m\/s.*Teststation/);
   assert.doesNotMatch(await evaluate('document.querySelector("#cockpit-wind-chart-sources").textContent'),/Model hver 3. time/);
   await evaluate('document.querySelector("#cockpit-series-dismiss").click()');
@@ -1584,6 +1625,7 @@ const eventually=async (fn,msg,timeout=20000)=>{
   await call('Emulation.setDeviceMetricsOverride',{width:1440,height:900,deviceScaleFactor:1,mobile:false});
   await evaluate('document.querySelector("#cockpit-series-key [data-series-key=limit-0]").click()');
   assert.match(await evaluate('document.querySelector("#cockpit-series-dialog-title").textContent'),/Alarmgrænse/);
+  assert.equal(await evaluate('document.activeElement.id'),'cockpit-series-dialog-title','Alarm-limit details begin at the title, not a close button');
   assert.match(await evaluate('document.querySelector("#cockpit-wind-chart-sources").textContent'),/Din alarmgrænse/);
   assert.ok(await evaluate('!!document.querySelector("#cockpit-wind-chart-sources .cockpit-settings-link")'));
   await evaluate('document.querySelector("#cockpit-series-dismiss").click()');

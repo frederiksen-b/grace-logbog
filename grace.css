@@ -3605,3 +3605,13 @@ details.start-weather-clear[open]>summary::after{transform:rotate(225deg);margin
 .analysis-trip-count{margin:4px 12px;color:var(--muted)}
 .analysis-trip-no-results{margin:var(--space-2)}
 #season-checklist .filter-recovery-actions{justify-content:flex-start}
+
+/* Secondary share action and browser fallback. */
+#app-share{min-height:44px}
+#app-share-dialog{--dialog-width:440px}
+#app-share-dialog .modal-foot>form{flex:1;min-width:0;margin:0}
+#app-share-dialog .modal-foot>form>.button{width:100%}
+#app-share-link{width:100%;min-width:0}
+
+/* A programmatically focused reading heading is not an interactive control. */
+dialog [data-reading-dialog-title][tabindex="-1"]:focus{outline:none}

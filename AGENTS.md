@@ -19,6 +19,7 @@ GitHub skal fortsat udføre hele testpakken for ændringsforslag til `main`, for
 - Brug fælles spacing-variabler og venstrestil labels. Tal med enhed, dato med klokkeslæt og korte diagramforklaringer skal hænge sammen. Lad længere tekst ombryde uden vandret sidescroll; giv brede datatabeller eget scrollområde.
 - Ved valg fra GPS-, søge- eller historikforslag må appen ikke automatisk flytte fokus til et dato- eller tidsfelt. Før fokus tilbage til den relevante betjeningskontrol, og bevar eksplicit Tab/Enter-navigation.
 - Tilstræb mindst 44 × 44 CSS-pixel berøringsmål for betjeningskontroller. Giv tastaturfokus plads ved fast top- og bundnavigation; bevar kontrast i normal-, kontrast- og natvisning. Status skal fremgå af både ord og farve.
+- Appdeling er en sekundær menuaktivitet. Del udelukkende den faste offentlige appadresse via systemets delingsmenu; tilbyd manuel kopiering, hvor deling ikke er understøttet. Del aldrig logbogsdata, private oplysninger eller den aktuelle URL.
 - Placér formularfejl ved det relevante felt, med tilgængelig beskrivelse og konkret rettelse. Bevar eksisterende valideringsregler, undgå falske fejl og slet ikke oplysninger uden brugerens handling. Brug kun statusbeskeder der hjælper brugeren videre.
 - Kontrollér ændringer i de fælles komponenter med eksisterende layout-, mobil-, funktions- og tilgængelighedstests, uden at ændre sikkerhedslogik for at få testene til at bestå.
 
@@ -31,3 +32,10 @@ Kildegrundlag: [Apple HIG – Layout](https://developer.apple.com/design/human-i
 - Gruppelignende diagramnøgler skal have ens afstand mellem symbol og tekst samt tydelig afstand mellem forskellige forklaringer. Vindafvigelser samles i deres egen række; ombryd kun mellem hele forklaringer ved smalle visninger.
 
 Kildegrundlag: [Apple HIG – Buttons](https://developer.apple.com/design/human-interface-guidelines/buttons), [Carbon – Empty states](https://carbondesignsystem.com/patterns/empty-states-pattern/), [WCAG – Status messages](https://www.w3.org/WAI/WCAG22/Understanding/status-messages.html).
+
+
+### Læsevinduer og formularinstruktioner
+- Lange læsevinduer med grafer, tabeller og kildedetaljer åbner fra toppen med programmatisk fokus på overskriften. Bevar naturlig Tab-navigation, synlig fokusmarkering på betjeningskontroller og native luk/retur til udløser. Redigering og sikkerhedsalarmer beholder deres kontekstafhængige fokus.
+- Brug korte instruktioner knyttet til opgaven; gentag ikke den tydeligt navngivne primære handling i teksten. Bevar nødvendige feltkrav, validering og betydningsfulde sikkerhedsoplysninger.
+
+Kildegrundlag: [W3C – Modal Dialog Pattern](https://www.w3.org/WAI/ARIA/apg/patterns/dialog-modal/), [WCAG – Consistent Identification](https://www.w3.org/WAI/WCAG22/Understanding/consistent-identification.html), [WCAG – Labels or Instructions](https://www.w3.org/WAI/WCAG22/Understanding/labels-or-instructions), [Apple HIG – Labels](https://developer.apple.com/design/human-interface-guidelines/labels).

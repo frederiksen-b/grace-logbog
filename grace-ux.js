@@ -81,8 +81,61 @@
   const guide=$('about-getting-started')?.querySelector('.guide-steps');
   if(guide){const li=document.createElement('li'),strong=document.createElement('strong'),span=document.createElement('span');setText(strong,'Navigation på telefonen','Phone navigation');setText(span,'Sejlads, Logbog, Vejr og MAYDAY er hurtigt tilgængelige. Tryk Menu for alle øvrige sider.','Sailing, Logbook, Weather and MAYDAY are quickly accessible. Tap Menu for all other pages.');li.append(strong,span);guide.append(li);}
  }
+ // Del kun den offentlige appadresse, aldrig den aktuelle URL eller brugerdata.
+ function setupAppShare(){
+  const button=$('app-share'),dialog=$('app-share-dialog'),link=$('app-share-link'),copy=$('app-share-copy'),status=$('app-share-status');
+  if(!button||!dialog||!link||!copy||!status)return;
+  const url='https://frederiksen-b.github.io/grace-logbog/';
+  const data={title:'Grace Companion',url};
+  let sharing=false,copying=false;
+  link.value=url;
+  function showLink(){
+   status.hidden=true;status.textContent='';
+   if(!dialog.open)dialog.showModal();
+  }
+  button.addEventListener('click',async()=>{
+   if(sharing||dialog.open)return;
+   sharing=true;
+   try{
+    if(typeof navigator.share==='function'&&(typeof navigator.canShare!=='function'||navigator.canShare(data))){
+     await navigator.share(data);
+    }else showLink();
+   }catch(error){
+    if(error?.name!=='AbortError')showLink();
+   }finally{sharing=false;}
+  });
+  copy.addEventListener('click',async()=>{
+   if(copying)return;
+   copying=true;
+   try{
+    await navigator.clipboard.writeText(url);
+    if(dialog.open){setText(status,'Linket er kopieret.','Link copied.');status.hidden=false;}
+   }catch{
+    if(dialog.open){
+     link.focus();link.select();link.setSelectionRange(0,link.value.length);
+     setText(status,'Kopiér det markerede link manuelt.','Copy the selected link manually.');status.hidden=false;
+    }
+   }finally{copying=false;}
+  });
+ }
+ // Read-only, structured dialogs start at their heading, never a close/action button.
+ function openReadingDialog(dialog){
+  if(dialog.open)return;
+  const title=$(dialog.getAttribute('aria-labelledby'));
+  if(!title||!dialog.contains(title)){dialog.showModal();return;}
+  title.tabIndex=-1;
+  title.dataset.readingDialogTitle='';
+  const hadAutofocus=title.hasAttribute('autofocus');
+  title.setAttribute('autofocus','');
+  dialog.showModal();
+  if(!hadAutofocus)title.removeAttribute('autofocus');
+  dialog.scrollTop=0;
+  const body=dialog.querySelector('.modal-body');if(body)body.scrollTop=0;
+  title.focus({preventScroll:true});
+ }
  function setup(){
   setupMobileNavigation();
+  setupAppShare();
   const help=document.querySelector('.cockpit-chart-explanation');
   if(!help)return;
   const summary=help.querySelector('summary');setText(summary,'Om grafen','About the chart');
@@ -272,7 +325,7 @@
   for(const root of document.querySelectorAll(roots))observer.observe(root,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:['hidden']});
   queue();
  }
- root.GraceUX={historicWindYear,windLimitComparison,forecastFreshness,updateForecast,drawLabels,briefWeather,refreshLabel,elapsedLabel,setText,prepareHelp,alarmChange,renderAlarmChange,attachChartPreview,filterRecovery};
+ root.GraceUX={openReadingDialog,historicWindYear,windLimitComparison,forecastFreshness,updateForecast,drawLabels,briefWeather,refreshLabel,elapsedLabel,setText,prepareHelp,alarmChange,renderAlarmChange,attachChartPreview,filterRecovery};
  if(typeof document!=='undefined'){setup();setupWindTextHighlights();}
  if(typeof module!=='undefined')module.exports=root.GraceUX;
 })(globalThis);
