@@ -1123,6 +1123,7 @@ Notatet er markeret til opfølgning.|Note marked for follow-up.
 Observation gemt. Sejladsen fortsætter.|Observation saved. The voyage continues.
 Observationen er kun gemt i denne session. Gem en sikkerhedskopi.|Observation saved in this session only. Save a backup.
 Om målingerne|About the observations
+Datagrundlag og målinger|Data and observations
 Opfølgning afsluttet. Notatet er bevaret.|Follow-up completed. The note has been retained.
 Optankningen er gemt. Dieselregnskabet er opdateret.|Refuelling saved. The fuel ledger has been updated.
 Optankninger bag dieselmåleren|Refuellings behind the fuel meter
