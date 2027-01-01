@@ -86,6 +86,19 @@ const root=__dirname,h=fs.readFileSync(path.join(root,'index.html'),'utf8'),read
 const block=(a,b)=>{const start=app.indexOf(a),end=app.indexOf(b,start);assert.ok(start>=0&&end>start,a);return app.slice(start,end);};
 const env={localStorage:{getItem:()=>null}};vm.createContext(env);vm.runInContext(core,env);const G=vm.runInContext('GraceLog',env);
 {
+ const plain=v=>JSON.parse(JSON.stringify(v));
+ assert.deepEqual(plain(G.refuellingStats([{fuelAdded:12},{fuelAdded:0},{fuelAdded:null}],[{litres:5}])),{tripCount:1,standaloneCount:1,count:2,litres:17,known:true,zeroCount:1,missingCount:1});
+ assert.deepEqual(plain(G.refuellingStats([{fuelAdded:null}])),{tripCount:0,standaloneCount:0,count:0,litres:0,known:false,zeroCount:0,missingCount:1});
+ assert.equal(G.refuellingStats([{fuelAdded:0}]).known,true);
+ const roster=['Hans','Åse','Bette','Eva','Clara','Dora'];
+ const ranked=plain(G.rankedCrew(roster,[['Eva','Eva','Bette'],['Eva','Hans'],['Clara','Bette'],['Hans']],['Åse']));
+ assert.deepEqual(ranked.all,['Bette','Eva','Hans','Clara','Dora','Åse']);
+ assert.deepEqual(ranked.compact,['Bette','Eva','Hans','Clara','Åse']);
+ assert.deepEqual(plain(G.rankedCrew([],[],['Ny'])),{all:['Ny'],compact:['Ny']});
+ assert.deepEqual(plain(G.rankedCrew([],[])),{all:[],compact:[]});
+ console.log('PASS actual positive refuellings, unknown vs zero, standalone fills, crew ranking and selected names');
+}
+{
  const context={GraceLog:G};vm.createContext(context);vm.runInContext(block('function logCardDescription','function logCompactRoute'),context);
  const describe=(e,start,end,via=[],destination='')=>JSON.parse(JSON.stringify(context.logCardDescription(e,start,end,via,destination)));
  const evening={depart:'2026-07-12T19:00',arrive:'2026-07-12T23:00'};
@@ -130,11 +143,19 @@ if(process.argv.includes('--clock')){
  assert.deepEqual(compare(null,7,'unknown'),{direction:'missing',difference:null});
  assert.deepEqual(compare(6.1,8.6,'clear'),{direction:'below',difference:2.5});
  assert.deepEqual(compare(0,0,'clear'),{direction:'same',difference:0});
- assert.equal(ux.windLimitTone({value:6.2,limit:7,status:'clear'}),'near');
+ assert.equal(ux.windLimitTone({value:6.2,limit:7,status:'clear'}),'clear');
  assert.equal(ux.windLimitTone({value:4.6,limit:8.6,status:'clear'}),'clear');
  assert.equal(ux.windLimitTone({value:7.01,limit:7,status:'exceeded'}),'exceeded');
  assert.equal(ux.windLimitTone({value:7,limit:7,status:'clear'}),'near');
  assert.equal(ux.windLimitTone({value:6.2,limit:7,status:'unknown'}),'unknown');
+ assert.equal(ux.windLimitTone({value:6.6,limit:7,status:'clear'}),'clear');
+ assert.equal(ux.weatherIconKind('DMI-måling · 10-min middelvind'),'wind');
+ assert.equal(ux.weatherIconKind('DMI-vejrudsigt · vindstød'),'gust');
+ assert.equal(ux.weatherIconKind('DMI-måling · registrerede lyn'),'lightning');
+ assert.equal(ux.weatherIconKind('DMI-vejrudsigt · torden'),'thunder');
+ assert.equal(ux.weatherIconKind('Lufttrykstendens'),'pressure');
+ assert.equal(ux.weatherIconKind('Sigtbarhed'),'visibility');
+ assert.equal(new Set(ux.weatherIcons).size,10);
  assert.deepEqual(ux.windLimitComparison(null),{direction:'missing',difference:null});
  assert.equal(ux.historicWindYear(2027,{2027:0,2026:13,2025:22}),2026);
  assert.equal(ux.historicWindYear(2027,{2027:2,2026:13}),2026);

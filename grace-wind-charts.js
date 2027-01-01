@@ -154,7 +154,7 @@ function drawWindComparisonPlot(view){
  thead.append(header);matrix.append(thead);const tbody=deps.el('tbody');
  for(const [kind,label] of types){
   if(!groups.some(g=>g.rows.some(r=>r.kind===kind)))continue;
-  const tr=deps.el('tr'),th=deps.el('th','',label);th.scope='row';tr.append(th);
+  const tr=deps.el('tr'),th=GraceUX.weatherIcon(deps.el('th','',label),GraceUX.weatherIconKind(label));th.scope='row';tr.append(th);
   for(const group of groups){const r=group.rows.find(r=>r.kind===kind),td=deps.el('td');
    td.append(deps.el('strong','',r&&r.value!==null?deps.unit1(r.value,'m/s'):'–'));
    if(r){if(r.tooltip)td.title=r.tooltip;td.append(deps.el('span','small',r.label));if(r.detail)td.append(deps.el('span','small',r.detail));}

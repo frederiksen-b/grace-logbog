@@ -990,6 +990,23 @@ const GraceLog = (() => {
   }
   function backup(entries,crewNames,portChanges,standaloneNotes,extras){return {type:'grace-logbook',version:1,exportedAt:new Date().toISOString(),entries,...(crewNames===undefined?{}:{crewNames:cleanRoster(crewNames)}),...(portChanges===undefined?{}:{portChanges}),...(standaloneNotes===undefined?{}:{standaloneNotes:cleanStandaloneNotes(standaloneNotes)}),...(extras??{})};}
   function merge(existing,incoming){const ids=new Set(existing.map(e=>e.id));const add=incoming.filter(e=>!ids.has(e.id));return {entries:[...existing,...add],added:add.length,skipped:incoming.length-add.length};}
+  // Actual refuelling is distinct from a recorded zero or missing value.
+  function refuellingStats(list,standalone=[]){
+    const recorded=list.filter(e=>Number.isFinite(e.fuelAdded)&&e.fuelAdded>=0);
+    const trips=recorded.filter(e=>e.fuelAdded>0);
+    const fills=standalone.filter(r=>Number.isFinite(r.litres)&&r.litres>0);
+    return {tripCount:trips.length,standaloneCount:fills.length,count:trips.length+fills.length,
+      litres:trips.reduce((sum,e)=>sum+e.fuelAdded,0)+fills.reduce((sum,r)=>sum+r.litres,0),
+      known:recorded.length>0||fills.length>0,zeroCount:recorded.length-trips.length,missingCount:list.length-recorded.length};
+  }
+  function rankedCrew(roster,tripNames,selected=[],limit=4){
+    const names=new Map(),counts=new Map();
+    for(const name of [...roster,...selected])if(name&&!names.has(nameKey(name)))names.set(nameKey(name),name);
+    for(const trip of tripNames)for(const key of new Set(trip.map(nameKey)))if(names.has(key))counts.set(key,(counts.get(key)||0)+1);
+    const all=[...names.values()].sort((a,b)=>(counts.get(nameKey(b))||0)-(counts.get(nameKey(a))||0)||a.localeCompare(b,'da-DK'));
+    const selectedKeys=new Set(selected.map(nameKey));
+    return {all,compact:all.filter((name,i)=>i<limit||selectedKeys.has(nameKey(name)))};
+  }
   function aggregate(list){
     const values={count:list.length};
     for(const key of ['distance','underway','engineHours','fuelUsed','fuelAdded']){const present=list.filter(x=>x[key]!==null&&x[key]!==undefined);values[key]=present.reduce((sum,e)=>sum+e[key],0);values[key+'Count']=present.length;}
@@ -1232,5 +1249,5 @@ const GraceLog = (() => {
    for(let d=day-1;d<=day+1;d++){const today=times(d),tomorrow=times(d+1);if(today&&tomorrow){const start=today.set+offset*60000;if(start<tomorrow.rise)windows.push({day:new Date(d*dayMs).toISOString().slice(0,10),sunset:today.set,start,end:tomorrow.rise});}}
    return windows.find(w=>at>=w.start&&at<w.end)??windows.find(w=>w.start>at)??null;
   }
-  return {historicalWeatherReferences,autoNightDefault,validAutoNight,solarNightWindow,weatherAlarmAssessment,acknowledgeDepartureWeather,advanceWeatherAlarms,underwayDmiGaps,mergeUnderwayDmiSeries,fields,textFields,numFields,clean,topBoatSpeed,manualRows,projectManualRows,cleanManualRows,measurementRecords,withoutMeasurement,cleanRoutePoints,cleanDepartureChecks,departureCheckKeys,cleanRefuels,refuelLedger,cleanDepartureForecast,kpiCatalog,validKpiPreferences,kpiLabel,dmiWindLabels,windLabels,windMasterdata,fixedWindKpiKeys,windAlertDefaults,pressureAlertLimit,pressureForecastStatus,pressureMeasuredStatus,validWindAlertLimit,windAlertStatus,visibilityAlertDefault,validVisibilityAlertLimit,forecastHasFog,visibilityAlertStatus,thunderAlertStatus,cleanUnderwayDmiWind,addUnderwayDmiWind,cleanUnderwayDmiGust,addUnderwayDmiGust,forecastComparison,comparableForecast,forecastAccuracy,windGraphInterpretation,periodWindObservations,periodForecastMetric,sameSingleHourlyMean,forecastRankingRows,forecastSortMetric,forecastSortSpec,archiveRunAt,archiveForecastCutoff,archiveForecastCycle,cleanWindHistory,windHistoryBounds,fullTripHourBounds,isFullTripHour,tripHistoryPoints,windHistoryMax,tripMeanWind,ownWindMs,observationMs,ownWindObservations,maximumObservation,cleanWindObservation,plottedObservations,danishUtc,danishUtcChoices,danishLocalTime,fullEndBalance,tripFuelBalance,fuelCalibration,tripQuality,decode,backup,merge,aggregate,filterTrips,logDateSearch,matchesSearch,matchesDatedSearch,tripSortValue,csv,localDateValid,elapsedHours,cleanRoster,cleanStandaloneNotes,cleanHarbourPosition,nameKey,calculatedFuel,tankBalance,windClass,latestMeterTrip,latestFuelTrip,latestSavedTrip,chronological,previousTrip,fuelCarry,inferCarry,recalculate};
+  return {refuellingStats,rankedCrew,historicalWeatherReferences,autoNightDefault,validAutoNight,solarNightWindow,weatherAlarmAssessment,acknowledgeDepartureWeather,advanceWeatherAlarms,underwayDmiGaps,mergeUnderwayDmiSeries,fields,textFields,numFields,clean,topBoatSpeed,manualRows,projectManualRows,cleanManualRows,measurementRecords,withoutMeasurement,cleanRoutePoints,cleanDepartureChecks,departureCheckKeys,cleanRefuels,refuelLedger,cleanDepartureForecast,kpiCatalog,validKpiPreferences,kpiLabel,dmiWindLabels,windLabels,windMasterdata,fixedWindKpiKeys,windAlertDefaults,pressureAlertLimit,pressureForecastStatus,pressureMeasuredStatus,validWindAlertLimit,windAlertStatus,visibilityAlertDefault,validVisibilityAlertLimit,forecastHasFog,visibilityAlertStatus,thunderAlertStatus,cleanUnderwayDmiWind,addUnderwayDmiWind,cleanUnderwayDmiGust,addUnderwayDmiGust,forecastComparison,comparableForecast,forecastAccuracy,windGraphInterpretation,periodWindObservations,periodForecastMetric,sameSingleHourlyMean,forecastRankingRows,forecastSortMetric,forecastSortSpec,archiveRunAt,archiveForecastCutoff,archiveForecastCycle,cleanWindHistory,windHistoryBounds,fullTripHourBounds,isFullTripHour,tripHistoryPoints,windHistoryMax,tripMeanWind,ownWindMs,observationMs,ownWindObservations,maximumObservation,cleanWindObservation,plottedObservations,danishUtc,danishUtcChoices,danishLocalTime,fullEndBalance,tripFuelBalance,fuelCalibration,tripQuality,decode,backup,merge,aggregate,filterTrips,logDateSearch,matchesSearch,matchesDatedSearch,tripSortValue,csv,localDateValid,elapsedHours,cleanRoster,cleanStandaloneNotes,cleanHarbourPosition,nameKey,calculatedFuel,tankBalance,windClass,latestMeterTrip,latestFuelTrip,latestSavedTrip,chronological,previousTrip,fuelCarry,inferCarry,recalculate};
 })();

@@ -7,6 +7,26 @@
   const distance=forecast?.requested&&gps?.pos&&Number.isFinite(gps.at)&&now-gps.at<=10*minute?km(forecast.requested,gps.pos):null;
   return {age,expired,current:age!==null&&age<=10&&!expired,distance:Number.isFinite(distance)?distance:null};
  }
+ // One offline weather-type icon vocabulary. Icons never encode alert status.
+ const weatherIcons=Object.freeze(['wind','gust','visibility','thunder','lightning','pressure','rain','temperature','wave','waterLevel']);
+ function weatherIcon(node,kind){
+  if(node&&weatherIcons.includes(kind))node.dataset.weatherIcon=kind;
+  return node;
+ }
+ function weatherIconKind(label){
+  const value=String(label||'').toLowerCase();
+  if(/registr(erede|eret) lyn|recorded lightning/.test(value))return 'lightning';
+  if(/torden|thunder/.test(value))return 'thunder';
+  if(/sigtbarhed|visibility|tåge|fog/.test(value))return 'visibility';
+  if(/vindstød|gust/.test(value))return 'gust';
+  if(/middelvind|vindhastighed|vindmåling|vind fra|^vind$|mean wind|wind speed|wind observation|wind from/.test(value))return 'wind';
+  if(/lufttryk|barometer|air pressure|pressure trend/.test(value))return 'pressure';
+  if(/temperatur|temperature/.test(value))return 'temperature';
+  if(/n[eé]dbør|precipitation|rain/.test(value))return 'rain';
+  if(/bølge|wave/.test(value))return 'wave';
+  if(/vandstand|water level/.test(value))return 'waterLevel';
+  return null;
+ }
  function setText(node,da,en){if(!node)return;node.dataset.en=en;node.textContent=da;}
  const $=id=>document.getElementById(id);
  function updateForecast(forecast,gps,now,km,place=''){
@@ -242,7 +262,7 @@
  function windLimitTone(check){
   const {direction}=windLimitComparison(check);
   if(direction==='above')return 'exceeded';
-  if(direction==='same'||direction==='below'&&check.limit-check.value<=1)return 'near';
+  if(direction==='same')return 'near';
   return direction==='below'?'clear':'unknown';
  }
  function elapsedLabel(hours){
@@ -391,7 +411,7 @@
   if(scroll)target.scrollIntoView({block:'start',inline:'nearest',behavior:'instant'});
   return true;
  }
- root.GraceUX={focusContextTarget,openReadingDialog,historicWindYear,windLimitComparison,windLimitTone,historyAutoPolicy,forecastFreshness,updateForecast,drawLabels,briefWeather,refreshLabel,elapsedLabel,setText,prepareHelp,alarmChange,renderAlarmChange,attachChartPreview,filterRecovery};
+ root.GraceUX={weatherIcons,weatherIcon,weatherIconKind,focusContextTarget,openReadingDialog,historicWindYear,windLimitComparison,windLimitTone,historyAutoPolicy,forecastFreshness,updateForecast,drawLabels,briefWeather,refreshLabel,elapsedLabel,setText,prepareHelp,alarmChange,renderAlarmChange,attachChartPreview,filterRecovery};
  if(typeof document!=='undefined'){setup();setupWindTextHighlights();}
  if(typeof module!=='undefined')module.exports=root.GraceUX;
 })(globalThis);
