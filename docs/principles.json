@@ -1,0 +1,1304 @@
+{
+  "schema": 1,
+  "revision": 1,
+  "review": "pending",
+  "asOf": "2027-01-01",
+  "sources": {
+    "rules": {
+      "type": "project-rule",
+      "label": "Godkendt projektregel i AGENTS.md (3.9.101)",
+      "url": "https://github.com/frederiksen-b/grace-logbog/blob/a68e91cc013f7a995ce16042509b5f3de49fa35e/AGENTS.md"
+    },
+    "architecture": {
+      "type": "project-document",
+      "label": "Projektets arkitektur og datagrundlag (3.9.101)",
+      "url": "https://github.com/frederiksen-b/grace-logbog/blob/a68e91cc013f7a995ce16042509b5f3de49fa35e/docs/arkitektur.md"
+    },
+    "wcag-target": {
+      "type": "external",
+      "label": "WCAG 2.2, 2.5.5 Target Size (Enhanced), AAA",
+      "url": "https://www.w3.org/WAI/WCAG22/Understanding/target-size-enhanced.html",
+      "verified": "2027-01-01"
+    },
+    "wcag-focus": {
+      "type": "external",
+      "label": "WCAG 2.2, 2.4.11 Focus Not Obscured (Minimum), AA",
+      "url": "https://www.w3.org/WAI/WCAG22/Understanding/focus-not-obscured-minimum.html",
+      "verified": "2027-01-01"
+    },
+    "wcag-reflow": {
+      "type": "external",
+      "label": "WCAG 2.2, 1.4.10 Reflow, AA",
+      "url": "https://www.w3.org/WAI/WCAG22/Understanding/reflow.html",
+      "verified": "2027-01-01"
+    },
+    "wcag-color": {
+      "type": "external",
+      "label": "WCAG 2.2, 1.4.1 Use of Color, A",
+      "url": "https://www.w3.org/WAI/WCAG22/Understanding/use-of-color.html",
+      "verified": "2027-01-01"
+    },
+    "wcag-error": {
+      "type": "external",
+      "label": "WCAG 2.2, 3.3.1 Error Identification, A",
+      "url": "https://www.w3.org/WAI/WCAG22/Understanding/error-identification.html",
+      "verified": "2027-01-01"
+    },
+    "wcag-status": {
+      "type": "external",
+      "label": "WCAG 2.2, 4.1.3 Status Messages, AA",
+      "url": "https://www.w3.org/WAI/WCAG22/Understanding/status-messages.html",
+      "verified": "2027-01-01"
+    },
+    "w3c-dialog": {
+      "type": "external",
+      "label": "W3C APG, Dialog (Modal) Pattern",
+      "url": "https://www.w3.org/WAI/ARIA/apg/patterns/dialog-modal/",
+      "verified": "2027-01-01"
+    },
+    "apple-buttons": {
+      "type": "external",
+      "label": "Apple HIG, Buttons (44 × 44 pt anbefales til iOS, ikke en webstandard)",
+      "url": "https://developer.apple.com/design/human-interface-guidelines/buttons?changes=la_11",
+      "verified": "2027-01-01"
+    },
+    "github-protection": {
+      "type": "external",
+      "label": "GitHub Docs, About protected branches",
+      "url": "https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-protected-branches/about-protected-branches",
+      "verified": "2027-01-01"
+    },
+    "issue-122": {
+      "type": "product-issue",
+      "label": "GitHub-issue #122",
+      "url": "https://github.com/frederiksen-b/grace-logbog/issues/122"
+    },
+    "issue-145": {
+      "type": "product-issue",
+      "label": "GitHub-issue #145",
+      "url": "https://github.com/frederiksen-b/grace-logbog/issues/145"
+    },
+    "issue-157": {
+      "type": "product-issue",
+      "label": "GitHub-issue #157",
+      "url": "https://github.com/frederiksen-b/grace-logbog/issues/157"
+    },
+    "issue-146": {
+      "type": "product-issue",
+      "label": "GitHub-issue #146",
+      "url": "https://github.com/frederiksen-b/grace-logbog/issues/146"
+    },
+    "issue-95": {
+      "type": "product-issue",
+      "label": "GitHub-issue #95",
+      "url": "https://github.com/frederiksen-b/grace-logbog/issues/95"
+    },
+    "issue-124": {
+      "type": "product-issue",
+      "label": "GitHub-issue #124",
+      "url": "https://github.com/frederiksen-b/grace-logbog/issues/124"
+    },
+    "issue-126": {
+      "type": "product-issue",
+      "label": "GitHub-issue #126",
+      "url": "https://github.com/frederiksen-b/grace-logbog/issues/126"
+    },
+    "issue-143": {
+      "type": "product-issue",
+      "label": "GitHub-issue #143",
+      "url": "https://github.com/frederiksen-b/grace-logbog/issues/143"
+    },
+    "issue-153": {
+      "type": "product-issue",
+      "label": "GitHub-issue #153",
+      "url": "https://github.com/frederiksen-b/grace-logbog/issues/153"
+    },
+    "issue-107": {
+      "type": "product-issue",
+      "label": "GitHub-issue #107",
+      "url": "https://github.com/frederiksen-b/grace-logbog/issues/107"
+    },
+    "issue-118": {
+      "type": "product-issue",
+      "label": "GitHub-issue #118",
+      "url": "https://github.com/frederiksen-b/grace-logbog/issues/118"
+    },
+    "issue-123": {
+      "type": "product-issue",
+      "label": "GitHub-issue #123",
+      "url": "https://github.com/frederiksen-b/grace-logbog/issues/123"
+    },
+    "issue-129": {
+      "type": "product-issue",
+      "label": "GitHub-issue #129",
+      "url": "https://github.com/frederiksen-b/grace-logbog/issues/129"
+    },
+    "issue-132": {
+      "type": "product-issue",
+      "label": "GitHub-issue #132",
+      "url": "https://github.com/frederiksen-b/grace-logbog/issues/132"
+    },
+    "issue-109": {
+      "type": "product-issue",
+      "label": "GitHub-issue #109",
+      "url": "https://github.com/frederiksen-b/grace-logbog/issues/109"
+    },
+    "issue-115": {
+      "type": "product-issue",
+      "label": "GitHub-issue #115",
+      "url": "https://github.com/frederiksen-b/grace-logbog/issues/115"
+    },
+    "issue-131": {
+      "type": "product-issue",
+      "label": "GitHub-issue #131",
+      "url": "https://github.com/frederiksen-b/grace-logbog/issues/131"
+    },
+    "issue-144": {
+      "type": "product-issue",
+      "label": "GitHub-issue #144",
+      "url": "https://github.com/frederiksen-b/grace-logbog/issues/144"
+    },
+    "issue-155": {
+      "type": "product-issue",
+      "label": "GitHub-issue #155",
+      "url": "https://github.com/frederiksen-b/grace-logbog/issues/155"
+    },
+    "issue-142": {
+      "type": "product-issue",
+      "label": "GitHub-issue #142",
+      "url": "https://github.com/frederiksen-b/grace-logbog/issues/142"
+    },
+    "issue-167": {
+      "type": "product-issue",
+      "label": "GitHub-issue #167",
+      "url": "https://github.com/frederiksen-b/grace-logbog/issues/167"
+    },
+    "issue-113": {
+      "type": "product-issue",
+      "label": "GitHub-issue #113",
+      "url": "https://github.com/frederiksen-b/grace-logbog/issues/113"
+    },
+    "issue-117": {
+      "type": "product-issue",
+      "label": "GitHub-issue #117",
+      "url": "https://github.com/frederiksen-b/grace-logbog/issues/117"
+    },
+    "issue-166": {
+      "type": "product-issue",
+      "label": "GitHub-issue #166",
+      "url": "https://github.com/frederiksen-b/grace-logbog/issues/166"
+    },
+    "issue-168": {
+      "type": "product-issue",
+      "label": "GitHub-issue #168",
+      "url": "https://github.com/frederiksen-b/grace-logbog/issues/168"
+    },
+    "issue-152": {
+      "type": "product-issue",
+      "label": "GitHub-issue #152",
+      "url": "https://github.com/frederiksen-b/grace-logbog/issues/152"
+    },
+    "issue-99": {
+      "type": "product-issue",
+      "label": "GitHub-issue #99",
+      "url": "https://github.com/frederiksen-b/grace-logbog/issues/99"
+    },
+    "issue-101": {
+      "type": "product-issue",
+      "label": "GitHub-issue #101",
+      "url": "https://github.com/frederiksen-b/grace-logbog/issues/101"
+    },
+    "issue-134": {
+      "type": "product-issue",
+      "label": "GitHub-issue #134",
+      "url": "https://github.com/frederiksen-b/grace-logbog/issues/134"
+    },
+    "issue-147": {
+      "type": "product-issue",
+      "label": "GitHub-issue #147",
+      "url": "https://github.com/frederiksen-b/grace-logbog/issues/147"
+    },
+    "issue-162": {
+      "type": "product-issue",
+      "label": "GitHub-issue #162",
+      "url": "https://github.com/frederiksen-b/grace-logbog/issues/162"
+    },
+    "issue-164": {
+      "type": "product-issue",
+      "label": "GitHub-issue #164",
+      "url": "https://github.com/frederiksen-b/grace-logbog/issues/164"
+    },
+    "issue-171": {
+      "type": "product-issue",
+      "label": "GitHub-issue #171",
+      "url": "https://github.com/frederiksen-b/grace-logbog/issues/171"
+    },
+    "issue-148": {
+      "type": "product-issue",
+      "label": "GitHub-issue #148",
+      "url": "https://github.com/frederiksen-b/grace-logbog/issues/148"
+    },
+    "issue-151": {
+      "type": "product-issue",
+      "label": "GitHub-issue #151",
+      "url": "https://github.com/frederiksen-b/grace-logbog/issues/151"
+    },
+    "issue-161": {
+      "type": "product-issue",
+      "label": "GitHub-issue #161",
+      "url": "https://github.com/frederiksen-b/grace-logbog/issues/161"
+    },
+    "issue-163": {
+      "type": "product-issue",
+      "label": "GitHub-issue #163",
+      "url": "https://github.com/frederiksen-b/grace-logbog/issues/163"
+    },
+    "issue-128": {
+      "type": "product-issue",
+      "label": "GitHub-issue #128",
+      "url": "https://github.com/frederiksen-b/grace-logbog/issues/128"
+    },
+    "issue-149": {
+      "type": "product-issue",
+      "label": "GitHub-issue #149",
+      "url": "https://github.com/frederiksen-b/grace-logbog/issues/149"
+    },
+    "issue-130": {
+      "type": "product-issue",
+      "label": "GitHub-issue #130",
+      "url": "https://github.com/frederiksen-b/grace-logbog/issues/130"
+    },
+    "issue-133": {
+      "type": "product-issue",
+      "label": "GitHub-issue #133",
+      "url": "https://github.com/frederiksen-b/grace-logbog/issues/133"
+    },
+    "issue-159": {
+      "type": "product-issue",
+      "label": "GitHub-issue #159",
+      "url": "https://github.com/frederiksen-b/grace-logbog/issues/159"
+    },
+    "issue-170": {
+      "type": "product-issue",
+      "label": "GitHub-issue #170",
+      "url": "https://github.com/frederiksen-b/grace-logbog/issues/170"
+    }
+  },
+  "principles": [
+    {
+      "id": "REL-001",
+      "category": "Udgivelse og styring",
+      "origin": "existing-rule",
+      "review": "pending",
+      "title": "Registrér og afgræns brugerrettelser",
+      "scope": "GitHub og releaseplan",
+      "priority": "skal",
+      "rationale": "Sporbarhed gør det muligt at følge fejl uden dubletter.",
+      "acceptance": [
+        "Opret eller opdatér issue før implementering. Bekræft nummer og link.",
+        "Hold godkendt releaseomfang fast. Nye ønsker registreres separat.",
+        "Luk kun implementerede og verificerede krav."
+      ],
+      "sources": [
+        "rules",
+        "issue-122",
+        "issue-145"
+      ],
+      "checks": {
+        "automatic": [],
+        "manual": [
+          "Gennemgå issue, PR, backlog og brugerens godkendelse."
+        ]
+      }
+    },
+    {
+      "id": "REL-002",
+      "category": "Udgivelse og styring",
+      "origin": "existing-rule",
+      "review": "pending",
+      "title": "Bevar gendannelsespunkt og releasegodkendelse",
+      "scope": "Alle udgivelser",
+      "priority": "skal",
+      "rationale": "En testet produktionsversion skal kunne genfindes.",
+      "acceptance": [
+        "Verificér navngivet gendannelsespunkt før arbejdet.",
+        "Udfør hele testpakken før sammenfletning. Afvent udtrykkelig produktionsgodkendelse.",
+        "Efter sammenfletning: kontrollér main, publicerede appfiler og nyt gendannelsespunkt."
+      ],
+      "sources": [
+        "rules",
+        "github-protection"
+      ],
+      "checks": {
+        "automatic": [],
+        "manual": [
+          "Kontrollér recovery-SHA, godkendelse, PR-test, main-test og Pages manuelt."
+        ]
+      }
+    },
+    {
+      "id": "REL-003",
+      "category": "Udgivelse og styring",
+      "origin": "existing-rule",
+      "review": "pending",
+      "title": "Samlet reproducerbar testpakke",
+      "scope": "Kode, CI og version",
+      "priority": "skal",
+      "rationale": "Fejl må ikke skjules, og versions- og kildetal skal stemme.",
+      "acceptance": [
+        "Node/Chromium-regression køres. Hvis lokalt Chromium mangler, dokumenteres dette.",
+        "Ingen CI-skip eller svækkelse af tests. Hele PR- og main-testen forbliver obligatorisk i arbejdsgangen.",
+        "Kontrollér statiske versions- og kodetal uden at CI omskriver dem."
+      ],
+      "sources": [
+        "rules",
+        "architecture"
+      ],
+      "checks": {
+        "automatic": [
+          "source counts for",
+          "verified Git history:",
+          "real Chromium: fresh app, desktop/mobile banner"
+        ],
+        "manual": [
+          "Bekræft at hele workflowet faktisk er grønt. Fysisk enhedstest dokumenteres særskilt."
+        ]
+      }
+    },
+    {
+      "id": "REL-004",
+      "category": "Udgivelse og styring",
+      "origin": "product-decision",
+      "review": "pending",
+      "title": "Daterede statistikker med tydeligt datagrundlag",
+      "scope": "Om appen",
+      "priority": "skal",
+      "rationale": "Issues, PR og commits er ikke det samme.",
+      "acceptance": [
+        "Vis dateret GitHub-snapshot og skeln mellem issue- og PR-optælling.",
+        "Vis ikke snapshot som live eller antal udførte ønsker."
+      ],
+      "sources": [
+        "issue-145",
+        "architecture"
+      ],
+      "checks": {
+        "automatic": [
+          "distinct GitHub issue and pull request snapshot counts:",
+          "distinct GitHub issue and pull request counts visible in Danish and English"
+        ],
+        "manual": []
+      }
+    },
+    {
+      "id": "REL-005",
+      "category": "Udgivelse og styring",
+      "origin": "proposal",
+      "review": "pending",
+      "title": "Principrevision med eksplicit evidens",
+      "scope": "Fremtidige releasevurderinger",
+      "priority": "skal",
+      "rationale": "Et katalog må ikke foregive at alle brede krav er opfyldt.",
+      "acceptance": [
+        "Bevar stabile ID’er og skeln mellem oprindelse, godkendelse og testresultat.",
+        "Angiv relevans og begrundelse for hvert princip. Delkontrol og manglende evidens vises særskilt.",
+        "Vis afvigelser med begrundelse og afhjælpning. Ingen forslag gøres bindende før produktejerens accept."
+      ],
+      "sources": [
+        "issue-146"
+      ],
+      "checks": {
+        "automatic": [
+          "principle catalogue, owner decisions and release-review validation",
+          "principle snapshot and review status visible in Danish and English"
+        ],
+        "manual": [
+          "Gennemgå samtlige nye og ændrede principper med produktejeren."
+        ]
+      }
+    },
+    {
+      "id": "UX-001",
+      "category": "Navigation og betjening",
+      "origin": "existing-rule",
+      "review": "pending",
+      "title": "Vis primære handlinger først",
+      "scope": "Hele appen",
+      "priority": "skal",
+      "rationale": "Vigtige funktioner skal kunne findes hurtigt, også under sejlads.",
+      "acceptance": [
+        "Prioritér handlinger og vigtige oplysninger, derefter detaljer.",
+        "Brug trepriksmenu til sekundære handlinger. Nødhandlinger og aktive alarmer er tydelige.",
+        "Saml logisk beslægtede afsnit, ikke forskellige opgaver."
+      ],
+      "sources": [
+        "rules",
+        "issue-95",
+        "issue-124",
+        "issue-126",
+        "issue-143",
+        "issue-153"
+      ],
+      "checks": {
+        "automatic": [
+          "main-content activity automatically collapses sidebar",
+          "48 all-clear weather disclosure layouts"
+        ],
+        "manual": [
+          "Visuel gennemgang af ændrede skærme og vigtigste handlinger."
+        ]
+      }
+    },
+    {
+      "id": "UX-002",
+      "category": "Navigation og betjening",
+      "origin": "existing-rule",
+      "review": "pending",
+      "title": "Ens udfoldning, information og navigation",
+      "scope": "Fælles komponenter",
+      "priority": "skal",
+      "rationale": "Ikoner skal beskrive, hvilken type funktion de udfører.",
+      "acceptance": [
+        "Højrestillet vinkelpil til fold ud/ind med native semantik.",
+        "Informationsikon til kort kontekstforklaring, navngivet knap til handling og link til navigation.",
+        "Adskil kurvevalg og forklaring af datagrundlag."
+      ],
+      "sources": [
+        "rules",
+        "issue-107",
+        "issue-118",
+        "issue-123"
+      ],
+      "checks": {
+        "automatic": [
+          "30 compact marine-check layouts",
+          "contextual source and alarm dialogs"
+        ],
+        "manual": [
+          "Kontrollér tastatur, skærmlæser og ens ikonbetydning i ændrede afsnit."
+        ]
+      }
+    },
+    {
+      "id": "UX-003",
+      "category": "Navigation og betjening",
+      "origin": "existing-rule",
+      "review": "pending",
+      "title": "Bevar brugerens position ved lokale ændringer",
+      "scope": "Foldbare sektioner og dialoger",
+      "priority": "skal",
+      "rationale": "Udfoldning må ikke få brugeren til at miste kontekst.",
+      "acceptance": [
+        "Bevar aktiveret overskrifts placering så langt scrollområdet tillader.",
+        "Afbryd scrollkorrektion ved ny brugerbevægelse. Automatiske fokusskift kun ved nødvendighed."
+      ],
+      "sources": [
+        "rules"
+      ],
+      "checks": {
+        "automatic": [],
+        "manual": [
+          "Afprøv gentagne udfoldninger i stående/liggende mobil, dialog og med hurtige brugerbevægelser."
+        ]
+      }
+    },
+    {
+      "id": "UX-004",
+      "category": "Navigation og betjening",
+      "origin": "existing-rule",
+      "review": "pending",
+      "title": "Land i korrekt kontekst ved genveje",
+      "scope": "Links til tur, graf, opgave eller sektion",
+      "priority": "skal",
+      "rationale": "En genvej skal føre direkte til brugerens mål.",
+      "acceptance": [
+        "Vælg korrekt kontekst og åbn nødvendige overordnede afsnit.",
+        "Fokusér relevant overskrift frem for et tilfældigt felt. Tag højde for fast navigation og returvej."
+      ],
+      "sources": [
+        "rules",
+        "issue-129",
+        "wcag-focus"
+      ],
+      "checks": {
+        "automatic": [
+          "analysis links select voyage year, month and signed mean or signed maximum",
+          "Stage 7: five independently selected sections"
+        ],
+        "manual": [
+          "Kontrollér nye genveje på tastatur og touch."
+        ]
+      }
+    },
+    {
+      "id": "UX-005",
+      "category": "Navigation og betjening",
+      "origin": "existing-rule",
+      "review": "pending",
+      "title": "Søgeord uafhængigt af rækkefølge",
+      "scope": "Fritekstsøgning",
+      "priority": "skal",
+      "rationale": "Brugeren skal kunne finde en registrering uden at kende ordstillingen.",
+      "acceptance": [
+        "Match alle søgeord på tværs af relevante felter.",
+        "Bevar delord, datoformater og separat eksakt identitetsmatch."
+      ],
+      "sources": [
+        "rules",
+        "issue-132"
+      ],
+      "checks": {
+        "automatic": [
+          "order-independent search, Danish characters, date and text, exact registry suggestions"
+        ],
+        "manual": []
+      }
+    },
+    {
+      "id": "UX-006",
+      "category": "Navigation og betjening",
+      "origin": "existing-rule",
+      "review": "pending",
+      "title": "Skeln mellem ingen data og ingen søgeresultater",
+      "scope": "Lister og registre",
+      "priority": "skal",
+      "rationale": "Feedback skal hjælpe brugeren videre.",
+      "acceptance": [
+        "Giv kort resultatstatus. Tilbyd ryd søgning/nulstil filtre uden datatab.",
+        "Bevar sortering og fokus. Vis ikke manglende data som godkendte."
+      ],
+      "sources": [
+        "rules",
+        "issue-109",
+        "wcag-status"
+      ],
+      "checks": {
+        "automatic": [
+          "48 shared table/card records, long-place search"
+        ],
+        "manual": [
+          "Kontrollér tomme og filtrerede endestater, fokus og skærmlæser."
+        ]
+      }
+    },
+    {
+      "id": "UX-007",
+      "category": "Navigation og betjening",
+      "origin": "existing-rule",
+      "review": "pending",
+      "title": "Tryg redigering og tydelige gemmehandlinger",
+      "scope": "Formularer og lagring",
+      "priority": "skal",
+      "rationale": "Brugeren skal kunne annullere eller gemme bevidst.",
+      "acceptance": [
+        "Primær Gem efter Annuller. Arkivér/slet/flyt har ikke samme prioritet.",
+        "Vis feltfejl med tekst og konkret mulighed for rettelse. Bevar indtastninger ved fejl."
+      ],
+      "sources": [
+        "rules",
+        "issue-118",
+        "wcag-error"
+      ],
+      "checks": {
+        "automatic": [
+          "common settings save, pending edit warning",
+          "Stage B: save bar only for drafts"
+        ],
+        "manual": [
+          "Gennemgå nye formularer med tomme og ugyldige værdier."
+        ]
+      }
+    },
+    {
+      "id": "UX-008",
+      "category": "Navigation og betjening",
+      "origin": "existing-rule",
+      "review": "pending",
+      "title": "GPS- og historikvalg aktiverer ikke kalender",
+      "scope": "Stedvalg ved sejlads",
+      "priority": "skal",
+      "rationale": "Valg af sted er ikke et ønske om tidsredigering.",
+      "acceptance": [
+        "Gendan fokus på relevant betjening efter stedvalg.",
+        "Dato eller klokkeslæt må ikke automatisk aktiveres eller ændres."
+      ],
+      "sources": [
+        "rules",
+        "issue-115"
+      ],
+      "checks": {
+        "automatic": [
+          "GPS, typed and recent place choices restore focus without focusing date picker or changing departure time"
+        ],
+        "manual": []
+      }
+    },
+    {
+      "id": "VIS-001",
+      "category": "Layout og tilgængelighed",
+      "origin": "existing-rule",
+      "review": "pending",
+      "title": "Kompakt, responsivt layout med fælles afstande",
+      "scope": "Hele appen",
+      "priority": "skal",
+      "rationale": "Mindre scroll må ikke koste læsbarhed.",
+      "acceptance": [
+        "Dimensionér felter efter forventet indhold. Ingen faste højder til flerlinjet tekst.",
+        "Tal med enhed og dato med tid hænger sammen. Brede tabeller får eget scrollområde.",
+        "Kontrollér smalle og brede skærme uden utilsigtet vandret sidescroll."
+      ],
+      "sources": [
+        "rules",
+        "issue-131",
+        "wcag-reflow"
+      ],
+      "checks": {
+        "automatic": [
+          "shared dialog structure, responsive date/time controls, touch targets",
+          "Stage 7: five independently selected sections"
+        ],
+        "manual": [
+          "Afprøv nye visninger ved tekstforstørrelse og på fysisk telefon."
+        ]
+      }
+    },
+    {
+      "id": "VIS-002",
+      "category": "Layout og tilgængelighed",
+      "origin": "existing-rule",
+      "review": "pending",
+      "title": "Store betjeningsmål og synlig tastaturfokus",
+      "scope": "Interaktive kontroller",
+      "priority": "skal",
+      "rationale": "Betjening ombord skal fungere også på mindre skærme.",
+      "acceptance": [
+        "Tilstræb mindst 44 × 44 CSS-pixel berøringsmål. Formularbetjening følger projektets minimum.",
+        "Fast navigation må ikke skjule tastaturfokus. Bevar kontrast i tre displaytemaer."
+      ],
+      "sources": [
+        "rules",
+        "wcag-target",
+        "wcag-focus",
+        "apple-buttons"
+      ],
+      "checks": {
+        "automatic": [
+          "shared dialog structure, responsive date/time controls, touch targets",
+          "actual keyboard and touch, modal focus"
+        ],
+        "manual": [
+          "Gennemgå fysiske touchmål, tastaturrækkefølge og zoom."
+        ]
+      }
+    },
+    {
+      "id": "VIS-003",
+      "category": "Layout og tilgængelighed",
+      "origin": "external-recommendation",
+      "review": "pending",
+      "title": "Kontrollér information uden kun at bruge farve",
+      "scope": "Status, advarsler og grafer",
+      "priority": "bør",
+      "rationale": "Brugere må kunne forstå status uden at se farven.",
+      "acceptance": [
+        "Status fremgår af tekst eller anden ikke-farvebaseret betydning.",
+        "Vis ukendt og utilgængeligt adskilt fra normal status."
+      ],
+      "sources": [
+        "rules",
+        "wcag-color",
+        "issue-144",
+        "issue-155"
+      ],
+      "checks": {
+        "automatic": [
+          "departure warning distinguishes actual below-limit reading and unavailable mean wind",
+          "shared wind series signatures for DMI, forecast, own and endpoints"
+        ],
+        "manual": [
+          "Afprøv med farvesynssimulering og skærmlæser."
+        ]
+      }
+    },
+    {
+      "id": "VIS-004",
+      "category": "Layout og tilgængelighed",
+      "origin": "existing-rule",
+      "review": "pending",
+      "title": "Læsevindue åbner med meningsfuldt fokus",
+      "scope": "Lange popups, læse- og datavinduer",
+      "priority": "skal",
+      "rationale": "Først indhold, derefter betjeningskontroller.",
+      "acceptance": [
+        "Åbn læsevinduet fra toppen med fokus på overskriften.",
+        "Bevar naturlig Tab, luk/retur og synligt fokus. Redigering og sikkerhedsalarm bevarer kontekstafhængigt fokus."
+      ],
+      "sources": [
+        "rules",
+        "issue-118",
+        "w3c-dialog",
+        "wcag-focus"
+      ],
+      "checks": {
+        "automatic": [
+          "contextual source and alarm dialogs",
+          "actual keyboard and touch, modal focus"
+        ],
+        "manual": [
+          "Afprøv NVDA/VoiceOver og returfokus på fysisk enhed."
+        ]
+      }
+    },
+    {
+      "id": "VIS-005",
+      "category": "Layout og tilgængelighed",
+      "origin": "external-recommendation",
+      "review": "pending",
+      "title": "Digitale statusbeskeder uden unødigt fokusskift",
+      "scope": "Filtre, asynkrone resultater, validering",
+      "priority": "bør",
+      "rationale": "Vigtige statusændringer bør kunne opfattes med hjælpemidler.",
+      "acceptance": [
+        "Vigtige dynamiske statusbeskeder kan formidles uden at flytte fokus.",
+        "Fejl identificerer felt og årsag i tekst."
+      ],
+      "sources": [
+        "wcag-status",
+        "wcag-error",
+        "rules"
+      ],
+      "checks": {
+        "automatic": [],
+        "manual": [
+          "Manuel audit med skærmlæser og tastatur af kritiske dynamiske statusbeskeder."
+        ]
+      }
+    },
+    {
+      "id": "VIS-006",
+      "category": "Layout og tilgængelighed",
+      "origin": "proposal",
+      "review": "pending",
+      "title": "Kontrollér tekstforstørrelse på relevante visninger",
+      "scope": "Nye og ændrede skærme",
+      "priority": "bør",
+      "rationale": "Større tekst og zoom kan afsløre fejl, som viewporttest alene ikke finder.",
+      "acceptance": [
+        "Kontrollér 200 % tekstforstørrelse og reflow i relevante visninger.",
+        "Tillad meningsfuld selvstændig scroll til brede grafer og tabeller. Dokumentér undtagelser."
+      ],
+      "sources": [
+        "wcag-reflow",
+        "issue-146"
+      ],
+      "checks": {
+        "automatic": [],
+        "manual": [
+          "Test tekstforstørrelse og browserzoom med relevante hjælpeværktøjer."
+        ]
+      }
+    },
+    {
+      "id": "TXT-001",
+      "category": "Tekst og sprog",
+      "origin": "existing-rule",
+      "review": "pending",
+      "title": "Kort og operationelt dansk",
+      "scope": "Brugerrettede tekster",
+      "priority": "skal",
+      "rationale": "Kort tekst gør appen mere anvendelig i stående mobilvisning.",
+      "acceptance": [
+        "Brug korte naturlige sætninger uden semikolon i nye brugerrettede tekster.",
+        "Bevar nødvendige kilder, sikkerhedsoplysninger og validering. Fold detaljer sammen."
+      ],
+      "sources": [
+        "rules",
+        "issue-142",
+        "issue-118"
+      ],
+      "checks": {
+        "automatic": [],
+        "manual": [
+          "Læs nye dansk/engelske tekster. #142 er fortsat åben for den eksisterende app."
+        ]
+      }
+    },
+    {
+      "id": "TXT-002",
+      "category": "Tekst og sprog",
+      "origin": "product-decision",
+      "review": "pending",
+      "title": "Sprog og visning ændrer ikke registreringer",
+      "scope": "Dansk/engelsk, normal/kontrast/nat",
+      "priority": "skal",
+      "rationale": "Visningsvalg må ikke påvirke gemte data.",
+      "acceptance": [
+        "Sprog og tema kan skiftes uden at ændre sejladser.",
+        "Vis de nye statuslabels på begge sprog."
+      ],
+      "sources": [
+        "issue-167",
+        "rules"
+      ],
+      "checks": {
+        "automatic": [
+          "language switching, unchanged import mode",
+          "Stage 7: five independently selected sections"
+        ],
+        "manual": [
+          "Kontrollér nye labels, læsbarhed og oversættelser."
+        ]
+      }
+    },
+    {
+      "id": "DATA-001",
+      "category": "Data og privatliv",
+      "origin": "existing-rule",
+      "review": "pending",
+      "title": "Skeln redigérbare data fra hentede og beregnede data",
+      "scope": "Sejladsdetaljer og registrering",
+      "priority": "skal",
+      "rationale": "En bruger skal vide, hvilke oplysninger der kan ændres.",
+      "acceptance": [
+        "Egne data har egentlige redigeringsfelter. Hentede vejrdata vises særskilt.",
+        "Datasektionens kildevalg/genhent gentager ikke normal redigering."
+      ],
+      "sources": [
+        "rules",
+        "issue-113"
+      ],
+      "checks": {
+        "automatic": [
+          "own observations and sea state separated from view-only retrieved weather and source retrieval controls"
+        ],
+        "manual": []
+      }
+    },
+    {
+      "id": "DATA-002",
+      "category": "Data og privatliv",
+      "origin": "existing-rule",
+      "review": "pending",
+      "title": "Bevar private registreringer og brug syntetiske testdata",
+      "scope": "Offentlig kode, test og issues",
+      "priority": "skal",
+      "rationale": "Privat logbog, billeder og adgangsoplysninger skal ikke offentliggøres.",
+      "acceptance": [
+        "Ingen private data, billeder eller nøgler i repo/issue.",
+        "Test bruger syntetiske fixtures. Appdeling deler kun den faste offentlige adresse."
+      ],
+      "sources": [
+        "rules",
+        "issue-117",
+        "architecture"
+      ],
+      "checks": {
+        "automatic": [
+          "offline resource budget:",
+          "app sharing uses only the public link"
+        ],
+        "manual": [
+          "Kontrollér staged/published diff for private oplysninger. Testfiler og kildehenvisninger må ikke indeholde private samtaler."
+        ]
+      }
+    },
+    {
+      "id": "DATA-003",
+      "category": "Data og privatliv",
+      "origin": "product-decision",
+      "review": "pending",
+      "title": "Sikker lokal lagring og eksplicit gendannelse",
+      "scope": "Backup, kladde, lokal database",
+      "priority": "skal",
+      "rationale": "Brugeren må ikke miste gyldige data ved fejl.",
+      "acceptance": [
+        "Gem med validering og transaktionskontrol. Beskyt tidligere gyldig kopi ved fejl.",
+        "Gendan kun efter eksplicit bekræftelse. Bevar kladder ved offline-genindlæsning."
+      ],
+      "sources": [
+        "issue-166",
+        "architecture"
+      ],
+      "checks": {
+        "automatic": [
+          "primary migration, compare-and-set, failed transaction",
+          "recovery archive keeps committed, previous and stale-safe snapshots",
+          "local draft recovery across an actual offline reload"
+        ],
+        "manual": [
+          "Afprøv privat installation kun efter aftale, aldrig med testimport i produktionslogbogen."
+        ]
+      }
+    },
+    {
+      "id": "DATA-004",
+      "category": "Data og privatliv",
+      "origin": "product-decision",
+      "review": "pending",
+      "title": "Synkroniseringskonflikter kræver sikre valg",
+      "scope": "Alle private synkregistreringer",
+      "priority": "skal",
+      "rationale": "Konflikter må ikke overskrive uafhængige registreringer.",
+      "acceptance": [
+        "Læsbar konflikt med eksplicit valg. Afvis forældet valg.",
+        "Bevar aliaser, rækkefølge og selvstændige registre. Bekræft destruktive handlinger."
+      ],
+      "sources": [
+        "issue-168",
+        "architecture"
+      ],
+      "checks": {
+        "automatic": [
+          "partial-sync checkpoint",
+          "real Chromium: readable conflicts at 320px",
+          "exact place identity deduplication"
+        ],
+        "manual": [
+          "Bekræft kun eksterne adgangsindstillinger med særskilt adgang og godkendelse."
+        ]
+      }
+    },
+    {
+      "id": "DATA-005",
+      "category": "Data og privatliv",
+      "origin": "product-decision",
+      "review": "pending",
+      "title": "Offline og opdatering uden utilsigtet datatab",
+      "scope": "PWA, service worker og lagring",
+      "priority": "skal",
+      "rationale": "Appen bruges også med svag eller manglende forbindelse.",
+      "acceptance": [
+        "Nødvendige appfiler versionsstyres og caches.",
+        "Opdatering må ikke overskrive sene ændringer eller indstillinger. Offlinelæsning har tydelig status."
+      ],
+      "sources": [
+        "issue-166",
+        "issue-167",
+        "architecture"
+      ],
+      "checks": {
+        "automatic": [
+          "explicit update guard, late edits during worker activation",
+          "real Chromium: fresh app, desktop/mobile banner",
+          "16 offline reloads, 192 offline page states"
+        ],
+        "manual": [
+          "Kontrollér udgivet index, service worker og release-manifest. Test eventuelt fysisk iOS PWA."
+        ]
+      }
+    },
+    {
+      "id": "DATA-006",
+      "category": "Data og privatliv",
+      "origin": "product-decision",
+      "review": "pending",
+      "title": "Nul, manglende og beregnede værdier holdes adskilt",
+      "scope": "Logbog, årsstatistik og diesel",
+      "priority": "skal",
+      "rationale": "Nul registrerede liter er ikke en faktisk optankning.",
+      "acceptance": [
+        "Tæl kun positive optankninger, også selvstændige tankninger.",
+        "Skeln mellem nul, ukendt og manglende. Afledte tal ændrer ikke oprindelige data."
+      ],
+      "sources": [
+        "issue-152",
+        "issue-157"
+      ],
+      "checks": {
+        "automatic": [
+          "actual positive refuellings, unknown vs zero, standalone fills",
+          "pure voyage statistics: actual GraceLog observations"
+        ],
+        "manual": []
+      }
+    },
+    {
+      "id": "WEA-001",
+      "category": "Vejr, sikkerhed og datagrundlag",
+      "origin": "existing-rule",
+      "review": "pending",
+      "title": "Alarmer og manglende vejrdata er synlige",
+      "scope": "Start sejlads og cockpit",
+      "priority": "skal",
+      "rationale": "En manglende måling betyder ikke sikkert vejr.",
+      "acceptance": [
+        "Saml kun allerede kontrollerede grønne forhold i lukket opsummering.",
+        "Aktive advarsler og ukendte data vises særskilt. Nødhandlinger forbliver synlige."
+      ],
+      "sources": [
+        "rules",
+        "issue-95",
+        "issue-99",
+        "issue-101"
+      ],
+      "checks": {
+        "automatic": [
+          "48 all-clear weather disclosure layouts",
+          "unified departure/underway alarms",
+          "departure warning distinguishes actual below-limit reading and unavailable mean wind"
+        ],
+        "manual": [
+          "Kontrollér relevans og fysisk beredskabsbetjening. Ændr aldrig alarmudløsning for at få test til at bestå."
+        ]
+      }
+    },
+    {
+      "id": "WEA-002",
+      "category": "Vejr, sikkerhed og datagrundlag",
+      "origin": "existing-rule",
+      "review": "pending",
+      "title": "Personlige vindgrænser har ens status",
+      "scope": "Vejrvurdering",
+      "priority": "skal",
+      "rationale": "Prognosetal må ikke forveksles med grænseoverskridelser.",
+      "acceptance": [
+        "Behold selve værdien neutral. Grøn under grænsen, afdæmpet gul/orange lig grænsen, rød over, neutral ved manglende data.",
+        "Farvekodning ændrer ikke alarmens eksisterende regler."
+      ],
+      "sources": [
+        "rules",
+        "issue-144"
+      ],
+      "checks": {
+        "automatic": [
+          "personal wind-limit comparison above, below, equal, limited coverage, missing data",
+          "48 personal wind-limit layouts"
+        ],
+        "manual": []
+      }
+    },
+    {
+      "id": "WEA-003",
+      "category": "Vejr, sikkerhed og datagrundlag",
+      "origin": "product-decision",
+      "review": "pending",
+      "title": "Kildefortælling og fyld kun manglende vejrdata",
+      "scope": "DMI, prognose og historiske observationer",
+      "priority": "skal",
+      "rationale": "Måling, vejrudsigt og egne observationer er forskellige datakilder.",
+      "acceptance": [
+        "Kilde, sted, tidspunkt og tilgængelighed knyttes til relevante værdier.",
+        "Efterhent manglende historik uden dubletter og uden at erstatte gemte observationer."
+      ],
+      "sources": [
+        "issue-134",
+        "issue-147",
+        "issue-162",
+        "issue-164"
+      ],
+      "checks": {
+        "automatic": [
+          "fill-only historical endpoint and hourly gap requests preserve saved observations",
+          "real active-voyage refresh recovers and stores every missing ten-minute observation",
+          "wind analysis cards and hourly error detail identify measurement source"
+        ],
+        "manual": [
+          "Kontrollér eksterne tjenesters aktuelle tilgængelighed særskilt, ikke med privat data."
+        ]
+      }
+    },
+    {
+      "id": "WEA-004",
+      "category": "Vejr, sikkerhed og datagrundlag",
+      "origin": "product-requirement",
+      "review": "pending",
+      "title": "Farvandskontrol må ikke foregive sikkerhed ved manglende data",
+      "scope": "Manuel kontrol og muligt fremtidigt varsel",
+      "priority": "skal",
+      "rationale": "Manglende datadækning må ikke tolkes som fravær af fare.",
+      "acceptance": [
+        "Bevar særskilt manuel kontrol. Skeln mellem ingen data og dokumenteret fravær af advarsel.",
+        "Automatisk officiel farvandskilde kræver særskilt verificering og behandling under #171."
+      ],
+      "sources": [
+        "issue-101",
+        "issue-171"
+      ],
+      "checks": {
+        "automatic": [
+          "30 compact marine-check layouts"
+        ],
+        "manual": [
+          "Verificér officiel driftskilde, status og dækning før eventuel automatisering."
+        ]
+      }
+    },
+    {
+      "id": "GRA-001",
+      "category": "Grafer og statistik",
+      "origin": "existing-rule",
+      "review": "pending",
+      "title": "Fælles signaturer for dataserier og vejrikoner",
+      "scope": "Vind, vejr og grafer",
+      "priority": "skal",
+      "rationale": "Samme data må ikke have modstridende symboler.",
+      "acceptance": [
+        "Middelvind og vindstød har hver sit vejrsymbol.",
+        "Plot, kurvevalg og signaturforklaring bruger samme farve, linjetype, retning og markør.",
+        "Forklar åbne/fyldte punkter. Vis kun relevante dataserier i grafnøglen."
+      ],
+      "sources": [
+        "rules",
+        "issue-148",
+        "issue-155"
+      ],
+      "checks": {
+        "automatic": [
+          "shared wind series signatures for DMI, forecast, own and endpoints",
+          "conditional wind-source, own and comparison legends, vertical gust symbols",
+          "96 wind proposal checks"
+        ],
+        "manual": [
+          "Kontrollér de ændrede grafer visuelt på mobil og desktop."
+        ]
+      }
+    },
+    {
+      "id": "GRA-002",
+      "category": "Grafer og statistik",
+      "origin": "existing-rule",
+      "review": "pending",
+      "title": "Læselige grafer og skjulte lange forklaringer",
+      "scope": "Års- og periodegrafer",
+      "priority": "skal",
+      "rationale": "Vigtig grafik skal ses uden unødigt scroll.",
+      "acceptance": [
+        "Forklaringer og beregningsdetaljer foldes sammen som udgangspunkt.",
+        "Kurver/søjler deler periodeskala og bevarer vandret position ved opdatering.",
+        "Brug vandrette søjler i den stående mobilvisning af tidligere sejladser."
+      ],
+      "sources": [
+        "rules",
+        "issue-151",
+        "issue-123"
+      ],
+      "checks": {
+        "automatic": [
+          "annual monthly chart baselines aligned with unequal text",
+          "Stage C one source bar, equal cards in mean/gust order",
+          "actual keyboard and touch, modal focus"
+        ],
+        "manual": [
+          "Se ændrede grafer i stående/liggende telefon, iPad og desktop ved et tæt datasæt."
+        ]
+      }
+    },
+    {
+      "id": "GRA-003",
+      "category": "Grafer og statistik",
+      "origin": "product-decision",
+      "review": "pending",
+      "title": "Korrekte afvigelser og fulde timer",
+      "scope": "Vind- og vejranalyser",
+      "priority": "skal",
+      "rationale": "Absolut og fortegnet fejl og forskellige middelvindstyper må ikke blandes.",
+      "acceptance": [
+        "Kun fulde timer i standardprognosestatistik. Delvise timer er synligt særvalg.",
+        "Fortegnet/absolut valg styrer søjler, referencer og ranglister. Maksima knyttes til kilde."
+      ],
+      "sources": [
+        "issue-161",
+        "issue-162",
+        "issue-163"
+      ],
+      "checks": {
+        "automatic": [
+          "only complete hours contribute to forecast statistics",
+          "individual voyage error modes use matching signed or absolute bars",
+          "all three annual error modes also update both voyage rankings"
+        ],
+        "manual": []
+      }
+    },
+    {
+      "id": "LOG-001",
+      "category": "Logbog, sted og vedligeholdelse",
+      "origin": "existing-rule",
+      "review": "pending",
+      "title": "Logbogskort viser relevante fakta og sekundære handlinger",
+      "scope": "Logbog på smalle og brede skærme",
+      "priority": "skal",
+      "rationale": "Skimning af kort skal give overblik uden opdigtede forhold.",
+      "acceptance": [
+        "Vis steder, dato, besætning, distance, tid og målt 10-minutmiddel med datakilde.",
+        "Vis valgt sorteringsværdi. Sekundært i trepriksmenu, tabel ved bred visning.",
+        "Generér titel kun fra registreret dato/steder og gem ikke afledt titel som historisk data."
+      ],
+      "sources": [
+        "rules",
+        "issue-126",
+        "issue-128",
+        "issue-149",
+        "issue-153"
+      ],
+      "checks": {
+        "automatic": [
+          "locally derived voyage card titles:",
+          "48 shared table/card records"
+        ],
+        "manual": [
+          "Visuel gennemgang af kort, lange stednavne og menu."
+        ]
+      }
+    },
+    {
+      "id": "LOG-002",
+      "category": "Logbog, sted og vedligeholdelse",
+      "origin": "existing-rule",
+      "review": "pending",
+      "title": "Kortgrundlag skelnes fra virkeligt GPS-spor",
+      "scope": "Rutekort og stedregister",
+      "priority": "skal",
+      "rationale": "Vis ikke en opdigtet rute eller en ukendt position.",
+      "acceptance": [
+        "Brug gemte koordinater/registreret sted og angiv kortgrundlag.",
+        "Uden koordinater ingen opdigtet position. GPX-spor behandles som særskilt brugerdata."
+      ],
+      "sources": [
+        "rules",
+        "issue-130",
+        "issue-133",
+        "issue-159"
+      ],
+      "checks": {
+        "automatic": [
+          "registered harbour candidates, radius and GPS accuracy",
+          "GPX segment distance, time coverage and coordinate validation",
+          "default GPS dot, stable map"
+        ],
+        "manual": [
+          "Gennemgå kortgrundlag. #130 om kystlinje forbliver åben."
+        ]
+      }
+    },
+    {
+      "id": "LOG-003",
+      "category": "Logbog, sted og vedligeholdelse",
+      "origin": "product-decision",
+      "review": "pending",
+      "title": "Vedligeholdelse og servicehistorik bevares",
+      "scope": "Sæsonplan, reservedel, servicerapporter",
+      "priority": "skal",
+      "rationale": "Forbundne planer bør være sporbare og uden dubletter.",
+      "acceptance": [
+        "Bevar dato, historik, noter og billeder ved import, sæsonvalg og afkrydsning.",
+        "Sammenknyt relaterede serviceopgaver og undgå opdigtet første service.",
+        "Valider serviceintervaller og private registerdata."
+      ],
+      "sources": [
+        "issue-170",
+        "architecture"
+      ],
+      "checks": {
+        "automatic": [
+          "seasonal checklist exact round-trip",
+          "explicit evidence links, same-date and same-meter service reconciliation",
+          "seasonal maintenance import, phase filter"
+        ],
+        "manual": [
+          "Gennemgå konkrete katalogrelationer i privat installation kun efter aftale."
+        ]
+      }
+    }
+  ]
+}

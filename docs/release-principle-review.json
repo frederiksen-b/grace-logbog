@@ -1,0 +1,628 @@
+{
+  "schema": 1,
+  "catalogRevision": 1,
+  "version": "3.9.102",
+  "scope": "#146 principkatalog, statisk status i Om appen og udgivelseskontrol. Ingen ændring af logbog, beregninger, vejr eller sikkerhedslogik.",
+  "baseline": {
+    "version": "3.9.101",
+    "date": "2027-01-01",
+    "commit": "a68e91cc013f7a995ce16042509b5f3de49fa35e",
+    "runUrl": "https://github.com/frederiksen-b/grace-logbog/actions/runs/53163394737"
+  },
+  "entries": [
+    {
+      "id": "REL-001",
+      "applicability": "relevant",
+      "reason": "#146 er godkendt, kun principkatalog og kontrol indgår i kandidaten.",
+      "baseline": {
+        "status": "not-tested",
+        "markers": [],
+        "limitation": "Automatiske tests beviser ikke, at alle brugerbeskeder er registreret."
+      },
+      "manualReview": {
+        "state": "pending",
+        "note": "Manuel vurdering afventer. En automatisk test er ikke en attestering af dette punkt."
+      }
+    },
+    {
+      "id": "REL-002",
+      "applicability": "relevant",
+      "reason": "Ny releasekandidat med særskilt produktionsgodkendelse og efterkontrol.",
+      "baseline": {
+        "status": "not-tested",
+        "markers": [],
+        "limitation": "Forløbet kræver verificering af faktiske GitHub-handlinger. CI alene kan ikke attestere godkendelse."
+      },
+      "manualReview": {
+        "state": "pending",
+        "note": "Manuel vurdering afventer. En automatisk test er ikke en attestering af dette punkt."
+      }
+    },
+    {
+      "id": "REL-003",
+      "applicability": "relevant",
+      "reason": "Denne etape udvider den eksisterende test og rapportering.",
+      "baseline": {
+        "status": "partial",
+        "markers": [
+          "source counts for",
+          "verified Git history:",
+          "real Chromium: fresh app, desktop/mobile banner"
+        ],
+        "limitation": "Kilde- og browsertests er dokumenteret. Godkendelse, konfiguration og fysiske enheder er separate kontroller."
+      },
+      "manualReview": {
+        "state": "pending",
+        "note": "Manuel vurdering afventer. En automatisk test er ikke en attestering af dette punkt."
+      }
+    },
+    {
+      "id": "REL-004",
+      "applicability": "relevant",
+      "reason": "Ny kvalitetsstatus ligger ved de eksisterende optællinger.",
+      "baseline": {
+        "status": "verified",
+        "markers": [
+          "distinct GitHub issue and pull request snapshot counts:",
+          "distinct GitHub issue and pull request counts visible in Danish and English"
+        ],
+        "limitation": "Afgrænset til snapshotoptælling og dansk/engelsk visning."
+      },
+      "manualReview": {
+        "state": "not-required",
+        "note": "Ingen selvstændig manuel kontrol er angivet for dette afgrænsede princip."
+      }
+    },
+    {
+      "id": "REL-005",
+      "applicability": "relevant",
+      "reason": "Etapens kerneleverance.",
+      "baseline": {
+        "status": "not-tested",
+        "markers": [],
+        "limitation": "Nye kontroller foreslås i denne etape. Ingen forudgående godkendelse eller test af 3.9.102."
+      },
+      "manualReview": {
+        "state": "pending",
+        "note": "Manuel vurdering afventer. En automatisk test er ikke en attestering af dette punkt."
+      }
+    },
+    {
+      "id": "UX-001",
+      "applicability": "relevant",
+      "reason": "Ny status er sekundær, foldet sammen i Om appen.",
+      "baseline": {
+        "status": "partial",
+        "markers": [
+          "main-content activity automatically collapses sidebar",
+          "48 all-clear weather disclosure layouts"
+        ],
+        "limitation": "Navigation og grønne vejrsektioner er testet. Ikke alle sekundære handlingsmenuer."
+      },
+      "manualReview": {
+        "state": "pending",
+        "note": "Manuel vurdering afventer. En automatisk test er ikke en attestering af dette punkt."
+      }
+    },
+    {
+      "id": "UX-002",
+      "applicability": "relevant",
+      "reason": "Ny foldbar status med tekst og link.",
+      "baseline": {
+        "status": "partial",
+        "markers": [
+          "30 compact marine-check layouts",
+          "contextual source and alarm dialogs"
+        ],
+        "limitation": "Udvalgte komponenter er testet, ikke alle ikoner og hjælpemidler."
+      },
+      "manualReview": {
+        "state": "pending",
+        "note": "Manuel vurdering afventer. En automatisk test er ikke en attestering af dette punkt."
+      }
+    },
+    {
+      "id": "UX-003",
+      "applicability": "relevant",
+      "reason": "Afprøv nyt foldbart afsnit med eksisterende komponent.",
+      "baseline": {
+        "status": "not-tested",
+        "markers": [],
+        "limitation": "Ikke verificeret som generel regel på alle komponenter."
+      },
+      "manualReview": {
+        "state": "pending",
+        "note": "Manuel vurdering afventer. En automatisk test er ikke en attestering af dette punkt."
+      }
+    },
+    {
+      "id": "UX-004",
+      "applicability": "not-relevant",
+      "reason": "Ingen ændring i denne funktion i 3.9.102. Hele regressionstesten køres fortsat.",
+      "baseline": {
+        "status": "partial",
+        "markers": [
+          "analysis links select voyage year, month and signed mean or signed maximum",
+          "Stage 7: five independently selected sections"
+        ],
+        "limitation": "Årsanalyse og Om appen er testet, ikke alle genveje."
+      },
+      "manualReview": {
+        "state": "not-relevant",
+        "note": "Ingen særskilt manuel kontrol for denne ændring. Regressionstesten gælder fortsat."
+      }
+    },
+    {
+      "id": "UX-005",
+      "applicability": "not-relevant",
+      "reason": "Ingen ændring i denne funktion i 3.9.102. Hele regressionstesten køres fortsat.",
+      "baseline": {
+        "status": "verified",
+        "markers": [
+          "order-independent search, Danish characters, date and text, exact registry suggestions"
+        ],
+        "limitation": "Afgrænset til de testede søge- og identitetseksempler."
+      },
+      "manualReview": {
+        "state": "not-relevant",
+        "note": "Ingen særskilt manuel kontrol for denne ændring. Regressionstesten gælder fortsat."
+      }
+    },
+    {
+      "id": "UX-006",
+      "applicability": "not-relevant",
+      "reason": "Ingen ændring i denne funktion i 3.9.102. Hele regressionstesten køres fortsat.",
+      "baseline": {
+        "status": "partial",
+        "markers": [
+          "48 shared table/card records, long-place search"
+        ],
+        "limitation": "Søgeresultater er testet. Tomme resultater og oplæsning på alle lister er ikke verificeret."
+      },
+      "manualReview": {
+        "state": "not-relevant",
+        "note": "Ingen særskilt manuel kontrol for denne ændring. Regressionstesten gælder fortsat."
+      }
+    },
+    {
+      "id": "UX-007",
+      "applicability": "not-relevant",
+      "reason": "Ingen ændring i denne funktion i 3.9.102. Hele regressionstesten køres fortsat.",
+      "baseline": {
+        "status": "partial",
+        "markers": [
+          "common settings save, pending edit warning",
+          "Stage B: save bar only for drafts"
+        ],
+        "limitation": "Indstillinger og kladder er testet. Ikke en fuld formulargennemgang."
+      },
+      "manualReview": {
+        "state": "not-relevant",
+        "note": "Ingen særskilt manuel kontrol for denne ændring. Regressionstesten gælder fortsat."
+      }
+    },
+    {
+      "id": "UX-008",
+      "applicability": "not-relevant",
+      "reason": "Ingen ændring i denne funktion i 3.9.102. Hele regressionstesten køres fortsat.",
+      "baseline": {
+        "status": "verified",
+        "markers": [
+          "GPS, typed and recent place choices restore focus without focusing date picker or changing departure time"
+        ],
+        "limitation": "Afgrænset til GPS-, tekst- og historikvalg."
+      },
+      "manualReview": {
+        "state": "not-relevant",
+        "note": "Ingen særskilt manuel kontrol for denne ændring. Regressionstesten gælder fortsat."
+      }
+    },
+    {
+      "id": "VIS-001",
+      "applicability": "relevant",
+      "reason": "Nyt statusafsnit testes på telefon, tablet, desktop og displaytemaer.",
+      "baseline": {
+        "status": "partial",
+        "markers": [
+          "shared dialog structure, responsive date/time controls, touch targets",
+          "Stage 7: five independently selected sections"
+        ],
+        "limitation": "Simulerede skærme er testet. 200–400 % zoom og alle fysiske enheder er ikke attesteret."
+      },
+      "manualReview": {
+        "state": "pending",
+        "note": "Manuel vurdering afventer. En automatisk test er ikke en attestering af dette punkt."
+      }
+    },
+    {
+      "id": "VIS-002",
+      "applicability": "relevant",
+      "reason": "Nyt summary og link skal have passende betjeningsmål.",
+      "baseline": {
+        "status": "partial",
+        "markers": [
+          "shared dialog structure, responsive date/time controls, touch targets",
+          "actual keyboard and touch, modal focus"
+        ],
+        "limitation": "Browsertests demonstrerer udvalgte touchmål og fokus. 44 CSS px er intern standard, ikke Apple-pt eller WCAG AA-niveau."
+      },
+      "manualReview": {
+        "state": "pending",
+        "note": "Manuel vurdering afventer. En automatisk test er ikke en attestering af dette punkt."
+      }
+    },
+    {
+      "id": "VIS-003",
+      "applicability": "relevant",
+      "reason": "Ny status bruger ord og antal frem for kun farve.",
+      "baseline": {
+        "status": "partial",
+        "markers": [
+          "departure warning distinguishes actual below-limit reading and unavailable mean wind",
+          "shared wind series signatures for DMI, forecast, own and endpoints"
+        ],
+        "limitation": "Vejradvarsler og vindserier er testet. Ikke fuld konformitet for hele appen."
+      },
+      "manualReview": {
+        "state": "pending",
+        "note": "Manuel vurdering afventer. En automatisk test er ikke en attestering af dette punkt."
+      }
+    },
+    {
+      "id": "VIS-004",
+      "applicability": "not-relevant",
+      "reason": "Ingen ændring i denne funktion i 3.9.102. Hele regressionstesten køres fortsat.",
+      "baseline": {
+        "status": "partial",
+        "markers": [
+          "contextual source and alarm dialogs",
+          "actual keyboard and touch, modal focus"
+        ],
+        "limitation": "Chromium tastatur- og fokustest er bestået. Ingen fuld skærmlæsertest."
+      },
+      "manualReview": {
+        "state": "not-relevant",
+        "note": "Ingen særskilt manuel kontrol for denne ændring. Regressionstesten gælder fortsat."
+      }
+    },
+    {
+      "id": "VIS-005",
+      "applicability": "relevant",
+      "reason": "Ny status er statisk og skal være forståelig ved almindelig læsning. Dynamisk oplæsning er uden for ændringen.",
+      "baseline": {
+        "status": "not-tested",
+        "markers": [],
+        "limitation": "Der er ikke udført en samlet audit af live regions og skærmlæseradfærd."
+      },
+      "manualReview": {
+        "state": "pending",
+        "note": "Manuel vurdering afventer. En automatisk test er ikke en attestering af dette punkt."
+      }
+    },
+    {
+      "id": "VIS-006",
+      "applicability": "relevant",
+      "reason": "Forslag til udvidet manual kontrol af det nye Om appen-afsnit.",
+      "baseline": {
+        "status": "not-tested",
+        "markers": [],
+        "limitation": "Denne ekstra fremgangsmåde afventer produktejerens godkendelse og manuel test."
+      },
+      "manualReview": {
+        "state": "pending",
+        "note": "Manuel vurdering afventer. En automatisk test er ikke en attestering af dette punkt."
+      }
+    },
+    {
+      "id": "TXT-001",
+      "applicability": "relevant",
+      "reason": "Ny status er kort og adskiller underliggende detaljer.",
+      "baseline": {
+        "status": "not-tested",
+        "markers": [],
+        "limitation": "Ingen påstand om at hele appen er gennemgået for sprog og semikolon."
+      },
+      "manualReview": {
+        "state": "pending",
+        "note": "Manuel vurdering afventer. En automatisk test er ikke en attestering af dette punkt."
+      }
+    },
+    {
+      "id": "TXT-002",
+      "applicability": "relevant",
+      "reason": "Nye danske og engelske statuslabels.",
+      "baseline": {
+        "status": "partial",
+        "markers": [
+          "language switching, unchanged import mode",
+          "Stage 7: five independently selected sections"
+        ],
+        "limitation": "Sprogskift og eksisterende sider er testet. Nye etiketter kræver kandidatens test."
+      },
+      "manualReview": {
+        "state": "pending",
+        "note": "Manuel vurdering afventer. En automatisk test er ikke en attestering af dette punkt."
+      }
+    },
+    {
+      "id": "DATA-001",
+      "applicability": "not-relevant",
+      "reason": "Ingen ændring i denne funktion i 3.9.102. Hele regressionstesten køres fortsat.",
+      "baseline": {
+        "status": "verified",
+        "markers": [
+          "own observations and sea state separated from view-only retrieved weather and source retrieval controls"
+        ],
+        "limitation": "Afgrænset til sejladsens observationer og hentet vejr."
+      },
+      "manualReview": {
+        "state": "not-relevant",
+        "note": "Ingen særskilt manuel kontrol for denne ændring. Regressionstesten gælder fortsat."
+      }
+    },
+    {
+      "id": "DATA-002",
+      "applicability": "relevant",
+      "reason": "Kataloget må kun indeholde offentlige kravhenvisninger, ikke rå samtaler.",
+      "baseline": {
+        "status": "partial",
+        "markers": [
+          "offline resource budget:",
+          "app sharing uses only the public link"
+        ],
+        "limitation": "Fil- og delingstest er dokumenteret. Manuel review af diff og ekstern adgangskontrol er særskilt."
+      },
+      "manualReview": {
+        "state": "pending",
+        "note": "Manuel vurdering afventer. En automatisk test er ikke en attestering af dette punkt."
+      }
+    },
+    {
+      "id": "DATA-003",
+      "applicability": "not-relevant",
+      "reason": "Ingen ændring i denne funktion i 3.9.102. Hele regressionstesten køres fortsat.",
+      "baseline": {
+        "status": "partial",
+        "markers": [
+          "primary migration, compare-and-set, failed transaction",
+          "recovery archive keeps committed, previous and stale-safe snapshots",
+          "local draft recovery across an actual offline reload"
+        ],
+        "limitation": "Syntetiske lagrings- og genindlæsningstests er bestået. Ikke garantier om faktisk privat log."
+      },
+      "manualReview": {
+        "state": "not-relevant",
+        "note": "Ingen særskilt manuel kontrol for denne ændring. Regressionstesten gælder fortsat."
+      }
+    },
+    {
+      "id": "DATA-004",
+      "applicability": "not-relevant",
+      "reason": "Ingen ændring i denne funktion i 3.9.102. Hele regressionstesten køres fortsat.",
+      "baseline": {
+        "status": "partial",
+        "markers": [
+          "partial-sync checkpoint",
+          "real Chromium: readable conflicts at 320px",
+          "exact place identity deduplication"
+        ],
+        "limitation": "Syntetisk synkronisering verificeret. Ingen test af brugerens private Firebase-opsætning."
+      },
+      "manualReview": {
+        "state": "not-relevant",
+        "note": "Ingen særskilt manuel kontrol for denne ændring. Regressionstesten gælder fortsat."
+      }
+    },
+    {
+      "id": "DATA-005",
+      "applicability": "relevant",
+      "reason": "Ændret appversion og service worker-cache.",
+      "baseline": {
+        "status": "partial",
+        "markers": [
+          "explicit update guard, late edits during worker activation",
+          "real Chromium: fresh app, desktop/mobile banner",
+          "16 offline reloads, 192 offline page states"
+        ],
+        "limitation": "Reelle Chromium-offlinegenindlæsninger er bestået, ikke fysiske enheder."
+      },
+      "manualReview": {
+        "state": "pending",
+        "note": "Manuel vurdering afventer. En automatisk test er ikke en attestering af dette punkt."
+      }
+    },
+    {
+      "id": "DATA-006",
+      "applicability": "not-relevant",
+      "reason": "Ingen ændring i denne funktion i 3.9.102. Hele regressionstesten køres fortsat.",
+      "baseline": {
+        "status": "verified",
+        "markers": [
+          "actual positive refuellings, unknown vs zero, standalone fills",
+          "pure voyage statistics: actual GraceLog observations"
+        ],
+        "limitation": "Afgrænset til syntetiske diesel- og sejladsstatistiktests."
+      },
+      "manualReview": {
+        "state": "not-relevant",
+        "note": "Ingen særskilt manuel kontrol for denne ændring. Regressionstesten gælder fortsat."
+      }
+    },
+    {
+      "id": "WEA-001",
+      "applicability": "not-relevant",
+      "reason": "Ingen ændring i denne funktion i 3.9.102. Hele regressionstesten køres fortsat.",
+      "baseline": {
+        "status": "partial",
+        "markers": [
+          "48 all-clear weather disclosure layouts",
+          "unified departure/underway alarms",
+          "departure warning distinguishes actual below-limit reading and unavailable mean wind"
+        ],
+        "limitation": "Syntetiske alarmer bestået. Ægte alarmlevering og fysisk beredskab er ikke testet."
+      },
+      "manualReview": {
+        "state": "not-relevant",
+        "note": "Ingen særskilt manuel kontrol for denne ændring. Regressionstesten gælder fortsat."
+      }
+    },
+    {
+      "id": "WEA-002",
+      "applicability": "not-relevant",
+      "reason": "Ingen ændring i denne funktion i 3.9.102. Hele regressionstesten køres fortsat.",
+      "baseline": {
+        "status": "verified",
+        "markers": [
+          "personal wind-limit comparison above, below, equal, limited coverage, missing data",
+          "48 personal wind-limit layouts"
+        ],
+        "limitation": "Afgrænset til testede personlige grænser og visningskombinationer."
+      },
+      "manualReview": {
+        "state": "not-relevant",
+        "note": "Ingen særskilt manuel kontrol for denne ændring. Regressionstesten gælder fortsat."
+      }
+    },
+    {
+      "id": "WEA-003",
+      "applicability": "not-relevant",
+      "reason": "Ingen ændring i denne funktion i 3.9.102. Hele regressionstesten køres fortsat.",
+      "baseline": {
+        "status": "partial",
+        "markers": [
+          "fill-only historical endpoint and hourly gap requests preserve saved observations",
+          "real active-voyage refresh recovers and stores every missing ten-minute observation",
+          "wind analysis cards and hourly error detail identify measurement source"
+        ],
+        "limitation": "Syntetiske data og fejlscenarier bestået. Faktiske tredjepartstjenester kan ændres."
+      },
+      "manualReview": {
+        "state": "not-relevant",
+        "note": "Ingen særskilt manuel kontrol for denne ændring. Regressionstesten gælder fortsat."
+      }
+    },
+    {
+      "id": "WEA-004",
+      "applicability": "not-relevant",
+      "reason": "Ingen ændring i denne funktion i 3.9.102. Hele regressionstesten køres fortsat.",
+      "baseline": {
+        "status": "partial",
+        "markers": [
+          "30 compact marine-check layouts"
+        ],
+        "limitation": "Manuel visning er afprøvet. Automatisk kilde er åben og uafklaret."
+      },
+      "manualReview": {
+        "state": "not-relevant",
+        "note": "Ingen særskilt manuel kontrol for denne ændring. Regressionstesten gælder fortsat."
+      }
+    },
+    {
+      "id": "GRA-001",
+      "applicability": "not-relevant",
+      "reason": "Ingen ændring i denne funktion i 3.9.102. Hele regressionstesten køres fortsat.",
+      "baseline": {
+        "status": "partial",
+        "markers": [
+          "shared wind series signatures for DMI, forecast, own and endpoints",
+          "conditional wind-source, own and comparison legends, vertical gust symbols",
+          "96 wind proposal checks"
+        ],
+        "limitation": "Vindgrafens signaturer er testet. Ikke en komplet audit af enhver vejrikonforekomst."
+      },
+      "manualReview": {
+        "state": "not-relevant",
+        "note": "Ingen særskilt manuel kontrol for denne ændring. Regressionstesten gælder fortsat."
+      }
+    },
+    {
+      "id": "GRA-002",
+      "applicability": "not-relevant",
+      "reason": "Ingen ændring i denne funktion i 3.9.102. Hele regressionstesten køres fortsat.",
+      "baseline": {
+        "status": "partial",
+        "markers": [
+          "annual monthly chart baselines aligned with unequal text",
+          "Stage C one source bar, equal cards in mean/gust order",
+          "actual keyboard and touch, modal focus"
+        ],
+        "limitation": "Udvalgte grafer og skalaer er testet. Fysisk orienteringsskift og tæt realdata ikke testet."
+      },
+      "manualReview": {
+        "state": "not-relevant",
+        "note": "Ingen særskilt manuel kontrol for denne ændring. Regressionstesten gælder fortsat."
+      }
+    },
+    {
+      "id": "GRA-003",
+      "applicability": "not-relevant",
+      "reason": "Ingen ændring i denne funktion i 3.9.102. Hele regressionstesten køres fortsat.",
+      "baseline": {
+        "status": "verified",
+        "markers": [
+          "only complete hours contribute to forecast statistics",
+          "individual voyage error modes use matching signed or absolute bars",
+          "all three annual error modes also update both voyage rankings"
+        ],
+        "limitation": "Afgrænset til testede beregninger og sammenhængende visning."
+      },
+      "manualReview": {
+        "state": "not-relevant",
+        "note": "Ingen særskilt manuel kontrol for denne ændring. Regressionstesten gælder fortsat."
+      }
+    },
+    {
+      "id": "LOG-001",
+      "applicability": "not-relevant",
+      "reason": "Ingen ændring i denne funktion i 3.9.102. Hele regressionstesten køres fortsat.",
+      "baseline": {
+        "status": "partial",
+        "markers": [
+          "locally derived voyage card titles:",
+          "48 shared table/card records"
+        ],
+        "limitation": "Titler og tabel/kort er testet. Ikke enhver kortopsætning eller faktisk data."
+      },
+      "manualReview": {
+        "state": "not-relevant",
+        "note": "Ingen særskilt manuel kontrol for denne ændring. Regressionstesten gælder fortsat."
+      }
+    },
+    {
+      "id": "LOG-002",
+      "applicability": "not-relevant",
+      "reason": "Ingen ændring i denne funktion i 3.9.102. Hele regressionstesten køres fortsat.",
+      "baseline": {
+        "status": "partial",
+        "markers": [
+          "registered harbour candidates, radius and GPS accuracy",
+          "GPX segment distance, time coverage and coordinate validation",
+          "default GPS dot, stable map"
+        ],
+        "limitation": "GPS- og GPX-funktioner testet. Kystlinje og geografisk præcision er ikke fuldt verificeret."
+      },
+      "manualReview": {
+        "state": "not-relevant",
+        "note": "Ingen særskilt manuel kontrol for denne ændring. Regressionstesten gælder fortsat."
+      }
+    },
+    {
+      "id": "LOG-003",
+      "applicability": "not-relevant",
+      "reason": "Ingen ændring i denne funktion i 3.9.102. Hele regressionstesten køres fortsat.",
+      "baseline": {
+        "status": "partial",
+        "markers": [
+          "seasonal checklist exact round-trip",
+          "explicit evidence links, same-date and same-meter service reconciliation",
+          "seasonal maintenance import, phase filter"
+        ],
+        "limitation": "Syntetisk import, relationer og historik bestået. Ikke hele brugerens private vedligeholdelsesplan."
+      },
+      "manualReview": {
+        "state": "not-relevant",
+        "note": "Ingen særskilt manuel kontrol for denne ændring. Regressionstesten gælder fortsat."
+      }
+    }
+  ]
+}

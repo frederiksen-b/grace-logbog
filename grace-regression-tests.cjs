@@ -81,6 +81,7 @@ if(!process.argv.includes('--clock')){
  execFileSync(process.execPath,[path.join(__dirname,'tools','development-count.cjs'),'--test'],{stdio:'inherit'});
  execFileSync(process.execPath,[path.join(__dirname,'tools','development-count.cjs'),process.env.GITHUB_ACTIONS==='true'?'--check':'--check-snapshot'],{stdio:'inherit'});
  execFileSync(process.execPath,[path.join(__dirname,'tools','issue-audit-count.cjs')],{stdio:'inherit'});
+ execFileSync(process.execPath,[path.join(__dirname,'tools','principle-review.cjs')],{stdio:'inherit'});
 
 }
 const root=__dirname,h=fs.readFileSync(path.join(root,'index.html'),'utf8'),read=name=>fs.readFileSync(path.join(root,name),'utf8'),core=read('grace-core.js'),app=read('grace-app.js');

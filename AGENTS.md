@@ -68,3 +68,10 @@ Kildegrundlag: [W3C – Modal Dialog Pattern](https://www.w3.org/WAI/ARIA/apg/pa
 - Brug det fælles vejrikonsæt på tværs af appen. Middelvind og vindstød har hver sit symbol, og symbolet beskriver vejrtype, ikke status. Placér kilder entydigt ved de værdier, de beskriver.
 
 - Brug én fælles grafisk signaturdefinition til en dataserie i plot, kurvevalg og signaturforklaring. Bevar farve, linjetype, retning og punktmarkør. Forklar åbne og fyldte punkter samt særskilte målinger og delvise timer ved grafen. Skjulte serier vises ikke i grafens signaturforklaring.
+
+## Principkatalog og dokumenteret releasekontrol (#146)
+
+- Kataloget i `docs/principkatalog.md` er genereret fra `docs/principles.json`. Før produktejeren udtrykkeligt har godkendt katalogrevisionen og relevante principper, er nye/ændrede katalogprincipper forslag. De eksisterende regler i dette dokument gælder uændret. Produktionstilladelse er ikke i sig selv kataloggodkendelse.
+- Før enhver release: gennemgå de relevante principper og begrund hvorfor øvrige principper ikke er direkte berørt i `docs/release-principle-review.json`. Brug de registrerede acceptkriterier som reviewgrundlag for godkendte principper. Opdater version og verificeret baseline, generér katalog/Om appen med `node tools/principle-review.cjs --prepare`, og kør hele testpakken. Bevar syntetiske testdata.
+- Registrér konkrete testresultater, manuelle kontroller med evidens og mangler/afvigelser med afhjælpningsplan. Godkendte relevante principper skal have dokumenteret kontrol eller en udtrykkelig, dokumenteret godkendt undtagelse. Den fulde regressionstest skal altid bestå. Den aktuelle GitHub-rapport viser testmarkører og manuelle punkter, ikke en efterlevelsesprocent.
+- Nye eller ændrede principper forelægges produktejeren med stabile ID'er. Behold tidligere ID'er ved ændring, og markér afviste eller udgåede principper med beslutningsreference. Ingen personlige samtaledata eller private logbogsregistreringer må indgå i det offentlige katalog.
