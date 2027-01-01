@@ -1127,6 +1127,18 @@ const GraceLog = (() => {
     if(sort==='top-speed')return topBoatSpeed(e);
     return ['distance','underway','engineHours','fuelUsed'].includes(sort)?e[sort]:null;
   }
+  // Full-record free-text search: every word may occur in a different field
+  // or in another order. Keep identity matching and date parsing separate.
+  const searchKey=value=>String(value??'').trim().toLocaleLowerCase('da-DK').replace(/æ/g,'ae').replace(/ø/g,'oe').replace(/å/g,'aa').normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+  function matchesSearch(text,query,normalize=searchKey){
+    const haystack=normalize(text),words=normalize(query).split(/\s+/).filter(Boolean);
+    return words.every(word=>haystack.includes(word));
+  }
+  function matchesDatedSearch(text,query,start,end){
+    const q=String(query??'').trim();
+    if(logDateSearch(start,end,q))return true;
+    return q.split(/\s+/).filter(Boolean).every(word=>logDateSearch(start,end,word)||matchesSearch(text,word));
+  }
   function logDateSearch(start,end,query){
     const q=String(query??'').trim().toLocaleLowerCase('da-DK');
     if(!q||!start)return false;
@@ -1146,7 +1158,7 @@ const GraceLog = (() => {
     });
   }
   function filterTrips(entries,{year='',search='',sort='desc'}={}){
-    const q=search.trim().toLocaleLowerCase('da-DK');return entries.filter(e=>(!year||e.depart.slice(0,4)===String(year))&&(!q||logDateSearch(e.depart,e.arrive,q)||[e.from,e.via,e.to,...(e.routePoints??[]).map(p=>p.name),e.crew,e.notes,e.maintenance,e.weather,e.sea].join(' ').toLocaleLowerCase('da-DK').includes(q))).sort((a,b)=>{
+    return entries.filter(e=>(!year||e.depart.slice(0,4)===String(year))&&matchesDatedSearch([e.from,e.via,e.to,e.arrivalHarbour,...(e.routePoints??[]).map(p=>p.name),e.crew,e.notes,e.maintenance,e.weather,e.sea].join(' '),search,e.depart,e.arrive)).sort((a,b)=>{
       const n=a.depart.localeCompare(b.depart)||a.id.localeCompare(b.id);if(sort==='asc'||sort==='desc')return sort==='asc'?n:-n;
       const av=tripSortValue(a,sort),bv=tripSortValue(b,sort),hasA=Number.isFinite(av),hasB=Number.isFinite(bv);
       const least=forecastSortSpec(sort)?.ascending===true;
@@ -1220,5 +1232,5 @@ const GraceLog = (() => {
    for(let d=day-1;d<=day+1;d++){const today=times(d),tomorrow=times(d+1);if(today&&tomorrow){const start=today.set+offset*60000;if(start<tomorrow.rise)windows.push({day:new Date(d*dayMs).toISOString().slice(0,10),sunset:today.set,start,end:tomorrow.rise});}}
    return windows.find(w=>at>=w.start&&at<w.end)??windows.find(w=>w.start>at)??null;
   }
-  return {historicalWeatherReferences,autoNightDefault,validAutoNight,solarNightWindow,weatherAlarmAssessment,acknowledgeDepartureWeather,advanceWeatherAlarms,underwayDmiGaps,mergeUnderwayDmiSeries,fields,textFields,numFields,clean,topBoatSpeed,manualRows,projectManualRows,cleanManualRows,measurementRecords,withoutMeasurement,cleanRoutePoints,cleanDepartureChecks,departureCheckKeys,cleanRefuels,refuelLedger,cleanDepartureForecast,kpiCatalog,validKpiPreferences,kpiLabel,dmiWindLabels,windLabels,windMasterdata,fixedWindKpiKeys,windAlertDefaults,pressureAlertLimit,pressureForecastStatus,pressureMeasuredStatus,validWindAlertLimit,windAlertStatus,visibilityAlertDefault,validVisibilityAlertLimit,forecastHasFog,visibilityAlertStatus,thunderAlertStatus,cleanUnderwayDmiWind,addUnderwayDmiWind,cleanUnderwayDmiGust,addUnderwayDmiGust,forecastComparison,comparableForecast,forecastAccuracy,windGraphInterpretation,periodWindObservations,periodForecastMetric,sameSingleHourlyMean,forecastRankingRows,forecastSortMetric,forecastSortSpec,archiveRunAt,archiveForecastCutoff,archiveForecastCycle,cleanWindHistory,windHistoryBounds,fullTripHourBounds,isFullTripHour,tripHistoryPoints,windHistoryMax,tripMeanWind,ownWindMs,observationMs,ownWindObservations,maximumObservation,cleanWindObservation,plottedObservations,danishUtc,danishUtcChoices,danishLocalTime,fullEndBalance,tripFuelBalance,fuelCalibration,tripQuality,decode,backup,merge,aggregate,filterTrips,logDateSearch,tripSortValue,csv,localDateValid,elapsedHours,cleanRoster,cleanStandaloneNotes,cleanHarbourPosition,nameKey,calculatedFuel,tankBalance,windClass,latestMeterTrip,latestFuelTrip,latestSavedTrip,chronological,previousTrip,fuelCarry,inferCarry,recalculate};
+  return {historicalWeatherReferences,autoNightDefault,validAutoNight,solarNightWindow,weatherAlarmAssessment,acknowledgeDepartureWeather,advanceWeatherAlarms,underwayDmiGaps,mergeUnderwayDmiSeries,fields,textFields,numFields,clean,topBoatSpeed,manualRows,projectManualRows,cleanManualRows,measurementRecords,withoutMeasurement,cleanRoutePoints,cleanDepartureChecks,departureCheckKeys,cleanRefuels,refuelLedger,cleanDepartureForecast,kpiCatalog,validKpiPreferences,kpiLabel,dmiWindLabels,windLabels,windMasterdata,fixedWindKpiKeys,windAlertDefaults,pressureAlertLimit,pressureForecastStatus,pressureMeasuredStatus,validWindAlertLimit,windAlertStatus,visibilityAlertDefault,validVisibilityAlertLimit,forecastHasFog,visibilityAlertStatus,thunderAlertStatus,cleanUnderwayDmiWind,addUnderwayDmiWind,cleanUnderwayDmiGust,addUnderwayDmiGust,forecastComparison,comparableForecast,forecastAccuracy,windGraphInterpretation,periodWindObservations,periodForecastMetric,sameSingleHourlyMean,forecastRankingRows,forecastSortMetric,forecastSortSpec,archiveRunAt,archiveForecastCutoff,archiveForecastCycle,cleanWindHistory,windHistoryBounds,fullTripHourBounds,isFullTripHour,tripHistoryPoints,windHistoryMax,tripMeanWind,ownWindMs,observationMs,ownWindObservations,maximumObservation,cleanWindObservation,plottedObservations,danishUtc,danishUtcChoices,danishLocalTime,fullEndBalance,tripFuelBalance,fuelCalibration,tripQuality,decode,backup,merge,aggregate,filterTrips,logDateSearch,matchesSearch,matchesDatedSearch,tripSortValue,csv,localDateValid,elapsedHours,cleanRoster,cleanStandaloneNotes,cleanHarbourPosition,nameKey,calculatedFuel,tankBalance,windClass,latestMeterTrip,latestFuelTrip,latestSavedTrip,chronological,previousTrip,fuelCarry,inferCarry,recalculate};
 })();

@@ -430,7 +430,7 @@ $('kpi-settings-reset').addEventListener('click',()=>{fillKpiSettings({});update
 $('kpi-colors-reset').addEventListener('click',()=>{for(const picker of $('kpi-settings-rows').querySelectorAll('[data-kpi-color-key]'))picker.value=GraceLog.kpiCatalog[picker.dataset.kpiColorKey].color;updateSettingsDraftStatus();});
 function configuredFuelCalibration(list,cutoff=null){const cal=GraceLog.fuelCalibration(list,cutoff);return cal.periods?cal:{...cal,rate:getLogSettings().rate};}
 function configuredHomePort(v=getLogSettings()){
- return (v.homeId&&GracePorts.records.find(p=>String(p.id)===v.homeId))||GracePorts.resolve(v.home)||null;
+ const canonical=v.homeId?GracePorts.canonicalRecord(v.homeId):null;return (canonical&&!canonical.deleted?canonical:null)||GracePorts.resolve(v.home)||null;
 }
 function selectedPositionFormat(){return document.querySelector('input[name="settings-position-format"]:checked')?.value??'dmm';}
 function updatePositionExample(){
@@ -1285,13 +1285,46 @@ function logMapCell(e){
  caption.append(bilingualElement('span','','Registrerede steder · ikke GPS-spor','Recorded places · not GPS track'),el('span','','Natural Earth'));
  figure.append(img,caption);cell.append(figure);return cell;
 }
+// A derived title, never saved as trip data. Named places are the recorded names.
+function logCardDescription(e,start,end,via,destination=''){
+ const h=Number(e.depart?.match(/T(\d{2}):/)?.[1]),timed=Number.isInteger(h)&&h>=0&&h<24;
+ const periods=h<5?['Nattur','Night trip']:h<10?['Morgentur','Morning trip']:h<12?['Formiddagstur','Late morning trip']:h<17?['Eftermiddagstur','Afternoon trip']:h<22?['Aftentur','Evening trip']:['Nattur','Night trip'];
+ const [da,en]=timed?periods:['Sejltur','Voyage'];
+ const same=!!start&&!!end&&GraceLog.nameKey(start)===GraceLog.nameKey(end);
+ const seen=new Set(),stops=via.filter(name=>{const key=GraceLog.nameKey(name);if(!key||seen.has(key)||key===GraceLog.nameKey(start)||key===GraceLog.nameKey(end))return false;seen.add(key);return true;});
+ if(!e.arrive){
+  return {da:(e.quickActive?'I gang':'Sejlads')+(end&&!same?' · mod '+end:start?' · fra '+start:''),en:(e.quickActive?'Underway':'Voyage')+(end&&!same?' · toward '+end:start?' · from '+start:''),routeDa:[start,end].filter(Boolean).join(' → '),routeEn:[start,end].filter(Boolean).join(' → '),remaining:stops};
+ }
+ const declared=destination&&GraceLog.nameKey(destination)!==GraceLog.nameKey(start)&&GraceLog.nameKey(destination)!==GraceLog.nameKey(end)&&!stops.some(name=>GraceLog.nameKey(name)===GraceLog.nameKey(destination))?destination:'';
+ if(same&&!stops.length&&declared)return {da:da+' · destination '+declared,en:en+' · destination '+declared,routeDa:'Rundtur fra '+start,routeEn:'Round trip from '+start,remaining:[]};
+ if(same&&stops.length){
+  const first=stops[0];return {da:da+' via '+first,en:en+' via '+first,routeDa:'Rundtur fra '+start,routeEn:'Round trip from '+start,remaining:stops.slice(1)};
+ }
+ if(end&&!same){return {da:da+' til '+end,en:en+' to '+end,routeDa:start?'Fra '+start:'',routeEn:start?'From '+start:'',remaining:stops};}
+ return {da:da+(start?' fra '+start:''),en:en+(start?' from '+start:''),routeDa:same?'Rundtur':'',routeEn:same?'Round trip':'',remaining:stops};
+}
 function logCompactRoute(e){
  const host=el('div','log-card-only log-compact-route'),points=e.routePoints??[];
  const start=routeDisplayName(e.from),end=routeDisplayName(e.arrive?(e.arrivalHarbour||e.to):e.to);
  const via=[...(e.via&&!points.some(p=>GraceLog.nameKey(p.name)===GraceLog.nameKey(e.via))?[e.via]:[]),...points.map(p=>p.name)].map(routeDisplayName).filter(Boolean);
- const title=el('div','log-route-title',[start,end].filter(Boolean).join(' → '));title.dataset.userText='';host.append(title);
- if(via.length){const line=el('div','log-route-via','Via '+via.join(' · '));line.dataset.userText='';host.append(line);}
+ const destination=routeDisplayName(e.to),description=logCardDescription(e,start,end,via,destination);
+ host.append(bilingualElement('div','log-route-title',description.da,description.en));
+ if(description.routeDa)host.append(bilingualElement('div','log-route-via',description.routeDa,description.routeEn));
+ if(e.arrive&&destination&&![start,end,...via].some(name=>GraceLog.nameKey(name)===GraceLog.nameKey(destination))&&!description.da.endsWith(' · destination '+destination))host.append(bilingualElement('div','log-route-via','Destination: '+destination,'Destination: '+destination));
+ if(description.remaining.length){const line=el('div','log-route-via');line.append(bilingualElement('span','','Via ','Via '),el('span','',description.remaining.join(' · ')));line.lastElementChild.dataset.userText='';host.append(line);}
  return host;
+}
+function compactLogWindCell(e){
+ const value=GraceLog.tripSortValue(e,'dmi-peak'),cell=stage3LogCell(el('td','num log-card-only'),'wind-peak','Maks. middelvind','Max. mean wind');
+ cell.append(el('strong','log-card-wind-value',Number.isFinite(value)?unit1(value,'m/s'):'–'),bilingualElement('span','log-card-wind-source','DMI · 10 min','DMI · 10 min'));
+ if(!Number.isFinite(value))cell.append(bilingualElement('span','log-card-wind-missing','Ingen måling','No observation'));
+ const history=e.windHistory,covered=history?GraceLog.tripHistoryPoints(history).filter(p=>Number.isFinite(p.peak)).length:0,total=history?GraceLog.fullTripHourBounds(history.depart,history.arrive)?.count??0:0;
+ if(Number.isFinite(value)&&total&&covered<total)cell.append(bilingualElement('span','log-card-wind-source',covered+'/'+total+' timer',covered+'/'+total+' hours'));
+ return cell;
+}
+function compactLogActions(e){
+ const menu=secondaryActions(buildButton('Detaljer','view',e.id,'button ghost compact'),buildButton('Vejranalyse','analysis',e.id,'button ghost compact'),buildButton('Redigér','edit',e.id,'button ghost compact'));
+ menu.classList.add('log-card-menu','log-card-only');return menu;
 }
 function compactLogDate(e){
  const box=el('div','log-card-only log-compact-date');
@@ -1325,7 +1358,7 @@ function renderLog(){
  }
  const year=$('year-filter').value,search=$('search').value,list=GraceLog.filterTrips(entries,{year,search,sort});
  firstLogTripId=list[0]?.id??null;
- const q=GraceLog.nameKey(search.trim()),fills=refuels.filter(r=>(!year||r.at.slice(0,4)===year)&&(!q||GraceLog.logDateSearch(r.at,r.at,q)||GraceLog.nameKey(['optankning','diesel',r.place,r.at].join(' ')).includes(q)));
+ const q=GraceLog.nameKey(search.trim()),fills=refuels.filter(r=>(!year||r.at.slice(0,4)===year)&&GraceLog.matchesDatedSearch(['optankning','diesel',r.place,r.at].join(' '),q,r.at,r.at));
  const mixed=[...list.map(e=>({at:e.depart,trip:e})),...fills.map(r=>({at:r.at,refuel:r}))];
  if(dateSort)mixed.sort((a,b)=>(sort==='asc'?1:-1)*a.at.localeCompare(b.at));else mixed.splice(list.length,fills.length,...fills.sort((a,b)=>b.at.localeCompare(a.at)).map(r=>({at:r.at,refuel:r})));
  
@@ -1340,7 +1373,7 @@ function renderLog(){
  for(const record of mixed){
   if(record.refuel){appendRefuelTableRow(rows,record.refuel,!!(spec||metric),dateSort);continue;}const e=record.trip;
   const row=el('tr','log-trip-record');row.dataset.tripId=e.id;row.dataset.sort=sort;
-  const date=el('td','date mono log-cell-date');appendTripDate(date,'Afg.',e.depart,dateSort);appendTripDate(date,'Ank.',e.arrive);date.append(compactLogDate(e));row.append(date);
+  const date=el('td','date mono log-cell-date');appendTripDate(date,'Afg.',e.depart,dateSort);appendTripDate(date,'Ank.',e.arrive);date.append(compactLogDate(e),compactLogActions(e));row.append(date);
   const route=el('td','route-cell'),names=routeNames(e);
   names.forEach((name,i)=>route.append(el('div','trip-route-line',routeDisplayName(name)+(i<names.length-1?' →':''))));
   route.append(logCompactRoute(e));
@@ -1364,11 +1397,12 @@ function renderLog(){
   if(spec)row.append(stage3LogCell(buildForecastQualityCell(e,spec),'metric',heading.textContent));
   else if(metric)row.append(stage3LogCell(buildLogMetricCell(e,sort,metric),'metric',metric.label));
   row.append(stage3LogTime(Number.isFinite(e.underway)?formatHours(e.underway):'–'));
-  row.append(stage3LogCell(el('td','num log-card-only',unit(GraceLog.tripSortValue(e,'average-speed'),'kn',2)),'average','Gns. fart','Avg. speed'),logMapCell(e));
+  row.append(compactLogWindCell(e),logMapCell(e));
   const action=el('td');const wrap=el('div','tr-actions');
    if(e.quickActive&&!e.arrive)wrap.append(buildButton('Tilføj måling','quick-wind',e.id,'button compact'),buildButton('Afslut','quick-finish',e.id,'button primary compact'));
   if(['pending','incomplete'].includes(e.quickWeatherState)&&!quickWeatherJobs.has(e.id))wrap.append(buildButton('Hent vejr','quick-weather',e.id,'button ghost compact'));
-  wrap.append(buildButton('Detaljer','view',e.id,'button compact log-card-details'),secondaryActions(buildButton('Vejranalyse','analysis',e.id,'button ghost compact'),buildButton('Redigér','edit',e.id,'button ghost compact')));action.append(wrap);row.append(stage3LogCell(action,'actions'));rows.append(row);
+  const hasPrimary=wrap.childElementCount>0;
+  const desktop=el('div','log-table-actions');desktop.append(buildButton('Detaljer','view',e.id,'button compact log-card-details'),secondaryActions(buildButton('Vejranalyse','analysis',e.id,'button ghost compact'),buildButton('Redigér','edit',e.id,'button ghost compact')));wrap.append(desktop);action.append(wrap);if(!hasPrimary)action.classList.add('log-no-primary-actions');row.append(stage3LogCell(action,'actions'));rows.append(row);
  }
  $('trip-rows').replaceChildren(rows);
  $('print-btn').disabled=mixed.length===0;
@@ -1401,22 +1435,22 @@ function renderNotes(){
  for(const e of GraceLog.filterTrips(entries,{year,sort:'desc'})){
   for(const key of ['notes','maintenance']){
    const content=e[key],kind=noteKinds[key],followUp=e[key+'FollowUp']===true;if(!content||(type&&type!==key)||(onlyFollowUp&&!followUp))continue;
-   if(q&&!GraceLog.nameKey([content,e.from,e.via,e.to,e.crew,e.depart,kind.label].join(' ')).includes(q))continue;
+   if(q&&!GraceLog.matchesDatedSearch([content,e.from,e.via,e.to,e.arrivalHarbour,e.crew,e.depart,kind.label].join(' '),q,e.depart,e.arrive))continue;
    records.push({date:e.depart,type:key,content,trip:e,followUp});
   }
  }
  for(const n of standaloneNotes){
   if((year&&n.date.slice(0,4)!==year)||(type&&type!==n.type)||(onlyFollowUp&&!n.followUp))continue;
-  if(q&&!GraceLog.nameKey([n.text,n.date,noteKinds[n.type].label].join(' ')).includes(q))continue;
+  if(q&&!GraceLog.matchesDatedSearch([n.text,n.date,noteKinds[n.type].label].join(' '),q,n.date,n.date))continue;
   records.push({date:n.date+'T23:59',type:n.type,content:n.text,note:n,followUp:n.followUp===true});
  }
  records.sort((a,b)=>b.date.localeCompare(a.date));
  for(const item of records){
-  const kind=noteKinds[item.type],card=el('article','note-card '+kind.cls+(item.followUp?' followup':'')),head=el('div','note-card-top'),text=el('div'),buttons=el('div','buttons');
-  if(item.trip){const e=item.trip;text.append(el('div','note-kind',kind.label),el('h3','',routeText(e)),el('p','small',dtformat(e.depart)+(e.crew?' · '+e.crew:'')));const edit=buildButton('Redigér','edit',e.id);edit.dataset.noteField=item.type;buttons.append(buildButton('Vis tur','view',e.id),secondaryActions(edit));}
-  else{const n=item.note;text.append(el('div','note-kind',kind.label),el('h3','',dformat(n.date)),el('p','small','Selvstændigt notat'));buttons.append(buildButton('Redigér','note-edit',n.id),secondaryActions(buildButton('Slet','note-delete',n.id,'button danger compact')));}
+  const kind=noteKinds[item.type],card=el('article','note-card '+kind.cls+(item.followUp?' followup':'')),head=el('div','note-card-top'),text=el('div'),buttons=el('div','buttons');let secondaryMenu;
+  if(item.trip){const e=item.trip;text.append(el('div','note-kind',kind.label),el('h3','',routeText(e)),el('p','small',dtformat(e.depart)+(e.crew?' · '+e.crew:'')));const edit=buildButton('Redigér','edit',e.id);edit.dataset.noteField=item.type;buttons.append(buildButton('Vis tur','view',e.id));secondaryMenu=secondaryActions(edit);}
+  else{const n=item.note;text.append(el('div','note-kind',kind.label),el('h3','',dformat(n.date)),el('p','small','Selvstændigt notat'));buttons.append(buildButton('Redigér','note-edit',n.id));secondaryMenu=secondaryActions(buildButton('Slet','note-delete',n.id,'button danger compact'));}
   if(item.followUp)text.append(el('div','note-followup-status','Til opfølgning'));
-  const follow=buildButton(item.followUp?'Afslut opfølgning':'Følg op senere',item.trip?'trip-followup':'standalone-followup',(item.trip??item.note).id,'button compact'+(item.followUp?' followup-action':''));follow.dataset.noteType=item.type;buttons.append(follow);
+  const follow=buildButton(item.followUp?'Afslut opfølgning':'Følg op senere',item.trip?'trip-followup':'standalone-followup',(item.trip??item.note).id,'button compact'+(item.followUp?' followup-action':''));follow.dataset.noteType=item.type;buttons.append(follow,secondaryMenu);
   head.append(text);card.append(head);
   const lines=item.content.split('\n'),preview=Array.from(lines.slice(0,4).join('\n')).slice(0,320).join('');
   if(preview.length<item.content.length){
@@ -1785,6 +1819,8 @@ $('port-edit-form').addEventListener('submit',async e=>{
   if(attempted&&(!latText||!lonText))throw Error('Udfyld begge koordinater, eller ryd koordinatfelterne.');
   if(!attempted&&portSelected&&!portSelected.startsWith('custom-'))throw Error('Udfyld begge koordinater for havnen i grundregistret.');
   const p={id:portSelected??('custom-'+id()),name,area:$('port-edit-area').value,aliases:$('port-edit-aliases').value.split(';').map(a=>a.trim()).filter(Boolean),lat:latText?Number(latText.replace(',','.')):null,lon:lonText?Number(lonText.replace(',','.')):null,deleted:false};
+  const duplicate=!portSelected&&Number.isFinite(p.lat)&&Number.isFinite(p.lon)&&GracePorts.records.find(r=>String(r.id).startsWith('custom-')&&GraceLog.nameKey(r.name)===GraceLog.nameKey(p.name)&&Math.round(r.lat*60000)===Math.round(p.lat*60000)&&Math.round(r.lon*60000)===Math.round(p.lon*60000));
+  if(duplicate){selectRegistryPort(duplicate);stage4ShowPortEditor();portError('Stedet er allerede registreret. Redigér det eksisterende sted.');return;}
   const old=GracePorts.getChanges().find(c=>c.id===p.id),current=GracePorts.allRecords().find(c=>String(c.id)===p.id),picked=$('port-edit-type').value;if(old?.placeType!==undefined||picked!==(current?.placeType??'unknown'))p.placeType=picked;
   const saved=await commitPortChanges([...GracePorts.getChanges().filter(c=>c.id!==p.id),p],p.id);
   $('port-save').disabled=saved;
@@ -2329,7 +2365,7 @@ function showHistoricWindTrips(records,kind,range,rangeEn=range){
    const current=entries.find(e=>e.id===record.id);if(!current){button.disabled=true;return;}
    // Preserve the unsaved departure form; annual statistics take the user straight to Weather analysis.
    if($('trip-dialog').open)showTrip(current);
-   else{dialog.close();showAnalysis(current);window.scrollTo({top:0,left:0,behavior:'instant'});}
+   else{dialog.close();showAnalysis(current,{context:true});}
   });
   list.append(button);
  }
@@ -3382,8 +3418,8 @@ function rememberPlaces(trips, fills=[]){
   ...GraceLog.manualRows(e).flatMap(o=>[[o.location?.name,o.location?.position],...(o.speedLocation?[[o.speedLocation.name,o.speedLocation.position]]:[])])]);
  candidates.push(...fills.map(r=>[r.place,null]));
  const previous=GracePorts.getChanges(),byId=new Map(previous.map(p=>[p.id,p])),known=new Map();
- for(const record of GracePorts.allRecords()){
-  for(const name of [record.name,record.label,record.legacyLabel,...record.aliases]){
+ for(const record of GracePorts.displayedRecords()){
+  for(const name of [record.name,record.label,record.legacyLabel,...record.aliases,...record.keys??[]]){
    const key=GracePorts.norm(name);if(key&&!known.has(key))known.set(key,record);
   }
  }
@@ -3476,7 +3512,7 @@ function optionButton(place,field,distance=false){
 function portSuggestions(port){
  const n=GracePorts.norm(port),registered=GracePorts.suggest(port).filter(p=>!hiddenRecentDestinations.includes(GraceLog.nameKey(p.label)));
  if(n.length<2||GracePorts.matches(port).length)return registered;
- const remembered=rememberedPorts().filter(p=>!GracePorts.resolve(p.label)&&GracePorts.norm(p.label).includes(n)&&!hiddenRecentDestinations.includes(GraceLog.nameKey(p.label)));
+ const remembered=rememberedPorts().filter(p=>!GracePorts.resolve(p.label)&&GraceLog.matchesSearch(p.label,n,GracePorts.norm)&&!hiddenRecentDestinations.includes(GraceLog.nameKey(p.label)));
  return [...registered,...remembered].slice(0,8);
 }
 function placeFieldSuggestions(value){
@@ -5031,7 +5067,7 @@ function renderCombinedWindGraph(host,e,rows,priorHour='',sourceBar=null){
   sourceControls.set(key,group);controls.append(group);
  }
  const curveKey=(key)=>{
-  const spec=[...historySeries,...forecastHistorySeries].find(s=>s[0]===key),node=el('span','graph-curve-key'),swatch=el('i','analysis-line-key'+(spec[3]?' forecast':''));
+  const spec=[...historySeries,...forecastHistorySeries].find(s=>s[0]===key),node=el('span','graph-curve-key'),swatch=el('i','analysis-line-key'+(spec[3]?' forecast':'')+(['gust','forecastGust'].includes(key)?' gust-stem':''));
   swatch.style.color=spec[2];swatch.setAttribute('aria-hidden','true');node.append(swatch,el('span','',spec[1]));node.title=availableKeys.has(key)?spec[1]:'Ingen data for denne kurve';keys.set(key,node);return node;
  };
  for(const [key,source] of [['gust','measured'],['mean','measured'],['peak','measured'],['forecastGust','forecast'],['forecastWind','forecast']]){
@@ -5063,16 +5099,20 @@ function renderCombinedWindGraph(host,e,rows,priorHour='',sourceBar=null){
  if(partialExists){
   const options=el('div','wind-label-options'),label=el('label','checkline');toggle(label,'partialHours','windPartialHours',true,'Vis delvise timer før og efter sejladsen');label.append(bilingualElement('span','','Vis delvise timer ved afgang og ankomst','Show partial hours at departure and arrival'));options.append(label);filterBox.append(options);
  }
- const mainKey=el('div','wind-comparison-key'),keyRows={};
+ const mainKey=el('div','wind-comparison-key'),keyRows={},legendKeys=new Map();
  for(const [key,da,en] of [['mean',term('mean'),'Mean wind'],['gust',term('gust'),'Gusts'],['dmiPeak',term('dmiPeak'),'DMI observation · 10-min mean wind (max.)'],['own',term('own'),'Own observations'],['over',term('over'),'Overestimated'],['under',term('under'),'Underestimated']]){
   if(key==='own'&&!data.history.ownObservations.length)continue;
   const line=el('span','wind-key-'+key);line.style.setProperty('--swatch','var(--kpi-'+key+')');line.append(bilingualElement('span','',da,en));
   const group=key==='mean'||key==='gust'?'wind':key==='over'||key==='under'?'deviation':key;
   if(!keyRows[group]){keyRows[group]=el('div','wind-comparison-key-row');keyRows[group].dataset.legendGroup=group;mainKey.append(keyRows[group]);}
-  keyRows[group].append(line);
+  keyRows[group].append(line);legendKeys.set(key,line);
  }
  const styles=el('div','small wind-style-key');
- for(const [da,en] of [['● DMI-måling','● DMI observation'],['○ DMI-vejrudsigt','○ DMI forecast'],['│ Vindstød · fra middelvind til vindstødets værdi','│ Gust · from mean wind to gust value'],['◇ Særskilt DMI-måling ved afgang eller ankomst','◇ Separate DMI observation at departure or arrival']])styles.append(bilingualElement('span','',da,en));
+ const styleKeys=new Map();
+ for(const [key,da,en] of [['measured','● DMI-måling','● DMI observation'],['forecast','○ DMI-vejrudsigt','○ DMI forecast'],['endpoint','◇ DMI-måling ved afgang/ankomst','◇ DMI observation at departure/arrival']]){
+  const item=bilingualElement('span','wind-source-key wind-source-'+key,da,en);
+  styleKeys.set(key,item);styles.append(item);
+ }
  const optionRow=el('div','wind-graph-disclosures');optionRow.append(filterBox);graph.append(optionRow);
  const notes=el('details','graph-notes'),caption=el('p','history-caption'),canvas=el('canvas'),noData=el('p','small','Ingen data for de valgte kurver.');
  notes.append(bilingualElement('summary','','Om grafen og datagrundlaget','About the chart and data'),caption,bilingualElement('p','small','Fyldt cirkel (●): DMI-stationens målte værdi. Åben cirkel (○) og stiplet linje: DMI-prognosens værdi. De lodrette spyd viser vindstødet fra middelvindens niveau, når begge værdier findes; ellers vises kun punktet. DMI-målingens vindstød er den højeste 3-sekunders værdi i timen. Vejrudsigten viser det forventede kraftigste vindstød i timen.','Filled circle (●): DMI station observation. Open circle (○) and dashed line: DMI forecast. Gust stems begin at the mean wind level when both values exist; otherwise only the gust point is shown. The observed gust is the highest 3-second value of the hour; the forecast is the expected highest gust of the hour.'),bilingualElement('p','small','Blågrøn kurve: middelvind; okkerfarvet spyd: vindstød; orange: højeste 10-minutters middelvind i timen. Ruder (◇) er særskilte DMI-målinger ved afgang og ankomst. Egne observationer er særskilte grønne punkter: fyldt for vindhastighed, åbent for vindstød. Lyse punkter ved delvise timer kan også være åbne målepunkter. Farvefelt: rød = vejrudsigten var for høj, blågrøn = for lav, mellem sammenhængende hele timer med begge middelvindsværdier. Gråt område: tid uden for sejladsen.','Teal curve: mean wind; ochre stem: gust; orange: highest 10-minute mean wind in the hour. Diamonds (◇) are separate DMI observations at departure and arrival. Own observations are separate green points: filled for wind speed, open for gust. Pale points in partial hours can also be open observation points. Red shading: forecast too high; teal: too low, between consecutive complete hours with both mean wind values. Grey: time outside the voyage.'));
@@ -5122,6 +5162,18 @@ function renderCombinedWindGraph(host,e,rows,priorHour='',sourceBar=null){
   }
   history={...data.history,points:windGraphDisplayedHours(data.history,windGraphFilter.partialHours),endpointReadings:data.history.endpointReadings.filter(p=>windGraphFilter.measured&&windGraphFilter[p.kind]),ownObservations:windGraphFilter.own?data.history.ownObservations.map(o=>({...o,speed:windGraphFilter.ownMean?o.speed:null,sample:windGraphFilter.ownMean?o.sample:null,gust:windGraphFilter.ownGust?o.gust:null})).filter(o=>Number.isFinite(o.speed)||Number.isFinite(o.gust)):[]};
   for(const [key,node] of ownKeys)node.classList.toggle('inactive',!windGraphFilter.own||!windGraphFilter[key]);
+  const plotted=key=>series.some(([k])=>k===key)&&history.points.some(p=>Number.isFinite(p[key]));
+  const endpoint=key=>history.endpointReadings.some(p=>p.kind===key);
+  const meanShown=plotted('mean')||plotted('forecastWind')||endpoint('mean'),gustShown=plotted('gust')||plotted('forecastGust')||endpoint('gust');
+  const compareShown=plotted('mean')&&plotted('forecastWind');
+  const activeLegend={mean:meanShown,gust:gustShown,dmiPeak:plotted('peak')||endpoint('peak'),own:!!history.ownObservations.length,over:compareShown,under:compareShown};
+  for(const [key,node] of legendKeys)node.hidden=!activeLegend[key];
+  for(const row of Object.values(keyRows))row.hidden=!Array.from(row.children).some(n=>!n.hidden);
+  mainKey.hidden=!Array.from(legendKeys.values()).some(n=>!n.hidden);
+  styleKeys.get('measured').hidden=!['mean','gust','peak'].some(plotted);
+  styleKeys.get('forecast').hidden=!['forecastWind','forecastGust'].some(plotted);
+  styleKeys.get('endpoint').hidden=!history.endpointReadings.length;
+  styles.hidden=!Array.from(styleKeys.values()).some(n=>!n.hidden);
   const haveHours=history.points.some(p=>series.some(([k])=>Number.isFinite(p[k]))),shown=!!(haveHours||history.ownObservations.length||history.endpointReadings.length);
   noData.textContent=partialExists&&!windGraphFilter.partialHours&&series.length&&!haveHours?'Ingen data i hele klokketimer. Delvise timer kan slås til under Vis kurver og tal.':'Ingen data for de valgte kurver.';
   caption.textContent=haveHours?windGraphTimingText({...history,points:history.points.map(p=>({...p,mean:windGraphFilter.mean?p.mean:null,gust:windGraphFilter.gust?p.gust:null,peak:windGraphFilter.peak?p.peak:null}))},series):'';caption.hidden=!shown||!caption.textContent;canvas.hidden=!shown;noData.hidden=shown;canvas.endpointKey.hidden=!history.endpointReadings.length;canvas.contextKey.hidden=!shown||!windGraphContextText(history,series);if(!shown)canvas.windEndpointReadout.hidden=true;footer.hidden=!shown;
@@ -5246,10 +5298,20 @@ function renderForecastComparison(e){
   const scroll=el('div','forecast-scroll'),table=el('table','forecast-table');table.setAttribute('aria-label',f.kind==='archive'?'Arkiveret modelkørsel':'Gemt afgangsprognose');fillForecastTable(table,f.rows,e);scroll.append(table);replay.append(scroll,bilingualElement('p','small','Grå områder viser tiden før afgang og efter ankomst. Værdierne er en modelprognose for afgangsstedet på de viste klokkeslæt; afgangs- og ankomstmarkørerne angiver kun tidspunktet for sejladsen.','Grey areas show time before departure and after arrival. Values are model forecasts at the departure location for the displayed clock times; the departure and arrival markers only indicate the voyage times.'));const first=f.rows[0].at-3600000,last=f.rows.at(-1).at;for(const [label,t] of [['Afgang',GraceLog.danishUtc(e.depart)],['Ankomst',GraceLog.danishUtc(e.arrive)]])if(t!==null&&(t<first||t>last))replay.append(el('p','small',label+' '+GraceDmi.localTime(t)+' ligger uden for den gemte udsigts tidsrum.'));host.append(replay);
  }
 }
-function showAnalysis(e=null){
+let analysisReturnTripId=null;
+function showAnalysis(e=null,{context=false,returnToTrip=false}={}){
  if(e)analysisId=e.id;
+ analysisReturnTripId=returnToTrip?e?.id:null;
  if($('detail-dialog').open)$('detail-dialog').close();
- navigate('analysis');
+ navigate('analysis',{after:()=>{if(context)GraceUX.focusContextTarget($('analysis-comparison').hidden?$('analysis-empty'):$('analysis-comparison'));}});
+}
+function returnFromAnalysis(){
+ const previous=analysisReturnTripId;analysisReturnTripId=null;
+ navigate('log',{after:()=>{
+  const row=previous?[...$('trip-rows').querySelectorAll('[data-trip-id]')].find(r=>r.dataset.tripId===previous):null;
+  if(row){const focus=[...row.querySelectorAll('.secondary-actions summary,button[data-action="view"]')].find(n=>n.getClientRects().length);GraceUX.focusContextTarget(row,{heading:focus||row});}
+  else window.scrollTo({top:0,left:0,behavior:'instant'});
+ }});
 }
 function selectedAnalysisTrip(){return entries.find(e=>e.id===analysisId)??null;}
 function appendAnalysisObservations(body,e){
@@ -5320,6 +5382,7 @@ function renderWeatherAnalysis(){
  $('analysis-summary').textContent=e?(quickWeatherJobs.has(e.id)?quickWeatherProgressText(e.id):navigator.onLine===false?'Offline':''):'';
  $('analysis-summary').hidden=!$('analysis-summary').textContent;
  if(!e){const host=$('analysis-forecast-content');disconnectWindCurve(host);host.historyCanvas=null;host.tripId=null;host.replaceChildren();return;}
+ $('analysis-context-trip').textContent=analysisTripLabel(e);
  renderForecastComparison(e);
  const supplemental=buildSupplementalWeather(e);appendTripWeather(body,e,supplemental?.info);appendSupplementalWeather(body,e,supplemental);appendTimedPoints(body,e);appendAnalysisObservations(body,e);
  if(!body.children.length)body.append(el('p','small','Ingen vejr- eller sødata registreret.'));
@@ -5654,7 +5717,8 @@ function setTechReturn(label,action){
 }
 $('boat-tech-back').addEventListener('click',()=>{if(GraceChecklist.hasDraft()){toast(restoreText('Gem eller annullér først ændringerne i tjeklisten.','Save or cancel checklist changes first.'),true);return;}const back=techReturn;setTechReturn('',null);back?.action();});
 function scrollTechTarget(target){
- if(!target)return;
+ if(!target||target.closest('[hidden]'))return;
+ GraceUX.focusContextTarget(target,{scroll:false});
  const nav=$('boat-tech-nav'),inset=parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop)||0;
  const stickyHeight=nav.getBoundingClientRect().height;
  window.scrollTo({top:Math.max(0,window.scrollY+target.getBoundingClientRect().top-inset-stickyHeight-12),behavior:'auto'});
@@ -5681,14 +5745,14 @@ $('boat-tech-mobile').addEventListener('change',()=>selectTechSection($('boat-te
 $('maintenance-go-setup').addEventListener('click',()=>selectTechSection('hours',{scroll:true}));
 function jumpToMaintenanceSection(id){
  const target=$(id);if(!target)return;
- const panel=target.closest('[data-tech-panel]');if(panel)selectTechSection(panel.dataset.techPanel);
- target.scrollIntoView({block:'start'});
+ const panel=target.closest('[data-tech-panel]');if(panel&&selectTechSection(panel.dataset.techPanel)===false)return;
+ scrollTechTarget(target);
 }
 function renderSeasonOverview(){
  const host=$('maintenance-season-summary');if(!host||!window.GraceChecklist)return;
  const active=maintenancePlan.rows.filter(GraceChecklist.activeTask),done=active.filter(r=>r.status==='done').length,husk=active.filter(r=>r.remember&&r.status==='open').length,critical=active.filter(r=>r.critical&&r.status==='open').length,needed=maintenancePlan.parts.filter(p=>p.needed&&!p.purchased).length,references=maintenancePlan.rows.filter(r=>r.kind==='reference'&&!GraceChecklist.isMomentRow(r)&&!r.archived).length;
  host.replaceChildren();
- const open=(v,filters={})=>{if(!GraceChecklist.selectView(v,filters)){toast(restoreText('Gem eller annullér først ændringerne i tjeklisten.','Save or cancel checklist changes first.'),true);return;}selectTechSection('season');renderSeasonChecklist();$('boat-tech-nav').scrollIntoView({block:'start'});};
+ const open=(v,filters={})=>{if(!GraceChecklist.selectView(v,filters)){toast(restoreText('Gem eller annullér først ændringerne i tjeklisten.','Save or cancel checklist changes first.'),true);return;}selectTechSection('season');renderSeasonChecklist();scrollTechTarget($('season-maintenance'));};
  const card=(da,en,value,details,detailEn,fn)=>{const b=el('button','button maintenance-overview-card');b.type='button';b.append(bilingualElement('span','',da,en),el('strong','',value),bilingualElement('span','small',details,detailEn));b.addEventListener('click',fn);host.append(b);};
  if(!GraceChecklist.hasData(maintenancePlan)){card('Vedligeholdelsesplan','Maintenance plan','–','Importér privat plan','Import private plan',()=>open('tasks'));return;}
  card('Sæsonplan','Seasonal plan',done+'/'+active.length,'Udførte tjekpunkter','Completed checklist items',()=>open('tasks'));
@@ -6037,14 +6101,12 @@ for(const link of document.querySelectorAll('[data-guide-view]'))link.addEventLi
  event.preventDefault();
  navigate(link.dataset.guideView,{after:()=>{
   const target=$(link.hash.slice(1));
-  if(!target||target.closest('[hidden]'))return;
-  const heading=target.querySelector('h1,h2')??target;
-  heading.tabIndex=-1;heading.focus({preventScroll:true});target.scrollIntoView({block:'start'});
+  GraceUX.focusContextTarget(target);
  }});
 });
 $('quick-wind-btn').addEventListener('click',()=>openQuickWind());$('analysis-add-wind').addEventListener('click',()=>openQuickWind(selectedAnalysisTrip()));
 $('quick-trip-btn').addEventListener('click',()=>openQuickTrip());$('quick-trip-expand').addEventListener('click',()=>{quickExpanded=!quickExpanded;form.dataset.quickExpanded=String(quickExpanded);const grid=form.querySelector('.route-entry-grid'),arrival=grid.querySelector('.route-arrival');if(quickExpanded)grid.insertBefore(arrival,grid.querySelector('.route-destination'));else grid.prepend(arrival);$('quick-trip-expand').textContent=quickExpanded?'Vis færre felter':'Vis alle felter';});
-$('analysis-btn').addEventListener('click',()=>showAnalysis({id:firstLogTripId}));$('analysis-back').addEventListener('click',()=>navigate('log'));
+$('analysis-btn').addEventListener('click',()=>showAnalysis({id:firstLogTripId}));$('analysis-back').addEventListener('click',returnFromAnalysis);$('analysis-context-back').addEventListener('click',returnFromAnalysis);
 $('analysis-trip-options').addEventListener('click',event=>{
  const option=event.target.closest('button[data-id]');if(!option)return;
  analysisId=option.dataset.id;$('analysis-trip').open=false;$('analysis-trip-search').value='';renderWeatherAnalysis();$('analysis-trip-current').focus({preventScroll:true});
@@ -6121,7 +6183,7 @@ async function toggleNoteFollowUp(b){
  }
  const saved=await persist();renderNotes();toast(saved?(active?'Notatet er markeret til opfølgning.':'Opfølgning afsluttet. Notatet er bevaret.'):'Ændringen er kun gemt i denne session. Gem en sikkerhedskopi.',!saved);
 }
-function handleTripAction(ev){const b=ev.target.closest('button[data-action]');if(!b)return;if(['trip-followup','standalone-followup'].includes(b.dataset.action)){toggleNoteFollowUp(b);return;}if(['note-edit','note-delete'].includes(b.dataset.action)){const n=standaloneNotes.find(x=>x.id===b.dataset.id);if(n){if(b.dataset.action==='note-edit')openStandaloneNote(n);else deleteStandaloneNote(n);}return;}const e=entries.find(x=>x.id===b.dataset.id);if(!e)return;if(b.dataset.action==='quick-wind')openQuickWind(e);else if(b.dataset.action==='quick-finish')openQuickTrip(e);else if(b.dataset.action==='quick-weather')void fetchQuickTripWeather(e.id);else if(b.dataset.action==='analysis')showAnalysis(e);else if(b.dataset.action==='edit')openForm(e,'',false,b.dataset.noteField);else if(b.dataset.action==='view')showTrip(e);}
+function handleTripAction(ev){const b=ev.target.closest('button[data-action]');if(!b)return;if(['trip-followup','standalone-followup'].includes(b.dataset.action)){toggleNoteFollowUp(b);return;}if(['note-edit','note-delete'].includes(b.dataset.action)){const n=standaloneNotes.find(x=>x.id===b.dataset.id);if(n){if(b.dataset.action==='note-edit')openStandaloneNote(n);else deleteStandaloneNote(n);}return;}const e=entries.find(x=>x.id===b.dataset.id);if(!e)return;if(b.dataset.action==='quick-wind')openQuickWind(e);else if(b.dataset.action==='quick-finish')openQuickTrip(e);else if(b.dataset.action==='quick-weather')void fetchQuickTripWeather(e.id);else if(b.dataset.action==='analysis')showAnalysis(e,{context:true,returnToTrip:view==='log'});else if(b.dataset.action==='edit')openForm(e,'',false,b.dataset.noteField);else if(b.dataset.action==='view')showTrip(e);}
 $('trip-rows').addEventListener('click',handleTripAction);$('notes-list').addEventListener('click',handleTripAction);
 $('filter-note-log').checked=false;$('filter-note-tech').checked=true;$('notes-type').value='maintenance';
 function filterNoteTypes(){const a=$('filter-note-log').checked,b=$('filter-note-tech').checked;$('notes-type').value=a&&b?'':a?'notes':b?'maintenance':'none';renderNotes();}
@@ -6194,7 +6256,7 @@ stage6SyncObserver.observe($('trip-sync-panel'),{attributes:true,attributeFilter
 stage6SyncStatus();
 for(const button of document.querySelectorAll('[data-stage6-jump]'))button.addEventListener('click',()=>{
  const target=$(button.dataset.stage6Jump);if(target.hidden)return;
- target.scrollIntoView({block:'start'});const heading=target.querySelector('h2');if(heading){heading.tabIndex=-1;heading.focus({preventScroll:true});}
+ GraceUX.focusContextTarget(target);
 });
 let restoreSelection=null,restoreFileGeneration=0,restoreBusy=false;
 function renderRestoreMethod(){
@@ -6383,7 +6445,7 @@ function stage5FilterSpecs(){
  if(query&&stage5SpecBeforeSearch===null)stage5SpecBeforeSearch=new Set(sections.filter(e=>e.open).map(e=>e.dataset.specGroup));
  let count=0;
  for(const sec of sections){
-  let visible=0;for(const row of sec.querySelectorAll('tr[data-spec-search]')){row.hidden=!!query&&!row.dataset.specSearch.includes(query);if(!row.hidden)visible++;}
+  let visible=0;for(const row of sec.querySelectorAll('tr[data-spec-search]')){row.hidden=!!query&&!GraceLog.matchesSearch(row.dataset.specSearch,query);if(!row.hidden)visible++;}
   count+=visible;sec.hidden=!!query&&!visible;
   if(query&&visible)sec.open=true;else if(!query&&stage5SpecBeforeSearch!==null)sec.open=stage5SpecBeforeSearch.has(sec.dataset.specGroup);
  }
@@ -6456,8 +6518,7 @@ $('spec-jump-group').addEventListener('change',()=>{
  const section=$('spec-list').children[Number(picker.value)];
  if(!section)return;
  picker.value='';$('spec-search').value='';stage5FilterSpecs();section.open=true;
- section.focus({preventScroll:true});
- section.scrollIntoView({block:'start'});
+ scrollTechTarget(section);
 });
 function editSpec(i=null){specEditing=i;const r=specRecords()[i]??{};$('spec-title').textContent=i===null?'Tilføj oplysning':'Redigér oplysning';for(const k of ['group','label','value','source'])$('spec-'+k).value=r[k]??'';$('spec-edit').showModal();$('spec-title').focus({preventScroll:true});}
 $('spec-new').addEventListener('click',()=>editSpec());
@@ -6632,7 +6693,7 @@ function drawSafetyMap(p,accuracy,manual,good){
  const partialCoverage=west>0||east<w||north>0||south<h;
  if(partialCoverage){c.fillStyle=document.documentElement.dataset.display==='night'?'#514740':'#e2e7e9';c.fillRect(0,0,west,h);c.fillRect(east,0,w-east,h);c.fillRect(west,0,east-west,north);c.fillRect(west,south,east-west,h-south);}
  const used=[];c.font='15px system-ui';c.textAlign='left';c.textBaseline='middle';
- const ports=GracePorts.allRecords().filter(q=>!q.deleted&&Number.isFinite(q.lat)&&Number.isFinite(q.lon)).map(q=>({q,x:x(q.lon),y:y(q.lat),d:GraceDmi.km(p,q)})).filter(a=>a.x>12&&a.x<w-12&&a.y>18&&a.y<h-35).sort((a,b)=>a.d-b.d);
+ const ports=GracePorts.displayedRecords().filter(q=>!q.deleted&&Number.isFinite(q.lat)&&Number.isFinite(q.lon)).map(q=>({q,x:x(q.lon),y:y(q.lat),d:GraceDmi.km(p,q)})).filter(a=>a.x>12&&a.x<w-12&&a.y>18&&a.y<h-35).sort((a,b)=>a.d-b.d);
  for(const a of ports.slice(0,14)){
   if(Math.hypot(a.x-centerX,a.y-centerY)<34||used.some(v=>Math.abs(v.x-a.x)<35&&Math.abs(v.y-a.y)<24))continue;
   c.beginPath();c.arc(a.x,a.y,3.8,0,Math.PI*2);c.fillStyle=color('port','#477583');c.fill();used.push(a);
@@ -7718,7 +7779,7 @@ function appendWindMetricCard(kpis,{kind,label,en,value,valueEn,details,explanat
  if(trip){
   const button=el('button','button compact annual-wind-trip-link','Vis vejranalyse');
   button.type='button';button.dataset.tripId=trip.id;button.setAttribute('aria-label','Vis vejranalyse · '+tripDateWithCrew(trip)+' · '+routeText(trip));
-  button.addEventListener('click',()=>{const current=entries.find(e=>e.id===trip.id);if(current){showAnalysis(current);if(view==='analysis'){const heading=$('view-analysis').querySelector('h1');if(heading){heading.tabIndex=-1;heading.focus({preventScroll:true});}window.scrollTo({top:0,left:0,behavior:'instant'});}}});
+  button.addEventListener('click',()=>{const current=entries.find(e=>e.id===trip.id);if(current)showAnalysis(current,{context:true});});
   k.append(button);
  }
  if(annualLink){

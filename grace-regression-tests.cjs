@@ -85,6 +85,20 @@ if(!process.argv.includes('--clock')){
 const root=__dirname,h=fs.readFileSync(path.join(root,'index.html'),'utf8'),read=name=>fs.readFileSync(path.join(root,name),'utf8'),core=read('grace-core.js'),app=read('grace-app.js');
 const block=(a,b)=>{const start=app.indexOf(a),end=app.indexOf(b,start);assert.ok(start>=0&&end>start,a);return app.slice(start,end);};
 const env={localStorage:{getItem:()=>null}};vm.createContext(env);vm.runInContext(core,env);const G=vm.runInContext('GraceLog',env);
+{
+ const context={GraceLog:G};vm.createContext(context);vm.runInContext(block('function logCardDescription','function logCompactRoute'),context);
+ const describe=(e,start,end,via=[],destination='')=>JSON.parse(JSON.stringify(context.logCardDescription(e,start,end,via,destination)));
+ const evening={depart:'2026-07-12T19:00',arrive:'2026-07-12T23:00'};
+ assert.deepEqual(describe(evening,'Havn A','Havn A',['Havn B','Havn B','Havn A']),{da:'Aftentur via Havn B',en:'Evening trip via Havn B',routeDa:'Rundtur fra Havn A',routeEn:'Round trip from Havn A',remaining:[]});
+ assert.equal(describe({depart:'2026-07-12T10:00',arrive:'2026-07-12T11:00'},'Havn A','Havn B').da,'Formiddagstur til Havn B');
+ assert.deepEqual(describe(evening,'Havn A','Havn A',[],'Havn B'),{da:'Aftentur · destination Havn B',en:'Evening trip · destination Havn B',routeDa:'Rundtur fra Havn A',routeEn:'Round trip from Havn A',remaining:[]});
+ assert.equal(describe({depart:'2026-07-12T23:00',arrive:'2026-07-13T01:00'},'Havn A','Havn A').da,'Nattur fra Havn A');
+ assert.equal(describe({arrive:'2026-07-12T12:00'},'Havn A','').da,'Sejltur fra Havn A');
+ assert.equal(describe({depart:'2026-07-12T10:00',quickActive:true},'Havn A','Havn B').da,'I gang · mod Havn B');
+ assert.equal(describe(evening,'Havn A','Havn B',['Havn C']).remaining[0],'Havn C');
+ console.log('PASS locally derived voyage card titles: time of day, round trip, waypoints, route, language, midnight and active trip');
+}
+
 if(process.argv.includes('--clock')){
  assert.equal(G.elapsedHours('2026-03-29T01:30','2026-03-29T04:30'),2);
  assert.equal(G.elapsedHours('2026-10-25T01:30','2026-10-25T04:30'),4);
@@ -277,14 +291,38 @@ if(process.argv.includes('--clock')){
  const gpsContext={GracePorts:{norm:s=>String(s??'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim(),records:[{name:'GPS-position · 55° 27′',label:'GPS-position · 55° 27′',lat:55.45,lon:11.6},{name:'Navngiven havn',label:'Navngiven havn',lat:55.7,lon:11.6}],nearby:(pos,places)=>places.filter(p=>Math.abs(p.lat-pos.lat)<=.09).map(p=>({...p,distance:0}))},GraceDmi:{km:(pos,p)=>Math.abs(pos.lat-p.lat)*111},rememberedPorts:()=>[]};vm.createContext(gpsContext);vm.runInContext(block('function isNamedGpsPlace','async function findNearbyPorts'),gpsContext);
  const gpsNoPort=gpsContext.gpsTripPlaces({lat:55.45,lon:11.6});assert.equal(gpsNoPort.nearby.length,0);assert.equal(gpsNoPort.closest.label,'Navngiven havn');assert.ok(gpsNoPort.closest.distance>10);assert.equal(gpsContext.gpsTripPlaces({lat:55.7,lon:11.6}).nearby.length,1);
  console.log('PASS GPS suggestions exclude unnamed saved coordinates and explain nearest registered place');
- const portEnv={displayPlaceCoordinates:s=>s,GraceDmi:{km:(a,b)=>Math.hypot((a.lat-b.lat)*111,(a.lon-b.lon)*63)}};vm.createContext(portEnv);vm.runInContext(read('grace-ports.js'),portEnv);
+ const portEnv={GraceLog:G,portCoordinatesText:()=> '55° 43,528′ N 11° 40,349′ Ø',displayPlaceCoordinates:s=>s,GraceDmi:{km:(a,b)=>Math.hypot((a.lat-b.lat)*111,(a.lon-b.lon)*63)}};vm.createContext(portEnv);vm.runInContext(read('grace-ports.js'),portEnv);
  const ports=vm.runInContext('GracePorts',portEnv),harbour=ports.records.find(p=>p.placeType==='harbour'&&p.label.includes('Holbæk')&&p.label.includes('Marina'))??ports.records[0];
+ assert.ok(G.matchesSearch('Turbøje ved Holbæk Havn · Isefjord','  HOLBAEK  Turboeje '));
+ assert.ok(G.matchesSearch('motor service note','note motor'));
+ assert.ok(!G.matchesSearch('motor service note','motor impeller'));
+ assert.ok(G.matchesSearch('motor service note',''));
+ assert.ok(G.matchesDatedSearch('Holbæk tur','12.07.2026 Holbæk','2026-07-12T10:00','2026-07-12T11:00'));
+ assert.ok(ports.suggest('marina Holbæk').some(p=>p.id===harbour.id));
+ console.log('PASS order-independent search, Danish characters, date and text, exact registry suggestions');
  const point={lat:harbour.lat,lon:harbour.lon};
  assert.ok(ports.harbourCandidates(point,10).some(p=>p.id===harbour.id));
  assert.equal(ports.harbourCandidates(point,151).length,0);
  assert.ok(ports.harbourCandidates(point,25).every(p=>p.placeType==='harbour'&&p.distance<=0.475));
  assert.equal(ports.harbourCandidates({lat:0,lon:0},10).length,0);
  console.log('PASS registered harbour candidates, radius and GPS accuracy');
+ {
+ const buoy={id:'custom-buoy-a',name:'Testturbøje ved Testhavn',area:'',aliases:['Lokalt navn'],lat:55.72546667,lon:11.67248333,deleted:false};
+ const duplicate={...buoy,id:'custom-buoy-b',area:'Isefjord',aliases:['Andet navn']};
+ const different={...buoy,id:'custom-buoy-c',lat:55.726},otherBuoy={...buoy,id:'custom-buoy-d',name:'Anden bøje'};
+ ports.applyChanges([buoy,duplicate,different,otherBuoy]);
+ assert.equal(ports.displayedRecords().filter(p=>p.name===buoy.name).length,2);
+ assert.equal(ports.getChanges().length,4);
+ assert.equal(ports.canonicalRecord(buoy.id).id,duplicate.id);
+ assert.ok(ports.canonicalRecord(buoy.id).aliases.includes('Lokalt navn'));
+ assert.equal(ports.suggest('Andet navn')[0].id,duplicate.id);
+ assert.equal(ports.records.filter(p=>p.name===otherBuoy.name).length,1);
+ const hidden=ports.synchronizeDuplicateEdit(ports.getChanges().map(p=>p.id===duplicate.id?{...p,deleted:true}:p),duplicate.id);
+ assert.ok(hidden.filter(p=>[buoy.id,duplicate.id].includes(p.id)).every(p=>p.deleted));
+ ports.applyChanges(hidden);assert.equal(ports.records.filter(p=>p.name===buoy.name).length,1);
+ ports.applyChanges([]);
+ console.log('PASS safe grouping of duplicate custom places with same name and DMM position, preserved source IDs and aliases, distinct locations and names, consistent hiding');
+ }
  const carryAgeContext={GracePreferences:{get:()=>({language:'da'})},nowLocal:()=> '2026-12-31T12:00',dformat:x=>x.slice(0,10)};vm.createContext(carryAgeContext);vm.runInContext(block('function carryAgeText','function updateMeterCarry'),carryAgeContext);
  assert.equal(carryAgeContext.carryAgeText('2026-11-07T10:00','2026-12-31T12:00'),'for 54 dage siden');
  assert.equal(carryAgeContext.carryAgeText('2026-12-31T10:00','2026-12-31T12:00'),'i dag');

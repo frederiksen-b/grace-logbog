@@ -362,7 +362,7 @@
    for(const root of document.querySelectorAll(roots)){
     if(root.hidden)continue;
     for(const paragraph of root.querySelectorAll(paragraphSelector)){
-     if(paragraph.closest('[data-user-text],.note-body,.trip-route-line,.trip-crew,[contenteditable],textarea,input,button,select,script,style'))continue;
+     if(paragraph.closest('.section-banner,[data-user-text],.note-body,.trip-route-line,.trip-crew,[contenteditable],textarea,input,button,select,script,style'))continue;
      const walker=document.createTreeWalker(paragraph,NodeFilter.SHOW_TEXT);let node;
      while(node=walker.nextNode()){
       if(node.parentElement.closest('[data-user-text],.note-body,button,select'))continue;
@@ -380,7 +380,18 @@
   for(const root of document.querySelectorAll(roots))observer.observe(root,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:['hidden']});
   queue();
  }
- root.GraceUX={openReadingDialog,historicWindYear,windLimitComparison,windLimitTone,historyAutoPolicy,forecastFreshness,updateForecast,drawLabels,briefWeather,refreshLabel,elapsedLabel,setText,prepareHelp,alarmChange,renderAlarmChange,attachChartPreview,filterRecovery};
+ // Context links differ from local folds: reveal the destination, focus its
+ // heading without activating a field, and bring it below sticky navigation.
+ function focusContextTarget(target,{heading=null,scroll=true}={}){
+  if(!target||target.closest('[hidden]'))return false;
+  for(let parent=target.parentElement;parent;parent=parent.parentElement)if(parent.tagName==='DETAILS')parent.open=true;
+  const focus=heading??target.querySelector('h1,h2,h3,summary')??target;
+  if(focus.tabIndex<0)focus.tabIndex=-1;
+  focus.focus({preventScroll:true});
+  if(scroll)target.scrollIntoView({block:'start',inline:'nearest',behavior:'instant'});
+  return true;
+ }
+ root.GraceUX={focusContextTarget,openReadingDialog,historicWindYear,windLimitComparison,windLimitTone,historyAutoPolicy,forecastFreshness,updateForecast,drawLabels,briefWeather,refreshLabel,elapsedLabel,setText,prepareHelp,alarmChange,renderAlarmChange,attachChartPreview,filterRecovery};
  if(typeof document!=='undefined'){setup();setupWindTextHighlights();}
  if(typeof module!=='undefined')module.exports=root.GraceUX;
 })(globalThis);

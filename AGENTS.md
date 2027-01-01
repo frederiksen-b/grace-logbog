@@ -11,6 +11,12 @@ Dette dokument fastholder den arbejdsgang, Brian har godkendt til den trinvise o
 
 GitHub skal fortsat udføre hele testpakken for ændringsforslag til `main`, for ændringer på `main` og ved en manuel test. Almindelige arbejdsgrene og gendannelsespunkter skal ikke alene udløse en ekstra test. Ægte testfejl skal forblive synlige; opsætningen skal ikke skjule dem. Personlige mailindstillinger styres af brugeren.
 
+## Registrering af alle brugerrettelser
+- Registrér enhver fejlmelding, rettelse eller forbedring fra Brian straks som et GitHub-issue, før implementering. Søg efter eksisterende relevante issues og opdatér dem i stedet for at oprette dubletter.
+- Bekræft først registreringen efter vellykket GitHub-oprettelse/opdatering, altid med nummer og direkte link. Angiv også kort og sandfærdigt, om implementeringen fortsætter nu eller afventer. Hvis GitHub ikke kan tilgås, gør Brian opmærksom på det; kvittér ikke for en ikke-bekræftet registrering.
+- Beskriv screenshot og acceptkrav, men upload ikke private logbogsdata, private billeder, nøgler eller andre følsomme oplysninger til det offentlige repository. Brug syntetiske testdata.
+- Hold issuet åbent indtil løsningen er implementeret, testet og udgivelsen verificeret. Når arbejde i etaper er godkendt, fortsæt med de aftalte opgaver uden at vente på særskilt godkendelse af hvert trin.
+
 ## Fælles UX-standard
 
 - Prioritér handlinger og vigtige oplysninger, derefter detaljer. Grønne, allerede kontrollerede vejrforhold kan samles i en lukket opsummering; aktive alarmer, manglende data og nødprocedurer må ikke skjules bag en valgfri forklaring.
@@ -18,6 +24,9 @@ GitHub skal fortsat udføre hele testpakken for ændringsforslag til `main`, for
 - Skeln mellem redigérbare oplysninger og data, der alene vises, beregnes eller hentes fra en ekstern kilde. Brug »Redigér« til egentlige redigeringsfelter og »Vis« til adskilte, foldbare datasektioner. Kildevalg og genhentning må gerne være tilgængelige i datasektionen, men gentag ikke den almindelige redigering af fx rute eller havn dér.
 - Brug fælles spacing-variabler og venstrestil labels. Tal med enhed, dato med klokkeslæt og korte diagramforklaringer skal hænge sammen. Lad længere tekst ombryde uden vandret sidescroll; giv brede datatabeller eget scrollområde.
 - Lokale udfoldninger og sammenklapninger skal bevare den aktiverede overskrifts placering i sit eget scrollområde (også i dialoger og på iPhone). Ved fysisk begrænset scrollområde bevares overskriften så tæt på placeringen som muligt. Undgå automatisk scroll/fokusskift; brug kun nødvendig scroll ved eksplicit navigation, valideringsfejl, eller når brugeren selv går til en anden funktion. Afbryd scrollkorrektion straks ved en ny brugerbevægelse.
+- Eksplicitte genveje til en bestemt tur, graf, opgave eller sektion skal vælge den korrekte kontekst, åbne nødvendige overordnede sektioner og lande direkte ved det relevante indhold med fokus på en overskrift (ikke et redigeringsfelt). Tag højde for fast navigation og bevar en meningsfuld returvej. Almindelig menunavigation må fortsat lande ved sidens top.
+- Fritekstsøgning matcher alle søgeord uafhængigt af rækkefølge og på tværs af en registrerings relevante felter. Bevar eksisterende filtre, delord, datoformater og separat eksakt identitetsmatch.
+- Formularfelter dimensioneres efter forventet indhold; enkeltlinjefelter må ikke få unødig højde eller bredde. Bevar mindst 44 × 44 CSS-pixel berøringsmål, læselig typografi, native vælgere og plads til oversættelser; undgå faste højder for flerlinjet indhold. Kontrollér fælles formularer på smalle og brede skærme.
 - Tal i vejrudsigten vises neutralt. Kun vurderingen af afstanden til den enkelte personlige vindgrænse farvekodes: grøn ved mere end 1 m/s under grænsen, afdæmpet gul/orange inden for 1 m/s og på grænsen, rød ved overskridelse, neutral ved manglende eller ufuldstændige data. Farven ændrer ikke den eksisterende alarmudløsning.
 - Ved valg fra GPS-, søge- eller historikforslag må appen ikke automatisk flytte fokus til et dato- eller tidsfelt. Før fokus tilbage til den relevante betjeningskontrol, og bevar eksplicit Tab/Enter-navigation.
 - Tilstræb mindst 44 × 44 CSS-pixel berøringsmål for betjeningskontroller. Giv tastaturfokus plads ved fast top- og bundnavigation; bevar kontrast i normal-, kontrast- og natvisning. Status skal fremgå af både ord og farve.
@@ -43,7 +52,7 @@ Kildegrundlag: [Apple HIG – Buttons](https://developer.apple.com/design/human-
 Kildegrundlag: [W3C – Modal Dialog Pattern](https://www.w3.org/WAI/ARIA/apg/patterns/dialog-modal/), [WCAG – Consistent Identification](https://www.w3.org/WAI/WCAG22/Understanding/consistent-identification.html), [WCAG – Labels or Instructions](https://www.w3.org/WAI/WCAG22/Understanding/labels-or-instructions), [Apple HIG – Labels](https://developer.apple.com/design/human-interface-guidelines/labels).
 
 ### Logbogens kort og sekundære handlinger
-- Brug kortvisning i smalle logbogsvisninger: stedoversigt, rute og dato, besætning og tre centrale nøgletal (distance, tid, gennemsnitsfart). Vis den valgte sorteringsværdi, hvis den ikke allerede er blandt nøgletallene. Øvrige værdier er tilgængelige i Detaljer; behold tabelvisningen ved god plads og til udskrift.
+- Brug kortvisning i smalle logbogsvisninger: stedoversigt, rute og dato, besætning og tre centrale nøgletal (distance, tid, højeste målte 10-minutters middelvind). Vis datakilde og manglende eller ufuldstændig måledækning. Vis den valgte sorteringsværdi, hvis den ikke allerede er blandt nøgletallene. Øvrige værdier og Detaljer er tilgængelige i trepriksmenuen ved datoen; behold tabelvisningen ved god plads og til udskrift. Generér en kort kortoverskrift fra det registrerede afgangstidspunkt og steder (fx aftentur via et registreret sted), med den faktiske rute i sekundære oplysninger. Undlad gætværk om vejret, aktivitet og rejsens formål; gem ikke den afledte overskrift som historisk data.
 - Brug tre prikker til grupper af sekundære handlinger i gentagne poster; behold primære handlinger, aktive alarmer og nødhandlinger tydelige. Menupunkter skal have hver deres navn og være tastaturbetjenelige.
 - Kort over registrerede steder må ikke tegne et opdigtet GPS-spor. Brug gemte koordinater eller havneregisteret, og angiv kortgrundlag. Vis ikke et kort uden kendte koordinater.
 

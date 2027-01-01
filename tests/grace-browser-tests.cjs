@@ -275,7 +275,7 @@ const eventually=async (fn,msg,timeout=20000)=>{
   await eventually(()=>evaluate('!document.querySelector("#trip-dialog").open'),'GPX review closes without saving');
   console.log('PASS GPX import moved to backups, preview and manual voyage review in logbook');
   // Quality audit on synthetic records only. No private data or remote APIs.
-  const qualitySeed={type:'grace-logbook',version:1,exportedAt:'2026-03-01T10:00:00Z',backupMeta:{lastExportAt:'2026-03-01T10:00:00Z',lastConfirmedAt:'2026-03-01T10:00:00Z',tripChanges:[],deletedTripLabels:[],otherGroups:[],otherChanges:0,changes:0},crewNames:['Testperson','Vind'],entries:Array.from({length:48},(_,i)=>{const d=new Date(Date.UTC(2026,0,i+1)).toISOString().slice(0,10);return {id:'quality-'+i,from:i===47?'Havn med et usædvanligt langt stednavn og flere præciserende stedbetegnelser':'Holbæk Marina',to:'Roskilde Marina',depart:d+'T10:00',arrive:d+'T12:00',underway:2,engineHours:i===0?0:1,distance:12,crew:'Testperson',notes:'Vind',createdAt:d+'T12:00:00Z',updatedAt:d+'T12:00:00Z'};})};
+  const qualitySeed={type:'grace-logbook',version:1,exportedAt:'2026-03-01T10:00:00Z',backupMeta:{lastExportAt:'2026-03-01T10:00:00Z',lastConfirmedAt:'2026-03-01T10:00:00Z',tripChanges:[],deletedTripLabels:[],otherGroups:[],otherChanges:0,changes:0},crewNames:['Testperson','Vind'],entries:Array.from({length:48},(_,i)=>{const d=new Date(Date.UTC(2026,0,i+1)).toISOString().slice(0,10);return {id:'quality-'+i,from:i===47?'Havn med et usædvanligt langt stednavn og flere præciserende stedbetegnelser':'Holbæk Marina',to:'Roskilde Marina',depart:d+'T10:00',arrive:d+'T12:00',underway:2,engineHours:i===0?0:1,distance:12,crew:'Testperson',notes:'Vind',...(i===46?{windHistory:{source:'DMI Climate Data',stationId:'A',stationName:'Teststation',depart:d+'T10:00',arrive:d+'T12:00',points:[{from:new Date(d+'T10:00:00+01:00').toISOString(),to:new Date(d+'T11:00:00+01:00').toISOString(),mean:5,peak:7,gust:9}]}}:{}),createdAt:d+'T12:00:00Z',updatedAt:d+'T12:00:00Z'};})};
   // localhost is a different origin from 127.0.0.1, so this fixture cannot affect the ordinary test profile.
   const auditSeed=await call('Page.addScriptToEvaluateOnNewDocument',{source:'if(location.search==="?quality-smoke=1")localStorage.setItem("Grace.Companion.Logbog.v1",'+JSON.stringify(JSON.stringify(qualitySeed))+')'});
   await call('Page.navigate',{url:'http://localhost:'+server.address().port+'/?quality-smoke=1'});
@@ -307,7 +307,7 @@ const eventually=async (fn,msg,timeout=20000)=>{
   const cards=await evaluate(`(()=>{
     const rows=[...document.querySelectorAll('#trip-rows>tr')],first=rows[0],root=document.querySelector('#tablewrap'),rect=root.getBoundingClientRect();
     const fit=rows.every(r=>{const b=r.getBoundingClientRect();return b.left>=rect.left-1&&b.right<=rect.right+1&&r.scrollWidth<=r.clientWidth+1;});
-    const primary=first.querySelector('[data-action=view]'),b=primary.getBoundingClientRect(),labels=[...first.querySelectorAll('.log-card-label')].map(e=>e.textContent);
+    const menu=first.querySelector('.log-card-menu'),trigger=menu.querySelector('summary');trigger.click();const primary=menu.querySelector('[data-action=view]'),b=primary.getBoundingClientRect(),labels=[...first.querySelectorAll('.log-card-label')].map(e=>e.textContent);
     primary.click();const detail=document.querySelector('#detail-dialog').open&&document.querySelector('#detail-body').firstElementChild.classList.contains('detail-wind-section');document.querySelector('#finish-detail').click();
     return {count:rows.length,card:getComputedStyle(first).display,fit,hit:b.width>=43&&b.height>=43,detail,labels,time:first.querySelector('.log-cell-underway').textContent,scroll:root.scrollHeight<=root.clientHeight+1};
   })()`);
@@ -316,17 +316,30 @@ const eventually=async (fn,msg,timeout=20000)=>{
   await evaluate(`document.querySelector('#trip-rows .log-map-image').scrollIntoView({block:'center'})`);
   await eventually(()=>evaluate(`document.querySelector('#trip-rows .log-map-image')?.naturalWidth>0`),'Offline place map draws when visible');
   const logPreview=await evaluate(`(()=>{
-    const map=document.querySelector('#trip-rows .log-map-image'),r=map.closest('tr'),menu=r.querySelector('.secondary-actions'),summary=menu.querySelector('summary'),analysis=menu.querySelector('[data-action=analysis]'),edit=menu.querySelector('[data-action=edit]');
+    const map=document.querySelector('#trip-rows .log-map-image'),r=map.closest('tr'),menu=r.querySelector('.log-card-menu'),summary=menu.querySelector('summary'),analysis=menu.querySelector('[data-action=analysis]'),edit=menu.querySelector('[data-action=edit]');
     const shown=n=>n.getClientRects().length>0,closed=!menu.open&&!shown(analysis)&&!shown(edit);
     summary.click();const opened=menu.open&&shown(analysis)&&shown(edit),hit=summary.getBoundingClientRect();
     summary.focus();summary.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true}));
-    return {map:map.alt.includes('Ikke et GPS-spor'),places:Number(map.dataset.placeCount)>0,card:shown(r.querySelector('.log-compact-route'))&&shown(r.querySelector('.log-cell-average'))&&!shown(r.querySelector('.log-cell-engine'))&&!shown(r.querySelector('.log-cell-weather')),speed:r.querySelector('.log-cell-average').textContent.includes('6 kn'),closed,opened,escape:!menu.open&&document.activeElement===summary,hit:hit.height>=43&&hit.width>=43};
+    return {map:map.alt.includes('Ikke et GPS-spor'),places:Number(map.dataset.placeCount)>0,card:shown(r.querySelector('.log-compact-route'))&&shown(r.querySelector('.log-cell-wind-peak'))&&!shown(r.querySelector('.log-cell-engine'))&&!shown(r.querySelector('.log-cell-weather')),menuAtDate:menu.parentElement.matches('.log-cell-date')&&!shown(r.querySelector('.log-table-actions')),noFooter:!shown(r.querySelector('.log-no-primary-actions')),closed,opened,escape:!menu.open&&document.activeElement===summary,hit:hit.height>=43&&hit.width>=43};
   })()`);
   assert.ok(Object.values(logPreview).every(Boolean),JSON.stringify(logPreview));
-  await evaluate(`(()=>{const menu=document.querySelector('#trip-rows>tr .secondary-actions');menu.querySelector('summary').click();menu.querySelector('[data-action=analysis]').click();})()`);
-  await eventually(()=>evaluate(`!document.querySelector('#view-analysis').hidden`),'Secondary action opens weather analysis');
-  await evaluate(`document.querySelector('nav [data-view=log]').click()`);
-  await eventually(()=>evaluate(`!document.querySelector('#view-log').hidden`),'Return to logbook after weather analysis');
+  const cardWindStates=await evaluate(`(()=>{const get=id=>{const w=document.querySelector('[data-trip-id='+id+'] .log-cell-wind-peak');return {value:w.querySelector('.log-card-wind-value').textContent,missing:w.querySelector('.log-card-wind-missing')?.textContent??null,sources:[...w.querySelectorAll('.log-card-wind-source')].map(n=>n.textContent)};};return {missing:get('quality-47'),measured:get('quality-46')};})()`);
+  assert.deepEqual(cardWindStates,{missing:{value:'–',missing:'Ingen måling',sources:['DMI · 10 min']},measured:{value:'7,0 m/s',missing:null,sources:['DMI · 10 min','1/2 timer']}});
+  assert.ok(await evaluate(`(()=>{const c=document.querySelector('[data-trip-id=quality-47] .log-compact-route');return c.querySelector('.log-route-title').textContent==='Formiddagstur · destination Roskilde Marina'&&c.textContent.includes('Rundtur fra Havn med et usædvanligt langt stednavn');})()`),'Derived title and actual recorded route are both accessible');
+  for(const width of [320,390,768]){
+   await call('Emulation.setDeviceMetricsOverride',{width,height:844,deviceScaleFactor:1,mobile:true});
+   assert.ok(await evaluate(`(()=>{const row=document.querySelector('#trip-rows>tr'),menu=row.querySelector('.log-card-menu'),b=menu.querySelector('summary').getBoundingClientRect(),date=row.querySelector('.log-compact-date').getBoundingClientRect();menu.open=true;const panel=menu.querySelector('.secondary-actions-panel').getBoundingClientRect();menu.open=false;return b.width>=44&&b.height>=44&&b.right<=row.getBoundingClientRect().right&&Math.abs(b.top-date.top)<45&&panel.left>=0&&panel.right<=document.documentElement.clientWidth;})()`),'Compact voyage menu fits '+width+'px');
+  }
+  await call('Emulation.setDeviceMetricsOverride',{width:390,height:844,deviceScaleFactor:1,mobile:true});
+
+  for(const [width,id] of [[390,'quality-47'],[1440,'quality-46']]){
+   await call('Emulation.setDeviceMetricsOverride',{width,height:844,deviceScaleFactor:1,mobile:width<600});
+   await evaluate(`(()=>{const row=document.querySelector('[data-trip-id=${id}]'),menu=row.querySelector('.log-card-menu'),button=width=>width<600?menu.querySelector('[data-action=analysis]'):row.querySelector('.log-table-actions [data-action=analysis]');if(${width}<600)menu.querySelector('summary').click();button(${width}).click();})()`);
+   await eventually(()=>evaluate(`(()=>{const h=document.querySelector('#analysis-comparison h2'),r=h.getBoundingClientRect(),inset=parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop)||0;return document.querySelector('#analysis-trip-options [aria-current=true]')?.dataset.id==='${id}'&&document.activeElement===h&&r.top>=inset-2&&r.bottom<=innerHeight;})()`),'Context link lands at selected voyage weather analysis on '+width+'px');
+   await evaluate(`document.querySelector('#analysis-context-back').click()`);
+   await eventually(()=>evaluate(`!document.querySelector('#view-log').hidden&&document.activeElement.closest('[data-trip-id]')?.dataset.tripId==='${id}'`),'Return to relevant voyage card');
+  }
+  await call('Emulation.setDeviceMetricsOverride',{width:390,height:844,deviceScaleFactor:1,mobile:true});
 
 
   await evaluate("document.querySelector('#add-btn').click()");
@@ -376,6 +389,7 @@ const eventually=async (fn,msg,timeout=20000)=>{
   assert.ok(logReset,'An empty logbook search restores results without changing sort or data');
   await evaluate(`GracePreferences.apply({language:'en',display:'normal'},{save:false})`);
   await eventually(()=>evaluate(`document.querySelector('#trip-rows .log-cell-distance .log-card-label')?.textContent==='Nautical miles'`),'English small-screen metric labels');
+  await eventually(()=>evaluate(`document.querySelector('[data-trip-id=quality-47] .log-route-title').textContent==='Late morning trip · destination Roskilde Marina'`),'English automatically generated title retains recorded place name');
   await evaluate(`GracePreferences.apply({language:'da',display:'normal'},{save:false})`);
   await eventually(()=>evaluate(`document.querySelector('#trip-rows .log-cell-distance .log-card-label')?.textContent==='Sømil'`),'Danish small-screen metric labels restored');
   await evaluate(`document.querySelector('nav [data-view=stats]').click()`);
@@ -459,6 +473,11 @@ const eventually=async (fn,msg,timeout=20000)=>{
   await stage4Input('notes-search','__ingen_match__');
   assert.ok(await evaluate(`(()=>{const q=s=>document.querySelector(s);const empty=!q('#notes-empty').hidden&&!q('#notes-clear-filters').hidden&&q('#notes-count').getAttribute('role')==='status';q('#notes-clear-filters').click();return empty&&q('#notes-search').value===''&&q('#filter-note-log').checked&&q('#filter-note-tech').checked&&q('#notes-empty').hidden&&document.activeElement===q('#notes-search');})()`),'Note recovery resets search, year and all note filters');
   await stage4Input('notes-search','Søgeord-unik-slutning');
+  for(const [width,height] of [[320,740],[390,844]]){
+   await call('Emulation.setDeviceMetricsOverride',{width,height,mobile:true,deviceScaleFactor:1});
+   assert.ok(await evaluate(`(()=>{const a=document.querySelector('#notes-list .stage4-note-actions'),menu=a.querySelector('.secondary-actions'),summary=menu.querySelector('summary'),r=a.getBoundingClientRect(),buttons=[...a.querySelectorAll(':scope > button')],before=buttons.map(b=>b.getBoundingClientRect().height),h=r.height;summary.click();const panel=menu.querySelector('.secondary-actions-panel').getBoundingClientRect(),ok=menu.open&&summary.getBoundingClientRect().width>=44&&Math.abs(a.getBoundingClientRect().height-h)<1&&buttons.every((b,i)=>Math.abs(b.getBoundingClientRect().height-before[i])<1)&&panel.left>=0&&panel.right<=document.documentElement.clientWidth;summary.click();return ok;})()`),'Note actions remain aligned when the secondary menu opens at '+width+'px');
+  }
+  await call('Emulation.setDeviceMetricsOverride',{width:390,height:844,deviceScaleFactor:1,mobile:true});
   await evaluate(`document.querySelector('#notes-list [data-action=note-edit]').click()`);
   assert.equal(await evaluate(`document.querySelector('#standalone-note-text').value`),stage4LongNote);
   await stage4Input('standalone-note-text',stage4LongNote+' Redigeret.');await evaluate(`document.querySelector('#standalone-note-form').requestSubmit()`);
@@ -483,6 +502,9 @@ const eventually=async (fn,msg,timeout=20000)=>{
   await eventually(async()=>{const d=await stage4Read();return d.portChanges?.some(p=>p.name===stage4Place&&p.lat===55.72&&p.lon===11.76&&p.placeType==='anchorage');},'Save place and exact coordinates');
   await eventually(()=>evaluate(`document.querySelector('#port-editor').hidden&&!document.querySelector('#port-saved').hidden`),'Saved place hides editor and shows confirmation');
   await stage4Input('port-search','Testalias-unik');assert.equal(await evaluate(`document.querySelectorAll('#port-list .port-record').length`),1);
+  await stage4Input('port-search','unik  navn  TESTALIAS');assert.equal(await evaluate(`document.querySelectorAll('#port-list .port-record').length`),1);
+  const duplicatePlacePreview=await evaluate(`(()=>{const saved=GracePorts.getChanges(),original=saved.find(p=>p.name===${JSON.stringify(stage4Place)}),duplicate={...original,id:'custom-duplicate-test',area:'Isefjord',aliases:['Testalias-unik','Andet alias']};const search=document.querySelector('#port-search'),refresh=()=>search.dispatchEvent(new Event('input',{bubbles:true}));try{GracePorts.applyChanges([...saved,duplicate]);refresh();return {shown:document.querySelectorAll('#port-list .port-record').length,sourceRecords:GracePorts.getChanges().filter(p=>p.name===original.name).length,alias:GracePorts.resolve('Andet alias')?.id,original:GracePorts.canonicalRecord(original.id)?.id};}finally{GracePorts.applyChanges(saved);refresh();}})()`);
+  assert.deepEqual(duplicatePlacePreview,{shown:1,sourceRecords:2,alias:'custom-duplicate-test',original:'custom-duplicate-test'});
   await stage4Input('port-search','__ingen_match__');
   assert.ok(await evaluate(`(()=>{const q=s=>document.querySelector(s),b=q('#port-list .filter-reset');if(!b)return false;b.click();return !q('#port-search').value&&q('#port-list-count').getAttribute('role')==='status'&&!!q('#port-list .port-record')&&document.activeElement===q('#port-search');})()`),'Place filter recovery restores all active places');
   await stage4Input('port-search','Testalias-unik');
@@ -1101,7 +1123,7 @@ const eventually=async (fn,msg,timeout=20000)=>{
   await evaluate(`document.querySelector('#start-wind-history button.start-wind-bin:not(.historical-forecast)').click();document.querySelector('#start-wind-trips-list button').click()`);
   for(const [width,height] of [[320,568],[375,667],[390,844]]){
    await call('Emulation.setDeviceMetricsOverride',{width,height,mobile:true,deviceScaleFactor:1});
-   assert.ok(await evaluate(`(()=>{const graph=document.querySelector('#detail-dialog .detail-wind-section'),key=graph.querySelector('.wind-comparison-key'),r=key.getBoundingClientRect();const short=[...key.querySelectorAll(':is(.wind-key-mean,.wind-key-gust,.wind-key-over,.wind-key-under,.wind-key-own)>span')],rows=[...key.querySelectorAll('.wind-comparison-key-row')];const spaced=rows.every(row=>{const boxes=[...row.children].map(n=>n.getBoundingClientRect());return boxes.every((b,i)=>!i||b.top>=boxes[i-1].bottom+5||b.left>=boxes[i-1].right+19);});return spaced&&rows.length===3&&key.querySelector('.wind-key-over').parentElement===key.querySelector('.wind-key-under').parentElement&&!key.querySelector('.wind-key-own')&&graph.querySelector('.wind-style-key').children[0].textContent==='● DMI-måling'&&graph.querySelector('.wind-style-key').children[1].textContent==='○ DMI-vejrudsigt'&&short.every(n=>{const b=n.getBoundingClientRect(),range=document.createRange();range.selectNodeContents(n);const text=range.getBoundingClientRect(),item=n.parentElement.getBoundingClientRect();return range.getClientRects().length===1&&text.right<=item.right+1&&text.left>=item.left&&b.right<=r.right+1&&b.left>=r.left-1&&n.scrollWidth<=n.clientWidth+1;});})()`),'Compact graph legend fits at '+width+'px');
+   assert.ok(await evaluate(`(()=>{const graph=document.querySelector('#detail-dialog .detail-wind-section'),key=graph.querySelector('.wind-comparison-key'),r=key.getBoundingClientRect();const short=[...key.querySelectorAll(':is(.wind-key-mean,.wind-key-gust,.wind-key-over,.wind-key-under,.wind-key-own)>span')],rows=[...key.querySelectorAll('.wind-comparison-key-row')];const spaced=rows.every(row=>{const boxes=[...row.children].filter(n=>!n.hidden).map(n=>n.getBoundingClientRect());return boxes.every((b,i)=>!i||b.top>=boxes[i-1].bottom+5||b.left>=boxes[i-1].right+19);});return spaced&&rows.length===3&&key.querySelector('.wind-key-over').parentElement===key.querySelector('.wind-key-under').parentElement&&!key.querySelector('.wind-key-own')&&graph.querySelector('.wind-style-key').children[0].textContent==='● DMI-måling'&&graph.querySelector('.wind-style-key').children[1].textContent==='○ DMI-vejrudsigt'&&short.every(n=>{const b=n.getBoundingClientRect(),range=document.createRange();range.selectNodeContents(n);const text=range.getBoundingClientRect(),item=n.parentElement.getBoundingClientRect();return n.parentElement.hidden||range.getClientRects().length===1&&text.right<=item.right+1&&text.left>=item.left&&b.right<=r.right+1&&b.left>=r.left-1&&n.scrollWidth<=n.clientWidth+1;});})()`),'Compact graph legend fits at '+width+'px');
   }
   await evaluate(`document.querySelector('#finish-detail').click();document.querySelector('#start-wind-trips-done').click()`);
   await call('Emulation.setDeviceMetricsOverride',{width:1440,height:900,mobile:false,deviceScaleFactor:1});
@@ -1312,6 +1334,12 @@ const eventually=async (fn,msg,timeout=20000)=>{
   await eventually(()=>evaluate('!document.querySelector("#trip-dialog").open'),'Wind comparison fixture start form did not close');
   await evaluate('document.querySelector("#analysis-btn").click()');
   await eventually(()=>evaluate('document.querySelectorAll("#view-analysis .analysis-wind-metrics .analysis-kpi").length===9'),'Wind analysis cards missing');
+  for(const display of ['normal','contrast','night']){
+   await evaluate(`GracePreferences.apply({language:'da',display:'${display}'},{save:false})`);
+   assert.ok(await evaluate(`(async()=>{await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));const banner=document.querySelector('#view-analysis .section-banner'),copy=banner.querySelector('.section-heading-copy p'),hasBannerHighlight=globalThis.CSS?.highlights&&[...CSS.highlights.values()].some(h=>[...h].some(range=>banner.contains(range.startContainer)));return !!copy&&!hasBannerHighlight&&getComputedStyle(copy).color==='rgb(255, 255, 255)';})()`),'Wind banner text is white and excluded from semantic highlights in '+display);
+  }
+  await evaluate(`GracePreferences.apply({language:'da',display:'normal'},{save:false})`);
+
   assert.ok(await evaluate(`['DMI-måling · time-middelvind','DMI-måling · 10-min middelvind (maks.)','DMI-vejrudsigt · middelvind','DMI-måling · vindstød (time-maks.)','DMI-vejrudsigt · vindstød (time-maks.)','Grace · sand vindhastighed','Grace · højeste egne vindstød'].every(label=>document.querySelector('#view-analysis .graph-series-controls').closest('.analysis-chart').textContent.includes(label))`));
   const master=await evaluate(`(()=>{const d=document.querySelector('#analysis-wind-masterdata');return {open:d.open,rows:[...d.querySelectorAll('tbody tr')].map(r=>[r.dataset.windKey,r.cells.length,r.cells[0].textContent,r.cells[2].textContent]),copies:[...document.querySelectorAll('[data-wind-masterdata]')].map(x=>x.querySelectorAll('tbody tr').length)};})()`);
   assert.equal(master.open,false);assert.deepEqual(master.copies,[8,8,8]);assert.equal(master.rows.length,8);assert.ok(master.rows.every(row=>row[1]===3&&row[2]===({current:'DMI-måling · 10-min middelvind',hourly:'DMI-måling · time-middelvind',peak:'DMI-måling · 10-min middelvind (maks.)',gust:'DMI-måling · vindstød (time-maks.)',forecastMean:'DMI-vejrudsigt · middelvind',forecastGust:'DMI-vejrudsigt · vindstød (time-maks.)',ownWind:'Grace · sand vindhastighed',ownGust:'Grace · højeste egne vindstød'})[row[0]]&&row[3].length>40));
@@ -1352,6 +1380,17 @@ const eventually=async (fn,msg,timeout=20000)=>{
   assert.deepEqual(labelSwitch.labels,['mean','forecastWind']);assert.equal(labelSwitch.series,labelSwitch.initial);
   const pairedControls=await evaluate(`(()=>{const root=document.querySelector('#view-analysis .analysis-chart'),canvas=root.querySelector('canvas'),peak=root.querySelector('[data-wind-metric=peak]'),label=root.querySelector('[data-wind-label=labelPeak]'),pred=root.querySelector('[data-wind-metric=forecastWind]'),mean=root.querySelector('[data-wind-metric=mean]');const initial=!peak.checked&&mean.checked&&pred.checked&&label.disabled&&canvas.windLabelSeries.length===0&&root.querySelectorAll('.graph-series-row').length===5&&peak.closest('.graph-series-row')===label.closest('.graph-series-row');peak.click();label.click();const enabled=canvas.windCurveSeries.some(s=>s[0]==='peak')&&canvas.windLabelSeries.some(s=>s[0]==='peak');pred.click();const independent=canvas.windCurveSeries.some(s=>s[0]==='mean')&&!canvas.windCurveSeries.some(s=>s[0]==='forecastWind');pred.click();label.click();peak.click();return {initial,enabled,independent,legend:[...root.querySelectorAll('.wind-style-key span')].slice(0,2).map(e=>e.textContent).join('|')==='● DMI-måling|○ DMI-vejrudsigt'};})()`);
   assert.deepEqual(pairedControls,{initial:true,enabled:true,independent:true,legend:true});
+  const visibleLegend=await evaluate(`(()=>{
+   const root=document.querySelector('#view-analysis .analysis-chart'),q=s=>root.querySelector(s),source=k=>q('[data-wind-source='+k+']'),metric=k=>q('[data-wind-metric='+k+']');
+   const m=source('measured'),f=source('forecast');
+   m.click();const measuredOff=q('.wind-source-measured').hidden&&!q('.wind-source-forecast').hidden&&q('.wind-key-over').hidden&&q('.wind-key-under').hidden;m.click();
+   f.click();const forecastOff=q('.wind-source-forecast').hidden&&!q('.wind-source-measured').hidden&&q('.wind-key-over').hidden;f.click();
+   const own=source('own');own.click();const ownOff=q('.wind-key-own').hidden;own.click();
+   const styles=['gust','forecastGust'].map(k=>{const el=metric(k).closest('label').querySelector('.analysis-line-key'),style=getComputedStyle(el);return [style.borderLeftStyle,style.borderTopWidth,el.classList.contains('gust-stem')]});
+   return {measuredOff,forecastOff,ownOff,styles};
+  })()`);
+  assert.deepEqual(visibleLegend,{measuredOff:true,forecastOff:true,ownOff:true,styles:[['solid','0px',true],['dashed','0px',true]]});
+  console.log('PASS conditional wind-source, own and comparison legends, vertical gust symbols');
   const peakColours=await evaluate(`(()=>{const q=s=>document.querySelector(s),peak=q('#analysis-forecast-content [data-kind=dmi-peak]>strong'),gust=q('#analysis-forecast-content .analysis-kpis[data-metric=gust] [data-kind=dmi]>strong'),swatch=q('[data-wind-metric=peak]').closest('.graph-row-control').querySelector('.analysis-line-key');return {value:getComputedStyle(peak).color,swatch:getComputedStyle(swatch).color,gust:getComputedStyle(gust).color};})()`);
   assert.equal(peakColours.value,peakColours.swatch,'10-min maximum uses the same colour in its KPI and curve');assert.notEqual(peakColours.value,peakColours.gust,'Peak mean and gust must have different colours');
 
@@ -1558,10 +1597,10 @@ const eventually=async (fn,msg,timeout=20000)=>{
   assert.ok(await evaluate('window.scrollY>100'), 'Annual overview must be scrolled before testing analysis navigation');
   await evaluate('document.querySelector("#annual-wind-metrics .analysis-kpis[data-metric=wind] [data-kind=max-error] .annual-wind-trip-link").click()');
   await eventually(()=>evaluate('!document.querySelector("#view-analysis").hidden && document.querySelector("#view-analysis .analysis-wind-metrics")'),'Annual wind record link did not open voyage analysis');
-  await eventually(()=>evaluate('window.scrollY<=1 && document.querySelector("#analysis-trip-options [aria-current=true]")?.dataset.id==="chart-b"'), 'Annual wind record did not open the correct voyage at the top of Weather Analysis');
+  await eventually(()=>evaluate('document.activeElement===document.querySelector("#analysis-comparison h2") && document.querySelector("#analysis-trip-options [aria-current=true]")?.dataset.id==="chart-b"'), 'Annual wind record did not open the correct voyage at the relevant Weather Analysis section');
   await evaluate('document.querySelector("nav [data-view=stats]").click()');
-  const annualWindLink=await evaluate(`(()=>{const q=s=>document.querySelector(s);q('#annual-wind-history button.start-wind-bin:not(.historical-forecast)').click();const button=q('#start-wind-trips-list button'),expected=button.dataset.tripId;button.click();return {expected,closed:!q('#start-wind-trips-dialog').open&&!q('#detail-dialog').open,analysis:!q('#view-analysis').hidden,selected:q('#analysis-trip-options [aria-current=true]')?.dataset.id,atTop:window.scrollY<=1};})()`);
-  assert.ok(annualWindLink.closed&&annualWindLink.analysis&&annualWindLink.atTop&&annualWindLink.expected===annualWindLink.selected);
+  const annualWindLink=await evaluate(`(()=>{const q=s=>document.querySelector(s);q('#annual-wind-history button.start-wind-bin:not(.historical-forecast)').click();const button=q('#start-wind-trips-list button'),expected=button.dataset.tripId;button.click();return {expected,closed:!q('#start-wind-trips-dialog').open&&!q('#detail-dialog').open,analysis:!q('#view-analysis').hidden,selected:q('#analysis-trip-options [aria-current=true]')?.dataset.id,atTarget:document.activeElement===q('#analysis-comparison h2')};})()`);
+  assert.ok(annualWindLink.closed&&annualWindLink.analysis&&annualWindLink.atTarget&&annualWindLink.expected===annualWindLink.selected);
   const searchTrips=await evaluate(`(()=>{const q=s=>document.querySelector(s),search=q('#analysis-trip-search'),ids=()=>[...document.querySelectorAll('#analysis-trip-results button[data-id]')].map(b=>b.dataset.id);q('#analysis-trip').open=true;search.value='13.07.2026';search.dispatchEvent(new Event('input',{bubbles:true}));const date=ids();search.value='Testperson';search.dispatchEvent(new Event('input',{bubbles:true}));const crew=ids();search.value='__ingen_match__';search.dispatchEvent(new Event('input',{bubbles:true}));const empty=!q('#analysis-trip-results button[data-id]')&&!!q('.analysis-trip-no-results');const selected=q('#analysis-trip-value').textContent;q('.analysis-trip-no-results .filter-reset').click();const restored=ids();if(q('#analysis-trip-value').textContent!==selected||document.activeElement!==search||q('#analysis-trip-count').getAttribute('role')!=='status')throw Error('Search reset must preserve selected voyage and return focus');q('#analysis-trip').open=false;return {date,crew,empty,restored};})()`);
   assert.deepEqual(searchTrips.date,['chart-b']);assert.ok(searchTrips.crew.includes('chart-b')&&searchTrips.empty&&searchTrips.restored.length>=3,JSON.stringify(searchTrips));
   await evaluate('document.querySelector("nav [data-view=stats]").click()');
@@ -2147,6 +2186,12 @@ const eventually=async (fn,msg,timeout=20000)=>{
   const finishWaypoint=await evaluate(`(()=>{const q=s=>document.querySelector(s),recent=q('#recent-via-wrap'),rows=q('#waypoint-rows');return {legacyHidden:recent.hidden&&!recent.open&&!recent.querySelector('.recent-list').children.length&&recent.getClientRects().length===0,rows:rows.children.length,name:rows.querySelector('.waypoint-row input[type=text]')?.value,addVisible:q('#waypoint-add').getClientRects().length>0};})()`);
   assert.ok(finishWaypoint.legacyHidden&&finishWaypoint.addVisible);assert.equal(finishWaypoint.rows,1);assert.match(finishWaypoint.name,/Holbæk Havn/);
   await click('waypoint-add');
+  for(const width of [320,390,768,1440]){
+   await call('Emulation.setDeviceMetricsOverride',{width,height:844,deviceScaleFactor:1,mobile:width<600});
+   const sizes=await evaluate(`(()=>{const field=document.querySelector('#waypoint-rows .waypoint-at-field'),date=field.querySelector('input[type=date]'),time=[...field.querySelectorAll('select')],r=date.getBoundingClientRect();return {height:r.height,width:r.width,available:field.getBoundingClientRect().width,time:time.map(n=>n.getBoundingClientRect().height),fits:r.width<=field.getBoundingClientRect().width+1};})()`);
+   assert.ok(sizes.height>=43&&sizes.height<=48&&sizes.width<=177&&sizes.fits&&sizes.time.every(h=>h>=43&&h<=48),JSON.stringify({width,sizes}));
+  }
+  await call('Emulation.setDeviceMetricsOverride',{width:390,height:844,deviceScaleFactor:1,mobile:true});
   assert.ok(await evaluate(`(()=>{const rows=document.querySelector('#waypoint-rows'),recent=document.querySelector('#recent-via-wrap');return rows.children.length===2&&recent.hidden&&rows.lastElementChild.querySelector('.recent-list button')?.textContent.includes('Holbæk Havn');})()`),'New waypoint editor must retain its own recent place suggestions');
   await evaluate('document.querySelector("#waypoint-rows").lastElementChild.querySelector(":scope > button").click()');
   assert.equal(await evaluate('document.querySelector("#waypoint-rows").children.length'),1);
