@@ -6,7 +6,8 @@ const path = require('node:path');
 const root = path.resolve(__dirname, '..');
 const marker = /<!-- grace-issue-count:start -->[^\r\n]*?<!-- grace-issue-count:end -->/g;
 function count(s) {
-  assert.equal(s.schema, 1);
+  assert.equal(s.schema, 2);
+  assert.equal(s.repository, 'frederiksen-b/grace-logbog', 'Only the public code repository belongs in the app snapshot');
   assert.match(s.date, /^\d{4}-\d{2}-\d{2}$/);
   assert.match(s.main, /^[a-f0-9]{40}$/);
   assert.match(s.baseVersion, /^\d+\.\d+\.\d+$/);
@@ -29,6 +30,7 @@ function count(s) {
     }
   }
   assert.ok(seen.has(s.through), 'Snapshot boundary must be included');
+  assert.equal(seen.size, s.through, 'Every record through the snapshot boundary must be accounted for');
   assert.equal(c.issues + c.pulls, s.records.length);
   assert.equal(c.closed + c.open, c.issues);
   assert.equal(c.merged + c.unmerged + c.pending, c.pulls);
@@ -39,16 +41,17 @@ function block(s) {
   const cards = [['issues','Registrerede issues','Registered issues'], ['closed','Lukkede issues','Closed issues'], ['open','Åbne issues','Open issues'], ['merged','Sammenflettede pull requests','Merged pull requests']]
     .map(([key, da, en]) => '<div data-issue-count="' + key + '"><strong>' + c[key] + '</strong><span data-en="' + en + '">' + da + '</span></div>').join('');
   const date = s.date.split('-').reverse().join('.');
-  return '<!-- grace-issue-count:start --><h3 data-en="Project tasks and pull requests">Opgaver og ændringsforslag</h3>' +
-    '<div class="code-counts" id="issue-counts" data-through="' + s.through + '">' + cards + '</div>' +
-    '<p class="small" data-en="GitHub snapshot on ' + s.date + ' through record #' + s.through + ' (not live). Issues count once, including retrospectively registered groups. Pull requests are counted separately: ' + c.pulls + ' total, ' + c.merged + ' merged, ' + c.unmerged + ' closed unmerged, ' + c.pending + ' open. Closed issues include all closure reasons. These counts do not measure individual user requests or quality.">GitHub-øjebliksbillede ' + date + ' til og med #' + s.through + ' (ikke live). Issues tælles én gang, også historisk registrerede grupper. Pull requests tælles separat: ' + c.pulls + ' i alt, ' + c.merged + ' sammenflettede, ' + c.unmerged + ' lukkede uden sammenfletning, ' + c.pending + ' åbne. Lukkede issues omfatter alle lukkeårsager. Tallene er ikke et mål for individuelle brugerønsker eller kvalitet.</p><!-- grace-issue-count:end -->';
+  return '<!-- grace-issue-count:start --><h3 data-en="GitHub code history">Kodehistorik på GitHub</h3>' +
+    '<p id="issue-snapshot-scope" class="small" data-en="Public code repository: grace-logbog. The current task list is maintained separately. These are historical code repository counts, not the current backlog.">Offentligt koderepository: grace-logbog. Den aktuelle opgaveliste føres særskilt. Tallene viser kodehistorikken, ikke de aktuelle åbne opgaver.</p>' +
+    '<div class="code-counts" id="issue-counts" data-repository="' + s.repository + '" data-through="' + s.through + '" data-base-version="' + s.baseVersion + '">' + cards + '</div>' +
+    '<p id="issue-snapshot-date" class="small" data-en="Snapshot at version ' + s.baseVersion + ' on ' + s.date + ' through record #' + s.through + ' (not live). Pull requests: ' + c.pulls + ' total, ' + c.merged + ' merged, ' + c.unmerged + ' closed unmerged, ' + c.pending + ' open. Closed issues include all closure reasons. Counts do not measure individual user requests or quality.">Øjebliksbillede ved version ' + s.baseVersion + ' · ' + date + ' · til og med #' + s.through + ' (ikke live). Pull requests: ' + c.pulls + ' i alt, ' + c.merged + ' sammenflettede, ' + c.unmerged + ' lukkede uden sammenfletning, ' + c.pending + ' åbne. Lukkede issues omfatter alle lukkeårsager. Tallene måler ikke individuelle brugerønsker eller kvalitet.</p><!-- grace-issue-count:end -->';
 }
 function replace(html, s) {
   assert.equal([...html.matchAll(marker)].length, 1, 'Expected exactly one issue snapshot');
   return html.replace(marker, () => block(s));
 }
 function selfTest() {
-  const s = {schema:1,date:'2027-01-01',main:'a'.repeat(40),baseVersion:'1.2.3',through:6,records:[
+  const s = {schema:2,repository:'frederiksen-b/grace-logbog',date:'2027-01-01',main:'a'.repeat(40),baseVersion:'1.2.3',through:6,records:[
     {number:1,kind:'issue',state:'closed'}, {number:2,kind:'issue',state:'open'},
     {number:3,kind:'pull',state:'merged'}, {number:4,kind:'pull',state:'closed'},
     {number:5,kind:'pull',state:'open'}, {number:6,kind:'issue',state:'closed'}
@@ -58,12 +61,17 @@ function selfTest() {
   assert.throws(() => count({...s,records:s.records.map((r,i)=>i===0?{...r,state:'merged'}:r)}), /Invalid issue state/);
   assert.throws(() => count({...s,through:7}), /boundary/);
   assert.throws(() => count({...s,records:s.records.map((r,i)=>i===3?{...r,kind:'unknown'}:r)}), /Unknown/);
+  assert.throws(() => count({...s,repository:'other/repository'}), /public code repository/);
+  assert.throws(() => count({...s,records:s.records.filter(r=>r.number!==3)}), /Every record/);
   const html = '<!-- grace-issue-count:start -->stale<!-- grace-issue-count:end -->';
   const generated = replace(html,s);
   assert.notEqual(generated,html);
   assert.equal(replace(generated,s),generated);
   assert.match(generated,/data-issue-count="issues"><strong>3<\/strong>/);
   assert.match(generated,/data-issue-count="merged"><strong>1<\/strong>/);
+  assert.match(generated,/data-repository="frederiksen-b\/grace-logbog" data-through="6" data-base-version="1.2.3"/);
+  assert.match(generated,/ikke de aktuelle åbne opgaver/);
+  assert.match(generated,/not the current backlog/);
   assert.throws(()=>replace(generated+generated,s),/exactly one/);
 }
 if (require.main === module) {

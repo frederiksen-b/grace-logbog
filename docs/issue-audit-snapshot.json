@@ -1,9 +1,10 @@
 {
-  "schema": 1,
+  "schema": 2,
+  "repository": "frederiksen-b/grace-logbog",
   "date": "2027-01-01",
-  "through": 171,
-  "main": "621818186a4bb0cc2583ea33a76d80a02df80067",
-  "baseVersion": "3.9.100",
+  "through": 175,
+  "main": "f5b06a244b49ebccc08842e1f80d8b46f18e617d",
+  "baseVersion": "3.9.104",
   "records": [
     {
       "number": 1,
@@ -859,6 +860,26 @@
       "number": 171,
       "kind": "issue",
       "state": "open"
+    },
+    {
+      "number": 172,
+      "kind": "pull",
+      "state": "merged"
+    },
+    {
+      "number": 173,
+      "kind": "pull",
+      "state": "merged"
+    },
+    {
+      "number": 174,
+      "kind": "pull",
+      "state": "merged"
+    },
+    {
+      "number": 175,
+      "kind": "pull",
+      "state": "merged"
     }
   ]
 }
