@@ -951,6 +951,23 @@ const eventually=async (fn,msg,timeout=20000)=>{
   await call('Emulation.setDeviceMetricsOverride',{width:1440,height:900,deviceScaleFactor:1,mobile:false});
   assert.equal(await evaluate('document.querySelector("#from").value'),'Holbæk Marina');
   console.log('PASS GPS harbour search ignores raw coordinate placeholders, explains no nearby harbour and fits mobile width');
+
+  // Selecting a non-harbour GPS result, a text match or a recent port must
+  // not automatically focus a native iOS date field (and open its picker).
+  await call('Emulation.setDeviceMetricsOverride',{width:390,height:844,deviceScaleFactor:1,mobile:true});
+  await evaluate(`(()=>{window.originalCalendarPlaces=GracePorts.getChanges();GracePorts.applyChanges([...window.originalCalendarPlaces,{id:'custom-calendar-test',name:'Teststed uden havn',aliases:[],area:'',lat:55.45,lon:11.6,deleted:false}]);window.calendarFocusCount=0;window.originalDepartureTime=document.querySelector('#depart').value;window.calendarFocusListener=()=>window.calendarFocusCount++;for(const id of ['depart-date','arrive-date'])document.querySelector('#'+id).addEventListener('focus',window.calendarFocusListener);document.querySelector('#port-gps-from').click();})()`);
+  await eventually(()=>evaluate(`[...document.querySelectorAll('#port-gps-options-from .port-option')].some(b=>b.textContent.includes('Teststed uden havn'))`),'Named GPS place suggestion did not appear');
+  const gpsSelection=await evaluate(`(()=>{const q=s=>document.querySelector(s),button=[...q('#port-gps-options-from').querySelectorAll('button')].find(b=>b.textContent.includes('Teststed uden havn'));button.focus();button.click();return {place:q('#from').value,focus:document.activeElement.id,closed:q('#port-gps-options-from').hidden,time:q('#depart').value,pickerFocus:window.calendarFocusCount};})()`);
+  assert.equal(gpsSelection.place,'Teststed uden havn');assert.equal(gpsSelection.focus,'port-gps-from');assert.equal(gpsSelection.closed,true);assert.equal(gpsSelection.time,await evaluate('window.originalDepartureTime'));assert.equal(gpsSelection.pickerFocus,0);
+  await evaluate(`(()=>{const from=document.querySelector('#from');from.focus();from.value='Holbæk Mari';from.dispatchEvent(new Event('input',{bubbles:true}));})()`);
+  await eventually(()=>evaluate(`[...document.querySelectorAll('#port-options-from .port-option')].some(b=>b.textContent.includes('Holbæk Marina'))`),'Typed port suggestion did not appear');
+  assert.ok(await evaluate(`(()=>{const b=[...document.querySelectorAll('#port-options-from .port-option')].find(b=>b.textContent.includes('Holbæk Marina'));b.focus();b.click();return document.querySelector('#from').value==='Holbæk Marina'&&document.activeElement.id==='port-gps-from'&&window.calendarFocusCount===0&&document.querySelector('#depart').value===window.originalDepartureTime;})()`),'Text suggestion must not open the calendar');
+  assert.ok(await evaluate(`(()=>{const d=document.querySelector('#recent-from-wrap');d.open=true;const b=[...d.querySelectorAll('.recent-list button')].find(b=>b.textContent==='Holbæk Marina');if(!b)return false;b.focus();b.click();return !d.open&&document.activeElement===d.querySelector('summary')&&window.calendarFocusCount===0&&document.querySelector('#from').value==='Holbæk Marina';})()`),'Recent place must restore focus without opening the calendar');
+  await evaluate(`(()=>{GracePorts.applyChanges(window.originalCalendarPlaces);for(const id of ['depart-date','arrive-date'])document.querySelector('#'+id).removeEventListener('focus',window.calendarFocusListener);})()`);
+  await call('Emulation.setDeviceMetricsOverride',{width:1440,height:900,deviceScaleFactor:1,mobile:false});
+  await eventually(()=>evaluate('!document.querySelector("#forecast-refresh").disabled && document.querySelectorAll("#start-wind-history button.start-wind-bin").length===4'),'Return to original port after selection regression test');
+  console.log('PASS GPS, typed and recent place choices restore focus without focusing date picker or changing departure time');
+
   const windBarAppearance=(selector)=>evaluate(`(()=>[...document.querySelectorAll('${selector} button.start-wind-bin')].map(b=>{
     const v=b.querySelector('.start-wind-bin-value'),r=b.getBoundingClientRect(),t=v?.getBoundingClientRect();
     const texts=[...(v?.children??[])];

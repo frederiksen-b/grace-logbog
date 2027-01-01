@@ -3295,9 +3295,14 @@ function placeSuggestionButton(place,select,description=place.area||portCoordina
  button.addEventListener('click',()=>select(place));
  return button;
 }
-function selectTripPlace(field,place){
+function selectTripPlace(field,place,returnFocus=null){
+ // Tapping a search, GPS or recent-place suggestion is not a request to
+ // open the next date/time picker. Restore focus before removing the option.
+ const trigger=returnFocus??$('port-gps-'+(field==='dep'?'from':field));
+ const target=trigger?.getClientRects().length&&!trigger.disabled?trigger:$('form-title');
+ target.focus({preventScroll:true});
  applyPort(field,place);
- advanceTripField($(field==='dep'?'dmi-dep-port':field==='arr'?'dmi-arr-port':field));
+ updateCalc();captureTripDraft();
 }
 function optionButton(place,field,distance=false){
  return placeSuggestionButton(place,p=>selectTripPlace(field,p),distance?fmt(place.distance,1)+' km':undefined);
@@ -3731,16 +3736,16 @@ function renderRecentPlaces(container,places,select){
 }
 function renderRecents(reset=false){
  syncTripRecentDisclosures(reset);
- renderRecentPlaces($('recent-from-wrap'),recentValues('from'),place=>selectTripPlace('from',place));
+ renderRecentPlaces($('recent-from-wrap'),recentValues('from'),place=>selectTripPlace('from',place,$('recent-from-wrap').querySelector('summary')));
  $('recent-wrap').hidden=true;
- renderRecentPlaces($('recent-arr-wrap'),recentValues('arr'),place=>selectTripPlace('arr',place));
+ renderRecentPlaces($('recent-arr-wrap'),recentValues('arr'),place=>selectTripPlace('arr',place,$('recent-arr-wrap').querySelector('summary')));
  syncArrivalRecents(reset);
  const points=recentValues('via'),legacyRecent=$('recent-via-wrap');
  // On completion/edit, waypoints have their own editor. Never offer shortcuts
  // that populate the hidden legacy via field (which unified saving ignores).
  if(quickPhase==='finish'||form.dataset.unifiedVia==='true'){
   legacyRecent.hidden=true;legacyRecent.open=false;legacyRecent.querySelector('.recent-list').replaceChildren();
- }else renderRecentPlaces(legacyRecent,points,place=>selectTripPlace('via',place));
+ }else renderRecentPlaces(legacyRecent,points,place=>selectTripPlace('via',place,$('recent-via-wrap').querySelector('summary')));
  renderRecentPlaces($('cockpit-recent-point'),points,cockpitPlaceCapture.select);
  for(const row of $('waypoint-rows').children)row.waypoint.renderRecents(points);
  const observations=recentMeasurementPlaces();
