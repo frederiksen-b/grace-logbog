@@ -28,6 +28,14 @@ Vælg en periode i grafen.|Select a period in the chart.
 Vælg en måned i grafen ovenfor eller en ugedag herunder.|Select a month in the chart above or a weekday below.
 Angiv sluttælleren. Indtast samme værdi som ved start, hvis motoren ikke blev brugt.|Enter the final engine meter reading. Enter the same reading as at departure if the engine was not used.
 Logbog|Logbook
+Vind – højeste først|Wind – highest first
+Vejrudsigt – gns. absolut afvigelse|Forecast – mean absolute error
+Vejrudsigt – i gns. for høj / lav|Forecast – average high / low
+Sejlads – største først|Voyage – highest first
+Gennemførelse|Carry out maintenance
+Opsætning og stamdata|Setup and vessel data
+Gns. absolut afvigelse · DMI-vejrudsigt|Mean absolute error · DMI forecast
+Gns. afvigelse med fortegn · DMI-vejrudsigt|Mean signed error · DMI forecast
 Vejranalyse|Weather analysis
 Årsoversigt|Annual summary
 Notater|Notes
@@ -1535,7 +1543,7 @@ Delvist skyet|Partly cloudy
  const generatedUI='[data-ui-text],.stat .label,.stat .description,.stat .value,.small:where(:not(.trip-crew)),.weather-summary-card,.weather-kpi,.wind-unified,.start-wind-overview,.gust-validation,.timeline-distance,.timeline-empty,.cockpit-timeline .small,.month-legend,.month-axis-title,.month-label,.annual-forecast-legend,.analysis-endpoint-table th,.wind-summary-chart,.form-error,.error,.help,.notice,.note-kind,.note-followup-status,.empty,.result-count';
  const statusIds=new Set([...statusFields,'result-count','empty-title','empty-text','notes-count','notes-empty','port-list-count','port-editor-title','port-search-label','port-map-status','latest-fuel','latest-fuel-kind','latest-fuel-context','vessel-profile-status','log-settings-status','maintenance-status','save-status','recovery-result','standalone-note-error','standalone-note-heading','trip-revision-status','port-error','trip-draft-status']);
  // Normalize only the fixed sync status emitted by the existing sync module.
- function syncStatusCopy(value){return value.replace(/^Sejladser er synkroniseret; øvrige registre afventer Firebase-adgang(?= · )/,'Sejladser er synkroniseret. Øvrige registre afventer Firebase-adgang');}
+ function syncStatusCopy(value){return value.replace(/^Sejladser er synkroniseret; øvrige registre afventer Firebase-adgang(?= · )/,'Sejladser er synkroniseret. Øvrige registre afventer Firebase-adgang').replace(/^(Sejladser og private registre er synkroniseret|Sejladser er synkroniseret(?:\. Øvrige registre afventer Firebase-adgang)?)( · \d{2})\.(\d{2})(\.)$/,'$1$2:$3$4');}
  function translate(value,explicit,field='',dynamic=false){
   if(field==='trip-sync-status')value=syncStatusCopy(value);
   const key=value.trim();
@@ -1581,7 +1589,7 @@ Delvist skyet|Partly cloudy
   if(node.nodeValue!==next)node.nodeValue=next;
  }
  function attribute(e,key,initial=false){
-  if(e.closest(protectedText))return;
+  if(e.closest(protectedText)||key==='label'&&!e.matches('optgroup'))return;
   let value=e.getAttribute(key);if(!value)return;
   let m=attrs.get(e);const old=m?.[key];let da=value;
   if(old&&old.last===value)da=old.da;
@@ -1591,7 +1599,7 @@ Delvist skyet|Partly cloudy
   if(prefs.language==='da')delete m[key];else m[key]={da,last:next};
   if(next!==value)e.setAttribute(key,next);
  }
- const attrNames=['title','aria-label','placeholder','alt'];
+ const attrNames=['title','aria-label','placeholder','alt','label'];
  function walk(e,initial=false){
   if(e.nodeType===3){textNode(e,initial);return;}
   if(e.nodeType!==1&&e.nodeType!==9)return;
@@ -1601,7 +1609,7 @@ Delvist skyet|Partly cloudy
   }
   const w=document.createTreeWalker(e,4);let node;
   while(node=w.nextNode())textNode(node,initial);
-  for(const el of e.querySelectorAll('[title],[aria-label],[placeholder],[alt]'))for(const a of attrNames)if(el.hasAttribute(a))attribute(el,a,initial);
+  for(const el of e.querySelectorAll('[title],[aria-label],[placeholder],[alt],optgroup[label]'))for(const a of attrNames)if(el.hasAttribute(a))attribute(el,a,initial);
  }
  function observe(){
   if(prefs.language==='en')observer.observe(document.documentElement,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:attrNames});

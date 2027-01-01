@@ -491,7 +491,7 @@ function drawWindHistory(canvas,w,selected='',series=deps.historySeries){
  c.fillStyle=theme?.getPropertyValue('--night-surface-f2f6f7').trim()||'#eef2f3';c.fillRect(L,T,x(a)-L,plotH);c.fillRect(x(b),T,W-R-x(b),plotH);
  for(let v=0;v<=top;v+=step){const Y=y(v);c.strokeStyle=grid;c.beginPath();c.moveTo(L,Y);c.lineTo(W-R,Y);c.stroke();c.fillStyle=ink;c.font='11px system-ui, sans-serif';c.fillText(GraceLog.windClass(v).label+' · '+v,L-7,Y,L-12);}
  c.textAlign='left';c.font='12px system-ui, sans-serif';c.fillText('Beaufort · m/s',8,11+annotationHeight);
- const fmtTime=new Intl.DateTimeFormat('da-DK',{timeZone:'Europe/Copenhagen',hour:'2-digit',minute:'2-digit',hourCycle:'h23'});
+ const fmtTime=new Intl.DateTimeFormat('en-GB',{timeZone:'Europe/Copenhagen',hour:'2-digit',minute:'2-digit',hourCycle:'h23'});
  const fmtDay=new Intl.DateTimeFormat('da-DK',{timeZone:'Europe/Copenhagen',day:'2-digit',month:'2-digit'});
  const showDate=fmtDay.format(new Date(start))!==fmtDay.format(new Date(end));
 

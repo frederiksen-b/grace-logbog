@@ -127,9 +127,9 @@ const env={localStorage:{getItem:()=>null}};vm.createContext(env);vm.runInContex
  const settings={localStorage:{getItem:()=>JSON.stringify({language:'en',display:'normal'})}};
  vm.createContext(settings);vm.runInContext(read('grace-preferences.js'),settings);
  const p=settings.GracePreferences,legacy='Sejladser er synkroniseret; øvrige registre afventer Firebase-adgang · 18.00.';
- const da='Sejladser er synkroniseret. Øvrige registre afventer Firebase-adgang · 18.00.';
+ const da='Sejladser er synkroniseret. Øvrige registre afventer Firebase-adgang · 18:00.';
  assert.equal(p.syncStatusCopy(legacy),da);assert.equal(p.syncStatusCopy(da),da);
- assert.equal(p.t(legacy,'trip-sync-status'),'Voyages are synchronised. Other registers are awaiting Firebase access · 18.00.');
+ assert.equal(p.t(legacy,'trip-sync-status'),'Voyages are synchronised. Other registers are awaiting Firebase access · 18:00.');
  assert.equal(p.syncStatusCopy('Eget notat; behold teksten'),'Eget notat; behold teksten');
  console.log('PASS isolated sync status copy preserves the partial-access condition, timestamp and unrelated text');
 }
@@ -295,7 +295,7 @@ if(process.argv.includes('--clock')){
  const timestampCtx={Intl,el:timestampEl,document:{createTextNode:s=>s},bilingualElement:(tag,cls,da,en)=>Object.assign(timestampEl(tag,cls,da),{en})};vm.createContext(timestampCtx);
  vm.runInContext(block('const forecastClock=','function alarmTextNode(')+block('function startWindTimestamp(','function renderCurrentWind('),timestampCtx);
  const stampHost=timestampEl('div');timestampCtx.startWindTimestamp(stampHost,Date.parse('2026-12-29T23:20Z'));timestampCtx.startWindTimestamp(stampHost,Date.parse('2026-12-29T23:00Z'),true);timestampCtx.startWindTimestamp(stampHost,Date.parse('2026-12-30T00:00Z'),true);
- assert.match(stampHost.children[0].textContent,/^Målt 30\. dec kl\. 00[.:]20$/);assert.match(stampHost.children[1].textContent,/^29\. dec kl\. 23[.:]00 – 30\. dec kl\. 00[.:]00$/);assert.match(stampHost.children[2].textContent,/^30\. dec kl\. 00[.:]00 – 01[.:]00$/);assert.equal(stampHost.children[1].children.filter(c=>c.cls==='alarm-token').length,2);
+ assert.match(stampHost.children[0].textContent,/^Målt 30\. dec kl\. 00:20$/);assert.match(stampHost.children[1].textContent,/^29\. dec kl\. 23:00 – 30\. dec kl\. 00:00$/);assert.match(stampHost.children[2].textContent,/^30\. dec kl\. 00:00 – 01:00$/);assert.equal(stampHost.children[1].children.filter(c=>c.cls==='alarm-token').length,2);
  console.log('PASS compact start weather date and time groups across midnight and same date');
 
  assert.equal(G.windLabels.peak,'DMI-måling · 10-min middelvind (maks.)');
@@ -645,6 +645,15 @@ if(process.argv.includes('--clock')){
  const longTrip=G.clean({id:'long-series',from:'Testhavn',to:'Testhavn',depart:G.danishLocalTime(t0),arrive:G.danishLocalTime(t0+2200*step),createdAt:new Date(t0).toISOString(),updatedAt:new Date(t0+2200*step).toISOString(),underwayDmiWind:kept},{imported:true});
  assert.equal(longTrip.underwayDmiWind.length,2200);
  assert.equal(G.clean(JSON.parse(JSON.stringify(longTrip)),{imported:true}).underwayDmiWind[0].observedAt,long[0].observedAt);
+ const noteTime=new Date(t0).toISOString();
+ const oldNote=G.clean({...longTrip,notes:'Gammel note',maintenance:'Eftersyn'},{imported:true});
+ assert.equal(oldNote.notesSavedAt,undefined);assert.equal(oldNote.maintenanceSavedAt,undefined);
+ const timedNote=G.clean({...oldNote,notesSavedAt:noteTime,maintenanceSavedAt:noteTime},{imported:true});
+ assert.equal(timedNote.notesSavedAt,noteTime);assert.equal(timedNote.maintenanceSavedAt,noteTime);
+ assert.equal(G.clean({...timedNote,notes:'',maintenanceSavedAt:'invalid'},{imported:true}).notesSavedAt,undefined);
+ assert.equal(G.clean({...timedNote,maintenanceSavedAt:'invalid'},{imported:true}).maintenanceSavedAt,undefined);
+ assert.equal(G.clean(JSON.parse(JSON.stringify(timedNote)),{imported:true}).notesSavedAt,noteTime);
+ console.log('PASS voyage note timestamps are optional, round-trip correctly and never fabricated for legacy notes');
  console.log('PASS >15-day DMI series retained and reloadable, complete gap coverage, no rolling eviction');
  dmiEnv.fetch=ordinaryDmiFetch;
  console.log('PASS recovery of 17 missing 10-minute observations after a three-hour gap, station provenance, hourly gust gaps, late arrivals, deduplication and alarm transitions');

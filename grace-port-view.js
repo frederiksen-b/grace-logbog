@@ -427,6 +427,8 @@ function renderPorts(list=portFiltered()){
  deps.shownPorts=list;const parent=deps.$('port-list');parent.replaceChildren();
  const selected=GracePorts.allRecords().find(place=>String(place.id)===deps.portSelected);
  deps.$('port-delete').hidden=!canDeletePort(selected);
+ for(const key of ['hide','restore','delete']){const proxy=deps.$('port-menu-'+key),action=deps.$('port-'+key);if(proxy){proxy.hidden=action.hidden||!deps.$('port-editor').hidden;proxy.textContent=action.textContent;}}
+ const menu=deps.$('port-selected-menu');if(menu)menu.open=false;
  const stationMode=deps.$('port-filter').value==='dmi';
  deps.$('port-region-field').hidden=stationMode;deps.$('port-type-field').hidden=stationMode;
  deps.$('port-selection-actions').hidden=stationMode||!selected;

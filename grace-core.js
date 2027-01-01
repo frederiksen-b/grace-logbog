@@ -323,8 +323,8 @@ const GraceLog = (() => {
   });
   // The guide uses the same canonical keys as the rest of the app.
   const windMasterdata=Object.freeze([
-    Object.freeze({"key":"current","labelEn":"DMI observation · 10-min mean wind","official":"Latest 10 minutes’ mean wind speed","api":"wind_speed","da":"Den gennemsnitlige vindhastighed målt på en DMI-målestation over 10 minutter. En måling kl. 12.00 repræsenterer perioden kl. 11.50–12.00.","en":"The average wind speed observed at a DMI weather station over 10 minutes. A reading at 12:00 represents the period 11:50–12:00."}),
-    Object.freeze({"key":"hourly","labelEn":"DMI observation · hourly mean wind","official":"Mean wind speed","api":"mean_wind_speed","da":"Den gennemsnitlige vindhastighed gennem en hel time, normalt baseret på seks 10-minutters målinger. En værdi kl. 12.00 repræsenterer perioden kl. 11.00–12.00.","en":"The average wind speed over a complete hour, normally based on six 10-minute readings. A value at 12:00 represents 11:00–12:00."}),
+    Object.freeze({"key":"current","labelEn":"DMI observation · 10-min mean wind","official":"Latest 10 minutes’ mean wind speed","api":"wind_speed","da":"Den gennemsnitlige vindhastighed målt på en DMI-målestation over 10 minutter. En måling kl. 12:00 repræsenterer perioden kl. 11.50–12.00.","en":"The average wind speed observed at a DMI weather station over 10 minutes. A reading at 12:00 represents the period 11:50–12:00."}),
+    Object.freeze({"key":"hourly","labelEn":"DMI observation · hourly mean wind","official":"Mean wind speed","api":"mean_wind_speed","da":"Den gennemsnitlige vindhastighed gennem en hel time, normalt baseret på seks 10-minutters målinger. En værdi kl. 12:00 repræsenterer perioden kl. 11.00–12.00.","en":"The average wind speed over a complete hour, normally based on six 10-minute readings. A value at 12:00 represents 11:00–12:00."}),
     Object.freeze({"key":"peak","labelEn":"DMI observation · 10-min mean wind (max.)","official":"Maximum wind speed (10 minutes average)","api":"max_wind_speed_10min / wind_speed","da":"Den højeste 10-minutters middelvind i en hel klokketime. Ved afgang og ankomst beregner appen maksimum blandt tilgængelige 10-minutters målinger med sluttid i de foregående 60 minutter. Dette viser den kraftigste mere vedvarende vind, ikke korte vindstød.","en":"The highest 10-minute mean wind speed in a complete clock hour. At departure and arrival, the app calculates the maximum of available 10-minute readings ending within the preceding 60 minutes. This represents stronger sustained wind, not short gusts."}),
     Object.freeze({"key":"gust","labelEn":"DMI observation · gust (hourly max.)","official":"Maximum wind speed (3 seconds average)","api":"max_wind_speed_3sec / wind_gust_always_past1h","da":"Den højeste vindhastighed målt som et 3-sekunders gennemsnit inden for den pågældende time. Viser det kraftigste registrerede kortvarige vindstød.","en":"The highest wind speed measured as a 3-second average during the relevant hour. It represents the strongest recorded short gust."}),
     Object.freeze({"key":"forecastMean","labelEn":"DMI forecast · mean wind","official":"Wind Speed (10 m)","api":"wind_speed_10m","da":"Vejrmodellens forventede vindhastighed 10 meter over overfladen på et bestemt sted og klokkeslæt. Det er en beregnet prognoseværdi, ikke et gennemsnit af de foregående 10 eller 60 minutter.","en":"The model’s predicted wind speed 10 metres above the surface at a given location and time. A forecast value, not an average of the preceding 10 or 60 minutes."}),
@@ -882,6 +882,10 @@ const GraceLog = (() => {
     }
     out.notesFollowUp=!!out.notes&&raw.notesFollowUp===true;
     out.maintenanceFollowUp=!!out.maintenance&&raw.maintenanceFollowUp===true;
+    for(const key of ['notes','maintenance']){
+      const at=raw[key+'SavedAt'];
+      if(out[key]&&typeof at==='string'&&at.length<=30&&Number.isFinite(Date.parse(at)))out[key+'SavedAt']=new Date(at).toISOString();
+    }
     out.quickActive=raw.quickActive===true&&!out.arrive;
     out.quickWeatherState=out.arrive&&['pending','incomplete','done'].includes(raw.quickWeatherState)?raw.quickWeatherState:'';
     out.quickWeatherAttemptAt=out.quickWeatherState&&typeof raw.quickWeatherAttemptAt==='string'&&Number.isFinite(Date.parse(raw.quickWeatherAttemptAt))?raw.quickWeatherAttemptAt:'';

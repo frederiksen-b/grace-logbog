@@ -346,7 +346,7 @@
         const head=make('div','world-playback-head'),heading=make('h3','','Afspil ruten','Play the route');
         const date=make('strong','world-playback-date');date.id='gs-play-date';head.append(heading,date);
         const tools=make('div','world-playback-tools'),play=button('gs-play','▶ Afspil','▶ Play'),reset=button('gs-restart','↺ Fra start','↺ Restart');
-        const speedLabel=make('label','world-playback-speed','Tempo','Speed'),speed=document.createElement('select');speed.id='gs-play-speed';speed.setAttribute('aria-label','Afspilningstempo / Playback speed');
+        const speedLabel=make('label','world-playback-speed field'),speed=document.createElement('select');speed.id='gs-play-speed';speedLabel.htmlFor=speed.id;speedLabel.append(make('span','','Tempo','Speed'));
         for(const [v,da,en] of [[10,'10 dage/sek.','10 days/sec'],[25,'25 dage/sek.','25 days/sec'],[60,'60 dage/sek.','60 days/sec']]){const opt=make('option','',da,en);opt.value=v;speed.append(opt);}
         speed.value='25';speedLabel.append(speed);const clear=button('gs-clear-wind','Fjern alle bobler','Clear all bubbles');clear.disabled=true;tools.append(play,reset,speedLabel,clear);
         const slider=document.createElement('input');slider.type='range';slider.id='gs-play-time';slider.min='0';slider.step='.01';slider.value='0';slider.setAttribute('aria-label','Simuleret rejsedato / Simulated voyage date');

@@ -124,9 +124,10 @@
   if(!head||!nav||!toggle||!sailing)return;
   const bar=document.createElement('div');bar.className='mobile-navigation-bar';
   const shortcuts=[];
-  for(const [view,da,en] of [['log','Logbog','Logbook'],['analysis','Vejr','Weather'],['safety','MAYDAY','MAYDAY']]){
+  for(const [view,da,en] of [['log','Logbog','Logbook'],['forecast','Vejrudsigt','Forecast'],['safety','MAYDAY','MAYDAY']]){
    const b=document.createElement('button');b.type='button';b.className='mobile-nav-shortcut';b.dataset.mobileView=view;setText(b,da,en);
-   b.addEventListener('click',()=>nav.querySelector('[data-view="'+view+'"]').click());shortcuts.push(b);
+   if(view==='forecast'){b.setAttribute('aria-haspopup','dialog');b.setAttribute('aria-controls','weather-preview-dialog');b.addEventListener('click',()=>{b.focus({preventScroll:true});$('weather-preview-open').click();});}
+   else b.addEventListener('click',()=>nav.querySelector('[data-view="'+view+'"]').click());shortcuts.push(b);
   }
   setText(sailing,'Sejlads','Sailing');
   bar.append(sailing,...shortcuts,toggle);head.append(bar);
@@ -146,7 +147,7 @@
   }
   new ResizeObserver(updateScrollInset).observe(aside);new MutationObserver(updateScrollInset).observe(aside.parentElement,{attributes:true,attributeFilter:['class']});phone.addEventListener('change',updateScrollInset);updateScrollInset();
   const guide=$('about-getting-started')?.querySelector('.guide-steps');
-  if(guide){const li=document.createElement('li'),strong=document.createElement('strong'),span=document.createElement('span');setText(strong,'Navigation på telefonen','Phone navigation');setText(span,'Sejlads, Logbog, Vejr og MAYDAY er hurtigt tilgængelige. Træk ned ved sidens top for at åbne hele menuen.','Sailing, Logbook, Weather and MAYDAY are quickly accessible. Pull down at the top of the page to open the full menu.');li.append(strong,span);guide.append(li);}
+  if(guide){const li=document.createElement('li'),strong=document.createElement('strong'),span=document.createElement('span');setText(strong,'Navigation på telefonen','Phone navigation');setText(span,'Sejlads, Logbog, Vejrudsigt og MAYDAY er hurtigt tilgængelige. Træk ned ved sidens top for at åbne hele menuen.','Sailing, Logbook, Forecast and MAYDAY are quickly accessible. Pull down at the top of the page to open the full menu.');li.append(strong,span);guide.append(li);}
  }
  // Del kun den offentlige appadresse, aldrig den aktuelle URL eller brugerdata.
  function setupAppShare(){
