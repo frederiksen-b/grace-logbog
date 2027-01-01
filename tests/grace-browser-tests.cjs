@@ -325,17 +325,21 @@ const eventually=async (fn,msg,timeout=20000)=>{
   assert.ok(Object.values(logPreview).every(Boolean),JSON.stringify(logPreview));
   const cardWindStates=await evaluate(`(()=>{const get=id=>{const w=document.querySelector('[data-trip-id='+id+'] .log-cell-wind-peak');return {value:w.querySelector('.log-card-wind-value').textContent,missing:w.querySelector('.log-card-wind-missing')?.textContent??null,sources:[...w.querySelectorAll('.log-card-wind-source')].map(n=>n.textContent)};};return {missing:get('quality-47'),measured:get('quality-46')};})()`);
   assert.deepEqual(cardWindStates,{missing:{value:'–',missing:'Ingen måling',sources:['DMI · 10 min']},measured:{value:'7,0 m/s',missing:null,sources:['DMI · 10 min','1/2 timer']}});
-  assert.ok(await evaluate(`(()=>{const c=document.querySelector('[data-trip-id=quality-47] .log-compact-route');return c.querySelector('.log-route-title').textContent==='Formiddagstur til Roskilde Marina'&&c.textContent.includes('Fra Havn med et usædvanligt langt stednavn');})()`),'Derived title and actual recorded route are both accessible');
+  assert.ok(await evaluate(`(()=>{const c=document.querySelector('[data-trip-id=quality-47] .log-compact-route');return c.querySelector('.log-route-title').textContent==='Formiddagstur · destination Roskilde Marina'&&c.textContent.includes('Rundtur fra Havn med et usædvanligt langt stednavn');})()`),'Derived title and actual recorded route are both accessible');
   for(const width of [320,390,768]){
    await call('Emulation.setDeviceMetricsOverride',{width,height:844,deviceScaleFactor:1,mobile:true});
    assert.ok(await evaluate(`(()=>{const row=document.querySelector('#trip-rows>tr'),menu=row.querySelector('.log-card-menu'),b=menu.querySelector('summary').getBoundingClientRect(),date=row.querySelector('.log-compact-date').getBoundingClientRect();menu.open=true;const panel=menu.querySelector('.secondary-actions-panel').getBoundingClientRect();menu.open=false;return b.width>=44&&b.height>=44&&b.right<=row.getBoundingClientRect().right&&Math.abs(b.top-date.top)<45&&panel.left>=0&&panel.right<=document.documentElement.clientWidth;})()`),'Compact voyage menu fits '+width+'px');
   }
   await call('Emulation.setDeviceMetricsOverride',{width:390,height:844,deviceScaleFactor:1,mobile:true});
 
-  await evaluate(`(()=>{const menu=document.querySelector('#trip-rows>tr .secondary-actions');menu.querySelector('summary').click();menu.querySelector('[data-action=analysis]').click();})()`);
-  await eventually(()=>evaluate(`!document.querySelector('#view-analysis').hidden`),'Secondary action opens weather analysis');
-  await evaluate(`document.querySelector('nav [data-view=log]').click()`);
-  await eventually(()=>evaluate(`!document.querySelector('#view-log').hidden`),'Return to logbook after weather analysis');
+  for(const [width,id] of [[390,'quality-47'],[1440,'quality-46']]){
+   await call('Emulation.setDeviceMetricsOverride',{width,height:844,deviceScaleFactor:1,mobile:width<600});
+   await evaluate(`(()=>{const row=document.querySelector('[data-trip-id=${id}]'),menu=row.querySelector('.log-card-menu'),button=width=>width<600?menu.querySelector('[data-action=analysis]'):row.querySelector('.log-table-actions [data-action=analysis]');if(${width}<600)menu.querySelector('summary').click();button(${width}).click();})()`);
+   await eventually(()=>evaluate(`(()=>{const h=document.querySelector('#analysis-comparison h2'),r=h.getBoundingClientRect(),inset=parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop)||0;return document.querySelector('#analysis-trip-options [aria-current=true]')?.dataset.id==='${id}'&&document.activeElement===h&&r.top>=inset-2&&r.bottom<=innerHeight;})()`),'Context link lands at selected voyage weather analysis on '+width+'px');
+   await evaluate(`document.querySelector('#analysis-context-back').click()`);
+   await eventually(()=>evaluate(`!document.querySelector('#view-log').hidden&&document.activeElement.closest('[data-trip-id]')?.dataset.tripId==='${id}'`),'Return to relevant voyage card');
+  }
+  await call('Emulation.setDeviceMetricsOverride',{width:390,height:844,deviceScaleFactor:1,mobile:true});
 
 
   await evaluate("document.querySelector('#add-btn').click()");
@@ -385,7 +389,7 @@ const eventually=async (fn,msg,timeout=20000)=>{
   assert.ok(logReset,'An empty logbook search restores results without changing sort or data');
   await evaluate(`GracePreferences.apply({language:'en',display:'normal'},{save:false})`);
   await eventually(()=>evaluate(`document.querySelector('#trip-rows .log-cell-distance .log-card-label')?.textContent==='Nautical miles'`),'English small-screen metric labels');
-  await eventually(()=>evaluate(`document.querySelector('[data-trip-id=quality-47] .log-route-title').textContent==='Late morning trip to Roskilde Marina'`),'English automatically generated title retains recorded place name');
+  await eventually(()=>evaluate(`document.querySelector('[data-trip-id=quality-47] .log-route-title').textContent==='Late morning trip · destination Roskilde Marina'`),'English automatically generated title retains recorded place name');
   await evaluate(`GracePreferences.apply({language:'da',display:'normal'},{save:false})`);
   await eventually(()=>evaluate(`document.querySelector('#trip-rows .log-cell-distance .log-card-label')?.textContent==='Sømil'`),'Danish small-screen metric labels restored');
   await evaluate(`document.querySelector('nav [data-view=stats]').click()`);
@@ -1590,10 +1594,10 @@ const eventually=async (fn,msg,timeout=20000)=>{
   assert.ok(await evaluate('window.scrollY>100'), 'Annual overview must be scrolled before testing analysis navigation');
   await evaluate('document.querySelector("#annual-wind-metrics .analysis-kpis[data-metric=wind] [data-kind=max-error] .annual-wind-trip-link").click()');
   await eventually(()=>evaluate('!document.querySelector("#view-analysis").hidden && document.querySelector("#view-analysis .analysis-wind-metrics")'),'Annual wind record link did not open voyage analysis');
-  await eventually(()=>evaluate('window.scrollY<=1 && document.querySelector("#analysis-trip-options [aria-current=true]")?.dataset.id==="chart-b"'), 'Annual wind record did not open the correct voyage at the top of Weather Analysis');
+  await eventually(()=>evaluate('document.activeElement===document.querySelector("#analysis-comparison h2") && document.querySelector("#analysis-trip-options [aria-current=true]")?.dataset.id==="chart-b"'), 'Annual wind record did not open the correct voyage at the relevant Weather Analysis section');
   await evaluate('document.querySelector("nav [data-view=stats]").click()');
-  const annualWindLink=await evaluate(`(()=>{const q=s=>document.querySelector(s);q('#annual-wind-history button.start-wind-bin:not(.historical-forecast)').click();const button=q('#start-wind-trips-list button'),expected=button.dataset.tripId;button.click();return {expected,closed:!q('#start-wind-trips-dialog').open&&!q('#detail-dialog').open,analysis:!q('#view-analysis').hidden,selected:q('#analysis-trip-options [aria-current=true]')?.dataset.id,atTop:window.scrollY<=1};})()`);
-  assert.ok(annualWindLink.closed&&annualWindLink.analysis&&annualWindLink.atTop&&annualWindLink.expected===annualWindLink.selected);
+  const annualWindLink=await evaluate(`(()=>{const q=s=>document.querySelector(s);q('#annual-wind-history button.start-wind-bin:not(.historical-forecast)').click();const button=q('#start-wind-trips-list button'),expected=button.dataset.tripId;button.click();return {expected,closed:!q('#start-wind-trips-dialog').open&&!q('#detail-dialog').open,analysis:!q('#view-analysis').hidden,selected:q('#analysis-trip-options [aria-current=true]')?.dataset.id,atTarget:document.activeElement===q('#analysis-comparison h2')};})()`);
+  assert.ok(annualWindLink.closed&&annualWindLink.analysis&&annualWindLink.atTarget&&annualWindLink.expected===annualWindLink.selected);
   const searchTrips=await evaluate(`(()=>{const q=s=>document.querySelector(s),search=q('#analysis-trip-search'),ids=()=>[...document.querySelectorAll('#analysis-trip-results button[data-id]')].map(b=>b.dataset.id);q('#analysis-trip').open=true;search.value='13.07.2026';search.dispatchEvent(new Event('input',{bubbles:true}));const date=ids();search.value='Testperson';search.dispatchEvent(new Event('input',{bubbles:true}));const crew=ids();search.value='__ingen_match__';search.dispatchEvent(new Event('input',{bubbles:true}));const empty=!q('#analysis-trip-results button[data-id]')&&!!q('.analysis-trip-no-results');const selected=q('#analysis-trip-value').textContent;q('.analysis-trip-no-results .filter-reset').click();const restored=ids();if(q('#analysis-trip-value').textContent!==selected||document.activeElement!==search||q('#analysis-trip-count').getAttribute('role')!=='status')throw Error('Search reset must preserve selected voyage and return focus');q('#analysis-trip').open=false;return {date,crew,empty,restored};})()`);
   assert.deepEqual(searchTrips.date,['chart-b']);assert.ok(searchTrips.crew.includes('chart-b')&&searchTrips.empty&&searchTrips.restored.length>=3,JSON.stringify(searchTrips));
   await evaluate('document.querySelector("nav [data-view=stats]").click()');
@@ -2179,6 +2183,12 @@ const eventually=async (fn,msg,timeout=20000)=>{
   const finishWaypoint=await evaluate(`(()=>{const q=s=>document.querySelector(s),recent=q('#recent-via-wrap'),rows=q('#waypoint-rows');return {legacyHidden:recent.hidden&&!recent.open&&!recent.querySelector('.recent-list').children.length&&recent.getClientRects().length===0,rows:rows.children.length,name:rows.querySelector('.waypoint-row input[type=text]')?.value,addVisible:q('#waypoint-add').getClientRects().length>0};})()`);
   assert.ok(finishWaypoint.legacyHidden&&finishWaypoint.addVisible);assert.equal(finishWaypoint.rows,1);assert.match(finishWaypoint.name,/Holbæk Havn/);
   await click('waypoint-add');
+  for(const width of [320,390,768,1440]){
+   await call('Emulation.setDeviceMetricsOverride',{width,height:844,deviceScaleFactor:1,mobile:width<600});
+   const sizes=await evaluate(`(()=>{const field=document.querySelector('#waypoint-rows .waypoint-at-field'),date=field.querySelector('input[type=date]'),time=[...field.querySelectorAll('select')],r=date.getBoundingClientRect();return {height:r.height,width:r.width,available:field.getBoundingClientRect().width,time:time.map(n=>n.getBoundingClientRect().height),fits:r.width<=field.getBoundingClientRect().width+1};})()`);
+   assert.ok(sizes.height>=43&&sizes.height<=48&&sizes.width<=177&&sizes.fits&&sizes.time.every(h=>h>=43&&h<=48),JSON.stringify({width,sizes}));
+  }
+  await call('Emulation.setDeviceMetricsOverride',{width:390,height:844,deviceScaleFactor:1,mobile:true});
   assert.ok(await evaluate(`(()=>{const rows=document.querySelector('#waypoint-rows'),recent=document.querySelector('#recent-via-wrap');return rows.children.length===2&&recent.hidden&&rows.lastElementChild.querySelector('.recent-list button')?.textContent.includes('Holbæk Havn');})()`),'New waypoint editor must retain its own recent place suggestions');
   await evaluate('document.querySelector("#waypoint-rows").lastElementChild.querySelector(":scope > button").click()');
   assert.equal(await evaluate('document.querySelector("#waypoint-rows").children.length'),1);

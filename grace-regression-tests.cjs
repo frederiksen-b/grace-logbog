@@ -87,10 +87,11 @@ const block=(a,b)=>{const start=app.indexOf(a),end=app.indexOf(b,start);assert.o
 const env={localStorage:{getItem:()=>null}};vm.createContext(env);vm.runInContext(core,env);const G=vm.runInContext('GraceLog',env);
 {
  const context={GraceLog:G};vm.createContext(context);vm.runInContext(block('function logCardDescription','function logCompactRoute'),context);
- const describe=(e,start,end,via=[])=>JSON.parse(JSON.stringify(context.logCardDescription(e,start,end,via)));
+ const describe=(e,start,end,via=[],destination='')=>JSON.parse(JSON.stringify(context.logCardDescription(e,start,end,via,destination)));
  const evening={depart:'2026-07-12T19:00',arrive:'2026-07-12T23:00'};
  assert.deepEqual(describe(evening,'Havn A','Havn A',['Havn B','Havn B','Havn A']),{da:'Aftentur via Havn B',en:'Evening trip via Havn B',routeDa:'Rundtur fra Havn A',routeEn:'Round trip from Havn A',remaining:[]});
  assert.equal(describe({depart:'2026-07-12T10:00',arrive:'2026-07-12T11:00'},'Havn A','Havn B').da,'Formiddagstur til Havn B');
+ assert.deepEqual(describe(evening,'Havn A','Havn A',[],'Havn B'),{da:'Aftentur · destination Havn B',en:'Evening trip · destination Havn B',routeDa:'Rundtur fra Havn A',routeEn:'Round trip from Havn A',remaining:[]});
  assert.equal(describe({depart:'2026-07-12T23:00',arrive:'2026-07-13T01:00'},'Havn A','Havn A').da,'Nattur fra Havn A');
  assert.equal(describe({arrive:'2026-07-12T12:00'},'Havn A','').da,'Sejltur fra Havn A');
  assert.equal(describe({depart:'2026-07-12T10:00',quickActive:true},'Havn A','Havn B').da,'I gang · mod Havn B');

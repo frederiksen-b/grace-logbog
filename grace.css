@@ -3713,3 +3713,18 @@ dialog [data-reading-dialog-title][tabindex="-1"]:focus{outline:none}
   #view-log .trips .log-trip-record[data-sort=dmi-peak] .log-cell-metric{display:none}
  }
 }
+
+/* Explicit context links and compact native date/time controls. */
+.analysis-context{display:flex;align-items:center;justify-content:space-between;gap:var(--space-2);flex-wrap:wrap}
+.analysis-context p{margin:0;min-width:0;overflow-wrap:anywhere;flex:1 1 12rem}
+.field :is(input[type=date],input[type=time],input[type=datetime-local]){
+ box-sizing:border-box;align-self:start;min-width:0;min-height:var(--control-height);height:var(--control-height);max-width:100%;
+ padding-block:4px;padding-inline:var(--space-2);font-size:max(16px,1rem);line-height:normal;
+}
+.field input[type=date]{width:min(10.5rem,100%)}
+.field input[type=time]{width:min(7rem,100%)}
+.field input[type=datetime-local]{width:min(17rem,100%)}
+.field .datetime-parts>input[type=date]{flex:0 1 10.5rem;min-width:0}
+.field :is(input[type=date],input[type=time],input[type=datetime-local])::-webkit-date-and-time-value{min-height:0;text-align:left;margin:0}
+.field :is(input[type=date],input[type=time],input[type=datetime-local])::-webkit-datetime-edit{padding:0}
+.field .time-parts select{width:4.5rem;min-width:44px;padding-inline:var(--space-1)}

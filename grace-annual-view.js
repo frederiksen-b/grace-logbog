@@ -386,7 +386,7 @@ function renderAnnualForecastChart(list,quality,year,trip=null,periodId='',clear
  const back=deps.$('annual-forecast-back');
  back.textContent=trip&&parent?'Tilbage til '+parent.label:'Tilbage til periodeoversigt';
  back.onclick=()=>{renderAnnualForecastChart(list,quality,year,null,trip&&parent?periodId:'');updateAnnualForecastSelection();};
- analysis.onclick=()=>{if(trip){deps.showAnalysis(trip);deps.$('view-analysis').scrollIntoView({block:'start'});}};
+ analysis.onclick=()=>{if(trip){deps.showAnalysis(trip,{context:true});}};
  for(const button of chart.querySelectorAll('[data-error-mode]')){
   button.hidden=!trip&&button.dataset.errorMode.endsWith('-values');
   if(button.dataset.errorMode==='max-signed')button.textContent=deps.term('maxDeviation')+' med fortegn';
