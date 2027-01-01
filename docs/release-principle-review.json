@@ -1,47 +1,49 @@
 {
   "schema": 1,
   "catalogRevision": 1,
-  "version": "3.9.102",
-  "scope": "#146 principkatalog, statisk status i Om appen og udgivelseskontrol. Ingen ændring af logbog, beregninger, vejr eller sikkerhedslogik.",
+  "version": "3.9.103",
+  "scope": "#146 aktivering af de 37 godkendte principper i uændret ordlyd, versionsstatus, faseopdelt releasekontrol. Ingen ændring af logbog, beregninger, vejr, sikkerhedslogik, layout eller datafunktioner.",
   "baseline": {
-    "version": "3.9.101",
+    "version": "3.9.102",
     "date": "2027-01-01",
-    "commit": "a68e91cc013f7a995ce16042509b5f3de49fa35e",
-    "runUrl": "https://github.com/frederiksen-b/grace-logbog/actions/runs/53163394737"
+    "commit": "5778b483e67b2acae8b3e3e5dbb527be26a507c3",
+    "runUrl": "https://github.com/frederiksen-b/grace-logbog/actions/runs/53168353648"
   },
   "entries": [
     {
       "id": "REL-001",
       "applicability": "relevant",
-      "reason": "#146 er godkendt, kun principkatalog og kontrol indgår i kandidaten.",
+      "reason": "Godkendt afgrænset #146, særskilt releasekandidat og uændret backlog.",
       "baseline": {
         "status": "not-tested",
         "markers": [],
         "limitation": "Automatiske tests beviser ikke, at alle brugerbeskeder er registreret."
       },
       "manualReview": {
-        "state": "pending",
-        "note": "Manuel vurdering afventer. En automatisk test er ikke en attestering af dette punkt."
+        "state": "preflight-verified",
+        "note": "Issue, særskilt produktgodkendelse af kataloget og låst omfang gennemgået. Endelig PR/backlog og lukning afventer releaseforløbet.",
+        "evidenceUrl": "https://github.com/frederiksen-b/grace-logbog/issues/146#issuecomment-8286624462"
       }
     },
     {
       "id": "REL-002",
       "applicability": "relevant",
-      "reason": "Ny releasekandidat med særskilt produktionsgodkendelse og efterkontrol.",
+      "reason": "Ny release kræver særskilt godkendelse, gendannelsespunkt og efterkontrol.",
       "baseline": {
         "status": "not-tested",
         "markers": [],
         "limitation": "Forløbet kræver verificering af faktiske GitHub-handlinger. CI alene kan ikke attestere godkendelse."
       },
       "manualReview": {
-        "state": "pending",
-        "note": "Manuel vurdering afventer. En automatisk test er ikke en attestering af dette punkt."
+        "state": "preflight-verified",
+        "note": "Navngivet recovery og main matcher verificeret 3.9.102. Produktionsgodkendelse, PR/main-test, Pages og nyt recovery afventer.",
+        "evidenceUrl": "https://github.com/frederiksen-b/grace-logbog/issues/146#issuecomment-8286624462"
       }
     },
     {
       "id": "REL-003",
       "applicability": "relevant",
-      "reason": "Denne etape udvider den eksisterende test og rapportering.",
+      "reason": "Den eksisterende fulde testpakke bevares, og faseopfølgning valideres.",
       "baseline": {
         "status": "partial",
         "markers": [
@@ -52,14 +54,15 @@
         "limitation": "Kilde- og browsertests er dokumenteret. Godkendelse, konfiguration og fysiske enheder er separate kontroller."
       },
       "manualReview": {
-        "state": "pending",
-        "note": "Manuel vurdering afventer. En automatisk test er ikke en attestering af dette punkt."
+        "state": "preflight-verified",
+        "note": "Uændret fuld testpakke. Lokale ikke-browser-tests bestået, lokal Chromium kunne ikke starte. Hele GitHub-workflowet og efterkontrol kræves. Ingen fysisk enhedstest.",
+        "evidenceUrl": "https://github.com/frederiksen-b/grace-logbog/issues/146#issuecomment-8286624462"
       }
     },
     {
       "id": "REL-004",
       "applicability": "relevant",
-      "reason": "Ny kvalitetsstatus ligger ved de eksisterende optællinger.",
+      "reason": "Versions- og udviklingssnapshot opdateres, issue-snapshot forbliver dateret.",
       "baseline": {
         "status": "verified",
         "markers": [
@@ -70,27 +73,31 @@
       },
       "manualReview": {
         "state": "not-required",
-        "note": "Ingen selvstændig manuel kontrol er angivet for dette afgrænsede princip."
+        "note": "Ingen selvstændig manuel kontrol angivet."
       }
     },
     {
       "id": "REL-005",
       "applicability": "relevant",
-      "reason": "Etapens kerneleverance.",
+      "reason": "Etapens kerneleverance: godkendt katalog med beslutningsevidens og aktiveret kontrol.",
       "baseline": {
-        "status": "not-tested",
-        "markers": [],
-        "limitation": "Nye kontroller foreslås i denne etape. Ingen forudgående godkendelse eller test af 3.9.102."
+        "status": "partial",
+        "markers": [
+          "principle catalogue, owner decisions and release-review validation",
+          "principle snapshot and review status visible in Danish and English"
+        ],
+        "limitation": "Katalogvalidering og dansk/engelsk status blev bestået i 3.9.102. Baseline var udkast; ikke en attest for aktiveret kontrol."
       },
       "manualReview": {
-        "state": "pending",
-        "note": "Manuel vurdering afventer. En automatisk test er ikke en attestering af dette punkt."
+        "state": "verified",
+        "note": "Alle 37 oprindelige definitioner og prioriteter er uændrede, beslutninger er dokumenteret i otte områdekommentarer og samlet godkendelse. Fasevalidering med selvtests.",
+        "evidenceUrl": "https://github.com/frederiksen-b/grace-logbog/issues/146#issuecomment-8286624462"
       }
     },
     {
       "id": "UX-001",
-      "applicability": "relevant",
-      "reason": "Ny status er sekundær, foldet sammen i Om appen.",
+      "applicability": "not-relevant",
+      "reason": "Eksisterende komponentstruktur, layout, interaktion og tilgængelighedslogik uændret. Kun kortere statusordlyd og versionsværdier ændres; dansk/engelsk visning regressionstestes.",
       "baseline": {
         "status": "partial",
         "markers": [
@@ -100,14 +107,14 @@
         "limitation": "Navigation og grønne vejrsektioner er testet. Ikke alle sekundære handlingsmenuer."
       },
       "manualReview": {
-        "state": "pending",
-        "note": "Manuel vurdering afventer. En automatisk test er ikke en attestering af dette punkt."
+        "state": "not-relevant",
+        "note": "Ingen særskilt manuel kontrol for denne ændring. Regressionstesten gælder fortsat."
       }
     },
     {
       "id": "UX-002",
-      "applicability": "relevant",
-      "reason": "Ny foldbar status med tekst og link.",
+      "applicability": "not-relevant",
+      "reason": "Eksisterende komponentstruktur, layout, interaktion og tilgængelighedslogik uændret. Kun kortere statusordlyd og versionsværdier ændres; dansk/engelsk visning regressionstestes.",
       "baseline": {
         "status": "partial",
         "markers": [
@@ -117,28 +124,28 @@
         "limitation": "Udvalgte komponenter er testet, ikke alle ikoner og hjælpemidler."
       },
       "manualReview": {
-        "state": "pending",
-        "note": "Manuel vurdering afventer. En automatisk test er ikke en attestering af dette punkt."
+        "state": "not-relevant",
+        "note": "Ingen særskilt manuel kontrol for denne ændring. Regressionstesten gælder fortsat."
       }
     },
     {
       "id": "UX-003",
-      "applicability": "relevant",
-      "reason": "Afprøv nyt foldbart afsnit med eksisterende komponent.",
+      "applicability": "not-relevant",
+      "reason": "Eksisterende komponentstruktur, layout, interaktion og tilgængelighedslogik uændret. Kun kortere statusordlyd og versionsværdier ændres; dansk/engelsk visning regressionstestes.",
       "baseline": {
         "status": "not-tested",
         "markers": [],
         "limitation": "Ikke verificeret som generel regel på alle komponenter."
       },
       "manualReview": {
-        "state": "pending",
-        "note": "Manuel vurdering afventer. En automatisk test er ikke en attestering af dette punkt."
+        "state": "not-relevant",
+        "note": "Ingen særskilt manuel kontrol for denne ændring. Regressionstesten gælder fortsat."
       }
     },
     {
       "id": "UX-004",
       "applicability": "not-relevant",
-      "reason": "Ingen ændring i denne funktion i 3.9.102. Hele regressionstesten køres fortsat.",
+      "reason": "Eksisterende komponentstruktur, layout, interaktion og tilgængelighedslogik uændret. Kun kortere statusordlyd og versionsværdier ændres; dansk/engelsk visning regressionstestes.",
       "baseline": {
         "status": "partial",
         "markers": [
@@ -155,7 +162,7 @@
     {
       "id": "UX-005",
       "applicability": "not-relevant",
-      "reason": "Ingen ændring i denne funktion i 3.9.102. Hele regressionstesten køres fortsat.",
+      "reason": "Ingen ændring i denne funktion i 3.9.103. Hele regressionstesten køres fortsat.",
       "baseline": {
         "status": "verified",
         "markers": [
@@ -171,7 +178,7 @@
     {
       "id": "UX-006",
       "applicability": "not-relevant",
-      "reason": "Ingen ændring i denne funktion i 3.9.102. Hele regressionstesten køres fortsat.",
+      "reason": "Ingen ændring i denne funktion i 3.9.103. Hele regressionstesten køres fortsat.",
       "baseline": {
         "status": "partial",
         "markers": [
@@ -187,7 +194,7 @@
     {
       "id": "UX-007",
       "applicability": "not-relevant",
-      "reason": "Ingen ændring i denne funktion i 3.9.102. Hele regressionstesten køres fortsat.",
+      "reason": "Ingen ændring i denne funktion i 3.9.103. Hele regressionstesten køres fortsat.",
       "baseline": {
         "status": "partial",
         "markers": [
@@ -204,7 +211,7 @@
     {
       "id": "UX-008",
       "applicability": "not-relevant",
-      "reason": "Ingen ændring i denne funktion i 3.9.102. Hele regressionstesten køres fortsat.",
+      "reason": "Ingen ændring i denne funktion i 3.9.103. Hele regressionstesten køres fortsat.",
       "baseline": {
         "status": "verified",
         "markers": [
@@ -219,8 +226,8 @@
     },
     {
       "id": "VIS-001",
-      "applicability": "relevant",
-      "reason": "Nyt statusafsnit testes på telefon, tablet, desktop og displaytemaer.",
+      "applicability": "not-relevant",
+      "reason": "Eksisterende komponentstruktur, layout, interaktion og tilgængelighedslogik uændret. Kun kortere statusordlyd og versionsværdier ændres; dansk/engelsk visning regressionstestes.",
       "baseline": {
         "status": "partial",
         "markers": [
@@ -230,14 +237,14 @@
         "limitation": "Simulerede skærme er testet. 200–400 % zoom og alle fysiske enheder er ikke attesteret."
       },
       "manualReview": {
-        "state": "pending",
-        "note": "Manuel vurdering afventer. En automatisk test er ikke en attestering af dette punkt."
+        "state": "not-relevant",
+        "note": "Ingen særskilt manuel kontrol for denne ændring. Regressionstesten gælder fortsat."
       }
     },
     {
       "id": "VIS-002",
-      "applicability": "relevant",
-      "reason": "Nyt summary og link skal have passende betjeningsmål.",
+      "applicability": "not-relevant",
+      "reason": "Eksisterende komponentstruktur, layout, interaktion og tilgængelighedslogik uændret. Kun kortere statusordlyd og versionsværdier ændres; dansk/engelsk visning regressionstestes.",
       "baseline": {
         "status": "partial",
         "markers": [
@@ -247,14 +254,14 @@
         "limitation": "Browsertests demonstrerer udvalgte touchmål og fokus. 44 CSS px er intern standard, ikke Apple-pt eller WCAG AA-niveau."
       },
       "manualReview": {
-        "state": "pending",
-        "note": "Manuel vurdering afventer. En automatisk test er ikke en attestering af dette punkt."
+        "state": "not-relevant",
+        "note": "Ingen særskilt manuel kontrol for denne ændring. Regressionstesten gælder fortsat."
       }
     },
     {
       "id": "VIS-003",
-      "applicability": "relevant",
-      "reason": "Ny status bruger ord og antal frem for kun farve.",
+      "applicability": "not-relevant",
+      "reason": "Eksisterende komponentstruktur, layout, interaktion og tilgængelighedslogik uændret. Kun kortere statusordlyd og versionsværdier ændres; dansk/engelsk visning regressionstestes.",
       "baseline": {
         "status": "partial",
         "markers": [
@@ -264,14 +271,14 @@
         "limitation": "Vejradvarsler og vindserier er testet. Ikke fuld konformitet for hele appen."
       },
       "manualReview": {
-        "state": "pending",
-        "note": "Manuel vurdering afventer. En automatisk test er ikke en attestering af dette punkt."
+        "state": "not-relevant",
+        "note": "Ingen særskilt manuel kontrol for denne ændring. Regressionstesten gælder fortsat."
       }
     },
     {
       "id": "VIS-004",
       "applicability": "not-relevant",
-      "reason": "Ingen ændring i denne funktion i 3.9.102. Hele regressionstesten køres fortsat.",
+      "reason": "Eksisterende komponentstruktur, layout, interaktion og tilgængelighedslogik uændret. Kun kortere statusordlyd og versionsværdier ændres; dansk/engelsk visning regressionstestes.",
       "baseline": {
         "status": "partial",
         "markers": [
@@ -287,50 +294,51 @@
     },
     {
       "id": "VIS-005",
-      "applicability": "relevant",
-      "reason": "Ny status er statisk og skal være forståelig ved almindelig læsning. Dynamisk oplæsning er uden for ændringen.",
+      "applicability": "not-relevant",
+      "reason": "Eksisterende komponentstruktur, layout, interaktion og tilgængelighedslogik uændret. Kun kortere statusordlyd og versionsværdier ændres; dansk/engelsk visning regressionstestes.",
       "baseline": {
         "status": "not-tested",
         "markers": [],
         "limitation": "Der er ikke udført en samlet audit af live regions og skærmlæseradfærd."
       },
       "manualReview": {
-        "state": "pending",
-        "note": "Manuel vurdering afventer. En automatisk test er ikke en attestering af dette punkt."
+        "state": "not-relevant",
+        "note": "Ingen særskilt manuel kontrol for denne ændring. Regressionstesten gælder fortsat."
       }
     },
     {
       "id": "VIS-006",
-      "applicability": "relevant",
-      "reason": "Forslag til udvidet manual kontrol af det nye Om appen-afsnit.",
+      "applicability": "not-relevant",
+      "reason": "Eksisterende komponentstruktur, layout, interaktion og tilgængelighedslogik uændret. Kun kortere statusordlyd og versionsværdier ændres; dansk/engelsk visning regressionstestes.",
       "baseline": {
         "status": "not-tested",
         "markers": [],
         "limitation": "Denne ekstra fremgangsmåde afventer produktejerens godkendelse og manuel test."
       },
       "manualReview": {
-        "state": "pending",
-        "note": "Manuel vurdering afventer. En automatisk test er ikke en attestering af dette punkt."
+        "state": "not-relevant",
+        "note": "Ingen særskilt manuel kontrol for denne ændring. Regressionstesten gælder fortsat."
       }
     },
     {
       "id": "TXT-001",
       "applicability": "relevant",
-      "reason": "Ny status er kort og adskiller underliggende detaljer.",
+      "reason": "Ny dansk og engelsk versionstekst og godkendelsesstatus i Om appen.",
       "baseline": {
         "status": "not-tested",
         "markers": [],
         "limitation": "Ingen påstand om at hele appen er gennemgået for sprog og semikolon."
       },
       "manualReview": {
-        "state": "pending",
-        "note": "Manuel vurdering afventer. En automatisk test er ikke en attestering af dette punkt."
+        "state": "verified",
+        "note": "Kort dansk og engelsk godkendelses- og versionstekst gennemlæst. Eksisterende tekstaudit #142 er ikke omfattet.",
+        "evidenceUrl": "https://github.com/frederiksen-b/grace-logbog/issues/146#issuecomment-8286624462"
       }
     },
     {
       "id": "TXT-002",
       "applicability": "relevant",
-      "reason": "Nye danske og engelske statuslabels.",
+      "reason": "De korte status- og releaseetiketter opdateres på begge sprog.",
       "baseline": {
         "status": "partial",
         "markers": [
@@ -340,14 +348,15 @@
         "limitation": "Sprogskift og eksisterende sider er testet. Nye etiketter kræver kandidatens test."
       },
       "manualReview": {
-        "state": "pending",
-        "note": "Manuel vurdering afventer. En automatisk test er ikke en attestering af dette punkt."
+        "state": "verified",
+        "note": "Nye danske og engelske etiketter gennemlæst. Sprog-/tema- og datalogik uændret; eksisterende browsertest kræves.",
+        "evidenceUrl": "https://github.com/frederiksen-b/grace-logbog/issues/146#issuecomment-8286624462"
       }
     },
     {
       "id": "DATA-001",
       "applicability": "not-relevant",
-      "reason": "Ingen ændring i denne funktion i 3.9.102. Hele regressionstesten køres fortsat.",
+      "reason": "Ingen ændring i denne funktion i 3.9.103. Hele regressionstesten køres fortsat.",
       "baseline": {
         "status": "verified",
         "markers": [
@@ -363,7 +372,7 @@
     {
       "id": "DATA-002",
       "applicability": "relevant",
-      "reason": "Kataloget må kun indeholde offentlige kravhenvisninger, ikke rå samtaler.",
+      "reason": "Beslutningsevidens opdateres i offentlige dokumenter uden privat samtaleindhold.",
       "baseline": {
         "status": "partial",
         "markers": [
@@ -373,14 +382,15 @@
         "limitation": "Fil- og delingstest er dokumenteret. Manuel review af diff og ekstern adgangskontrol er særskilt."
       },
       "manualReview": {
-        "state": "pending",
-        "note": "Manuel vurdering afventer. En automatisk test er ikke en attestering af dette punkt."
+        "state": "verified",
+        "note": "Afgrænset diff med offentlige beslutningsreferencer gennemgået; ingen privat samtaleudskrift eller logbogsregistrering.",
+        "evidenceUrl": "https://github.com/frederiksen-b/grace-logbog/issues/146#issuecomment-8286624462"
       }
     },
     {
       "id": "DATA-003",
       "applicability": "not-relevant",
-      "reason": "Ingen ændring i denne funktion i 3.9.102. Hele regressionstesten køres fortsat.",
+      "reason": "Ingen ændring i denne funktion i 3.9.103. Hele regressionstesten køres fortsat.",
       "baseline": {
         "status": "partial",
         "markers": [
@@ -398,7 +408,7 @@
     {
       "id": "DATA-004",
       "applicability": "not-relevant",
-      "reason": "Ingen ændring i denne funktion i 3.9.102. Hele regressionstesten køres fortsat.",
+      "reason": "Ingen ændring i denne funktion i 3.9.103. Hele regressionstesten køres fortsat.",
       "baseline": {
         "status": "partial",
         "markers": [
@@ -416,7 +426,7 @@
     {
       "id": "DATA-005",
       "applicability": "relevant",
-      "reason": "Ændret appversion og service worker-cache.",
+      "reason": "Nyt release-manifest og cacheversion. Ingen ændring af lagringsfunktioner.",
       "baseline": {
         "status": "partial",
         "markers": [
@@ -427,14 +437,15 @@
         "limitation": "Reelle Chromium-offlinegenindlæsninger er bestået, ikke fysiske enheder."
       },
       "manualReview": {
-        "state": "pending",
-        "note": "Manuel vurdering afventer. En automatisk test er ikke en attestering af dette punkt."
+        "state": "preflight-verified",
+        "note": "Versions- og cachekonsistens kontrolleret lokalt, service worker-logik uændret. Endelig kandidat og publicerede filer verificeres senere.",
+        "evidenceUrl": "https://github.com/frederiksen-b/grace-logbog/issues/146#issuecomment-8286624462"
       }
     },
     {
       "id": "DATA-006",
       "applicability": "not-relevant",
-      "reason": "Ingen ændring i denne funktion i 3.9.102. Hele regressionstesten køres fortsat.",
+      "reason": "Ingen ændring i denne funktion i 3.9.103. Hele regressionstesten køres fortsat.",
       "baseline": {
         "status": "verified",
         "markers": [
@@ -451,7 +462,7 @@
     {
       "id": "WEA-001",
       "applicability": "not-relevant",
-      "reason": "Ingen ændring i denne funktion i 3.9.102. Hele regressionstesten køres fortsat.",
+      "reason": "Ingen ændring i denne funktion i 3.9.103. Hele regressionstesten køres fortsat.",
       "baseline": {
         "status": "partial",
         "markers": [
@@ -469,7 +480,7 @@
     {
       "id": "WEA-002",
       "applicability": "not-relevant",
-      "reason": "Ingen ændring i denne funktion i 3.9.102. Hele regressionstesten køres fortsat.",
+      "reason": "Ingen ændring i denne funktion i 3.9.103. Hele regressionstesten køres fortsat.",
       "baseline": {
         "status": "verified",
         "markers": [
@@ -486,7 +497,7 @@
     {
       "id": "WEA-003",
       "applicability": "not-relevant",
-      "reason": "Ingen ændring i denne funktion i 3.9.102. Hele regressionstesten køres fortsat.",
+      "reason": "Ingen ændring i denne funktion i 3.9.103. Hele regressionstesten køres fortsat.",
       "baseline": {
         "status": "partial",
         "markers": [
@@ -504,7 +515,7 @@
     {
       "id": "WEA-004",
       "applicability": "not-relevant",
-      "reason": "Ingen ændring i denne funktion i 3.9.102. Hele regressionstesten køres fortsat.",
+      "reason": "Ingen ændring i denne funktion i 3.9.103. Hele regressionstesten køres fortsat.",
       "baseline": {
         "status": "partial",
         "markers": [
@@ -520,7 +531,7 @@
     {
       "id": "GRA-001",
       "applicability": "not-relevant",
-      "reason": "Ingen ændring i denne funktion i 3.9.102. Hele regressionstesten køres fortsat.",
+      "reason": "Ingen ændring i denne funktion i 3.9.103. Hele regressionstesten køres fortsat.",
       "baseline": {
         "status": "partial",
         "markers": [
@@ -538,7 +549,7 @@
     {
       "id": "GRA-002",
       "applicability": "not-relevant",
-      "reason": "Ingen ændring i denne funktion i 3.9.102. Hele regressionstesten køres fortsat.",
+      "reason": "Ingen ændring i denne funktion i 3.9.103. Hele regressionstesten køres fortsat.",
       "baseline": {
         "status": "partial",
         "markers": [
@@ -556,7 +567,7 @@
     {
       "id": "GRA-003",
       "applicability": "not-relevant",
-      "reason": "Ingen ændring i denne funktion i 3.9.102. Hele regressionstesten køres fortsat.",
+      "reason": "Ingen ændring i denne funktion i 3.9.103. Hele regressionstesten køres fortsat.",
       "baseline": {
         "status": "verified",
         "markers": [
@@ -574,7 +585,7 @@
     {
       "id": "LOG-001",
       "applicability": "not-relevant",
-      "reason": "Ingen ændring i denne funktion i 3.9.102. Hele regressionstesten køres fortsat.",
+      "reason": "Ingen ændring i denne funktion i 3.9.103. Hele regressionstesten køres fortsat.",
       "baseline": {
         "status": "partial",
         "markers": [
@@ -591,7 +602,7 @@
     {
       "id": "LOG-002",
       "applicability": "not-relevant",
-      "reason": "Ingen ændring i denne funktion i 3.9.102. Hele regressionstesten køres fortsat.",
+      "reason": "Ingen ændring i denne funktion i 3.9.103. Hele regressionstesten køres fortsat.",
       "baseline": {
         "status": "partial",
         "markers": [
@@ -609,7 +620,7 @@
     {
       "id": "LOG-003",
       "applicability": "not-relevant",
-      "reason": "Ingen ændring i denne funktion i 3.9.102. Hele regressionstesten køres fortsat.",
+      "reason": "Ingen ændring i denne funktion i 3.9.103. Hele regressionstesten køres fortsat.",
       "baseline": {
         "status": "partial",
         "markers": [

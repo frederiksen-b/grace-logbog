@@ -1,6 +1,6 @@
 # Grace Companion – principkatalog
 
-Revision 1 · 01.01.2027 · **Udkast til produktejerens gennemgang**
+Revision 1 · 01.01.2027 · **Godkendt katalog**
 
 Kataloget samler 37 afgrænsede principper. Det er ikke en påstand om at appen opfylder WCAG eller alle de anførte kriterier. De eksisterende, allerede godkendte projektregler i AGENTS.md gælder fortsat. Ny eller ændret katalogtekst træder først i kraft efter eksplicit godkendelse fra produktejeren. Oprindelse og godkendelse er adskilt.
 
@@ -8,59 +8,59 @@ Kataloget samler 37 afgrænsede principper. Det er ikke en påstand om at appen 
 
 Henvis til det stabile ID (fx UX-001). Du kan godkende, ændre, tilføje eller afvise et princip i samtalen eller på GitHub-issue #146. Kataloget opdateres i en særskilt ændring efter din beslutning. Ved ændring bevares ID og historik. Ved fjernelse markeres ID som udgået, så det ikke genbruges. En godkendt release er ikke i sig selv en godkendelse af nye katalogregler.
 
-Oprindelser: Eksisterende godkendt projektregel · Tidligere brugerkrav · Produktspecifik beslutning · Ekstern anbefaling · Nyt forslag. Prioritet **skal** eller **bør** er foreslået for kataloget, ikke en automatisk aktivering. Alle uafklarede forslag må vurderes uden at blokere funktioner på et uautoriseret grundlag.
+Oprindelser: Eksisterende godkendt projektregel · Tidligere brugerkrav · Produktspecifik beslutning · Ekstern anbefaling · Nyt forslag. Prioritet **skal** eller **bør** fremgår af hvert princip. Godkendte principper er udviklings- og reviewgrundlag. [Samlet godkendelse 2027-01-01](https://github.com/frederiksen-b/grace-logbog/issues/146#issuecomment-8286532898).
 
 ## Oversigt
 
 | ID | Princip | Oprindelse | Beslutning |
 |---|---|---|---|
-| [REL-001](#rel-001) | Registrér og afgræns brugerrettelser | Eksisterende godkendt projektregel | Afventer gennemgang |
-| [REL-002](#rel-002) | Bevar gendannelsespunkt og releasegodkendelse | Eksisterende godkendt projektregel | Afventer gennemgang |
-| [REL-003](#rel-003) | Samlet reproducerbar testpakke | Eksisterende godkendt projektregel | Afventer gennemgang |
-| [REL-004](#rel-004) | Daterede statistikker med tydeligt datagrundlag | Produktspecifik beslutning | Afventer gennemgang |
-| [REL-005](#rel-005) | Principrevision med eksplicit evidens | Nyt forslag | Afventer gennemgang |
-| [UX-001](#ux-001) | Vis primære handlinger først | Eksisterende godkendt projektregel | Afventer gennemgang |
-| [UX-002](#ux-002) | Ens udfoldning, information og navigation | Eksisterende godkendt projektregel | Afventer gennemgang |
-| [UX-003](#ux-003) | Bevar brugerens position ved lokale ændringer | Eksisterende godkendt projektregel | Afventer gennemgang |
-| [UX-004](#ux-004) | Land i korrekt kontekst ved genveje | Eksisterende godkendt projektregel | Afventer gennemgang |
-| [UX-005](#ux-005) | Søgeord uafhængigt af rækkefølge | Eksisterende godkendt projektregel | Afventer gennemgang |
-| [UX-006](#ux-006) | Skeln mellem ingen data og ingen søgeresultater | Eksisterende godkendt projektregel | Afventer gennemgang |
-| [UX-007](#ux-007) | Tryg redigering og tydelige gemmehandlinger | Eksisterende godkendt projektregel | Afventer gennemgang |
-| [UX-008](#ux-008) | GPS- og historikvalg aktiverer ikke kalender | Eksisterende godkendt projektregel | Afventer gennemgang |
-| [VIS-001](#vis-001) | Kompakt, responsivt layout med fælles afstande | Eksisterende godkendt projektregel | Afventer gennemgang |
-| [VIS-002](#vis-002) | Store betjeningsmål og synlig tastaturfokus | Eksisterende godkendt projektregel | Afventer gennemgang |
-| [VIS-003](#vis-003) | Kontrollér information uden kun at bruge farve | Ekstern anbefaling | Afventer gennemgang |
-| [VIS-004](#vis-004) | Læsevindue åbner med meningsfuldt fokus | Eksisterende godkendt projektregel | Afventer gennemgang |
-| [VIS-005](#vis-005) | Digitale statusbeskeder uden unødigt fokusskift | Ekstern anbefaling | Afventer gennemgang |
-| [VIS-006](#vis-006) | Kontrollér tekstforstørrelse på relevante visninger | Nyt forslag | Afventer gennemgang |
-| [TXT-001](#txt-001) | Kort og operationelt dansk | Eksisterende godkendt projektregel | Afventer gennemgang |
-| [TXT-002](#txt-002) | Sprog og visning ændrer ikke registreringer | Produktspecifik beslutning | Afventer gennemgang |
-| [DATA-001](#data-001) | Skeln redigérbare data fra hentede og beregnede data | Eksisterende godkendt projektregel | Afventer gennemgang |
-| [DATA-002](#data-002) | Bevar private registreringer og brug syntetiske testdata | Eksisterende godkendt projektregel | Afventer gennemgang |
-| [DATA-003](#data-003) | Sikker lokal lagring og eksplicit gendannelse | Produktspecifik beslutning | Afventer gennemgang |
-| [DATA-004](#data-004) | Synkroniseringskonflikter kræver sikre valg | Produktspecifik beslutning | Afventer gennemgang |
-| [DATA-005](#data-005) | Offline og opdatering uden utilsigtet datatab | Produktspecifik beslutning | Afventer gennemgang |
-| [DATA-006](#data-006) | Nul, manglende og beregnede værdier holdes adskilt | Produktspecifik beslutning | Afventer gennemgang |
-| [WEA-001](#wea-001) | Alarmer og manglende vejrdata er synlige | Eksisterende godkendt projektregel | Afventer gennemgang |
-| [WEA-002](#wea-002) | Personlige vindgrænser har ens status | Eksisterende godkendt projektregel | Afventer gennemgang |
-| [WEA-003](#wea-003) | Kildefortælling og fyld kun manglende vejrdata | Produktspecifik beslutning | Afventer gennemgang |
-| [WEA-004](#wea-004) | Farvandskontrol må ikke foregive sikkerhed ved manglende data | Tidligere brugerkrav | Afventer gennemgang |
-| [GRA-001](#gra-001) | Fælles signaturer for dataserier og vejrikoner | Eksisterende godkendt projektregel | Afventer gennemgang |
-| [GRA-002](#gra-002) | Læselige grafer og skjulte lange forklaringer | Eksisterende godkendt projektregel | Afventer gennemgang |
-| [GRA-003](#gra-003) | Korrekte afvigelser og fulde timer | Produktspecifik beslutning | Afventer gennemgang |
-| [LOG-001](#log-001) | Logbogskort viser relevante fakta og sekundære handlinger | Eksisterende godkendt projektregel | Afventer gennemgang |
-| [LOG-002](#log-002) | Kortgrundlag skelnes fra virkeligt GPS-spor | Eksisterende godkendt projektregel | Afventer gennemgang |
-| [LOG-003](#log-003) | Vedligeholdelse og servicehistorik bevares | Produktspecifik beslutning | Afventer gennemgang |
+| [REL-001](#rel-001) | Registrér og afgræns brugerrettelser | Eksisterende godkendt projektregel | Godkendt |
+| [REL-002](#rel-002) | Bevar gendannelsespunkt og releasegodkendelse | Eksisterende godkendt projektregel | Godkendt |
+| [REL-003](#rel-003) | Samlet reproducerbar testpakke | Eksisterende godkendt projektregel | Godkendt |
+| [REL-004](#rel-004) | Daterede statistikker med tydeligt datagrundlag | Produktspecifik beslutning | Godkendt |
+| [REL-005](#rel-005) | Principrevision med eksplicit evidens | Nyt forslag | Godkendt |
+| [UX-001](#ux-001) | Vis primære handlinger først | Eksisterende godkendt projektregel | Godkendt |
+| [UX-002](#ux-002) | Ens udfoldning, information og navigation | Eksisterende godkendt projektregel | Godkendt |
+| [UX-003](#ux-003) | Bevar brugerens position ved lokale ændringer | Eksisterende godkendt projektregel | Godkendt |
+| [UX-004](#ux-004) | Land i korrekt kontekst ved genveje | Eksisterende godkendt projektregel | Godkendt |
+| [UX-005](#ux-005) | Søgeord uafhængigt af rækkefølge | Eksisterende godkendt projektregel | Godkendt |
+| [UX-006](#ux-006) | Skeln mellem ingen data og ingen søgeresultater | Eksisterende godkendt projektregel | Godkendt |
+| [UX-007](#ux-007) | Tryg redigering og tydelige gemmehandlinger | Eksisterende godkendt projektregel | Godkendt |
+| [UX-008](#ux-008) | GPS- og historikvalg aktiverer ikke kalender | Eksisterende godkendt projektregel | Godkendt |
+| [VIS-001](#vis-001) | Kompakt, responsivt layout med fælles afstande | Eksisterende godkendt projektregel | Godkendt |
+| [VIS-002](#vis-002) | Store betjeningsmål og synlig tastaturfokus | Eksisterende godkendt projektregel | Godkendt |
+| [VIS-003](#vis-003) | Kontrollér information uden kun at bruge farve | Ekstern anbefaling | Godkendt |
+| [VIS-004](#vis-004) | Læsevindue åbner med meningsfuldt fokus | Eksisterende godkendt projektregel | Godkendt |
+| [VIS-005](#vis-005) | Digitale statusbeskeder uden unødigt fokusskift | Ekstern anbefaling | Godkendt |
+| [VIS-006](#vis-006) | Kontrollér tekstforstørrelse på relevante visninger | Nyt forslag | Godkendt |
+| [TXT-001](#txt-001) | Kort og operationelt dansk | Eksisterende godkendt projektregel | Godkendt |
+| [TXT-002](#txt-002) | Sprog og visning ændrer ikke registreringer | Produktspecifik beslutning | Godkendt |
+| [DATA-001](#data-001) | Skeln redigérbare data fra hentede og beregnede data | Eksisterende godkendt projektregel | Godkendt |
+| [DATA-002](#data-002) | Bevar private registreringer og brug syntetiske testdata | Eksisterende godkendt projektregel | Godkendt |
+| [DATA-003](#data-003) | Sikker lokal lagring og eksplicit gendannelse | Produktspecifik beslutning | Godkendt |
+| [DATA-004](#data-004) | Synkroniseringskonflikter kræver sikre valg | Produktspecifik beslutning | Godkendt |
+| [DATA-005](#data-005) | Offline og opdatering uden utilsigtet datatab | Produktspecifik beslutning | Godkendt |
+| [DATA-006](#data-006) | Nul, manglende og beregnede værdier holdes adskilt | Produktspecifik beslutning | Godkendt |
+| [WEA-001](#wea-001) | Alarmer og manglende vejrdata er synlige | Eksisterende godkendt projektregel | Godkendt |
+| [WEA-002](#wea-002) | Personlige vindgrænser har ens status | Eksisterende godkendt projektregel | Godkendt |
+| [WEA-003](#wea-003) | Kildefortælling og fyld kun manglende vejrdata | Produktspecifik beslutning | Godkendt |
+| [WEA-004](#wea-004) | Farvandskontrol må ikke foregive sikkerhed ved manglende data | Tidligere brugerkrav | Godkendt |
+| [GRA-001](#gra-001) | Fælles signaturer for dataserier og vejrikoner | Eksisterende godkendt projektregel | Godkendt |
+| [GRA-002](#gra-002) | Læselige grafer og skjulte lange forklaringer | Eksisterende godkendt projektregel | Godkendt |
+| [GRA-003](#gra-003) | Korrekte afvigelser og fulde timer | Produktspecifik beslutning | Godkendt |
+| [LOG-001](#log-001) | Logbogskort viser relevante fakta og sekundære handlinger | Eksisterende godkendt projektregel | Godkendt |
+| [LOG-002](#log-002) | Kortgrundlag skelnes fra virkeligt GPS-spor | Eksisterende godkendt projektregel | Godkendt |
+| [LOG-003](#log-003) | Vedligeholdelse og servicehistorik bevares | Produktspecifik beslutning | Godkendt |
 
 ## Senest dokumenterede testgrundlag
 
-Version 3.9.101 · [01.01.2027 / GitHub-test](https://github.com/frederiksen-b/grace-logbog/actions/runs/53163394737) · commit `a68e91cc013f7a995ce16042509b5f3de49fa35e`.
+Version 3.9.102 · [01.01.2027 / GitHub-test](https://github.com/frederiksen-b/grace-logbog/actions/runs/53168353648) · commit `5778b483e67b2acae8b3e3e5dbb527be26a507c3`.
 
-Verificeret afgrænset: 7 · Delvist verificeret: 23 · Ikke testet: 7 · Afvigelser: 0. Tallene tæller principper, ikke krav eller procentvis efterlevelse. Kun navngivne tests, der er fundet i testloggen, er anvendt som evidens. Fravær af en registreret afvigelse er ikke bevis for fravær af fejl.
+Verificeret afgrænset: 7 · Delvist verificeret: 24 · Ikke testet: 6 · Afvigelser: 0. Tallene tæller principper, ikke krav eller procentvis efterlevelse. Kun navngivne tests, der er fundet i testloggen, er anvendt som evidens. Fravær af en registreret afvigelse er ikke bevis for fravær af fejl.
 
-Udgivelse 3.9.102: #146 principkatalog, statisk status i Om appen og udgivelseskontrol. Ingen ændring af logbog, beregninger, vejr eller sikkerhedslogik.
+Udgivelse 3.9.103: #146 aktivering af de 37 godkendte principper i uændret ordlyd, versionsstatus, faseopdelt releasekontrol. Ingen ændring af logbog, beregninger, vejr, sikkerhedslogik, layout eller datafunktioner.
 
-Relevant: 17 · Ikke direkte relevant: 20. Sidstnævnte er begrundet i releaseafgrænsningen og fritages ikke fra den fulde regressionstest.
+Relevant: 9 · Ikke direkte relevant: 28. Sidstnævnte er begrundet i releaseafgrænsningen og fritages ikke fra den fulde regressionstest.
 
 ## Principper
 
@@ -68,7 +68,7 @@ Relevant: 17 · Ikke direkte relevant: 20. Sidstnævnte er begrundet i releaseaf
 
 **Registrér og afgræns brugerrettelser**
 
-Udgivelse og styring · GitHub og releaseplan · Prioritet: skal · Eksisterende godkendt projektregel · Afventer gennemgang
+Udgivelse og styring · GitHub og releaseplan · Prioritet: skal · Eksisterende godkendt projektregel · Godkendt
 
 Sporbarhed gør det muligt at følge fejl uden dubletter.
 
@@ -88,15 +88,19 @@ Sporbarhed gør det muligt at følge fejl uden dubletter.
 
 **Baseline: Ikke testet.** Automatiske tests beviser ikke, at alle brugerbeskeder er registreret.
 
-**Relevans 3.9.102:** Relevant. #146 er godkendt, kun principkatalog og kontrol indgår i kandidaten.
+**Relevans 3.9.103:** Relevant. Godkendt afgrænset #146, særskilt releasekandidat og uændret backlog.
 
-**Manuel kontrol for 3.9.102:** Afventer. Manuel vurdering afventer. En automatisk test er ikke en attestering af dette punkt.
+**Manuel kontrol for 3.9.103:** Forberedelse verificeret – obligatorisk releaseopfølgning afventer. Issue, særskilt produktgodkendelse af kataloget og låst omfang gennemgået. Endelig PR/backlog og lukning afventer releaseforløbet. [Evidens](https://github.com/frederiksen-b/grace-logbog/issues/146#issuecomment-8286624462).
+
+**Obligatorisk releaseopfølgning (ikke gennemført i kandidaten):** Før sammenfletning: Kontrollér PR-omfang og backlog mod godkendelsen. Efter sammenfletning: Luk først issue efter verificeret levering.
+
+**Produktejerens beslutning:** [2027-01-01](https://github.com/frederiksen-b/grace-logbog/issues/146#issuecomment-8286408115) Godkendt uden ændring ved områdevis gennemgang.
 
 ### REL-002
 
 **Bevar gendannelsespunkt og releasegodkendelse**
 
-Udgivelse og styring · Alle udgivelser · Prioritet: skal · Eksisterende godkendt projektregel · Afventer gennemgang
+Udgivelse og styring · Alle udgivelser · Prioritet: skal · Eksisterende godkendt projektregel · Godkendt
 
 En testet produktionsversion skal kunne genfindes.
 
@@ -115,15 +119,19 @@ En testet produktionsversion skal kunne genfindes.
 
 **Baseline: Ikke testet.** Forløbet kræver verificering af faktiske GitHub-handlinger. CI alene kan ikke attestere godkendelse.
 
-**Relevans 3.9.102:** Relevant. Ny releasekandidat med særskilt produktionsgodkendelse og efterkontrol.
+**Relevans 3.9.103:** Relevant. Ny release kræver særskilt godkendelse, gendannelsespunkt og efterkontrol.
 
-**Manuel kontrol for 3.9.102:** Afventer. Manuel vurdering afventer. En automatisk test er ikke en attestering af dette punkt.
+**Manuel kontrol for 3.9.103:** Forberedelse verificeret – obligatorisk releaseopfølgning afventer. Navngivet recovery og main matcher verificeret 3.9.102. Produktionsgodkendelse, PR/main-test, Pages og nyt recovery afventer. [Evidens](https://github.com/frederiksen-b/grace-logbog/issues/146#issuecomment-8286624462).
+
+**Obligatorisk releaseopfølgning (ikke gennemført i kandidaten):** Før sammenfletning: Verificér aktuelt gendannelsespunkt, bestået PR-test og særskilt produktionsgodkendelse. Efter sammenfletning: Verificér bestået main-test, publicerede appfiler og nyt navngivet gendannelsespunkt.
+
+**Produktejerens beslutning:** [2027-01-01](https://github.com/frederiksen-b/grace-logbog/issues/146#issuecomment-8286408115) Godkendt uden ændring ved områdevis gennemgang.
 
 ### REL-003
 
 **Samlet reproducerbar testpakke**
 
-Udgivelse og styring · Kode, CI og version · Prioritet: skal · Eksisterende godkendt projektregel · Afventer gennemgang
+Udgivelse og styring · Kode, CI og version · Prioritet: skal · Eksisterende godkendt projektregel · Godkendt
 
 Fejl må ikke skjules, og versions- og kildetal skal stemme.
 
@@ -144,15 +152,19 @@ Fejl må ikke skjules, og versions- og kildetal skal stemme.
 
 **Baseline: Delvist verificeret.** Kilde- og browsertests er dokumenteret. Godkendelse, konfiguration og fysiske enheder er separate kontroller.
 
-**Relevans 3.9.102:** Relevant. Denne etape udvider den eksisterende test og rapportering.
+**Relevans 3.9.103:** Relevant. Den eksisterende fulde testpakke bevares, og faseopfølgning valideres.
 
-**Manuel kontrol for 3.9.102:** Afventer. Manuel vurdering afventer. En automatisk test er ikke en attestering af dette punkt.
+**Manuel kontrol for 3.9.103:** Forberedelse verificeret – obligatorisk releaseopfølgning afventer. Uændret fuld testpakke. Lokale ikke-browser-tests bestået, lokal Chromium kunne ikke starte. Hele GitHub-workflowet og efterkontrol kræves. Ingen fysisk enhedstest. [Evidens](https://github.com/frederiksen-b/grace-logbog/issues/146#issuecomment-8286624462).
+
+**Obligatorisk releaseopfølgning (ikke gennemført i kandidaten):** Før sammenfletning: Kontrollér hele PR-workflowets faktiske resultat. Efter sammenfletning: Kontrollér hele main-workflowets resultat. Dokumentér fysisk enhedsafprøvning særskilt.
+
+**Produktejerens beslutning:** [2027-01-01](https://github.com/frederiksen-b/grace-logbog/issues/146#issuecomment-8286408115) Godkendt uden ændring ved områdevis gennemgang.
 
 ### REL-004
 
 **Daterede statistikker med tydeligt datagrundlag**
 
-Udgivelse og styring · Om appen · Prioritet: skal · Produktspecifik beslutning · Afventer gennemgang
+Udgivelse og styring · Om appen · Prioritet: skal · Produktspecifik beslutning · Godkendt
 
 Issues, PR og commits er ikke det samme.
 
@@ -170,15 +182,17 @@ Issues, PR og commits er ikke det samme.
 
 **Baseline: Verificeret afgrænset.** Afgrænset til snapshotoptælling og dansk/engelsk visning.
 
-**Relevans 3.9.102:** Relevant. Ny kvalitetsstatus ligger ved de eksisterende optællinger.
+**Relevans 3.9.103:** Relevant. Versions- og udviklingssnapshot opdateres, issue-snapshot forbliver dateret.
 
-**Manuel kontrol for 3.9.102:** Ikke påkrævet. Ingen selvstændig manuel kontrol er angivet for dette afgrænsede princip.
+**Manuel kontrol for 3.9.103:** Ikke påkrævet. Ingen selvstændig manuel kontrol angivet.
+
+**Produktejerens beslutning:** [2027-01-01](https://github.com/frederiksen-b/grace-logbog/issues/146#issuecomment-8286408115) Godkendt uden ændring ved områdevis gennemgang.
 
 ### REL-005
 
 **Principrevision med eksplicit evidens**
 
-Udgivelse og styring · Fremtidige releasevurderinger · Prioritet: skal · Nyt forslag · Afventer gennemgang
+Udgivelse og styring · Fremtidige releasevurderinger · Prioritet: skal · Nyt forslag · Godkendt
 
 Et katalog må ikke foregive at alle brede krav er opfyldt.
 
@@ -195,17 +209,19 @@ Et katalog må ikke foregive at alle brede krav er opfyldt.
 - Automatisk: principle snapshot and review status visible in Danish and English
 - Manuel: Gennemgå samtlige nye og ændrede principper med produktejeren.
 
-**Baseline: Ikke testet.** Nye kontroller foreslås i denne etape. Ingen forudgående godkendelse eller test af 3.9.102.
+**Baseline: Delvist verificeret.** Katalogvalidering og dansk/engelsk status blev bestået i 3.9.102. Baseline var udkast; ikke en attest for aktiveret kontrol.
 
-**Relevans 3.9.102:** Relevant. Etapens kerneleverance.
+**Relevans 3.9.103:** Relevant. Etapens kerneleverance: godkendt katalog med beslutningsevidens og aktiveret kontrol.
 
-**Manuel kontrol for 3.9.102:** Afventer. Manuel vurdering afventer. En automatisk test er ikke en attestering af dette punkt.
+**Manuel kontrol for 3.9.103:** Verificeret. Alle 37 oprindelige definitioner og prioriteter er uændrede, beslutninger er dokumenteret i otte områdekommentarer og samlet godkendelse. Fasevalidering med selvtests. [Evidens](https://github.com/frederiksen-b/grace-logbog/issues/146#issuecomment-8286624462).
+
+**Produktejerens beslutning:** [2027-01-01](https://github.com/frederiksen-b/grace-logbog/issues/146#issuecomment-8286408115) Godkendt uden ændring ved områdevis gennemgang.
 
 ### UX-001
 
 **Vis primære handlinger først**
 
-Navigation og betjening · Hele appen · Prioritet: skal · Eksisterende godkendt projektregel · Afventer gennemgang
+Navigation og betjening · Hele appen · Prioritet: skal · Eksisterende godkendt projektregel · Godkendt
 
 Vigtige funktioner skal kunne findes hurtigt, også under sejlads.
 
@@ -229,15 +245,17 @@ Vigtige funktioner skal kunne findes hurtigt, også under sejlads.
 
 **Baseline: Delvist verificeret.** Navigation og grønne vejrsektioner er testet. Ikke alle sekundære handlingsmenuer.
 
-**Relevans 3.9.102:** Relevant. Ny status er sekundær, foldet sammen i Om appen.
+**Relevans 3.9.103:** Ikke direkte relevant. Eksisterende komponentstruktur, layout, interaktion og tilgængelighedslogik uændret. Kun kortere statusordlyd og versionsværdier ændres; dansk/engelsk visning regressionstestes.
 
-**Manuel kontrol for 3.9.102:** Afventer. Manuel vurdering afventer. En automatisk test er ikke en attestering af dette punkt.
+**Manuel kontrol for 3.9.103:** Ikke direkte relevant. Ingen særskilt manuel kontrol for denne ændring. Regressionstesten gælder fortsat.
+
+**Produktejerens beslutning:** [2027-01-01](https://github.com/frederiksen-b/grace-logbog/issues/146#issuecomment-8286431598) Godkendt uden ændring ved områdevis gennemgang.
 
 ### UX-002
 
 **Ens udfoldning, information og navigation**
 
-Navigation og betjening · Fælles komponenter · Prioritet: skal · Eksisterende godkendt projektregel · Afventer gennemgang
+Navigation og betjening · Fælles komponenter · Prioritet: skal · Eksisterende godkendt projektregel · Godkendt
 
 Ikoner skal beskrive, hvilken type funktion de udfører.
 
@@ -259,15 +277,17 @@ Ikoner skal beskrive, hvilken type funktion de udfører.
 
 **Baseline: Delvist verificeret.** Udvalgte komponenter er testet, ikke alle ikoner og hjælpemidler.
 
-**Relevans 3.9.102:** Relevant. Ny foldbar status med tekst og link.
+**Relevans 3.9.103:** Ikke direkte relevant. Eksisterende komponentstruktur, layout, interaktion og tilgængelighedslogik uændret. Kun kortere statusordlyd og versionsværdier ændres; dansk/engelsk visning regressionstestes.
 
-**Manuel kontrol for 3.9.102:** Afventer. Manuel vurdering afventer. En automatisk test er ikke en attestering af dette punkt.
+**Manuel kontrol for 3.9.103:** Ikke direkte relevant. Ingen særskilt manuel kontrol for denne ændring. Regressionstesten gælder fortsat.
+
+**Produktejerens beslutning:** [2027-01-01](https://github.com/frederiksen-b/grace-logbog/issues/146#issuecomment-8286431598) Godkendt uden ændring ved områdevis gennemgang.
 
 ### UX-003
 
 **Bevar brugerens position ved lokale ændringer**
 
-Navigation og betjening · Foldbare sektioner og dialoger · Prioritet: skal · Eksisterende godkendt projektregel · Afventer gennemgang
+Navigation og betjening · Foldbare sektioner og dialoger · Prioritet: skal · Eksisterende godkendt projektregel · Godkendt
 
 Udfoldning må ikke få brugeren til at miste kontekst.
 
@@ -284,15 +304,17 @@ Udfoldning må ikke få brugeren til at miste kontekst.
 
 **Baseline: Ikke testet.** Ikke verificeret som generel regel på alle komponenter.
 
-**Relevans 3.9.102:** Relevant. Afprøv nyt foldbart afsnit med eksisterende komponent.
+**Relevans 3.9.103:** Ikke direkte relevant. Eksisterende komponentstruktur, layout, interaktion og tilgængelighedslogik uændret. Kun kortere statusordlyd og versionsværdier ændres; dansk/engelsk visning regressionstestes.
 
-**Manuel kontrol for 3.9.102:** Afventer. Manuel vurdering afventer. En automatisk test er ikke en attestering af dette punkt.
+**Manuel kontrol for 3.9.103:** Ikke direkte relevant. Ingen særskilt manuel kontrol for denne ændring. Regressionstesten gælder fortsat.
+
+**Produktejerens beslutning:** [2027-01-01](https://github.com/frederiksen-b/grace-logbog/issues/146#issuecomment-8286431598) Godkendt uden ændring ved områdevis gennemgang.
 
 ### UX-004
 
 **Land i korrekt kontekst ved genveje**
 
-Navigation og betjening · Links til tur, graf, opgave eller sektion · Prioritet: skal · Eksisterende godkendt projektregel · Afventer gennemgang
+Navigation og betjening · Links til tur, graf, opgave eller sektion · Prioritet: skal · Eksisterende godkendt projektregel · Godkendt
 
 En genvej skal føre direkte til brugerens mål.
 
@@ -312,15 +334,17 @@ En genvej skal føre direkte til brugerens mål.
 
 **Baseline: Delvist verificeret.** Årsanalyse og Om appen er testet, ikke alle genveje.
 
-**Relevans 3.9.102:** Ikke direkte relevant. Ingen ændring i denne funktion i 3.9.102. Hele regressionstesten køres fortsat.
+**Relevans 3.9.103:** Ikke direkte relevant. Eksisterende komponentstruktur, layout, interaktion og tilgængelighedslogik uændret. Kun kortere statusordlyd og versionsværdier ændres; dansk/engelsk visning regressionstestes.
 
-**Manuel kontrol for 3.9.102:** Ikke direkte relevant. Ingen særskilt manuel kontrol for denne ændring. Regressionstesten gælder fortsat.
+**Manuel kontrol for 3.9.103:** Ikke direkte relevant. Ingen særskilt manuel kontrol for denne ændring. Regressionstesten gælder fortsat.
+
+**Produktejerens beslutning:** [2027-01-01](https://github.com/frederiksen-b/grace-logbog/issues/146#issuecomment-8286431598) Godkendt uden ændring ved områdevis gennemgang.
 
 ### UX-005
 
 **Søgeord uafhængigt af rækkefølge**
 
-Navigation og betjening · Fritekstsøgning · Prioritet: skal · Eksisterende godkendt projektregel · Afventer gennemgang
+Navigation og betjening · Fritekstsøgning · Prioritet: skal · Eksisterende godkendt projektregel · Godkendt
 
 Brugeren skal kunne finde en registrering uden at kende ordstillingen.
 
@@ -337,15 +361,17 @@ Brugeren skal kunne finde en registrering uden at kende ordstillingen.
 
 **Baseline: Verificeret afgrænset.** Afgrænset til de testede søge- og identitetseksempler.
 
-**Relevans 3.9.102:** Ikke direkte relevant. Ingen ændring i denne funktion i 3.9.102. Hele regressionstesten køres fortsat.
+**Relevans 3.9.103:** Ikke direkte relevant. Ingen ændring i denne funktion i 3.9.103. Hele regressionstesten køres fortsat.
 
-**Manuel kontrol for 3.9.102:** Ikke direkte relevant. Ingen særskilt manuel kontrol for denne ændring. Regressionstesten gælder fortsat.
+**Manuel kontrol for 3.9.103:** Ikke direkte relevant. Ingen særskilt manuel kontrol for denne ændring. Regressionstesten gælder fortsat.
+
+**Produktejerens beslutning:** [2027-01-01](https://github.com/frederiksen-b/grace-logbog/issues/146#issuecomment-8286431598) Godkendt uden ændring ved områdevis gennemgang.
 
 ### UX-006
 
 **Skeln mellem ingen data og ingen søgeresultater**
 
-Navigation og betjening · Lister og registre · Prioritet: skal · Eksisterende godkendt projektregel · Afventer gennemgang
+Navigation og betjening · Lister og registre · Prioritet: skal · Eksisterende godkendt projektregel · Godkendt
 
 Feedback skal hjælpe brugeren videre.
 
@@ -364,15 +390,17 @@ Feedback skal hjælpe brugeren videre.
 
 **Baseline: Delvist verificeret.** Søgeresultater er testet. Tomme resultater og oplæsning på alle lister er ikke verificeret.
 
-**Relevans 3.9.102:** Ikke direkte relevant. Ingen ændring i denne funktion i 3.9.102. Hele regressionstesten køres fortsat.
+**Relevans 3.9.103:** Ikke direkte relevant. Ingen ændring i denne funktion i 3.9.103. Hele regressionstesten køres fortsat.
 
-**Manuel kontrol for 3.9.102:** Ikke direkte relevant. Ingen særskilt manuel kontrol for denne ændring. Regressionstesten gælder fortsat.
+**Manuel kontrol for 3.9.103:** Ikke direkte relevant. Ingen særskilt manuel kontrol for denne ændring. Regressionstesten gælder fortsat.
+
+**Produktejerens beslutning:** [2027-01-01](https://github.com/frederiksen-b/grace-logbog/issues/146#issuecomment-8286431598) Godkendt uden ændring ved områdevis gennemgang.
 
 ### UX-007
 
 **Tryg redigering og tydelige gemmehandlinger**
 
-Navigation og betjening · Formularer og lagring · Prioritet: skal · Eksisterende godkendt projektregel · Afventer gennemgang
+Navigation og betjening · Formularer og lagring · Prioritet: skal · Eksisterende godkendt projektregel · Godkendt
 
 Brugeren skal kunne annullere eller gemme bevidst.
 
@@ -392,15 +420,17 @@ Brugeren skal kunne annullere eller gemme bevidst.
 
 **Baseline: Delvist verificeret.** Indstillinger og kladder er testet. Ikke en fuld formulargennemgang.
 
-**Relevans 3.9.102:** Ikke direkte relevant. Ingen ændring i denne funktion i 3.9.102. Hele regressionstesten køres fortsat.
+**Relevans 3.9.103:** Ikke direkte relevant. Ingen ændring i denne funktion i 3.9.103. Hele regressionstesten køres fortsat.
 
-**Manuel kontrol for 3.9.102:** Ikke direkte relevant. Ingen særskilt manuel kontrol for denne ændring. Regressionstesten gælder fortsat.
+**Manuel kontrol for 3.9.103:** Ikke direkte relevant. Ingen særskilt manuel kontrol for denne ændring. Regressionstesten gælder fortsat.
+
+**Produktejerens beslutning:** [2027-01-01](https://github.com/frederiksen-b/grace-logbog/issues/146#issuecomment-8286431598) Godkendt uden ændring ved områdevis gennemgang.
 
 ### UX-008
 
 **GPS- og historikvalg aktiverer ikke kalender**
 
-Navigation og betjening · Stedvalg ved sejlads · Prioritet: skal · Eksisterende godkendt projektregel · Afventer gennemgang
+Navigation og betjening · Stedvalg ved sejlads · Prioritet: skal · Eksisterende godkendt projektregel · Godkendt
 
 Valg af sted er ikke et ønske om tidsredigering.
 
@@ -417,15 +447,17 @@ Valg af sted er ikke et ønske om tidsredigering.
 
 **Baseline: Verificeret afgrænset.** Afgrænset til GPS-, tekst- og historikvalg.
 
-**Relevans 3.9.102:** Ikke direkte relevant. Ingen ændring i denne funktion i 3.9.102. Hele regressionstesten køres fortsat.
+**Relevans 3.9.103:** Ikke direkte relevant. Ingen ændring i denne funktion i 3.9.103. Hele regressionstesten køres fortsat.
 
-**Manuel kontrol for 3.9.102:** Ikke direkte relevant. Ingen særskilt manuel kontrol for denne ændring. Regressionstesten gælder fortsat.
+**Manuel kontrol for 3.9.103:** Ikke direkte relevant. Ingen særskilt manuel kontrol for denne ændring. Regressionstesten gælder fortsat.
+
+**Produktejerens beslutning:** [2027-01-01](https://github.com/frederiksen-b/grace-logbog/issues/146#issuecomment-8286431598) Godkendt uden ændring ved områdevis gennemgang.
 
 ### VIS-001
 
 **Kompakt, responsivt layout med fælles afstande**
 
-Layout og tilgængelighed · Hele appen · Prioritet: skal · Eksisterende godkendt projektregel · Afventer gennemgang
+Layout og tilgængelighed · Hele appen · Prioritet: skal · Eksisterende godkendt projektregel · Godkendt
 
 Mindre scroll må ikke koste læsbarhed.
 
@@ -446,15 +478,17 @@ Mindre scroll må ikke koste læsbarhed.
 
 **Baseline: Delvist verificeret.** Simulerede skærme er testet. 200–400 % zoom og alle fysiske enheder er ikke attesteret.
 
-**Relevans 3.9.102:** Relevant. Nyt statusafsnit testes på telefon, tablet, desktop og displaytemaer.
+**Relevans 3.9.103:** Ikke direkte relevant. Eksisterende komponentstruktur, layout, interaktion og tilgængelighedslogik uændret. Kun kortere statusordlyd og versionsværdier ændres; dansk/engelsk visning regressionstestes.
 
-**Manuel kontrol for 3.9.102:** Afventer. Manuel vurdering afventer. En automatisk test er ikke en attestering af dette punkt.
+**Manuel kontrol for 3.9.103:** Ikke direkte relevant. Ingen særskilt manuel kontrol for denne ændring. Regressionstesten gælder fortsat.
+
+**Produktejerens beslutning:** [2027-01-01](https://github.com/frederiksen-b/grace-logbog/issues/146#issuecomment-8286446329) Godkendt uden ændring ved områdevis gennemgang.
 
 ### VIS-002
 
 **Store betjeningsmål og synlig tastaturfokus**
 
-Layout og tilgængelighed · Interaktive kontroller · Prioritet: skal · Eksisterende godkendt projektregel · Afventer gennemgang
+Layout og tilgængelighed · Interaktive kontroller · Prioritet: skal · Eksisterende godkendt projektregel · Godkendt
 
 Betjening ombord skal fungere også på mindre skærme.
 
@@ -475,15 +509,17 @@ Betjening ombord skal fungere også på mindre skærme.
 
 **Baseline: Delvist verificeret.** Browsertests demonstrerer udvalgte touchmål og fokus. 44 CSS px er intern standard, ikke Apple-pt eller WCAG AA-niveau.
 
-**Relevans 3.9.102:** Relevant. Nyt summary og link skal have passende betjeningsmål.
+**Relevans 3.9.103:** Ikke direkte relevant. Eksisterende komponentstruktur, layout, interaktion og tilgængelighedslogik uændret. Kun kortere statusordlyd og versionsværdier ændres; dansk/engelsk visning regressionstestes.
 
-**Manuel kontrol for 3.9.102:** Afventer. Manuel vurdering afventer. En automatisk test er ikke en attestering af dette punkt.
+**Manuel kontrol for 3.9.103:** Ikke direkte relevant. Ingen særskilt manuel kontrol for denne ændring. Regressionstesten gælder fortsat.
+
+**Produktejerens beslutning:** [2027-01-01](https://github.com/frederiksen-b/grace-logbog/issues/146#issuecomment-8286446329) Godkendt uden ændring ved områdevis gennemgang.
 
 ### VIS-003
 
 **Kontrollér information uden kun at bruge farve**
 
-Layout og tilgængelighed · Status, advarsler og grafer · Prioritet: bør · Ekstern anbefaling · Afventer gennemgang
+Layout og tilgængelighed · Status, advarsler og grafer · Prioritet: bør · Ekstern anbefaling · Godkendt
 
 Brugere må kunne forstå status uden at se farven.
 
@@ -504,15 +540,17 @@ Brugere må kunne forstå status uden at se farven.
 
 **Baseline: Delvist verificeret.** Vejradvarsler og vindserier er testet. Ikke fuld konformitet for hele appen.
 
-**Relevans 3.9.102:** Relevant. Ny status bruger ord og antal frem for kun farve.
+**Relevans 3.9.103:** Ikke direkte relevant. Eksisterende komponentstruktur, layout, interaktion og tilgængelighedslogik uændret. Kun kortere statusordlyd og versionsværdier ændres; dansk/engelsk visning regressionstestes.
 
-**Manuel kontrol for 3.9.102:** Afventer. Manuel vurdering afventer. En automatisk test er ikke en attestering af dette punkt.
+**Manuel kontrol for 3.9.103:** Ikke direkte relevant. Ingen særskilt manuel kontrol for denne ændring. Regressionstesten gælder fortsat.
+
+**Produktejerens beslutning:** [2027-01-01](https://github.com/frederiksen-b/grace-logbog/issues/146#issuecomment-8286446329) Godkendt uden ændring ved områdevis gennemgang.
 
 ### VIS-004
 
 **Læsevindue åbner med meningsfuldt fokus**
 
-Layout og tilgængelighed · Lange popups, læse- og datavinduer · Prioritet: skal · Eksisterende godkendt projektregel · Afventer gennemgang
+Layout og tilgængelighed · Lange popups, læse- og datavinduer · Prioritet: skal · Eksisterende godkendt projektregel · Godkendt
 
 Først indhold, derefter betjeningskontroller.
 
@@ -533,15 +571,17 @@ Først indhold, derefter betjeningskontroller.
 
 **Baseline: Delvist verificeret.** Chromium tastatur- og fokustest er bestået. Ingen fuld skærmlæsertest.
 
-**Relevans 3.9.102:** Ikke direkte relevant. Ingen ændring i denne funktion i 3.9.102. Hele regressionstesten køres fortsat.
+**Relevans 3.9.103:** Ikke direkte relevant. Eksisterende komponentstruktur, layout, interaktion og tilgængelighedslogik uændret. Kun kortere statusordlyd og versionsværdier ændres; dansk/engelsk visning regressionstestes.
 
-**Manuel kontrol for 3.9.102:** Ikke direkte relevant. Ingen særskilt manuel kontrol for denne ændring. Regressionstesten gælder fortsat.
+**Manuel kontrol for 3.9.103:** Ikke direkte relevant. Ingen særskilt manuel kontrol for denne ændring. Regressionstesten gælder fortsat.
+
+**Produktejerens beslutning:** [2027-01-01](https://github.com/frederiksen-b/grace-logbog/issues/146#issuecomment-8286446329) Godkendt uden ændring ved områdevis gennemgang.
 
 ### VIS-005
 
 **Digitale statusbeskeder uden unødigt fokusskift**
 
-Layout og tilgængelighed · Filtre, asynkrone resultater, validering · Prioritet: bør · Ekstern anbefaling · Afventer gennemgang
+Layout og tilgængelighed · Filtre, asynkrone resultater, validering · Prioritet: bør · Ekstern anbefaling · Godkendt
 
 Vigtige statusændringer bør kunne opfattes med hjælpemidler.
 
@@ -560,15 +600,17 @@ Vigtige statusændringer bør kunne opfattes med hjælpemidler.
 
 **Baseline: Ikke testet.** Der er ikke udført en samlet audit af live regions og skærmlæseradfærd.
 
-**Relevans 3.9.102:** Relevant. Ny status er statisk og skal være forståelig ved almindelig læsning. Dynamisk oplæsning er uden for ændringen.
+**Relevans 3.9.103:** Ikke direkte relevant. Eksisterende komponentstruktur, layout, interaktion og tilgængelighedslogik uændret. Kun kortere statusordlyd og versionsværdier ændres; dansk/engelsk visning regressionstestes.
 
-**Manuel kontrol for 3.9.102:** Afventer. Manuel vurdering afventer. En automatisk test er ikke en attestering af dette punkt.
+**Manuel kontrol for 3.9.103:** Ikke direkte relevant. Ingen særskilt manuel kontrol for denne ændring. Regressionstesten gælder fortsat.
+
+**Produktejerens beslutning:** [2027-01-01](https://github.com/frederiksen-b/grace-logbog/issues/146#issuecomment-8286446329) Godkendt uden ændring ved områdevis gennemgang.
 
 ### VIS-006
 
 **Kontrollér tekstforstørrelse på relevante visninger**
 
-Layout og tilgængelighed · Nye og ændrede skærme · Prioritet: bør · Nyt forslag · Afventer gennemgang
+Layout og tilgængelighed · Nye og ændrede skærme · Prioritet: bør · Nyt forslag · Godkendt
 
 Større tekst og zoom kan afsløre fejl, som viewporttest alene ikke finder.
 
@@ -586,15 +628,17 @@ Større tekst og zoom kan afsløre fejl, som viewporttest alene ikke finder.
 
 **Baseline: Ikke testet.** Denne ekstra fremgangsmåde afventer produktejerens godkendelse og manuel test.
 
-**Relevans 3.9.102:** Relevant. Forslag til udvidet manual kontrol af det nye Om appen-afsnit.
+**Relevans 3.9.103:** Ikke direkte relevant. Eksisterende komponentstruktur, layout, interaktion og tilgængelighedslogik uændret. Kun kortere statusordlyd og versionsværdier ændres; dansk/engelsk visning regressionstestes.
 
-**Manuel kontrol for 3.9.102:** Afventer. Manuel vurdering afventer. En automatisk test er ikke en attestering af dette punkt.
+**Manuel kontrol for 3.9.103:** Ikke direkte relevant. Ingen særskilt manuel kontrol for denne ændring. Regressionstesten gælder fortsat.
+
+**Produktejerens beslutning:** [2027-01-01](https://github.com/frederiksen-b/grace-logbog/issues/146#issuecomment-8286446329) Godkendt uden ændring ved områdevis gennemgang.
 
 ### TXT-001
 
 **Kort og operationelt dansk**
 
-Tekst og sprog · Brugerrettede tekster · Prioritet: skal · Eksisterende godkendt projektregel · Afventer gennemgang
+Tekst og sprog · Brugerrettede tekster · Prioritet: skal · Eksisterende godkendt projektregel · Godkendt
 
 Kort tekst gør appen mere anvendelig i stående mobilvisning.
 
@@ -613,15 +657,17 @@ Kort tekst gør appen mere anvendelig i stående mobilvisning.
 
 **Baseline: Ikke testet.** Ingen påstand om at hele appen er gennemgået for sprog og semikolon.
 
-**Relevans 3.9.102:** Relevant. Ny status er kort og adskiller underliggende detaljer.
+**Relevans 3.9.103:** Relevant. Ny dansk og engelsk versionstekst og godkendelsesstatus i Om appen.
 
-**Manuel kontrol for 3.9.102:** Afventer. Manuel vurdering afventer. En automatisk test er ikke en attestering af dette punkt.
+**Manuel kontrol for 3.9.103:** Verificeret. Kort dansk og engelsk godkendelses- og versionstekst gennemlæst. Eksisterende tekstaudit #142 er ikke omfattet. [Evidens](https://github.com/frederiksen-b/grace-logbog/issues/146#issuecomment-8286624462).
+
+**Produktejerens beslutning:** [2027-01-01](https://github.com/frederiksen-b/grace-logbog/issues/146#issuecomment-8286461010) Godkendt uden ændring ved områdevis gennemgang.
 
 ### TXT-002
 
 **Sprog og visning ændrer ikke registreringer**
 
-Tekst og sprog · Dansk/engelsk, normal/kontrast/nat · Prioritet: skal · Produktspecifik beslutning · Afventer gennemgang
+Tekst og sprog · Dansk/engelsk, normal/kontrast/nat · Prioritet: skal · Produktspecifik beslutning · Godkendt
 
 Visningsvalg må ikke påvirke gemte data.
 
@@ -640,15 +686,17 @@ Visningsvalg må ikke påvirke gemte data.
 
 **Baseline: Delvist verificeret.** Sprogskift og eksisterende sider er testet. Nye etiketter kræver kandidatens test.
 
-**Relevans 3.9.102:** Relevant. Nye danske og engelske statuslabels.
+**Relevans 3.9.103:** Relevant. De korte status- og releaseetiketter opdateres på begge sprog.
 
-**Manuel kontrol for 3.9.102:** Afventer. Manuel vurdering afventer. En automatisk test er ikke en attestering af dette punkt.
+**Manuel kontrol for 3.9.103:** Verificeret. Nye danske og engelske etiketter gennemlæst. Sprog-/tema- og datalogik uændret; eksisterende browsertest kræves. [Evidens](https://github.com/frederiksen-b/grace-logbog/issues/146#issuecomment-8286624462).
+
+**Produktejerens beslutning:** [2027-01-01](https://github.com/frederiksen-b/grace-logbog/issues/146#issuecomment-8286461010) Godkendt uden ændring ved områdevis gennemgang.
 
 ### DATA-001
 
 **Skeln redigérbare data fra hentede og beregnede data**
 
-Data og privatliv · Sejladsdetaljer og registrering · Prioritet: skal · Eksisterende godkendt projektregel · Afventer gennemgang
+Data og privatliv · Sejladsdetaljer og registrering · Prioritet: skal · Eksisterende godkendt projektregel · Godkendt
 
 En bruger skal vide, hvilke oplysninger der kan ændres.
 
@@ -665,15 +713,17 @@ En bruger skal vide, hvilke oplysninger der kan ændres.
 
 **Baseline: Verificeret afgrænset.** Afgrænset til sejladsens observationer og hentet vejr.
 
-**Relevans 3.9.102:** Ikke direkte relevant. Ingen ændring i denne funktion i 3.9.102. Hele regressionstesten køres fortsat.
+**Relevans 3.9.103:** Ikke direkte relevant. Ingen ændring i denne funktion i 3.9.103. Hele regressionstesten køres fortsat.
 
-**Manuel kontrol for 3.9.102:** Ikke direkte relevant. Ingen særskilt manuel kontrol for denne ændring. Regressionstesten gælder fortsat.
+**Manuel kontrol for 3.9.103:** Ikke direkte relevant. Ingen særskilt manuel kontrol for denne ændring. Regressionstesten gælder fortsat.
+
+**Produktejerens beslutning:** [2027-01-01](https://github.com/frederiksen-b/grace-logbog/issues/146#issuecomment-8286477989) Godkendt uden ændring ved områdevis gennemgang.
 
 ### DATA-002
 
 **Bevar private registreringer og brug syntetiske testdata**
 
-Data og privatliv · Offentlig kode, test og issues · Prioritet: skal · Eksisterende godkendt projektregel · Afventer gennemgang
+Data og privatliv · Offentlig kode, test og issues · Prioritet: skal · Eksisterende godkendt projektregel · Godkendt
 
 Privat logbog, billeder og adgangsoplysninger skal ikke offentliggøres.
 
@@ -693,15 +743,17 @@ Privat logbog, billeder og adgangsoplysninger skal ikke offentliggøres.
 
 **Baseline: Delvist verificeret.** Fil- og delingstest er dokumenteret. Manuel review af diff og ekstern adgangskontrol er særskilt.
 
-**Relevans 3.9.102:** Relevant. Kataloget må kun indeholde offentlige kravhenvisninger, ikke rå samtaler.
+**Relevans 3.9.103:** Relevant. Beslutningsevidens opdateres i offentlige dokumenter uden privat samtaleindhold.
 
-**Manuel kontrol for 3.9.102:** Afventer. Manuel vurdering afventer. En automatisk test er ikke en attestering af dette punkt.
+**Manuel kontrol for 3.9.103:** Verificeret. Afgrænset diff med offentlige beslutningsreferencer gennemgået; ingen privat samtaleudskrift eller logbogsregistrering. [Evidens](https://github.com/frederiksen-b/grace-logbog/issues/146#issuecomment-8286624462).
+
+**Produktejerens beslutning:** [2027-01-01](https://github.com/frederiksen-b/grace-logbog/issues/146#issuecomment-8286477989) Godkendt uden ændring ved områdevis gennemgang.
 
 ### DATA-003
 
 **Sikker lokal lagring og eksplicit gendannelse**
 
-Data og privatliv · Backup, kladde, lokal database · Prioritet: skal · Produktspecifik beslutning · Afventer gennemgang
+Data og privatliv · Backup, kladde, lokal database · Prioritet: skal · Produktspecifik beslutning · Godkendt
 
 Brugeren må ikke miste gyldige data ved fejl.
 
@@ -721,15 +773,17 @@ Brugeren må ikke miste gyldige data ved fejl.
 
 **Baseline: Delvist verificeret.** Syntetiske lagrings- og genindlæsningstests er bestået. Ikke garantier om faktisk privat log.
 
-**Relevans 3.9.102:** Ikke direkte relevant. Ingen ændring i denne funktion i 3.9.102. Hele regressionstesten køres fortsat.
+**Relevans 3.9.103:** Ikke direkte relevant. Ingen ændring i denne funktion i 3.9.103. Hele regressionstesten køres fortsat.
 
-**Manuel kontrol for 3.9.102:** Ikke direkte relevant. Ingen særskilt manuel kontrol for denne ændring. Regressionstesten gælder fortsat.
+**Manuel kontrol for 3.9.103:** Ikke direkte relevant. Ingen særskilt manuel kontrol for denne ændring. Regressionstesten gælder fortsat.
+
+**Produktejerens beslutning:** [2027-01-01](https://github.com/frederiksen-b/grace-logbog/issues/146#issuecomment-8286477989) Godkendt uden ændring ved områdevis gennemgang.
 
 ### DATA-004
 
 **Synkroniseringskonflikter kræver sikre valg**
 
-Data og privatliv · Alle private synkregistreringer · Prioritet: skal · Produktspecifik beslutning · Afventer gennemgang
+Data og privatliv · Alle private synkregistreringer · Prioritet: skal · Produktspecifik beslutning · Godkendt
 
 Konflikter må ikke overskrive uafhængige registreringer.
 
@@ -749,15 +803,17 @@ Konflikter må ikke overskrive uafhængige registreringer.
 
 **Baseline: Delvist verificeret.** Syntetisk synkronisering verificeret. Ingen test af brugerens private Firebase-opsætning.
 
-**Relevans 3.9.102:** Ikke direkte relevant. Ingen ændring i denne funktion i 3.9.102. Hele regressionstesten køres fortsat.
+**Relevans 3.9.103:** Ikke direkte relevant. Ingen ændring i denne funktion i 3.9.103. Hele regressionstesten køres fortsat.
 
-**Manuel kontrol for 3.9.102:** Ikke direkte relevant. Ingen særskilt manuel kontrol for denne ændring. Regressionstesten gælder fortsat.
+**Manuel kontrol for 3.9.103:** Ikke direkte relevant. Ingen særskilt manuel kontrol for denne ændring. Regressionstesten gælder fortsat.
+
+**Produktejerens beslutning:** [2027-01-01](https://github.com/frederiksen-b/grace-logbog/issues/146#issuecomment-8286477989) Godkendt uden ændring ved områdevis gennemgang.
 
 ### DATA-005
 
 **Offline og opdatering uden utilsigtet datatab**
 
-Data og privatliv · PWA, service worker og lagring · Prioritet: skal · Produktspecifik beslutning · Afventer gennemgang
+Data og privatliv · PWA, service worker og lagring · Prioritet: skal · Produktspecifik beslutning · Godkendt
 
 Appen bruges også med svag eller manglende forbindelse.
 
@@ -778,15 +834,19 @@ Appen bruges også med svag eller manglende forbindelse.
 
 **Baseline: Delvist verificeret.** Reelle Chromium-offlinegenindlæsninger er bestået, ikke fysiske enheder.
 
-**Relevans 3.9.102:** Relevant. Ændret appversion og service worker-cache.
+**Relevans 3.9.103:** Relevant. Nyt release-manifest og cacheversion. Ingen ændring af lagringsfunktioner.
 
-**Manuel kontrol for 3.9.102:** Afventer. Manuel vurdering afventer. En automatisk test er ikke en attestering af dette punkt.
+**Manuel kontrol for 3.9.103:** Forberedelse verificeret – obligatorisk releaseopfølgning afventer. Versions- og cachekonsistens kontrolleret lokalt, service worker-logik uændret. Endelig kandidat og publicerede filer verificeres senere. [Evidens](https://github.com/frederiksen-b/grace-logbog/issues/146#issuecomment-8286624462).
+
+**Obligatorisk releaseopfølgning (ikke gennemført i kandidaten):** Før sammenfletning: Kontrollér den endelige kandidats versions- og cachekonsistens. Efter sammenfletning: Kontrollér publiceret index, service worker og release-manifest.
+
+**Produktejerens beslutning:** [2027-01-01](https://github.com/frederiksen-b/grace-logbog/issues/146#issuecomment-8286477989) Godkendt uden ændring ved områdevis gennemgang.
 
 ### DATA-006
 
 **Nul, manglende og beregnede værdier holdes adskilt**
 
-Data og privatliv · Logbog, årsstatistik og diesel · Prioritet: skal · Produktspecifik beslutning · Afventer gennemgang
+Data og privatliv · Logbog, årsstatistik og diesel · Prioritet: skal · Produktspecifik beslutning · Godkendt
 
 Nul registrerede liter er ikke en faktisk optankning.
 
@@ -804,15 +864,17 @@ Nul registrerede liter er ikke en faktisk optankning.
 
 **Baseline: Verificeret afgrænset.** Afgrænset til syntetiske diesel- og sejladsstatistiktests.
 
-**Relevans 3.9.102:** Ikke direkte relevant. Ingen ændring i denne funktion i 3.9.102. Hele regressionstesten køres fortsat.
+**Relevans 3.9.103:** Ikke direkte relevant. Ingen ændring i denne funktion i 3.9.103. Hele regressionstesten køres fortsat.
 
-**Manuel kontrol for 3.9.102:** Ikke direkte relevant. Ingen særskilt manuel kontrol for denne ændring. Regressionstesten gælder fortsat.
+**Manuel kontrol for 3.9.103:** Ikke direkte relevant. Ingen særskilt manuel kontrol for denne ændring. Regressionstesten gælder fortsat.
+
+**Produktejerens beslutning:** [2027-01-01](https://github.com/frederiksen-b/grace-logbog/issues/146#issuecomment-8286477989) Godkendt uden ændring ved områdevis gennemgang.
 
 ### WEA-001
 
 **Alarmer og manglende vejrdata er synlige**
 
-Vejr, sikkerhed og datagrundlag · Start sejlads og cockpit · Prioritet: skal · Eksisterende godkendt projektregel · Afventer gennemgang
+Vejr, sikkerhed og datagrundlag · Start sejlads og cockpit · Prioritet: skal · Eksisterende godkendt projektregel · Godkendt
 
 En manglende måling betyder ikke sikkert vejr.
 
@@ -834,15 +896,17 @@ En manglende måling betyder ikke sikkert vejr.
 
 **Baseline: Delvist verificeret.** Syntetiske alarmer bestået. Ægte alarmlevering og fysisk beredskab er ikke testet.
 
-**Relevans 3.9.102:** Ikke direkte relevant. Ingen ændring i denne funktion i 3.9.102. Hele regressionstesten køres fortsat.
+**Relevans 3.9.103:** Ikke direkte relevant. Ingen ændring i denne funktion i 3.9.103. Hele regressionstesten køres fortsat.
 
-**Manuel kontrol for 3.9.102:** Ikke direkte relevant. Ingen særskilt manuel kontrol for denne ændring. Regressionstesten gælder fortsat.
+**Manuel kontrol for 3.9.103:** Ikke direkte relevant. Ingen særskilt manuel kontrol for denne ændring. Regressionstesten gælder fortsat.
+
+**Produktejerens beslutning:** [2027-01-01](https://github.com/frederiksen-b/grace-logbog/issues/146#issuecomment-8286492636) Godkendt uden ændring ved områdevis gennemgang.
 
 ### WEA-002
 
 **Personlige vindgrænser har ens status**
 
-Vejr, sikkerhed og datagrundlag · Vejrvurdering · Prioritet: skal · Eksisterende godkendt projektregel · Afventer gennemgang
+Vejr, sikkerhed og datagrundlag · Vejrvurdering · Prioritet: skal · Eksisterende godkendt projektregel · Godkendt
 
 Prognosetal må ikke forveksles med grænseoverskridelser.
 
@@ -860,15 +924,17 @@ Prognosetal må ikke forveksles med grænseoverskridelser.
 
 **Baseline: Verificeret afgrænset.** Afgrænset til testede personlige grænser og visningskombinationer.
 
-**Relevans 3.9.102:** Ikke direkte relevant. Ingen ændring i denne funktion i 3.9.102. Hele regressionstesten køres fortsat.
+**Relevans 3.9.103:** Ikke direkte relevant. Ingen ændring i denne funktion i 3.9.103. Hele regressionstesten køres fortsat.
 
-**Manuel kontrol for 3.9.102:** Ikke direkte relevant. Ingen særskilt manuel kontrol for denne ændring. Regressionstesten gælder fortsat.
+**Manuel kontrol for 3.9.103:** Ikke direkte relevant. Ingen særskilt manuel kontrol for denne ændring. Regressionstesten gælder fortsat.
+
+**Produktejerens beslutning:** [2027-01-01](https://github.com/frederiksen-b/grace-logbog/issues/146#issuecomment-8286492636) Godkendt uden ændring ved områdevis gennemgang.
 
 ### WEA-003
 
 **Kildefortælling og fyld kun manglende vejrdata**
 
-Vejr, sikkerhed og datagrundlag · DMI, prognose og historiske observationer · Prioritet: skal · Produktspecifik beslutning · Afventer gennemgang
+Vejr, sikkerhed og datagrundlag · DMI, prognose og historiske observationer · Prioritet: skal · Produktspecifik beslutning · Godkendt
 
 Måling, vejrudsigt og egne observationer er forskellige datakilder.
 
@@ -890,15 +956,17 @@ Måling, vejrudsigt og egne observationer er forskellige datakilder.
 
 **Baseline: Delvist verificeret.** Syntetiske data og fejlscenarier bestået. Faktiske tredjepartstjenester kan ændres.
 
-**Relevans 3.9.102:** Ikke direkte relevant. Ingen ændring i denne funktion i 3.9.102. Hele regressionstesten køres fortsat.
+**Relevans 3.9.103:** Ikke direkte relevant. Ingen ændring i denne funktion i 3.9.103. Hele regressionstesten køres fortsat.
 
-**Manuel kontrol for 3.9.102:** Ikke direkte relevant. Ingen særskilt manuel kontrol for denne ændring. Regressionstesten gælder fortsat.
+**Manuel kontrol for 3.9.103:** Ikke direkte relevant. Ingen særskilt manuel kontrol for denne ændring. Regressionstesten gælder fortsat.
+
+**Produktejerens beslutning:** [2027-01-01](https://github.com/frederiksen-b/grace-logbog/issues/146#issuecomment-8286492636) Godkendt uden ændring ved områdevis gennemgang.
 
 ### WEA-004
 
 **Farvandskontrol må ikke foregive sikkerhed ved manglende data**
 
-Vejr, sikkerhed og datagrundlag · Manuel kontrol og muligt fremtidigt varsel · Prioritet: skal · Tidligere brugerkrav · Afventer gennemgang
+Vejr, sikkerhed og datagrundlag · Manuel kontrol og muligt fremtidigt varsel · Prioritet: skal · Tidligere brugerkrav · Godkendt
 
 Manglende datadækning må ikke tolkes som fravær af fare.
 
@@ -916,15 +984,17 @@ Manglende datadækning må ikke tolkes som fravær af fare.
 
 **Baseline: Delvist verificeret.** Manuel visning er afprøvet. Automatisk kilde er åben og uafklaret.
 
-**Relevans 3.9.102:** Ikke direkte relevant. Ingen ændring i denne funktion i 3.9.102. Hele regressionstesten køres fortsat.
+**Relevans 3.9.103:** Ikke direkte relevant. Ingen ændring i denne funktion i 3.9.103. Hele regressionstesten køres fortsat.
 
-**Manuel kontrol for 3.9.102:** Ikke direkte relevant. Ingen særskilt manuel kontrol for denne ændring. Regressionstesten gælder fortsat.
+**Manuel kontrol for 3.9.103:** Ikke direkte relevant. Ingen særskilt manuel kontrol for denne ændring. Regressionstesten gælder fortsat.
+
+**Produktejerens beslutning:** [2027-01-01](https://github.com/frederiksen-b/grace-logbog/issues/146#issuecomment-8286492636) Godkendt uden ændring ved områdevis gennemgang.
 
 ### GRA-001
 
 **Fælles signaturer for dataserier og vejrikoner**
 
-Grafer og statistik · Vind, vejr og grafer · Prioritet: skal · Eksisterende godkendt projektregel · Afventer gennemgang
+Grafer og statistik · Vind, vejr og grafer · Prioritet: skal · Eksisterende godkendt projektregel · Godkendt
 
 Samme data må ikke have modstridende symboler.
 
@@ -946,15 +1016,17 @@ Samme data må ikke have modstridende symboler.
 
 **Baseline: Delvist verificeret.** Vindgrafens signaturer er testet. Ikke en komplet audit af enhver vejrikonforekomst.
 
-**Relevans 3.9.102:** Ikke direkte relevant. Ingen ændring i denne funktion i 3.9.102. Hele regressionstesten køres fortsat.
+**Relevans 3.9.103:** Ikke direkte relevant. Ingen ændring i denne funktion i 3.9.103. Hele regressionstesten køres fortsat.
 
-**Manuel kontrol for 3.9.102:** Ikke direkte relevant. Ingen særskilt manuel kontrol for denne ændring. Regressionstesten gælder fortsat.
+**Manuel kontrol for 3.9.103:** Ikke direkte relevant. Ingen særskilt manuel kontrol for denne ændring. Regressionstesten gælder fortsat.
+
+**Produktejerens beslutning:** [2027-01-01](https://github.com/frederiksen-b/grace-logbog/issues/146#issuecomment-8286507684) Godkendt uden ændring ved områdevis gennemgang.
 
 ### GRA-002
 
 **Læselige grafer og skjulte lange forklaringer**
 
-Grafer og statistik · Års- og periodegrafer · Prioritet: skal · Eksisterende godkendt projektregel · Afventer gennemgang
+Grafer og statistik · Års- og periodegrafer · Prioritet: skal · Eksisterende godkendt projektregel · Godkendt
 
 Vigtig grafik skal ses uden unødigt scroll.
 
@@ -976,15 +1048,17 @@ Vigtig grafik skal ses uden unødigt scroll.
 
 **Baseline: Delvist verificeret.** Udvalgte grafer og skalaer er testet. Fysisk orienteringsskift og tæt realdata ikke testet.
 
-**Relevans 3.9.102:** Ikke direkte relevant. Ingen ændring i denne funktion i 3.9.102. Hele regressionstesten køres fortsat.
+**Relevans 3.9.103:** Ikke direkte relevant. Ingen ændring i denne funktion i 3.9.103. Hele regressionstesten køres fortsat.
 
-**Manuel kontrol for 3.9.102:** Ikke direkte relevant. Ingen særskilt manuel kontrol for denne ændring. Regressionstesten gælder fortsat.
+**Manuel kontrol for 3.9.103:** Ikke direkte relevant. Ingen særskilt manuel kontrol for denne ændring. Regressionstesten gælder fortsat.
+
+**Produktejerens beslutning:** [2027-01-01](https://github.com/frederiksen-b/grace-logbog/issues/146#issuecomment-8286507684) Godkendt uden ændring ved områdevis gennemgang.
 
 ### GRA-003
 
 **Korrekte afvigelser og fulde timer**
 
-Grafer og statistik · Vind- og vejranalyser · Prioritet: skal · Produktspecifik beslutning · Afventer gennemgang
+Grafer og statistik · Vind- og vejranalyser · Prioritet: skal · Produktspecifik beslutning · Godkendt
 
 Absolut og fortegnet fejl og forskellige middelvindstyper må ikke blandes.
 
@@ -1004,15 +1078,17 @@ Absolut og fortegnet fejl og forskellige middelvindstyper må ikke blandes.
 
 **Baseline: Verificeret afgrænset.** Afgrænset til testede beregninger og sammenhængende visning.
 
-**Relevans 3.9.102:** Ikke direkte relevant. Ingen ændring i denne funktion i 3.9.102. Hele regressionstesten køres fortsat.
+**Relevans 3.9.103:** Ikke direkte relevant. Ingen ændring i denne funktion i 3.9.103. Hele regressionstesten køres fortsat.
 
-**Manuel kontrol for 3.9.102:** Ikke direkte relevant. Ingen særskilt manuel kontrol for denne ændring. Regressionstesten gælder fortsat.
+**Manuel kontrol for 3.9.103:** Ikke direkte relevant. Ingen særskilt manuel kontrol for denne ændring. Regressionstesten gælder fortsat.
+
+**Produktejerens beslutning:** [2027-01-01](https://github.com/frederiksen-b/grace-logbog/issues/146#issuecomment-8286507684) Godkendt uden ændring ved områdevis gennemgang.
 
 ### LOG-001
 
 **Logbogskort viser relevante fakta og sekundære handlinger**
 
-Logbog, sted og vedligeholdelse · Logbog på smalle og brede skærme · Prioritet: skal · Eksisterende godkendt projektregel · Afventer gennemgang
+Logbog, sted og vedligeholdelse · Logbog på smalle og brede skærme · Prioritet: skal · Eksisterende godkendt projektregel · Godkendt
 
 Skimning af kort skal give overblik uden opdigtede forhold.
 
@@ -1035,15 +1111,17 @@ Skimning af kort skal give overblik uden opdigtede forhold.
 
 **Baseline: Delvist verificeret.** Titler og tabel/kort er testet. Ikke enhver kortopsætning eller faktisk data.
 
-**Relevans 3.9.102:** Ikke direkte relevant. Ingen ændring i denne funktion i 3.9.102. Hele regressionstesten køres fortsat.
+**Relevans 3.9.103:** Ikke direkte relevant. Ingen ændring i denne funktion i 3.9.103. Hele regressionstesten køres fortsat.
 
-**Manuel kontrol for 3.9.102:** Ikke direkte relevant. Ingen særskilt manuel kontrol for denne ændring. Regressionstesten gælder fortsat.
+**Manuel kontrol for 3.9.103:** Ikke direkte relevant. Ingen særskilt manuel kontrol for denne ændring. Regressionstesten gælder fortsat.
+
+**Produktejerens beslutning:** [2027-01-01](https://github.com/frederiksen-b/grace-logbog/issues/146#issuecomment-8286532898) Godkendt uden ændring ved områdevis gennemgang.
 
 ### LOG-002
 
 **Kortgrundlag skelnes fra virkeligt GPS-spor**
 
-Logbog, sted og vedligeholdelse · Rutekort og stedregister · Prioritet: skal · Eksisterende godkendt projektregel · Afventer gennemgang
+Logbog, sted og vedligeholdelse · Rutekort og stedregister · Prioritet: skal · Eksisterende godkendt projektregel · Godkendt
 
 Vis ikke en opdigtet rute eller en ukendt position.
 
@@ -1065,15 +1143,17 @@ Vis ikke en opdigtet rute eller en ukendt position.
 
 **Baseline: Delvist verificeret.** GPS- og GPX-funktioner testet. Kystlinje og geografisk præcision er ikke fuldt verificeret.
 
-**Relevans 3.9.102:** Ikke direkte relevant. Ingen ændring i denne funktion i 3.9.102. Hele regressionstesten køres fortsat.
+**Relevans 3.9.103:** Ikke direkte relevant. Ingen ændring i denne funktion i 3.9.103. Hele regressionstesten køres fortsat.
 
-**Manuel kontrol for 3.9.102:** Ikke direkte relevant. Ingen særskilt manuel kontrol for denne ændring. Regressionstesten gælder fortsat.
+**Manuel kontrol for 3.9.103:** Ikke direkte relevant. Ingen særskilt manuel kontrol for denne ændring. Regressionstesten gælder fortsat.
+
+**Produktejerens beslutning:** [2027-01-01](https://github.com/frederiksen-b/grace-logbog/issues/146#issuecomment-8286532898) Godkendt uden ændring ved områdevis gennemgang.
 
 ### LOG-003
 
 **Vedligeholdelse og servicehistorik bevares**
 
-Logbog, sted og vedligeholdelse · Sæsonplan, reservedel, servicerapporter · Prioritet: skal · Produktspecifik beslutning · Afventer gennemgang
+Logbog, sted og vedligeholdelse · Sæsonplan, reservedel, servicerapporter · Prioritet: skal · Produktspecifik beslutning · Godkendt
 
 Forbundne planer bør være sporbare og uden dubletter.
 
@@ -1094,14 +1174,18 @@ Forbundne planer bør være sporbare og uden dubletter.
 
 **Baseline: Delvist verificeret.** Syntetisk import, relationer og historik bestået. Ikke hele brugerens private vedligeholdelsesplan.
 
-**Relevans 3.9.102:** Ikke direkte relevant. Ingen ændring i denne funktion i 3.9.102. Hele regressionstesten køres fortsat.
+**Relevans 3.9.103:** Ikke direkte relevant. Ingen ændring i denne funktion i 3.9.103. Hele regressionstesten køres fortsat.
 
-**Manuel kontrol for 3.9.102:** Ikke direkte relevant. Ingen særskilt manuel kontrol for denne ændring. Regressionstesten gælder fortsat.
+**Manuel kontrol for 3.9.103:** Ikke direkte relevant. Ingen særskilt manuel kontrol for denne ændring. Regressionstesten gælder fortsat.
+
+**Produktejerens beslutning:** [2027-01-01](https://github.com/frederiksen-b/grace-logbog/issues/146#issuecomment-8286532898) Godkendt uden ændring ved områdevis gennemgang.
 
 ## Ved fremtidige udgivelser
 
 Opdatér `docs/release-principle-review.json` til den nye releaseversion og relevante afgrænsning for hvert ID. Brug kun en afsluttet, bestået, publiceret main-test som baseline. Verificér navngivne markører i den faktiske log. Angiv manglende evidens og manuelle kontroller uden at estimere en efterlevelsesprocent.
 
-Kør `node tools/principle-review.cjs --prepare` for at generere denne fil og det korte Om appen-afsnit. Den eksisterende regressionstest validerer derefter data, genereret indhold og sidevisningen. GitHub-rapporten viser den aktuelle kørsels egne kontrolmarkører og resterende manuelle punkter, uden at ændre appfiler eller gøre katalogudkastet normativt.
+Kør `node tools/principle-review.cjs --prepare` for at generere denne fil og det korte Om appen-afsnit. Den eksisterende regressionstest validerer derefter data, genereret indhold og sidevisningen. GitHub-rapporten viser den aktuelle kørsels egne kontrolmarkører og resterende manuelle punkter, uden at ændre appfiler. Udkast aktiveres ikke automatisk.
 
 Ved godkendelse: dokumentér den offentlige, ikke-følsomme beslutningsreference og dato for hvert godkendt, ændret, afvist eller udgået ID. Eksisterende projektregler ændres ikke automatisk af kataloget. Uafklarede eller afvigende forhold registreres som sådanne. Manuelle kontroller dokumenteres i manualReview med status, begrundelse og evidens ved verificering. En afvigelse skal have forklaring og afhjælpningsplan; den må ikke omskrives til et bestået resultat. Når hele kataloget er godkendt, kontrollerer CI automatisk relevante, godkendte principper mod kørslens markører og dokumenterede manuelle kontroller. En manglende kontrol kræver afklaring eller dokumenteret godkendt undtagelse. En fejlet regressionstest kan aldrig tilsidesættes af en undtagelse.
+
+Kontroller, som først kan gennemføres ved PR-godkendelse eller efter publicering (REL-001, REL-002, REL-003 og DATA-005), har særskilt forberedelsesstatus og dokumenteret evidens. Kun disse faste livscyklus-ID’er kan anvende denne status. Før sammenfletning og efter publicering skal de angivne kontroller gennemføres og dokumenteres i release-issue/PR. En grøn kandidattest er ikke en attest for disse senere handlinger. Udgivelsen må ikke meldes færdig eller issue lukkes før afsluttende kontrol.
