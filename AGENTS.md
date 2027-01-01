@@ -66,3 +66,5 @@ Kildegrundlag: [W3C – Modal Dialog Pattern](https://www.w3.org/WAI/ARIA/apg/pa
 - Vandret scroll i års- og periodegrafer må initialt vise første datapunkt uden at ændre sidens lodrette placering. Ved opdatering af samme data bevares brugerens vandrette position. Kurver og søjler skal dele samme periodeskala.
 
 - Brug det fælles vejrikonsæt på tværs af appen. Middelvind og vindstød har hver sit symbol, og symbolet beskriver vejrtype, ikke status. Placér kilder entydigt ved de værdier, de beskriver.
+
+- Brug én fælles grafisk signaturdefinition til en dataserie i plot, kurvevalg og signaturforklaring. Bevar farve, linjetype, retning og punktmarkør. Forklar åbne og fyldte punkter samt særskilte målinger og delvise timer ved grafen. Skjulte serier vises ikke i grafens signaturforklaring.

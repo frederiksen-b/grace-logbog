@@ -2,6 +2,34 @@
 // Domain-specific view functions; all shared app state is provided explicitly by the private app coordinator.
 (function(root){
  function create(deps){
+// Single visual vocabulary for the comparison plot, curve chooser and legend.
+function comparisonSignature(key,spec=null,endpoint=false){
+ const own=key==='ownMean'||key==='ownGust';
+ const colorKey=own?'own':key==='peak'?'dmiPeak':key==='gust'||key==='forecastGust'?'gust':'mean';
+ const dashed=!own&&!!(spec?.[3]??key.startsWith('forecast'));
+ return {colorKey,color:spec?.[2]??deps.termColor(colorKey),dashed,
+  line:endpoint||own?'none':colorKey==='gust'?'vertical':'horizontal',
+  marker:endpoint?'diamond':dashed||key==='ownGust'?'open':'filled',
+  dash:colorKey==='gust'?[4,3]:[7,5]};
+}
+
+function comparisonSymbol(key,spec=null,endpoint=false){
+ const signature=comparisonSignature(key,spec,endpoint),svg=document.createElementNS('http://www.w3.org/2000/svg','svg');
+ const set=(node,attrs)=>{for(const [k,v] of Object.entries(attrs))node.setAttribute(k,String(v));return node;};
+ const add=(tag,attrs)=>{const n=set(document.createElementNS(svg.namespaceURI,tag),attrs);svg.append(n);return n;};
+ set(svg,{viewBox:'0 0 30 24','aria-hidden':'true',focusable:'false',class:'wind-series-symbol','data-wind-signature':key,'data-line':signature.line,'data-marker':signature.marker,'data-dashed':signature.dashed});
+ svg.style.color='var(--kpi-'+signature.colorKey+', '+signature.color+')';
+ let cx=15,cy=12;
+ if(signature.line!=='none'){
+  const vertical=signature.line==='vertical';cx=vertical?15:24;cy=vertical?5:12;
+  add('path',{d:vertical?'M15 22 V9':'M2 12 H20',stroke:'currentColor','stroke-width':2,fill:'none','stroke-dasharray':signature.dashed?(vertical?'4 3':'5 3'):'none'});
+ }
+ const fill=signature.marker==='filled'?'currentColor':'none';
+ if(signature.marker==='diamond')add('path',{d:'M15 6 L21 12 L15 18 L9 12 Z',stroke:'currentColor','stroke-width':1.7,fill});
+ else add('circle',{cx,cy,r:signature.line==='none'?4.5:3.5,stroke:'currentColor','stroke-width':1.5,fill});
+ return svg;
+}
+
 function validWindBar(v){return Number.isFinite(v)&&v>=0;}
 
 function windBarScale(values){
@@ -430,7 +458,7 @@ function drawGraphEndpoints(c,canvas,endpoints,x,y,L,R){
   const points=endpoints.filter(p=>p.role===role).sort((a,b)=>b.value-a.value);if(!points.length)continue;
   const X=x(points[0].time);if(X<L||X>R)continue;
   points.forEach((p,i)=>{
-   const color=deps.historySeries.find(([key])=>key===p.kind)[2],Y=y(p.value);
+   const color=comparisonSignature(p.kind,deps.historySeries.find(([key])=>key===p.kind),true).color,Y=y(p.value);
    // Nested diamonds retain both colours when measurements have the same value.
    const equalAfter=points.slice(i+1).filter(q=>Math.abs(y(q.value)-Y)<.7).length;
    const r=5+equalAfter*2;
@@ -489,17 +517,18 @@ function drawWindHistory(canvas,w,selected='',series=deps.historySeries){
   for(const p of w.points){const t=Date.parse(p.to);if(!GraceLog.isFullTripHour(t,full)||!Number.isFinite(p.mean)||!Number.isFinite(p.forecastWind)){prev=null;continue;}const item={t,m:p.mean,f:p.forecastWind};if(prev&&t-prev.t===3600000)shade(prev,item);prev=item;}
  }else canvas.windShadedSegments=0;
  canvas.windGustStems=0;
- for(const [key,,color,dashed] of series){
-  if(comparisonStyle&&(key==='gust'||key==='forecastGust')){
+ for(const spec of series){
+  const [key,,color,dashed]=spec,signature=comparisonSignature(key,spec);
+  if(comparisonStyle&&signature.line==='vertical'){
    const base=key==='gust'?'mean':'forecastWind',hasBase=series.some(([k])=>k===base);
    c.strokeStyle=color;c.fillStyle=color;c.lineWidth=1.8;
    for(const p of w.points){if(!Number.isFinite(p[key]))continue;const at=Date.parse(p.to),partial=!GraceLog.isFullTripHour(at,full),X=x(at),Y=y(p[key]);c.globalAlpha=partial?.48:1;
-    if(hasBase&&Number.isFinite(p[base])){c.setLineDash(dashed?[4,3]:[]);c.beginPath();c.moveTo(X,y(p[base]));c.lineTo(X,Y);c.stroke();canvas.windGustStems++;}
-    c.setLineDash([]);c.beginPath();c.arc(X,Y,dashed?3.5:3,0,Math.PI*2);if(dashed){c.stroke();}else c.fill();c.globalAlpha=1;
+    if(hasBase&&Number.isFinite(p[base])){c.setLineDash(signature.dashed?signature.dash:[]);c.beginPath();c.moveTo(X,y(p[base]));c.lineTo(X,Y);c.stroke();canvas.windGustStems++;}
+    c.setLineDash([]);c.beginPath();c.arc(X,Y,dashed?3.5:3,0,Math.PI*2);if(signature.marker==='open'){c.stroke();}else c.fill();c.globalAlpha=1;
    }continue;
   }
   c.strokeStyle=color;c.fillStyle=color;c.lineWidth=dashed?1.5:1.7;
-  if(typeof c.setLineDash==='function')c.setLineDash(dashed?[7,5]:[]);
+  if(typeof c.setLineDash==='function')c.setLineDash(dashed?(comparisonStyle?signature.dash:[7,5]):[]);
   let previous=null;c.beginPath();
   for(const p of w.points){
    const t=Date.parse(p.from),v=p[key];if(!Number.isFinite(v)){previous=null;continue;}
@@ -526,7 +555,7 @@ function drawWindHistory(canvas,w,selected='',series=deps.historySeries){
   c.stroke();c.globalAlpha=1;
   if(typeof c.setLineDash==='function')c.setLineDash([]);
   const mark=(p,r)=>{const X=x(Date.parse(p.to)),Y=y(p[key]),context=!GraceLog.isFullTripHour(Date.parse(p.to),full);c.globalAlpha=context ? .48 : 1;c.beginPath();c.arc(X,Y,r,0,Math.PI*2);
-   if(dashed||context){c.fillStyle=background;c.fill();c.strokeStyle=color;c.lineWidth=context?1.8:1.3;c.stroke();c.fillStyle=color;}else c.fill();
+   if((comparisonStyle?signature.marker==='open':dashed)||context){c.fillStyle=background;c.fill();c.strokeStyle=color;c.lineWidth=context?1.8:1.3;c.stroke();c.fillStyle=color;}else c.fill();
    c.globalAlpha=1;
   };
   const showAll=count<=Math.min(96,Math.floor(plotW/5));
@@ -553,8 +582,9 @@ function drawWindHistory(canvas,w,selected='',series=deps.historySeries){
   for(const [kind,v,r] of [['speed',o.speed,5],['gust',o.gust,7]]){
    if(!Number.isFinite(v))continue;
    const X=x(o.time),Y=y(v);c.beginPath();c.arc(X,Y,r,0,Math.PI*2);
-   if(kind==='speed'){c.fillStyle=deps.termColor('own');c.fill();c.strokeStyle=background;c.lineWidth=1.5;c.stroke();}
-   else{c.strokeStyle=deps.termColor('own');c.lineWidth=1.7;c.stroke();}
+   const signature=comparisonSignature(kind==='speed'?'ownMean':'ownGust');
+   if(signature.marker==='filled'){c.fillStyle=signature.color;c.fill();c.strokeStyle=background;c.lineWidth=1.5;c.stroke();}
+   else{c.strokeStyle=signature.color;c.lineWidth=1.7;c.stroke();}
    canvas.ownWindHitTargets.push({x:X,y:Y,observation:o,kind,value:v});
   }
  }
@@ -654,7 +684,7 @@ function appendWindHistory(container,w,dep=null,arr=null,extras=container){
  container.append(deps.el('p','history-caption','Grå felter viser tiden før afgang og efter ankomst. Tryk på grafen for at se måleperioden.'));
  deps.appendWindHistoryInfo(extras,w,dep,arr);
 }
- return Object.freeze({appendWindHistory,attachWindGraphNotes,disconnectWindCurve,drawWindHistory,graphBounds,graphEndpointReadings,historyAutoStation,historySourceText,historyStation,historyStatus,mountWindCurve,populateHistoryComparisons,refreshWindHistoryComparison,renderFormWindComparison,selectedGustComparison,stopWindHistory,windBarClock,windBarShortPeriod,windGraphContextText,windGraphPointAt,windHistoryKey,windHistoryRouteKey,windHistoryStations});
+ return Object.freeze({comparisonSignature,comparisonSymbol,appendWindHistory,attachWindGraphNotes,disconnectWindCurve,drawWindHistory,graphBounds,graphEndpointReadings,historyAutoStation,historySourceText,historyStation,historyStatus,mountWindCurve,populateHistoryComparisons,refreshWindHistoryComparison,renderFormWindComparison,selectedGustComparison,stopWindHistory,windBarClock,windBarShortPeriod,windGraphContextText,windGraphPointAt,windHistoryKey,windHistoryRouteKey,windHistoryStations});
  }
  root.GraceWindCharts=Object.freeze({create});
 })(typeof window!=='undefined'?window:globalThis);

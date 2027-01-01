@@ -674,6 +674,20 @@ if(process.argv.includes('--clock')){
  portView.releasePortTouch({pointerId:1});assert.equal(portsState.portGesture,null);assert.equal(portsState.portTouches.size,1);
  const clock=new Intl.DateTimeFormat('da-DK',{timeZone:'Europe/Copenhagen',hour:'2-digit',minute:'2-digit'}),day=new Intl.DateTimeFormat('da-DK',{timeZone:'Europe/Copenhagen',day:'numeric',month:'numeric'});
  const windView=viewContext.GraceWindCharts.create({windBarClockFormat:clock,windBarDayFormat:day,windTimeRange:()=> 'full range'});
+ const signatureView=viewContext.GraceWindCharts.create({termColor:key=>key});
+ const expectSignature=(key,line,marker,dashed,colorKey,endpoint=false)=>{
+  const v=signatureView.comparisonSignature(key,null,endpoint);
+  assert.equal(v.line,line);assert.equal(v.marker,marker);assert.equal(v.dashed,dashed);assert.equal(v.colorKey,colorKey);
+ };
+ expectSignature('mean','horizontal','filled',false,'mean');
+ expectSignature('forecastWind','horizontal','open',true,'mean');
+ expectSignature('gust','vertical','filled',false,'gust');
+ expectSignature('forecastGust','vertical','open',true,'gust');
+ expectSignature('peak','horizontal','filled',false,'dmiPeak');
+ expectSignature('ownMean','none','filled',false,'own');
+ expectSignature('ownGust','none','open',false,'own');
+ expectSignature('peak','none','diamond',false,'dmiPeak',true);
+ console.log('PASS shared wind series signatures for DMI, forecast, own and endpoints');
  const start=Date.parse('2026-03-01T10:00:00Z'),end=start+7200000,points=[{from:new Date(start).toISOString(),to:new Date(start+3600000).toISOString()},{from:new Date(start+3600000).toISOString(),to:new Date(end).toISOString()}];
  const graph={windPlot:{left:10,top:5,width:200,height:100,start,end},historyDrawnWidth:220,style:{height:'110px'},getBoundingClientRect:()=>({left:0,top:0,width:220,height:110})};
  assert.equal(windView.windGraphPointAt(graph,points,90,30),points[0]);assert.equal(windView.windGraphPointAt(graph,points,190,30),points[1]);assert.equal(windView.windGraphPointAt(graph,points,3,30),null);
