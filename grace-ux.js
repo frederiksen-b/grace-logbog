@@ -45,12 +45,12 @@
  function para(text,en){const p=document.createElement('p');setText(p,text,en);return p;}
  const sections=[
   ['Symboler','Symbols','Kvadrat: vejrudsigt ved afgang. Rude: opdateret vejrudsigt. Cirkler: målinger. Åben cirkel: særskilt DMI-måling ved afgang.','Square: departure forecast. Diamond: updated forecast. Circles: observations. Open circle: separate DMI observation at departure.'],
-  ['Opdateringer','Updates','DMI-modellen via Open-Meteo opdateres hver 3. time med timeværdier. DMI-målinger af 10-min middelvind frigives normalt hvert 10. minut og vindstød hver time; forsinkelser kan forekomme.','The DMI model via Open-Meteo updates every 3 hours with hourly values. DMI 10-minute mean wind observations normally arrive every 10 minutes and gusts every hour; delays are possible.'],
+  ['Opdateringer','Updates','DMI-modellen via Open-Meteo opdateres hver 3. time med timeværdier. DMI-målinger af 10-min middelvind frigives normalt hvert 10. minut og vindstød hver time. Forsinkelser kan forekomme.','The DMI model via Open-Meteo updates every 3 hours with hourly values. DMI 10-minute mean wind observations normally arrive every 10 minutes and gusts every hour. Delays are possible.'],
   ['GPS og vejrdata','GPS and weather data','Under aktiv sejlads hentes GPS og vejrdata automatisk hvert 10. minut, når appen er synlig, og ved tilbagevenden. Nye positioner kan ændre prognosen. Afgangsprognosen overskrives ikke.','During active sailing, GPS and weather data are retrieved every 10 minutes while the app is visible and on return. New positions can change forecasts. The departure forecast is not overwritten.'],
   ['Manglende målinger','Missing observations','Manglende stationsmålinger efterhentes med deres oprindelige måletid. Ved GPS-huller bruges seneste kendte station, hvis den findes. Målingerne er ikke vinden ombord. Huller i DMI-data vises fortsat.','Missing station readings are retrieved at their original timestamps. During GPS gaps, the last known station is used if available. Station readings are not onboard wind. Missing DMI data remain visible.'],
   ['Alarmer','Alerts','Prognosealarmer gælder de næste 8 timer uanset grafens interval. Telefonalarmer kan ikke garanteres ved låst telefon eller i baggrunden.','Forecast alerts cover the next 8 hours regardless of chart interval. Phone alerts are not guaranteed when the phone is locked or the app is in the background.'],
   ['Lufttryk','Air pressure','Alarm: fald på mindst 3,6 hPa på 3 timer (meget hurtigt over 6,0 hPa), efter Met Office. Prognose: 3-timers intervaller i de næste 8 timer. Måling: samme DMI-station, præcis 3 timer imellem. Ikke bådens eget barometer eller en garanti for sikre forhold.','Alert: fall of at least 3.6 hPa over 3 hours (very rapid above 6.0 hPa), based on the Met Office. Forecast: rolling three-hour windows over the next 8 hours. Observation: same DMI station, exactly 3 hours apart. Not an onboard barometer or a guarantee of safe conditions.'],
-  ['Prognosens aktualitet','Forecast freshness','Tid viser, hvornår prognosen blev hentet, ikke modelkørslen. Position sammenlignes med et GPS-opslag fra de seneste 10 minutter; nær betyder højst 1 km.','Time shows when the forecast was retrieved, not the model run. Position is compared with a GPS fix from the past 10 minutes; near means within 1 km.']
+  ['Prognosens aktualitet','Forecast freshness','Tid viser, hvornår prognosen blev hentet, ikke modelkørslen. Position sammenlignes med et GPS-opslag fra de seneste 10 minutter. Nær betyder højst 1 km.','Time shows when the forecast was retrieved, not the model run. Position is compared with a GPS fix from the past 10 minutes. Near means within 1 km.']
  ];
  function setupMobileNavigation(){
   const head=document.querySelector('.sidebar-head'),nav=$('app-navigation'),toggle=$('sidebar-toggle'),sailing=$('mobile-sailing-nav');
@@ -79,7 +79,7 @@
   }
   new ResizeObserver(updateScrollInset).observe(aside);new MutationObserver(updateScrollInset).observe(aside.parentElement,{attributes:true,attributeFilter:['class']});phone.addEventListener('change',updateScrollInset);updateScrollInset();
   const guide=$('about-getting-started')?.querySelector('.guide-steps');
-  if(guide){const li=document.createElement('li'),strong=document.createElement('strong'),span=document.createElement('span');setText(strong,'Navigation på telefonen','Phone navigation');setText(span,'Sejlads, Logbog, Vejr og MAYDAY er hurtigt tilgængelige. Tryk Menu for alle øvrige sider.','Sailing, Logbook, Weather and MAYDAY are quickly accessible. Tap Menu for all other pages.');li.append(strong,span);guide.append(li);}
+  if(guide){const li=document.createElement('li'),strong=document.createElement('strong'),span=document.createElement('span');setText(strong,'Navigation på telefonen','Phone navigation');setText(span,'Sejlads, Logbog, Vejr og MAYDAY er hurtigt tilgængelige. Træk ned ved sidens top for at åbne hele menuen.','Sailing, Logbook, Weather and MAYDAY are quickly accessible. Pull down at the top of the page to open the full menu.');li.append(strong,span);guide.append(li);}
  }
  // Del kun den offentlige appadresse, aldrig den aktuelle URL eller brugerdata.
  function setupAppShare(){
@@ -362,7 +362,7 @@
    for(const root of document.querySelectorAll(roots)){
     if(root.hidden)continue;
     for(const paragraph of root.querySelectorAll(paragraphSelector)){
-     if(paragraph.closest('.section-banner,[data-user-text],.note-body,.trip-route-line,.trip-crew,[contenteditable],textarea,input,button,select,script,style'))continue;
+     if(paragraph.closest(' .section-banner,.world-wind-help,[data-user-text],.note-body,.trip-route-line,.trip-crew,[contenteditable],textarea,input,button,select,script,style'))continue;
      const walker=document.createTreeWalker(paragraph,NodeFilter.SHOW_TEXT);let node;
      while(node=walker.nextNode()){
       if(node.parentElement.closest('[data-user-text],.note-body,button,select'))continue;

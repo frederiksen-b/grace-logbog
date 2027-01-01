@@ -39,14 +39,18 @@ const GraceDmi=(()=>{
    return candidates;
  }
  function select(features,pos,t,parameter='wind_speed',min=0,max=100){return candidates(features,pos,t,parameter,min,max)[0]??null;}
- async function observe(pos,from,depart,signal,stationChoice=''){
+ async function observe(pos,from,depart,signal,stationChoice='',previous=null){
    const t=danishTime(depart);if(t===null)throw Error('Kontrollér tidspunktet. Ved skift mellem sommer- og vintertid kan det være tvetydigt.');
    if(t>Date.now())throw Error('Tidspunktet ligger i fremtiden. DMI-målinger kan hentes bagefter.');
    const since=new Date(t-3600000).toISOString(),until=new Date(t).toISOString();
    const dy=40/111,dx=40/(111*Math.cos(pos.lat*Math.PI/180));
    const bbox=[pos.lon-dx,pos.lat-dy,pos.lon+dx,pos.lat+dy].map(v=>v.toFixed(5)).join(',');
    const specs=[['wind','wind_speed',0,100],['gust','wind_gust_always_past1h',0,150],['pressure','pressure_at_sea',800,1100],['temperature','temp_dry',-100,65],['weatherCode','weather',0,199],['cloudCover','cloud_cover',0,112]];
-   const results=await Promise.allSettled(specs.map(async ([kind,parameter,min,max])=>{
+   // The caller supplies previous only for an unchanged lookup key and
+   // fill-only operations. Explicit refreshes still request every parameter.
+   const old=previous?.depart===depart&&GraceLog.nameKey(previous.from)===GraceLog.nameKey(from)&&(!stationChoice||stationChoice===(previous.stationId||previous.gust?.stationId||previous.peakWind?.stationId))?previous:null;
+   const needed=specs.filter(([kind])=>!old||(kind==='wind'?(!Number.isFinite(old.speed)||!old.peakWind):kind==='weatherCode'||kind==='cloudCover'?!old.weatherChecked&&!old[kind]:!old[kind]));
+   const results=await Promise.allSettled(needed.map(async ([kind,parameter,min,max])=>{
      const f=await query('observation',{bbox,datetime:since+'/'+until,parameterId:parameter,limit:'1000'},signal);
      return [kind,candidates(f,pos,t,parameter,min,max)];
    }));
@@ -56,7 +60,7 @@ const GraceDmi=(()=>{
    const stations=new Map();
    for(const c of [...(series.wind??[]),...(series.gust??[])])if(!stations.has(c.x.stationId))stations.set(c.x.stationId,c);
    const options=[...stations.values()].sort((a,b)=>a.d-b.d).slice(0,30);
-   const windStationId=stationChoice||chosen.wind?.x.stationId||chosen.gust?.x.stationId||'';
+   const windStationId=stationChoice||old?.stationId||old?.gust?.stationId||old?.peakWind?.stationId||chosen.wind?.x.stationId||chosen.gust?.x.stationId||'';
    chosen.wind=(series.wind??[]).find(c=>c.x.stationId===windStationId)??null;
    chosen.gust=(series.gust??[]).find(c=>c.x.stationId===windStationId)??null;
    // Strictly trailing hour: deduplicate 10-minute observations; no borrowing another station's wind.
@@ -64,7 +68,7 @@ const GraceDmi=(()=>{
    for(const c of series.wind??[])if(c.x.stationId===windStationId&&c.at>t-3600000&&!byTime.has(c.at))byTime.set(c.at,c);
    const samples=[...byTime.values()].sort((a,b)=>b.x.value-a.x.value||b.at-a.at).slice(0,6);
    const peak=samples[0]??null;
-   if(!Object.values(chosen).some(Boolean)){
+   if(!old&&!Object.values(chosen).some(Boolean)){
      if(results.every(r=>r.status==='rejected'))throw Error('DMI kunne ikke nås. Prøv igen senere.');
      throw Error('Ingen DMI-målinger fundet inden for 40 km og de sidste 60 minutter.');
    }
@@ -78,16 +82,18 @@ const GraceDmi=(()=>{
      const x=chosen.x,name=await getName(x);
      return {value:x.value,distanceKm:Math.min(40,Math.round(chosen.d*10)/10),stationId:x.stationId,stationName:typeof name==='string'&&name.trim()?name.slice(0,120):stationCatalogueName(x.stationId,chosen),observedAt:x.observed};
    };
-   const wind=chosen.wind?.x;
+   const storedWind=Number.isFinite(old?.speed)&&old.stationId&&old.observedAt?{stationId:old.stationId,observed:old.observedAt}:null;
+   const wind=storedWind??chosen.wind?.x;
+   const needDirection=!!wind&&!(Number.isFinite(old?.direction)||old?.speed===0);
    const [w,gust,pressure,temperature,weatherCode,cloudCover,directions,peakReading,windStations]=await Promise.all([
      toReading(chosen.wind),toReading(chosen.gust),toReading(chosen.pressure),toReading(chosen.temperature),toReading(chosen.weatherCode),toReading(chosen.cloudCover),
-     wind?query('observation',{stationId:wind.stationId,parameterId:'wind_dir',datetime:wind.observed,limit:'10'},signal).catch(()=>[]):[],
+     needDirection?query('observation',{stationId:wind.stationId,parameterId:'wind_dir',datetime:wind.observed,limit:'10'},signal).catch(()=>[]):[],
      toReading(peak),
      Promise.all(options.map(async c=>{const r=await toReading(c);return {id:r.stationId,name:r.stationName,distanceKm:r.distanceKm,lat:c.lat,lon:c.lon};}))
    ]);
    if(signal?.aborted)throw new DOMException('Afbrudt','AbortError');
-   const direction=wind?directions.find(f=>f.properties?.stationId===wind.stationId&&f.properties?.parameterId==='wind_dir'&&Date.parse(f.properties.observed)===chosen.wind.at&&Number.isFinite(f.properties.value)&&f.properties.value>=0&&f.properties.value<=360)?.properties.value??null:null;
-   return {source:'DMI Open Data',from:from.trim(),depart,speed:w?.value??null,direction,distanceKm:w?.distanceKm??null,stationId:w?.stationId??null,stationName:w?.stationName??null,observedAt:w?.observedAt??null,gust,peakWind:peakReading?{...peakReading,sampleCount:samples.length}:null,windStationId,windStations,pressure,temperature,weatherCode,cloudCover,weatherChecked:results[4].status==='fulfilled'&&results[5].status==='fulfilled'};
+   const direction=old?.direction??(wind?directions.find(f=>f.properties?.stationId===wind.stationId&&f.properties?.parameterId==='wind_dir'&&Date.parse(f.properties.observed)===Date.parse(wind.observed)&&Number.isFinite(f.properties.value)&&f.properties.value>=0&&f.properties.value<=360)?.properties.value??null:null);
+   return {source:'DMI Open Data',from:from.trim(),depart,speed:old?.speed??w?.value??null,direction,distanceKm:storedWind?old.distanceKm:w?.distanceKm??null,stationId:storedWind?old.stationId:w?.stationId??null,stationName:storedWind?old.stationName:w?.stationName??null,observedAt:storedWind?old.observedAt:w?.observedAt??null,gust:old?.gust??gust,peakWind:old?.peakWind??(peakReading?{...peakReading,sampleCount:samples.length}:null),windStationId,windStations,pressure:old?.pressure??pressure,temperature:old?.temperature??temperature,weatherCode:old?.weatherCode??weatherCode,cloudCover:old?.cloudCover??cloudCover,weatherChecked:!!old?.weatherChecked||['weatherCode','cloudCover'].every(kind=>!!old?.[kind]||Object.hasOwn(series,kind))};
  }
  const currentStationNames=new Map();
  function currentMeanReason(result,mean){
@@ -167,9 +173,24 @@ const GraceDmi=(()=>{
    if(!bounds)throw Error('Angiv en gyldig tur med ankomst efter afgang (maks. 31 døgn).');
    if(GraceLog.danishUtc(arrive)>Date.now())throw Error('Turen er endnu ikke afsluttet.');
    if(!station?.id||!/^[-a-zA-Z0-9_]{1,30}$/.test(station.id))throw Error('Vælg en DMI-målestation.');
-   const datetime=new Date(bounds.start).toISOString()+'/'+new Date(bounds.end).toISOString();
    const specs=[['mean','mean_wind_speed'],['peak','max_wind_speed_10min'],['gust','max_wind_speed_3sec']];
-   const results=await Promise.allSettled(specs.map(async ([key,parameterId])=>{
+   const prior=fillOnly&&previous?.stationId===station.id&&previous.depart===depart&&previous.arrive===arrive?previous:null;
+   const priorRows=new Map((prior?.points??[]).map(p=>[Date.parse(p.from),p]));
+   const requests=specs.flatMap(([key,parameterId])=>{
+     if(!prior)return [{key,parameterId,start:bounds.start,end:bounds.end}];
+     const gaps=[];
+     for(let at=bounds.start;at<bounds.end;at+=3600000){
+       if(Number.isFinite(priorRows.get(at)?.[key]))continue;
+       if(gaps.at(-1)?.end===at)gaps.at(-1).end=at+3600000;
+       else gaps.push({key,parameterId,start:at,end:at+3600000});
+     }
+     // Bound request count if the historic series has many disjoint gaps.
+     if(gaps.length>8)return [{key,parameterId,start:gaps[0].start,end:gaps.at(-1).end}];
+     return gaps;
+   });
+   if(prior&&!requests.length)return prior;
+   const results=await Promise.allSettled(requests.map(async ({key,parameterId,start,end})=>{
+     const datetime=new Date(start).toISOString()+'/'+new Date(end).toISOString();
      const url='https://opendataapi.dmi.dk/v2/climateData/collections/stationValue/items?'+new URLSearchParams({stationId:station.id,timeResolution:'hour',parameterId,datetime,limit:'20000'});
      const response=await fetch(url,{signal,credentials:'omit',cache:'no-store'});
      if(!response.ok)throw Error('DMI · Vindmålinger: '+response.status);
@@ -193,6 +214,7 @@ const GraceDmi=(()=>{
      }
    }
    if(![...rows.values()].some(p=>[p.mean,p.peak,p.gust].some(Number.isFinite))){
+     if(prior)return prior;
      throw Error('Ingen historiske timeværdier fundet. Eventuelle gemte målinger er bevaret.');
    }
    if(previous?.stationId===station.id&&previous.depart===depart&&previous.arrive===arrive){

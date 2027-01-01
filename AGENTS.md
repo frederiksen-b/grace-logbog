@@ -17,6 +17,11 @@ GitHub skal fortsat udføre hele testpakken for ændringsforslag til `main`, for
 - Beskriv screenshot og acceptkrav, men upload ikke private logbogsdata, private billeder, nøgler eller andre følsomme oplysninger til det offentlige repository. Brug syntetiske testdata.
 - Hold issuet åbent indtil løsningen er implementeret, testet og udgivelsen verificeret. Når arbejde i etaper er godkendt, fortsæt med de aftalte opgaver uden at vente på særskilt godkendelse af hvert trin.
 
+## Release- og kvitteringsprincip
+- Frys omfanget, når Brian godkender en release. Registrér nye issues straks i backloggen uden at ændre det låste releaseomfang.
+- Kvittering har højeste prioritet. Kvitter kort med verificeret issue/link, backlogstatus og konkret status på igangværende release. Vis både release- og backlogoversigt ved versionsopstart og ved »status«. Foreslå en afgrænset næste release og tilbyd en godkendelsesknap i chatten, når det er muligt.
+- Undgå semikolon i appens brugerrettede tekster. Brug korte, naturlige sætninger, punktummer og tydelige lister. Bevar faglig betydning, kilder, sikkerhedsoplysninger og maskinlæsbare formater.
+
 ## Fælles UX-standard
 
 - Prioritér handlinger og vigtige oplysninger, derefter detaljer. Grønne, allerede kontrollerede vejrforhold kan samles i en lukket opsummering; aktive alarmer, manglende data og nødprocedurer må ikke skjules bag en valgfri forklaring.

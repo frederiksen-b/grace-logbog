@@ -613,7 +613,7 @@ function historyGustComparisons(w,dep,arr){
    lines.push(label+': vindstødet dækker ikke en time med en tilsvarende grafværdi.');continue;
   }
   const delta=Math.round((point.gust-g.value)*10)/10;
-  lines.push(label+' · '+deps.windTimeRange(Date.parse(point.from),Date.parse(point.to))+': DMI-observation '+deps.unit(g.value,'m/s',1)+' · historisk vindstød '+deps.unit(point.gust,'m/s',1)+'. '+(delta===0?'Samme værdi (på én decimal).':'Forskel '+(delta>0?'+':'')+deps.fmt(delta,1)+' m/s. Samme station, måletype og time; forskellen kan fx skyldes en senere korrektion. Den præcise årsag fremgår ikke af data.'));
+  lines.push(label+' · '+deps.windTimeRange(Date.parse(point.from),Date.parse(point.to))+': DMI-observation '+deps.unit(g.value,'m/s',1)+' · historisk vindstød '+deps.unit(point.gust,'m/s',1)+'. '+(delta===0?'Samme værdi (på én decimal).':'Forskel '+(delta>0?'+':'')+deps.fmt(delta,1)+' m/s. Samme station, måletype og time. Forskellen kan fx skyldes en senere korrektion. Den præcise årsag fremgår ikke af data.'));
  }
  return lines;
 }
