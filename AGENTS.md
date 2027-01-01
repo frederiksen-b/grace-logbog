@@ -21,3 +21,11 @@ GitHub skal fortsat udføre hele testpakken for ændringsforslag til `main`, for
 - Kontrollér ændringer i de fælles komponenter med eksisterende layout-, mobil-, funktions- og tilgængelighedstests, uden at ændre sikkerhedslogik for at få testene til at bestå.
 
 Kildegrundlag: [Apple HIG – Layout](https://developer.apple.com/design/human-interface-guidelines/layout), [WCAG 2.2 – Focus Not Obscured](https://www.w3.org/WAI/WCAG22/Understanding/focus-not-obscured-minimum.html), [WCAG – Target Size (Enhanced)](https://www.w3.org/WAI/WCAG22/Understanding/target-size-enhanced.html), [GOV.UK – Error message](https://design-system.service.gov.uk/components/error-message/), [GOV.UK – Notification banner](https://design-system.service.gov.uk/components/notification-banner/), [Carbon – Spacing](https://carbondesignsystem.com/elements/spacing/overview/).
+
+### Handlinger, tomme resultater og feedback
+- Vis en tydeligt navngivet, primær gemmehandling efter Annuller i redigeringsformularer. Arkivering, flytning og sletning må ikke få samme visuelle prioritet som Gem.
+- Skeln mellem ingen data og ingen søgeresultater. Tilbyd en kompakt, sekundær handling (Ryd søgning / Nulstil filtre), hvor resultaterne skulle vises; behold sortering og valgte registreringer, og bring fokus tilbage til søgefeltet. Nulstilling må aldrig ændre eller fjerne gemte data.
+- Giv resultattal som diskret status uden at flytte fokus ved almindelig filtrering. Vis ukendte eller manglende vejrdata særskilt fra grønne statusser.
+- Gruppelignende diagramnøgler skal have ens afstand mellem symbol og tekst samt tydelig afstand mellem forskellige forklaringer. Vindafvigelser samles i deres egen række; ombryd kun mellem hele forklaringer ved smalle visninger.
+
+Kildegrundlag: [Apple HIG – Buttons](https://developer.apple.com/design/human-interface-guidelines/buttons), [Carbon – Empty states](https://carbondesignsystem.com/patterns/empty-states-pattern/), [WCAG – Status messages](https://www.w3.org/WAI/WCAG22/Understanding/status-messages.html).

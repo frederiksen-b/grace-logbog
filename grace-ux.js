@@ -33,6 +33,14 @@
    label.append(svg('title',{},full));chart.append(line,label);
   }
  }
+ // A secondary recovery action belongs next to the empty result, not in another menu.
+ function filterRecovery(da,en,reset,{searchOnly=false}={}){
+  const area=document.createElement('div');area.className='filter-recovery';
+  const msg=document.createElement('p');msg.className='small';setText(msg,da,en);
+  const action=document.createElement('button');action.type='button';action.className='button compact filter-reset';
+  setText(action,searchOnly?'Ryd søgning':'Nulstil filtre',searchOnly?'Clear search':'Reset filters');
+  action.addEventListener('click',reset);area.append(msg,action);return area;
+ }
  function heading(text,en){const h=document.createElement('h4');h.className='info-subheading';setText(h,text,en);return h;}
  function para(text,en){const p=document.createElement('p');setText(p,text,en);return p;}
  const sections=[
@@ -281,7 +289,7 @@
   for(const root of document.querySelectorAll(roots))observer.observe(root,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:['hidden']});
   queue();
  }
- root.GraceUX={historicWindYear,historicWindLevel,historicWindMessage,historicWindDistribution,forecastFreshness,updateForecast,drawLabels,briefWeather,refreshLabel,elapsedLabel,setText,prepareHelp,alarmChange,renderAlarmChange,attachChartPreview};
+ root.GraceUX={historicWindYear,historicWindLevel,historicWindMessage,historicWindDistribution,forecastFreshness,updateForecast,drawLabels,briefWeather,refreshLabel,elapsedLabel,setText,prepareHelp,alarmChange,renderAlarmChange,attachChartPreview,filterRecovery};
  if(typeof document!=='undefined'){setup();setupWindTextHighlights();}
  if(typeof module!=='undefined')module.exports=root.GraceUX;
 })(globalThis);
