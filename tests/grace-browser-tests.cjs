@@ -788,6 +788,14 @@ const eventually=async (fn,msg,timeout=20000)=>{
   await call('Emulation.setDeviceMetricsOverride',{width:390,height:844,deviceScaleFactor:1,mobile:true});
   await stage4Navigate('calendar');await evaluate(`GracePreferences.apply({language:'en',display:'normal'},{save:false})`);
   await eventually(()=>evaluate(`document.querySelector('#gs-jump-map').textContent==='Show on map'&&document.querySelector('.stage5-season-badge')?.textContent.includes('Favourable')`),'English calendar labels');
+  const calendarHelp=await evaluate(`document.querySelector('.world-wind-help p').textContent`);
+  assert.match(calendarHelp,/Typical monthly maximum is the median/);assert.match(calendarHelp,/They do not show a forecast, a safe limit or a gust estimate/);assert.doesNotMatch(calendarHelp,/;/);
+  const oldSyncCopy=await evaluate(`(()=>{const n=document.querySelector('#trip-sync-status'),old=n.textContent;n.textContent='Sejladser er synkroniseret; øvrige registre afventer Firebase-adgang · 18.00.';return old;})()`);
+  await eventually(()=>evaluate(`document.querySelector('#trip-sync-status').textContent==='Voyages are synchronised. Other registers are awaiting Firebase access · 18.00.'`),'English sync status preserves partial-access limitation');
+  await evaluate(`GracePreferences.apply({language:'da',display:'normal'},{save:false});document.querySelector('#trip-sync-status').textContent='Sejladser er synkroniseret; øvrige registre afventer Firebase-adgang · 18.00.'`);
+  await eventually(()=>evaluate(`document.querySelector('#trip-sync-status').textContent==='Sejladser er synkroniseret. Øvrige registre afventer Firebase-adgang · 18.00.'`),'Danish sync status preserves partial-access limitation');
+  await evaluate(`GracePreferences.apply({language:'en',display:'normal'},{save:false});document.querySelector('#trip-sync-status').textContent=${JSON.stringify(oldSyncCopy)}`);
+  console.log('PASS English route wind help and partial sync status with unchanged data and safety caveats');
   await stage4Navigate('trim');await eventually(()=>evaluate(`document.querySelector('.trim-feedback>summary').textContent==='Sail feedback and telltales'`),'English trim label');
   await stage4Navigate('boat');await eventually(()=>evaluate(`document.querySelector('#stage5-maintenance-title').textContent==='Maintenance overview'&&document.querySelector('#spec-search-count').textContent.includes('entries')`),'English technical overview');
   assert.ok(await evaluate(`[...document.querySelectorAll('.spec-table td:first-child')].some(e=>e.textContent==='Vind')`),'User-provided spec field must never be translated');
