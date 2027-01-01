@@ -1,0 +1,79 @@
+'use strict';
+// Static, publicly traceable GitHub snapshot. No live requests during app use or tests.
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const root = path.resolve(__dirname, '..');
+const marker = /<!-- grace-issue-count:start -->[^\r\n]*?<!-- grace-issue-count:end -->/g;
+function count(s) {
+  assert.equal(s.schema, 1);
+  assert.match(s.date, /^\d{4}-\d{2}-\d{2}$/);
+  assert.match(s.main, /^[a-f0-9]{40}$/);
+  assert.match(s.baseVersion, /^\d+\.\d+\.\d+$/);
+  assert.ok(Number.isSafeInteger(s.through) && s.through > 0);
+  assert.ok(Array.isArray(s.records) && s.records.length > 0);
+  const c = { issues: 0, closed: 0, open: 0, pulls: 0, merged: 0, unmerged: 0, pending: 0 };
+  const seen = new Set();
+  for (const r of s.records) {
+    assert.ok(Number.isSafeInteger(r.number) && r.number > 0 && r.number <= s.through);
+    assert.ok(!seen.has(r.number), 'Duplicate GitHub record number');
+    seen.add(r.number);
+    if (r.kind === 'issue') {
+      assert.ok(['open', 'closed'].includes(r.state), 'Invalid issue state');
+      c.issues++; c[r.state]++;
+    } else {
+      assert.equal(r.kind, 'pull', 'Unknown GitHub record kind');
+      assert.ok(['open', 'closed', 'merged'].includes(r.state), 'Invalid pull request state');
+      c.pulls++;
+      c[r.state === 'merged' ? 'merged' : r.state === 'closed' ? 'unmerged' : 'pending']++;
+    }
+  }
+  assert.ok(seen.has(s.through), 'Snapshot boundary must be included');
+  assert.equal(c.issues + c.pulls, s.records.length);
+  assert.equal(c.closed + c.open, c.issues);
+  assert.equal(c.merged + c.unmerged + c.pending, c.pulls);
+  return c;
+}
+function block(s) {
+  const c = count(s);
+  const cards = [['issues','Registrerede issues','Registered issues'], ['closed','Lukkede issues','Closed issues'], ['open','Åbne issues','Open issues'], ['merged','Sammenflettede pull requests','Merged pull requests']]
+    .map(([key, da, en]) => '<div data-issue-count="' + key + '"><strong>' + c[key] + '</strong><span data-en="' + en + '">' + da + '</span></div>').join('');
+  const date = s.date.split('-').reverse().join('.');
+  return '<!-- grace-issue-count:start --><h3 data-en="Project tasks and pull requests">Opgaver og ændringsforslag</h3>' +
+    '<div class="code-counts" id="issue-counts" data-through="' + s.through + '">' + cards + '</div>' +
+    '<p class="small" data-en="GitHub snapshot on ' + s.date + ' through record #' + s.through + ' (not live). Issues count once, including retrospectively registered groups. Pull requests are counted separately: ' + c.pulls + ' total, ' + c.merged + ' merged, ' + c.unmerged + ' closed unmerged, ' + c.pending + ' open. Closed issues include all closure reasons. These counts do not measure individual user requests or quality.">GitHub-øjebliksbillede ' + date + ' til og med #' + s.through + ' (ikke live). Issues tælles én gang, også historisk registrerede grupper. Pull requests tælles separat: ' + c.pulls + ' i alt, ' + c.merged + ' sammenflettede, ' + c.unmerged + ' lukkede uden sammenfletning, ' + c.pending + ' åbne. Lukkede issues omfatter alle lukkeårsager. Tallene er ikke et mål for individuelle brugerønsker eller kvalitet.</p><!-- grace-issue-count:end -->';
+}
+function replace(html, s) {
+  assert.equal([...html.matchAll(marker)].length, 1, 'Expected exactly one issue snapshot');
+  return html.replace(marker, () => block(s));
+}
+function selfTest() {
+  const s = {schema:1,date:'2027-01-01',main:'a'.repeat(40),baseVersion:'1.2.3',through:6,records:[
+    {number:1,kind:'issue',state:'closed'}, {number:2,kind:'issue',state:'open'},
+    {number:3,kind:'pull',state:'merged'}, {number:4,kind:'pull',state:'closed'},
+    {number:5,kind:'pull',state:'open'}, {number:6,kind:'issue',state:'closed'}
+  ]};
+  assert.deepEqual(count(s), {issues:3,closed:2,open:1,pulls:3,merged:1,unmerged:1,pending:1});
+  assert.throws(() => count({...s,records:[...s.records,s.records[0]]}), /Duplicate/);
+  assert.throws(() => count({...s,records:s.records.map((r,i)=>i===0?{...r,state:'merged'}:r)}), /Invalid issue state/);
+  assert.throws(() => count({...s,through:7}), /boundary/);
+  assert.throws(() => count({...s,records:s.records.map((r,i)=>i===3?{...r,kind:'unknown'}:r)}), /Unknown/);
+  const html = '<!-- grace-issue-count:start -->stale<!-- grace-issue-count:end -->';
+  const generated = replace(html,s);
+  assert.notEqual(generated,html);
+  assert.equal(replace(generated,s),generated);
+  assert.match(generated,/data-issue-count="issues"><strong>3<\/strong>/);
+  assert.match(generated,/data-issue-count="merged"><strong>1<\/strong>/);
+  assert.throws(()=>replace(generated+generated,s),/exactly one/);
+}
+if (require.main === module) {
+  selfTest();
+  const file = path.join(root,'index.html');
+  const snapshot = JSON.parse(fs.readFileSync(path.join(root,'docs','issue-audit-snapshot.json'),'utf8'));
+  const html = fs.readFileSync(file,'utf8');
+  const expected = replace(html,snapshot);
+  if (process.argv.includes('--prepare')) fs.writeFileSync(file,expected);
+  else assert.equal(html,expected,'Displayed issue statistics are stale');
+  console.log('PASS distinct GitHub issue and pull request snapshot counts: '+JSON.stringify(count(snapshot)));
+}
+module.exports = { count, block, replace, selfTest };
