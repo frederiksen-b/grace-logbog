@@ -2969,7 +2969,7 @@ main summary,dialog summary{align-content:center}
 .wind-comparison-cards .analysis-kpi .analysis-source-pair{background:none;border:0;padding:0;margin:var(--space-1) 0}
 .wind-card-folded{display:grid;gap:var(--space-1);margin-block:var(--space-2)}
 .wind-comparison-key{display:grid;gap:8px;font-size:.83rem;margin-block:var(--space-2)}
-.wind-comparison-key-row{display:flex;flex-wrap:wrap;align-items:center;gap:6px 16px;min-width:0}
+.wind-comparison-key-row{display:flex;flex-wrap:wrap;align-items:center;gap:6px 20px;min-width:0}
 .wind-comparison-key-row>span{display:inline-flex;align-items:center;gap:6px;flex:none;width:max-content;max-width:100%;min-width:0}
 .wind-comparison-key-row>span>span{min-width:0;overflow-wrap:break-word}
 .wind-comparison-key-row>:is(.wind-key-mean,.wind-key-gust,.wind-key-own,.wind-key-over,.wind-key-under)>span{white-space:nowrap}
@@ -2985,14 +2985,15 @@ main summary,dialog summary{align-content:center}
 .wind-limit-transfer{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:var(--space-2);margin-block:var(--space-2);padding:var(--space-2);background:var(--bg);border:1px solid var(--line);border-radius:var(--radius)}
 .wind-limit-transfer button{white-space:normal}
 :root[data-display=night] .analysis-chart canvas{background:var(--white)}
-:root{--speed-pointer-average:#087080;--speed-pointer-peak:#a85c00;--speed-pointer-log:#b3135b}
-:root[data-display=night]{--speed-pointer-average:#7ad2dc;--speed-pointer-peak:#f1ad50;--speed-pointer-log:#ff91c0;--kpi-dmiPeak:#ff9b4b}
+:root{--speed-pointer-average:#087080;--speed-pointer-peak:#a85c00;--speed-pointer-log:#304bb4}
+:root[data-display=night]{--speed-pointer-average:#7ad2dc;--speed-pointer-peak:#f1ad50;--speed-pointer-log:#a9b5ff;--kpi-dmiPeak:#ff9b4b}
 .speed-pointer--average{stroke:var(--speed-pointer-average)}
 .speed-pointer--peak{stroke:var(--speed-pointer-peak)}
-.speed-pointer--log{stroke:var(--speed-pointer-log)}
+.speed-pointer--log{stroke:var(--speed-pointer-log);stroke-dasharray:6 3}
 .speed-pointer-tip--average,.speed-legend::before{fill:var(--speed-pointer-average);background:var(--speed-pointer-average)}
 .speed-pointer-tip--peak,.speed-legend--peak::before{fill:var(--speed-pointer-peak);background:var(--speed-pointer-peak)}
 .speed-pointer-tip--log,.speed-legend--log::before{fill:var(--speed-pointer-log);background:var(--speed-pointer-log)}
+.speed-legend--log::before{background:repeating-linear-gradient(90deg,var(--speed-pointer-log) 0 4px,transparent 4px 6px);width:12px}
 @media(max-width:700px){.wind-comparison-cards{grid-template-columns:1fr}}
 @media screen and (min-width:1051px) and (hover:hover) and (pointer:fine){
  .shell>aside{gap:12px;padding-block:12px}
@@ -3542,22 +3543,17 @@ details.start-weather-clear[open]>summary::after{transform:rotate(225deg);margin
 .start-weather-clear .start-wind-alert-table{font-size:.92em}
 .cockpit-series-dialog .modal-head h2{overflow-wrap:break-word;min-width:0}
 
-/* Compact, responsive reference controls and historical verdict. */
-.start-wind-verdict{display:grid;grid-template-columns:minmax(0,1fr);align-items:start;gap:8px}
+/* Compact, responsive personal wind-limit comparison. */
+.start-wind-verdict{display:grid;grid-template-columns:minmax(0,1fr);align-items:start;gap:6px}
+.start-verdict-head{display:flex;align-items:center;justify-content:space-between;gap:8px;min-width:0}
+.start-verdict-numbers{display:flex;flex-wrap:wrap;align-items:baseline;gap:3px 12px}
+.start-verdict-numbers>span{white-space:nowrap}
+.start-verdict-value+.start-verdict-value{border-top:1px solid var(--line);padding-top:7px}
 .start-wind-verdict-text{overflow-wrap:normal;gap:8px}
-.start-wind-verdict .button{justify-self:end}
+.start-wind-verdict .button{justify-self:end;align-self:start;padding-inline:8px}
 .start-verdict-value{display:grid;grid-template-columns:minmax(0,1fr);justify-items:start;gap:3px}
 #detail-crew{margin-top:4px;white-space:normal;overflow-wrap:anywhere}
 .start-verdict-value strong{font-size:1.04em;font-variant-numeric:tabular-nums;white-space:nowrap}
-.start-verdict-distribution{display:grid;gap:6px;min-width:0}
-.start-verdict-bar{display:flex;overflow:hidden;height:13px;border-radius:4px;min-width:0}
-.start-verdict-distribution [data-kind=lower]{--distribution-color:var(--kpi-measured)}
-.start-verdict-distribution [data-kind=similar]{--distribution-color:var(--muted)}
-.start-verdict-distribution [data-kind=higher]{--distribution-color:var(--kpi-forecast)}
-.start-verdict-segment{flex-basis:0;min-width:0;background:var(--distribution-color)}
-.start-verdict-legend{display:flex;flex-wrap:wrap;gap:4px 12px;list-style:none;padding:0;margin:0;font-size:.81rem}
-.start-verdict-legend-item{display:flex;align-items:center;gap:5px;white-space:nowrap;min-width:0}
-.start-verdict-swatch{flex:0 0 9px;width:9px;height:9px;border-radius:50%;background:var(--distribution-color)}
 .cockpit-history-toggle{display:inline-flex;align-items:center;gap:7px;min-height:44px;font-size:.88rem;white-space:nowrap}
 .cockpit-history-toggle input{width:18px;height:18px;flex:none;margin:0;accent-color:var(--deep)}
 .cockpit-chart-solid.historical{background:none;border-top:2px dashed var(--series-color);height:0}
@@ -3574,29 +3570,19 @@ details.start-weather-clear[open]>summary::after{transform:rotate(225deg);margin
 .wind-interpretation-list{margin:0;padding-inline-start:1.15em;display:grid;gap:var(--space-2);line-height:1.45;overflow-wrap:break-word}
 .wind-interpretation-list li strong{font-weight:650}
 
-/* Wind reference first; optional details retain the original distribution. */
 .start-verdict-difference{font-variant-numeric:tabular-nums}
-/* The disclosure and the independent close button share the first action row.
-   Expanded details keep the whole card width. */
-.start-verdict-actions{--verdict-dismiss-width:4.25rem;display:grid;grid-template-columns:minmax(0,1fr);align-items:start;min-width:0;gap:0}
-.start-verdict-actions:has(.start-verdict-details){border-top:1px solid var(--line);padding-top:4px}
-.start-verdict-actions>.button{grid-area:1/1;justify-self:end;align-self:start;inline-size:var(--verdict-dismiss-width);padding-inline:6px}
-.start-verdict-details{grid-area:1/1;min-width:0}
-.start-verdict-details summary{cursor:pointer;color:var(--deep);min-height:max(44px,var(--control-height));display:list-item;margin-inline-end:calc(var(--verdict-dismiss-width) + 8px);padding-block:10px;font-size:.88rem;overflow-wrap:break-word}
-.start-verdict-detail-body{display:grid;gap:8px;min-width:0;padding-top:6px}
-.start-verdict-detail-body p{margin:0}
 
 /* Interface standard: a disclosure opens in place; an information symbol
    is reserved for a short contextual explanation of a specific value. */
-:is(details.info-box:not(.spec-section,.start-weather-manual),details.graph-notes,details.start-verdict-details,details.recent-places,details.edit-trip-measurements,details.analysis-replay)>summary{
+:is(details.info-box:not(.spec-section,.start-weather-manual),details.graph-notes,details.recent-places,details.edit-trip-measurements,details.analysis-replay)>summary{
  display:flex;align-items:center;gap:var(--space-2);min-width:0;min-height:var(--control-height);list-style:none;overflow-wrap:break-word;cursor:pointer
 }
-:is(details.info-box:not(.spec-section,.start-weather-manual),details.graph-notes,details.start-verdict-details,details.recent-places,details.edit-trip-measurements,details.analysis-replay)>summary::-webkit-details-marker{display:none}
-:is(details.info-box:not(.spec-section,.start-weather-manual),details.graph-notes,details.start-verdict-details,details.recent-places,details.edit-trip-measurements,details.analysis-replay)>summary::before{content:none}
-:is(details.info-box:not(.spec-section,.start-weather-manual),details.graph-notes,details.start-verdict-details,details.recent-places,details.edit-trip-measurements,details.analysis-replay)>summary::after{
+:is(details.info-box:not(.spec-section,.start-weather-manual),details.graph-notes,details.recent-places,details.edit-trip-measurements,details.analysis-replay)>summary::-webkit-details-marker{display:none}
+:is(details.info-box:not(.spec-section,.start-weather-manual),details.graph-notes,details.recent-places,details.edit-trip-measurements,details.analysis-replay)>summary::before{content:none}
+:is(details.info-box:not(.spec-section,.start-weather-manual),details.graph-notes,details.recent-places,details.edit-trip-measurements,details.analysis-replay)>summary::after{
  content:'';flex:0 0 7px;width:7px;height:7px;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(45deg);margin:0 3px 4px auto
 }
-:is(details.info-box:not(.spec-section,.start-weather-manual),details.graph-notes,details.start-verdict-details,details.recent-places,details.edit-trip-measurements,details.analysis-replay)[open]>summary::after{transform:rotate(225deg);margin-block:4px 0}
+:is(details.info-box:not(.spec-section,.start-weather-manual),details.graph-notes,details.recent-places,details.edit-trip-measurements,details.analysis-replay)[open]>summary::after{transform:rotate(225deg);margin-block:4px 0}
 .recent-places>summary{width:100%;padding-inline-end:3px}
 #view-notes .stage4-note-details>summary::before,#view-boat :is(.stage5-spec-heading,.stage5-maintenance-state>summary)::before,#view-trim .trim-feedback>summary::before{content:none}
 #view-notes .stage4-note-details>summary::after,#view-boat :is(.stage5-spec-heading,.stage5-maintenance-state>summary)::after,#view-trim .trim-feedback>summary::after{content:'';flex:0 0 7px;width:7px;height:7px;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(45deg);margin:0 3px 4px auto}
