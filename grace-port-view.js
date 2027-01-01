@@ -116,7 +116,18 @@ function portGpsFresh(){return deps.portGpsFix&&Date.now()-deps.portGpsFix.at<=1
 
 function portGpsStatus(state){
  const status=deps.$('port-map-gps-status'),fix=portGpsFresh();
- deps.$('port-map-create-position').hidden=!(deps.portGpsOfferCreate&&fix&&state!=='denied');
+ const candidate=deps.portMapCandidate,gps=deps.portGpsOfferCreate&&fix&&state!=='denied'?fix:null;
+ const preview=deps.$('port-map-candidate');
+ const selected=GracePorts.allRecords().find(p=>String(p.id)===deps.portSelected),stationMode=deps.$('port-filter').value==='dmi';
+ deps.$('port-map-selected').hidden=!!candidate||!!gps;
+ deps.$('port-selection-actions').hidden=stationMode||!selected||!!candidate||!!gps;
+ deps.$('port-map-detail').hidden=stationMode||!Number.isFinite(selected?.lat)||!!candidate||!!gps;
+ preview.hidden=!candidate&&!gps;
+ const previewText=candidate?(candidate.suggested?.name??'Ny position')+' · '+portCoordinatesText(candidate.pos):gps?'GPS-position · '+portCoordinatesText(gps):'';
+ if(preview.textContent!==previewText)preview.textContent=previewText;
+ deps.$('port-map-create-position').hidden=!candidate&&!gps;
+ deps.$('port-map-cancel-candidate').hidden=!candidate&&!gps;
+ deps.$('port-map-edit-position').hidden=!candidate||(!deps.portSelected&&deps.$('port-editor').hidden);
  status.dataset.state=state;status.hidden=!state;
  const age=fix?Math.max(0,Math.floor((Date.now()-fix.at)/60000)):null;
  const detail=fix?' · '+(age===0?'under 1 min gammel':age+' min gammel')+(Number.isFinite(fix.accuracy)?' · ca. '+deps.fmt(fix.accuracy,0)+' m':''):'';
@@ -136,6 +147,7 @@ function drawPortGps(c,canvas,projection,pixelScale){
 
 function stopPortGps(){
  deps.portGpsActive=false;deps.portGpsRequest++;clearTimeout(deps.portGpsTimer);clearTimeout(deps.portGpsExpiry);deps.portGpsTimer=null;deps.portGpsExpiry=null;
+ deps.portMapCandidate=null;deps.portPicking=false;deps.$('port-map-pick').setAttribute('aria-pressed','false');
  deps.portGpsFix=null;deps.portGpsPending=false;deps.portGpsCenter=false;deps.portGpsError='';deps.portGpsOfferCreate=false;
  portGpsStatus('');
 }
@@ -385,10 +397,11 @@ function drawPortMap(list=deps.shownPorts){
   c.strokeStyle=chosen?color('station-selected'):pin.active?color('outline'):color('station');c.lineWidth=(chosen?2:1.2)*pixelScale;c.stroke();
  }
  const selected=GracePorts.allRecords().find(p=>String(p.id)===deps.portSelected);
- const lat=Number(deps.$('port-edit-lat').value.replace(',','.')),lon=Number(deps.$('port-edit-lon').value.replace(',','.'));
- if(!stationMode&&deps.$('port-edit-lat').value&&deps.$('port-edit-lon').value&&Number.isFinite(lat)&&Number.isFinite(lon)){
+ const candidate=deps.portMapCandidate;
+ const lat=candidate?.pos.lat??Number(deps.$('port-edit-lat').value.replace(',','.')),lon=candidate?.pos.lon??Number(deps.$('port-edit-lon').value.replace(',','.'));
+ if(!stationMode&&(candidate||(deps.$('port-edit-lat').value&&deps.$('port-edit-lon').value))&&Number.isFinite(lat)&&Number.isFinite(lon)){
   const px=x(lon),py=y(lat);c.beginPath();c.arc(px,py,7,0,Math.PI*2);c.fillStyle=color('selected');c.fill();c.strokeStyle=color('outline');c.lineWidth=2;c.stroke();
-  const label=deps.$('port-edit-name').value||selected?.name||'Ny position';c.font='bold 14px system-ui';const tw=Math.min(w-4,c.measureText(label).width+14),tx=Math.max(2,Math.min(w-tw-2,px+12)),ty=Math.max(20,py-10);
+  const label=candidate?(candidate.suggested?.name??'Ny position'):(deps.$('port-edit-name').value||selected?.name||'Ny position');c.font='bold 14px system-ui';const tw=Math.min(w-4,c.measureText(label).width+14),tx=Math.max(2,Math.min(w-tw-2,px+12)),ty=Math.max(20,py-10);
   c.fillStyle=color('callout');c.fillRect(tx,ty-17,tw,23);c.fillStyle=color('callout-text');c.fillText(label,tx+7,ty-1,Math.max(1,tw-14));
  }
  drawPortGps(c,canvas,projection,pixelScale);
@@ -444,7 +457,7 @@ function renderPorts(list=portFiltered()){
 }
 
 function selectRegistryPort(p){
- deps.portSelected=p?String(p.id):null;deps.portPicking=false;portError('');deps.$('port-editor').hidden=true;
+ deps.portMapCandidate=null;deps.portGpsOfferCreate=false;deps.portSelected=p?String(p.id):null;deps.portPicking=false;portError('');deps.$('port-editor').hidden=true;
  deps.$('port-editor-title').textContent=p?'Redigér sted':'Opret sted';
  deps.$('port-map-selected').textContent=p?p.label:'';
  const detail=deps.$('port-map-detail');detail.replaceChildren();detail.hidden=!Number.isFinite(p?.lat);
@@ -493,8 +506,13 @@ function queuePortMap(){
 }
 
 function portCanvasPoint(clientX,clientY){
- const bounds=deps.portCanvas.getBoundingClientRect();
- return {x:(clientX-bounds.left)*deps.portCanvas.width/bounds.width,y:(clientY-bounds.top)*deps.portCanvas.height/bounds.height};
+ const canvas=deps.portCanvas,bounds=canvas.getBoundingClientRect(),css=getComputedStyle(canvas);
+ const px=name=>parseFloat(css[name])||0;
+ const left=px('borderLeftWidth')+px('paddingLeft'),right=px('borderRightWidth')+px('paddingRight'),top=px('borderTopWidth')+px('paddingTop'),bottom=px('borderBottomWidth')+px('paddingBottom');
+ const w=Math.max(1,bounds.width-left-right),h=Math.max(1,bounds.height-top-bottom);
+ const scale=css.objectFit==='contain'?Math.min(w/canvas.width,h/canvas.height):null;
+ const rw=scale?canvas.width*scale:w,rh=scale?canvas.height*scale:h;
+ return {x:(clientX-bounds.left-left-(w-rw)/2)*canvas.width/rw,y:(clientY-bounds.top-top-(h-rh)/2)*canvas.height/rh};
 }
 
 function portTouchPair(){
