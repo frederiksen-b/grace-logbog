@@ -1043,6 +1043,33 @@ const eventually=async (fn,msg,timeout=20000)=>{
   assert.deepEqual(daIssues.map(r=>r.value),issueKeys.map(k=>expectedIssues[k]));
   assert.deepEqual(daIssues.map(r=>r.label),['Registrerede issues','Lukkede issues','Åbne issues','Sammenflettede pull requests']);
   console.log('PASS distinct GitHub issue and pull request counts visible in Danish and English');
+  // The new snapshot must remain compact, dated, and explicitly separate from owner approval.
+  const principleTools=require('../tools/principle-review.cjs'),principleData=principleTools.read();
+  const principleCounts=principleTools.validate(principleData.catalog,principleData.review,principleData.release);
+  const principleKeys=['verified','partial','not-tested','deviation'];
+  const principleState=()=>evaluate(`(()=>{const d=document.querySelector('#principle-status'),c=document.querySelector('#principle-counts');return {open:d.open,review:d.dataset.review,version:c.dataset.evidenceVersion,cards:[...c.querySelectorAll('[data-principle-count]')].map(e=>({key:e.dataset.principleCount,value:Number(e.querySelector('strong').textContent),label:e.querySelector('span').textContent.trim(),visible:e.getClientRects().length>0})),note:document.querySelector('#principle-evidence-note').textContent,decision:document.querySelector('#principle-review-status').textContent,links:[...d.querySelectorAll('a')].map(e=>e.href)}})()`);
+  await evaluate(`document.querySelector('#principle-status').open=false`);
+  assert.equal((await principleState()).open,false);
+  await evaluate(`document.querySelector('#principle-status > summary').click()`);
+  const daPrinciples=await principleState();
+  assert.ok(daPrinciples.open);
+  assert.equal(daPrinciples.review,principleData.catalog.review);
+  assert.equal(daPrinciples.version,principleData.review.baseline.version);
+  assert.deepEqual(daPrinciples.cards.map(c=>c.key),principleKeys);
+  assert.deepEqual(daPrinciples.cards.map(c=>c.value),principleKeys.map(k=>principleCounts[k]));
+  assert.deepEqual(daPrinciples.cards.map(c=>c.label),['Verificeret afgrænset','Delvist verificeret','Ikke testet','Registrerede afvigelser']);
+  assert.ok(daPrinciples.cards.every(c=>c.visible));
+  assert.ok(daPrinciples.note.includes(principleData.review.baseline.version)&&daPrinciples.note.includes('ikke en fuld efterlevelsesprocent'));
+  assert.ok(daPrinciples.decision.includes(principleData.catalog.review==='pending'?'afventer godkendelse':'Kataloget er godkendt'));
+  assert.deepEqual(daPrinciples.links,['https://github.com/frederiksen-b/grace-logbog/blob/main/docs/principkatalog.md',principleData.review.baseline.runUrl]);
+  await evaluate(`GracePreferences.apply({language:'en',display:'normal'},{save:false})`);
+  const enPrinciples=await principleState();
+  assert.deepEqual(enPrinciples.cards.map(c=>c.label),['Verified within scope','Partly verified','Not tested','Recorded deviations']);
+  assert.deepEqual(enPrinciples.cards.map(c=>c.value),principleKeys.map(k=>principleCounts[k]));
+  assert.ok(enPrinciples.note.includes('not a full compliance percentage'));
+  assert.ok(enPrinciples.decision.includes(principleData.catalog.review==='pending'?'awaits approval':'Catalogue approved'));
+  console.log('PASS principle snapshot and review status visible in Danish and English');
+
   console.log('PASS automatically generated source-count cards and current version visible in both languages');
   await evaluate(`GracePreferences.apply({language:'da',display:'normal'},{save:false});document.querySelector('#stage7-about-nav [data-about-jump=about-menu-settings]').click();document.querySelectorAll('#view-help details').forEach(d=>d.open=false)`);
   await stage4Navigate('log');

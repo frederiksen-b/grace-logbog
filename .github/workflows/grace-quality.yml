@@ -30,7 +30,10 @@ jobs:
           node-version: 24
       - name: Samlet regressionstest
         id: regression_tests
-        run: node grace-regression-tests.cjs
+        shell: bash
+        run: |
+          set -o pipefail
+          node grace-regression-tests.cjs 2>&1 | tee "$RUNNER_TEMP/grace-regression.log"
       - name: Samlet kvalitetsstatus
         if: always()
         env:
@@ -56,3 +59,5 @@ jobs:
             echo
             echo 'Automatiske browsertests erstatter ikke afprøvning på fysiske enheder.'
           } >> "$GITHUB_STEP_SUMMARY"
+          # Report actual test markers and outstanding manual checks, not an approval percentage.
+          node tools/principle-review.cjs --report "$RUNNER_TEMP/grace-regression.log" "$TEST_OUTCOME" >> "$GITHUB_STEP_SUMMARY"
