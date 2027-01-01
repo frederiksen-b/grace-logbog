@@ -83,6 +83,21 @@ const eventually=async (fn,msg,timeout=20000)=>{
   await evaluate(`(()=>{const shell=document.querySelector('#app-shell');if(shell.classList.contains('is-sidebar-collapsed'))document.querySelector('#sidebar-toggle').click();})()`);
   const phoneNav=await evaluate(`(()=>{const nav=document.querySelector('#app-navigation'),bar=document.querySelector('.mobile-navigation-bar'),visible=e=>!e.hidden&&getComputedStyle(e).display!=='none'&&e.getBoundingClientRect().width>0;return {nav:[nav.scrollWidth,nav.clientWidth],bar:[bar.scrollWidth,bar.clientWidth],buttons:[...bar.querySelectorAll('button')].filter(visible).map(e=>{const r=e.getBoundingClientRect();return [r.width,r.height];})};})()`);
   assert.ok(phoneNav.nav[0]<=phoneNav.nav[1]+1&&phoneNav.bar[0]<=phoneNav.bar[1]+1&&phoneNav.buttons.length>=4&&phoneNav.buttons.every(([w,h])=>w>=44&&h>=44),'Phone navigation fits viewport with touch targets');
+  // Test local disclosure anchoring in a real scrollable dialog with room
+  // on both sides, then repeat for an ordinary button-controlled section.
+  const anchorResult=await evaluate(`(async()=>{
+   const dialog=document.createElement('dialog');dialog.className='app-dialog';
+   const body=document.createElement('div');body.className='modal-body';body.style.height='360px';body.style.maxHeight='360px';
+   const spacer=()=>{const el=document.createElement('div');el.style.height='900px';return el};
+   const details=document.createElement('details'),summary=document.createElement('summary');summary.textContent='Test fold';details.append(summary,spacer());
+   const button=document.createElement('button');button.className='trip-fold-heading';button.type='button';button.textContent='Test custom fold';button.setAttribute('aria-expanded','false');
+   const content=spacer();content.hidden=true;button.addEventListener('click',()=>{content.hidden=!content.hidden;button.setAttribute('aria-expanded',String(!content.hidden))});
+   body.append(spacer(),details,button,content,spacer());dialog.append(body);document.body.append(dialog);dialog.showModal();
+   const frame=()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
+   async function toggle(heading){body.scrollTop+=heading.getBoundingClientRect().top-body.getBoundingClientRect().top-80;await frame();const top=heading.getBoundingClientRect().top;heading.click();await frame();return Math.abs(heading.getBoundingClientRect().top-top)<=2;}
+   try{return [await toggle(summary),await toggle(summary),await toggle(button),await toggle(button),!details.open&&content.hidden]}finally{dialog.close();dialog.remove()}
+  })()`);
+  assert.ok(anchorResult.every(Boolean),JSON.stringify(anchorResult));
   // Standalone forecast opens the same controls without opening a trip form.
   await evaluate(`document.querySelector('#weather-preview-open').click()`);
   await eventually(()=>evaluate(`document.querySelector('#weather-preview-dialog').open&&!document.querySelector('#trip-dialog').open&&!!document.querySelector('#weather-preview-content #departure-forecast')&&!!document.querySelector('#weather-preview-content #start-wind-alert')`),'Standalone forecast opens independently');

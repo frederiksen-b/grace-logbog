@@ -133,9 +133,54 @@
   const body=dialog.querySelector('.modal-body');if(body)body.scrollTop=0;
   title.focus({preventScroll:true});
  }
+ // A local disclosure must not behave like navigation. Preserve the position
+ // of the clicked heading in its own scroll container, including modal bodies.
+ // Let native details/summary and keyboard activation work normally.
+ function setupDisclosureAnchoring(){
+  let pending=null;
+  const cancel=()=>{
+   if(!pending)return;
+   const {scroller,oldAnchor,oldPriority}=pending;
+   if(oldAnchor)scroller.style.setProperty('overflow-anchor',oldAnchor,oldPriority);
+   else scroller.style.removeProperty('overflow-anchor');
+   pending=null;
+  };
+  const scrollContainer=element=>{
+   for(let p=element.parentElement;p&&p!==document.body;p=p.parentElement){
+    if(/^(auto|scroll|overlay)$/.test(getComputedStyle(p).overflowY))return p;
+   }
+   return document.scrollingElement||document.documentElement;
+  };
+  document.addEventListener('click',event=>{
+   const target=event.target instanceof Element?event.target:null;
+   const heading=target?.closest('summary,.trip-fold-heading');
+   if(!heading||heading.closest('[hidden]')||!heading.getClientRects().length)return;
+   const disclosure=heading.matches('summary')?heading.parentElement:null;
+   if(disclosure&&disclosure.tagName!=='DETAILS')return;
+   const nested=target.closest('a,button,input,select,textarea,[role=button]');
+   if(nested&&nested!==heading&&heading.contains(nested))return;
+   cancel();
+   const state=()=>disclosure?String(disclosure.open):heading.getAttribute('aria-expanded');
+   const scroller=scrollContainer(heading),anchor={
+    heading,scroller,top:heading.getBoundingClientRect().top,before:state(),
+    oldAnchor:scroller.style.getPropertyValue('overflow-anchor'),oldPriority:scroller.style.getPropertyPriority('overflow-anchor')
+   };
+   pending=anchor;scroller.style.setProperty('overflow-anchor','none');
+   function settle(){
+    if(pending!==anchor)return;
+    if(!heading.isConnected||!heading.getClientRects().length||state()===anchor.before){cancel();return;}
+    const delta=heading.getBoundingClientRect().top-anchor.top;
+    if(Math.abs(delta)>0.5)scroller.scrollTop+=delta;
+   }
+   requestAnimationFrame(()=>{settle();requestAnimationFrame(()=>{settle();if(pending===anchor)cancel();});});
+  },true);
+  // Never compete with a subsequent touch, wheel, or keyboard gesture.
+  for(const name of ['pointerdown','touchstart','wheel','keydown'])document.addEventListener(name,cancel,{capture:true,passive:true});
+ }
  function setup(){
   setupMobileNavigation();
   setupAppShare();
+  setupDisclosureAnchoring();
   const help=document.querySelector('.cockpit-chart-explanation');
   if(!help)return;
   const summary=help.querySelector('summary');setText(summary,'Om grafen','About the chart');

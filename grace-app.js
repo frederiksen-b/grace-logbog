@@ -2629,7 +2629,7 @@ function renderHistoricWindComparison(rows,annualHost=null,trips=entries){
   const tick=el('span',minor?'tick-minor':'',fmt(index*step,0));
   tick.style.left=(index/frequencies.length*100)+'%';scale.append(tick);
  }
- axes.append(vertical,plot,scale,markerBand,el('div','start-wind-x-title',annualHost?'Middelvind (m/s)':'Middelvind (m/s) · aktuelle vindmarkører'));if(annualHost){
+ axes.append(vertical,plot,scale,markerBand,el('div','start-wind-x-title',annualHost?'Middelvind (m/s)':'Aktuelle vindmarkører'));if(annualHost){
   const rail=el('div','wind-proposal-rail'),scroll=el('div','wind-proposal-plot-scroll');
   rail.append(...proposalGroups);axes.classList.add('has-wind-proposal');
   axes.style.setProperty('--wind-proposal-min-width',Math.max(frequencies.length*94,frequencies.length*Math.max(46,2*(maxChars*6+4)+5))+'px');
@@ -6047,15 +6047,15 @@ $('quick-trip-btn').addEventListener('click',()=>openQuickTrip());$('quick-trip-
 $('analysis-btn').addEventListener('click',()=>showAnalysis({id:firstLogTripId}));$('analysis-back').addEventListener('click',()=>navigate('log'));
 $('analysis-trip-options').addEventListener('click',event=>{
  const option=event.target.closest('button[data-id]');if(!option)return;
- analysisId=option.dataset.id;$('analysis-trip').open=false;$('analysis-trip-search').value='';renderWeatherAnalysis();$('analysis-trip-current').focus();
+ analysisId=option.dataset.id;$('analysis-trip').open=false;$('analysis-trip-search').value='';renderWeatherAnalysis();$('analysis-trip-current').focus({preventScroll:true});
 });
 $('analysis-trip-search').addEventListener('input',()=>renderAnalysisTripPicker(entries,selectedAnalysisTrip()));
 $('analysis-trip').addEventListener('toggle',()=>{
- if($('analysis-trip').open){$('analysis-trip-search').focus();}
+ if($('analysis-trip').open){$('analysis-trip-search').focus({preventScroll:true});}
  else if($('analysis-trip-search').value){$('analysis-trip-search').value='';renderAnalysisTripPicker(entries,selectedAnalysisTrip());}
 });
 $('analysis-trip').addEventListener('keydown',event=>{
- if(event.key==='Escape'){$('analysis-trip').open=false;$('analysis-trip-current').focus();}
+ if(event.key==='Escape'){$('analysis-trip').open=false;$('analysis-trip-current').focus({preventScroll:true});}
 });
 document.addEventListener('click',event=>{
  if($('analysis-trip').open&&!$('analysis-trip').contains(event.target))$('analysis-trip').open=false;
@@ -7587,18 +7587,18 @@ function updateCockpitForecastButton(){
 }
 function hideCockpitForecast({returnToButton=false}={}){
  $('cockpit-forecast-panel').hidden=true;updateCockpitForecastButton();
- if(returnToButton){$('cockpit-forecast-btn').scrollIntoView({block:'center',behavior:'auto'});$('cockpit-forecast-btn').focus({preventScroll:true});}
+ if(returnToButton){$('cockpit-forecast-btn').scrollIntoView({block:'nearest',behavior:'instant'});$('cockpit-forecast-btn').focus({preventScroll:true});}
 }
 $('cockpit-forecast-btn').addEventListener('click',()=>{
  const trip=activeQuickTrip();if(!trip)return;
  const panel=$('cockpit-forecast-panel');if(!panel.hidden){hideCockpitForecast();return;}
- panel.hidden=false;renderCockpitForecast(trip);panel.scrollIntoView({block:'start',behavior:'auto'});$('cockpit-forecast-title').focus({preventScroll:true});
+ panel.hidden=false;renderCockpitForecast(trip);$('cockpit-forecast-title').scrollIntoView({block:'nearest',behavior:'instant'});$('cockpit-forecast-title').focus({preventScroll:true});
 });
 $('cockpit-forecast-close').addEventListener('click',()=>hideCockpitForecast({returnToButton:true}));
 $('cockpit-finish').addEventListener('click',()=>openQuickTrip(activeQuickTrip()));
 $('cockpit-cancel-trip').addEventListener('click',()=>{const trip=activeQuickTrip();$('cockpit-more').open=false;if(trip)deleteTrip(trip);});
 document.addEventListener('click',event=>{const menu=$('cockpit-more');if(menu.open&&!menu.contains(event.target))menu.open=false;});
-$('cockpit-more').addEventListener('keydown',event=>{if(event.key==='Escape'&&$('cockpit-more').open){event.preventDefault();$('cockpit-more').open=false;$('cockpit-more').querySelector('summary').focus();}});
+$('cockpit-more').addEventListener('keydown',event=>{if(event.key==='Escape'&&$('cockpit-more').open){event.preventDefault();$('cockpit-more').open=false;$('cockpit-more').querySelector('summary').focus({preventScroll:true});}});
 $('cockpit-edit').addEventListener('click',()=>{const e=activeQuickTrip();if(e){$('cockpit-more').open=false;openForm(e);}});
 for(const v of ['safety','log'])$('cockpit-'+v).addEventListener('click',()=>navigate(v));
 $('cockpit-trim').addEventListener('click',()=>{
