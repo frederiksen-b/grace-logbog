@@ -15,9 +15,9 @@
       "applicability": "relevant",
       "reason": "Berørt af nye vindgrænser, vejrgraf, vejrtabel eller releasekontrol.",
       "baseline": {
-        "status": "not-tested",
         "markers": [],
-        "limitation": "Baseline 3.9.107 bestod samlet CI. De særskilte markører er endnu ikke afstemt i dette review."
+        "status": "not-tested",
+        "limitation": "Ingen særskilt automatisk markør i den verificerede main-kontrol af 3.9.107."
       },
       "manualReview": {
         "state": "preflight-verified",
@@ -30,9 +30,9 @@
       "applicability": "relevant",
       "reason": "Berørt af nye vindgrænser, vejrgraf, vejrtabel eller releasekontrol.",
       "baseline": {
-        "status": "not-tested",
         "markers": [],
-        "limitation": "Baseline 3.9.107 bestod samlet CI. De særskilte markører er endnu ikke afstemt i dette review."
+        "status": "not-tested",
+        "limitation": "Ingen særskilt automatisk markør i den verificerede main-kontrol af 3.9.107."
       },
       "manualReview": {
         "state": "preflight-verified",
@@ -45,9 +45,13 @@
       "applicability": "relevant",
       "reason": "Berørt af nye vindgrænser, vejrgraf, vejrtabel eller releasekontrol.",
       "baseline": {
-        "status": "not-tested",
-        "markers": [],
-        "limitation": "Baseline 3.9.107 bestod samlet CI. De særskilte markører er endnu ikke afstemt i dette review."
+        "markers": [
+          "source counts for",
+          "verified Git history:",
+          "real Chromium: fresh app, desktop/mobile banner"
+        ],
+        "status": "partial",
+        "limitation": "Navngivne PASS-markører i den verificerede main-kontrol af 3.9.107; ikke bevis for kandidatens ændringer eller fysisk enhedstest."
       },
       "manualReview": {
         "state": "preflight-verified",
@@ -60,9 +64,12 @@
       "applicability": "relevant",
       "reason": "Berørt af nye vindgrænser, vejrgraf, vejrtabel eller releasekontrol.",
       "baseline": {
-        "status": "not-tested",
-        "markers": [],
-        "limitation": "Baseline 3.9.107 bestod samlet CI. De særskilte markører er endnu ikke afstemt i dette review."
+        "markers": [
+          "distinct GitHub issue and pull request snapshot counts:",
+          "distinct GitHub issue and pull request counts visible in Danish and English"
+        ],
+        "status": "verified",
+        "limitation": "Navngivne PASS-markører i den verificerede main-kontrol af 3.9.107; ikke bevis for kandidatens ændringer eller fysisk enhedstest."
       },
       "manualReview": {
         "state": "not-required",
@@ -74,13 +81,17 @@
       "applicability": "relevant",
       "reason": "Berørt af nye vindgrænser, vejrgraf, vejrtabel eller releasekontrol.",
       "baseline": {
-        "status": "not-tested",
-        "markers": [],
-        "limitation": "Baseline 3.9.107 bestod samlet CI. De særskilte markører er endnu ikke afstemt i dette review."
+        "markers": [
+          "principle catalogue, owner decisions and release-review validation",
+          "principle snapshot and review status visible in Danish and English"
+        ],
+        "status": "partial",
+        "limitation": "Navngivne PASS-markører i den verificerede main-kontrol af 3.9.107; ikke bevis for kandidatens ændringer eller fysisk enhedstest."
       },
       "manualReview": {
-        "state": "pending",
-        "note": "Kandidaten er under arbejde. Afprøvning eller dokumenteret kontrol udestår."
+        "state": "verified",
+        "note": "Principkatalogets 37 allerede godkendte principper er uændrede; kun release-review opdateres.",
+        "evidenceUrl": "https://github.com/frederiksen-b/grace-logbog/issues/146"
       }
     },
     {
@@ -88,9 +99,12 @@
       "applicability": "relevant",
       "reason": "Berørt af nye vindgrænser, vejrgraf, vejrtabel eller releasekontrol.",
       "baseline": {
-        "status": "not-tested",
-        "markers": [],
-        "limitation": "Baseline 3.9.107 bestod samlet CI. De særskilte markører er endnu ikke afstemt i dette review."
+        "markers": [
+          "main-content activity automatically collapses sidebar",
+          "48 all-clear weather disclosure layouts"
+        ],
+        "status": "partial",
+        "limitation": "Navngivne PASS-markører i den verificerede main-kontrol af 3.9.107; ikke bevis for kandidatens ændringer eller fysisk enhedstest."
       },
       "manualReview": {
         "state": "pending",
@@ -102,9 +116,12 @@
       "applicability": "relevant",
       "reason": "Berørt af nye vindgrænser, vejrgraf, vejrtabel eller releasekontrol.",
       "baseline": {
-        "status": "not-tested",
-        "markers": [],
-        "limitation": "Baseline 3.9.107 bestod samlet CI. De særskilte markører er endnu ikke afstemt i dette review."
+        "markers": [
+          "30 compact marine-check layouts",
+          "contextual source and alarm dialogs"
+        ],
+        "status": "partial",
+        "limitation": "Navngivne PASS-markører i den verificerede main-kontrol af 3.9.107; ikke bevis for kandidatens ændringer eller fysisk enhedstest."
       },
       "manualReview": {
         "state": "pending",
@@ -116,9 +133,9 @@
       "applicability": "relevant",
       "reason": "Berørt af nye vindgrænser, vejrgraf, vejrtabel eller releasekontrol.",
       "baseline": {
-        "status": "not-tested",
         "markers": [],
-        "limitation": "Baseline 3.9.107 bestod samlet CI. De særskilte markører er endnu ikke afstemt i dette review."
+        "status": "not-tested",
+        "limitation": "Ingen særskilt automatisk markør i den verificerede main-kontrol af 3.9.107."
       },
       "manualReview": {
         "state": "pending",
@@ -130,9 +147,12 @@
       "applicability": "relevant",
       "reason": "Berørt af nye vindgrænser, vejrgraf, vejrtabel eller releasekontrol.",
       "baseline": {
-        "status": "not-tested",
-        "markers": [],
-        "limitation": "Baseline 3.9.107 bestod samlet CI. De særskilte markører er endnu ikke afstemt i dette review."
+        "markers": [
+          "analysis links select voyage year, month and signed mean or signed maximum",
+          "Stage 7: five independently selected sections"
+        ],
+        "status": "partial",
+        "limitation": "Navngivne PASS-markører i den verificerede main-kontrol af 3.9.107; ikke bevis for kandidatens ændringer eller fysisk enhedstest."
       },
       "manualReview": {
         "state": "pending",
@@ -144,9 +164,11 @@
       "applicability": "not-relevant",
       "reason": "Ingen direkte ændring i denne etape; fuld regression bevares.",
       "baseline": {
-        "status": "not-tested",
-        "markers": [],
-        "limitation": "Baseline 3.9.107 bestod samlet CI. De særskilte markører er endnu ikke afstemt i dette review."
+        "markers": [
+          "order-independent search, Danish characters, date and text, exact registry suggestions"
+        ],
+        "status": "verified",
+        "limitation": "Navngivne PASS-markører i den verificerede main-kontrol af 3.9.107; ikke bevis for kandidatens ændringer eller fysisk enhedstest."
       },
       "manualReview": {
         "state": "not-relevant",
@@ -158,9 +180,11 @@
       "applicability": "relevant",
       "reason": "Berørt af nye vindgrænser, vejrgraf, vejrtabel eller releasekontrol.",
       "baseline": {
-        "status": "not-tested",
-        "markers": [],
-        "limitation": "Baseline 3.9.107 bestod samlet CI. De særskilte markører er endnu ikke afstemt i dette review."
+        "markers": [
+          "48 shared table/card records, long-place search"
+        ],
+        "status": "partial",
+        "limitation": "Navngivne PASS-markører i den verificerede main-kontrol af 3.9.107; ikke bevis for kandidatens ændringer eller fysisk enhedstest."
       },
       "manualReview": {
         "state": "pending",
@@ -172,9 +196,12 @@
       "applicability": "relevant",
       "reason": "Berørt af nye vindgrænser, vejrgraf, vejrtabel eller releasekontrol.",
       "baseline": {
-        "status": "not-tested",
-        "markers": [],
-        "limitation": "Baseline 3.9.107 bestod samlet CI. De særskilte markører er endnu ikke afstemt i dette review."
+        "markers": [
+          "common settings save, pending edit warning",
+          "Stage B: save bar only for drafts"
+        ],
+        "status": "partial",
+        "limitation": "Navngivne PASS-markører i den verificerede main-kontrol af 3.9.107; ikke bevis for kandidatens ændringer eller fysisk enhedstest."
       },
       "manualReview": {
         "state": "pending",
@@ -186,9 +213,11 @@
       "applicability": "not-relevant",
       "reason": "Ingen direkte ændring i denne etape; fuld regression bevares.",
       "baseline": {
-        "status": "not-tested",
-        "markers": [],
-        "limitation": "Baseline 3.9.107 bestod samlet CI. De særskilte markører er endnu ikke afstemt i dette review."
+        "markers": [
+          "GPS, typed and recent place choices restore focus without focusing date picker or changing departure time"
+        ],
+        "status": "verified",
+        "limitation": "Navngivne PASS-markører i den verificerede main-kontrol af 3.9.107; ikke bevis for kandidatens ændringer eller fysisk enhedstest."
       },
       "manualReview": {
         "state": "not-relevant",
@@ -200,9 +229,12 @@
       "applicability": "relevant",
       "reason": "Berørt af nye vindgrænser, vejrgraf, vejrtabel eller releasekontrol.",
       "baseline": {
-        "status": "not-tested",
-        "markers": [],
-        "limitation": "Baseline 3.9.107 bestod samlet CI. De særskilte markører er endnu ikke afstemt i dette review."
+        "markers": [
+          "shared dialog structure, responsive date/time controls, touch targets",
+          "Stage 7: five independently selected sections"
+        ],
+        "status": "partial",
+        "limitation": "Navngivne PASS-markører i den verificerede main-kontrol af 3.9.107; ikke bevis for kandidatens ændringer eller fysisk enhedstest."
       },
       "manualReview": {
         "state": "pending",
@@ -214,9 +246,12 @@
       "applicability": "relevant",
       "reason": "Berørt af nye vindgrænser, vejrgraf, vejrtabel eller releasekontrol.",
       "baseline": {
-        "status": "not-tested",
-        "markers": [],
-        "limitation": "Baseline 3.9.107 bestod samlet CI. De særskilte markører er endnu ikke afstemt i dette review."
+        "markers": [
+          "shared dialog structure, responsive date/time controls, touch targets",
+          "actual keyboard and touch, modal focus"
+        ],
+        "status": "partial",
+        "limitation": "Navngivne PASS-markører i den verificerede main-kontrol af 3.9.107; ikke bevis for kandidatens ændringer eller fysisk enhedstest."
       },
       "manualReview": {
         "state": "pending",
@@ -228,9 +263,12 @@
       "applicability": "relevant",
       "reason": "Berørt af nye vindgrænser, vejrgraf, vejrtabel eller releasekontrol.",
       "baseline": {
-        "status": "not-tested",
-        "markers": [],
-        "limitation": "Baseline 3.9.107 bestod samlet CI. De særskilte markører er endnu ikke afstemt i dette review."
+        "markers": [
+          "departure warning distinguishes actual below-limit reading and unavailable mean wind",
+          "shared wind series signatures for DMI, forecast, own and endpoints"
+        ],
+        "status": "partial",
+        "limitation": "Navngivne PASS-markører i den verificerede main-kontrol af 3.9.107; ikke bevis for kandidatens ændringer eller fysisk enhedstest."
       },
       "manualReview": {
         "state": "pending",
@@ -242,9 +280,12 @@
       "applicability": "relevant",
       "reason": "Berørt af nye vindgrænser, vejrgraf, vejrtabel eller releasekontrol.",
       "baseline": {
-        "status": "not-tested",
-        "markers": [],
-        "limitation": "Baseline 3.9.107 bestod samlet CI. De særskilte markører er endnu ikke afstemt i dette review."
+        "markers": [
+          "contextual source and alarm dialogs",
+          "actual keyboard and touch, modal focus"
+        ],
+        "status": "partial",
+        "limitation": "Navngivne PASS-markører i den verificerede main-kontrol af 3.9.107; ikke bevis for kandidatens ændringer eller fysisk enhedstest."
       },
       "manualReview": {
         "state": "pending",
@@ -256,9 +297,12 @@
       "applicability": "relevant",
       "reason": "Berørt af nye vindgrænser, vejrgraf, vejrtabel eller releasekontrol.",
       "baseline": {
-        "status": "not-tested",
-        "markers": [],
-        "limitation": "Baseline 3.9.107 bestod samlet CI. De særskilte markører er endnu ikke afstemt i dette review."
+        "markers": [
+          "status message model: persistent named live regions",
+          "VIS-005 status browser: persistent accessible regions"
+        ],
+        "status": "partial",
+        "limitation": "Navngivne PASS-markører i den verificerede main-kontrol af 3.9.107; ikke bevis for kandidatens ændringer eller fysisk enhedstest."
       },
       "manualReview": {
         "state": "pending",
@@ -270,9 +314,9 @@
       "applicability": "relevant",
       "reason": "Berørt af nye vindgrænser, vejrgraf, vejrtabel eller releasekontrol.",
       "baseline": {
-        "status": "not-tested",
         "markers": [],
-        "limitation": "Baseline 3.9.107 bestod samlet CI. De særskilte markører er endnu ikke afstemt i dette review."
+        "status": "not-tested",
+        "limitation": "Ingen særskilt automatisk markør i den verificerede main-kontrol af 3.9.107."
       },
       "manualReview": {
         "state": "pending",
@@ -284,13 +328,18 @@
       "applicability": "relevant",
       "reason": "Berørt af nye vindgrænser, vejrgraf, vejrtabel eller releasekontrol.",
       "baseline": {
-        "status": "not-tested",
-        "markers": [],
-        "limitation": "Baseline 3.9.107 bestod samlet CI. De særskilte markører er endnu ikke afstemt i dette review."
+        "markers": [
+          "app copy audit:",
+          "Danish and English wind graph copy:",
+          "English route wind help and partial sync status with unchanged data and safety caveats"
+        ],
+        "status": "partial",
+        "limitation": "Navngivne PASS-markører i den verificerede main-kontrol af 3.9.107; ikke bevis for kandidatens ændringer eller fysisk enhedstest."
       },
       "manualReview": {
-        "state": "pending",
-        "note": "Kandidaten er under arbejde. Afprøvning eller dokumenteret kontrol udestår."
+        "state": "verified",
+        "note": "Nye danske og engelske tekster gennemlæst i kildekoden: tydelige data/grænse-statusser, særskilte vindstød, kort opdateringsstatus og ingen falsk sikkerhed. 48 sprog- og visningskombinationer bestod i den første komplette regression.",
+        "evidenceUrl": "https://github.com/frederiksen-b/grace-logbog/actions/runs/53205243830"
       }
     },
     {
@@ -298,13 +347,17 @@
       "applicability": "relevant",
       "reason": "Berørt af nye vindgrænser, vejrgraf, vejrtabel eller releasekontrol.",
       "baseline": {
-        "status": "not-tested",
-        "markers": [],
-        "limitation": "Baseline 3.9.107 bestod samlet CI. De særskilte markører er endnu ikke afstemt i dette review."
+        "markers": [
+          "language switching, unchanged import mode",
+          "Stage 7: five independently selected sections"
+        ],
+        "status": "partial",
+        "limitation": "Navngivne PASS-markører i den verificerede main-kontrol af 3.9.107; ikke bevis for kandidatens ændringer eller fysisk enhedstest."
       },
       "manualReview": {
-        "state": "pending",
-        "note": "Kandidaten er under arbejde. Afprøvning eller dokumenteret kontrol udestår."
+        "state": "verified",
+        "note": "Gennemgået labels og data-en, tydelig kilde og status på begge sprog. Browserkontrollen af vindgrænser, fælles indstillinger, reversible oversættelser og bevarede syntetiske sejladser bestod. Fysisk enhed ikke afprøvet.",
+        "evidenceUrl": "https://github.com/frederiksen-b/grace-logbog/actions/runs/53205243830"
       }
     },
     {
@@ -312,9 +365,11 @@
       "applicability": "relevant",
       "reason": "Berørt af nye vindgrænser, vejrgraf, vejrtabel eller releasekontrol.",
       "baseline": {
-        "status": "not-tested",
-        "markers": [],
-        "limitation": "Baseline 3.9.107 bestod samlet CI. De særskilte markører er endnu ikke afstemt i dette review."
+        "markers": [
+          "own observations and sea state separated from view-only retrieved weather and source retrieval controls"
+        ],
+        "status": "verified",
+        "limitation": "Navngivne PASS-markører i den verificerede main-kontrol af 3.9.107; ikke bevis for kandidatens ændringer eller fysisk enhedstest."
       },
       "manualReview": {
         "state": "not-required",
@@ -326,13 +381,17 @@
       "applicability": "relevant",
       "reason": "Berørt af nye vindgrænser, vejrgraf, vejrtabel eller releasekontrol.",
       "baseline": {
-        "status": "not-tested",
-        "markers": [],
-        "limitation": "Baseline 3.9.107 bestod samlet CI. De særskilte markører er endnu ikke afstemt i dette review."
+        "markers": [
+          "offline resource budget:",
+          "app sharing uses only the public link"
+        ],
+        "status": "partial",
+        "limitation": "Navngivne PASS-markører i den verificerede main-kontrol af 3.9.107; ikke bevis for kandidatens ændringer eller fysisk enhedstest."
       },
       "manualReview": {
-        "state": "pending",
-        "note": "Kandidaten er under arbejde. Afprøvning eller dokumenteret kontrol udestår."
+        "state": "verified",
+        "note": "Ændringslisten og staged diff er gennemgået. Kun appfiler, syntetiske testdata, CI og review. Ingen private skærmbilleder, logbogsregistreringer eller private filsager.",
+        "evidenceUrl": "https://github.com/frederiksen-b/grace-logbog/pull/179"
       }
     },
     {
@@ -340,9 +399,13 @@
       "applicability": "not-relevant",
       "reason": "Ingen direkte ændring i denne etape; fuld regression bevares.",
       "baseline": {
-        "status": "not-tested",
-        "markers": [],
-        "limitation": "Baseline 3.9.107 bestod samlet CI. De særskilte markører er endnu ikke afstemt i dette review."
+        "markers": [
+          "primary migration, compare-and-set, failed transaction",
+          "recovery archive keeps committed, previous and stale-safe snapshots",
+          "local draft recovery across an actual offline reload"
+        ],
+        "status": "partial",
+        "limitation": "Navngivne PASS-markører i den verificerede main-kontrol af 3.9.107; ikke bevis for kandidatens ændringer eller fysisk enhedstest."
       },
       "manualReview": {
         "state": "not-relevant",
@@ -354,9 +417,13 @@
       "applicability": "not-relevant",
       "reason": "Ingen direkte ændring i denne etape; fuld regression bevares.",
       "baseline": {
-        "status": "not-tested",
-        "markers": [],
-        "limitation": "Baseline 3.9.107 bestod samlet CI. De særskilte markører er endnu ikke afstemt i dette review."
+        "markers": [
+          "partial-sync checkpoint",
+          "real Chromium: readable conflicts at 320px",
+          "exact place identity deduplication"
+        ],
+        "status": "partial",
+        "limitation": "Navngivne PASS-markører i den verificerede main-kontrol af 3.9.107; ikke bevis for kandidatens ændringer eller fysisk enhedstest."
       },
       "manualReview": {
         "state": "not-relevant",
@@ -368,9 +435,13 @@
       "applicability": "relevant",
       "reason": "Berørt af nye vindgrænser, vejrgraf, vejrtabel eller releasekontrol.",
       "baseline": {
-        "status": "not-tested",
-        "markers": [],
-        "limitation": "Baseline 3.9.107 bestod samlet CI. De særskilte markører er endnu ikke afstemt i dette review."
+        "markers": [
+          "explicit update guard, late edits during worker activation",
+          "real Chromium: fresh app, desktop/mobile banner",
+          "16 offline reloads, 192 offline page states"
+        ],
+        "status": "partial",
+        "limitation": "Navngivne PASS-markører i den verificerede main-kontrol af 3.9.107; ikke bevis for kandidatens ændringer eller fysisk enhedstest."
       },
       "manualReview": {
         "state": "preflight-verified",
@@ -383,9 +454,12 @@
       "applicability": "relevant",
       "reason": "Berørt af nye vindgrænser, vejrgraf, vejrtabel eller releasekontrol.",
       "baseline": {
-        "status": "not-tested",
-        "markers": [],
-        "limitation": "Baseline 3.9.107 bestod samlet CI. De særskilte markører er endnu ikke afstemt i dette review."
+        "markers": [
+          "actual positive refuellings, unknown vs zero, standalone fills",
+          "pure voyage statistics: actual GraceLog observations"
+        ],
+        "status": "verified",
+        "limitation": "Navngivne PASS-markører i den verificerede main-kontrol af 3.9.107; ikke bevis for kandidatens ændringer eller fysisk enhedstest."
       },
       "manualReview": {
         "state": "not-required",
@@ -397,9 +471,13 @@
       "applicability": "relevant",
       "reason": "Berørt af nye vindgrænser, vejrgraf, vejrtabel eller releasekontrol.",
       "baseline": {
-        "status": "not-tested",
-        "markers": [],
-        "limitation": "Baseline 3.9.107 bestod samlet CI. De særskilte markører er endnu ikke afstemt i dette review."
+        "markers": [
+          "48 all-clear weather disclosure layouts",
+          "unified departure/underway alarms",
+          "departure warning distinguishes actual below-limit reading and unavailable mean wind"
+        ],
+        "status": "partial",
+        "limitation": "Navngivne PASS-markører i den verificerede main-kontrol af 3.9.107; ikke bevis for kandidatens ændringer eller fysisk enhedstest."
       },
       "manualReview": {
         "state": "pending",
@@ -411,9 +489,12 @@
       "applicability": "relevant",
       "reason": "Berørt af nye vindgrænser, vejrgraf, vejrtabel eller releasekontrol.",
       "baseline": {
-        "status": "not-tested",
-        "markers": [],
-        "limitation": "Baseline 3.9.107 bestod samlet CI. De særskilte markører er endnu ikke afstemt i dette review."
+        "markers": [
+          "personal wind-limit comparison above, below, equal, limited coverage, missing data",
+          "48 personal wind-limit layouts"
+        ],
+        "status": "verified",
+        "limitation": "Navngivne PASS-markører i den verificerede main-kontrol af 3.9.107; ikke bevis for kandidatens ændringer eller fysisk enhedstest."
       },
       "manualReview": {
         "state": "not-required",
@@ -425,9 +506,13 @@
       "applicability": "relevant",
       "reason": "Berørt af nye vindgrænser, vejrgraf, vejrtabel eller releasekontrol.",
       "baseline": {
-        "status": "not-tested",
-        "markers": [],
-        "limitation": "Baseline 3.9.107 bestod samlet CI. De særskilte markører er endnu ikke afstemt i dette review."
+        "markers": [
+          "fill-only historical endpoint and hourly gap requests preserve saved observations",
+          "real active-voyage refresh recovers and stores every missing ten-minute observation",
+          "wind analysis cards and hourly error detail identify measurement source"
+        ],
+        "status": "partial",
+        "limitation": "Navngivne PASS-markører i den verificerede main-kontrol af 3.9.107; ikke bevis for kandidatens ændringer eller fysisk enhedstest."
       },
       "manualReview": {
         "state": "pending",
@@ -439,9 +524,11 @@
       "applicability": "not-relevant",
       "reason": "Ingen direkte ændring i denne etape; fuld regression bevares.",
       "baseline": {
-        "status": "not-tested",
-        "markers": [],
-        "limitation": "Baseline 3.9.107 bestod samlet CI. De særskilte markører er endnu ikke afstemt i dette review."
+        "markers": [
+          "30 compact marine-check layouts"
+        ],
+        "status": "partial",
+        "limitation": "Navngivne PASS-markører i den verificerede main-kontrol af 3.9.107; ikke bevis for kandidatens ændringer eller fysisk enhedstest."
       },
       "manualReview": {
         "state": "not-relevant",
@@ -453,9 +540,13 @@
       "applicability": "relevant",
       "reason": "Berørt af nye vindgrænser, vejrgraf, vejrtabel eller releasekontrol.",
       "baseline": {
-        "status": "not-tested",
-        "markers": [],
-        "limitation": "Baseline 3.9.107 bestod samlet CI. De særskilte markører er endnu ikke afstemt i dette review."
+        "markers": [
+          "shared wind series signatures for DMI, forecast, own and endpoints",
+          "conditional wind-source, own and comparison legends, vertical gust symbols",
+          "96 wind proposal checks"
+        ],
+        "status": "partial",
+        "limitation": "Navngivne PASS-markører i den verificerede main-kontrol af 3.9.107; ikke bevis for kandidatens ændringer eller fysisk enhedstest."
       },
       "manualReview": {
         "state": "pending",
@@ -467,9 +558,13 @@
       "applicability": "relevant",
       "reason": "Berørt af nye vindgrænser, vejrgraf, vejrtabel eller releasekontrol.",
       "baseline": {
-        "status": "not-tested",
-        "markers": [],
-        "limitation": "Baseline 3.9.107 bestod samlet CI. De særskilte markører er endnu ikke afstemt i dette review."
+        "markers": [
+          "annual monthly chart baselines aligned with unequal text",
+          "Stage C one source bar, equal cards in mean/gust order",
+          "actual keyboard and touch, modal focus"
+        ],
+        "status": "partial",
+        "limitation": "Navngivne PASS-markører i den verificerede main-kontrol af 3.9.107; ikke bevis for kandidatens ændringer eller fysisk enhedstest."
       },
       "manualReview": {
         "state": "pending",
@@ -481,9 +576,13 @@
       "applicability": "not-relevant",
       "reason": "Ingen direkte ændring i denne etape; fuld regression bevares.",
       "baseline": {
-        "status": "not-tested",
-        "markers": [],
-        "limitation": "Baseline 3.9.107 bestod samlet CI. De særskilte markører er endnu ikke afstemt i dette review."
+        "markers": [
+          "only complete hours contribute to forecast statistics",
+          "individual voyage error modes use matching signed or absolute bars",
+          "all three annual error modes also update both voyage rankings"
+        ],
+        "status": "verified",
+        "limitation": "Navngivne PASS-markører i den verificerede main-kontrol af 3.9.107; ikke bevis for kandidatens ændringer eller fysisk enhedstest."
       },
       "manualReview": {
         "state": "not-relevant",
@@ -495,9 +594,12 @@
       "applicability": "not-relevant",
       "reason": "Ingen direkte ændring i denne etape; fuld regression bevares.",
       "baseline": {
-        "status": "not-tested",
-        "markers": [],
-        "limitation": "Baseline 3.9.107 bestod samlet CI. De særskilte markører er endnu ikke afstemt i dette review."
+        "markers": [
+          "locally derived voyage card titles:",
+          "48 shared table/card records"
+        ],
+        "status": "partial",
+        "limitation": "Navngivne PASS-markører i den verificerede main-kontrol af 3.9.107; ikke bevis for kandidatens ændringer eller fysisk enhedstest."
       },
       "manualReview": {
         "state": "not-relevant",
@@ -509,9 +611,13 @@
       "applicability": "not-relevant",
       "reason": "Ingen direkte ændring i denne etape; fuld regression bevares.",
       "baseline": {
-        "status": "not-tested",
-        "markers": [],
-        "limitation": "Baseline 3.9.107 bestod samlet CI. De særskilte markører er endnu ikke afstemt i dette review."
+        "markers": [
+          "registered harbour candidates, radius and GPS accuracy",
+          "GPX segment distance, time coverage and coordinate validation",
+          "default GPS dot, stable map"
+        ],
+        "status": "partial",
+        "limitation": "Navngivne PASS-markører i den verificerede main-kontrol af 3.9.107; ikke bevis for kandidatens ændringer eller fysisk enhedstest."
       },
       "manualReview": {
         "state": "not-relevant",
@@ -523,9 +629,13 @@
       "applicability": "not-relevant",
       "reason": "Ingen direkte ændring i denne etape; fuld regression bevares.",
       "baseline": {
-        "status": "not-tested",
-        "markers": [],
-        "limitation": "Baseline 3.9.107 bestod samlet CI. De særskilte markører er endnu ikke afstemt i dette review."
+        "markers": [
+          "seasonal checklist exact round-trip",
+          "explicit evidence links, same-date and same-meter service reconciliation",
+          "seasonal maintenance import, phase filter"
+        ],
+        "status": "partial",
+        "limitation": "Navngivne PASS-markører i den verificerede main-kontrol af 3.9.107; ikke bevis for kandidatens ændringer eller fysisk enhedstest."
       },
       "manualReview": {
         "state": "not-relevant",

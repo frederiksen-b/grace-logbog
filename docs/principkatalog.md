@@ -56,7 +56,7 @@ Oprindelser: Eksisterende godkendt projektregel · Tidligere brugerkrav · Produ
 
 Version 3.9.107 · [01.01.2027 / GitHub-test](https://github.com/frederiksen-b/grace-logbog/actions/runs/53201080837) · commit `2339362baf0c604d8d8f0d7bcdf5d7fc17283df5`.
 
-Verificeret afgrænset: 0 · Delvist verificeret: 0 · Ikke testet: 37 · Afvigelser: 0. Tallene tæller principper, ikke krav eller procentvis efterlevelse. Kun navngivne tests, der er fundet i testloggen, er anvendt som evidens. Fravær af en registreret afvigelse er ikke bevis for fravær af fejl.
+Verificeret afgrænset: 7 · Delvist verificeret: 26 · Ikke testet: 4 · Afvigelser: 0. Tallene tæller principper, ikke krav eller procentvis efterlevelse. Kun navngivne tests, der er fundet i testloggen, er anvendt som evidens. Fravær af en registreret afvigelse er ikke bevis for fravær af fejl.
 
 Udgivelse 3.9.108: Fælles vejrdiagram i Vejrudsigt og under sejlads, selvstændige valgfrie vindstødsgrænser, ensartet vejrtabel og fjernelse af dobbelte vejroplysninger. Præcis CI-status for kandidat og main.
 
@@ -86,7 +86,7 @@ Sporbarhed gør det muligt at følge fejl uden dubletter.
 - Ingen navngiven automatisk kontrol endnu.
 - Manuel: Gennemgå issue, PR, backlog og brugerens godkendelse.
 
-**Baseline: Ikke testet.** Baseline 3.9.107 bestod samlet CI. De særskilte markører er endnu ikke afstemt i dette review.
+**Baseline: Ikke testet.** Ingen særskilt automatisk markør i den verificerede main-kontrol af 3.9.107.
 
 **Relevans 3.9.108:** Relevant. Berørt af nye vindgrænser, vejrgraf, vejrtabel eller releasekontrol.
 
@@ -117,7 +117,7 @@ En testet produktionsversion skal kunne genfindes.
 - Ingen navngiven automatisk kontrol endnu.
 - Manuel: Kontrollér recovery-SHA, godkendelse, PR-test, main-test og Pages manuelt.
 
-**Baseline: Ikke testet.** Baseline 3.9.107 bestod samlet CI. De særskilte markører er endnu ikke afstemt i dette review.
+**Baseline: Ikke testet.** Ingen særskilt automatisk markør i den verificerede main-kontrol af 3.9.107.
 
 **Relevans 3.9.108:** Relevant. Berørt af nye vindgrænser, vejrgraf, vejrtabel eller releasekontrol.
 
@@ -150,7 +150,7 @@ Fejl må ikke skjules, og versions- og kildetal skal stemme.
 - Automatisk: real Chromium: fresh app, desktop/mobile banner
 - Manuel: Bekræft at hele workflowet faktisk er grønt. Fysisk enhedstest dokumenteres særskilt.
 
-**Baseline: Ikke testet.** Baseline 3.9.107 bestod samlet CI. De særskilte markører er endnu ikke afstemt i dette review.
+**Baseline: Delvist verificeret.** Navngivne PASS-markører i den verificerede main-kontrol af 3.9.107; ikke bevis for kandidatens ændringer eller fysisk enhedstest.
 
 **Relevans 3.9.108:** Relevant. Berørt af nye vindgrænser, vejrgraf, vejrtabel eller releasekontrol.
 
@@ -180,7 +180,7 @@ Issues, PR og commits er ikke det samme.
 - Automatisk: distinct GitHub issue and pull request snapshot counts:
 - Automatisk: distinct GitHub issue and pull request counts visible in Danish and English
 
-**Baseline: Ikke testet.** Baseline 3.9.107 bestod samlet CI. De særskilte markører er endnu ikke afstemt i dette review.
+**Baseline: Verificeret afgrænset.** Navngivne PASS-markører i den verificerede main-kontrol af 3.9.107; ikke bevis for kandidatens ændringer eller fysisk enhedstest.
 
 **Relevans 3.9.108:** Relevant. Berørt af nye vindgrænser, vejrgraf, vejrtabel eller releasekontrol.
 
@@ -209,11 +209,11 @@ Et katalog må ikke foregive at alle brede krav er opfyldt.
 - Automatisk: principle snapshot and review status visible in Danish and English
 - Manuel: Gennemgå samtlige nye og ændrede principper med produktejeren.
 
-**Baseline: Ikke testet.** Baseline 3.9.107 bestod samlet CI. De særskilte markører er endnu ikke afstemt i dette review.
+**Baseline: Delvist verificeret.** Navngivne PASS-markører i den verificerede main-kontrol af 3.9.107; ikke bevis for kandidatens ændringer eller fysisk enhedstest.
 
 **Relevans 3.9.108:** Relevant. Berørt af nye vindgrænser, vejrgraf, vejrtabel eller releasekontrol.
 
-**Manuel kontrol for 3.9.108:** Afventer. Kandidaten er under arbejde. Afprøvning eller dokumenteret kontrol udestår.
+**Manuel kontrol for 3.9.108:** Verificeret. Principkatalogets 37 allerede godkendte principper er uændrede; kun release-review opdateres. [Evidens](https://github.com/frederiksen-b/grace-logbog/issues/146).
 
 **Produktejerens beslutning:** [2027-01-01](https://github.com/frederiksen-b/grace-logbog/issues/146#issuecomment-8286408115) Godkendt uden ændring ved områdevis gennemgang.
 
@@ -243,7 +243,7 @@ Vigtige funktioner skal kunne findes hurtigt, også under sejlads.
 - Automatisk: 48 all-clear weather disclosure layouts
 - Manuel: Visuel gennemgang af ændrede skærme og vigtigste handlinger.
 
-**Baseline: Ikke testet.** Baseline 3.9.107 bestod samlet CI. De særskilte markører er endnu ikke afstemt i dette review.
+**Baseline: Delvist verificeret.** Navngivne PASS-markører i den verificerede main-kontrol af 3.9.107; ikke bevis for kandidatens ændringer eller fysisk enhedstest.
 
 **Relevans 3.9.108:** Relevant. Berørt af nye vindgrænser, vejrgraf, vejrtabel eller releasekontrol.
 
@@ -275,7 +275,7 @@ Ikoner skal beskrive, hvilken type funktion de udfører.
 - Automatisk: contextual source and alarm dialogs
 - Manuel: Kontrollér tastatur, skærmlæser og ens ikonbetydning i ændrede afsnit.
 
-**Baseline: Ikke testet.** Baseline 3.9.107 bestod samlet CI. De særskilte markører er endnu ikke afstemt i dette review.
+**Baseline: Delvist verificeret.** Navngivne PASS-markører i den verificerede main-kontrol af 3.9.107; ikke bevis for kandidatens ændringer eller fysisk enhedstest.
 
 **Relevans 3.9.108:** Relevant. Berørt af nye vindgrænser, vejrgraf, vejrtabel eller releasekontrol.
 
@@ -302,7 +302,7 @@ Udfoldning må ikke få brugeren til at miste kontekst.
 - Ingen navngiven automatisk kontrol endnu.
 - Manuel: Afprøv gentagne udfoldninger i stående/liggende mobil, dialog og med hurtige brugerbevægelser.
 
-**Baseline: Ikke testet.** Baseline 3.9.107 bestod samlet CI. De særskilte markører er endnu ikke afstemt i dette review.
+**Baseline: Ikke testet.** Ingen særskilt automatisk markør i den verificerede main-kontrol af 3.9.107.
 
 **Relevans 3.9.108:** Relevant. Berørt af nye vindgrænser, vejrgraf, vejrtabel eller releasekontrol.
 
@@ -332,7 +332,7 @@ En genvej skal føre direkte til brugerens mål.
 - Automatisk: Stage 7: five independently selected sections
 - Manuel: Kontrollér nye genveje på tastatur og touch.
 
-**Baseline: Ikke testet.** Baseline 3.9.107 bestod samlet CI. De særskilte markører er endnu ikke afstemt i dette review.
+**Baseline: Delvist verificeret.** Navngivne PASS-markører i den verificerede main-kontrol af 3.9.107; ikke bevis for kandidatens ændringer eller fysisk enhedstest.
 
 **Relevans 3.9.108:** Relevant. Berørt af nye vindgrænser, vejrgraf, vejrtabel eller releasekontrol.
 
@@ -359,7 +359,7 @@ Brugeren skal kunne finde en registrering uden at kende ordstillingen.
 **Kontrolmetode**
 - Automatisk: order-independent search, Danish characters, date and text, exact registry suggestions
 
-**Baseline: Ikke testet.** Baseline 3.9.107 bestod samlet CI. De særskilte markører er endnu ikke afstemt i dette review.
+**Baseline: Verificeret afgrænset.** Navngivne PASS-markører i den verificerede main-kontrol af 3.9.107; ikke bevis for kandidatens ændringer eller fysisk enhedstest.
 
 **Relevans 3.9.108:** Ikke direkte relevant. Ingen direkte ændring i denne etape; fuld regression bevares.
 
@@ -388,7 +388,7 @@ Feedback skal hjælpe brugeren videre.
 - Automatisk: 48 shared table/card records, long-place search
 - Manuel: Kontrollér tomme og filtrerede endestater, fokus og skærmlæser.
 
-**Baseline: Ikke testet.** Baseline 3.9.107 bestod samlet CI. De særskilte markører er endnu ikke afstemt i dette review.
+**Baseline: Delvist verificeret.** Navngivne PASS-markører i den verificerede main-kontrol af 3.9.107; ikke bevis for kandidatens ændringer eller fysisk enhedstest.
 
 **Relevans 3.9.108:** Relevant. Berørt af nye vindgrænser, vejrgraf, vejrtabel eller releasekontrol.
 
@@ -418,7 +418,7 @@ Brugeren skal kunne annullere eller gemme bevidst.
 - Automatisk: Stage B: save bar only for drafts
 - Manuel: Gennemgå nye formularer med tomme og ugyldige værdier.
 
-**Baseline: Ikke testet.** Baseline 3.9.107 bestod samlet CI. De særskilte markører er endnu ikke afstemt i dette review.
+**Baseline: Delvist verificeret.** Navngivne PASS-markører i den verificerede main-kontrol af 3.9.107; ikke bevis for kandidatens ændringer eller fysisk enhedstest.
 
 **Relevans 3.9.108:** Relevant. Berørt af nye vindgrænser, vejrgraf, vejrtabel eller releasekontrol.
 
@@ -445,7 +445,7 @@ Valg af sted er ikke et ønske om tidsredigering.
 **Kontrolmetode**
 - Automatisk: GPS, typed and recent place choices restore focus without focusing date picker or changing departure time
 
-**Baseline: Ikke testet.** Baseline 3.9.107 bestod samlet CI. De særskilte markører er endnu ikke afstemt i dette review.
+**Baseline: Verificeret afgrænset.** Navngivne PASS-markører i den verificerede main-kontrol af 3.9.107; ikke bevis for kandidatens ændringer eller fysisk enhedstest.
 
 **Relevans 3.9.108:** Ikke direkte relevant. Ingen direkte ændring i denne etape; fuld regression bevares.
 
@@ -476,7 +476,7 @@ Mindre scroll må ikke koste læsbarhed.
 - Automatisk: Stage 7: five independently selected sections
 - Manuel: Afprøv nye visninger ved tekstforstørrelse og på fysisk telefon.
 
-**Baseline: Ikke testet.** Baseline 3.9.107 bestod samlet CI. De særskilte markører er endnu ikke afstemt i dette review.
+**Baseline: Delvist verificeret.** Navngivne PASS-markører i den verificerede main-kontrol af 3.9.107; ikke bevis for kandidatens ændringer eller fysisk enhedstest.
 
 **Relevans 3.9.108:** Relevant. Berørt af nye vindgrænser, vejrgraf, vejrtabel eller releasekontrol.
 
@@ -507,7 +507,7 @@ Betjening ombord skal fungere også på mindre skærme.
 - Automatisk: actual keyboard and touch, modal focus
 - Manuel: Gennemgå fysiske touchmål, tastaturrækkefølge og zoom.
 
-**Baseline: Ikke testet.** Baseline 3.9.107 bestod samlet CI. De særskilte markører er endnu ikke afstemt i dette review.
+**Baseline: Delvist verificeret.** Navngivne PASS-markører i den verificerede main-kontrol af 3.9.107; ikke bevis for kandidatens ændringer eller fysisk enhedstest.
 
 **Relevans 3.9.108:** Relevant. Berørt af nye vindgrænser, vejrgraf, vejrtabel eller releasekontrol.
 
@@ -538,7 +538,7 @@ Brugere må kunne forstå status uden at se farven.
 - Automatisk: shared wind series signatures for DMI, forecast, own and endpoints
 - Manuel: Afprøv med farvesynssimulering og skærmlæser.
 
-**Baseline: Ikke testet.** Baseline 3.9.107 bestod samlet CI. De særskilte markører er endnu ikke afstemt i dette review.
+**Baseline: Delvist verificeret.** Navngivne PASS-markører i den verificerede main-kontrol af 3.9.107; ikke bevis for kandidatens ændringer eller fysisk enhedstest.
 
 **Relevans 3.9.108:** Relevant. Berørt af nye vindgrænser, vejrgraf, vejrtabel eller releasekontrol.
 
@@ -569,7 +569,7 @@ Først indhold, derefter betjeningskontroller.
 - Automatisk: actual keyboard and touch, modal focus
 - Manuel: Afprøv NVDA/VoiceOver og returfokus på fysisk enhed.
 
-**Baseline: Ikke testet.** Baseline 3.9.107 bestod samlet CI. De særskilte markører er endnu ikke afstemt i dette review.
+**Baseline: Delvist verificeret.** Navngivne PASS-markører i den verificerede main-kontrol af 3.9.107; ikke bevis for kandidatens ændringer eller fysisk enhedstest.
 
 **Relevans 3.9.108:** Relevant. Berørt af nye vindgrænser, vejrgraf, vejrtabel eller releasekontrol.
 
@@ -599,7 +599,7 @@ Vigtige statusændringer bør kunne opfattes med hjælpemidler.
 - Automatisk: VIS-005 status browser: persistent accessible regions
 - Manuel: Manuel audit med skærmlæser og tastatur af kritiske dynamiske statusbeskeder.
 
-**Baseline: Ikke testet.** Baseline 3.9.107 bestod samlet CI. De særskilte markører er endnu ikke afstemt i dette review.
+**Baseline: Delvist verificeret.** Navngivne PASS-markører i den verificerede main-kontrol af 3.9.107; ikke bevis for kandidatens ændringer eller fysisk enhedstest.
 
 **Relevans 3.9.108:** Relevant. Berørt af nye vindgrænser, vejrgraf, vejrtabel eller releasekontrol.
 
@@ -627,7 +627,7 @@ Større tekst og zoom kan afsløre fejl, som viewporttest alene ikke finder.
 - Ingen navngiven automatisk kontrol endnu.
 - Manuel: Test tekstforstørrelse og browserzoom med relevante hjælpeværktøjer.
 
-**Baseline: Ikke testet.** Baseline 3.9.107 bestod samlet CI. De særskilte markører er endnu ikke afstemt i dette review.
+**Baseline: Ikke testet.** Ingen særskilt automatisk markør i den verificerede main-kontrol af 3.9.107.
 
 **Relevans 3.9.108:** Relevant. Berørt af nye vindgrænser, vejrgraf, vejrtabel eller releasekontrol.
 
@@ -658,11 +658,11 @@ Kort tekst gør appen mere anvendelig i stående mobilvisning.
 - Automatisk: English route wind help and partial sync status with unchanged data and safety caveats
 - Manuel: Læs nye dansk/engelske tekster. #142 er fortsat åben for den eksisterende app.
 
-**Baseline: Ikke testet.** Baseline 3.9.107 bestod samlet CI. De særskilte markører er endnu ikke afstemt i dette review.
+**Baseline: Delvist verificeret.** Navngivne PASS-markører i den verificerede main-kontrol af 3.9.107; ikke bevis for kandidatens ændringer eller fysisk enhedstest.
 
 **Relevans 3.9.108:** Relevant. Berørt af nye vindgrænser, vejrgraf, vejrtabel eller releasekontrol.
 
-**Manuel kontrol for 3.9.108:** Afventer. Kandidaten er under arbejde. Afprøvning eller dokumenteret kontrol udestår.
+**Manuel kontrol for 3.9.108:** Verificeret. Nye danske og engelske tekster gennemlæst i kildekoden: tydelige data/grænse-statusser, særskilte vindstød, kort opdateringsstatus og ingen falsk sikkerhed. 48 sprog- og visningskombinationer bestod i den første komplette regression. [Evidens](https://github.com/frederiksen-b/grace-logbog/actions/runs/53205243830).
 
 **Produktejerens beslutning:** [2027-01-01](https://github.com/frederiksen-b/grace-logbog/issues/146#issuecomment-8286461010) Godkendt uden ændring ved områdevis gennemgang.
 
@@ -687,11 +687,11 @@ Visningsvalg må ikke påvirke gemte data.
 - Automatisk: Stage 7: five independently selected sections
 - Manuel: Kontrollér nye labels, læsbarhed og oversættelser.
 
-**Baseline: Ikke testet.** Baseline 3.9.107 bestod samlet CI. De særskilte markører er endnu ikke afstemt i dette review.
+**Baseline: Delvist verificeret.** Navngivne PASS-markører i den verificerede main-kontrol af 3.9.107; ikke bevis for kandidatens ændringer eller fysisk enhedstest.
 
 **Relevans 3.9.108:** Relevant. Berørt af nye vindgrænser, vejrgraf, vejrtabel eller releasekontrol.
 
-**Manuel kontrol for 3.9.108:** Afventer. Kandidaten er under arbejde. Afprøvning eller dokumenteret kontrol udestår.
+**Manuel kontrol for 3.9.108:** Verificeret. Gennemgået labels og data-en, tydelig kilde og status på begge sprog. Browserkontrollen af vindgrænser, fælles indstillinger, reversible oversættelser og bevarede syntetiske sejladser bestod. Fysisk enhed ikke afprøvet. [Evidens](https://github.com/frederiksen-b/grace-logbog/actions/runs/53205243830).
 
 **Produktejerens beslutning:** [2027-01-01](https://github.com/frederiksen-b/grace-logbog/issues/146#issuecomment-8286461010) Godkendt uden ændring ved områdevis gennemgang.
 
@@ -714,7 +714,7 @@ En bruger skal vide, hvilke oplysninger der kan ændres.
 **Kontrolmetode**
 - Automatisk: own observations and sea state separated from view-only retrieved weather and source retrieval controls
 
-**Baseline: Ikke testet.** Baseline 3.9.107 bestod samlet CI. De særskilte markører er endnu ikke afstemt i dette review.
+**Baseline: Verificeret afgrænset.** Navngivne PASS-markører i den verificerede main-kontrol af 3.9.107; ikke bevis for kandidatens ændringer eller fysisk enhedstest.
 
 **Relevans 3.9.108:** Relevant. Berørt af nye vindgrænser, vejrgraf, vejrtabel eller releasekontrol.
 
@@ -744,11 +744,11 @@ Privat logbog, billeder og adgangsoplysninger skal ikke offentliggøres.
 - Automatisk: app sharing uses only the public link
 - Manuel: Kontrollér staged/published diff for private oplysninger. Testfiler og kildehenvisninger må ikke indeholde private samtaler.
 
-**Baseline: Ikke testet.** Baseline 3.9.107 bestod samlet CI. De særskilte markører er endnu ikke afstemt i dette review.
+**Baseline: Delvist verificeret.** Navngivne PASS-markører i den verificerede main-kontrol af 3.9.107; ikke bevis for kandidatens ændringer eller fysisk enhedstest.
 
 **Relevans 3.9.108:** Relevant. Berørt af nye vindgrænser, vejrgraf, vejrtabel eller releasekontrol.
 
-**Manuel kontrol for 3.9.108:** Afventer. Kandidaten er under arbejde. Afprøvning eller dokumenteret kontrol udestår.
+**Manuel kontrol for 3.9.108:** Verificeret. Ændringslisten og staged diff er gennemgået. Kun appfiler, syntetiske testdata, CI og review. Ingen private skærmbilleder, logbogsregistreringer eller private filsager. [Evidens](https://github.com/frederiksen-b/grace-logbog/pull/179).
 
 **Produktejerens beslutning:** [2027-01-01](https://github.com/frederiksen-b/grace-logbog/issues/146#issuecomment-8286477989) Godkendt uden ændring ved områdevis gennemgang.
 
@@ -774,7 +774,7 @@ Brugeren må ikke miste gyldige data ved fejl.
 - Automatisk: local draft recovery across an actual offline reload
 - Manuel: Afprøv privat installation kun efter aftale, aldrig med testimport i produktionslogbogen.
 
-**Baseline: Ikke testet.** Baseline 3.9.107 bestod samlet CI. De særskilte markører er endnu ikke afstemt i dette review.
+**Baseline: Delvist verificeret.** Navngivne PASS-markører i den verificerede main-kontrol af 3.9.107; ikke bevis for kandidatens ændringer eller fysisk enhedstest.
 
 **Relevans 3.9.108:** Ikke direkte relevant. Ingen direkte ændring i denne etape; fuld regression bevares.
 
@@ -804,7 +804,7 @@ Konflikter må ikke overskrive uafhængige registreringer.
 - Automatisk: exact place identity deduplication
 - Manuel: Bekræft kun eksterne adgangsindstillinger med særskilt adgang og godkendelse.
 
-**Baseline: Ikke testet.** Baseline 3.9.107 bestod samlet CI. De særskilte markører er endnu ikke afstemt i dette review.
+**Baseline: Delvist verificeret.** Navngivne PASS-markører i den verificerede main-kontrol af 3.9.107; ikke bevis for kandidatens ændringer eller fysisk enhedstest.
 
 **Relevans 3.9.108:** Ikke direkte relevant. Ingen direkte ændring i denne etape; fuld regression bevares.
 
@@ -835,7 +835,7 @@ Appen bruges også med svag eller manglende forbindelse.
 - Automatisk: 16 offline reloads, 192 offline page states
 - Manuel: Kontrollér udgivet index, service worker og release-manifest. Test eventuelt fysisk iOS PWA.
 
-**Baseline: Ikke testet.** Baseline 3.9.107 bestod samlet CI. De særskilte markører er endnu ikke afstemt i dette review.
+**Baseline: Delvist verificeret.** Navngivne PASS-markører i den verificerede main-kontrol af 3.9.107; ikke bevis for kandidatens ændringer eller fysisk enhedstest.
 
 **Relevans 3.9.108:** Relevant. Berørt af nye vindgrænser, vejrgraf, vejrtabel eller releasekontrol.
 
@@ -865,7 +865,7 @@ Nul registrerede liter er ikke en faktisk optankning.
 - Automatisk: actual positive refuellings, unknown vs zero, standalone fills
 - Automatisk: pure voyage statistics: actual GraceLog observations
 
-**Baseline: Ikke testet.** Baseline 3.9.107 bestod samlet CI. De særskilte markører er endnu ikke afstemt i dette review.
+**Baseline: Verificeret afgrænset.** Navngivne PASS-markører i den verificerede main-kontrol af 3.9.107; ikke bevis for kandidatens ændringer eller fysisk enhedstest.
 
 **Relevans 3.9.108:** Relevant. Berørt af nye vindgrænser, vejrgraf, vejrtabel eller releasekontrol.
 
@@ -897,7 +897,7 @@ En manglende måling betyder ikke sikkert vejr.
 - Automatisk: departure warning distinguishes actual below-limit reading and unavailable mean wind
 - Manuel: Kontrollér relevans og fysisk beredskabsbetjening. Ændr aldrig alarmudløsning for at få test til at bestå.
 
-**Baseline: Ikke testet.** Baseline 3.9.107 bestod samlet CI. De særskilte markører er endnu ikke afstemt i dette review.
+**Baseline: Delvist verificeret.** Navngivne PASS-markører i den verificerede main-kontrol af 3.9.107; ikke bevis for kandidatens ændringer eller fysisk enhedstest.
 
 **Relevans 3.9.108:** Relevant. Berørt af nye vindgrænser, vejrgraf, vejrtabel eller releasekontrol.
 
@@ -925,7 +925,7 @@ Prognosetal må ikke forveksles med grænseoverskridelser.
 - Automatisk: personal wind-limit comparison above, below, equal, limited coverage, missing data
 - Automatisk: 48 personal wind-limit layouts
 
-**Baseline: Ikke testet.** Baseline 3.9.107 bestod samlet CI. De særskilte markører er endnu ikke afstemt i dette review.
+**Baseline: Verificeret afgrænset.** Navngivne PASS-markører i den verificerede main-kontrol af 3.9.107; ikke bevis for kandidatens ændringer eller fysisk enhedstest.
 
 **Relevans 3.9.108:** Relevant. Berørt af nye vindgrænser, vejrgraf, vejrtabel eller releasekontrol.
 
@@ -957,7 +957,7 @@ Måling, vejrudsigt og egne observationer er forskellige datakilder.
 - Automatisk: wind analysis cards and hourly error detail identify measurement source
 - Manuel: Kontrollér eksterne tjenesters aktuelle tilgængelighed særskilt, ikke med privat data.
 
-**Baseline: Ikke testet.** Baseline 3.9.107 bestod samlet CI. De særskilte markører er endnu ikke afstemt i dette review.
+**Baseline: Delvist verificeret.** Navngivne PASS-markører i den verificerede main-kontrol af 3.9.107; ikke bevis for kandidatens ændringer eller fysisk enhedstest.
 
 **Relevans 3.9.108:** Relevant. Berørt af nye vindgrænser, vejrgraf, vejrtabel eller releasekontrol.
 
@@ -985,7 +985,7 @@ Manglende datadækning må ikke tolkes som fravær af fare.
 - Automatisk: 30 compact marine-check layouts
 - Manuel: Verificér officiel driftskilde, status og dækning før eventuel automatisering.
 
-**Baseline: Ikke testet.** Baseline 3.9.107 bestod samlet CI. De særskilte markører er endnu ikke afstemt i dette review.
+**Baseline: Delvist verificeret.** Navngivne PASS-markører i den verificerede main-kontrol af 3.9.107; ikke bevis for kandidatens ændringer eller fysisk enhedstest.
 
 **Relevans 3.9.108:** Ikke direkte relevant. Ingen direkte ændring i denne etape; fuld regression bevares.
 
@@ -1017,7 +1017,7 @@ Samme data må ikke have modstridende symboler.
 - Automatisk: 96 wind proposal checks
 - Manuel: Kontrollér de ændrede grafer visuelt på mobil og desktop.
 
-**Baseline: Ikke testet.** Baseline 3.9.107 bestod samlet CI. De særskilte markører er endnu ikke afstemt i dette review.
+**Baseline: Delvist verificeret.** Navngivne PASS-markører i den verificerede main-kontrol af 3.9.107; ikke bevis for kandidatens ændringer eller fysisk enhedstest.
 
 **Relevans 3.9.108:** Relevant. Berørt af nye vindgrænser, vejrgraf, vejrtabel eller releasekontrol.
 
@@ -1049,7 +1049,7 @@ Vigtig grafik skal ses uden unødigt scroll.
 - Automatisk: actual keyboard and touch, modal focus
 - Manuel: Se ændrede grafer i stående/liggende telefon, iPad og desktop ved et tæt datasæt.
 
-**Baseline: Ikke testet.** Baseline 3.9.107 bestod samlet CI. De særskilte markører er endnu ikke afstemt i dette review.
+**Baseline: Delvist verificeret.** Navngivne PASS-markører i den verificerede main-kontrol af 3.9.107; ikke bevis for kandidatens ændringer eller fysisk enhedstest.
 
 **Relevans 3.9.108:** Relevant. Berørt af nye vindgrænser, vejrgraf, vejrtabel eller releasekontrol.
 
@@ -1079,7 +1079,7 @@ Absolut og fortegnet fejl og forskellige middelvindstyper må ikke blandes.
 - Automatisk: individual voyage error modes use matching signed or absolute bars
 - Automatisk: all three annual error modes also update both voyage rankings
 
-**Baseline: Ikke testet.** Baseline 3.9.107 bestod samlet CI. De særskilte markører er endnu ikke afstemt i dette review.
+**Baseline: Verificeret afgrænset.** Navngivne PASS-markører i den verificerede main-kontrol af 3.9.107; ikke bevis for kandidatens ændringer eller fysisk enhedstest.
 
 **Relevans 3.9.108:** Ikke direkte relevant. Ingen direkte ændring i denne etape; fuld regression bevares.
 
@@ -1112,7 +1112,7 @@ Skimning af kort skal give overblik uden opdigtede forhold.
 - Automatisk: 48 shared table/card records
 - Manuel: Visuel gennemgang af kort, lange stednavne og menu.
 
-**Baseline: Ikke testet.** Baseline 3.9.107 bestod samlet CI. De særskilte markører er endnu ikke afstemt i dette review.
+**Baseline: Delvist verificeret.** Navngivne PASS-markører i den verificerede main-kontrol af 3.9.107; ikke bevis for kandidatens ændringer eller fysisk enhedstest.
 
 **Relevans 3.9.108:** Ikke direkte relevant. Ingen direkte ændring i denne etape; fuld regression bevares.
 
@@ -1144,7 +1144,7 @@ Vis ikke en opdigtet rute eller en ukendt position.
 - Automatisk: default GPS dot, stable map
 - Manuel: Gennemgå kortgrundlag. #130 om kystlinje forbliver åben.
 
-**Baseline: Ikke testet.** Baseline 3.9.107 bestod samlet CI. De særskilte markører er endnu ikke afstemt i dette review.
+**Baseline: Delvist verificeret.** Navngivne PASS-markører i den verificerede main-kontrol af 3.9.107; ikke bevis for kandidatens ændringer eller fysisk enhedstest.
 
 **Relevans 3.9.108:** Ikke direkte relevant. Ingen direkte ændring i denne etape; fuld regression bevares.
 
@@ -1175,7 +1175,7 @@ Forbundne planer bør være sporbare og uden dubletter.
 - Automatisk: seasonal maintenance import, phase filter
 - Manuel: Gennemgå konkrete katalogrelationer i privat installation kun efter aftale.
 
-**Baseline: Ikke testet.** Baseline 3.9.107 bestod samlet CI. De særskilte markører er endnu ikke afstemt i dette review.
+**Baseline: Delvist verificeret.** Navngivne PASS-markører i den verificerede main-kontrol af 3.9.107; ikke bevis for kandidatens ændringer eller fysisk enhedstest.
 
 **Relevans 3.9.108:** Ikke direkte relevant. Ingen direkte ændring i denne etape; fuld regression bevares.
 
