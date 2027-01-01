@@ -103,6 +103,10 @@ if(process.argv.includes('--clock')){
  assert.equal(ux.forecastFreshness({...forecast,capturedAt:now-660000},null,now,()=>0).current,false);
  assert.equal(ux.forecastFreshness({...forecast,rows:[{at:now-1}]},null,now,()=>0).expired,true);
  assert.equal(ux.forecastFreshness(null,null,now,()=>0).age,null);
+ assert.equal(ux.historyAutoPolicy(true,false,false),true);
+ assert.equal(ux.historyAutoPolicy(false,false,false),false);
+ assert.equal(ux.historyAutoPolicy(true,true,false),false);
+ assert.equal(ux.historyAutoPolicy(false,true,true),true);
  const compare=(value,limit,status)=>ux.windLimitComparison({value,limit,status});
  assert.deepEqual(compare(6.7,7,'clear'),{direction:'below',difference:0.3});
  assert.deepEqual(compare(7.8,7,'exceeded'),{direction:'above',difference:0.8});
@@ -112,6 +116,11 @@ if(process.argv.includes('--clock')){
  assert.deepEqual(compare(null,7,'unknown'),{direction:'missing',difference:null});
  assert.deepEqual(compare(6.1,8.6,'clear'),{direction:'below',difference:2.5});
  assert.deepEqual(compare(0,0,'clear'),{direction:'same',difference:0});
+ assert.equal(ux.windLimitTone({value:6.2,limit:7,status:'clear'}),'near');
+ assert.equal(ux.windLimitTone({value:4.6,limit:8.6,status:'clear'}),'clear');
+ assert.equal(ux.windLimitTone({value:7.01,limit:7,status:'exceeded'}),'exceeded');
+ assert.equal(ux.windLimitTone({value:7,limit:7,status:'clear'}),'near');
+ assert.equal(ux.windLimitTone({value:6.2,limit:7,status:'unknown'}),'unknown');
  assert.deepEqual(ux.windLimitComparison(null),{direction:'missing',difference:null});
  assert.equal(ux.historicWindYear(2027,{2027:0,2026:13,2025:22}),2026);
  assert.equal(ux.historicWindYear(2027,{2027:2,2026:13}),2026);

@@ -83,8 +83,32 @@ const eventually=async (fn,msg,timeout=20000)=>{
   await evaluate(`(()=>{const shell=document.querySelector('#app-shell');if(shell.classList.contains('is-sidebar-collapsed'))document.querySelector('#sidebar-toggle').click();})()`);
   const phoneNav=await evaluate(`(()=>{const nav=document.querySelector('#app-navigation'),bar=document.querySelector('.mobile-navigation-bar'),visible=e=>!e.hidden&&getComputedStyle(e).display!=='none'&&e.getBoundingClientRect().width>0;return {nav:[nav.scrollWidth,nav.clientWidth],bar:[bar.scrollWidth,bar.clientWidth],buttons:[...bar.querySelectorAll('button')].filter(visible).map(e=>{const r=e.getBoundingClientRect();return [r.width,r.height];})};})()`);
   assert.ok(phoneNav.nav[0]<=phoneNav.nav[1]+1&&phoneNav.bar[0]<=phoneNav.bar[1]+1&&phoneNav.buttons.length>=4&&phoneNav.buttons.every(([w,h])=>w>=44&&h>=44),'Phone navigation fits viewport with touch targets');
+  // Test local disclosure anchoring in a real scrollable dialog with room
+  // on both sides, then repeat for an ordinary button-controlled section.
+  const anchorResult=await evaluate(`(async()=>{
+   const dialog=document.createElement('dialog');dialog.className='app-dialog';
+   const body=document.createElement('div');body.className='modal-body';body.style.height='360px';body.style.maxHeight='360px';
+   const spacer=()=>{const el=document.createElement('div');el.style.height='900px';return el};
+   const details=document.createElement('details'),summary=document.createElement('summary');summary.textContent='Test fold';details.append(summary,spacer());
+   const button=document.createElement('button');button.className='trip-fold-heading';button.type='button';button.textContent='Test custom fold';button.setAttribute('aria-expanded','false');
+   const content=spacer();content.hidden=true;button.addEventListener('click',()=>{content.hidden=!content.hidden;button.setAttribute('aria-expanded',String(!content.hidden))});
+   body.append(spacer(),details,button,content,spacer());dialog.append(body);document.body.append(dialog);dialog.showModal();
+   const frame=()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
+   async function toggle(heading){body.scrollTop+=heading.getBoundingClientRect().top-body.getBoundingClientRect().top-80;await frame();const top=heading.getBoundingClientRect().top;heading.click();await frame();return Math.abs(heading.getBoundingClientRect().top-top)<=2;}
+   try{return [await toggle(summary),await toggle(summary),await toggle(button),await toggle(button),!details.open&&content.hidden]}finally{dialog.close();dialog.remove()}
+  })()`);
+  assert.ok(anchorResult.every(Boolean),JSON.stringify(anchorResult));
+  // Standalone forecast opens the same controls without opening a trip form.
+  await evaluate(`document.querySelector('#weather-preview-open').click()`);
+  await eventually(()=>evaluate(`document.querySelector('#weather-preview-dialog').open&&!document.querySelector('#trip-dialog').open&&!!document.querySelector('#weather-preview-content #departure-forecast')&&!!document.querySelector('#weather-preview-content #start-wind-alert')`),'Standalone forecast opens independently');
+  const weatherPreview=await evaluate(`(()=>{const q=id=>document.getElementById(id),select=q('weather-preview-port'),dialog=q('weather-preview-dialog'),before=select.value;select.selectedIndex=(select.selectedIndex+1)%select.options.length;select.dispatchEvent(new Event('change'));return {options:select.options.length>1,changed:before!==select.value,location:q('forecast-port').textContent.length>0,fit:dialog.getBoundingClientRect().right<=document.documentElement.clientWidth+1}})()`);
+  assert.ok(Object.values(weatherPreview).every(Boolean),JSON.stringify(weatherPreview));
+  await evaluate(`document.querySelector('#weather-preview-dialog .modal-foot button').click()`);
+  await eventually(()=>evaluate(`!document.querySelector('#weather-preview-dialog').open&&!!document.querySelector('#trip-dialog #departure-forecast')&&!document.querySelector('#trip-dialog').open`),'Forecast returns controls to trip form without starting a trip');
   // The secondary share action always sends only the canonical public URL.
   // Native share and clipboard are mocked: no system share sheet or external recipient is used.
+  await evaluate(`document.querySelector('nav [data-view=help]').click()`);
+  await eventually(()=>evaluate(`!document.querySelector('#view-help').hidden&&!!document.querySelector('#view-help #app-share')&&!document.querySelector('#app-navigation #app-share')`),'Share action is under About the app');
   const shareResult=await evaluate(`(async()=>{
    const q=id=>document.getElementById(id),button=q('app-share'),dialog=q('app-share-dialog'),link=q('app-share-link'),status=q('app-share-status'),copy=q('app-share-copy');
    const keys=['share','canShare','clipboard'],saved=Object.fromEntries(keys.map(k=>[k,Object.getOwnPropertyDescriptor(navigator,k)]));
@@ -108,7 +132,7 @@ const eventually=async (fn,msg,timeout=20000)=>{
     set('clipboard',{writeText:()=>Promise.reject(new DOMException('Not allowed','NotAllowedError'))});
     copy.click();await settle();data.manual=!status.hidden&&document.activeElement===link&&link.selectionStart===0&&link.selectionEnd===link.value.length;
     dialog.querySelector('form button').click();await settle();data.closed=!dialog.open;
-    data.navUnchanged=!q('view-log').hidden;
+    data.navUnchanged=!q('view-help').hidden;
     return data;
    }finally{
     if(dialog.open)dialog.close();
@@ -121,6 +145,7 @@ const eventually=async (fn,msg,timeout=20000)=>{
   for(const key of ['nativeClosed','cancelClosed','failureFallback','unsupportedFallback','fallback','readonly','dialogFit','copyFeedback','manual','closed','navUnchanged'])assert.ok(shareResult[key],'Share app '+key);
   assert.ok(shareResult.width>=44&&shareResult.height>=44,'Share app has a phone touch target');
   console.log('PASS app sharing uses only the public link, cancellation and clipboard fallback');
+  await evaluate(`document.querySelector('nav [data-view=log]').click()`);
   // Exercise the real navigation events at the mobile width.
   for(const name of ['analysis','stats','ports','trim','boat','safety','data','log']){
    await evaluate('document.querySelector("nav [data-view='+name+']").click()');
@@ -288,14 +313,31 @@ const eventually=async (fn,msg,timeout=20000)=>{
   })()`);
   assert.equal(cards.count,48);assert.equal(cards.card,'grid');assert.ok(cards.fit&&cards.hit&&cards.detail&&cards.scroll,JSON.stringify(cards));assert.ok(cards.labels.includes('Tid undervejs'));assert.match(cards.time,/2 t/);
   await eventually(()=>evaluate(`!document.querySelector('#detail-dialog').open&&!document.querySelector('#view-log').hidden`),'Logbook detail must close before filtering');
+  await evaluate(`document.querySelector('#trip-rows .log-map-image').scrollIntoView({block:'center'})`);
+  await eventually(()=>evaluate(`document.querySelector('#trip-rows .log-map-image')?.naturalWidth>0`),'Offline place map draws when visible');
+  const logPreview=await evaluate(`(()=>{
+    const map=document.querySelector('#trip-rows .log-map-image'),r=map.closest('tr'),menu=r.querySelector('.secondary-actions'),summary=menu.querySelector('summary'),analysis=menu.querySelector('[data-action=analysis]'),edit=menu.querySelector('[data-action=edit]');
+    const shown=n=>n.getClientRects().length>0,closed=!menu.open&&!shown(analysis)&&!shown(edit);
+    summary.click();const opened=menu.open&&shown(analysis)&&shown(edit),hit=summary.getBoundingClientRect();
+    summary.focus();summary.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true}));
+    return {map:map.alt.includes('Ikke et GPS-spor'),places:Number(map.dataset.placeCount)>0,card:shown(r.querySelector('.log-compact-route'))&&shown(r.querySelector('.log-cell-average'))&&!shown(r.querySelector('.log-cell-engine'))&&!shown(r.querySelector('.log-cell-weather')),speed:r.querySelector('.log-cell-average').textContent.includes('6 kn'),closed,opened,escape:!menu.open&&document.activeElement===summary,hit:hit.height>=43&&hit.width>=43};
+  })()`);
+  assert.ok(Object.values(logPreview).every(Boolean),JSON.stringify(logPreview));
+  await evaluate(`(()=>{const menu=document.querySelector('#trip-rows>tr .secondary-actions');menu.querySelector('summary').click();menu.querySelector('[data-action=analysis]').click();})()`);
+  await eventually(()=>evaluate(`!document.querySelector('#view-analysis').hidden`),'Secondary action opens weather analysis');
+  await evaluate(`document.querySelector('nav [data-view=log]').click()`);
+  await eventually(()=>evaluate(`!document.querySelector('#view-log').hidden`),'Return to logbook after weather analysis');
+
+
   await evaluate("document.querySelector('#add-btn').click()");
-  assert.ok(await evaluate(`(()=>{const d=document.querySelector('#trip-dialog');return d.open&&document.activeElement.id==='form-title'&&d.querySelector('.modal-body').scrollTop===0&&d.scrollTop===0&&document.querySelector('#trip-fetched-weather-section').getBoundingClientRect().width>0})()`),'Retrospective voyage initially opens at the top without focusing an editable field');
+  assert.ok(await evaluate(`(()=>{const d=document.querySelector('#trip-dialog');return d.open&&document.activeElement.id==='form-title'&&d.querySelector('.modal-body').scrollTop===0&&d.scrollTop===0&&document.querySelector('#trip-fetched-weather-section').getBoundingClientRect().width>0&&document.querySelector('#history-auto').checked})()`),'Retrospective voyage initially opens at the top without focusing an editable field');
   await evaluate("document.querySelector('#cancel-form').click()");
   await eventually(()=>evaluate("!document.querySelector('#trip-dialog').open"),'Retrospective voyage dialog closes');
 
   // External data must never be shown as editable voyage fields.
   await evaluate(`document.querySelector('#trip-rows>tr [data-action=view]').click();document.querySelector('#edit-detail').click()`);
   await eventually(()=>evaluate(`document.querySelector('#trip-dialog').open&&document.querySelector('#trip-form').dataset.foldSections==='true'`),'Existing voyage editor did not open');
+  assert.ok(await evaluate(`!document.querySelector('#history-auto').checked`),'Opening an existing voyage does not automatically request historic wind');
   const weatherEditor=await evaluate(`(()=>{const q=s=>document.querySelector(s),own=q('#trip-weather-section'),fetched=q('#trip-fetched-weather-section'),head=s=>s.querySelector('.trip-fold-heading'),shown=e=>e.getBoundingClientRect().width>0;
     const initiallyClosed=[own,fetched].every(s=>head(s).getAttribute('aria-expanded')==='false');
     head(own).click();const editOnly=own.contains(q('#edit-trip-measurements'))&&own.contains(q('.sea-choices'))&&shown(q('#edit-trip-measurements'))&&!own.contains(q('#dmi-result'))&&!own.contains(q('#wave-summary'))&&!shown(q('.dmi-grid'));
@@ -304,6 +346,17 @@ const eventually=async (fn,msg,timeout=20000)=>{
     return {initiallyClosed,editOnly,readOnly,sourceOnly,separate:own.parentNode===fetched.parentNode&&Boolean(q('#trip-notes-section').compareDocumentPosition(fetched)&Node.DOCUMENT_POSITION_FOLLOWING)};
   })()`);
   assert.ok(Object.values(weatherEditor).every(Boolean),JSON.stringify(weatherEditor));
+  // A text status must never occupy the rotated disclosure pseudo-element.
+  await evaluate(`(()=>{const section=document.querySelector('#trip-fuel-section');if(section){const h=section.querySelector('.trip-fold-heading');if(h?.getAttribute('aria-expanded')==='false')h.click();}})()`);
+  const fuelConfirmation=await evaluate(`(()=>{
+    const d=document.querySelector('#fuel-start-point'),box=document.querySelector('#fuel-start-full'),summary=d.querySelector('summary'),status=summary.querySelector('.fuel-confirmation-status'),previous=box.checked;
+    box.checked=true;d.open=true;
+    const style=getComputedStyle(summary,'::after'),r=summary.getBoundingClientRect(),b=status.getBoundingClientRect();
+    const result={status:status.getClientRects().length>0,plain:getComputedStyle(status).transform==='none',arrow:style.content==='""'||style.content==="''",fits:b.left>=r.left-1&&b.right<=r.right+1&&summary.scrollWidth<=summary.clientWidth+1};
+    box.checked=false;result.hidden=getComputedStyle(status).display==='none';box.checked=previous;d.open=false;return result;
+  })()`);
+  assert.ok(Object.values(fuelConfirmation).every(Boolean),JSON.stringify(fuelConfirmation));
+
   for(const width of [320,390,768,1440]){
    await call('Emulation.setDeviceMetricsOverride',{width,height:844,deviceScaleFactor:1,mobile:width<800});
    assert.ok(await evaluate(`(()=>['#trip-weather-section','#trip-fetched-weather-section'].every(id=>{const b=document.querySelector(id+' .trip-fold-heading'),r=b.getBoundingClientRect();return r.height>=44&&b.scrollWidth<=b.clientWidth+1&&r.right<=document.documentElement.clientWidth+1;}))()`),'Weather editor headings fit at '+width+'px');
@@ -1056,12 +1109,12 @@ const eventually=async (fn,msg,timeout=20000)=>{
   assert.ok(inlineValidation,'Inline error is connected to its field and removed on correction without removing other descriptions');
 
   assert.ok(await evaluate(`!document.querySelector('#start-wind-history .start-wind-counts') && !document.querySelector('#start-wind-history .start-wind-distribution .stage3-period-picker') && document.querySelector('#start-wind-history .info-box').textContent.includes('10-min middelvind (maks.)') && document.querySelector('#start-wind-history .info-box').textContent.includes('næste 8 timer')`));
-  const verdictSnapshot=()=>evaluate(`(()=>{const box=document.querySelector('#start-wind-verdict');return [...box.querySelectorAll('.start-verdict-value')].map(n=>({source:n.dataset.windSource,direction:n.dataset.direction,text:n.textContent,values:[...n.querySelector('.start-verdict-numbers').children].map(t=>t.textContent)}));})()`);
-  const initialVerdict=await verdictSnapshot();assert.deepEqual(initialVerdict.map(n=>n.source),['forecast','measured']);assert.equal(initialVerdict[0].direction,'below');assert.deepEqual(initialVerdict[0].values,['6,0 m/s','Grænse: 7,0 m/s']);
+  const verdictSnapshot=()=>evaluate(`(()=>{const box=document.querySelector('#start-wind-verdict');return [...box.querySelectorAll('.start-verdict-value')].map(n=>({source:n.dataset.windSource,direction:n.dataset.direction,tone:n.dataset.limitTone,text:n.textContent,values:[...n.querySelector('.start-verdict-numbers').children].map(t=>t.textContent)}));})()`);
+  const initialVerdict=await verdictSnapshot();assert.deepEqual(initialVerdict.map(n=>n.source),['forecast','measured']);assert.equal(initialVerdict[0].direction,'below');assert.equal(initialVerdict[0].tone,'near');assert.deepEqual(initialVerdict[0].values,['6,0 m/s','Grænse: 7,0 m/s']);
   // Change the real persisted settings independently, then restore them.
   await evaluate(`(()=>{const key='Grace.Companion.LogSettings.v1',old=localStorage.getItem(key);window.verdictSettingsBefore=old;window.verdictObservationBefore=GraceDmi.observeCurrentWind;const settings=JSON.parse(old)||{capacity:100,rate:1.44,home:'Holbæk Marina',windUnit:'ms'};localStorage.setItem(key,JSON.stringify({...settings,windAlertForecast:5,windAlertMeasured:9}));GraceDmi.observeCurrentWind=async()=>({speed:8,observedAt:new Date(Date.now()-1000).toISOString(),stationName:'Teststation',stationId:'A',distanceKm:4});document.querySelector('#forecast-refresh').click();})()`);
   await eventually(()=>evaluate(`!document.querySelector('#forecast-refresh').disabled&&document.querySelector('#start-wind-verdict [data-wind-source=forecast]').dataset.direction==='above'&&document.querySelector('#start-wind-verdict [data-wind-source=measured]').dataset.direction==='below'`),'Two independent wind limits updated');
-  const limitChange=await verdictSnapshot();assert.deepEqual(limitChange.map(n=>n.values),[['6,0 m/s','Grænse: 5,0 m/s'],['8,0 m/s','Grænse: 9,0 m/s']]);assert.match(limitChange[0].text,/1,0 m\/s over grænsen/);assert.match(limitChange[1].text,/1,0 m\/s under grænsen/);
+  const limitChange=await verdictSnapshot();assert.deepEqual(limitChange.map(n=>n.tone),['exceeded','near']);assert.deepEqual(limitChange.map(n=>n.values),[['6,0 m/s','Grænse: 5,0 m/s'],['8,0 m/s','Grænse: 9,0 m/s']]);assert.match(limitChange[0].text,/1,0 m\/s over grænsen/);assert.match(limitChange[1].text,/1,0 m\/s under grænsen/);
   await evaluate(`(()=>{const key='Grace.Companion.LogSettings.v1';if(window.verdictSettingsBefore===null)localStorage.removeItem(key);else localStorage.setItem(key,window.verdictSettingsBefore);GraceDmi.observeCurrentWind=window.verdictObservationBefore;document.querySelector('#forecast-refresh').click();})()`);
   await eventually(()=>evaluate(`!document.querySelector('#forecast-refresh').disabled&&!document.querySelector('#start-wind-verdict').hidden&&document.querySelector('#start-wind-verdict [data-wind-source=forecast]').dataset.direction==='below'`),'Restore real wind limits');
   let distributionChecks=0;

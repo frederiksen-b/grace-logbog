@@ -133,9 +133,54 @@
   const body=dialog.querySelector('.modal-body');if(body)body.scrollTop=0;
   title.focus({preventScroll:true});
  }
+ // A local disclosure must not behave like navigation. Preserve the position
+ // of the clicked heading in its own scroll container, including modal bodies.
+ // Let native details/summary and keyboard activation work normally.
+ function setupDisclosureAnchoring(){
+  let pending=null;
+  const cancel=()=>{
+   if(!pending)return;
+   const {scroller,oldAnchor,oldPriority}=pending;
+   if(oldAnchor)scroller.style.setProperty('overflow-anchor',oldAnchor,oldPriority);
+   else scroller.style.removeProperty('overflow-anchor');
+   pending=null;
+  };
+  const scrollContainer=element=>{
+   for(let p=element.parentElement;p&&p!==document.body;p=p.parentElement){
+    if(/^(auto|scroll|overlay)$/.test(getComputedStyle(p).overflowY))return p;
+   }
+   return document.scrollingElement||document.documentElement;
+  };
+  document.addEventListener('click',event=>{
+   const target=event.target instanceof Element?event.target:null;
+   const heading=target?.closest('summary,.trip-fold-heading');
+   if(!heading||heading.closest('[hidden]')||!heading.getClientRects().length)return;
+   const disclosure=heading.matches('summary')?heading.parentElement:null;
+   if(disclosure&&disclosure.tagName!=='DETAILS')return;
+   const nested=target.closest('a,button,input,select,textarea,[role=button]');
+   if(nested&&nested!==heading&&heading.contains(nested))return;
+   cancel();
+   const state=()=>disclosure?String(disclosure.open):heading.getAttribute('aria-expanded');
+   const scroller=scrollContainer(heading),anchor={
+    heading,scroller,top:heading.getBoundingClientRect().top,before:state(),
+    oldAnchor:scroller.style.getPropertyValue('overflow-anchor'),oldPriority:scroller.style.getPropertyPriority('overflow-anchor')
+   };
+   pending=anchor;scroller.style.setProperty('overflow-anchor','none');
+   function settle(){
+    if(pending!==anchor)return;
+    if(!heading.isConnected||!heading.getClientRects().length||state()===anchor.before){cancel();return;}
+    const delta=heading.getBoundingClientRect().top-anchor.top;
+    if(Math.abs(delta)>0.5)scroller.scrollTop+=delta;
+   }
+   requestAnimationFrame(()=>{settle();requestAnimationFrame(()=>{settle();if(pending===anchor)cancel();});});
+  },true);
+  // Never compete with a subsequent touch, wheel, or keyboard gesture.
+  for(const name of ['pointerdown','touchstart','wheel','keydown'])document.addEventListener(name,cancel,{capture:true,passive:true});
+ }
  function setup(){
   setupMobileNavigation();
   setupAppShare();
+  setupDisclosureAnchoring();
   const help=document.querySelector('.cockpit-chart-explanation');
   if(!help)return;
   const summary=help.querySelector('summary');setText(summary,'Om grafen','About the chart');
@@ -189,6 +234,16 @@
   if(check.status==='exceeded')return {direction:'above',difference};
   if(check.status!=='clear')return {direction:'incomplete',difference:null};
   return {direction:delta<0?'below':'same',difference};
+ }
+ // Display-only margin, not an alarm threshold or assessment of safe sailing.
+ // An unchecked one-time lookup control in an existing voyage is not a
+ // request to overwrite the previously saved automatic lookup preference.
+ function historyAutoPolicy(saved,changed,checked){return changed?checked:saved;}
+ function windLimitTone(check){
+  const {direction}=windLimitComparison(check);
+  if(direction==='above')return 'exceeded';
+  if(direction==='same'||direction==='below'&&check.limit-check.value<=1)return 'near';
+  return direction==='below'?'clear':'unknown';
  }
  function elapsedLabel(hours){
   if(!Number.isFinite(hours))return ['Starttidspunkt ukendt','Start time unknown'];
@@ -325,7 +380,7 @@
   for(const root of document.querySelectorAll(roots))observer.observe(root,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:['hidden']});
   queue();
  }
- root.GraceUX={openReadingDialog,historicWindYear,windLimitComparison,forecastFreshness,updateForecast,drawLabels,briefWeather,refreshLabel,elapsedLabel,setText,prepareHelp,alarmChange,renderAlarmChange,attachChartPreview,filterRecovery};
+ root.GraceUX={openReadingDialog,historicWindYear,windLimitComparison,windLimitTone,historyAutoPolicy,forecastFreshness,updateForecast,drawLabels,briefWeather,refreshLabel,elapsedLabel,setText,prepareHelp,alarmChange,renderAlarmChange,attachChartPreview,filterRecovery};
  if(typeof document!=='undefined'){setup();setupWindTextHighlights();}
  if(typeof module!=='undefined')module.exports=root.GraceUX;
 })(globalThis);
