@@ -18,7 +18,7 @@ const GraceDmi=(()=>{
    return list[0]?.name||'DMI-station '+id;
  }
  function danishTime(s){return GraceLog.danishUtc(s);}
- function localTime(iso){return new Intl.DateTimeFormat('da-DK',{timeZone:'Europe/Copenhagen',dateStyle:'short',timeStyle:'short'}).format(new Date(iso));}
+ function localTime(iso){return new Intl.DateTimeFormat('da-DK',{timeZone:'Europe/Copenhagen',dateStyle:'short',timeStyle:'short'}).format(new Date(iso)).replace(/(\d{2})\.(\d{2})$/,'$1:$2');}
  async function query(collection,params,signal){
    const url=BASE+collection+'/items?'+new URLSearchParams(params);
    const r=await fetch(url,{signal,credentials:'omit',cache:'no-store'});

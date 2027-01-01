@@ -54,13 +54,13 @@ Oprindelser: Eksisterende godkendt projektregel · Tidligere brugerkrav · Produ
 
 ## Senest dokumenterede testgrundlag
 
-Version 3.9.108 · [01.01.2027 / GitHub-test](https://github.com/frederiksen-b/grace-logbog/actions/runs/53209103643) · commit `31547939966cd4d07a028c55f27e48e94b368f20`.
+Version 3.9.109 · [01.01.2027 / GitHub-test](https://github.com/frederiksen-b/grace-logbog/actions/runs/53213846820) · commit `32228fc798e8c80b9208c3e9e9dab2e1a661f314`.
 
 Verificeret afgrænset: 7 · Delvist verificeret: 26 · Ikke testet: 4 · Afvigelser: 0. Tallene tæller principper, ikke krav eller procentvis efterlevelse. Kun navngivne tests, der er fundet i testloggen, er anvendt som evidens. Fravær af en registreret afvigelse er ikke bevis for fravær af fejl.
 
-Udgivelse 3.9.109: Søgbart stedvalg i Trim, enklere afslutning af sejlads, kortpositionskladde med eksplicit oprettelse og annullering, korte koordinatkrav og ejerbegrænsede delte backupkvitteringer. Ekstern Firebase-regel aktiveres ikke af appudgivelsen.
+Udgivelse 3.9.110: Fælles visningskontroller og sprog, kompakt navigation, logbogens ensartede handlingsmenu og udfyldning af manglende vejrdata, notehistorik, motortællerkontekst, direkte målingsregistrering og bevarelse af position ved vejrindlæsning.
 
-Relevant: 26 · Ikke direkte relevant: 11. Sidstnævnte er begrundet i releaseafgrænsningen og fritages ikke fra den fulde regressionstest.
+Relevant: 29 · Ikke direkte relevant: 8. Sidstnævnte er begrundet i releaseafgrænsningen og fritages ikke fra den fulde regressionstest.
 
 ## Principper
 
@@ -86,11 +86,11 @@ Sporbarhed gør det muligt at følge fejl uden dubletter.
 - Ingen navngiven automatisk kontrol endnu.
 - Manuel: Gennemgå issue, PR, backlog og brugerens godkendelse.
 
-**Baseline: Ikke testet.** Navngivne PASS-markører i den verificerede main-kontrol af 3.9.108; ikke bevis for kandidatens ændringer eller fysisk enhedstest.
+**Baseline: Ikke testet.** Navngivne PASS-markører i den verificerede main-kontrol af 3.9.109; ikke bevis for kandidatens ændringer eller fysisk enhedstest.
 
-**Relevans 3.9.109:** Relevant. Berørt af positionsvalg, søgning, ankomst, backupkvittering eller releasekontrol.
+**Relevans 3.9.110:** Relevant. Releasekontrol og verificeret baseline.
 
-**Manuel kontrol for 3.9.109:** Forberedelse verificeret – obligatorisk releaseopfølgning afventer. Forrige version verificeret, omfang fastlagt i den afgrænsede og samlet forhåndsgodkendte arbejdsplan. Kandidat, main og Pages afventer. [Evidens](https://github.com/frederiksen-b/grace-logbog/tree/gendannelse/3.9.108-vejr-og-kvalitet).
+**Manuel kontrol for 3.9.110:** Forberedelse verificeret – obligatorisk releaseopfølgning afventer. Forrige release, main-test med 161 PASS og gendannelsespunkt verificeret. Kandidat, main og Pages afventer særskilt kontrol. [Evidens](https://github.com/frederiksen-b/grace-logbog/tree/gendannelse/3.9.109-data-og-position).
 
 **Obligatorisk releaseopfølgning (ikke gennemført i kandidaten):** Før sammenfletning: Kontrollér PR-omfang og backlog mod godkendelsen. Efter sammenfletning: Luk først issue efter verificeret levering.
 
@@ -117,11 +117,11 @@ En testet produktionsversion skal kunne genfindes.
 - Ingen navngiven automatisk kontrol endnu.
 - Manuel: Kontrollér recovery-SHA, godkendelse, PR-test, main-test og Pages manuelt.
 
-**Baseline: Ikke testet.** Navngivne PASS-markører i den verificerede main-kontrol af 3.9.108; ikke bevis for kandidatens ændringer eller fysisk enhedstest.
+**Baseline: Ikke testet.** Navngivne PASS-markører i den verificerede main-kontrol af 3.9.109; ikke bevis for kandidatens ændringer eller fysisk enhedstest.
 
-**Relevans 3.9.109:** Relevant. Berørt af positionsvalg, søgning, ankomst, backupkvittering eller releasekontrol.
+**Relevans 3.9.110:** Relevant. Releasekontrol og verificeret baseline.
 
-**Manuel kontrol for 3.9.109:** Forberedelse verificeret – obligatorisk releaseopfølgning afventer. Gendannelsespunktet peger på verificeret 3.9.108; ny releases CI, main og publicering afventer. [Evidens](https://github.com/frederiksen-b/grace-logbog/tree/gendannelse/3.9.108-vejr-og-kvalitet).
+**Manuel kontrol for 3.9.110:** Forberedelse verificeret – obligatorisk releaseopfølgning afventer. Forrige release, main-test med 161 PASS og gendannelsespunkt verificeret. Kandidat, main og Pages afventer særskilt kontrol. [Evidens](https://github.com/frederiksen-b/grace-logbog/tree/gendannelse/3.9.109-data-og-position).
 
 **Obligatorisk releaseopfølgning (ikke gennemført i kandidaten):** Før sammenfletning: Verificér aktuelt gendannelsespunkt, bestået PR-test og særskilt produktionsgodkendelse. Efter sammenfletning: Verificér bestået main-test, publicerede appfiler og nyt navngivet gendannelsespunkt.
 
@@ -150,11 +150,11 @@ Fejl må ikke skjules, og versions- og kildetal skal stemme.
 - Automatisk: real Chromium: fresh app, desktop/mobile banner
 - Manuel: Bekræft at hele workflowet faktisk er grønt. Fysisk enhedstest dokumenteres særskilt.
 
-**Baseline: Delvist verificeret.** Navngivne PASS-markører i den verificerede main-kontrol af 3.9.108; ikke bevis for kandidatens ændringer eller fysisk enhedstest.
+**Baseline: Delvist verificeret.** Navngivne PASS-markører i den verificerede main-kontrol af 3.9.109; ikke bevis for kandidatens ændringer eller fysisk enhedstest.
 
-**Relevans 3.9.109:** Relevant. Berørt af positionsvalg, søgning, ankomst, backupkvittering eller releasekontrol.
+**Relevans 3.9.110:** Relevant. Releasekontrol og verificeret baseline.
 
-**Manuel kontrol for 3.9.109:** Forberedelse verificeret – obligatorisk releaseopfølgning afventer. Baseline har 158 PASS. Lokale tests, komplet Chromium-kandidat og publicering kontrolleres særskilt. Ingen fysisk iOS-test. [Evidens](https://github.com/frederiksen-b/grace-logbog/tree/gendannelse/3.9.108-vejr-og-kvalitet).
+**Manuel kontrol for 3.9.110:** Forberedelse verificeret – obligatorisk releaseopfølgning afventer. Forrige release, main-test med 161 PASS og gendannelsespunkt verificeret. Kandidat, main og Pages afventer særskilt kontrol. [Evidens](https://github.com/frederiksen-b/grace-logbog/tree/gendannelse/3.9.109-data-og-position).
 
 **Obligatorisk releaseopfølgning (ikke gennemført i kandidaten):** Før sammenfletning: Kontrollér hele PR-workflowets faktiske resultat. Efter sammenfletning: Kontrollér hele main-workflowets resultat. Dokumentér fysisk enhedsafprøvning særskilt.
 
@@ -180,11 +180,11 @@ Issues, PR og commits er ikke det samme.
 - Automatisk: distinct GitHub issue and pull request snapshot counts:
 - Automatisk: distinct GitHub issue and pull request counts visible in Danish and English
 
-**Baseline: Verificeret afgrænset.** Navngivne PASS-markører i den verificerede main-kontrol af 3.9.108; ikke bevis for kandidatens ændringer eller fysisk enhedstest.
+**Baseline: Verificeret afgrænset.** Navngivne PASS-markører i den verificerede main-kontrol af 3.9.109; ikke bevis for kandidatens ændringer eller fysisk enhedstest.
 
-**Relevans 3.9.109:** Relevant. Berørt af positionsvalg, søgning, ankomst, backupkvittering eller releasekontrol.
+**Relevans 3.9.110:** Relevant. Berørt af fælles kontroller, registreringer eller udgivelsesstatus.
 
-**Manuel kontrol for 3.9.109:** Ikke påkrævet. Automatisk kontrol; ingen særskilt manuel kontrol defineret.
+**Manuel kontrol for 3.9.110:** Ikke påkrævet. Automatisk kontrol, fuld CI afventer.
 
 **Produktejerens beslutning:** [2027-01-01](https://github.com/frederiksen-b/grace-logbog/issues/146#issuecomment-8286408115) Godkendt uden ændring ved områdevis gennemgang.
 
@@ -209,11 +209,11 @@ Et katalog må ikke foregive at alle brede krav er opfyldt.
 - Automatisk: principle snapshot and review status visible in Danish and English
 - Manuel: Gennemgå samtlige nye og ændrede principper med produktejeren.
 
-**Baseline: Delvist verificeret.** Navngivne PASS-markører i den verificerede main-kontrol af 3.9.108; ikke bevis for kandidatens ændringer eller fysisk enhedstest.
+**Baseline: Delvist verificeret.** Navngivne PASS-markører i den verificerede main-kontrol af 3.9.109; ikke bevis for kandidatens ændringer eller fysisk enhedstest.
 
-**Relevans 3.9.109:** Ikke direkte relevant. Ingen direkte ændring i denne etape; fuld regression bevares.
+**Relevans 3.9.110:** Ikke direkte relevant. Ingen ændring af dette princips funktion i etapen; almindelig regression bevares.
 
-**Manuel kontrol for 3.9.109:** Ikke direkte relevant. Ingen direkte ændring i denne etape; fuld regression bevares.
+**Manuel kontrol for 3.9.110:** Ikke direkte relevant. Ingen direkte ændring i denne etape.
 
 **Produktejerens beslutning:** [2027-01-01](https://github.com/frederiksen-b/grace-logbog/issues/146#issuecomment-8286408115) Godkendt uden ændring ved områdevis gennemgang.
 
@@ -243,11 +243,11 @@ Vigtige funktioner skal kunne findes hurtigt, også under sejlads.
 - Automatisk: 48 all-clear weather disclosure layouts
 - Manuel: Visuel gennemgang af ændrede skærme og vigtigste handlinger.
 
-**Baseline: Delvist verificeret.** Navngivne PASS-markører i den verificerede main-kontrol af 3.9.108; ikke bevis for kandidatens ændringer eller fysisk enhedstest.
+**Baseline: Delvist verificeret.** Navngivne PASS-markører i den verificerede main-kontrol af 3.9.109; ikke bevis for kandidatens ændringer eller fysisk enhedstest.
 
-**Relevans 3.9.109:** Relevant. Berørt af positionsvalg, søgning, ankomst, backupkvittering eller releasekontrol.
+**Relevans 3.9.110:** Relevant. Direkte berørt af den fælles UX- og logbogsetape.
 
-**Manuel kontrol for 3.9.109:** Verificeret. Gennemgået handlinger og rækkefølge: eksplicit positionsvalg før ny registrering, ankomst uden dobbelt destinationspanel. Udvidet formular bevarer adgang. [Evidens](https://github.com/frederiksen-b/grace-logbog/blob/arbejde/3.9.109-data-og-position/index.html).
+**Manuel kontrol for 3.9.110:** Verificeret. Afgrænset kildegennemgang: Primære handlinger adskilt fra sekundære menuvalg; førstegangsmåling har direkte handling. [Evidens](https://github.com/frederiksen-b/grace-logbog/blob/arbejde/3.9.110-faelles-ux-logbog/grace-app.js).
 
 **Produktejerens beslutning:** [2027-01-01](https://github.com/frederiksen-b/grace-logbog/issues/146#issuecomment-8286431598) Godkendt uden ændring ved områdevis gennemgang.
 
@@ -275,11 +275,11 @@ Ikoner skal beskrive, hvilken type funktion de udfører.
 - Automatisk: contextual source and alarm dialogs
 - Manuel: Kontrollér tastatur, skærmlæser og ens ikonbetydning i ændrede afsnit.
 
-**Baseline: Delvist verificeret.** Navngivne PASS-markører i den verificerede main-kontrol af 3.9.108; ikke bevis for kandidatens ændringer eller fysisk enhedstest.
+**Baseline: Delvist verificeret.** Navngivne PASS-markører i den verificerede main-kontrol af 3.9.109; ikke bevis for kandidatens ændringer eller fysisk enhedstest.
 
-**Relevans 3.9.109:** Relevant. Berørt af positionsvalg, søgning, ankomst, backupkvittering eller releasekontrol.
+**Relevans 3.9.110:** Relevant. Direkte berørt af den fælles UX- og logbogsetape.
 
-**Manuel kontrol for 3.9.109:** Verificeret. Eksisterende native detaljer, select og knapper bevares. Kontrol af labels og fokusvej i koden, Chromium-tests tilføjet, fysisk skærmlæser ikke afprøvet. [Evidens](https://github.com/frederiksen-b/grace-logbog/blob/arbejde/3.9.109-data-og-position/grace-app.js).
+**Manuel kontrol for 3.9.110:** Verificeret. Afgrænset kildegennemgang: Fælles menu, ens betjeningsnavn og indbygget fokusretur. Syntetiske tastaturtests bevares. [Evidens](https://github.com/frederiksen-b/grace-logbog/blob/arbejde/3.9.110-faelles-ux-logbog/grace-ux.js).
 
 **Produktejerens beslutning:** [2027-01-01](https://github.com/frederiksen-b/grace-logbog/issues/146#issuecomment-8286431598) Godkendt uden ændring ved områdevis gennemgang.
 
@@ -302,11 +302,11 @@ Udfoldning må ikke få brugeren til at miste kontekst.
 - Ingen navngiven automatisk kontrol endnu.
 - Manuel: Afprøv gentagne udfoldninger i stående/liggende mobil, dialog og med hurtige brugerbevægelser.
 
-**Baseline: Ikke testet.** Navngivne PASS-markører i den verificerede main-kontrol af 3.9.108; ikke bevis for kandidatens ændringer eller fysisk enhedstest.
+**Baseline: Ikke testet.** Navngivne PASS-markører i den verificerede main-kontrol af 3.9.109; ikke bevis for kandidatens ændringer eller fysisk enhedstest.
 
-**Relevans 3.9.109:** Relevant. Berørt af positionsvalg, søgning, ankomst, backupkvittering eller releasekontrol.
+**Relevans 3.9.110:** Relevant. Direkte berørt af den fælles UX- og logbogsetape.
 
-**Manuel kontrol for 3.9.109:** Verificeret. Positionspreview bevarer editoren, ingen automatisk skærmnavigation før eksplicit oprettelse. Ankomstpanelet følger eksisterende Vis alle felter. Kontrollér med browserpakken. [Evidens](https://github.com/frederiksen-b/grace-logbog/blob/arbejde/3.9.109-data-og-position/tests/grace-browser-tests.cjs).
+**Manuel kontrol for 3.9.110:** Verificeret. Afgrænset kildegennemgang: Eksisterende syntetisk disclosure-test og eksplicit scrollbevarelse ved genrendering. Fysisk telefon og hurtige bevægelser er ikke manuelt afprøvet. [Evidens](https://github.com/frederiksen-b/grace-logbog/blob/arbejde/3.9.110-faelles-ux-logbog/tests/grace-browser-tests.cjs).
 
 **Produktejerens beslutning:** [2027-01-01](https://github.com/frederiksen-b/grace-logbog/issues/146#issuecomment-8286431598) Godkendt uden ændring ved områdevis gennemgang.
 
@@ -332,11 +332,11 @@ En genvej skal føre direkte til brugerens mål.
 - Automatisk: Stage 7: five independently selected sections
 - Manuel: Kontrollér nye genveje på tastatur og touch.
 
-**Baseline: Delvist verificeret.** Navngivne PASS-markører i den verificerede main-kontrol af 3.9.108; ikke bevis for kandidatens ændringer eller fysisk enhedstest.
+**Baseline: Delvist verificeret.** Navngivne PASS-markører i den verificerede main-kontrol af 3.9.109; ikke bevis for kandidatens ændringer eller fysisk enhedstest.
 
-**Relevans 3.9.109:** Relevant. Berørt af positionsvalg, søgning, ankomst, backupkvittering eller releasekontrol.
+**Relevans 3.9.110:** Relevant. Direkte berørt af den fælles UX- og logbogsetape.
 
-**Manuel kontrol for 3.9.109:** Verificeret. Eksplicit nyoprettelse bruger den eksisterende editor, overskrift og returfunktion. Ingen automatisk navigation fra et kortklik. [Evidens](https://github.com/frederiksen-b/grace-logbog/blob/arbejde/3.9.109-data-og-position/grace-port-view.js).
+**Manuel kontrol for 3.9.110:** Verificeret. Afgrænset kildegennemgang: Direkte vejrudsigt og forrige sejlads åbner den konkrete kontekst; gemt kladde bevares. [Evidens](https://github.com/frederiksen-b/grace-logbog/blob/arbejde/3.9.110-faelles-ux-logbog/grace-app.js).
 
 **Produktejerens beslutning:** [2027-01-01](https://github.com/frederiksen-b/grace-logbog/issues/146#issuecomment-8286431598) Godkendt uden ændring ved områdevis gennemgang.
 
@@ -359,11 +359,11 @@ Brugeren skal kunne finde en registrering uden at kende ordstillingen.
 **Kontrolmetode**
 - Automatisk: order-independent search, Danish characters, date and text, exact registry suggestions
 
-**Baseline: Verificeret afgrænset.** Navngivne PASS-markører i den verificerede main-kontrol af 3.9.108; ikke bevis for kandidatens ændringer eller fysisk enhedstest.
+**Baseline: Verificeret afgrænset.** Navngivne PASS-markører i den verificerede main-kontrol af 3.9.109; ikke bevis for kandidatens ændringer eller fysisk enhedstest.
 
-**Relevans 3.9.109:** Relevant. Berørt af positionsvalg, søgning, ankomst, backupkvittering eller releasekontrol.
+**Relevans 3.9.110:** Relevant. Berørt af fælles kontroller, registreringer eller udgivelsesstatus.
 
-**Manuel kontrol for 3.9.109:** Ikke påkrævet. Automatisk kontrol; ingen særskilt manuel kontrol defineret.
+**Manuel kontrol for 3.9.110:** Ikke påkrævet. Automatisk kontrol, fuld CI afventer.
 
 **Produktejerens beslutning:** [2027-01-01](https://github.com/frederiksen-b/grace-logbog/issues/146#issuecomment-8286431598) Godkendt uden ændring ved områdevis gennemgang.
 
@@ -388,11 +388,11 @@ Feedback skal hjælpe brugeren videre.
 - Automatisk: 48 shared table/card records, long-place search
 - Manuel: Kontrollér tomme og filtrerede endestater, fokus og skærmlæser.
 
-**Baseline: Delvist verificeret.** Navngivne PASS-markører i den verificerede main-kontrol af 3.9.108; ikke bevis for kandidatens ændringer eller fysisk enhedstest.
+**Baseline: Delvist verificeret.** Navngivne PASS-markører i den verificerede main-kontrol af 3.9.109; ikke bevis for kandidatens ændringer eller fysisk enhedstest.
 
-**Relevans 3.9.109:** Relevant. Berørt af positionsvalg, søgning, ankomst, backupkvittering eller releasekontrol.
+**Relevans 3.9.110:** Ikke direkte relevant. Ingen ændring af dette princips funktion i etapen; almindelig regression bevares.
 
-**Manuel kontrol for 3.9.109:** Verificeret. Stedsøgning har status for ingen forslag, GPS bevares. Native select og fokus på søgefelt fastholdt. Fysisk skærmlæser ikke afprøvet. [Evidens](https://github.com/frederiksen-b/grace-logbog/blob/arbejde/3.9.109-data-og-position/grace-app.js).
+**Manuel kontrol for 3.9.110:** Ikke direkte relevant. Ingen direkte ændring i denne etape.
 
 **Produktejerens beslutning:** [2027-01-01](https://github.com/frederiksen-b/grace-logbog/issues/146#issuecomment-8286431598) Godkendt uden ændring ved områdevis gennemgang.
 
@@ -418,11 +418,11 @@ Brugeren skal kunne annullere eller gemme bevidst.
 - Automatisk: Stage B: save bar only for drafts
 - Manuel: Gennemgå nye formularer med tomme og ugyldige værdier.
 
-**Baseline: Delvist verificeret.** Navngivne PASS-markører i den verificerede main-kontrol af 3.9.108; ikke bevis for kandidatens ændringer eller fysisk enhedstest.
+**Baseline: Delvist verificeret.** Navngivne PASS-markører i den verificerede main-kontrol af 3.9.109; ikke bevis for kandidatens ændringer eller fysisk enhedstest.
 
-**Relevans 3.9.109:** Relevant. Berørt af positionsvalg, søgning, ankomst, backupkvittering eller releasekontrol.
+**Relevans 3.9.110:** Relevant. Direkte berørt af den fælles UX- og logbogsetape.
 
-**Manuel kontrol for 3.9.109:** Verificeret. Kodegennemgang: kortklik ændrer ingen registrering, Annuller nulstiller kun forslaget, Gem sted kræves. Gyldighedsregler og eksisterende ungemt-ændringer-bekræftelse bevaret. [Evidens](https://github.com/frederiksen-b/grace-logbog/blob/arbejde/3.9.109-data-og-position/grace-app.js).
+**Manuel kontrol for 3.9.110:** Verificeret. Afgrænset kildegennemgang: Noter gemmes eksplicit; gamle registreringer uden tidspunkt får ikke et opdigtet tidspunkt. Motorlink er læsevindue. [Evidens](https://github.com/frederiksen-b/grace-logbog/blob/arbejde/3.9.110-faelles-ux-logbog/grace-app.js).
 
 **Produktejerens beslutning:** [2027-01-01](https://github.com/frederiksen-b/grace-logbog/issues/146#issuecomment-8286431598) Godkendt uden ændring ved områdevis gennemgang.
 
@@ -445,11 +445,11 @@ Valg af sted er ikke et ønske om tidsredigering.
 **Kontrolmetode**
 - Automatisk: GPS, typed and recent place choices restore focus without focusing date picker or changing departure time
 
-**Baseline: Verificeret afgrænset.** Navngivne PASS-markører i den verificerede main-kontrol af 3.9.108; ikke bevis for kandidatens ændringer eller fysisk enhedstest.
+**Baseline: Verificeret afgrænset.** Navngivne PASS-markører i den verificerede main-kontrol af 3.9.109; ikke bevis for kandidatens ændringer eller fysisk enhedstest.
 
-**Relevans 3.9.109:** Relevant. Berørt af positionsvalg, søgning, ankomst, backupkvittering eller releasekontrol.
+**Relevans 3.9.110:** Relevant. Berørt af fælles kontroller, registreringer eller udgivelsesstatus.
 
-**Manuel kontrol for 3.9.109:** Ikke påkrævet. Automatisk kontrol; ingen særskilt manuel kontrol defineret.
+**Manuel kontrol for 3.9.110:** Ikke påkrævet. Automatisk kontrol, fuld CI afventer.
 
 **Produktejerens beslutning:** [2027-01-01](https://github.com/frederiksen-b/grace-logbog/issues/146#issuecomment-8286431598) Godkendt uden ændring ved områdevis gennemgang.
 
@@ -476,11 +476,11 @@ Mindre scroll må ikke koste læsbarhed.
 - Automatisk: Stage 7: five independently selected sections
 - Manuel: Afprøv nye visninger ved tekstforstørrelse og på fysisk telefon.
 
-**Baseline: Delvist verificeret.** Navngivne PASS-markører i den verificerede main-kontrol af 3.9.108; ikke bevis for kandidatens ændringer eller fysisk enhedstest.
+**Baseline: Delvist verificeret.** Navngivne PASS-markører i den verificerede main-kontrol af 3.9.109; ikke bevis for kandidatens ændringer eller fysisk enhedstest.
 
-**Relevans 3.9.109:** Relevant. Berørt af positionsvalg, søgning, ankomst, backupkvittering eller releasekontrol.
+**Relevans 3.9.110:** Relevant. Direkte berørt af den fælles UX- og logbogsetape.
 
-**Manuel kontrol for 3.9.109:** Verificeret. Nye kontroller bruger standardfelter og eksisterende ombrydning. Syntetiske skærmstørrelser tilføjet; fysisk telefon og fysisk tekstforstørrelse ikke afprøvet. [Evidens](https://github.com/frederiksen-b/grace-logbog/blob/arbejde/3.9.109-data-og-position/grace.css).
+**Manuel kontrol for 3.9.110:** Verificeret. Afgrænset kildegennemgang: Fælles afstande, kontroller og responsiv ombrydning gennemgået i kilde; fysisk telefon ikke afprøvet. [Evidens](https://github.com/frederiksen-b/grace-logbog/blob/arbejde/3.9.110-faelles-ux-logbog/grace.css).
 
 **Produktejerens beslutning:** [2027-01-01](https://github.com/frederiksen-b/grace-logbog/issues/146#issuecomment-8286446329) Godkendt uden ændring ved områdevis gennemgang.
 
@@ -507,11 +507,11 @@ Betjening ombord skal fungere også på mindre skærme.
 - Automatisk: actual keyboard and touch, modal focus
 - Manuel: Gennemgå fysiske touchmål, tastaturrækkefølge og zoom.
 
-**Baseline: Delvist verificeret.** Navngivne PASS-markører i den verificerede main-kontrol af 3.9.108; ikke bevis for kandidatens ændringer eller fysisk enhedstest.
+**Baseline: Delvist verificeret.** Navngivne PASS-markører i den verificerede main-kontrol af 3.9.109; ikke bevis for kandidatens ændringer eller fysisk enhedstest.
 
-**Relevans 3.9.109:** Relevant. Berørt af positionsvalg, søgning, ankomst, backupkvittering eller releasekontrol.
+**Relevans 3.9.110:** Relevant. Direkte berørt af den fælles UX- og logbogsetape.
 
-**Manuel kontrol for 3.9.109:** Verificeret. Knapper bruger samme eksisterende komponenter og layout. Kontrol af standardstørrelser og responsiv ombrydning i kilde. Fysisk touch ikke afprøvet. [Evidens](https://github.com/frederiksen-b/grace-logbog/blob/arbejde/3.9.109-data-og-position/grace.css).
+**Manuel kontrol for 3.9.110:** Verificeret. Afgrænset kildegennemgang: Touchmål og standardknapper; fysiske touchmål og skærmlæser er ikke manuelt afprøvet. [Evidens](https://github.com/frederiksen-b/grace-logbog/blob/arbejde/3.9.110-faelles-ux-logbog/grace.css).
 
 **Produktejerens beslutning:** [2027-01-01](https://github.com/frederiksen-b/grace-logbog/issues/146#issuecomment-8286446329) Godkendt uden ændring ved områdevis gennemgang.
 
@@ -538,11 +538,11 @@ Brugere må kunne forstå status uden at se farven.
 - Automatisk: shared wind series signatures for DMI, forecast, own and endpoints
 - Manuel: Afprøv med farvesynssimulering og skærmlæser.
 
-**Baseline: Delvist verificeret.** Navngivne PASS-markører i den verificerede main-kontrol af 3.9.108; ikke bevis for kandidatens ændringer eller fysisk enhedstest.
+**Baseline: Delvist verificeret.** Navngivne PASS-markører i den verificerede main-kontrol af 3.9.109; ikke bevis for kandidatens ændringer eller fysisk enhedstest.
 
-**Relevans 3.9.109:** Relevant. Berørt af positionsvalg, søgning, ankomst, backupkvittering eller releasekontrol.
+**Relevans 3.9.110:** Relevant. Direkte berørt af den fælles UX- og logbogsetape.
 
-**Manuel kontrol for 3.9.109:** Verificeret. Positionsnavn, koordinater og eksplicit handling bærer betydningen, ikke farve. Datasikkerhedsstatus har tekst. Ingen reel skærmlæserkontrol. [Evidens](https://github.com/frederiksen-b/grace-logbog/blob/arbejde/3.9.109-data-og-position/index.html).
+**Manuel kontrol for 3.9.110:** Verificeret. Afgrænset kildegennemgang: Manglende vejrdata navngives med tekst, ikke kun farve. Fysisk farvesynstest afventer. [Evidens](https://github.com/frederiksen-b/grace-logbog/blob/arbejde/3.9.110-faelles-ux-logbog/grace-app.js).
 
 **Produktejerens beslutning:** [2027-01-01](https://github.com/frederiksen-b/grace-logbog/issues/146#issuecomment-8286446329) Godkendt uden ændring ved områdevis gennemgang.
 
@@ -569,11 +569,11 @@ Først indhold, derefter betjeningskontroller.
 - Automatisk: actual keyboard and touch, modal focus
 - Manuel: Afprøv NVDA/VoiceOver og returfokus på fysisk enhed.
 
-**Baseline: Delvist verificeret.** Navngivne PASS-markører i den verificerede main-kontrol af 3.9.108; ikke bevis for kandidatens ændringer eller fysisk enhedstest.
+**Baseline: Delvist verificeret.** Navngivne PASS-markører i den verificerede main-kontrol af 3.9.109; ikke bevis for kandidatens ændringer eller fysisk enhedstest.
 
-**Relevans 3.9.109:** Ikke direkte relevant. Ingen direkte ændring i denne etape; fuld regression bevares.
+**Relevans 3.9.110:** Relevant. Direkte berørt af den fælles UX- og logbogsetape.
 
-**Manuel kontrol for 3.9.109:** Ikke direkte relevant. Ingen direkte ændring i denne etape; fuld regression bevares.
+**Manuel kontrol for 3.9.110:** Verificeret. Afgrænset kildegennemgang: Motorlink åbner læsevindue uden redigeringshandlinger; native fokusretur. Fysisk NVDA/VoiceOver afventer. [Evidens](https://github.com/frederiksen-b/grace-logbog/blob/arbejde/3.9.110-faelles-ux-logbog/grace-app.js).
 
 **Produktejerens beslutning:** [2027-01-01](https://github.com/frederiksen-b/grace-logbog/issues/146#issuecomment-8286446329) Godkendt uden ændring ved områdevis gennemgang.
 
@@ -599,11 +599,11 @@ Vigtige statusændringer bør kunne opfattes med hjælpemidler.
 - Automatisk: VIS-005 status browser: persistent accessible regions
 - Manuel: Manuel audit med skærmlæser og tastatur af kritiske dynamiske statusbeskeder.
 
-**Baseline: Delvist verificeret.** Navngivne PASS-markører i den verificerede main-kontrol af 3.9.108; ikke bevis for kandidatens ændringer eller fysisk enhedstest.
+**Baseline: Delvist verificeret.** Navngivne PASS-markører i den verificerede main-kontrol af 3.9.109; ikke bevis for kandidatens ændringer eller fysisk enhedstest.
 
-**Relevans 3.9.109:** Relevant. Berørt af positionsvalg, søgning, ankomst, backupkvittering eller releasekontrol.
+**Relevans 3.9.110:** Relevant. Direkte berørt af den fælles UX- og logbogsetape.
 
-**Manuel kontrol for 3.9.109:** Verificeret. Nyt statusfelt er role=status, gentagne GPS-tekster opdateres kun ved ændring. Ingen automatisk flytning af fokus ved preview eller søgning. Fysisk skærmlæser ikke afprøvet. [Evidens](https://github.com/frederiksen-b/grace-logbog/blob/arbejde/3.9.109-data-og-position/grace-port-view.js).
+**Manuel kontrol for 3.9.110:** Verificeret. Afgrænset kildegennemgang: Kun manglende vejrdata beskrives; ændringer af fokus begrænses til brugerens handling. Fysisk skærmlæser ikke afprøvet. [Evidens](https://github.com/frederiksen-b/grace-logbog/blob/arbejde/3.9.110-faelles-ux-logbog/grace-app.js).
 
 **Produktejerens beslutning:** [2027-01-01](https://github.com/frederiksen-b/grace-logbog/issues/146#issuecomment-8286446329) Godkendt uden ændring ved områdevis gennemgang.
 
@@ -627,11 +627,11 @@ Større tekst og zoom kan afsløre fejl, som viewporttest alene ikke finder.
 - Ingen navngiven automatisk kontrol endnu.
 - Manuel: Test tekstforstørrelse og browserzoom med relevante hjælpeværktøjer.
 
-**Baseline: Ikke testet.** Navngivne PASS-markører i den verificerede main-kontrol af 3.9.108; ikke bevis for kandidatens ændringer eller fysisk enhedstest.
+**Baseline: Ikke testet.** Navngivne PASS-markører i den verificerede main-kontrol af 3.9.109; ikke bevis for kandidatens ændringer eller fysisk enhedstest.
 
-**Relevans 3.9.109:** Relevant. Berørt af positionsvalg, søgning, ankomst, backupkvittering eller releasekontrol.
+**Relevans 3.9.110:** Relevant. Direkte berørt af den fælles UX- og logbogsetape.
 
-**Manuel kontrol for 3.9.109:** Verificeret. Søgefelt, standardknapper og kortstatus bruger ombrydeligt tekstlayout uden fast teksthøjde. Fysisk hjælpeværktøj ikke afprøvet; eksisterende flerbredde-tests bevares. [Evidens](https://github.com/frederiksen-b/grace-logbog/blob/arbejde/3.9.109-data-og-position/grace.css).
+**Manuel kontrol for 3.9.110:** Verificeret. Afgrænset kildegennemgang: Ombrydelige datakildelabels og responsive kontroller; eksisterende zoom- og reflow-tests bevares. #162 kræver stadig fuld gennemgang. [Evidens](https://github.com/frederiksen-b/grace-logbog/blob/arbejde/3.9.110-faelles-ux-logbog/grace.css).
 
 **Produktejerens beslutning:** [2027-01-01](https://github.com/frederiksen-b/grace-logbog/issues/146#issuecomment-8286446329) Godkendt uden ændring ved områdevis gennemgang.
 
@@ -658,11 +658,11 @@ Kort tekst gør appen mere anvendelig i stående mobilvisning.
 - Automatisk: English route wind help and partial sync status with unchanged data and safety caveats
 - Manuel: Læs nye dansk/engelske tekster. #142 er fortsat åben for den eksisterende app.
 
-**Baseline: Delvist verificeret.** Navngivne PASS-markører i den verificerede main-kontrol af 3.9.108; ikke bevis for kandidatens ændringer eller fysisk enhedstest.
+**Baseline: Delvist verificeret.** Navngivne PASS-markører i den verificerede main-kontrol af 3.9.109; ikke bevis for kandidatens ændringer eller fysisk enhedstest.
 
-**Relevans 3.9.109:** Relevant. Berørt af positionsvalg, søgning, ankomst, backupkvittering eller releasekontrol.
+**Relevans 3.9.110:** Relevant. Direkte berørt af den fælles UX- og logbogsetape.
 
-**Manuel kontrol for 3.9.109:** Verificeret. Gennemgået ny tekst, DMM-eksempel fjernet mens kravene bevares. Afgrænset dansk og engelsk betegnelser, afventer fuld tekstkontrol. [Evidens](https://github.com/frederiksen-b/grace-logbog/blob/arbejde/3.9.109-data-og-position/index.html).
+**Manuel kontrol for 3.9.110:** Verificeret. Afgrænset kildegennemgang: Gennemgået noter, motortid, vejrdata og fælles labels; klokkeslæt med kolon i berørte visninger. [Evidens](https://github.com/frederiksen-b/grace-logbog/blob/arbejde/3.9.110-faelles-ux-logbog/grace-app.js).
 
 **Produktejerens beslutning:** [2027-01-01](https://github.com/frederiksen-b/grace-logbog/issues/146#issuecomment-8286461010) Godkendt uden ændring ved områdevis gennemgang.
 
@@ -687,11 +687,11 @@ Visningsvalg må ikke påvirke gemte data.
 - Automatisk: Stage 7: five independently selected sections
 - Manuel: Kontrollér nye labels, læsbarhed og oversættelser.
 
-**Baseline: Delvist verificeret.** Navngivne PASS-markører i den verificerede main-kontrol af 3.9.108; ikke bevis for kandidatens ændringer eller fysisk enhedstest.
+**Baseline: Delvist verificeret.** Navngivne PASS-markører i den verificerede main-kontrol af 3.9.109; ikke bevis for kandidatens ændringer eller fysisk enhedstest.
 
-**Relevans 3.9.109:** Relevant. Berørt af positionsvalg, søgning, ankomst, backupkvittering eller releasekontrol.
+**Relevans 3.9.110:** Relevant. Direkte berørt af den fælles UX- og logbogsetape.
 
-**Manuel kontrol for 3.9.109:** Verificeret. Nye dynamiske kvitteringsstatusser er tosprogede; kortstatus har eksisterende dansk praksis, danske stednavne ændres ikke. Ingen registreringsændring ved visningsvalg. [Evidens](https://github.com/frederiksen-b/grace-logbog/blob/arbejde/3.9.109-data-og-position/grace-app.js).
+**Manuel kontrol for 3.9.110:** Verificeret. Afgrænset kildegennemgang: Kontrol af native gruppeetiketter, valgene bevares ved DA/EN; test tilføjet, CI afventer. [Evidens](https://github.com/frederiksen-b/grace-logbog/blob/arbejde/3.9.110-faelles-ux-logbog/tests/grace-browser-tests.cjs).
 
 **Produktejerens beslutning:** [2027-01-01](https://github.com/frederiksen-b/grace-logbog/issues/146#issuecomment-8286461010) Godkendt uden ændring ved områdevis gennemgang.
 
@@ -714,11 +714,11 @@ En bruger skal vide, hvilke oplysninger der kan ændres.
 **Kontrolmetode**
 - Automatisk: own observations and sea state separated from view-only retrieved weather and source retrieval controls
 
-**Baseline: Verificeret afgrænset.** Navngivne PASS-markører i den verificerede main-kontrol af 3.9.108; ikke bevis for kandidatens ændringer eller fysisk enhedstest.
+**Baseline: Verificeret afgrænset.** Navngivne PASS-markører i den verificerede main-kontrol af 3.9.109; ikke bevis for kandidatens ændringer eller fysisk enhedstest.
 
-**Relevans 3.9.109:** Relevant. Berørt af positionsvalg, søgning, ankomst, backupkvittering eller releasekontrol.
+**Relevans 3.9.110:** Relevant. Berørt af fælles kontroller, registreringer eller udgivelsesstatus.
 
-**Manuel kontrol for 3.9.109:** Ikke påkrævet. Automatisk kontrol; ingen særskilt manuel kontrol defineret.
+**Manuel kontrol for 3.9.110:** Ikke påkrævet. Automatisk kontrol, fuld CI afventer.
 
 **Produktejerens beslutning:** [2027-01-01](https://github.com/frederiksen-b/grace-logbog/issues/146#issuecomment-8286477989) Godkendt uden ændring ved områdevis gennemgang.
 
@@ -744,11 +744,11 @@ Privat logbog, billeder og adgangsoplysninger skal ikke offentliggøres.
 - Automatisk: app sharing uses only the public link
 - Manuel: Kontrollér staged/published diff for private oplysninger. Testfiler og kildehenvisninger må ikke indeholde private samtaler.
 
-**Baseline: Delvist verificeret.** Navngivne PASS-markører i den verificerede main-kontrol af 3.9.108; ikke bevis for kandidatens ændringer eller fysisk enhedstest.
+**Baseline: Delvist verificeret.** Navngivne PASS-markører i den verificerede main-kontrol af 3.9.109; ikke bevis for kandidatens ændringer eller fysisk enhedstest.
 
-**Relevans 3.9.109:** Relevant. Berørt af positionsvalg, søgning, ankomst, backupkvittering eller releasekontrol.
+**Relevans 3.9.110:** Relevant. Direkte berørt af den fælles UX- og logbogsetape.
 
-**Manuel kontrol for 3.9.109:** Verificeret. Diff undersøgt for private registreringer, filstier og nøgler. Tests bruger fiktive konti og data; transport accepterer kun kvitteringsmetadata. [Evidens](https://github.com/frederiksen-b/grace-logbog/blob/arbejde/3.9.109-data-og-position/tests/grace-sync-storage-tests.cjs).
+**Manuel kontrol for 3.9.110:** Verificeret. Afgrænset kildegennemgang: Diff gennemgået; note-test er syntetisk og validerer uændret legacy og valgfrit tidspunkt. [Evidens](https://github.com/frederiksen-b/grace-logbog/blob/arbejde/3.9.110-faelles-ux-logbog/grace-regression-tests.cjs).
 
 **Produktejerens beslutning:** [2027-01-01](https://github.com/frederiksen-b/grace-logbog/issues/146#issuecomment-8286477989) Godkendt uden ændring ved områdevis gennemgang.
 
@@ -774,11 +774,11 @@ Brugeren må ikke miste gyldige data ved fejl.
 - Automatisk: local draft recovery across an actual offline reload
 - Manuel: Afprøv privat installation kun efter aftale, aldrig med testimport i produktionslogbogen.
 
-**Baseline: Delvist verificeret.** Navngivne PASS-markører i den verificerede main-kontrol af 3.9.108; ikke bevis for kandidatens ændringer eller fysisk enhedstest.
+**Baseline: Delvist verificeret.** Navngivne PASS-markører i den verificerede main-kontrol af 3.9.109; ikke bevis for kandidatens ændringer eller fysisk enhedstest.
 
-**Relevans 3.9.109:** Relevant. Berørt af positionsvalg, søgning, ankomst, backupkvittering eller releasekontrol.
+**Relevans 3.9.110:** Relevant. Direkte berørt af den fælles UX- og logbogsetape.
 
-**Manuel kontrol for 3.9.109:** Verificeret. Ingen ændring i primær gendannelse. Delt kvittering skjuler kun matchende påmindelse, sletter aldrig journal, og lagerfejl bevarer påmindelsen. Privat data eller installation ikke afprøvet. [Evidens](https://github.com/frederiksen-b/grace-logbog/blob/arbejde/3.9.109-data-og-position/grace-app.js).
+**Manuel kontrol for 3.9.110:** Verificeret. Afgrænset kildegennemgang: Valgfri note-tidsfelter valideres uden migration af historiske noter; lokal round-trip test bestået. Ingen privat installation berørt. [Evidens](https://github.com/frederiksen-b/grace-logbog/blob/arbejde/3.9.110-faelles-ux-logbog/grace-core.js).
 
 **Produktejerens beslutning:** [2027-01-01](https://github.com/frederiksen-b/grace-logbog/issues/146#issuecomment-8286477989) Godkendt uden ændring ved områdevis gennemgang.
 
@@ -804,11 +804,11 @@ Konflikter må ikke overskrive uafhængige registreringer.
 - Automatisk: exact place identity deduplication
 - Manuel: Bekræft kun eksterne adgangsindstillinger med særskilt adgang og godkendelse.
 
-**Baseline: Delvist verificeret.** Navngivne PASS-markører i den verificerede main-kontrol af 3.9.108; ikke bevis for kandidatens ændringer eller fysisk enhedstest.
+**Baseline: Delvist verificeret.** Navngivne PASS-markører i den verificerede main-kontrol af 3.9.109; ikke bevis for kandidatens ændringer eller fysisk enhedstest.
 
-**Relevans 3.9.109:** Relevant. Berørt af positionsvalg, søgning, ankomst, backupkvittering eller releasekontrol.
+**Relevans 3.9.110:** Ikke direkte relevant. Ingen ændring af dette princips funktion i etapen; almindelig regression bevares.
 
-**Manuel kontrol for 3.9.109:** Verificeret. Kode og syntetisk registerplan gennemgået: særskilt ejerbegrænset kvitteringsregister, intet skriveforsøg før eksplicit aktivering, eksisterende versionsbetingelse og sessionskontrol. Eksisterende loginfil er uændret. Ingen ekstern Firebase-regel ændret. Faktisk aktivering og test afventer særskilt adgang. [Evidens](https://github.com/frederiksen-b/grace-logbog/blob/arbejde/3.9.109-data-og-position/docs/arkitektur.md).
+**Manuel kontrol for 3.9.110:** Ikke direkte relevant. Ingen direkte ændring i denne etape.
 
 **Produktejerens beslutning:** [2027-01-01](https://github.com/frederiksen-b/grace-logbog/issues/146#issuecomment-8286477989) Godkendt uden ændring ved områdevis gennemgang.
 
@@ -835,11 +835,11 @@ Appen bruges også med svag eller manglende forbindelse.
 - Automatisk: 16 offline reloads, 192 offline page states
 - Manuel: Kontrollér udgivet index, service worker og release-manifest. Test eventuelt fysisk iOS PWA.
 
-**Baseline: Delvist verificeret.** Navngivne PASS-markører i den verificerede main-kontrol af 3.9.108; ikke bevis for kandidatens ændringer eller fysisk enhedstest.
+**Baseline: Delvist verificeret.** Navngivne PASS-markører i den verificerede main-kontrol af 3.9.109; ikke bevis for kandidatens ændringer eller fysisk enhedstest.
 
-**Relevans 3.9.109:** Relevant. Berørt af positionsvalg, søgning, ankomst, backupkvittering eller releasekontrol.
+**Relevans 3.9.110:** Relevant. Releasekontrol og verificeret baseline.
 
-**Manuel kontrol for 3.9.109:** Forberedelse verificeret – obligatorisk releaseopfølgning afventer. Forrige publicering og recovery verificeret. Cacheversion og releasefil ændres samlet. Afsluttende publicering afventer. [Evidens](https://github.com/frederiksen-b/grace-logbog/tree/gendannelse/3.9.108-vejr-og-kvalitet).
+**Manuel kontrol for 3.9.110:** Forberedelse verificeret – obligatorisk releaseopfølgning afventer. Forrige release, main-test med 161 PASS og gendannelsespunkt verificeret. Kandidat, main og Pages afventer særskilt kontrol. [Evidens](https://github.com/frederiksen-b/grace-logbog/tree/gendannelse/3.9.109-data-og-position).
 
 **Obligatorisk releaseopfølgning (ikke gennemført i kandidaten):** Før sammenfletning: Kontrollér den endelige kandidats versions- og cachekonsistens. Efter sammenfletning: Kontrollér publiceret index, service worker og release-manifest.
 
@@ -865,11 +865,11 @@ Nul registrerede liter er ikke en faktisk optankning.
 - Automatisk: actual positive refuellings, unknown vs zero, standalone fills
 - Automatisk: pure voyage statistics: actual GraceLog observations
 
-**Baseline: Verificeret afgrænset.** Navngivne PASS-markører i den verificerede main-kontrol af 3.9.108; ikke bevis for kandidatens ændringer eller fysisk enhedstest.
+**Baseline: Verificeret afgrænset.** Navngivne PASS-markører i den verificerede main-kontrol af 3.9.109; ikke bevis for kandidatens ændringer eller fysisk enhedstest.
 
-**Relevans 3.9.109:** Ikke direkte relevant. Ingen direkte ændring i denne etape; fuld regression bevares.
+**Relevans 3.9.110:** Ikke direkte relevant. Ingen ændring af dette princips funktion i etapen; almindelig regression bevares.
 
-**Manuel kontrol for 3.9.109:** Ikke direkte relevant. Ingen direkte ændring i denne etape; fuld regression bevares.
+**Manuel kontrol for 3.9.110:** Ikke direkte relevant. Ingen direkte ændring i denne etape.
 
 **Produktejerens beslutning:** [2027-01-01](https://github.com/frederiksen-b/grace-logbog/issues/146#issuecomment-8286477989) Godkendt uden ændring ved områdevis gennemgang.
 
@@ -897,11 +897,11 @@ En manglende måling betyder ikke sikkert vejr.
 - Automatisk: departure warning distinguishes actual below-limit reading and unavailable mean wind
 - Manuel: Kontrollér relevans og fysisk beredskabsbetjening. Ændr aldrig alarmudløsning for at få test til at bestå.
 
-**Baseline: Delvist verificeret.** Navngivne PASS-markører i den verificerede main-kontrol af 3.9.108; ikke bevis for kandidatens ændringer eller fysisk enhedstest.
+**Baseline: Delvist verificeret.** Navngivne PASS-markører i den verificerede main-kontrol af 3.9.109; ikke bevis for kandidatens ændringer eller fysisk enhedstest.
 
-**Relevans 3.9.109:** Ikke direkte relevant. Ingen direkte ændring i denne etape; fuld regression bevares.
+**Relevans 3.9.110:** Relevant. Direkte berørt af den fælles UX- og logbogsetape.
 
-**Manuel kontrol for 3.9.109:** Ikke direkte relevant. Ingen direkte ændring i denne etape; fuld regression bevares.
+**Manuel kontrol for 3.9.110:** Verificeret. Afgrænset kildegennemgang: Alarmer og MAYDAY udløsning uændret; manglende vejrdata holdes adskilt fra komplette data. Fysisk beredskabsbetjening ikke afprøvet. [Evidens](https://github.com/frederiksen-b/grace-logbog/blob/arbejde/3.9.110-faelles-ux-logbog/grace-app.js).
 
 **Produktejerens beslutning:** [2027-01-01](https://github.com/frederiksen-b/grace-logbog/issues/146#issuecomment-8286492636) Godkendt uden ændring ved områdevis gennemgang.
 
@@ -925,11 +925,11 @@ Prognosetal må ikke forveksles med grænseoverskridelser.
 - Automatisk: personal wind-limit comparison above, below, equal, limited coverage, missing data
 - Automatisk: 48 personal wind-limit layouts
 
-**Baseline: Verificeret afgrænset.** Navngivne PASS-markører i den verificerede main-kontrol af 3.9.108; ikke bevis for kandidatens ændringer eller fysisk enhedstest.
+**Baseline: Verificeret afgrænset.** Navngivne PASS-markører i den verificerede main-kontrol af 3.9.109; ikke bevis for kandidatens ændringer eller fysisk enhedstest.
 
-**Relevans 3.9.109:** Ikke direkte relevant. Ingen direkte ændring i denne etape; fuld regression bevares.
+**Relevans 3.9.110:** Ikke direkte relevant. Ingen ændring af dette princips funktion i etapen; almindelig regression bevares.
 
-**Manuel kontrol for 3.9.109:** Ikke direkte relevant. Ingen direkte ændring i denne etape; fuld regression bevares.
+**Manuel kontrol for 3.9.110:** Ikke direkte relevant. Ingen direkte ændring i denne etape.
 
 **Produktejerens beslutning:** [2027-01-01](https://github.com/frederiksen-b/grace-logbog/issues/146#issuecomment-8286492636) Godkendt uden ændring ved områdevis gennemgang.
 
@@ -957,11 +957,11 @@ Måling, vejrudsigt og egne observationer er forskellige datakilder.
 - Automatisk: wind analysis cards and hourly error detail identify measurement source
 - Manuel: Kontrollér eksterne tjenesters aktuelle tilgængelighed særskilt, ikke med privat data.
 
-**Baseline: Delvist verificeret.** Navngivne PASS-markører i den verificerede main-kontrol af 3.9.108; ikke bevis for kandidatens ændringer eller fysisk enhedstest.
+**Baseline: Delvist verificeret.** Navngivne PASS-markører i den verificerede main-kontrol af 3.9.109; ikke bevis for kandidatens ændringer eller fysisk enhedstest.
 
-**Relevans 3.9.109:** Relevant. Berørt af positionsvalg, søgning, ankomst, backupkvittering eller releasekontrol.
+**Relevans 3.9.110:** Relevant. Direkte berørt af den fælles UX- og logbogsetape.
 
-**Manuel kontrol for 3.9.109:** Verificeret. Kun stedvalget til trimopslag er ændret. DMI-station, kilde, alder, vindstød og manuel værdi bevares. Ekstern tilgængelighed er ikke ændret eller lovet. [Evidens](https://github.com/frederiksen-b/grace-logbog/blob/arbejde/3.9.109-data-og-position/tests/grace-browser-tests.cjs).
+**Manuel kontrol for 3.9.110:** Verificeret. Afgrænset kildegennemgang: Eksisterende DMI- og arkivplan bruges pr. sejlads; kun mangler hentes. Ekstern tjenestes tilgængelighed er ikke lovet. [Evidens](https://github.com/frederiksen-b/grace-logbog/blob/arbejde/3.9.110-faelles-ux-logbog/grace-app.js).
 
 **Produktejerens beslutning:** [2027-01-01](https://github.com/frederiksen-b/grace-logbog/issues/146#issuecomment-8286492636) Godkendt uden ændring ved områdevis gennemgang.
 
@@ -985,11 +985,11 @@ Manglende datadækning må ikke tolkes som fravær af fare.
 - Automatisk: 30 compact marine-check layouts
 - Manuel: Verificér officiel driftskilde, status og dækning før eventuel automatisering.
 
-**Baseline: Delvist verificeret.** Navngivne PASS-markører i den verificerede main-kontrol af 3.9.108; ikke bevis for kandidatens ændringer eller fysisk enhedstest.
+**Baseline: Delvist verificeret.** Navngivne PASS-markører i den verificerede main-kontrol af 3.9.109; ikke bevis for kandidatens ændringer eller fysisk enhedstest.
 
-**Relevans 3.9.109:** Ikke direkte relevant. Ingen direkte ændring i denne etape; fuld regression bevares.
+**Relevans 3.9.110:** Ikke direkte relevant. Ingen ændring af dette princips funktion i etapen; almindelig regression bevares.
 
-**Manuel kontrol for 3.9.109:** Ikke direkte relevant. Ingen direkte ændring i denne etape; fuld regression bevares.
+**Manuel kontrol for 3.9.110:** Ikke direkte relevant. Ingen direkte ændring i denne etape.
 
 **Produktejerens beslutning:** [2027-01-01](https://github.com/frederiksen-b/grace-logbog/issues/146#issuecomment-8286492636) Godkendt uden ændring ved områdevis gennemgang.
 
@@ -1017,11 +1017,11 @@ Samme data må ikke have modstridende symboler.
 - Automatisk: 96 wind proposal checks
 - Manuel: Kontrollér de ændrede grafer visuelt på mobil og desktop.
 
-**Baseline: Delvist verificeret.** Navngivne PASS-markører i den verificerede main-kontrol af 3.9.108; ikke bevis for kandidatens ændringer eller fysisk enhedstest.
+**Baseline: Delvist verificeret.** Navngivne PASS-markører i den verificerede main-kontrol af 3.9.109; ikke bevis for kandidatens ændringer eller fysisk enhedstest.
 
-**Relevans 3.9.109:** Ikke direkte relevant. Ingen direkte ændring i denne etape; fuld regression bevares.
+**Relevans 3.9.110:** Relevant. Direkte berørt af den fælles UX- og logbogsetape.
 
-**Manuel kontrol for 3.9.109:** Ikke direkte relevant. Ingen direkte ændring i denne etape; fuld regression bevares.
+**Manuel kontrol for 3.9.110:** Verificeret. Afgrænset kildegennemgang: Kun kildetekstens ombrydning ændret; farve og fælles signatur bevares. Visuel kandidat-CI afventer. [Evidens](https://github.com/frederiksen-b/grace-logbog/blob/arbejde/3.9.110-faelles-ux-logbog/grace-wind-charts.js).
 
 **Produktejerens beslutning:** [2027-01-01](https://github.com/frederiksen-b/grace-logbog/issues/146#issuecomment-8286507684) Godkendt uden ændring ved områdevis gennemgang.
 
@@ -1049,11 +1049,11 @@ Vigtig grafik skal ses uden unødigt scroll.
 - Automatisk: actual keyboard and touch, modal focus
 - Manuel: Se ændrede grafer i stående/liggende telefon, iPad og desktop ved et tæt datasæt.
 
-**Baseline: Delvist verificeret.** Navngivne PASS-markører i den verificerede main-kontrol af 3.9.108; ikke bevis for kandidatens ændringer eller fysisk enhedstest.
+**Baseline: Delvist verificeret.** Navngivne PASS-markører i den verificerede main-kontrol af 3.9.109; ikke bevis for kandidatens ændringer eller fysisk enhedstest.
 
-**Relevans 3.9.109:** Ikke direkte relevant. Ingen direkte ændring i denne etape; fuld regression bevares.
+**Relevans 3.9.110:** Relevant. Direkte berørt af den fælles UX- og logbogsetape.
 
-**Manuel kontrol for 3.9.109:** Ikke direkte relevant. Ingen direkte ændring i denne etape; fuld regression bevares.
+**Manuel kontrol for 3.9.110:** Verificeret. Afgrænset kildegennemgang: Kildelabels kan ombrydes uden at opsplitte ord. Stående/liggende fysisk test ikke udført. [Evidens](https://github.com/frederiksen-b/grace-logbog/blob/arbejde/3.9.110-faelles-ux-logbog/grace.css).
 
 **Produktejerens beslutning:** [2027-01-01](https://github.com/frederiksen-b/grace-logbog/issues/146#issuecomment-8286507684) Godkendt uden ændring ved områdevis gennemgang.
 
@@ -1079,11 +1079,11 @@ Absolut og fortegnet fejl og forskellige middelvindstyper må ikke blandes.
 - Automatisk: individual voyage error modes use matching signed or absolute bars
 - Automatisk: all three annual error modes also update both voyage rankings
 
-**Baseline: Verificeret afgrænset.** Navngivne PASS-markører i den verificerede main-kontrol af 3.9.108; ikke bevis for kandidatens ændringer eller fysisk enhedstest.
+**Baseline: Verificeret afgrænset.** Navngivne PASS-markører i den verificerede main-kontrol af 3.9.109; ikke bevis for kandidatens ændringer eller fysisk enhedstest.
 
-**Relevans 3.9.109:** Ikke direkte relevant. Ingen direkte ændring i denne etape; fuld regression bevares.
+**Relevans 3.9.110:** Ikke direkte relevant. Ingen ændring af dette princips funktion i etapen; almindelig regression bevares.
 
-**Manuel kontrol for 3.9.109:** Ikke direkte relevant. Ingen direkte ændring i denne etape; fuld regression bevares.
+**Manuel kontrol for 3.9.110:** Ikke direkte relevant. Ingen direkte ændring i denne etape.
 
 **Produktejerens beslutning:** [2027-01-01](https://github.com/frederiksen-b/grace-logbog/issues/146#issuecomment-8286507684) Godkendt uden ændring ved områdevis gennemgang.
 
@@ -1112,11 +1112,11 @@ Skimning af kort skal give overblik uden opdigtede forhold.
 - Automatisk: 48 shared table/card records
 - Manuel: Visuel gennemgang af kort, lange stednavne og menu.
 
-**Baseline: Delvist verificeret.** Navngivne PASS-markører i den verificerede main-kontrol af 3.9.108; ikke bevis for kandidatens ændringer eller fysisk enhedstest.
+**Baseline: Delvist verificeret.** Navngivne PASS-markører i den verificerede main-kontrol af 3.9.109; ikke bevis for kandidatens ændringer eller fysisk enhedstest.
 
-**Relevans 3.9.109:** Ikke direkte relevant. Ingen direkte ændring i denne etape; fuld regression bevares.
+**Relevans 3.9.110:** Relevant. Direkte berørt af den fælles UX- og logbogsetape.
 
-**Manuel kontrol for 3.9.109:** Ikke direkte relevant. Ingen direkte ændring i denne etape; fuld regression bevares.
+**Manuel kontrol for 3.9.110:** Verificeret. Afgrænset kildegennemgang: Samme sekundære handlingsmenu på begge layouts; kun konkret tilgængelige vejrhandlinger. Syntetiske korttests afventer i CI. [Evidens](https://github.com/frederiksen-b/grace-logbog/blob/arbejde/3.9.110-faelles-ux-logbog/grace-app.js).
 
 **Produktejerens beslutning:** [2027-01-01](https://github.com/frederiksen-b/grace-logbog/issues/146#issuecomment-8286532898) Godkendt uden ændring ved områdevis gennemgang.
 
@@ -1144,11 +1144,11 @@ Vis ikke en opdigtet rute eller en ukendt position.
 - Automatisk: default GPS dot, stable map
 - Manuel: Gennemgå kortgrundlag. #130 om kystlinje forbliver åben.
 
-**Baseline: Delvist verificeret.** Navngivne PASS-markører i den verificerede main-kontrol af 3.9.108; ikke bevis for kandidatens ændringer eller fysisk enhedstest.
+**Baseline: Delvist verificeret.** Navngivne PASS-markører i den verificerede main-kontrol af 3.9.109; ikke bevis for kandidatens ændringer eller fysisk enhedstest.
 
-**Relevans 3.9.109:** Relevant. Berørt af positionsvalg, søgning, ankomst, backupkvittering eller releasekontrol.
+**Relevans 3.9.110:** Relevant. Direkte berørt af den fælles UX- og logbogsetape.
 
-**Manuel kontrol for 3.9.109:** Verificeret. Kortprojektion gennemgået med indholdsbox frem for kant, punkt adskilt fra tidligere sted og navn kun ved entydig nærhed. Intet GPS-spor genereres. [Evidens](https://github.com/frederiksen-b/grace-logbog/blob/arbejde/3.9.109-data-og-position/grace-port-view.js).
+**Manuel kontrol for 3.9.110:** Verificeret. Afgrænset kildegennemgang: Gentaget korttekst samlet i fælles Om kortene, samme kortgrundlag og intet opdigtet GPS-spor. [Evidens](https://github.com/frederiksen-b/grace-logbog/blob/arbejde/3.9.110-faelles-ux-logbog/grace-app.js).
 
 **Produktejerens beslutning:** [2027-01-01](https://github.com/frederiksen-b/grace-logbog/issues/146#issuecomment-8286532898) Godkendt uden ændring ved områdevis gennemgang.
 
@@ -1175,11 +1175,11 @@ Forbundne planer bør være sporbare og uden dubletter.
 - Automatisk: seasonal maintenance import, phase filter
 - Manuel: Gennemgå konkrete katalogrelationer i privat installation kun efter aftale.
 
-**Baseline: Delvist verificeret.** Navngivne PASS-markører i den verificerede main-kontrol af 3.9.108; ikke bevis for kandidatens ændringer eller fysisk enhedstest.
+**Baseline: Delvist verificeret.** Navngivne PASS-markører i den verificerede main-kontrol af 3.9.109; ikke bevis for kandidatens ændringer eller fysisk enhedstest.
 
-**Relevans 3.9.109:** Ikke direkte relevant. Ingen direkte ændring i denne etape; fuld regression bevares.
+**Relevans 3.9.110:** Ikke direkte relevant. Ingen ændring af dette princips funktion i etapen; almindelig regression bevares.
 
-**Manuel kontrol for 3.9.109:** Ikke direkte relevant. Ingen direkte ændring i denne etape; fuld regression bevares.
+**Manuel kontrol for 3.9.110:** Ikke direkte relevant. Ingen direkte ændring i denne etape.
 
 **Produktejerens beslutning:** [2027-01-01](https://github.com/frederiksen-b/grace-logbog/issues/146#issuecomment-8286532898) Godkendt uden ændring ved områdevis gennemgang.
 

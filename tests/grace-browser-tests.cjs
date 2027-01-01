@@ -111,8 +111,15 @@ const eventually=async (fn,msg,timeout=20000)=>{
    try{return [await toggle(summary),await toggle(summary),await toggle(button),await toggle(button),!details.open&&content.hidden]}finally{dialog.close();dialog.remove()}
   })()`);
   assert.ok(anchorResult.every(Boolean),JSON.stringify(anchorResult));
+  for(const [width,height] of [[390,844],[844,390]]){
+   await call('Emulation.setDeviceMetricsOverride',{width,height,mobile:width<600,deviceScaleFactor:1});
+   const result=await evaluate(`(async()=>{const host=document.createElement('section'),spacer=()=>{const n=document.createElement('div');n.style.height='1200px';return n},details=document.createElement('details'),summary=document.createElement('summary');summary.textContent='Synthetic disclosure';details.append(summary,spacer());host.append(spacer(),details,spacer());document.querySelector('#view-log').append(host);const scroller=document.scrollingElement,frame=()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(()=>requestAnimationFrame(r))));try{scroller.scrollTop+=summary.getBoundingClientRect().top-190;await frame();const a=summary.getBoundingClientRect().top;summary.click();await frame();const open=Math.abs(summary.getBoundingClientRect().top-a)<=2;summary.click();await frame();const close=Math.abs(summary.getBoundingClientRect().top-a)<=2;summary.click();document.dispatchEvent(new WheelEvent('wheel',{deltaY:120,bubbles:true}));scroller.scrollTop+=120;const user=scroller.scrollTop;await frame();return [open,close,Math.abs(scroller.scrollTop-user)<=2,details.open];}finally{host.remove();scroller.scrollTop=0;}})()`);
+   assert.ok(result.every(Boolean),'Disclosure and user-scroll interruption '+width+'×'+height+': '+JSON.stringify(result));
+  }
+  await call('Emulation.setDeviceMetricsOverride',{width:390,height:844,deviceScaleFactor:1,mobile:true});
+  console.log('PASS disclosure anchoring in dialog and ordinary page, portrait/landscape, and interruption by user scroll');
   // Standalone forecast opens the same controls without opening a trip form.
-  await evaluate(`document.querySelector('#weather-preview-open').click()`);
+  await evaluate(`document.querySelector('[data-mobile-view=forecast]').click()`);
   await eventually(()=>evaluate(`document.querySelector('#weather-preview-dialog').open&&!document.querySelector('#trip-dialog').open&&!!document.querySelector('#weather-preview-content #departure-forecast')&&!!document.querySelector('#weather-preview-content #start-wind-alert')`),'Standalone forecast opens independently');
   const weatherPreview=await evaluate(`(()=>{const q=id=>document.getElementById(id),select=q('weather-preview-port'),dialog=q('weather-preview-dialog'),before=select.value;select.selectedIndex=(select.selectedIndex+1)%select.options.length;select.dispatchEvent(new Event('change'));return {options:select.options.length>1,changed:before!==select.value,location:q('forecast-port').textContent.length>0,fit:dialog.getBoundingClientRect().right<=document.documentElement.clientWidth+1}})()`);
   assert.ok(Object.values(weatherPreview).every(Boolean),JSON.stringify(weatherPreview));
@@ -346,9 +353,10 @@ const eventually=async (fn,msg,timeout=20000)=>{
   }
   await call('Emulation.setDeviceMetricsOverride',{width:390,height:844,deviceScaleFactor:1,mobile:true});
 
+  assert.ok(await evaluate(`(()=>{const row=document.querySelector('[data-trip-id=quality-47]'),actions=selector=>[...row.querySelectorAll(selector+' [data-action]')].map(b=>b.dataset.action);const mobile=actions('.log-card-menu'),desktop=actions('.log-table-actions');return JSON.stringify(mobile)===JSON.stringify(desktop)&&mobile.includes('view')&&mobile.includes('edit')&&mobile.includes('analysis')&&new Set(mobile).size===mobile.length;})()`),'Both logbook layouts offer exactly the same named voyage actions');
   for(const [width,id] of [[390,'quality-47'],[1440,'quality-46']]){
    await call('Emulation.setDeviceMetricsOverride',{width,height:844,deviceScaleFactor:1,mobile:width<600});
-   await evaluate(`(()=>{const row=document.querySelector('[data-trip-id=${id}]'),menu=row.querySelector('.log-card-menu'),button=width=>width<600?menu.querySelector('[data-action=analysis]'):row.querySelector('.log-table-actions [data-action=analysis]');if(${width}<600)menu.querySelector('summary').click();button(${width}).click();})()`);
+   await evaluate(`(()=>{const row=document.querySelector('[data-trip-id=${id}]'),menu=row.querySelector('.log-card-menu'),button=width=>width<600?menu.querySelector('[data-action=analysis]'):row.querySelector('.log-table-actions [data-action=analysis]');const visibleMenu=${width}<600?menu:row.querySelector('.log-table-actions details.secondary-actions');visibleMenu.querySelector('summary').click();button(${width}).click();})()`);
    await eventually(()=>evaluate(`(()=>{const h=document.querySelector('#analysis-comparison h2'),r=h.getBoundingClientRect(),inset=parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop)||0;return document.querySelector('#analysis-trip-options [aria-current=true]')?.dataset.id==='${id}'&&document.activeElement===h&&r.top>=inset-2&&r.bottom<=innerHeight;})()`),'Context link lands at selected voyage weather analysis on '+width+'px');
    assert.ok(await evaluate(`(()=>{const q=s=>document.querySelector(s),menu=q('#analysis-actions'),trigger=menu.querySelector('summary'),before=trigger.getBoundingClientRect();trigger.click();const after=trigger.getBoundingClientRect(),panel=menu.querySelector('.secondary-actions-panel').getBoundingClientRect(),update=q('#weather-update').getBoundingClientRect(),picker=q('#analysis-trip-current').getBoundingClientRect(),buttons=[q('#analysis-edit'),q('#analysis-edit-trip')];const ok=Math.abs(before.left-after.left)<1&&Math.abs(before.top-after.top)<1&&panel.left>=0&&panel.right<=document.documentElement.clientWidth+1&&panel.top>=picker.bottom-1&&update.top>=panel.bottom-1&&buttons.every(b=>b.getBoundingClientRect().height>=44);menu.open=false;return ok;})()`),'Weather analysis actions stay anchored and do not cover the weather update control at '+width+'px');
    await evaluate(`document.querySelector('#analysis-context-back').click()`);
@@ -411,11 +419,15 @@ const eventually=async (fn,msg,timeout=20000)=>{
   await eventually(()=>evaluate(`document.querySelectorAll('#trip-rows>tr').length===48`),'Clearing search must restore all 48 cards');
   const logReset=await evaluate(`(()=>{const q=s=>document.querySelector(s),search=q('#search'),sort=q('#sort-filter').value;search.value='__ingen_match__';search.dispatchEvent(new Event('input',{bubbles:true}));const empty=!q('#empty-view').hidden&&!q('#log-clear-filters').hidden&&q('#empty-add').hidden&&q('#result-count').getAttribute('role')==='status';q('#log-clear-filters').click();return empty&&!search.value&&document.activeElement===search&&q('#sort-filter').value===sort&&document.querySelectorAll('#trip-rows>tr').length===48;})()`);
   assert.ok(logReset,'An empty logbook search restores results without changing sort or data');
+  const groupSnapshot=()=>evaluate(`[...document.querySelectorAll('#sort-filter,#boat-tech-mobile')].map(s=>({value:s.value,groups:[...s.querySelectorAll('optgroup')].map(g=>g.label)}))`);
+  const originalGroups=await groupSnapshot();
   await evaluate(`GracePreferences.apply({language:'en',display:'normal'},{save:false})`);
   await eventually(()=>evaluate(`document.querySelector('#trip-rows .log-cell-distance .log-card-label')?.textContent==='Nautical miles'`),'English small-screen metric labels');
   await eventually(()=>evaluate(`document.querySelector('[data-trip-id=quality-47] .log-route-title').textContent==='Late morning trip · destination Roskilde Marina'`),'English automatically generated title retains recorded place name');
+  const englishGroups=await groupSnapshot();assert.deepEqual(englishGroups.map(x=>x.value),originalGroups.map(x=>x.value));assert.ok(englishGroups.every((x,i)=>x.groups.some((g,j)=>g!==originalGroups[i].groups[j])),'English optgroup names are translated');
   await evaluate(`GracePreferences.apply({language:'da',display:'normal'},{save:false})`);
   await eventually(()=>evaluate(`document.querySelector('#trip-rows .log-cell-distance .log-card-label')?.textContent==='Sømil'`),'Danish small-screen metric labels restored');
+  assert.deepEqual(await groupSnapshot(),originalGroups,'Language round-trip restores optgroup labels and selections');
   await evaluate(`document.querySelector('nav [data-view=stats]').click()`);
   const monthPicker=await evaluate(`(()=>{const card=document.querySelector('#year-stats .stat'),picker=card.querySelector('[data-kpi-month-select]'),b=picker.getBoundingClientRect();picker.value='0';picker.dispatchEvent(new Event('change',{bubbles:true}));const selected=card.querySelector('[data-kpi-month="0"]').getAttribute('aria-pressed')==='true';const details=card.querySelector('details');const opened=details.open&&details.dataset.month==='0';details.open=false;return {height:b.height,width:b.width,selected,opened};})()`);
   assert.ok(monthPicker.height>=43&&monthPicker.width>=43&&monthPicker.selected&&monthPicker.opened,JSON.stringify(monthPicker));
@@ -810,9 +822,9 @@ const eventually=async (fn,msg,timeout=20000)=>{
   const calendarHelp=await evaluate(`document.querySelector('.world-wind-help p').textContent`);
   assert.match(calendarHelp,/Typical monthly maximum is the median/);assert.match(calendarHelp,/They do not show a forecast, a safe limit or a gust estimate/);assert.doesNotMatch(calendarHelp,/;/);
   const oldSyncCopy=await evaluate(`(()=>{const n=document.querySelector('#trip-sync-status'),old=n.textContent;n.textContent='Sejladser er synkroniseret; øvrige registre afventer Firebase-adgang · 18.00.';return old;})()`);
-  await eventually(()=>evaluate(`document.querySelector('#trip-sync-status').textContent==='Voyages are synchronised. Other registers are awaiting Firebase access · 18.00.'`),'English sync status preserves partial-access limitation');
+  await eventually(()=>evaluate(`document.querySelector('#trip-sync-status').textContent==='Voyages are synchronised. Other registers are awaiting Firebase access · 18:00.'`),'English sync status preserves partial-access limitation');
   await evaluate(`GracePreferences.apply({language:'da',display:'normal'},{save:false});document.querySelector('#trip-sync-status').textContent='Sejladser er synkroniseret; øvrige registre afventer Firebase-adgang · 18.00.'`);
-  await eventually(()=>evaluate(`document.querySelector('#trip-sync-status').textContent==='Sejladser er synkroniseret. Øvrige registre afventer Firebase-adgang · 18.00.'`),'Danish sync status preserves partial-access limitation');
+  await eventually(()=>evaluate(`document.querySelector('#trip-sync-status').textContent==='Sejladser er synkroniseret. Øvrige registre afventer Firebase-adgang · 18:00.'`),'Danish sync status preserves partial-access limitation');
   await evaluate(`GracePreferences.apply({language:'en',display:'normal'},{save:false});document.querySelector('#trip-sync-status').textContent=${JSON.stringify(oldSyncCopy)}`);
   console.log('PASS English route wind help and partial sync status with unchanged data and safety caveats');
   await stage4Navigate('trim');await eventually(()=>evaluate(`document.querySelector('.trim-feedback>summary').textContent==='Sail feedback and telltales'`),'English trim label');
@@ -2322,6 +2334,12 @@ const eventually=async (fn,msg,timeout=20000)=>{
   }
   await call('Emulation.setDeviceMetricsOverride',{width:1440,height:900,deviceScaleFactor:1,mobile:false});
 
+  await click('cockpit-note-add');await checkCockpitPopup('cockpit-entry-dialog');
+  await evaluate(`(()=>{const n=document.querySelector('#cockpit-entry-note');n.value='Syntetisk note under sejlads';n.dispatchEvent(new Event('input',{bubbles:true}));document.querySelector('#cockpit-entry-form').requestSubmit();})()`);
+  await eventually(()=>evaluate(`!document.querySelector('#cockpit-entry-dialog').open&&document.querySelector('#cockpit-saved-notes').textContent.includes('Syntetisk note under sejlads')&&document.querySelector('#cockpit-saved-notes').textContent.includes('Senest gemt:')`),'Saved cockpit note immediately visible with actual save time');
+  await click('cockpit-note-add');await eventually(()=>evaluate(`document.querySelector('#cockpit-entry-note').value==='Syntetisk note under sejlads'`),'Saved note available for editing');
+  await click('cockpit-entry-cancel');
+  console.log('PASS saved cockpit note appears under underway records and remains editable');
   await evaluate(`(()=>{window.previousOwnWindGeo=navigator.geolocation;const p=GracePorts.resolve('Holbæk Marina');Object.defineProperty(navigator,'geolocation',{configurable:true,value:{getCurrentPosition(ok){ok({timestamp:Date.now(),coords:{latitude:p.lat,longitude:p.lon,accuracy:9}})}}});})()`);
   await click('cockpit-wind-add');
   await checkCockpitPopup('quick-wind-dialog');

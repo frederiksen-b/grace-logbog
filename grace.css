@@ -3841,3 +3841,33 @@ dialog [data-reading-dialog-title][tabindex="-1"]:focus{outline:none}
 
 /* Keep the planned destination in the expanded finish form, not the arrival workflow. */
 #trip-form[data-quick-phase="finish"]:not([data-quick-expanded="true"]) #trip-planned-destination{display:none}
+
+/* Shared controls and voyage summaries: consistent hierarchy, including compact menus. */
+#grace-world-seasons .world-playback-speed{display:flex;flex-direction:row;align-items:center;gap:var(--space-2);margin:0}
+#grace-world-seasons .world-playback-speed select{font-size:1rem;font-weight:400;border-radius:var(--control-radius);min-height:var(--control-height);border:1px solid var(--field-border);background:var(--white);color:var(--ink);padding:var(--space-2) var(--space-3)}
+.stat .description,.stat .stat-average-speed,.stat .stat-average-speed span{font-size:var(--font-help);font-weight:400;color:var(--muted);line-height:1.45}
+.stat .description + .description{margin-top:var(--space-1)}
+.secondary-actions-panel .button:not(.primary):not(.danger){font-weight:400}
+.detail-grid .detail-speed-tile{grid-column:1/-1}
+.log-map-help{margin-top:var(--space-1);max-width:100%;width:fit-content}
+.log-map-help>summary{font-size:var(--font-help);font-weight:400}
+.log-table-actions .secondary-actions-panel{min-width:min(13rem,100%);}
+@media screen and (min-width:761px){.shell>aside{gap:var(--space-3);padding-block:var(--space-3)}.shell>aside>.navigation{gap:2px}.shell>aside>.navigation button{padding-block:var(--space-1);min-height:var(--control-height)}.shell>aside>.sidefoot{padding-block:var(--space-1)}}
+
+.cockpit-notes-panel{margin-top:var(--space-4);display:grid;gap:var(--space-2);min-width:0}
+#cockpit-saved-notes{display:grid;gap:var(--space-2);grid-template-columns:repeat(auto-fit,minmax(min(100%,16rem),1fr))}
+.cockpit-note-card{display:grid;gap:var(--space-1);padding:var(--space-3);border:1px solid var(--line);border-radius:var(--control-radius);min-width:0}
+.cockpit-note-copy{white-space:pre-wrap;overflow-wrap:break-word}
+.cockpit-note-card>.button{justify-self:start;font-weight:400}
+#finish-first-measurement{margin-block:var(--space-2);font-weight:400}
+.meter-voyage-link{justify-self:start;white-space:normal;font-weight:400;text-decoration:underline}
+.graph-series-copy{display:grid;gap:2px;min-width:0;overflow-wrap:break-word;word-break:normal;hyphens:none}
+.graph-series-source{font-size:.875em;color:var(--muted)}
+.graph-series-metric{line-height:1.35;overflow-wrap:break-word}
+.graph-series-controls .graph-curve-key{overflow-wrap:break-word;word-break:normal}
+#trip-dialog:has(#trip-form[data-quick-phase=start]) .modal-body,#weather-preview-dialog .modal-body{overflow-anchor:none}
+#port-selection-actions>.secondary-actions{min-width:44px}
+#port-selection-actions .secondary-actions-panel{min-width:min(13rem,100%)}
+
+#view-ports:has(#port-editor:not([hidden])) #port-selected-menu #port-menu-hide,#view-ports:has(#port-editor:not([hidden])) #port-selected-menu #port-menu-restore,#view-ports:has(#port-editor:not([hidden])) #port-selected-menu #port-menu-delete{display:none}
+@media (max-width:380px){[data-mobile-view="forecast"]{font-size:.875rem;overflow-wrap:anywhere}}

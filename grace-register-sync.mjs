@@ -365,7 +365,7 @@ function conflictValue(value,key){
  if(value==='auto'&&/Mode$/.test(key))return 'Automatisk';
  if(value==='manual'&&/Mode$/.test(key))return 'Manuel';
  if(typeof value==='string'&&/^\d{4}-\d{2}-\d{2}(T\d{2}:\d{2})?$/.test(value))return formatDate(value);
- if(['createdAt','updatedAt'].includes(key)&&typeof value==='string'&&Number.isFinite(Date.parse(value)))return new Intl.DateTimeFormat('da-DK',{timeZone:'Europe/Copenhagen',dateStyle:'short',timeStyle:'short'}).format(new Date(value));
+ if(['createdAt','updatedAt'].includes(key)&&typeof value==='string'&&Number.isFinite(Date.parse(value)))return new Intl.DateTimeFormat('da-DK',{timeZone:'Europe/Copenhagen',dateStyle:'short',timeStyle:'short'}).format(new Date(value)).replace(/(\d{2})\.(\d{2})$/,'$1:$2');
  return String(value);
 }
 export function conflictFields(local,remote){

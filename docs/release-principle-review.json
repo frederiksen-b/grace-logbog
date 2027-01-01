@@ -1,49 +1,49 @@
 {
   "schema": 1,
   "catalogRevision": 1,
-  "version": "3.9.109",
-  "scope": "Søgbart stedvalg i Trim, enklere afslutning af sejlads, kortpositionskladde med eksplicit oprettelse og annullering, korte koordinatkrav og ejerbegrænsede delte backupkvitteringer. Ekstern Firebase-regel aktiveres ikke af appudgivelsen.",
+  "version": "3.9.110",
+  "scope": "Fælles visningskontroller og sprog, kompakt navigation, logbogens ensartede handlingsmenu og udfyldning af manglende vejrdata, notehistorik, motortællerkontekst, direkte målingsregistrering og bevarelse af position ved vejrindlæsning.",
   "baseline": {
-    "version": "3.9.108",
+    "version": "3.9.109",
     "date": "2027-01-01",
-    "commit": "31547939966cd4d07a028c55f27e48e94b368f20",
-    "runUrl": "https://github.com/frederiksen-b/grace-logbog/actions/runs/53209103643"
+    "commit": "32228fc798e8c80b9208c3e9e9dab2e1a661f314",
+    "runUrl": "https://github.com/frederiksen-b/grace-logbog/actions/runs/53213846820"
   },
   "entries": [
     {
       "id": "REL-001",
       "applicability": "relevant",
-      "reason": "Berørt af positionsvalg, søgning, ankomst, backupkvittering eller releasekontrol.",
+      "reason": "Releasekontrol og verificeret baseline.",
       "baseline": {
         "markers": [],
         "status": "not-tested",
-        "limitation": "Navngivne PASS-markører i den verificerede main-kontrol af 3.9.108; ikke bevis for kandidatens ændringer eller fysisk enhedstest."
+        "limitation": "Navngivne PASS-markører i den verificerede main-kontrol af 3.9.109; ikke bevis for kandidatens ændringer eller fysisk enhedstest."
       },
       "manualReview": {
         "state": "preflight-verified",
-        "note": "Forrige version verificeret, omfang fastlagt i den afgrænsede og samlet forhåndsgodkendte arbejdsplan. Kandidat, main og Pages afventer.",
-        "evidenceUrl": "https://github.com/frederiksen-b/grace-logbog/tree/gendannelse/3.9.108-vejr-og-kvalitet"
+        "note": "Forrige release, main-test med 161 PASS og gendannelsespunkt verificeret. Kandidat, main og Pages afventer særskilt kontrol.",
+        "evidenceUrl": "https://github.com/frederiksen-b/grace-logbog/tree/gendannelse/3.9.109-data-og-position"
       }
     },
     {
       "id": "REL-002",
       "applicability": "relevant",
-      "reason": "Berørt af positionsvalg, søgning, ankomst, backupkvittering eller releasekontrol.",
+      "reason": "Releasekontrol og verificeret baseline.",
       "baseline": {
         "markers": [],
         "status": "not-tested",
-        "limitation": "Navngivne PASS-markører i den verificerede main-kontrol af 3.9.108; ikke bevis for kandidatens ændringer eller fysisk enhedstest."
+        "limitation": "Navngivne PASS-markører i den verificerede main-kontrol af 3.9.109; ikke bevis for kandidatens ændringer eller fysisk enhedstest."
       },
       "manualReview": {
         "state": "preflight-verified",
-        "note": "Gendannelsespunktet peger på verificeret 3.9.108; ny releases CI, main og publicering afventer.",
-        "evidenceUrl": "https://github.com/frederiksen-b/grace-logbog/tree/gendannelse/3.9.108-vejr-og-kvalitet"
+        "note": "Forrige release, main-test med 161 PASS og gendannelsespunkt verificeret. Kandidat, main og Pages afventer særskilt kontrol.",
+        "evidenceUrl": "https://github.com/frederiksen-b/grace-logbog/tree/gendannelse/3.9.109-data-og-position"
       }
     },
     {
       "id": "REL-003",
       "applicability": "relevant",
-      "reason": "Berørt af positionsvalg, søgning, ankomst, backupkvittering eller releasekontrol.",
+      "reason": "Releasekontrol og verificeret baseline.",
       "baseline": {
         "markers": [
           "source counts for",
@@ -51,292 +51,292 @@
           "real Chromium: fresh app, desktop/mobile banner"
         ],
         "status": "partial",
-        "limitation": "Navngivne PASS-markører i den verificerede main-kontrol af 3.9.108; ikke bevis for kandidatens ændringer eller fysisk enhedstest."
+        "limitation": "Navngivne PASS-markører i den verificerede main-kontrol af 3.9.109; ikke bevis for kandidatens ændringer eller fysisk enhedstest."
       },
       "manualReview": {
         "state": "preflight-verified",
-        "note": "Baseline har 158 PASS. Lokale tests, komplet Chromium-kandidat og publicering kontrolleres særskilt. Ingen fysisk iOS-test.",
-        "evidenceUrl": "https://github.com/frederiksen-b/grace-logbog/tree/gendannelse/3.9.108-vejr-og-kvalitet"
+        "note": "Forrige release, main-test med 161 PASS og gendannelsespunkt verificeret. Kandidat, main og Pages afventer særskilt kontrol.",
+        "evidenceUrl": "https://github.com/frederiksen-b/grace-logbog/tree/gendannelse/3.9.109-data-og-position"
       }
     },
     {
       "id": "REL-004",
       "applicability": "relevant",
-      "reason": "Berørt af positionsvalg, søgning, ankomst, backupkvittering eller releasekontrol.",
+      "reason": "Berørt af fælles kontroller, registreringer eller udgivelsesstatus.",
       "baseline": {
         "markers": [
           "distinct GitHub issue and pull request snapshot counts:",
           "distinct GitHub issue and pull request counts visible in Danish and English"
         ],
         "status": "verified",
-        "limitation": "Navngivne PASS-markører i den verificerede main-kontrol af 3.9.108; ikke bevis for kandidatens ændringer eller fysisk enhedstest."
+        "limitation": "Navngivne PASS-markører i den verificerede main-kontrol af 3.9.109; ikke bevis for kandidatens ændringer eller fysisk enhedstest."
       },
       "manualReview": {
         "state": "not-required",
-        "note": "Automatisk kontrol; ingen særskilt manuel kontrol defineret."
+        "note": "Automatisk kontrol, fuld CI afventer."
       }
     },
     {
       "id": "REL-005",
       "applicability": "not-relevant",
-      "reason": "Ingen direkte ændring i denne etape; fuld regression bevares.",
+      "reason": "Ingen ændring af dette princips funktion i etapen; almindelig regression bevares.",
       "baseline": {
         "markers": [
           "principle catalogue, owner decisions and release-review validation",
           "principle snapshot and review status visible in Danish and English"
         ],
         "status": "partial",
-        "limitation": "Navngivne PASS-markører i den verificerede main-kontrol af 3.9.108; ikke bevis for kandidatens ændringer eller fysisk enhedstest."
+        "limitation": "Navngivne PASS-markører i den verificerede main-kontrol af 3.9.109; ikke bevis for kandidatens ændringer eller fysisk enhedstest."
       },
       "manualReview": {
         "state": "not-relevant",
-        "note": "Ingen direkte ændring i denne etape; fuld regression bevares."
+        "note": "Ingen direkte ændring i denne etape."
       }
     },
     {
       "id": "UX-001",
       "applicability": "relevant",
-      "reason": "Berørt af positionsvalg, søgning, ankomst, backupkvittering eller releasekontrol.",
+      "reason": "Direkte berørt af den fælles UX- og logbogsetape.",
       "baseline": {
         "markers": [
           "main-content activity automatically collapses sidebar",
           "48 all-clear weather disclosure layouts"
         ],
         "status": "partial",
-        "limitation": "Navngivne PASS-markører i den verificerede main-kontrol af 3.9.108; ikke bevis for kandidatens ændringer eller fysisk enhedstest."
+        "limitation": "Navngivne PASS-markører i den verificerede main-kontrol af 3.9.109; ikke bevis for kandidatens ændringer eller fysisk enhedstest."
       },
       "manualReview": {
         "state": "verified",
-        "note": "Gennemgået handlinger og rækkefølge: eksplicit positionsvalg før ny registrering, ankomst uden dobbelt destinationspanel. Udvidet formular bevarer adgang.",
-        "evidenceUrl": "https://github.com/frederiksen-b/grace-logbog/blob/arbejde/3.9.109-data-og-position/index.html"
+        "note": "Afgrænset kildegennemgang: Primære handlinger adskilt fra sekundære menuvalg; førstegangsmåling har direkte handling.",
+        "evidenceUrl": "https://github.com/frederiksen-b/grace-logbog/blob/arbejde/3.9.110-faelles-ux-logbog/grace-app.js"
       }
     },
     {
       "id": "UX-002",
       "applicability": "relevant",
-      "reason": "Berørt af positionsvalg, søgning, ankomst, backupkvittering eller releasekontrol.",
+      "reason": "Direkte berørt af den fælles UX- og logbogsetape.",
       "baseline": {
         "markers": [
           "30 compact marine-check layouts",
           "contextual source and alarm dialogs"
         ],
         "status": "partial",
-        "limitation": "Navngivne PASS-markører i den verificerede main-kontrol af 3.9.108; ikke bevis for kandidatens ændringer eller fysisk enhedstest."
+        "limitation": "Navngivne PASS-markører i den verificerede main-kontrol af 3.9.109; ikke bevis for kandidatens ændringer eller fysisk enhedstest."
       },
       "manualReview": {
         "state": "verified",
-        "note": "Eksisterende native detaljer, select og knapper bevares. Kontrol af labels og fokusvej i koden, Chromium-tests tilføjet, fysisk skærmlæser ikke afprøvet.",
-        "evidenceUrl": "https://github.com/frederiksen-b/grace-logbog/blob/arbejde/3.9.109-data-og-position/grace-app.js"
+        "note": "Afgrænset kildegennemgang: Fælles menu, ens betjeningsnavn og indbygget fokusretur. Syntetiske tastaturtests bevares.",
+        "evidenceUrl": "https://github.com/frederiksen-b/grace-logbog/blob/arbejde/3.9.110-faelles-ux-logbog/grace-ux.js"
       }
     },
     {
       "id": "UX-003",
       "applicability": "relevant",
-      "reason": "Berørt af positionsvalg, søgning, ankomst, backupkvittering eller releasekontrol.",
+      "reason": "Direkte berørt af den fælles UX- og logbogsetape.",
       "baseline": {
         "markers": [],
         "status": "not-tested",
-        "limitation": "Navngivne PASS-markører i den verificerede main-kontrol af 3.9.108; ikke bevis for kandidatens ændringer eller fysisk enhedstest."
+        "limitation": "Navngivne PASS-markører i den verificerede main-kontrol af 3.9.109; ikke bevis for kandidatens ændringer eller fysisk enhedstest."
       },
       "manualReview": {
         "state": "verified",
-        "note": "Positionspreview bevarer editoren, ingen automatisk skærmnavigation før eksplicit oprettelse. Ankomstpanelet følger eksisterende Vis alle felter. Kontrollér med browserpakken.",
-        "evidenceUrl": "https://github.com/frederiksen-b/grace-logbog/blob/arbejde/3.9.109-data-og-position/tests/grace-browser-tests.cjs"
+        "note": "Afgrænset kildegennemgang: Eksisterende syntetisk disclosure-test og eksplicit scrollbevarelse ved genrendering. Fysisk telefon og hurtige bevægelser er ikke manuelt afprøvet.",
+        "evidenceUrl": "https://github.com/frederiksen-b/grace-logbog/blob/arbejde/3.9.110-faelles-ux-logbog/tests/grace-browser-tests.cjs"
       }
     },
     {
       "id": "UX-004",
       "applicability": "relevant",
-      "reason": "Berørt af positionsvalg, søgning, ankomst, backupkvittering eller releasekontrol.",
+      "reason": "Direkte berørt af den fælles UX- og logbogsetape.",
       "baseline": {
         "markers": [
           "analysis links select voyage year, month and signed mean or signed maximum",
           "Stage 7: five independently selected sections"
         ],
         "status": "partial",
-        "limitation": "Navngivne PASS-markører i den verificerede main-kontrol af 3.9.108; ikke bevis for kandidatens ændringer eller fysisk enhedstest."
+        "limitation": "Navngivne PASS-markører i den verificerede main-kontrol af 3.9.109; ikke bevis for kandidatens ændringer eller fysisk enhedstest."
       },
       "manualReview": {
         "state": "verified",
-        "note": "Eksplicit nyoprettelse bruger den eksisterende editor, overskrift og returfunktion. Ingen automatisk navigation fra et kortklik.",
-        "evidenceUrl": "https://github.com/frederiksen-b/grace-logbog/blob/arbejde/3.9.109-data-og-position/grace-port-view.js"
+        "note": "Afgrænset kildegennemgang: Direkte vejrudsigt og forrige sejlads åbner den konkrete kontekst; gemt kladde bevares.",
+        "evidenceUrl": "https://github.com/frederiksen-b/grace-logbog/blob/arbejde/3.9.110-faelles-ux-logbog/grace-app.js"
       }
     },
     {
       "id": "UX-005",
       "applicability": "relevant",
-      "reason": "Berørt af positionsvalg, søgning, ankomst, backupkvittering eller releasekontrol.",
+      "reason": "Berørt af fælles kontroller, registreringer eller udgivelsesstatus.",
       "baseline": {
         "markers": [
           "order-independent search, Danish characters, date and text, exact registry suggestions"
         ],
         "status": "verified",
-        "limitation": "Navngivne PASS-markører i den verificerede main-kontrol af 3.9.108; ikke bevis for kandidatens ændringer eller fysisk enhedstest."
+        "limitation": "Navngivne PASS-markører i den verificerede main-kontrol af 3.9.109; ikke bevis for kandidatens ændringer eller fysisk enhedstest."
       },
       "manualReview": {
         "state": "not-required",
-        "note": "Automatisk kontrol; ingen særskilt manuel kontrol defineret."
+        "note": "Automatisk kontrol, fuld CI afventer."
       }
     },
     {
       "id": "UX-006",
-      "applicability": "relevant",
-      "reason": "Berørt af positionsvalg, søgning, ankomst, backupkvittering eller releasekontrol.",
+      "applicability": "not-relevant",
+      "reason": "Ingen ændring af dette princips funktion i etapen; almindelig regression bevares.",
       "baseline": {
         "markers": [
           "48 shared table/card records, long-place search"
         ],
         "status": "partial",
-        "limitation": "Navngivne PASS-markører i den verificerede main-kontrol af 3.9.108; ikke bevis for kandidatens ændringer eller fysisk enhedstest."
+        "limitation": "Navngivne PASS-markører i den verificerede main-kontrol af 3.9.109; ikke bevis for kandidatens ændringer eller fysisk enhedstest."
       },
       "manualReview": {
-        "state": "verified",
-        "note": "Stedsøgning har status for ingen forslag, GPS bevares. Native select og fokus på søgefelt fastholdt. Fysisk skærmlæser ikke afprøvet.",
-        "evidenceUrl": "https://github.com/frederiksen-b/grace-logbog/blob/arbejde/3.9.109-data-og-position/grace-app.js"
+        "state": "not-relevant",
+        "note": "Ingen direkte ændring i denne etape."
       }
     },
     {
       "id": "UX-007",
       "applicability": "relevant",
-      "reason": "Berørt af positionsvalg, søgning, ankomst, backupkvittering eller releasekontrol.",
+      "reason": "Direkte berørt af den fælles UX- og logbogsetape.",
       "baseline": {
         "markers": [
           "common settings save, pending edit warning",
           "Stage B: save bar only for drafts"
         ],
         "status": "partial",
-        "limitation": "Navngivne PASS-markører i den verificerede main-kontrol af 3.9.108; ikke bevis for kandidatens ændringer eller fysisk enhedstest."
+        "limitation": "Navngivne PASS-markører i den verificerede main-kontrol af 3.9.109; ikke bevis for kandidatens ændringer eller fysisk enhedstest."
       },
       "manualReview": {
         "state": "verified",
-        "note": "Kodegennemgang: kortklik ændrer ingen registrering, Annuller nulstiller kun forslaget, Gem sted kræves. Gyldighedsregler og eksisterende ungemt-ændringer-bekræftelse bevaret.",
-        "evidenceUrl": "https://github.com/frederiksen-b/grace-logbog/blob/arbejde/3.9.109-data-og-position/grace-app.js"
+        "note": "Afgrænset kildegennemgang: Noter gemmes eksplicit; gamle registreringer uden tidspunkt får ikke et opdigtet tidspunkt. Motorlink er læsevindue.",
+        "evidenceUrl": "https://github.com/frederiksen-b/grace-logbog/blob/arbejde/3.9.110-faelles-ux-logbog/grace-app.js"
       }
     },
     {
       "id": "UX-008",
       "applicability": "relevant",
-      "reason": "Berørt af positionsvalg, søgning, ankomst, backupkvittering eller releasekontrol.",
+      "reason": "Berørt af fælles kontroller, registreringer eller udgivelsesstatus.",
       "baseline": {
         "markers": [
           "GPS, typed and recent place choices restore focus without focusing date picker or changing departure time"
         ],
         "status": "verified",
-        "limitation": "Navngivne PASS-markører i den verificerede main-kontrol af 3.9.108; ikke bevis for kandidatens ændringer eller fysisk enhedstest."
+        "limitation": "Navngivne PASS-markører i den verificerede main-kontrol af 3.9.109; ikke bevis for kandidatens ændringer eller fysisk enhedstest."
       },
       "manualReview": {
         "state": "not-required",
-        "note": "Automatisk kontrol; ingen særskilt manuel kontrol defineret."
+        "note": "Automatisk kontrol, fuld CI afventer."
       }
     },
     {
       "id": "VIS-001",
       "applicability": "relevant",
-      "reason": "Berørt af positionsvalg, søgning, ankomst, backupkvittering eller releasekontrol.",
+      "reason": "Direkte berørt af den fælles UX- og logbogsetape.",
       "baseline": {
         "markers": [
           "shared dialog structure, responsive date/time controls, touch targets",
           "Stage 7: five independently selected sections"
         ],
         "status": "partial",
-        "limitation": "Navngivne PASS-markører i den verificerede main-kontrol af 3.9.108; ikke bevis for kandidatens ændringer eller fysisk enhedstest."
+        "limitation": "Navngivne PASS-markører i den verificerede main-kontrol af 3.9.109; ikke bevis for kandidatens ændringer eller fysisk enhedstest."
       },
       "manualReview": {
         "state": "verified",
-        "note": "Nye kontroller bruger standardfelter og eksisterende ombrydning. Syntetiske skærmstørrelser tilføjet; fysisk telefon og fysisk tekstforstørrelse ikke afprøvet.",
-        "evidenceUrl": "https://github.com/frederiksen-b/grace-logbog/blob/arbejde/3.9.109-data-og-position/grace.css"
+        "note": "Afgrænset kildegennemgang: Fælles afstande, kontroller og responsiv ombrydning gennemgået i kilde; fysisk telefon ikke afprøvet.",
+        "evidenceUrl": "https://github.com/frederiksen-b/grace-logbog/blob/arbejde/3.9.110-faelles-ux-logbog/grace.css"
       }
     },
     {
       "id": "VIS-002",
       "applicability": "relevant",
-      "reason": "Berørt af positionsvalg, søgning, ankomst, backupkvittering eller releasekontrol.",
+      "reason": "Direkte berørt af den fælles UX- og logbogsetape.",
       "baseline": {
         "markers": [
           "shared dialog structure, responsive date/time controls, touch targets",
           "actual keyboard and touch, modal focus"
         ],
         "status": "partial",
-        "limitation": "Navngivne PASS-markører i den verificerede main-kontrol af 3.9.108; ikke bevis for kandidatens ændringer eller fysisk enhedstest."
+        "limitation": "Navngivne PASS-markører i den verificerede main-kontrol af 3.9.109; ikke bevis for kandidatens ændringer eller fysisk enhedstest."
       },
       "manualReview": {
         "state": "verified",
-        "note": "Knapper bruger samme eksisterende komponenter og layout. Kontrol af standardstørrelser og responsiv ombrydning i kilde. Fysisk touch ikke afprøvet.",
-        "evidenceUrl": "https://github.com/frederiksen-b/grace-logbog/blob/arbejde/3.9.109-data-og-position/grace.css"
+        "note": "Afgrænset kildegennemgang: Touchmål og standardknapper; fysiske touchmål og skærmlæser er ikke manuelt afprøvet.",
+        "evidenceUrl": "https://github.com/frederiksen-b/grace-logbog/blob/arbejde/3.9.110-faelles-ux-logbog/grace.css"
       }
     },
     {
       "id": "VIS-003",
       "applicability": "relevant",
-      "reason": "Berørt af positionsvalg, søgning, ankomst, backupkvittering eller releasekontrol.",
+      "reason": "Direkte berørt af den fælles UX- og logbogsetape.",
       "baseline": {
         "markers": [
           "departure warning distinguishes actual below-limit reading and unavailable mean wind",
           "shared wind series signatures for DMI, forecast, own and endpoints"
         ],
         "status": "partial",
-        "limitation": "Navngivne PASS-markører i den verificerede main-kontrol af 3.9.108; ikke bevis for kandidatens ændringer eller fysisk enhedstest."
+        "limitation": "Navngivne PASS-markører i den verificerede main-kontrol af 3.9.109; ikke bevis for kandidatens ændringer eller fysisk enhedstest."
       },
       "manualReview": {
         "state": "verified",
-        "note": "Positionsnavn, koordinater og eksplicit handling bærer betydningen, ikke farve. Datasikkerhedsstatus har tekst. Ingen reel skærmlæserkontrol.",
-        "evidenceUrl": "https://github.com/frederiksen-b/grace-logbog/blob/arbejde/3.9.109-data-og-position/index.html"
+        "note": "Afgrænset kildegennemgang: Manglende vejrdata navngives med tekst, ikke kun farve. Fysisk farvesynstest afventer.",
+        "evidenceUrl": "https://github.com/frederiksen-b/grace-logbog/blob/arbejde/3.9.110-faelles-ux-logbog/grace-app.js"
       }
     },
     {
       "id": "VIS-004",
-      "applicability": "not-relevant",
-      "reason": "Ingen direkte ændring i denne etape; fuld regression bevares.",
+      "applicability": "relevant",
+      "reason": "Direkte berørt af den fælles UX- og logbogsetape.",
       "baseline": {
         "markers": [
           "contextual source and alarm dialogs",
           "actual keyboard and touch, modal focus"
         ],
         "status": "partial",
-        "limitation": "Navngivne PASS-markører i den verificerede main-kontrol af 3.9.108; ikke bevis for kandidatens ændringer eller fysisk enhedstest."
+        "limitation": "Navngivne PASS-markører i den verificerede main-kontrol af 3.9.109; ikke bevis for kandidatens ændringer eller fysisk enhedstest."
       },
       "manualReview": {
-        "state": "not-relevant",
-        "note": "Ingen direkte ændring i denne etape; fuld regression bevares."
+        "state": "verified",
+        "note": "Afgrænset kildegennemgang: Motorlink åbner læsevindue uden redigeringshandlinger; native fokusretur. Fysisk NVDA/VoiceOver afventer.",
+        "evidenceUrl": "https://github.com/frederiksen-b/grace-logbog/blob/arbejde/3.9.110-faelles-ux-logbog/grace-app.js"
       }
     },
     {
       "id": "VIS-005",
       "applicability": "relevant",
-      "reason": "Berørt af positionsvalg, søgning, ankomst, backupkvittering eller releasekontrol.",
+      "reason": "Direkte berørt af den fælles UX- og logbogsetape.",
       "baseline": {
         "markers": [
           "status message model: persistent named live regions",
           "VIS-005 status browser: persistent accessible regions"
         ],
         "status": "partial",
-        "limitation": "Navngivne PASS-markører i den verificerede main-kontrol af 3.9.108; ikke bevis for kandidatens ændringer eller fysisk enhedstest."
+        "limitation": "Navngivne PASS-markører i den verificerede main-kontrol af 3.9.109; ikke bevis for kandidatens ændringer eller fysisk enhedstest."
       },
       "manualReview": {
         "state": "verified",
-        "note": "Nyt statusfelt er role=status, gentagne GPS-tekster opdateres kun ved ændring. Ingen automatisk flytning af fokus ved preview eller søgning. Fysisk skærmlæser ikke afprøvet.",
-        "evidenceUrl": "https://github.com/frederiksen-b/grace-logbog/blob/arbejde/3.9.109-data-og-position/grace-port-view.js"
+        "note": "Afgrænset kildegennemgang: Kun manglende vejrdata beskrives; ændringer af fokus begrænses til brugerens handling. Fysisk skærmlæser ikke afprøvet.",
+        "evidenceUrl": "https://github.com/frederiksen-b/grace-logbog/blob/arbejde/3.9.110-faelles-ux-logbog/grace-app.js"
       }
     },
     {
       "id": "VIS-006",
       "applicability": "relevant",
-      "reason": "Berørt af positionsvalg, søgning, ankomst, backupkvittering eller releasekontrol.",
+      "reason": "Direkte berørt af den fælles UX- og logbogsetape.",
       "baseline": {
         "markers": [],
         "status": "not-tested",
-        "limitation": "Navngivne PASS-markører i den verificerede main-kontrol af 3.9.108; ikke bevis for kandidatens ændringer eller fysisk enhedstest."
+        "limitation": "Navngivne PASS-markører i den verificerede main-kontrol af 3.9.109; ikke bevis for kandidatens ændringer eller fysisk enhedstest."
       },
       "manualReview": {
         "state": "verified",
-        "note": "Søgefelt, standardknapper og kortstatus bruger ombrydeligt tekstlayout uden fast teksthøjde. Fysisk hjælpeværktøj ikke afprøvet; eksisterende flerbredde-tests bevares.",
-        "evidenceUrl": "https://github.com/frederiksen-b/grace-logbog/blob/arbejde/3.9.109-data-og-position/grace.css"
+        "note": "Afgrænset kildegennemgang: Ombrydelige datakildelabels og responsive kontroller; eksisterende zoom- og reflow-tests bevares. #162 kræver stadig fuld gennemgang.",
+        "evidenceUrl": "https://github.com/frederiksen-b/grace-logbog/blob/arbejde/3.9.110-faelles-ux-logbog/grace.css"
       }
     },
     {
       "id": "TXT-001",
       "applicability": "relevant",
-      "reason": "Berørt af positionsvalg, søgning, ankomst, backupkvittering eller releasekontrol.",
+      "reason": "Direkte berørt af den fælles UX- og logbogsetape.",
       "baseline": {
         "markers": [
           "app copy audit:",
@@ -344,70 +344,70 @@
           "English route wind help and partial sync status with unchanged data and safety caveats"
         ],
         "status": "partial",
-        "limitation": "Navngivne PASS-markører i den verificerede main-kontrol af 3.9.108; ikke bevis for kandidatens ændringer eller fysisk enhedstest."
+        "limitation": "Navngivne PASS-markører i den verificerede main-kontrol af 3.9.109; ikke bevis for kandidatens ændringer eller fysisk enhedstest."
       },
       "manualReview": {
         "state": "verified",
-        "note": "Gennemgået ny tekst, DMM-eksempel fjernet mens kravene bevares. Afgrænset dansk og engelsk betegnelser, afventer fuld tekstkontrol.",
-        "evidenceUrl": "https://github.com/frederiksen-b/grace-logbog/blob/arbejde/3.9.109-data-og-position/index.html"
+        "note": "Afgrænset kildegennemgang: Gennemgået noter, motortid, vejrdata og fælles labels; klokkeslæt med kolon i berørte visninger.",
+        "evidenceUrl": "https://github.com/frederiksen-b/grace-logbog/blob/arbejde/3.9.110-faelles-ux-logbog/grace-app.js"
       }
     },
     {
       "id": "TXT-002",
       "applicability": "relevant",
-      "reason": "Berørt af positionsvalg, søgning, ankomst, backupkvittering eller releasekontrol.",
+      "reason": "Direkte berørt af den fælles UX- og logbogsetape.",
       "baseline": {
         "markers": [
           "language switching, unchanged import mode",
           "Stage 7: five independently selected sections"
         ],
         "status": "partial",
-        "limitation": "Navngivne PASS-markører i den verificerede main-kontrol af 3.9.108; ikke bevis for kandidatens ændringer eller fysisk enhedstest."
+        "limitation": "Navngivne PASS-markører i den verificerede main-kontrol af 3.9.109; ikke bevis for kandidatens ændringer eller fysisk enhedstest."
       },
       "manualReview": {
         "state": "verified",
-        "note": "Nye dynamiske kvitteringsstatusser er tosprogede; kortstatus har eksisterende dansk praksis, danske stednavne ændres ikke. Ingen registreringsændring ved visningsvalg.",
-        "evidenceUrl": "https://github.com/frederiksen-b/grace-logbog/blob/arbejde/3.9.109-data-og-position/grace-app.js"
+        "note": "Afgrænset kildegennemgang: Kontrol af native gruppeetiketter, valgene bevares ved DA/EN; test tilføjet, CI afventer.",
+        "evidenceUrl": "https://github.com/frederiksen-b/grace-logbog/blob/arbejde/3.9.110-faelles-ux-logbog/tests/grace-browser-tests.cjs"
       }
     },
     {
       "id": "DATA-001",
       "applicability": "relevant",
-      "reason": "Berørt af positionsvalg, søgning, ankomst, backupkvittering eller releasekontrol.",
+      "reason": "Berørt af fælles kontroller, registreringer eller udgivelsesstatus.",
       "baseline": {
         "markers": [
           "own observations and sea state separated from view-only retrieved weather and source retrieval controls"
         ],
         "status": "verified",
-        "limitation": "Navngivne PASS-markører i den verificerede main-kontrol af 3.9.108; ikke bevis for kandidatens ændringer eller fysisk enhedstest."
+        "limitation": "Navngivne PASS-markører i den verificerede main-kontrol af 3.9.109; ikke bevis for kandidatens ændringer eller fysisk enhedstest."
       },
       "manualReview": {
         "state": "not-required",
-        "note": "Automatisk kontrol; ingen særskilt manuel kontrol defineret."
+        "note": "Automatisk kontrol, fuld CI afventer."
       }
     },
     {
       "id": "DATA-002",
       "applicability": "relevant",
-      "reason": "Berørt af positionsvalg, søgning, ankomst, backupkvittering eller releasekontrol.",
+      "reason": "Direkte berørt af den fælles UX- og logbogsetape.",
       "baseline": {
         "markers": [
           "offline resource budget:",
           "app sharing uses only the public link"
         ],
         "status": "partial",
-        "limitation": "Navngivne PASS-markører i den verificerede main-kontrol af 3.9.108; ikke bevis for kandidatens ændringer eller fysisk enhedstest."
+        "limitation": "Navngivne PASS-markører i den verificerede main-kontrol af 3.9.109; ikke bevis for kandidatens ændringer eller fysisk enhedstest."
       },
       "manualReview": {
         "state": "verified",
-        "note": "Diff undersøgt for private registreringer, filstier og nøgler. Tests bruger fiktive konti og data; transport accepterer kun kvitteringsmetadata.",
-        "evidenceUrl": "https://github.com/frederiksen-b/grace-logbog/blob/arbejde/3.9.109-data-og-position/tests/grace-sync-storage-tests.cjs"
+        "note": "Afgrænset kildegennemgang: Diff gennemgået; note-test er syntetisk og validerer uændret legacy og valgfrit tidspunkt.",
+        "evidenceUrl": "https://github.com/frederiksen-b/grace-logbog/blob/arbejde/3.9.110-faelles-ux-logbog/grace-regression-tests.cjs"
       }
     },
     {
       "id": "DATA-003",
       "applicability": "relevant",
-      "reason": "Berørt af positionsvalg, søgning, ankomst, backupkvittering eller releasekontrol.",
+      "reason": "Direkte berørt af den fælles UX- og logbogsetape.",
       "baseline": {
         "markers": [
           "primary migration, compare-and-set, failed transaction",
@@ -415,18 +415,18 @@
           "local draft recovery across an actual offline reload"
         ],
         "status": "partial",
-        "limitation": "Navngivne PASS-markører i den verificerede main-kontrol af 3.9.108; ikke bevis for kandidatens ændringer eller fysisk enhedstest."
+        "limitation": "Navngivne PASS-markører i den verificerede main-kontrol af 3.9.109; ikke bevis for kandidatens ændringer eller fysisk enhedstest."
       },
       "manualReview": {
         "state": "verified",
-        "note": "Ingen ændring i primær gendannelse. Delt kvittering skjuler kun matchende påmindelse, sletter aldrig journal, og lagerfejl bevarer påmindelsen. Privat data eller installation ikke afprøvet.",
-        "evidenceUrl": "https://github.com/frederiksen-b/grace-logbog/blob/arbejde/3.9.109-data-og-position/grace-app.js"
+        "note": "Afgrænset kildegennemgang: Valgfri note-tidsfelter valideres uden migration af historiske noter; lokal round-trip test bestået. Ingen privat installation berørt.",
+        "evidenceUrl": "https://github.com/frederiksen-b/grace-logbog/blob/arbejde/3.9.110-faelles-ux-logbog/grace-core.js"
       }
     },
     {
       "id": "DATA-004",
-      "applicability": "relevant",
-      "reason": "Berørt af positionsvalg, søgning, ankomst, backupkvittering eller releasekontrol.",
+      "applicability": "not-relevant",
+      "reason": "Ingen ændring af dette princips funktion i etapen; almindelig regression bevares.",
       "baseline": {
         "markers": [
           "partial-sync checkpoint",
@@ -434,18 +434,17 @@
           "exact place identity deduplication"
         ],
         "status": "partial",
-        "limitation": "Navngivne PASS-markører i den verificerede main-kontrol af 3.9.108; ikke bevis for kandidatens ændringer eller fysisk enhedstest."
+        "limitation": "Navngivne PASS-markører i den verificerede main-kontrol af 3.9.109; ikke bevis for kandidatens ændringer eller fysisk enhedstest."
       },
       "manualReview": {
-        "state": "verified",
-        "note": "Kode og syntetisk registerplan gennemgået: særskilt ejerbegrænset kvitteringsregister, intet skriveforsøg før eksplicit aktivering, eksisterende versionsbetingelse og sessionskontrol. Eksisterende loginfil er uændret. Ingen ekstern Firebase-regel ændret. Faktisk aktivering og test afventer særskilt adgang.",
-        "evidenceUrl": "https://github.com/frederiksen-b/grace-logbog/blob/arbejde/3.9.109-data-og-position/docs/arkitektur.md"
+        "state": "not-relevant",
+        "note": "Ingen direkte ændring i denne etape."
       }
     },
     {
       "id": "DATA-005",
       "applicability": "relevant",
-      "reason": "Berørt af positionsvalg, søgning, ankomst, backupkvittering eller releasekontrol.",
+      "reason": "Releasekontrol og verificeret baseline.",
       "baseline": {
         "markers": [
           "explicit update guard, late edits during worker activation",
@@ -453,35 +452,35 @@
           "16 offline reloads, 192 offline page states"
         ],
         "status": "partial",
-        "limitation": "Navngivne PASS-markører i den verificerede main-kontrol af 3.9.108; ikke bevis for kandidatens ændringer eller fysisk enhedstest."
+        "limitation": "Navngivne PASS-markører i den verificerede main-kontrol af 3.9.109; ikke bevis for kandidatens ændringer eller fysisk enhedstest."
       },
       "manualReview": {
         "state": "preflight-verified",
-        "note": "Forrige publicering og recovery verificeret. Cacheversion og releasefil ændres samlet. Afsluttende publicering afventer.",
-        "evidenceUrl": "https://github.com/frederiksen-b/grace-logbog/tree/gendannelse/3.9.108-vejr-og-kvalitet"
+        "note": "Forrige release, main-test med 161 PASS og gendannelsespunkt verificeret. Kandidat, main og Pages afventer særskilt kontrol.",
+        "evidenceUrl": "https://github.com/frederiksen-b/grace-logbog/tree/gendannelse/3.9.109-data-og-position"
       }
     },
     {
       "id": "DATA-006",
       "applicability": "not-relevant",
-      "reason": "Ingen direkte ændring i denne etape; fuld regression bevares.",
+      "reason": "Ingen ændring af dette princips funktion i etapen; almindelig regression bevares.",
       "baseline": {
         "markers": [
           "actual positive refuellings, unknown vs zero, standalone fills",
           "pure voyage statistics: actual GraceLog observations"
         ],
         "status": "verified",
-        "limitation": "Navngivne PASS-markører i den verificerede main-kontrol af 3.9.108; ikke bevis for kandidatens ændringer eller fysisk enhedstest."
+        "limitation": "Navngivne PASS-markører i den verificerede main-kontrol af 3.9.109; ikke bevis for kandidatens ændringer eller fysisk enhedstest."
       },
       "manualReview": {
         "state": "not-relevant",
-        "note": "Ingen direkte ændring i denne etape; fuld regression bevares."
+        "note": "Ingen direkte ændring i denne etape."
       }
     },
     {
       "id": "WEA-001",
-      "applicability": "not-relevant",
-      "reason": "Ingen direkte ændring i denne etape; fuld regression bevares.",
+      "applicability": "relevant",
+      "reason": "Direkte berørt af den fælles UX- og logbogsetape.",
       "baseline": {
         "markers": [
           "48 all-clear weather disclosure layouts",
@@ -489,34 +488,35 @@
           "departure warning distinguishes actual below-limit reading and unavailable mean wind"
         ],
         "status": "partial",
-        "limitation": "Navngivne PASS-markører i den verificerede main-kontrol af 3.9.108; ikke bevis for kandidatens ændringer eller fysisk enhedstest."
+        "limitation": "Navngivne PASS-markører i den verificerede main-kontrol af 3.9.109; ikke bevis for kandidatens ændringer eller fysisk enhedstest."
       },
       "manualReview": {
-        "state": "not-relevant",
-        "note": "Ingen direkte ændring i denne etape; fuld regression bevares."
+        "state": "verified",
+        "note": "Afgrænset kildegennemgang: Alarmer og MAYDAY udløsning uændret; manglende vejrdata holdes adskilt fra komplette data. Fysisk beredskabsbetjening ikke afprøvet.",
+        "evidenceUrl": "https://github.com/frederiksen-b/grace-logbog/blob/arbejde/3.9.110-faelles-ux-logbog/grace-app.js"
       }
     },
     {
       "id": "WEA-002",
       "applicability": "not-relevant",
-      "reason": "Ingen direkte ændring i denne etape; fuld regression bevares.",
+      "reason": "Ingen ændring af dette princips funktion i etapen; almindelig regression bevares.",
       "baseline": {
         "markers": [
           "personal wind-limit comparison above, below, equal, limited coverage, missing data",
           "48 personal wind-limit layouts"
         ],
         "status": "verified",
-        "limitation": "Navngivne PASS-markører i den verificerede main-kontrol af 3.9.108; ikke bevis for kandidatens ændringer eller fysisk enhedstest."
+        "limitation": "Navngivne PASS-markører i den verificerede main-kontrol af 3.9.109; ikke bevis for kandidatens ændringer eller fysisk enhedstest."
       },
       "manualReview": {
         "state": "not-relevant",
-        "note": "Ingen direkte ændring i denne etape; fuld regression bevares."
+        "note": "Ingen direkte ændring i denne etape."
       }
     },
     {
       "id": "WEA-003",
       "applicability": "relevant",
-      "reason": "Berørt af positionsvalg, søgning, ankomst, backupkvittering eller releasekontrol.",
+      "reason": "Direkte berørt af den fælles UX- og logbogsetape.",
       "baseline": {
         "markers": [
           "fill-only historical endpoint and hourly gap requests preserve saved observations",
@@ -524,34 +524,34 @@
           "wind analysis cards and hourly error detail identify measurement source"
         ],
         "status": "partial",
-        "limitation": "Navngivne PASS-markører i den verificerede main-kontrol af 3.9.108; ikke bevis for kandidatens ændringer eller fysisk enhedstest."
+        "limitation": "Navngivne PASS-markører i den verificerede main-kontrol af 3.9.109; ikke bevis for kandidatens ændringer eller fysisk enhedstest."
       },
       "manualReview": {
         "state": "verified",
-        "note": "Kun stedvalget til trimopslag er ændret. DMI-station, kilde, alder, vindstød og manuel værdi bevares. Ekstern tilgængelighed er ikke ændret eller lovet.",
-        "evidenceUrl": "https://github.com/frederiksen-b/grace-logbog/blob/arbejde/3.9.109-data-og-position/tests/grace-browser-tests.cjs"
+        "note": "Afgrænset kildegennemgang: Eksisterende DMI- og arkivplan bruges pr. sejlads; kun mangler hentes. Ekstern tjenestes tilgængelighed er ikke lovet.",
+        "evidenceUrl": "https://github.com/frederiksen-b/grace-logbog/blob/arbejde/3.9.110-faelles-ux-logbog/grace-app.js"
       }
     },
     {
       "id": "WEA-004",
       "applicability": "not-relevant",
-      "reason": "Ingen direkte ændring i denne etape; fuld regression bevares.",
+      "reason": "Ingen ændring af dette princips funktion i etapen; almindelig regression bevares.",
       "baseline": {
         "markers": [
           "30 compact marine-check layouts"
         ],
         "status": "partial",
-        "limitation": "Navngivne PASS-markører i den verificerede main-kontrol af 3.9.108; ikke bevis for kandidatens ændringer eller fysisk enhedstest."
+        "limitation": "Navngivne PASS-markører i den verificerede main-kontrol af 3.9.109; ikke bevis for kandidatens ændringer eller fysisk enhedstest."
       },
       "manualReview": {
         "state": "not-relevant",
-        "note": "Ingen direkte ændring i denne etape; fuld regression bevares."
+        "note": "Ingen direkte ændring i denne etape."
       }
     },
     {
       "id": "GRA-001",
-      "applicability": "not-relevant",
-      "reason": "Ingen direkte ændring i denne etape; fuld regression bevares.",
+      "applicability": "relevant",
+      "reason": "Direkte berørt af den fælles UX- og logbogsetape.",
       "baseline": {
         "markers": [
           "shared wind series signatures for DMI, forecast, own and endpoints",
@@ -559,17 +559,18 @@
           "96 wind proposal checks"
         ],
         "status": "partial",
-        "limitation": "Navngivne PASS-markører i den verificerede main-kontrol af 3.9.108; ikke bevis for kandidatens ændringer eller fysisk enhedstest."
+        "limitation": "Navngivne PASS-markører i den verificerede main-kontrol af 3.9.109; ikke bevis for kandidatens ændringer eller fysisk enhedstest."
       },
       "manualReview": {
-        "state": "not-relevant",
-        "note": "Ingen direkte ændring i denne etape; fuld regression bevares."
+        "state": "verified",
+        "note": "Afgrænset kildegennemgang: Kun kildetekstens ombrydning ændret; farve og fælles signatur bevares. Visuel kandidat-CI afventer.",
+        "evidenceUrl": "https://github.com/frederiksen-b/grace-logbog/blob/arbejde/3.9.110-faelles-ux-logbog/grace-wind-charts.js"
       }
     },
     {
       "id": "GRA-002",
-      "applicability": "not-relevant",
-      "reason": "Ingen direkte ændring i denne etape; fuld regression bevares.",
+      "applicability": "relevant",
+      "reason": "Direkte berørt af den fælles UX- og logbogsetape.",
       "baseline": {
         "markers": [
           "annual monthly chart baselines aligned with unequal text",
@@ -577,17 +578,18 @@
           "actual keyboard and touch, modal focus"
         ],
         "status": "partial",
-        "limitation": "Navngivne PASS-markører i den verificerede main-kontrol af 3.9.108; ikke bevis for kandidatens ændringer eller fysisk enhedstest."
+        "limitation": "Navngivne PASS-markører i den verificerede main-kontrol af 3.9.109; ikke bevis for kandidatens ændringer eller fysisk enhedstest."
       },
       "manualReview": {
-        "state": "not-relevant",
-        "note": "Ingen direkte ændring i denne etape; fuld regression bevares."
+        "state": "verified",
+        "note": "Afgrænset kildegennemgang: Kildelabels kan ombrydes uden at opsplitte ord. Stående/liggende fysisk test ikke udført.",
+        "evidenceUrl": "https://github.com/frederiksen-b/grace-logbog/blob/arbejde/3.9.110-faelles-ux-logbog/grace.css"
       }
     },
     {
       "id": "GRA-003",
       "applicability": "not-relevant",
-      "reason": "Ingen direkte ændring i denne etape; fuld regression bevares.",
+      "reason": "Ingen ændring af dette princips funktion i etapen; almindelig regression bevares.",
       "baseline": {
         "markers": [
           "only complete hours contribute to forecast statistics",
@@ -595,34 +597,35 @@
           "all three annual error modes also update both voyage rankings"
         ],
         "status": "verified",
-        "limitation": "Navngivne PASS-markører i den verificerede main-kontrol af 3.9.108; ikke bevis for kandidatens ændringer eller fysisk enhedstest."
+        "limitation": "Navngivne PASS-markører i den verificerede main-kontrol af 3.9.109; ikke bevis for kandidatens ændringer eller fysisk enhedstest."
       },
       "manualReview": {
         "state": "not-relevant",
-        "note": "Ingen direkte ændring i denne etape; fuld regression bevares."
+        "note": "Ingen direkte ændring i denne etape."
       }
     },
     {
       "id": "LOG-001",
-      "applicability": "not-relevant",
-      "reason": "Ingen direkte ændring i denne etape; fuld regression bevares.",
+      "applicability": "relevant",
+      "reason": "Direkte berørt af den fælles UX- og logbogsetape.",
       "baseline": {
         "markers": [
           "locally derived voyage card titles:",
           "48 shared table/card records"
         ],
         "status": "partial",
-        "limitation": "Navngivne PASS-markører i den verificerede main-kontrol af 3.9.108; ikke bevis for kandidatens ændringer eller fysisk enhedstest."
+        "limitation": "Navngivne PASS-markører i den verificerede main-kontrol af 3.9.109; ikke bevis for kandidatens ændringer eller fysisk enhedstest."
       },
       "manualReview": {
-        "state": "not-relevant",
-        "note": "Ingen direkte ændring i denne etape; fuld regression bevares."
+        "state": "verified",
+        "note": "Afgrænset kildegennemgang: Samme sekundære handlingsmenu på begge layouts; kun konkret tilgængelige vejrhandlinger. Syntetiske korttests afventer i CI.",
+        "evidenceUrl": "https://github.com/frederiksen-b/grace-logbog/blob/arbejde/3.9.110-faelles-ux-logbog/grace-app.js"
       }
     },
     {
       "id": "LOG-002",
       "applicability": "relevant",
-      "reason": "Berørt af positionsvalg, søgning, ankomst, backupkvittering eller releasekontrol.",
+      "reason": "Direkte berørt af den fælles UX- og logbogsetape.",
       "baseline": {
         "markers": [
           "registered harbour candidates, radius and GPS accuracy",
@@ -630,18 +633,18 @@
           "default GPS dot, stable map"
         ],
         "status": "partial",
-        "limitation": "Navngivne PASS-markører i den verificerede main-kontrol af 3.9.108; ikke bevis for kandidatens ændringer eller fysisk enhedstest."
+        "limitation": "Navngivne PASS-markører i den verificerede main-kontrol af 3.9.109; ikke bevis for kandidatens ændringer eller fysisk enhedstest."
       },
       "manualReview": {
         "state": "verified",
-        "note": "Kortprojektion gennemgået med indholdsbox frem for kant, punkt adskilt fra tidligere sted og navn kun ved entydig nærhed. Intet GPS-spor genereres.",
-        "evidenceUrl": "https://github.com/frederiksen-b/grace-logbog/blob/arbejde/3.9.109-data-og-position/grace-port-view.js"
+        "note": "Afgrænset kildegennemgang: Gentaget korttekst samlet i fælles Om kortene, samme kortgrundlag og intet opdigtet GPS-spor.",
+        "evidenceUrl": "https://github.com/frederiksen-b/grace-logbog/blob/arbejde/3.9.110-faelles-ux-logbog/grace-app.js"
       }
     },
     {
       "id": "LOG-003",
       "applicability": "not-relevant",
-      "reason": "Ingen direkte ændring i denne etape; fuld regression bevares.",
+      "reason": "Ingen ændring af dette princips funktion i etapen; almindelig regression bevares.",
       "baseline": {
         "markers": [
           "seasonal checklist exact round-trip",
@@ -649,11 +652,11 @@
           "seasonal maintenance import, phase filter"
         ],
         "status": "partial",
-        "limitation": "Navngivne PASS-markører i den verificerede main-kontrol af 3.9.108; ikke bevis for kandidatens ændringer eller fysisk enhedstest."
+        "limitation": "Navngivne PASS-markører i den verificerede main-kontrol af 3.9.109; ikke bevis for kandidatens ændringer eller fysisk enhedstest."
       },
       "manualReview": {
         "state": "not-relevant",
-        "note": "Ingen direkte ændring i denne etape; fuld regression bevares."
+        "note": "Ingen direkte ændring i denne etape."
       }
     }
   ]
