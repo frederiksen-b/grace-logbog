@@ -88,6 +88,41 @@ if(!process.argv.includes('--clock')){
 const root=__dirname,h=fs.readFileSync(path.join(root,'index.html'),'utf8'),read=name=>fs.readFileSync(path.join(root,name),'utf8'),core=read('grace-core.js'),app=read('grace-app.js');
 const block=(a,b)=>{const start=app.indexOf(a),end=app.indexOf(b,start);assert.ok(start>=0&&end>start,a);return app.slice(start,end);};
 const env={localStorage:{getItem:()=>null}};vm.createContext(env);vm.runInContext(core,env);const G=vm.runInContext('GraceLog',env);
+
+{
+ // The comparison is an informational view. Derive its rows against actual
+ // payload builders and a synthetic local snapshot, not against live accounts.
+ const completed={id:'completed',quickActive:false},active={id:'active',quickActive:true};
+ const entries=[completed,active],crewNames=['Testperson'],standaloneNotes=[{id:'note',date:'2026-01-01',type:'notes',text:'Fiktivt notat'}];
+ const synthetic={GraceLog:G,entries,crewNames,standaloneNotes,GracePorts:{getChanges:()=>[{id:'test-place'}]},hiddenRecentDestinations:['test'],boatSpecs:[{label:'test'}],BOAT_SPECS_REVISION:4,refuels:[{id:'test-refuel'}],maintenanceBook:{items:{test:{history:[]}}},maintenancePlan:{rows:[{id:'test-task'}],parts:[{id:'test-part'}],pictures:[{id:'test-picture'}]},backupMeta:{changes:0},GraceVessel:{profileKey:'profile'},logSettingsKey:'log',maintenanceKey:'intervals',projectProfileFields:['vessel','type','call','mmsi'],sidebarPreviewSeconds:3,sidebarIdleSeconds:30,readAutoNight:()=>({enabled:true,offset:15}),getLogSettings:()=>({home:'Testhavn'}),GracePreferences:{get:()=>({language:'da',display:'normal'})},maintenanceRows:()=>[{name:'test'}],GraceChecklist:{hasData:p=>p.rows.length>0},localStorage:{getItem:k=>JSON.stringify({profile:{vessel:'Testbåd',type:'',call:'',mmsi:''},log:{home:'Testhavn'},intervals:[{name:'test'}]}[k]??null)},cleanSyncRegister:(k,v)=>v,settingsDraftDirty:()=>false,startupComplete:true,storageWrites:0,recoveryReady:true,recoveryPending:false,storageOk:true,sameStorageRevision:()=>true,document:{querySelector:()=>null},lastStored:'synthetic',pendingTripDeletions:new Map()};
+ vm.createContext(synthetic);
+ const syncSnapshot=app.match(/  snapshot\(\)\{\n([\s\S]*?)\n  \},\n  clean\(raw\)/);
+ assert.ok(syncSnapshot,'Find actual local sync snapshot');
+ vm.runInContext(block('function backupPayload()','function ledgerResult(')+block('function projectBackupSettings()','function projectRecoveryGuide(')+app.match(/const syncSettingKeys=\{[^\n]+\};/)[0]+'\n'+block('function syncSettingsSnapshot()','function planFullIncoming(')+'\nconst window={GraceTripSyncStore:{snapshot(){'+syncSnapshot[1]+'}}};',synthetic);
+ const json=JSON.parse(JSON.stringify(synthetic.backupPayload())),zipSettings=JSON.parse(JSON.stringify(synthetic.projectBackupSettings())),sync=JSON.parse(JSON.stringify(synthetic.fullSyncSnapshot()));
+ assert.ok(app.includes('const data=JSON.parse(JSON.stringify(backupPayload()))'),'Local primary persistence uses the same saved payload');
+ assert.ok(app.includes("['privat/logbog.json',JSON.stringify(backup,null,2)]")&&app.includes("['privat/indstillinger.json',JSON.stringify(settings,null,2)]")&&app.includes('backup=backupPayload()')&&app.includes('settings=projectBackupSettings()'),'ZIP includes both payloads');
+ const puts=(obj,keys)=>keys.every(k=>Object.hasOwn(obj,k)),yes=b=>b?'yes':'no',synced=b=>b?'sync':'no';
+ const row=(keys,settings=false)=>['yes',yes(puts(json,keys)),yes(puts(settings?zipSettings:json,keys)),synced(puts(sync.registers,keys))];
+ const expected={
+  completed:['yes',yes(json.entries.some(e=>e.id===completed.id)),yes(json.entries.some(e=>e.id===completed.id)),synced(sync.trips.some(e=>e.id===completed.id))],
+  active:['yes',yes(json.entries.some(e=>e.id===active.id)),yes(json.entries.some(e=>e.id===active.id)),synced(sync.trips.some(e=>e.id===active.id))],
+  refuels:row(['refuels']),'notes-crew':row(['standaloneNotes','crewNames']),places:row(['portChanges','hiddenRecentDestinations']),maintenance:row(['boatSpecs','maintenanceBook','maintenancePlan']),
+  settings:row(['boatProfile','logSettings','maintenanceIntervals'],true),
+  display:row(['displayPreferences','sidebarPreviewSeconds','sidebarIdleSeconds','autoNight'],true),
+  drafts:row(['drafts','history']),session:row(['session'])
+ };
+ const matrix=h.match(/<details class="info-box" id="backup-scope-details">([\s\S]*?)<\/details>/);
+ assert.ok(matrix,'Backup matrix must be present, closed by default');
+ const actual=Object.fromEntries([...matrix[1].matchAll(/<tr role="row" data-backup-scope="([^"]+)">([\s\S]*?)<\/tr>/g)].map(([,id,markup])=>[id,[...markup.matchAll(/data-coverage="([^"]+)"/g)].map(m=>m[1])]));
+ assert.deepEqual(actual,expected,'All backup matrix cells match the actual export and sync scope');
+ assert.ok(!puts(json,['displayPreferences'])&&!puts(zipSettings,['session'])&&!puts(zipSettings,['drafts'])&&!puts(sync.registers,['displayPreferences']));
+ assert.ok(read('grace-local-work.js').includes("write('drafts'")&&read('grace-local-work.js').includes("write('history'")&&read('trip-sync.mjs').includes('localStorage.setItem(sessionKey'),'Local-only rows really are locally stored');
+ assert.match(matrix[1],/requires access to the register, sign-in and successful synchronisation/);
+ assert.match(matrix[1],/not whether a copy has been saved/);
+ console.log('PASS backup scope matrix: ten rows reflect saved JSON, ZIP settings, conditional sync, active voyage and local-only work and session');
+}
+
 {
  const settings={localStorage:{getItem:()=>JSON.stringify({language:'en',display:'normal'})}};
  vm.createContext(settings);vm.runInContext(read('grace-preferences.js'),settings);

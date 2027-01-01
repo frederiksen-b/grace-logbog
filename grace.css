@@ -2864,6 +2864,8 @@ body:has(dialog[open]) #view-help .settings-save-bar{visibility:hidden}
 #view-data .backup-matrix thead th:first-child{width:40%}
 #view-data .backup-matrix-wrap{margin-block:var(--space-2)}
 #view-data .backup-matrix tbody td{font-variant-numeric:tabular-nums}
+#view-data .backup-scope-caption{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+#view-data .backup-matrix [data-coverage=no]{color:var(--muted)}
 #view-data .stage6-storage,#view-data .stage6-data-guide{margin-block:var(--space-2)}
 #view-data .storage-warning .info-box{margin-block:var(--space-1) 0}
 #view-data #backup-reminder{flex-wrap:wrap}
