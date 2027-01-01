@@ -3818,3 +3818,7 @@ dialog [data-reading-dialog-title][tabindex="-1"]:focus{outline:none}
 .wind-legend-series>span,.own-wind-controls .graph-curve-key>span{min-width:0;overflow-wrap:break-word}
 .wind-comparison-key .wind-series-legend[hidden]{display:none}
 .wind-style-key{line-height:1.45}
+
+/* Persistent live regions are visually clipped, not hidden from assistive technology. */
+.status-live{position:absolute!important;width:1px!important;height:1px!important;min-width:0!important;min-height:0!important;padding:0!important;margin:0!important;overflow:hidden!important;clip-path:inset(50%);white-space:nowrap;pointer-events:none}
+@media print{.status-live{display:none!important}}

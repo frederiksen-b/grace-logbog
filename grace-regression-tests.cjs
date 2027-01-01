@@ -173,6 +173,24 @@ if(process.argv.includes('--clock')){
  console.log('PASS clock '+process.env.TZ);process.exit(0);
 }
 {
+ const ux=require('./grace-ux.js');let mutations=0,value='';
+ const node={dataset:{},get textContent(){return value},set textContent(v){mutations++;value=v;}};
+ assert.equal(ux.setStatusText(node,'To registreringer','Two records'),true);
+ assert.equal(ux.setStatusText(node,'To registreringer','Two records'),false);
+ assert.equal(mutations,1);assert.equal(value,'To registreringer');
+ assert.equal(ux.setStatusText(node,'Ingen registreringer','No records'),true);
+ assert.equal(mutations,2);assert.equal(node.dataset.en,'No records');
+ assert.equal(ux.setStatusText(node,'',''),true);assert.equal(mutations,3);
+ for(const id of ['app-storage-live','app-save-live','app-toast-live','latest-fuel-live','backup-scope-live','maintenance-results-live','maintenance-notice-live','form-error-live']){
+  const markup=h.match(new RegExp('<[^>]*id="'+id+'"[\\s\\S]*?>'))?.[0];assert.ok(markup,id);
+  assert.match(markup,/role="(?:status|alert)"/);assert.match(markup,/aria-atomic="true"/);assert.doesNotMatch(markup,/\bhidden(?:[\s=>]|$)/);
+ }
+ assert.match(h,/<div id="storage-warning" class="notice error" hidden>/);
+ assert.doesNotMatch(h,/<span[^>]*id="cockpit-status"[^>]*role=/);
+ console.log('PASS status message model: persistent named live regions, single storage alert, unchanged messages do not rewrite DOM');
+}
+
+{
  const ux=require('./grace-ux.js'),now=6000000,forecast={capturedAt:now-60000,requested:{lat:1,lon:2},rows:[{at:now+3600000}]};
  assert.deepEqual(ux.forecastFreshness(forecast,{pos:{lat:1,lon:2},at:now},now,()=>0),{age:1,expired:false,current:true,distance:0});
  assert.equal(ux.forecastFreshness(forecast,{pos:{lat:1,lon:2},at:now-660000},now,()=>0).distance,null);
@@ -352,7 +370,7 @@ if(process.argv.includes('--clock')){
  await run("rememberPreparedBackup('zip','new.zip','2026-12-28T10:00:00Z',currentBackupContent('zip'))");
  await run("confirmPreparedBackup('zip')");assert.equal(run('backupMeta.changes'),2);const confirmedZip=JSON.parse(storage.get('grace-companion-backup-receipt-v1-zip-confirmed'));assert.ok(confirmedZip.settingsDigest);assert.ok(Object.values(confirmedZip.groupDigests).every(x=>typeof x==='string'&&x.length===64));
  console.log('PASS backup preparation does not reset journal; changed content blocks confirmation; valid confirmation clears JSON journal only');
- const riskNodes=new Map(),riskContext={GracePreferences:{get:()=>({language:"da"})},storageOk:true,entries:[],renderBackupChanges(){},backupMeta:{changes:0},settingsBackupDirty:false,$:id=>{if(!riskNodes.has(id))riskNodes.set(id,{open:false,dataset:{}});return riskNodes.get(id)}};vm.createContext(riskContext);vm.runInContext(block('function backupNeeds','function backupChangeElement')+block('function renderLocalStorageWarning','function renderBackupReminder'),riskContext);
+ const riskNodes=new Map(),riskContext={GraceUX:require('./grace-ux.js'),GracePreferences:{get:()=>({language:"da"})},storageOk:true,entries:[],renderBackupChanges(){},backupMeta:{changes:0},settingsBackupDirty:false,$:id=>{if(!riskNodes.has(id))riskNodes.set(id,{open:false,dataset:{}});return riskNodes.get(id)}};vm.createContext(riskContext);vm.runInContext(block('function backupNeeds','function backupChangeElement')+block('function renderLocalStorageWarning','function renderBackupReminder'),riskContext);
  vm.runInContext('renderLocalStorageWarning()',riskContext);assert.equal(riskNodes.get('backup-storage-warning').hidden,true);assert.equal(riskNodes.get('backup-risk-info').hidden,false);
  riskContext.backupMeta.changes=1;vm.runInContext('renderLocalStorageWarning()',riskContext);assert.equal(riskNodes.get('backup-storage-warning').hidden,false);assert.equal(riskNodes.get('backup-risk-info').hidden,true);
  riskContext.backupMeta.changes=0;riskContext.settingsBackupDirty=true;vm.runInContext('renderLocalStorageWarning()',riskContext);assert.equal(riskNodes.get('backup-storage-warning').hidden,false);

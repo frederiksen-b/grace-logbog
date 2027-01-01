@@ -1,49 +1,49 @@
 {
   "schema": 1,
   "catalogRevision": 1,
-  "version": "3.9.106",
-  "scope": "Foldbar, læsbar sammenligning af lokal lagring, JSON, ZIP og betinget Firebase-synkronisering. Ingen ændring af dataformater, lagring eller synkronisering.",
+  "version": "3.9.107",
+  "scope": "Vedvarende, entydige statusbeskeder for lokal lagring, backup, tank, formularfeedback og filtrerede resultater. Ingen ændring af gemme-, brændstof-, vejr- eller alarmberegninger.",
   "baseline": {
-    "version": "3.9.105",
+    "version": "3.9.106",
     "date": "2027-01-01",
-    "commit": "b8ee7385be4e9276d6d3b09bbbd07a5b98d06754",
-    "runUrl": "https://github.com/frederiksen-b/grace-logbog/actions/runs/53188683678"
+    "commit": "5ec9cc6f2e5f0cab094ea4916045070429d35190",
+    "runUrl": "https://github.com/frederiksen-b/grace-logbog/actions/runs/53196493028"
   },
   "entries": [
     {
       "id": "REL-001",
       "applicability": "relevant",
-      "reason": "Godkendt afgrænset sammenligning. Særskilt produktionsgodkendelse og afsluttende issue-kontrol afventer.",
+      "reason": "Godkendt afgrænset etape for dynamiske statusbeskeder. Særskilt produktionstilladelse afventer.",
       "baseline": {
         "status": "not-tested",
         "markers": [],
-        "limitation": "Ingen navngiven automatisk evidens i baseline 3.9.105."
+        "limitation": "Ingen navngiven automatisk evidens i baseline 3.9.106."
       },
       "manualReview": {
         "state": "preflight-verified",
-        "note": "Godkendt afgrænset sammenligning. Særskilt produktionsgodkendelse og afsluttende issue-kontrol afventer.",
+        "note": "Godkendt afgrænset etape for dynamiske statusbeskeder. Særskilt produktionstilladelse afventer.",
         "evidenceUrl": "https://github.com/frederiksen-b/grace-logbog/issues/146"
       }
     },
     {
       "id": "REL-002",
       "applicability": "relevant",
-      "reason": "3.9.105 main og gendannelsespunkt verificeret på samme commit. Produktionsgodkendelse og udgivelseskontrol afventer.",
+      "reason": "Main, offentlig HTTP og gendannelsespunkt 3.9.106 verificeret. Ny releasegodkendelse og publiceringskontrol afventer.",
       "baseline": {
         "status": "not-tested",
         "markers": [],
-        "limitation": "Ingen navngiven automatisk evidens i baseline 3.9.105."
+        "limitation": "Ingen navngiven automatisk evidens i baseline 3.9.106."
       },
       "manualReview": {
         "state": "preflight-verified",
-        "note": "3.9.105 main og gendannelsespunkt verificeret på samme commit. Produktionsgodkendelse og udgivelseskontrol afventer.",
-        "evidenceUrl": "https://github.com/frederiksen-b/grace-logbog/tree/gendannelse/3.9.105-kodehistorik"
+        "note": "Main, offentlig HTTP og gendannelsespunkt 3.9.106 verificeret. Ny releasegodkendelse og publiceringskontrol afventer.",
+        "evidenceUrl": "https://github.com/frederiksen-b/grace-logbog/tree/gendannelse/3.9.106-backup-sammenligning"
       }
     },
     {
       "id": "REL-003",
       "applicability": "relevant",
-      "reason": "Bestået main-baseline. Lokalt Chromium er ikke installeret. Hele kandidatens og mains workflow er fortsat påkrævet.",
+      "reason": "3.9.106 main-test bestået. Chromium mangler lokalt. Kandidaten og main skal fortsat bestå fuld CI.",
       "baseline": {
         "status": "partial",
         "markers": [
@@ -51,283 +51,284 @@
           "verified Git history:",
           "real Chromium: fresh app, desktop/mobile banner"
         ],
-        "limitation": "Bestået CI 3.9.105; evidens for konkret navngiven test, ikke komplet efterlevelse eller fysisk enhed."
+        "limitation": "Bestået CI 3.9.106; evidens for konkret navngiven test, ikke komplet efterlevelse eller fysisk enhed."
       },
       "manualReview": {
         "state": "preflight-verified",
-        "note": "Bestået main-baseline. Lokalt Chromium er ikke installeret. Hele kandidatens og mains workflow er fortsat påkrævet.",
-        "evidenceUrl": "https://github.com/frederiksen-b/grace-logbog/actions/runs/53188683678"
+        "note": "3.9.106 main-test bestået. Chromium mangler lokalt. Kandidaten og main skal fortsat bestå fuld CI.",
+        "evidenceUrl": "https://github.com/frederiksen-b/grace-logbog/actions/runs/53196493028"
       }
     },
     {
       "id": "REL-004",
       "applicability": "relevant",
-      "reason": "Dateret issue-/PR-snapshot bevares. Udviklingshistorik opdateres og kontrolleres automatisk.",
+      "reason": "Dateret issue-/PR-snapshot bevares, udviklingshistorik opdateres særskilt.",
       "baseline": {
         "status": "verified",
         "markers": [
           "distinct GitHub issue and pull request snapshot counts:",
           "distinct GitHub issue and pull request counts visible in Danish and English"
         ],
-        "limitation": "Bestået CI 3.9.105; evidens for konkret navngiven test, ikke komplet efterlevelse eller fysisk enhed."
+        "limitation": "Bestået CI 3.9.106; evidens for konkret navngiven test, ikke komplet efterlevelse eller fysisk enhed."
       },
       "manualReview": {
         "state": "not-required",
-        "note": "Dateret issue-/PR-snapshot bevares. Udviklingshistorik opdateres og kontrolleres automatisk."
+        "note": "Dateret issue-/PR-snapshot bevares, udviklingshistorik opdateres særskilt."
       }
     },
     {
       "id": "REL-005",
       "applicability": "relevant",
-      "reason": "Katalogets godkendte ID’er og beslutninger er uændrede. Ny afgrænsning registreret for alle 37.",
+      "reason": "Katalogets 37 ID’er, ordlyd og beslutninger er uændret. Navngiven testmetode til VIS-005 tilføjet, alle relevansvurderinger opdateret.",
       "baseline": {
         "status": "partial",
         "markers": [
           "principle catalogue, owner decisions and release-review validation",
           "principle snapshot and review status visible in Danish and English"
         ],
-        "limitation": "Bestået CI 3.9.105; evidens for konkret navngiven test, ikke komplet efterlevelse eller fysisk enhed."
+        "limitation": "Bestået CI 3.9.106; evidens for konkret navngiven test, ikke komplet efterlevelse eller fysisk enhed."
       },
       "manualReview": {
         "state": "verified",
-        "note": "Katalogets godkendte ID’er og beslutninger er uændrede. Ny afgrænsning registreret for alle 37.",
+        "note": "Katalogets 37 ID’er, ordlyd og beslutninger er uændret. Navngiven testmetode til VIS-005 tilføjet, alle relevansvurderinger opdateret.",
         "evidenceUrl": "https://github.com/frederiksen-b/grace-logbog/issues/146"
       }
     },
     {
       "id": "UX-001",
-      "applicability": "relevant",
-      "reason": "Kildegennemgang: sekundær sammenligning er lukket som udgangspunkt, under de eksisterende statuskort. Ingen primære handlinger flyttes.",
+      "applicability": "not-relevant",
+      "reason": "Ingen ændring af denne funktion eller fælles kontrolregel i den afgrænsede statusetape. Hele regressionen bevares.",
       "baseline": {
         "status": "partial",
         "markers": [
           "main-content activity automatically collapses sidebar",
           "48 all-clear weather disclosure layouts"
         ],
-        "limitation": "Bestået CI 3.9.105; evidens for konkret navngiven test, ikke komplet efterlevelse eller fysisk enhed."
+        "limitation": "Bestået CI 3.9.106; evidens for konkret navngiven test, ikke komplet efterlevelse eller fysisk enhed."
       },
       "manualReview": {
-        "state": "verified",
-        "note": "Kildegennemgang: sekundær sammenligning er lukket som udgangspunkt, under de eksisterende statuskort. Ingen primære handlinger flyttes.",
-        "evidenceUrl": "https://github.com/frederiksen-b/grace-logbog/blob/main/index.html"
+        "state": "not-relevant",
+        "note": "Ingen ændring af denne funktion eller fælles kontrolregel i den afgrænsede statusetape. Hele regressionen bevares."
       }
     },
     {
       "id": "UX-002",
-      "applicability": "relevant",
-      "reason": "Native details/summary og eksisterende fælles vinkelpil genbruges. Tabellen har eksplicitte headerrelationer. Browserens tastaturtest er tilføjet, fysisk skærmlæser afventer særskilt audit.",
+      "applicability": "not-relevant",
+      "reason": "Ingen ændring af denne funktion eller fælles kontrolregel i den afgrænsede statusetape. Hele regressionen bevares.",
       "baseline": {
         "status": "partial",
         "markers": [
           "30 compact marine-check layouts",
           "contextual source and alarm dialogs"
         ],
-        "limitation": "Bestået CI 3.9.105; evidens for konkret navngiven test, ikke komplet efterlevelse eller fysisk enhed."
+        "limitation": "Bestået CI 3.9.106; evidens for konkret navngiven test, ikke komplet efterlevelse eller fysisk enhed."
       },
       "manualReview": {
-        "state": "verified",
-        "note": "Native details/summary og eksisterende fælles vinkelpil genbruges. Tabellen har eksplicitte headerrelationer. Browserens tastaturtest er tilføjet, fysisk skærmlæser afventer særskilt audit.",
-        "evidenceUrl": "https://github.com/frederiksen-b/grace-logbog/blob/main/grace.css"
+        "state": "not-relevant",
+        "note": "Ingen ændring af denne funktion eller fælles kontrolregel i den afgrænsede statusetape. Hele regressionen bevares."
       }
     },
     {
       "id": "UX-003",
       "applicability": "not-relevant",
-      "reason": "Eksisterende fælles funktion uændret; oversigten er læsevisning uden nye input, dataoperationer eller ændringer af fælles betjening. Hele regressionen og separat principaudit bevares.",
+      "reason": "Ingen ændring af denne funktion eller fælles kontrolregel i den afgrænsede statusetape. Hele regressionen bevares.",
       "baseline": {
         "status": "not-tested",
         "markers": [],
-        "limitation": "Ingen navngiven automatisk evidens i baseline 3.9.105."
+        "limitation": "Ingen navngiven automatisk evidens i baseline 3.9.106."
       },
       "manualReview": {
         "state": "not-relevant",
-        "note": "Eksisterende fælles funktion uændret; oversigten er læsevisning uden nye input, dataoperationer eller ændringer af fælles betjening. Hele regressionen og separat principaudit bevares."
+        "note": "Ingen ændring af denne funktion eller fælles kontrolregel i den afgrænsede statusetape. Hele regressionen bevares."
       }
     },
     {
       "id": "UX-004",
       "applicability": "not-relevant",
-      "reason": "Eksisterende fælles funktion uændret; oversigten er læsevisning uden nye input, dataoperationer eller ændringer af fælles betjening. Hele regressionen og separat principaudit bevares.",
+      "reason": "Ingen ændring af denne funktion eller fælles kontrolregel i den afgrænsede statusetape. Hele regressionen bevares.",
       "baseline": {
         "status": "partial",
         "markers": [
           "analysis links select voyage year, month and signed mean or signed maximum",
           "Stage 7: five independently selected sections"
         ],
-        "limitation": "Bestået CI 3.9.105; evidens for konkret navngiven test, ikke komplet efterlevelse eller fysisk enhed."
+        "limitation": "Bestået CI 3.9.106; evidens for konkret navngiven test, ikke komplet efterlevelse eller fysisk enhed."
       },
       "manualReview": {
         "state": "not-relevant",
-        "note": "Eksisterende fælles funktion uændret; oversigten er læsevisning uden nye input, dataoperationer eller ændringer af fælles betjening. Hele regressionen og separat principaudit bevares."
+        "note": "Ingen ændring af denne funktion eller fælles kontrolregel i den afgrænsede statusetape. Hele regressionen bevares."
       }
     },
     {
       "id": "UX-005",
       "applicability": "not-relevant",
-      "reason": "Eksisterende fælles funktion uændret; oversigten er læsevisning uden nye input, dataoperationer eller ændringer af fælles betjening. Hele regressionen og separat principaudit bevares.",
+      "reason": "Ingen ændring af denne funktion eller fælles kontrolregel i den afgrænsede statusetape. Hele regressionen bevares.",
       "baseline": {
         "status": "verified",
         "markers": [
           "order-independent search, Danish characters, date and text, exact registry suggestions"
         ],
-        "limitation": "Bestået CI 3.9.105; evidens for konkret navngiven test, ikke komplet efterlevelse eller fysisk enhed."
+        "limitation": "Bestået CI 3.9.106; evidens for konkret navngiven test, ikke komplet efterlevelse eller fysisk enhed."
       },
       "manualReview": {
         "state": "not-relevant",
-        "note": "Eksisterende fælles funktion uændret; oversigten er læsevisning uden nye input, dataoperationer eller ændringer af fælles betjening. Hele regressionen og separat principaudit bevares."
+        "note": "Ingen ændring af denne funktion eller fælles kontrolregel i den afgrænsede statusetape. Hele regressionen bevares."
       }
     },
     {
       "id": "UX-006",
-      "applicability": "not-relevant",
-      "reason": "Eksisterende fælles funktion uændret; oversigten er læsevisning uden nye input, dataoperationer eller ændringer af fælles betjening. Hele regressionen og separat principaudit bevares.",
+      "applicability": "relevant",
+      "reason": "Resultatstatus bevarer samme node og tekst, nulstil og søgefokus bevares. Kildegennemgang og ny browserkontrol; fysisk skærmlæser afventer.",
       "baseline": {
         "status": "partial",
         "markers": [
           "48 shared table/card records, long-place search"
         ],
-        "limitation": "Bestået CI 3.9.105; evidens for konkret navngiven test, ikke komplet efterlevelse eller fysisk enhed."
+        "limitation": "Bestået CI 3.9.106; evidens for konkret navngiven test, ikke komplet efterlevelse eller fysisk enhed."
       },
       "manualReview": {
-        "state": "not-relevant",
-        "note": "Eksisterende fælles funktion uændret; oversigten er læsevisning uden nye input, dataoperationer eller ændringer af fælles betjening. Hele regressionen og separat principaudit bevares."
+        "state": "verified",
+        "note": "Resultatstatus bevarer samme node og tekst, nulstil og søgefokus bevares. Kildegennemgang og ny browserkontrol; fysisk skærmlæser afventer.",
+        "evidenceUrl": "https://github.com/frederiksen-b/grace-logbog/blob/main/docs/principkatalog.md"
       }
     },
     {
       "id": "UX-007",
-      "applicability": "not-relevant",
-      "reason": "Eksisterende fælles funktion uændret; oversigten er læsevisning uden nye input, dataoperationer eller ændringer af fælles betjening. Hele regressionen og separat principaudit bevares.",
+      "applicability": "relevant",
+      "reason": "Kildegennemgang: dynamisk fejl knyttes til felt, gemmeknapper/validering og eksplicit fokus ved afvist submit bevares. Ingen ændring af feltskrivning.",
       "baseline": {
         "status": "partial",
         "markers": [
           "common settings save, pending edit warning",
           "Stage B: save bar only for drafts"
         ],
-        "limitation": "Bestået CI 3.9.105; evidens for konkret navngiven test, ikke komplet efterlevelse eller fysisk enhed."
+        "limitation": "Bestået CI 3.9.106; evidens for konkret navngiven test, ikke komplet efterlevelse eller fysisk enhed."
       },
       "manualReview": {
-        "state": "not-relevant",
-        "note": "Eksisterende fælles funktion uændret; oversigten er læsevisning uden nye input, dataoperationer eller ændringer af fælles betjening. Hele regressionen og separat principaudit bevares."
+        "state": "verified",
+        "note": "Kildegennemgang: dynamisk fejl knyttes til felt, gemmeknapper/validering og eksplicit fokus ved afvist submit bevares. Ingen ændring af feltskrivning.",
+        "evidenceUrl": "https://github.com/frederiksen-b/grace-logbog/blob/main/docs/principkatalog.md"
       }
     },
     {
       "id": "UX-008",
       "applicability": "not-relevant",
-      "reason": "Eksisterende fælles funktion uændret; oversigten er læsevisning uden nye input, dataoperationer eller ændringer af fælles betjening. Hele regressionen og separat principaudit bevares.",
+      "reason": "Ingen ændring af denne funktion eller fælles kontrolregel i den afgrænsede statusetape. Hele regressionen bevares.",
       "baseline": {
         "status": "verified",
         "markers": [
           "GPS, typed and recent place choices restore focus without focusing date picker or changing departure time"
         ],
-        "limitation": "Bestået CI 3.9.105; evidens for konkret navngiven test, ikke komplet efterlevelse eller fysisk enhed."
+        "limitation": "Bestået CI 3.9.106; evidens for konkret navngiven test, ikke komplet efterlevelse eller fysisk enhed."
       },
       "manualReview": {
         "state": "not-relevant",
-        "note": "Eksisterende fælles funktion uændret; oversigten er læsevisning uden nye input, dataoperationer eller ændringer af fælles betjening. Hele regressionen og separat principaudit bevares."
+        "note": "Ingen ændring af denne funktion eller fælles kontrolregel i den afgrænsede statusetape. Hele regressionen bevares."
       }
     },
     {
       "id": "VIS-001",
-      "applicability": "relevant",
-      "reason": "Kildegennemgang af eksisterende responsive backupmatrix, tekstombrydning og mobilkort. Nye kontroller af smalle og brede skærme tilføjet. Fysisk telefon og tekstzoom er ikke verificeret.",
+      "applicability": "not-relevant",
+      "reason": "Ingen ændring af denne funktion eller fælles kontrolregel i den afgrænsede statusetape. Hele regressionen bevares.",
       "baseline": {
         "status": "partial",
         "markers": [
           "shared dialog structure, responsive date/time controls, touch targets",
           "Stage 7: five independently selected sections"
         ],
-        "limitation": "Bestået CI 3.9.105; evidens for konkret navngiven test, ikke komplet efterlevelse eller fysisk enhed."
+        "limitation": "Bestået CI 3.9.106; evidens for konkret navngiven test, ikke komplet efterlevelse eller fysisk enhed."
       },
       "manualReview": {
-        "state": "verified",
-        "note": "Kildegennemgang af eksisterende responsive backupmatrix, tekstombrydning og mobilkort. Nye kontroller af smalle og brede skærme tilføjet. Fysisk telefon og tekstzoom er ikke verificeret.",
-        "evidenceUrl": "https://github.com/frederiksen-b/grace-logbog/blob/main/grace.css"
+        "state": "not-relevant",
+        "note": "Ingen ændring af denne funktion eller fælles kontrolregel i den afgrænsede statusetape. Hele regressionen bevares."
       }
     },
     {
       "id": "VIS-002",
-      "applicability": "not-relevant",
-      "reason": "Eksisterende fælles funktion uændret; oversigten er læsevisning uden nye input, dataoperationer eller ændringer af fælles betjening. Hele regressionen og separat principaudit bevares.",
+      "applicability": "relevant",
+      "reason": "Statusnoder er ikke fokuserbare. Ny fokuskontrol bevarer aktivt felt; visuelle kontroller uændret. Fysisk tastatur/touch ikke testet.",
       "baseline": {
         "status": "partial",
         "markers": [
           "shared dialog structure, responsive date/time controls, touch targets",
           "actual keyboard and touch, modal focus"
         ],
-        "limitation": "Bestået CI 3.9.105; evidens for konkret navngiven test, ikke komplet efterlevelse eller fysisk enhed."
+        "limitation": "Bestået CI 3.9.106; evidens for konkret navngiven test, ikke komplet efterlevelse eller fysisk enhed."
       },
       "manualReview": {
-        "state": "not-relevant",
-        "note": "Eksisterende fælles funktion uændret; oversigten er læsevisning uden nye input, dataoperationer eller ændringer af fælles betjening. Hele regressionen og separat principaudit bevares."
+        "state": "verified",
+        "note": "Statusnoder er ikke fokuserbare. Ny fokuskontrol bevarer aktivt felt; visuelle kontroller uændret. Fysisk tastatur/touch ikke testet.",
+        "evidenceUrl": "https://github.com/frederiksen-b/grace-logbog/blob/main/docs/principkatalog.md"
       }
     },
     {
       "id": "VIS-003",
       "applicability": "relevant",
-      "reason": "Ja, Nej og Ved synk. er selvstændige tekstværdier. Ingen betydning afhænger af farve. Fysisk skærmlæser er ikke afprøvet.",
+      "reason": "Alle nye statusser er tekstbaserede. Lagerfejl er adskilt fra almindelig status og tankstatus er beregnet/ukendt, ikke et målt niveau.",
       "baseline": {
         "status": "partial",
         "markers": [
           "departure warning distinguishes actual below-limit reading and unavailable mean wind",
           "shared wind series signatures for DMI, forecast, own and endpoints"
         ],
-        "limitation": "Bestået CI 3.9.105; evidens for konkret navngiven test, ikke komplet efterlevelse eller fysisk enhed."
+        "limitation": "Bestået CI 3.9.106; evidens for konkret navngiven test, ikke komplet efterlevelse eller fysisk enhed."
       },
       "manualReview": {
         "state": "verified",
-        "note": "Ja, Nej og Ved synk. er selvstændige tekstværdier. Ingen betydning afhænger af farve. Fysisk skærmlæser er ikke afprøvet.",
+        "note": "Alle nye statusser er tekstbaserede. Lagerfejl er adskilt fra almindelig status og tankstatus er beregnet/ukendt, ikke et målt niveau.",
         "evidenceUrl": "https://github.com/frederiksen-b/grace-logbog/blob/main/docs/principkatalog.md"
       }
     },
     {
       "id": "VIS-004",
       "applicability": "not-relevant",
-      "reason": "Eksisterende fælles funktion uændret; oversigten er læsevisning uden nye input, dataoperationer eller ændringer af fælles betjening. Hele regressionen og separat principaudit bevares.",
+      "reason": "Ingen ændring af denne funktion eller fælles kontrolregel i den afgrænsede statusetape. Hele regressionen bevares.",
       "baseline": {
         "status": "partial",
         "markers": [
           "contextual source and alarm dialogs",
           "actual keyboard and touch, modal focus"
         ],
-        "limitation": "Bestået CI 3.9.105; evidens for konkret navngiven test, ikke komplet efterlevelse eller fysisk enhed."
+        "limitation": "Bestået CI 3.9.106; evidens for konkret navngiven test, ikke komplet efterlevelse eller fysisk enhed."
       },
       "manualReview": {
         "state": "not-relevant",
-        "note": "Eksisterende fælles funktion uændret; oversigten er læsevisning uden nye input, dataoperationer eller ændringer af fælles betjening. Hele regressionen og separat principaudit bevares."
+        "note": "Ingen ændring af denne funktion eller fælles kontrolregel i den afgrænsede statusetape. Hele regressionen bevares."
       }
     },
     {
       "id": "VIS-005",
-      "applicability": "not-relevant",
-      "reason": "Eksisterende fælles funktion uændret; oversigten er læsevisning uden nye input, dataoperationer eller ændringer af fælles betjening. Hele regressionen og separat principaudit bevares.",
+      "applicability": "relevant",
+      "reason": "Manuel kilde- og semantikgennemgang af berørte statusområder, med navngivne DOM-/tilgængelighedstræ- og fokuskontroller i CI. Fysisk VoiceOver/NVDA ikke afprøvet. Denne afgrænsede kontrol attesterer ikke faktisk oplæsning på fysiske enheder.",
       "baseline": {
         "status": "not-tested",
         "markers": [],
-        "limitation": "Ingen navngiven automatisk evidens i baseline 3.9.105."
+        "limitation": "Ingen navngiven automatisk evidens i baseline 3.9.106."
       },
       "manualReview": {
-        "state": "not-relevant",
-        "note": "Eksisterende fælles funktion uændret; oversigten er læsevisning uden nye input, dataoperationer eller ændringer af fælles betjening. Hele regressionen og separat principaudit bevares."
+        "state": "verified",
+        "note": "Manuel kilde- og semantikgennemgang af berørte statusområder, med navngivne DOM-/tilgængelighedstræ- og fokuskontroller i CI. Fysisk VoiceOver/NVDA ikke afprøvet. Denne afgrænsede kontrol attesterer ikke faktisk oplæsning på fysiske enheder.",
+        "evidenceUrl": "https://github.com/frederiksen-b/grace-logbog/blob/main/docs/principkatalog.md"
       }
     },
     {
       "id": "VIS-006",
       "applicability": "not-relevant",
-      "reason": "Eksisterende fælles funktion uændret; oversigten er læsevisning uden nye input, dataoperationer eller ændringer af fælles betjening. Hele regressionen og separat principaudit bevares.",
+      "reason": "Ingen ændring af denne funktion eller fælles kontrolregel i den afgrænsede statusetape. Hele regressionen bevares.",
       "baseline": {
         "status": "not-tested",
         "markers": [],
-        "limitation": "Ingen navngiven automatisk evidens i baseline 3.9.105."
+        "limitation": "Ingen navngiven automatisk evidens i baseline 3.9.106."
       },
       "manualReview": {
         "state": "not-relevant",
-        "note": "Eksisterende fælles funktion uændret; oversigten er læsevisning uden nye input, dataoperationer eller ændringer af fælles betjening. Hele regressionen og separat principaudit bevares."
+        "note": "Ingen ændring af denne funktion eller fælles kontrolregel i den afgrænsede statusetape. Hele regressionen bevares."
       }
     },
     {
       "id": "TXT-001",
       "applicability": "relevant",
-      "reason": "Dansk og engelsk tekst læst i kilde. Omfang, faktisk status og betingelser adskilles. Ingen semikolon i ny apptekst.",
+      "reason": "Læst nye danske/engelske statusformuleringer i kilde. Ingen semikolon i ny brugerrettet tekst, betydning og sikkerhedsoplysninger bevares.",
       "baseline": {
         "status": "partial",
         "markers": [
@@ -335,70 +336,70 @@
           "Danish and English wind graph copy:",
           "English route wind help and partial sync status with unchanged data and safety caveats"
         ],
-        "limitation": "Bestået CI 3.9.105; evidens for konkret navngiven test, ikke komplet efterlevelse eller fysisk enhed."
+        "limitation": "Bestået CI 3.9.106; evidens for konkret navngiven test, ikke komplet efterlevelse eller fysisk enhed."
       },
       "manualReview": {
         "state": "verified",
-        "note": "Dansk og engelsk tekst læst i kilde. Omfang, faktisk status og betingelser adskilles. Ingen semikolon i ny apptekst.",
+        "note": "Læst nye danske/engelske statusformuleringer i kilde. Ingen semikolon i ny brugerrettet tekst, betydning og sikkerhedsoplysninger bevares.",
         "evidenceUrl": "https://github.com/frederiksen-b/grace-logbog/blob/main/docs/tekstkontrol.md"
       }
     },
     {
       "id": "TXT-002",
       "applicability": "relevant",
-      "reason": "Alle nye datafelter, værdier og forklaring har dansk og engelsk tekst. Ingen skrivehandling i oversigten. Browserens egentlige sprogtest afventer.",
+      "reason": "Bilingvale statusnoder opdateres uden at ændre datapayload, tema eller valgt kontekst. Kontrol af begge sprog tilføjet; ingen faktisk skærmlæser testet.",
       "baseline": {
         "status": "partial",
         "markers": [
           "language switching, unchanged import mode",
           "Stage 7: five independently selected sections"
         ],
-        "limitation": "Bestået CI 3.9.105; evidens for konkret navngiven test, ikke komplet efterlevelse eller fysisk enhed."
+        "limitation": "Bestået CI 3.9.106; evidens for konkret navngiven test, ikke komplet efterlevelse eller fysisk enhed."
       },
       "manualReview": {
         "state": "verified",
-        "note": "Alle nye datafelter, værdier og forklaring har dansk og engelsk tekst. Ingen skrivehandling i oversigten. Browserens egentlige sprogtest afventer.",
+        "note": "Bilingvale statusnoder opdateres uden at ændre datapayload, tema eller valgt kontekst. Kontrol af begge sprog tilføjet; ingen faktisk skærmlæser testet.",
         "evidenceUrl": "https://github.com/frederiksen-b/grace-logbog/blob/main/docs/principkatalog.md"
       }
     },
     {
       "id": "DATA-001",
       "applicability": "not-relevant",
-      "reason": "Eksisterende fælles funktion uændret; oversigten er læsevisning uden nye input, dataoperationer eller ændringer af fælles betjening. Hele regressionen og separat principaudit bevares.",
+      "reason": "Ingen ændring af denne funktion eller fælles kontrolregel i den afgrænsede statusetape. Hele regressionen bevares.",
       "baseline": {
         "status": "verified",
         "markers": [
           "own observations and sea state separated from view-only retrieved weather and source retrieval controls"
         ],
-        "limitation": "Bestået CI 3.9.105; evidens for konkret navngiven test, ikke komplet efterlevelse eller fysisk enhed."
+        "limitation": "Bestået CI 3.9.106; evidens for konkret navngiven test, ikke komplet efterlevelse eller fysisk enhed."
       },
       "manualReview": {
         "state": "not-relevant",
-        "note": "Eksisterende fælles funktion uændret; oversigten er læsevisning uden nye input, dataoperationer eller ændringer af fælles betjening. Hele regressionen og separat principaudit bevares."
+        "note": "Ingen ændring af denne funktion eller fælles kontrolregel i den afgrænsede statusetape. Hele regressionen bevares."
       }
     },
     {
       "id": "DATA-002",
       "applicability": "relevant",
-      "reason": "Ny kode beskriver kun offentlige formater. Kontrol med syntetiske eksempler og ingen private oplysninger.",
+      "reason": "Kildegennemgang af nyt diff: kun syntetiske status- og vedligeholdelsesfixtures, ingen private registreringer, samtaler eller nøgler.",
       "baseline": {
         "status": "partial",
         "markers": [
           "offline resource budget:",
           "app sharing uses only the public link"
         ],
-        "limitation": "Bestået CI 3.9.105; evidens for konkret navngiven test, ikke komplet efterlevelse eller fysisk enhed."
+        "limitation": "Bestået CI 3.9.106; evidens for konkret navngiven test, ikke komplet efterlevelse eller fysisk enhed."
       },
       "manualReview": {
         "state": "verified",
-        "note": "Ny kode beskriver kun offentlige formater. Kontrol med syntetiske eksempler og ingen private oplysninger.",
+        "note": "Kildegennemgang af nyt diff: kun syntetiske status- og vedligeholdelsesfixtures, ingen private registreringer, samtaler eller nøgler.",
         "evidenceUrl": "https://github.com/frederiksen-b/grace-logbog/blob/main/AGENTS.md"
       }
     },
     {
       "id": "DATA-003",
-      "applicability": "not-relevant",
-      "reason": "Eksisterende fælles funktion uændret; oversigten er læsevisning uden nye input, dataoperationer eller ændringer af fælles betjening. Hele regressionen og separat principaudit bevares.",
+      "applicability": "relevant",
+      "reason": "Lagringsfejl formidles i én særskilt statuskanal. Kildegennemgang bevarer den eksisterende persist(), gendannelses- og revisionskontrol; privat installation ikke testet.",
       "baseline": {
         "status": "partial",
         "markers": [
@@ -406,17 +407,18 @@
           "recovery archive keeps committed, previous and stale-safe snapshots",
           "local draft recovery across an actual offline reload"
         ],
-        "limitation": "Bestået CI 3.9.105; evidens for konkret navngiven test, ikke komplet efterlevelse eller fysisk enhed."
+        "limitation": "Bestået CI 3.9.106; evidens for konkret navngiven test, ikke komplet efterlevelse eller fysisk enhed."
       },
       "manualReview": {
-        "state": "not-relevant",
-        "note": "Eksisterende fælles funktion uændret; oversigten er læsevisning uden nye input, dataoperationer eller ændringer af fælles betjening. Hele regressionen og separat principaudit bevares."
+        "state": "verified",
+        "note": "Lagringsfejl formidles i én særskilt statuskanal. Kildegennemgang bevarer den eksisterende persist(), gendannelses- og revisionskontrol; privat installation ikke testet.",
+        "evidenceUrl": "https://github.com/frederiksen-b/grace-logbog/blob/main/docs/arkitektur.md"
       }
     },
     {
       "id": "DATA-004",
       "applicability": "not-relevant",
-      "reason": "Eksisterende fælles funktion uændret; oversigten er læsevisning uden nye input, dataoperationer eller ændringer af fælles betjening. Hele regressionen og separat principaudit bevares.",
+      "reason": "Ingen ændring af denne funktion eller fælles kontrolregel i den afgrænsede statusetape. Hele regressionen bevares.",
       "baseline": {
         "status": "partial",
         "markers": [
@@ -424,17 +426,17 @@
           "real Chromium: readable conflicts at 320px",
           "exact place identity deduplication"
         ],
-        "limitation": "Bestået CI 3.9.105; evidens for konkret navngiven test, ikke komplet efterlevelse eller fysisk enhed."
+        "limitation": "Bestået CI 3.9.106; evidens for konkret navngiven test, ikke komplet efterlevelse eller fysisk enhed."
       },
       "manualReview": {
         "state": "not-relevant",
-        "note": "Eksisterende fælles funktion uændret; oversigten er læsevisning uden nye input, dataoperationer eller ændringer af fælles betjening. Hele regressionen og separat principaudit bevares."
+        "note": "Ingen ændring af denne funktion eller fælles kontrolregel i den afgrænsede statusetape. Hele regressionen bevares."
       }
     },
     {
       "id": "DATA-005",
       "applicability": "relevant",
-      "reason": "Appfiler og cache foreligger med ny version. Offlinedataformater er uændrede. Direkte kontrol af offentliggjorte filer afventer.",
+      "reason": "Cache og version opdateret. Efter publicering verificeres direkte HTTP og gendannelsespunkt. Fysisk installeret PWA mangler.",
       "baseline": {
         "status": "partial",
         "markers": [
@@ -442,35 +444,35 @@
           "real Chromium: fresh app, desktop/mobile banner",
           "16 offline reloads, 192 offline page states"
         ],
-        "limitation": "Bestået CI 3.9.105; evidens for konkret navngiven test, ikke komplet efterlevelse eller fysisk enhed."
+        "limitation": "Bestået CI 3.9.106; evidens for konkret navngiven test, ikke komplet efterlevelse eller fysisk enhed."
       },
       "manualReview": {
         "state": "preflight-verified",
-        "note": "Appfiler og cache foreligger med ny version. Offlinedataformater er uændrede. Direkte kontrol af offentliggjorte filer afventer.",
-        "evidenceUrl": "https://github.com/frederiksen-b/grace-logbog/actions/runs/53188683678"
+        "note": "Cache og version opdateret. Efter publicering verificeres direkte HTTP og gendannelsespunkt. Fysisk installeret PWA mangler.",
+        "evidenceUrl": "https://github.com/frederiksen-b/grace-logbog/actions/runs/53196493028"
       }
     },
     {
       "id": "DATA-006",
-      "applicability": "not-relevant",
-      "reason": "Eksisterende fælles funktion uændret; oversigten er læsevisning uden nye input, dataoperationer eller ændringer af fælles betjening. Hele regressionen og separat principaudit bevares.",
+      "applicability": "relevant",
+      "reason": "Status afspejler den eksisterende beregning, skelner ukendt og forældet fra skøn. Ingen ændret brændstofberegning.",
       "baseline": {
         "status": "verified",
         "markers": [
           "actual positive refuellings, unknown vs zero, standalone fills",
           "pure voyage statistics: actual GraceLog observations"
         ],
-        "limitation": "Bestået CI 3.9.105; evidens for konkret navngiven test, ikke komplet efterlevelse eller fysisk enhed."
+        "limitation": "Bestået CI 3.9.106; evidens for konkret navngiven test, ikke komplet efterlevelse eller fysisk enhed."
       },
       "manualReview": {
-        "state": "not-relevant",
-        "note": "Eksisterende fælles funktion uændret; oversigten er læsevisning uden nye input, dataoperationer eller ændringer af fælles betjening. Hele regressionen og separat principaudit bevares."
+        "state": "not-required",
+        "note": "Status afspejler den eksisterende beregning, skelner ukendt og forældet fra skøn. Ingen ændret brændstofberegning."
       }
     },
     {
       "id": "WEA-001",
       "applicability": "not-relevant",
-      "reason": "Eksisterende fælles funktion uændret; oversigten er læsevisning uden nye input, dataoperationer eller ændringer af fælles betjening. Hele regressionen og separat principaudit bevares.",
+      "reason": "Ingen ændring af denne funktion eller fælles kontrolregel i den afgrænsede statusetape. Hele regressionen bevares.",
       "baseline": {
         "status": "partial",
         "markers": [
@@ -478,34 +480,34 @@
           "unified departure/underway alarms",
           "departure warning distinguishes actual below-limit reading and unavailable mean wind"
         ],
-        "limitation": "Bestået CI 3.9.105; evidens for konkret navngiven test, ikke komplet efterlevelse eller fysisk enhed."
+        "limitation": "Bestået CI 3.9.106; evidens for konkret navngiven test, ikke komplet efterlevelse eller fysisk enhed."
       },
       "manualReview": {
         "state": "not-relevant",
-        "note": "Eksisterende fælles funktion uændret; oversigten er læsevisning uden nye input, dataoperationer eller ændringer af fælles betjening. Hele regressionen og separat principaudit bevares."
+        "note": "Ingen ændring af denne funktion eller fælles kontrolregel i den afgrænsede statusetape. Hele regressionen bevares."
       }
     },
     {
       "id": "WEA-002",
       "applicability": "not-relevant",
-      "reason": "Eksisterende fælles funktion uændret; oversigten er læsevisning uden nye input, dataoperationer eller ændringer af fælles betjening. Hele regressionen og separat principaudit bevares.",
+      "reason": "Ingen ændring af denne funktion eller fælles kontrolregel i den afgrænsede statusetape. Hele regressionen bevares.",
       "baseline": {
         "status": "verified",
         "markers": [
           "personal wind-limit comparison above, below, equal, limited coverage, missing data",
           "48 personal wind-limit layouts"
         ],
-        "limitation": "Bestået CI 3.9.105; evidens for konkret navngiven test, ikke komplet efterlevelse eller fysisk enhed."
+        "limitation": "Bestået CI 3.9.106; evidens for konkret navngiven test, ikke komplet efterlevelse eller fysisk enhed."
       },
       "manualReview": {
         "state": "not-relevant",
-        "note": "Eksisterende fælles funktion uændret; oversigten er læsevisning uden nye input, dataoperationer eller ændringer af fælles betjening. Hele regressionen og separat principaudit bevares."
+        "note": "Ingen ændring af denne funktion eller fælles kontrolregel i den afgrænsede statusetape. Hele regressionen bevares."
       }
     },
     {
       "id": "WEA-003",
       "applicability": "not-relevant",
-      "reason": "Eksisterende fælles funktion uændret; oversigten er læsevisning uden nye input, dataoperationer eller ændringer af fælles betjening. Hele regressionen og separat principaudit bevares.",
+      "reason": "Ingen ændring af denne funktion eller fælles kontrolregel i den afgrænsede statusetape. Hele regressionen bevares.",
       "baseline": {
         "status": "partial",
         "markers": [
@@ -513,33 +515,33 @@
           "real active-voyage refresh recovers and stores every missing ten-minute observation",
           "wind analysis cards and hourly error detail identify measurement source"
         ],
-        "limitation": "Bestået CI 3.9.105; evidens for konkret navngiven test, ikke komplet efterlevelse eller fysisk enhed."
+        "limitation": "Bestået CI 3.9.106; evidens for konkret navngiven test, ikke komplet efterlevelse eller fysisk enhed."
       },
       "manualReview": {
         "state": "not-relevant",
-        "note": "Eksisterende fælles funktion uændret; oversigten er læsevisning uden nye input, dataoperationer eller ændringer af fælles betjening. Hele regressionen og separat principaudit bevares."
+        "note": "Ingen ændring af denne funktion eller fælles kontrolregel i den afgrænsede statusetape. Hele regressionen bevares."
       }
     },
     {
       "id": "WEA-004",
       "applicability": "not-relevant",
-      "reason": "Eksisterende fælles funktion uændret; oversigten er læsevisning uden nye input, dataoperationer eller ændringer af fælles betjening. Hele regressionen og separat principaudit bevares.",
+      "reason": "Ingen ændring af denne funktion eller fælles kontrolregel i den afgrænsede statusetape. Hele regressionen bevares.",
       "baseline": {
         "status": "partial",
         "markers": [
           "30 compact marine-check layouts"
         ],
-        "limitation": "Bestået CI 3.9.105; evidens for konkret navngiven test, ikke komplet efterlevelse eller fysisk enhed."
+        "limitation": "Bestået CI 3.9.106; evidens for konkret navngiven test, ikke komplet efterlevelse eller fysisk enhed."
       },
       "manualReview": {
         "state": "not-relevant",
-        "note": "Eksisterende fælles funktion uændret; oversigten er læsevisning uden nye input, dataoperationer eller ændringer af fælles betjening. Hele regressionen og separat principaudit bevares."
+        "note": "Ingen ændring af denne funktion eller fælles kontrolregel i den afgrænsede statusetape. Hele regressionen bevares."
       }
     },
     {
       "id": "GRA-001",
       "applicability": "not-relevant",
-      "reason": "Eksisterende fælles funktion uændret; oversigten er læsevisning uden nye input, dataoperationer eller ændringer af fælles betjening. Hele regressionen og separat principaudit bevares.",
+      "reason": "Ingen ændring af denne funktion eller fælles kontrolregel i den afgrænsede statusetape. Hele regressionen bevares.",
       "baseline": {
         "status": "partial",
         "markers": [
@@ -547,17 +549,17 @@
           "conditional wind-source, own and comparison legends, vertical gust symbols",
           "96 wind proposal checks"
         ],
-        "limitation": "Bestået CI 3.9.105; evidens for konkret navngiven test, ikke komplet efterlevelse eller fysisk enhed."
+        "limitation": "Bestået CI 3.9.106; evidens for konkret navngiven test, ikke komplet efterlevelse eller fysisk enhed."
       },
       "manualReview": {
         "state": "not-relevant",
-        "note": "Eksisterende fælles funktion uændret; oversigten er læsevisning uden nye input, dataoperationer eller ændringer af fælles betjening. Hele regressionen og separat principaudit bevares."
+        "note": "Ingen ændring af denne funktion eller fælles kontrolregel i den afgrænsede statusetape. Hele regressionen bevares."
       }
     },
     {
       "id": "GRA-002",
       "applicability": "not-relevant",
-      "reason": "Eksisterende fælles funktion uændret; oversigten er læsevisning uden nye input, dataoperationer eller ændringer af fælles betjening. Hele regressionen og separat principaudit bevares.",
+      "reason": "Ingen ændring af denne funktion eller fælles kontrolregel i den afgrænsede statusetape. Hele regressionen bevares.",
       "baseline": {
         "status": "partial",
         "markers": [
@@ -565,17 +567,17 @@
           "Stage C one source bar, equal cards in mean/gust order",
           "actual keyboard and touch, modal focus"
         ],
-        "limitation": "Bestået CI 3.9.105; evidens for konkret navngiven test, ikke komplet efterlevelse eller fysisk enhed."
+        "limitation": "Bestået CI 3.9.106; evidens for konkret navngiven test, ikke komplet efterlevelse eller fysisk enhed."
       },
       "manualReview": {
         "state": "not-relevant",
-        "note": "Eksisterende fælles funktion uændret; oversigten er læsevisning uden nye input, dataoperationer eller ændringer af fælles betjening. Hele regressionen og separat principaudit bevares."
+        "note": "Ingen ændring af denne funktion eller fælles kontrolregel i den afgrænsede statusetape. Hele regressionen bevares."
       }
     },
     {
       "id": "GRA-003",
       "applicability": "not-relevant",
-      "reason": "Eksisterende fælles funktion uændret; oversigten er læsevisning uden nye input, dataoperationer eller ændringer af fælles betjening. Hele regressionen og separat principaudit bevares.",
+      "reason": "Ingen ændring af denne funktion eller fælles kontrolregel i den afgrænsede statusetape. Hele regressionen bevares.",
       "baseline": {
         "status": "verified",
         "markers": [
@@ -583,34 +585,34 @@
           "individual voyage error modes use matching signed or absolute bars",
           "all three annual error modes also update both voyage rankings"
         ],
-        "limitation": "Bestået CI 3.9.105; evidens for konkret navngiven test, ikke komplet efterlevelse eller fysisk enhed."
+        "limitation": "Bestået CI 3.9.106; evidens for konkret navngiven test, ikke komplet efterlevelse eller fysisk enhed."
       },
       "manualReview": {
         "state": "not-relevant",
-        "note": "Eksisterende fælles funktion uændret; oversigten er læsevisning uden nye input, dataoperationer eller ændringer af fælles betjening. Hele regressionen og separat principaudit bevares."
+        "note": "Ingen ændring af denne funktion eller fælles kontrolregel i den afgrænsede statusetape. Hele regressionen bevares."
       }
     },
     {
       "id": "LOG-001",
       "applicability": "not-relevant",
-      "reason": "Eksisterende fælles funktion uændret; oversigten er læsevisning uden nye input, dataoperationer eller ændringer af fælles betjening. Hele regressionen og separat principaudit bevares.",
+      "reason": "Ingen ændring af denne funktion eller fælles kontrolregel i den afgrænsede statusetape. Hele regressionen bevares.",
       "baseline": {
         "status": "partial",
         "markers": [
           "locally derived voyage card titles:",
           "48 shared table/card records"
         ],
-        "limitation": "Bestået CI 3.9.105; evidens for konkret navngiven test, ikke komplet efterlevelse eller fysisk enhed."
+        "limitation": "Bestået CI 3.9.106; evidens for konkret navngiven test, ikke komplet efterlevelse eller fysisk enhed."
       },
       "manualReview": {
         "state": "not-relevant",
-        "note": "Eksisterende fælles funktion uændret; oversigten er læsevisning uden nye input, dataoperationer eller ændringer af fælles betjening. Hele regressionen og separat principaudit bevares."
+        "note": "Ingen ændring af denne funktion eller fælles kontrolregel i den afgrænsede statusetape. Hele regressionen bevares."
       }
     },
     {
       "id": "LOG-002",
       "applicability": "not-relevant",
-      "reason": "Eksisterende fælles funktion uændret; oversigten er læsevisning uden nye input, dataoperationer eller ændringer af fælles betjening. Hele regressionen og separat principaudit bevares.",
+      "reason": "Ingen ændring af denne funktion eller fælles kontrolregel i den afgrænsede statusetape. Hele regressionen bevares.",
       "baseline": {
         "status": "partial",
         "markers": [
@@ -618,17 +620,17 @@
           "GPX segment distance, time coverage and coordinate validation",
           "default GPS dot, stable map"
         ],
-        "limitation": "Bestået CI 3.9.105; evidens for konkret navngiven test, ikke komplet efterlevelse eller fysisk enhed."
+        "limitation": "Bestået CI 3.9.106; evidens for konkret navngiven test, ikke komplet efterlevelse eller fysisk enhed."
       },
       "manualReview": {
         "state": "not-relevant",
-        "note": "Eksisterende fælles funktion uændret; oversigten er læsevisning uden nye input, dataoperationer eller ændringer af fælles betjening. Hele regressionen og separat principaudit bevares."
+        "note": "Ingen ændring af denne funktion eller fælles kontrolregel i den afgrænsede statusetape. Hele regressionen bevares."
       }
     },
     {
       "id": "LOG-003",
       "applicability": "not-relevant",
-      "reason": "Eksisterende fælles funktion uændret; oversigten er læsevisning uden nye input, dataoperationer eller ændringer af fælles betjening. Hele regressionen og separat principaudit bevares.",
+      "reason": "Ingen ændring af denne funktion eller fælles kontrolregel i den afgrænsede statusetape. Hele regressionen bevares.",
       "baseline": {
         "status": "partial",
         "markers": [
@@ -636,11 +638,11 @@
           "explicit evidence links, same-date and same-meter service reconciliation",
           "seasonal maintenance import, phase filter"
         ],
-        "limitation": "Bestået CI 3.9.105; evidens for konkret navngiven test, ikke komplet efterlevelse eller fysisk enhed."
+        "limitation": "Bestået CI 3.9.106; evidens for konkret navngiven test, ikke komplet efterlevelse eller fysisk enhed."
       },
       "manualReview": {
         "state": "not-relevant",
-        "note": "Eksisterende fælles funktion uændret; oversigten er læsevisning uden nye input, dataoperationer eller ændringer af fælles betjening. Hele regressionen og separat principaudit bevares."
+        "note": "Ingen ændring af denne funktion eller fælles kontrolregel i den afgrænsede statusetape. Hele regressionen bevares."
       }
     }
   ]

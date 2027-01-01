@@ -853,7 +853,10 @@
         "rules"
       ],
       "checks": {
-        "automatic": [],
+        "automatic": [
+          "status message model: persistent named live regions",
+          "VIS-005 status browser: persistent accessible regions"
+        ],
         "manual": [
           "Manuel audit med skærmlæser og tastatur af kritiske dynamiske statusbeskeder."
         ]
