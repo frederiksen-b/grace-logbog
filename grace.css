@@ -3831,3 +3831,10 @@ dialog [data-reading-dialog-title][tabindex="-1"]:focus{outline:none}
 #preview-wind-chart{min-width:0;margin:0}
 #preview-wind-chart .panel-top select{min-height:44px}
 #preview-wind-chart-sources{container-type:inline-size;min-width:0}
+
+/* Standalone weather chart: preserve controls at increased text size. */
+#preview-wind-chart .cockpit-wind-chart-options{min-width:0;justify-content:flex-start}
+#preview-wind-chart .cockpit-wind-chart-options select{max-width:100%;min-width:0}
+#preview-wind-chart .cockpit-history-toggle{white-space:normal;max-width:100%;overflow-wrap:anywhere}
+#preview-wind-chart .cockpit-history-toggle input{flex-shrink:0}
+#preview-wind-chart .panel-top>*{min-width:0;overflow-wrap:anywhere}

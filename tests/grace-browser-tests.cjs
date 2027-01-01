@@ -1159,8 +1159,14 @@ const eventually=async (fn,msg,timeout=20000)=>{
   await evaluate(`(()=>{window.previewObservedBefore=GraceDmi.observeCurrentWind;window.previewPressureBefore=GraceDmi.observePressureTendency;GraceDmi.observeCurrentWind=async()=>({speed:4.7,observedAt:new Date(Date.now()-1000).toISOString(),stationName:'Teststation',stationId:'A',distanceKm:5,gust:{value:8.6,observedAt:new Date(Date.now()-1000).toISOString(),stationName:'Teststation',stationId:'A',distanceKm:5}});GraceDmi.observePressureTendency=async()=>null;document.querySelector('#weather-preview-open').click();})()`);
   await eventually(()=>evaluate(`!document.querySelector('#preview-weather-refresh').disabled&&document.querySelectorAll('#preview-wind-chart-svg rect[data-weather-kind=forecast]').length===8&&document.querySelectorAll('#preview-wind-chart-svg circle[data-station-id]').length===1`),'Selected-port overview chart did not show live forecast and actual observations');
   assert.ok(await evaluate(`!document.querySelector('#preview-series-key [data-series-key=departure]')&&!!document.querySelector('#preview-series-key [data-series-key=updated]')&&!document.querySelector('#trip-dialog').open`),'Preview must not fabricate a departure or start a voyage');
-  await evaluate(`document.querySelector('#preview-series-key [data-series-key=measured]').click()`);
-  assert.ok(await evaluate(`document.querySelector('#preview-chart-sources-details').open&&document.querySelector('#preview-wind-chart-sources').textContent.includes('Teststation')`),'Real preview observation source');
+  await evaluate(`document.querySelector('#preview-series-key [data-series-key=measured]').focus()`);
+  await call('Input.dispatchKeyEvent',{type:'keyDown',key:'Enter',code:'Enter',windowsVirtualKeyCode:13,nativeVirtualKeyCode:13,text:'\r',unmodifiedText:'\r'});
+  await call('Input.dispatchKeyEvent',{type:'keyUp',key:'Enter',code:'Enter',windowsVirtualKeyCode:13,nativeVirtualKeyCode:13});
+  assert.ok(await evaluate(`document.querySelector('#preview-chart-sources-details').open&&document.querySelector('#preview-wind-chart-sources').textContent.includes('Teststation')&&document.activeElement.id==='preview-series-dialog-title'`),'Keyboard source dialog and heading focus');
+  const sourceAX=await call('Accessibility.getFullAXTree');
+  assert.ok(sourceAX.nodes.some(n=>n.role?.value==='dialog'&&n.name?.value.includes('DMI')&&!n.ignored),'Named source dialog in accessibility tree');
+  await evaluate(`document.querySelector('#preview-series-dismiss').click()`);
+  await eventually(()=>evaluate(`document.activeElement.dataset.seriesKey==='measured'`),'Focus returns to chosen measurement legend');
   await evaluate(`(()=>{document.querySelector('#preview-series-dismiss').click();const h=document.querySelector('#preview-wind-chart-horizon');h.value='24';h.dispatchEvent(new Event('change'));})()`);
   await eventually(()=>evaluate(`!document.querySelector('#preview-weather-refresh').disabled&&document.querySelectorAll('#preview-wind-chart-svg rect[data-weather-kind=forecast]').length>16`),'24 hour forecast requested for selected place');
   await evaluate(`(()=>{const q=s=>document.querySelector(s),select=q('#weather-preview-port');window.previewOldPort=q('#forecast-port').textContent;select.selectedIndex=(select.selectedIndex+1)%select.options.length;select.dispatchEvent(new Event('change'));})()`);
@@ -1168,6 +1174,18 @@ const eventually=async (fn,msg,timeout=20000)=>{
   await evaluate(`(()=>{const m=document.querySelector('#preview-wind-chart-metric');m.value='gust';m.dispatchEvent(new Event('change'));})()`);
   assert.ok(await evaluate(`document.querySelectorAll('#preview-wind-chart-svg [data-alarm-limit]').length===0&&document.querySelector('#preview-series-key').textContent.includes('Ingen alarmgrænse')`),'No invented gust threshold in standalone chart');
   for(const [width,height] of [[390,844],[844,390],[1440,900]]){await call('Emulation.setDeviceMetricsOverride',{width,height,mobile:width<600,deviceScaleFactor:1});assert.ok(await evaluate(`(()=>{const chart=document.querySelector('#preview-wind-chart'),plot=chart.querySelector('svg'),r=plot.getBoundingClientRect();return r.width>0&&r.right<=innerWidth+1&&chart.scrollWidth<=chart.clientWidth+1;})()`),'Preview plot fits '+width+'×'+height);}
+  // Separate 200% text-size and equivalent desktop browser-zoom reflow.
+  await call('Emulation.setDeviceMetricsOverride',{width:844,height:650,mobile:false,deviceScaleFactor:1});
+  await evaluate(`document.documentElement.style.fontSize='30px'`);
+  await eventually(()=>evaluate(`(()=>{const c=document.querySelector('#preview-wind-chart');return c.scrollWidth<=c.clientWidth+1&&[...c.querySelectorAll('select, .cockpit-history-toggle, .cockpit-series-key-item')].every(e=>e.getBoundingClientRect().right<=c.getBoundingClientRect().right+1&&e.getBoundingClientRect().height>=43.5);})()`),'Preview controls reflow at 200% text size');
+  await evaluate(`document.documentElement.style.removeProperty('font-size')`);
+  await call('Emulation.setDeviceMetricsOverride',{width:640,height:450,mobile:false,deviceScaleFactor:2});
+  await eventually(()=>evaluate(`(()=>{const c=document.querySelector('#preview-wind-chart'),d=document.querySelector('#weather-preview-dialog');return c.scrollWidth<=c.clientWidth+1&&d.scrollWidth<=d.clientWidth+1;})()`),'Preview reflow at half desktop CSS viewport');
+  await call('Emulation.setEmulatedVisionDeficiency',{type:'achromatopsia'});
+  assert.ok(await evaluate(`(()=>{const c=document.querySelector('#preview-wind-chart'),m=c.querySelector('circle[data-station-id]'),f=c.querySelector('rect[data-weather-kind=forecast]');return !!m&&!!f&&f.hasAttribute('transform')&&c.textContent.includes('Ingen alarmgrænse')&&c.querySelector('[data-series-key=measured]').getAttribute('aria-label')&&c.querySelector('[data-series-key=updated]').getAttribute('aria-label');})()`),'Forecast and measurement remain distinct by shape and text without color');
+  await call('Emulation.setEmulatedVisionDeficiency',{type:'none'});
+  await call('Emulation.setDeviceMetricsOverride',{width:1440,height:900,mobile:false,deviceScaleFactor:1});
+  console.log('PASS preview source keyboard and accessibility tree, 200% text and desktop reflow, color-independent signs');
   await evaluate(`Object.defineProperty(navigator,'onLine',{configurable:true,value:false});document.querySelector('#preview-weather-refresh').click()`);
   await eventually(()=>evaluate(`document.querySelector('#forecast-status').textContent.includes('Ingen internetforbindelse')&&!document.querySelector('#preview-wind-chart-svg [data-weather-kind=forecast]')`),'Offline preview clears stale forecast rather than implying a known condition');
   await evaluate(`delete navigator.onLine;GraceDmi.observeCurrentWind=window.previewObservedBefore;GraceDmi.observePressureTendency=window.previewPressureBefore;document.querySelector('#weather-preview-dialog .modal-foot button').click()`);

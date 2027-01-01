@@ -247,7 +247,7 @@ Vigtige funktioner skal kunne findes hurtigt, også under sejlads.
 
 **Relevans 3.9.108:** Relevant. Berørt af nye vindgrænser, vejrgraf, vejrtabel eller releasekontrol.
 
-**Manuel kontrol for 3.9.108:** Afventer. Kandidaten er under arbejde. Afprøvning eller dokumenteret kontrol udestår.
+**Manuel kontrol for 3.9.108:** Verificeret. Manuel kilde- og layoutgennemgang: Vejrudsigt viser valgt sted, aktive alarmer, manglende data, manuel kontrol og derefter grafen. Dublet fjernet, nødhandlinger uændret. Chromium verifierer 48 all-clear-layouts og rækkefølgen i preview. Ingen fysisk skærmtest. [Evidens](https://github.com/frederiksen-b/grace-logbog/actions/runs/53205918811).
 
 **Produktejerens beslutning:** [2027-01-01](https://github.com/frederiksen-b/grace-logbog/issues/146#issuecomment-8286431598) Godkendt uden ændring ved områdevis gennemgang.
 
@@ -279,7 +279,7 @@ Ikoner skal beskrive, hvilken type funktion de udfører.
 
 **Relevans 3.9.108:** Relevant. Berørt af nye vindgrænser, vejrgraf, vejrtabel eller releasekontrol.
 
-**Manuel kontrol for 3.9.108:** Afventer. Kandidaten er under arbejde. Afprøvning eller dokumenteret kontrol udestår.
+**Manuel kontrol for 3.9.108:** Verificeret. Kildegennemgang af nye kontroller: native select, button, details/summary, navngivet graflegende, SVGer med role/button og tastaturhændelser. 30 marine-check-layouts og kontekstuelle dialogtests bestået. Ingen fysisk skærmlæser afprøvet. [Evidens](https://github.com/frederiksen-b/grace-logbog/actions/runs/53205918811).
 
 **Produktejerens beslutning:** [2027-01-01](https://github.com/frederiksen-b/grace-logbog/issues/146#issuecomment-8286431598) Godkendt uden ændring ved områdevis gennemgang.
 
@@ -306,7 +306,7 @@ Udfoldning må ikke få brugeren til at miste kontekst.
 
 **Relevans 3.9.108:** Relevant. Berørt af nye vindgrænser, vejrgraf, vejrtabel eller releasekontrol.
 
-**Manuel kontrol for 3.9.108:** Afventer. Kandidaten er under arbejde. Afprøvning eller dokumenteret kontrol udestår.
+**Manuel kontrol for 3.9.108:** Verificeret. Gennemgået den fælles disclosure-ankring i grace-ux.js: lokale summary-klik bevarer placering, ny berøring/hjul/tastatur annullerer korrektion. 48 all-clear-layouts afprøver udfoldning/lukning og bevaret åben tilstand, også liggende/stående. Ingen fysisk hurtig bevægelsestest. [Evidens](https://github.com/frederiksen-b/grace-logbog/actions/runs/53205918811).
 
 **Produktejerens beslutning:** [2027-01-01](https://github.com/frederiksen-b/grace-logbog/issues/146#issuecomment-8286431598) Godkendt uden ændring ved områdevis gennemgang.
 
@@ -336,7 +336,7 @@ En genvej skal føre direkte til brugerens mål.
 
 **Relevans 3.9.108:** Relevant. Berørt af nye vindgrænser, vejrgraf, vejrtabel eller releasekontrol.
 
-**Manuel kontrol for 3.9.108:** Afventer. Kandidaten er under arbejde. Afprøvning eller dokumenteret kontrol udestår.
+**Manuel kontrol for 3.9.108:** Verificeret. Gennemgået kilden til grafens kildedialog og genvej til alarmgrænser: korrekt indstillingsfelt åbnes eksplicit efter lukning af begge læsevinduer. Ingen nye turgenveje. Kontekstuelle kildedialoger og eksisterende analysegenveje testet. Fysisk touch ikke afprøvet. [Evidens](https://github.com/frederiksen-b/grace-logbog/actions/runs/53205918811).
 
 **Produktejerens beslutning:** [2027-01-01](https://github.com/frederiksen-b/grace-logbog/issues/146#issuecomment-8286431598) Godkendt uden ændring ved områdevis gennemgang.
 
@@ -392,7 +392,7 @@ Feedback skal hjælpe brugeren videre.
 
 **Relevans 3.9.108:** Relevant. Berørt af nye vindgrænser, vejrgraf, vejrtabel eller releasekontrol.
 
-**Manuel kontrol for 3.9.108:** Afventer. Kandidaten er under arbejde. Afprøvning eller dokumenteret kontrol udestår.
+**Manuel kontrol for 3.9.108:** Verificeret. Gennemgået tilstandene: offline nulstiller forældet graf, data uden grænse forbliver ukendt, manglende måling adskilles fra godkendt. Browserkontrollen af valgt sted, manglende data og 48 tabel/kort-poster bestået. Appens filtrering uændret. Ingen fysisk skærmlæser. [Evidens](https://github.com/frederiksen-b/grace-logbog/actions/runs/53205918811).
 
 **Produktejerens beslutning:** [2027-01-01](https://github.com/frederiksen-b/grace-logbog/issues/146#issuecomment-8286431598) Godkendt uden ændring ved områdevis gennemgang.
 
@@ -422,7 +422,7 @@ Brugeren skal kunne annullere eller gemme bevidst.
 
 **Relevans 3.9.108:** Relevant. Berørt af nye vindgrænser, vejrgraf, vejrtabel eller releasekontrol.
 
-**Manuel kontrol for 3.9.108:** Afventer. Kandidaten er under arbejde. Afprøvning eller dokumenteret kontrol udestår.
+**Manuel kontrol for 3.9.108:** Verificeret. Kildegennemgang: to valgfrie numeriske vindstødsfelter med label, hjælpetekst, grænse 0–100 og eksisterende validerings-/gemmeflow. Tomme felter gemmes som null, ugyldige afvises af validLogSettings. Tests af uafhængige grænser og fælles indstillingsflow bestået. [Evidens](https://github.com/frederiksen-b/grace-logbog/actions/runs/53205918811).
 
 **Produktejerens beslutning:** [2027-01-01](https://github.com/frederiksen-b/grace-logbog/issues/146#issuecomment-8286431598) Godkendt uden ændring ved områdevis gennemgang.
 
@@ -480,7 +480,7 @@ Mindre scroll må ikke koste læsbarhed.
 
 **Relevans 3.9.108:** Relevant. Berørt af nye vindgrænser, vejrgraf, vejrtabel eller releasekontrol.
 
-**Manuel kontrol for 3.9.108:** Afventer. Kandidaten er under arbejde. Afprøvning eller dokumenteret kontrol udestår.
+**Manuel kontrol for 3.9.108:** Verificeret. Kildegennemgang: fleksible grid/flexkontroller, separat scroll for bred vejrtabel og 44 px mål for grafvalg. Chromium: valgt sted på tre skærmstørrelser, 48 grænselayouts og syv dialogstørrelser. Tekstforstørrelsestest tilføjet, kørsel afventer. Ingen fysisk telefon. [Evidens](https://github.com/frederiksen-b/grace-logbog/actions/runs/53205918811).
 
 **Produktejerens beslutning:** [2027-01-01](https://github.com/frederiksen-b/grace-logbog/issues/146#issuecomment-8286446329) Godkendt uden ændring ved områdevis gennemgang.
 
@@ -511,7 +511,7 @@ Betjening ombord skal fungere også på mindre skærme.
 
 **Relevans 3.9.108:** Relevant. Berørt af nye vindgrænser, vejrgraf, vejrtabel eller releasekontrol.
 
-**Manuel kontrol for 3.9.108:** Afventer. Kandidaten er under arbejde. Afprøvning eller dokumenteret kontrol udestår.
+**Manuel kontrol for 3.9.108:** Verificeret. Kildegennemgang af klikbare grafpunkter (role, tabindex, Enter/mellemrum) og 44 px grafnøgle, native betjeningskontroller samt fokusmarkering. 48 grænselayouts, faktiske Chromium-tastatur/touch-tests samt dialogstørrelser bestået. Fysisk tastatur/touch og fysisk zoom ikke afprøvet. [Evidens](https://github.com/frederiksen-b/grace-logbog/actions/runs/53205918811).
 
 **Produktejerens beslutning:** [2027-01-01](https://github.com/frederiksen-b/grace-logbog/issues/146#issuecomment-8286446329) Godkendt uden ændring ved områdevis gennemgang.
 
@@ -542,7 +542,7 @@ Brugere må kunne forstå status uden at se farven.
 
 **Relevans 3.9.108:** Relevant. Berørt af nye vindgrænser, vejrgraf, vejrtabel eller releasekontrol.
 
-**Manuel kontrol for 3.9.108:** Afventer. Kandidaten er under arbejde. Afprøvning eller dokumenteret kontrol udestår.
+**Manuel kontrol for 3.9.108:** Afventer. Kildegennemgang udført. Ny særskilt Chromium-test af tastatur, tilgængelighedstræ, returfokus, 200 % tekst og reflow samt farveuafhængige symboler er tilføjet. Resultat afventer. Fysisk iOS/NVDA/VoiceOver er ikke tilgængelig.
 
 **Produktejerens beslutning:** [2027-01-01](https://github.com/frederiksen-b/grace-logbog/issues/146#issuecomment-8286446329) Godkendt uden ændring ved områdevis gennemgang.
 
@@ -573,7 +573,7 @@ Først indhold, derefter betjeningskontroller.
 
 **Relevans 3.9.108:** Relevant. Berørt af nye vindgrænser, vejrgraf, vejrtabel eller releasekontrol.
 
-**Manuel kontrol for 3.9.108:** Afventer. Kandidaten er under arbejde. Afprøvning eller dokumenteret kontrol udestår.
+**Manuel kontrol for 3.9.108:** Afventer. Kildegennemgang udført. Ny særskilt Chromium-test af tastatur, tilgængelighedstræ, returfokus, 200 % tekst og reflow samt farveuafhængige symboler er tilføjet. Resultat afventer. Fysisk iOS/NVDA/VoiceOver er ikke tilgængelig.
 
 **Produktejerens beslutning:** [2027-01-01](https://github.com/frederiksen-b/grace-logbog/issues/146#issuecomment-8286446329) Godkendt uden ændring ved områdevis gennemgang.
 
@@ -603,7 +603,7 @@ Vigtige statusændringer bør kunne opfattes med hjælpemidler.
 
 **Relevans 3.9.108:** Relevant. Berørt af nye vindgrænser, vejrgraf, vejrtabel eller releasekontrol.
 
-**Manuel kontrol for 3.9.108:** Afventer. Kandidaten er under arbejde. Afprøvning eller dokumenteret kontrol udestår.
+**Manuel kontrol for 3.9.108:** Verificeret. Kilde- og semantikgennemgang: vejrstatus i role=status, eksisterende dynamiske live-regioner og manglende data er tekstlige. VIS-005 browserkontrol af permanente statusregioner, fokus og feltfejl bestået. Ingen faktisk VoiceOver/NVDA-oplæsning. [Evidens](https://github.com/frederiksen-b/grace-logbog/actions/runs/53205918811).
 
 **Produktejerens beslutning:** [2027-01-01](https://github.com/frederiksen-b/grace-logbog/issues/146#issuecomment-8286446329) Godkendt uden ændring ved områdevis gennemgang.
 
@@ -631,7 +631,7 @@ Større tekst og zoom kan afsløre fejl, som viewporttest alene ikke finder.
 
 **Relevans 3.9.108:** Relevant. Berørt af nye vindgrænser, vejrgraf, vejrtabel eller releasekontrol.
 
-**Manuel kontrol for 3.9.108:** Afventer. Kandidaten er under arbejde. Afprøvning eller dokumenteret kontrol udestår.
+**Manuel kontrol for 3.9.108:** Afventer. Kildegennemgang udført. Ny særskilt Chromium-test af tastatur, tilgængelighedstræ, returfokus, 200 % tekst og reflow samt farveuafhængige symboler er tilføjet. Resultat afventer. Fysisk iOS/NVDA/VoiceOver er ikke tilgængelig.
 
 **Produktejerens beslutning:** [2027-01-01](https://github.com/frederiksen-b/grace-logbog/issues/146#issuecomment-8286446329) Godkendt uden ændring ved områdevis gennemgang.
 
@@ -901,7 +901,7 @@ En manglende måling betyder ikke sikkert vejr.
 
 **Relevans 3.9.108:** Relevant. Berørt af nye vindgrænser, vejrgraf, vejrtabel eller releasekontrol.
 
-**Manuel kontrol for 3.9.108:** Afventer. Kandidaten er under arbejde. Afprøvning eller dokumenteret kontrol udestår.
+**Manuel kontrol for 3.9.108:** Verificeret. Gennemgået alarmmodellens adskilte middelvind/vindstødsgrænser, lighed/overskridelse, friskhed, manglede måling og valgt/ikke-valgt grænse. Kun normale kontroller sammenfoldes samlet; aktive alarmer og ukendte forhold identificeres separat. Fuld syntetisk alarm- og offline-regression bestået. Ikke en afprøvning af fysisk telefonalarm eller søsikkerhedsberedskab. [Evidens](https://github.com/frederiksen-b/grace-logbog/actions/runs/53205918811).
 
 **Produktejerens beslutning:** [2027-01-01](https://github.com/frederiksen-b/grace-logbog/issues/146#issuecomment-8286492636) Godkendt uden ændring ved områdevis gennemgang.
 
@@ -961,7 +961,7 @@ Måling, vejrudsigt og egne observationer er forskellige datakilder.
 
 **Relevans 3.9.108:** Relevant. Berørt af nye vindgrænser, vejrgraf, vejrtabel eller releasekontrol.
 
-**Manuel kontrol for 3.9.108:** Afventer. Kandidaten er under arbejde. Afprøvning eller dokumenteret kontrol udestår.
+**Manuel kontrol for 3.9.108:** Verificeret. Kildegennemgang: grafen knytter sted, målingstid, prognose og kilde til samme dataserie. Test af stedskift, offline og historisk fill-only bestået. Ekstern separat driftskontrol 1. januar: DMI Open Data status meldte alle systemer i drift, og Guardian-monitoren viste Open-Meteos generelle API i drift (https://dmi-open-data.instatus.com/ og https://guardiandev.ai/apis/open-meteo-api). Ikke et direkte live-kald af den konkrete HARMONIE-model eller test med private data. [Evidens](https://github.com/frederiksen-b/grace-logbog/actions/runs/53205918811).
 
 **Produktejerens beslutning:** [2027-01-01](https://github.com/frederiksen-b/grace-logbog/issues/146#issuecomment-8286492636) Godkendt uden ændring ved områdevis gennemgang.
 
@@ -1021,7 +1021,7 @@ Samme data må ikke have modstridende symboler.
 
 **Relevans 3.9.108:** Relevant. Berørt af nye vindgrænser, vejrgraf, vejrtabel eller releasekontrol.
 
-**Manuel kontrol for 3.9.108:** Afventer. Kandidaten er under arbejde. Afprøvning eller dokumenteret kontrol udestår.
+**Manuel kontrol for 3.9.108:** Verificeret. Manuel SVG-/signaturgennemgang: forecast er åben rombe, målinger er fyldte cirkler, historik er stiplet, vindstød har eget vindikon. Fælles renderer for preview/cockpit. 96 vindforslags-layouts, fælles signaturer og særskilt previewtest bestået. Ingen fysisk skærm/fotografisk visuel kontrol. [Evidens](https://github.com/frederiksen-b/grace-logbog/actions/runs/53205918811).
 
 **Produktejerens beslutning:** [2027-01-01](https://github.com/frederiksen-b/grace-logbog/issues/146#issuecomment-8286507684) Godkendt uden ændring ved områdevis gennemgang.
 
@@ -1053,7 +1053,7 @@ Vigtig grafik skal ses uden unødigt scroll.
 
 **Relevans 3.9.108:** Relevant. Berørt af nye vindgrænser, vejrgraf, vejrtabel eller releasekontrol.
 
-**Manuel kontrol for 3.9.108:** Afventer. Kandidaten er under arbejde. Afprøvning eller dokumenteret kontrol udestår.
+**Manuel kontrol for 3.9.108:** Verificeret. Gennemgået grafens fælles render, responsive bredde, årshistorik og lukkede Om grafen. Års- og periodeopbygning uændret; preview med 24 timer og 3 visningsstørrelser samt dense chart alternatives bestået. Ingen fysisk skærmtest. [Evidens](https://github.com/frederiksen-b/grace-logbog/actions/runs/53205918811).
 
 **Produktejerens beslutning:** [2027-01-01](https://github.com/frederiksen-b/grace-logbog/issues/146#issuecomment-8286507684) Godkendt uden ændring ved områdevis gennemgang.
 

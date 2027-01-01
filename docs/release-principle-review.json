@@ -107,8 +107,9 @@
         "limitation": "Navngivne PASS-markører i den verificerede main-kontrol af 3.9.107; ikke bevis for kandidatens ændringer eller fysisk enhedstest."
       },
       "manualReview": {
-        "state": "pending",
-        "note": "Kandidaten er under arbejde. Afprøvning eller dokumenteret kontrol udestår."
+        "state": "verified",
+        "note": "Manuel kilde- og layoutgennemgang: Vejrudsigt viser valgt sted, aktive alarmer, manglende data, manuel kontrol og derefter grafen. Dublet fjernet, nødhandlinger uændret. Chromium verifierer 48 all-clear-layouts og rækkefølgen i preview. Ingen fysisk skærmtest.",
+        "evidenceUrl": "https://github.com/frederiksen-b/grace-logbog/actions/runs/53205918811"
       }
     },
     {
@@ -124,8 +125,9 @@
         "limitation": "Navngivne PASS-markører i den verificerede main-kontrol af 3.9.107; ikke bevis for kandidatens ændringer eller fysisk enhedstest."
       },
       "manualReview": {
-        "state": "pending",
-        "note": "Kandidaten er under arbejde. Afprøvning eller dokumenteret kontrol udestår."
+        "state": "verified",
+        "note": "Kildegennemgang af nye kontroller: native select, button, details/summary, navngivet graflegende, SVGer med role/button og tastaturhændelser. 30 marine-check-layouts og kontekstuelle dialogtests bestået. Ingen fysisk skærmlæser afprøvet.",
+        "evidenceUrl": "https://github.com/frederiksen-b/grace-logbog/actions/runs/53205918811"
       }
     },
     {
@@ -138,8 +140,9 @@
         "limitation": "Ingen særskilt automatisk markør i den verificerede main-kontrol af 3.9.107."
       },
       "manualReview": {
-        "state": "pending",
-        "note": "Kandidaten er under arbejde. Afprøvning eller dokumenteret kontrol udestår."
+        "state": "verified",
+        "note": "Gennemgået den fælles disclosure-ankring i grace-ux.js: lokale summary-klik bevarer placering, ny berøring/hjul/tastatur annullerer korrektion. 48 all-clear-layouts afprøver udfoldning/lukning og bevaret åben tilstand, også liggende/stående. Ingen fysisk hurtig bevægelsestest.",
+        "evidenceUrl": "https://github.com/frederiksen-b/grace-logbog/actions/runs/53205918811"
       }
     },
     {
@@ -155,8 +158,9 @@
         "limitation": "Navngivne PASS-markører i den verificerede main-kontrol af 3.9.107; ikke bevis for kandidatens ændringer eller fysisk enhedstest."
       },
       "manualReview": {
-        "state": "pending",
-        "note": "Kandidaten er under arbejde. Afprøvning eller dokumenteret kontrol udestår."
+        "state": "verified",
+        "note": "Gennemgået kilden til grafens kildedialog og genvej til alarmgrænser: korrekt indstillingsfelt åbnes eksplicit efter lukning af begge læsevinduer. Ingen nye turgenveje. Kontekstuelle kildedialoger og eksisterende analysegenveje testet. Fysisk touch ikke afprøvet.",
+        "evidenceUrl": "https://github.com/frederiksen-b/grace-logbog/actions/runs/53205918811"
       }
     },
     {
@@ -187,8 +191,9 @@
         "limitation": "Navngivne PASS-markører i den verificerede main-kontrol af 3.9.107; ikke bevis for kandidatens ændringer eller fysisk enhedstest."
       },
       "manualReview": {
-        "state": "pending",
-        "note": "Kandidaten er under arbejde. Afprøvning eller dokumenteret kontrol udestår."
+        "state": "verified",
+        "note": "Gennemgået tilstandene: offline nulstiller forældet graf, data uden grænse forbliver ukendt, manglende måling adskilles fra godkendt. Browserkontrollen af valgt sted, manglende data og 48 tabel/kort-poster bestået. Appens filtrering uændret. Ingen fysisk skærmlæser.",
+        "evidenceUrl": "https://github.com/frederiksen-b/grace-logbog/actions/runs/53205918811"
       }
     },
     {
@@ -204,8 +209,9 @@
         "limitation": "Navngivne PASS-markører i den verificerede main-kontrol af 3.9.107; ikke bevis for kandidatens ændringer eller fysisk enhedstest."
       },
       "manualReview": {
-        "state": "pending",
-        "note": "Kandidaten er under arbejde. Afprøvning eller dokumenteret kontrol udestår."
+        "state": "verified",
+        "note": "Kildegennemgang: to valgfrie numeriske vindstødsfelter med label, hjælpetekst, grænse 0–100 og eksisterende validerings-/gemmeflow. Tomme felter gemmes som null, ugyldige afvises af validLogSettings. Tests af uafhængige grænser og fælles indstillingsflow bestået.",
+        "evidenceUrl": "https://github.com/frederiksen-b/grace-logbog/actions/runs/53205918811"
       }
     },
     {
@@ -237,8 +243,9 @@
         "limitation": "Navngivne PASS-markører i den verificerede main-kontrol af 3.9.107; ikke bevis for kandidatens ændringer eller fysisk enhedstest."
       },
       "manualReview": {
-        "state": "pending",
-        "note": "Kandidaten er under arbejde. Afprøvning eller dokumenteret kontrol udestår."
+        "state": "verified",
+        "note": "Kildegennemgang: fleksible grid/flexkontroller, separat scroll for bred vejrtabel og 44 px mål for grafvalg. Chromium: valgt sted på tre skærmstørrelser, 48 grænselayouts og syv dialogstørrelser. Tekstforstørrelsestest tilføjet, kørsel afventer. Ingen fysisk telefon.",
+        "evidenceUrl": "https://github.com/frederiksen-b/grace-logbog/actions/runs/53205918811"
       }
     },
     {
@@ -254,8 +261,9 @@
         "limitation": "Navngivne PASS-markører i den verificerede main-kontrol af 3.9.107; ikke bevis for kandidatens ændringer eller fysisk enhedstest."
       },
       "manualReview": {
-        "state": "pending",
-        "note": "Kandidaten er under arbejde. Afprøvning eller dokumenteret kontrol udestår."
+        "state": "verified",
+        "note": "Kildegennemgang af klikbare grafpunkter (role, tabindex, Enter/mellemrum) og 44 px grafnøgle, native betjeningskontroller samt fokusmarkering. 48 grænselayouts, faktiske Chromium-tastatur/touch-tests samt dialogstørrelser bestået. Fysisk tastatur/touch og fysisk zoom ikke afprøvet.",
+        "evidenceUrl": "https://github.com/frederiksen-b/grace-logbog/actions/runs/53205918811"
       }
     },
     {
@@ -272,7 +280,7 @@
       },
       "manualReview": {
         "state": "pending",
-        "note": "Kandidaten er under arbejde. Afprøvning eller dokumenteret kontrol udestår."
+        "note": "Kildegennemgang udført. Ny særskilt Chromium-test af tastatur, tilgængelighedstræ, returfokus, 200 % tekst og reflow samt farveuafhængige symboler er tilføjet. Resultat afventer. Fysisk iOS/NVDA/VoiceOver er ikke tilgængelig."
       }
     },
     {
@@ -289,7 +297,7 @@
       },
       "manualReview": {
         "state": "pending",
-        "note": "Kandidaten er under arbejde. Afprøvning eller dokumenteret kontrol udestår."
+        "note": "Kildegennemgang udført. Ny særskilt Chromium-test af tastatur, tilgængelighedstræ, returfokus, 200 % tekst og reflow samt farveuafhængige symboler er tilføjet. Resultat afventer. Fysisk iOS/NVDA/VoiceOver er ikke tilgængelig."
       }
     },
     {
@@ -305,8 +313,9 @@
         "limitation": "Navngivne PASS-markører i den verificerede main-kontrol af 3.9.107; ikke bevis for kandidatens ændringer eller fysisk enhedstest."
       },
       "manualReview": {
-        "state": "pending",
-        "note": "Kandidaten er under arbejde. Afprøvning eller dokumenteret kontrol udestår."
+        "state": "verified",
+        "note": "Kilde- og semantikgennemgang: vejrstatus i role=status, eksisterende dynamiske live-regioner og manglende data er tekstlige. VIS-005 browserkontrol af permanente statusregioner, fokus og feltfejl bestået. Ingen faktisk VoiceOver/NVDA-oplæsning.",
+        "evidenceUrl": "https://github.com/frederiksen-b/grace-logbog/actions/runs/53205918811"
       }
     },
     {
@@ -320,7 +329,7 @@
       },
       "manualReview": {
         "state": "pending",
-        "note": "Kandidaten er under arbejde. Afprøvning eller dokumenteret kontrol udestår."
+        "note": "Kildegennemgang udført. Ny særskilt Chromium-test af tastatur, tilgængelighedstræ, returfokus, 200 % tekst og reflow samt farveuafhængige symboler er tilføjet. Resultat afventer. Fysisk iOS/NVDA/VoiceOver er ikke tilgængelig."
       }
     },
     {
@@ -480,8 +489,9 @@
         "limitation": "Navngivne PASS-markører i den verificerede main-kontrol af 3.9.107; ikke bevis for kandidatens ændringer eller fysisk enhedstest."
       },
       "manualReview": {
-        "state": "pending",
-        "note": "Kandidaten er under arbejde. Afprøvning eller dokumenteret kontrol udestår."
+        "state": "verified",
+        "note": "Gennemgået alarmmodellens adskilte middelvind/vindstødsgrænser, lighed/overskridelse, friskhed, manglede måling og valgt/ikke-valgt grænse. Kun normale kontroller sammenfoldes samlet; aktive alarmer og ukendte forhold identificeres separat. Fuld syntetisk alarm- og offline-regression bestået. Ikke en afprøvning af fysisk telefonalarm eller søsikkerhedsberedskab.",
+        "evidenceUrl": "https://github.com/frederiksen-b/grace-logbog/actions/runs/53205918811"
       }
     },
     {
@@ -515,8 +525,9 @@
         "limitation": "Navngivne PASS-markører i den verificerede main-kontrol af 3.9.107; ikke bevis for kandidatens ændringer eller fysisk enhedstest."
       },
       "manualReview": {
-        "state": "pending",
-        "note": "Kandidaten er under arbejde. Afprøvning eller dokumenteret kontrol udestår."
+        "state": "verified",
+        "note": "Kildegennemgang: grafen knytter sted, målingstid, prognose og kilde til samme dataserie. Test af stedskift, offline og historisk fill-only bestået. Ekstern separat driftskontrol 1. januar: DMI Open Data status meldte alle systemer i drift, og Guardian-monitoren viste Open-Meteos generelle API i drift (https://dmi-open-data.instatus.com/ og https://guardiandev.ai/apis/open-meteo-api). Ikke et direkte live-kald af den konkrete HARMONIE-model eller test med private data.",
+        "evidenceUrl": "https://github.com/frederiksen-b/grace-logbog/actions/runs/53205918811"
       }
     },
     {
@@ -549,8 +560,9 @@
         "limitation": "Navngivne PASS-markører i den verificerede main-kontrol af 3.9.107; ikke bevis for kandidatens ændringer eller fysisk enhedstest."
       },
       "manualReview": {
-        "state": "pending",
-        "note": "Kandidaten er under arbejde. Afprøvning eller dokumenteret kontrol udestår."
+        "state": "verified",
+        "note": "Manuel SVG-/signaturgennemgang: forecast er åben rombe, målinger er fyldte cirkler, historik er stiplet, vindstød har eget vindikon. Fælles renderer for preview/cockpit. 96 vindforslags-layouts, fælles signaturer og særskilt previewtest bestået. Ingen fysisk skærm/fotografisk visuel kontrol.",
+        "evidenceUrl": "https://github.com/frederiksen-b/grace-logbog/actions/runs/53205918811"
       }
     },
     {
@@ -567,8 +579,9 @@
         "limitation": "Navngivne PASS-markører i den verificerede main-kontrol af 3.9.107; ikke bevis for kandidatens ændringer eller fysisk enhedstest."
       },
       "manualReview": {
-        "state": "pending",
-        "note": "Kandidaten er under arbejde. Afprøvning eller dokumenteret kontrol udestår."
+        "state": "verified",
+        "note": "Gennemgået grafens fælles render, responsive bredde, årshistorik og lukkede Om grafen. Års- og periodeopbygning uændret; preview med 24 timer og 3 visningsstørrelser samt dense chart alternatives bestået. Ingen fysisk skærmtest.",
+        "evidenceUrl": "https://github.com/frederiksen-b/grace-logbog/actions/runs/53205918811"
       }
     },
     {
