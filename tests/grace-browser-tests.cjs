@@ -288,14 +288,31 @@ const eventually=async (fn,msg,timeout=20000)=>{
   })()`);
   assert.equal(cards.count,48);assert.equal(cards.card,'grid');assert.ok(cards.fit&&cards.hit&&cards.detail&&cards.scroll,JSON.stringify(cards));assert.ok(cards.labels.includes('Tid undervejs'));assert.match(cards.time,/2 t/);
   await eventually(()=>evaluate(`!document.querySelector('#detail-dialog').open&&!document.querySelector('#view-log').hidden`),'Logbook detail must close before filtering');
+  await evaluate(`document.querySelector('#trip-rows>tr .log-cell-map').scrollIntoView({block:'center'})`);
+  await eventually(()=>evaluate(`document.querySelector('#trip-rows>tr canvas.log-map-canvas')?.dataset.mapRendered==='true'`),'Offline place map draws when visible');
+  const logPreview=await evaluate(`(()=>{
+    const r=document.querySelector('#trip-rows>tr'),map=r.querySelector('.log-map-canvas'),menu=r.querySelector('.secondary-actions'),summary=menu.querySelector('summary'),analysis=menu.querySelector('[data-action=analysis]'),edit=menu.querySelector('[data-action=edit]');
+    const shown=n=>n.getClientRects().length>0,closed=!menu.open&&!shown(analysis)&&!shown(edit);
+    summary.click();const opened=menu.open&&shown(analysis)&&shown(edit),hit=summary.getBoundingClientRect();
+    summary.focus();summary.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true}));
+    return {map:map.getAttribute('aria-label').includes('Ikke et GPS-spor'),places:map.logPlaces.length>0,card:shown(r.querySelector('.log-compact-route'))&&shown(r.querySelector('.log-cell-average'))&&!shown(r.querySelector('.log-cell-engine'))&&!shown(r.querySelector('.log-cell-weather')),speed:r.querySelector('.log-cell-average').textContent.includes('6 kn'),closed,opened,escape:!menu.open&&document.activeElement===summary,hit:hit.height>=43&&hit.width>=43};
+  })()`);
+  assert.ok(Object.values(logPreview).every(Boolean),JSON.stringify(logPreview));
+  await evaluate(`(()=>{const menu=document.querySelector('#trip-rows>tr .secondary-actions');menu.querySelector('summary').click();menu.querySelector('[data-action=analysis]').click();})()`);
+  await eventually(()=>evaluate(`!document.querySelector('#view-analysis').hidden`),'Secondary action opens weather analysis');
+  await evaluate(`document.querySelector('nav [data-view=log]').click()`);
+  await eventually(()=>evaluate(`!document.querySelector('#view-log').hidden`),'Return to logbook after weather analysis');
+
+
   await evaluate("document.querySelector('#add-btn').click()");
-  assert.ok(await evaluate(`(()=>{const d=document.querySelector('#trip-dialog');return d.open&&document.activeElement.id==='form-title'&&d.querySelector('.modal-body').scrollTop===0&&d.scrollTop===0&&document.querySelector('#trip-fetched-weather-section').getBoundingClientRect().width>0})()`),'Retrospective voyage initially opens at the top without focusing an editable field');
+  assert.ok(await evaluate(`(()=>{const d=document.querySelector('#trip-dialog');return d.open&&document.activeElement.id==='form-title'&&d.querySelector('.modal-body').scrollTop===0&&d.scrollTop===0&&document.querySelector('#trip-fetched-weather-section').getBoundingClientRect().width>0&&document.querySelector('#history-auto').checked})()`),'Retrospective voyage initially opens at the top without focusing an editable field');
   await evaluate("document.querySelector('#cancel-form').click()");
   await eventually(()=>evaluate("!document.querySelector('#trip-dialog').open"),'Retrospective voyage dialog closes');
 
   // External data must never be shown as editable voyage fields.
   await evaluate(`document.querySelector('#trip-rows>tr [data-action=view]').click();document.querySelector('#edit-detail').click()`);
   await eventually(()=>evaluate(`document.querySelector('#trip-dialog').open&&document.querySelector('#trip-form').dataset.foldSections==='true'`),'Existing voyage editor did not open');
+  assert.ok(await evaluate(`!document.querySelector('#history-auto').checked && getFormRaw().windHistoryAuto===true`),'Opening an existing voyage does not automatically request historic wind or silently change its saved policy');
   const weatherEditor=await evaluate(`(()=>{const q=s=>document.querySelector(s),own=q('#trip-weather-section'),fetched=q('#trip-fetched-weather-section'),head=s=>s.querySelector('.trip-fold-heading'),shown=e=>e.getBoundingClientRect().width>0;
     const initiallyClosed=[own,fetched].every(s=>head(s).getAttribute('aria-expanded')==='false');
     head(own).click();const editOnly=own.contains(q('#edit-trip-measurements'))&&own.contains(q('.sea-choices'))&&shown(q('#edit-trip-measurements'))&&!own.contains(q('#dmi-result'))&&!own.contains(q('#wave-summary'))&&!shown(q('.dmi-grid'));
@@ -304,6 +321,17 @@ const eventually=async (fn,msg,timeout=20000)=>{
     return {initiallyClosed,editOnly,readOnly,sourceOnly,separate:own.parentNode===fetched.parentNode&&Boolean(q('#trip-notes-section').compareDocumentPosition(fetched)&Node.DOCUMENT_POSITION_FOLLOWING)};
   })()`);
   assert.ok(Object.values(weatherEditor).every(Boolean),JSON.stringify(weatherEditor));
+  // A text status must never occupy the rotated disclosure pseudo-element.
+  await evaluate(`(()=>{const section=document.querySelector('#trip-fuel-section');if(section){const h=section.querySelector('.trip-fold-heading');if(h?.getAttribute('aria-expanded')==='false')h.click();}})()`);
+  const fuelConfirmation=await evaluate(`(()=>{
+    const d=document.querySelector('#fuel-start-point'),box=document.querySelector('#fuel-start-full'),summary=d.querySelector('summary'),status=summary.querySelector('.fuel-confirmation-status'),previous=box.checked;
+    box.checked=true;d.open=true;
+    const style=getComputedStyle(summary,'::after'),r=summary.getBoundingClientRect(),b=status.getBoundingClientRect();
+    const result={status:status.getClientRects().length>0,plain:getComputedStyle(status).transform==='none',arrow:style.content==='""'||style.content==="''",fits:b.left>=r.left-1&&b.right<=r.right+1&&summary.scrollWidth<=summary.clientWidth+1};
+    box.checked=false;result.hidden=getComputedStyle(status).display==='none';box.checked=previous;d.open=false;return result;
+  })()`);
+  assert.ok(Object.values(fuelConfirmation).every(Boolean),JSON.stringify(fuelConfirmation));
+
   for(const width of [320,390,768,1440]){
    await call('Emulation.setDeviceMetricsOverride',{width,height:844,deviceScaleFactor:1,mobile:width<800});
    assert.ok(await evaluate(`(()=>['#trip-weather-section','#trip-fetched-weather-section'].every(id=>{const b=document.querySelector(id+' .trip-fold-heading'),r=b.getBoundingClientRect();return r.height>=44&&b.scrollWidth<=b.clientWidth+1&&r.right<=document.documentElement.clientWidth+1;}))()`),'Weather editor headings fit at '+width+'px');

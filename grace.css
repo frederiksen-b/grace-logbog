@@ -235,7 +235,9 @@ dialog{border:none;border-radius:var(--dialog-radius);padding:0;width:min(760px,
 .dmm-line{display:grid;grid-template-columns:52px auto 48px auto 58px minmax(0,1fr);align-items:center;gap:6px;min-width:0}.dmm-line input{min-width:0;padding:9px 5px;text-align:center;font-variant-numeric:tabular-nums}.dmm-line span{font-size:.84rem;color:var(--deep)}.dmm-line span:last-child{line-height:1.3}.fuel-audit{width:100%;margin-top:5px}.fuel-audit .small{margin:8px 0}.fuel-audit-row{display:grid;gap:4px;padding:8px 0;border-top:1px solid var(--line);font-size:.83rem}.fuel-audit-row strong{font-size:.9rem}.fuel-audit-row.warn{color:var(--amber)}
 @media(max-width:520px){.dmm-line{grid-template-columns:43px auto 43px auto 52px;justify-content:start}.dmm-line span:last-child{grid-column:1/-1}.dmm-line input{padding:9px 3px}}
  
-#fuel-start-point:has(#fuel-start-full:checked)>summary:after{content:" · bekræftet";color:var(--night-text-08724b,#08724b);font-weight:600}
+.fuel-confirmation-status{display:none;color:var(--green);font-size:.8rem;font-weight:600;line-height:1.35}
+#fuel-start-point:has(#fuel-start-full:checked)>summary .fuel-confirmation-status{display:inline}
+.fuel-confirmation-title{min-width:0;overflow-wrap:break-word}
 .routine-dialog{width:100%;border-collapse:collapse;font-size:.95rem;text-align:left}.routine-dialog th,.routine-dialog td{padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top;white-space:normal}.routine-dialog thead th{background:var(--night-surface-edf5f7,#edf5f7);color:var(--heading);font-weight:650}.routine-dialog tbody th{width:25%;min-width:100px;font-weight:650;color:var(--heading)}.routine-dialog .routine-switch td{text-align:center;background:var(--night-surface-f4f8fa,#f4f8fa);color:var(--deep)}.routine-vhf .help{margin-top:5px}
 @media print{.routine-vhf{break-inside:avoid}.routine-dialog th,.routine-dialog td{padding:6px 8px}}
 .route-entry-grid,.place-time-row{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;align-items:start}
@@ -3615,3 +3617,48 @@ details.start-weather-clear[open]>summary::after{transform:rotate(225deg);margin
 
 /* A programmatically focused reading heading is not an interactive control. */
 dialog [data-reading-dialog-title][tabindex="-1"]:focus{outline:none}
+
+/* Logbook: a geographic overview, three comparable key figures and quiet secondary actions. */
+.secondary-actions{min-width:0;margin:0;align-self:start;flex:0 0 auto}
+.secondary-actions>summary.secondary-actions-trigger{display:grid;place-items:center;list-style:none;padding:0;min-width:44px;width:44px;min-height:44px;cursor:pointer;border:1px solid var(--line);border-radius:var(--control-radius);background:var(--white);color:var(--blueDark)}
+.secondary-actions>summary::-webkit-details-marker{display:none}
+.secondary-actions>summary::before,.secondary-actions>summary::after{display:none!important}
+.secondary-actions-dots{font-size:1.55rem;font-weight:650;line-height:1}
+.secondary-actions[open]>summary{margin-left:auto;background:var(--bg)}
+.secondary-actions-panel{display:grid;gap:var(--space-1);margin-top:var(--space-1);padding:var(--space-1);border:1px solid var(--line);border-radius:var(--control-radius);background:var(--white)}
+.secondary-actions-panel .button{width:100%;text-align:left;justify-content:flex-start;min-height:44px}
+.log-map-preview{margin:0;overflow:hidden;border-radius:var(--control-radius);background:var(--port-map-water)}
+.log-map-canvas{display:block;width:100%;height:clamp(126px,42cqw,180px);background:var(--port-map-water)}
+.log-map-caption{display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 8px;padding:4px 8px;font-size:.7rem;line-height:1.35;color:var(--muted);background:var(--bg)}
+:root[data-display=night] .log-map-canvas{filter:brightness(.48) sepia(.35)}
+:root[data-display=contrast] .log-map-canvas{filter:contrast(1.2)}
+@media screen{
+ @container logbook (max-width:1060px){
+  #view-log .trips .log-trip-record{gap:var(--space-2) var(--space-1);padding:var(--space-3)}
+  #view-log .trips .log-trip-record .log-cell-map{order:-2;grid-column:1/-1}
+  #view-log .trips .log-trip-record .log-map-empty{display:none}
+  #view-log .trips .log-trip-record .log-cell-date{display:block;order:-1}
+  #view-log .trips .log-trip-record .trip-date-line,#view-log .trips .log-trip-record .trip-route-line{display:none}
+  #view-log .trips .log-trip-record .log-compact-date{display:block;font-size:.8rem;color:var(--muted);font-variant-numeric:tabular-nums}
+  #view-log .trips .log-trip-record .log-compact-route{display:block}
+  #view-log .trips .log-route-title{font-size:1.07rem;font-weight:670;line-height:1.35}
+  #view-log .trips .log-route-via{font-size:.875rem;line-height:1.4;color:var(--muted);margin-top:2px}
+  #view-log .trips .log-weather-status{display:block;color:var(--amber);margin-top:4px}
+  #view-log .trips .log-trip-record .log-cell-route{order:0}
+  #view-log .trips .log-trip-record :is(.log-cell-distance,.log-cell-underway,.log-cell-average){
+   display:block;grid-column:span 2;background:transparent;border-radius:0;padding:var(--space-2) var(--space-1);font-size:.94rem;font-weight:650;line-height:1.35;overflow-wrap:normal;white-space:normal
+  }
+  #view-log .trips .log-trip-record :is(.log-cell-underway,.log-cell-average){border-left:1px solid var(--line);padding-left:var(--space-2)}
+  #view-log .trips .log-trip-record .log-cell-average{order:4}
+  #view-log .trips .log-trip-record .log-card-label{font-size:.76rem;line-height:1.25;margin-bottom:4px;font-weight:500}
+  #view-log .trips .log-trip-record :is(.log-cell-engine,.log-cell-used,.log-cell-added,.log-cell-weather){display:none}
+  #view-log .trips .log-trip-record[data-sort=engineHours] .log-cell-engine,
+  #view-log .trips .log-trip-record[data-sort=fuelUsed] .log-cell-used{display:block;grid-column:1/-1;order:7;background:var(--bg);padding:var(--space-2);border-radius:var(--control-radius)}
+  #view-log .trips .log-trip-record:is([data-sort=underway],[data-sort=average-speed]) .log-cell-metric{display:none}
+  #view-log .trips .log-trip-record .log-cell-actions{padding-top:var(--space-1)}
+  #view-log .trips .log-trip-record .log-cell-actions .tr-actions{display:flex;flex-wrap:wrap;align-items:flex-start;gap:var(--space-2);justify-content:flex-end}
+  #view-log .trips .log-trip-record .log-cell-actions .tr-actions>.button{width:auto;flex:0 1 auto;padding:var(--space-2) var(--space-3);min-height:44px}
+  #view-log .trips .log-trip-record .log-card-details{margin-right:auto;border-color:transparent;background:transparent;color:var(--blueDark);padding-left:0!important}
+  #view-log .trips .log-trip-record .secondary-actions-panel{min-width:9rem}
+ }
+}

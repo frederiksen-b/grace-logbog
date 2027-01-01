@@ -39,3 +39,8 @@ Kildegrundlag: [Apple HIG – Buttons](https://developer.apple.com/design/human-
 - Brug korte instruktioner knyttet til opgaven; gentag ikke den tydeligt navngivne primære handling i teksten. Bevar nødvendige feltkrav, validering og betydningsfulde sikkerhedsoplysninger.
 
 Kildegrundlag: [W3C – Modal Dialog Pattern](https://www.w3.org/WAI/ARIA/apg/patterns/dialog-modal/), [WCAG – Consistent Identification](https://www.w3.org/WAI/WCAG22/Understanding/consistent-identification.html), [WCAG – Labels or Instructions](https://www.w3.org/WAI/WCAG22/Understanding/labels-or-instructions), [Apple HIG – Labels](https://developer.apple.com/design/human-interface-guidelines/labels).
+
+### Logbogens kort og sekundære handlinger
+- Brug kortvisning i smalle logbogsvisninger: stedoversigt, rute og dato, besætning og tre centrale nøgletal (distance, tid, gennemsnitsfart). Vis den valgte sorteringsværdi, hvis den ikke allerede er blandt nøgletallene. Øvrige værdier er tilgængelige i Detaljer; behold tabelvisningen ved god plads og til udskrift.
+- Brug tre prikker til grupper af sekundære handlinger i gentagne poster; behold primære handlinger, aktive alarmer og nødhandlinger tydelige. Menupunkter skal have hver deres navn og være tastaturbetjenelige.
+- Kort over registrerede steder må ikke tegne et opdigtet GPS-spor. Brug gemte koordinater eller havneregisteret, og angiv kortgrundlag. Vis ikke et kort uden kendte koordinater.
