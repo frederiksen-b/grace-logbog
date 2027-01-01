@@ -1194,7 +1194,9 @@ function secondaryActions(...buttons){
 }
 const logListMenu=document.querySelector('.log-list-actions');
 const logListTitle=document.querySelector('.log-list-title');
-if(typeof ResizeObserver==='function')new ResizeObserver(()=>logListMenu.style.setProperty('--log-title-height',logListTitle.offsetHeight+'px')).observe(logListTitle);
+const updateLogListMenuHeight=()=>logListMenu.style.setProperty('--log-title-height',logListTitle.offsetHeight+'px');
+if(typeof ResizeObserver==='function')new ResizeObserver(updateLogListMenuHeight).observe(logListTitle);
+logListMenu.querySelector('summary').addEventListener('click',updateLogListMenuHeight);
 logListMenu.addEventListener('toggle',()=>{if(logListMenu.open)for(const other of document.querySelectorAll('.secondary-actions[open]'))if(other!==logListMenu)other.open=false;});
 logListMenu.querySelector('.secondary-actions-panel').addEventListener('click',event=>{if(event.target.closest('button')){logListMenu.open=false;logListMenu.querySelector('summary').focus({preventScroll:true});}},true);
 document.addEventListener('pointerdown',event=>{for(const menu of document.querySelectorAll('.secondary-actions[open]'))if(!menu.contains(event.target))menu.open=false;});
