@@ -7,7 +7,7 @@ Den eksisterende godkendte regel om korte brugerrettede sætninger anvendes ogs�
 - Sammenligningsgrafens fortolkning: separate sætninger for begge afvigelsesretninger på dansk og engelsk. Samme måletal, antal timer, tolerancer og kilde.
 - Tilgængelige grafbeskrivelser: komma og punktum i stedet for semikolon mellem serier og måneder.
 - Gendannelsesdialog: særskilte linjer for de samme advarsler. Bekræftelse og gemmelogik uændret.
-- Historisk rutestatistik: ERA5-kilde, dataperiode, median, maksimum og begrænsninger bevares. Kortere sætninger. Eksterne sikkerhedsoplysninger og rutevalg ændres ikke.
+- Historisk rutestatistik: ERA5-kilde, dataperiode, median, maksimum og begrænsninger bevares. Kortere sætninger. Beskrivelsen er et selvstændigt oversætteligt tekstelement ved siden af kildelinket. Eksterne sikkerhedsoplysninger og rutevalg ændres ikke.
 - Synkronisering: delvis Firebase-adgang angives fortsat udtrykkeligt. Samme tidspunkt, konflikt- og adgangslogik. Visningslaget normaliserer den eksisterende faste status fra synkroniseringsmodulet på dansk og engelsk. Selve synkroniseringsmodulet ændres ikke.
 
 ## Afgrænsning, kontrolmetode og undtagelser
