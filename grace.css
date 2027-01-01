@@ -3731,3 +3731,25 @@ dialog [data-reading-dialog-title][tabindex="-1"]:focus{outline:none}
 /* The menu's trigger stays compact; its popover starts below the tallest
    control in the row, including wrapped labels in high-contrast mode. */
 #view-notes .stage4-note-actions>.secondary-actions{align-self:stretch}
+
+/* Release 3.9.98: compact map, accessible wind badges, contextual actions. */
+#grace-world-seasons .world-wind-help{color:var(--ink)}
+#grace-world-seasons .world-wind-map-legend,#grace-world-seasons .world-wind-selection{margin:0;padding:4px 10px 6px;font-size:.79rem;line-height:1.35;color:var(--ink);background:var(--calendar-water);overflow-wrap:anywhere}
+#grace-world-seasons .world-wind-selection{border-top:1px solid var(--line);font-weight:600}
+#grace-world-seasons .world-passed-wind{cursor:pointer;outline:none}
+#grace-world-seasons .world-passed-wind .world-wind-hit{fill:transparent;stroke:none}
+#grace-world-seasons .world-passed-wind:is(:focus-visible,[aria-pressed=true]) circle:first-of-type{stroke:var(--ink);stroke-width:3}
+#view-analysis .analysis-secondary-actions{position:relative;width:44px;align-self:end}
+#view-analysis .analysis-secondary-actions>.secondary-actions-panel{position:absolute;z-index:10;right:0;top:100%;width:13rem;max-width:calc(100vw - 48px);box-shadow:0 6px 20px #0002}
+#view-analysis .analysis-secondary-actions[open]>summary{margin:0}
+#view-analysis .analysis-controls .field{flex:1 1 270px}
+#view-analysis .analysis-controls{display:flex;flex-wrap:wrap;align-items:end}
+@media screen and (max-width:760px){
+ .shell>aside .mobile-navigation-bar{grid-template-columns:repeat(3,minmax(0,1fr));position:relative}
+ .shell>aside .mobile-navigation-bar:has(#mobile-sailing-nav:not([hidden])){grid-template-columns:repeat(4,minmax(0,1fr))}
+ /* Retain an accessible menu trigger for keyboard and assistive technology. */
+ .shell>aside .mobile-navigation-bar>#sidebar-toggle{position:absolute;clip-path:inset(50%);width:1px;height:1px;min-width:0;min-height:0;padding:0;overflow:hidden;white-space:nowrap}
+ .shell>aside .mobile-navigation-bar>#sidebar-toggle:focus-visible{clip-path:none;z-index:12;right:0;top:100%;width:auto;height:auto;min-width:44px;min-height:44px;padding:8px}
+ #view-analysis .analysis-controls .field{flex:1 1 calc(100% - 60px);min-width:0}
+ #view-analysis .analysis-controls #analysis-add-wind:not([hidden]){order:2;width:100%}
+}

@@ -470,7 +470,7 @@ if(process.argv.includes('--clock')){
  const repeated=G.advanceWeatherAlarms(ack,G.weatherAlarmAssessment({starting:true,snapshot:dock,actual:reading,pressure:{...measured,to:{at:now,pressure:1010.5}},now}));
  assert.equal(repeated.events.find(e=>e.key==='pressureMeasured').event,'worse');
  console.log('PASS unified departure/underway alarms, independent acknowledgement by place and station, all six checks, full horizon, partial data, worsening, recovery, changed limits and no duplicate alerts');
- const dmiEnv={URLSearchParams,Date,Intl,Math,Number,DOMException,fetch:async url=>{
+ const dmiEnv={GraceLog:G,URLSearchParams,Date,Intl,Math,Number,DOMException,fetch:async url=>{
   const u=new URL(url),parameter=u.searchParams.get('parameterId');
   if(u.pathname.includes('/station/'))return {ok:true,json:async()=>({features:[{properties:{stationId:'A',name:'Nær station'}}]})};
   const item=(stationId,coords,value,observed)=>({geometry:{coordinates:coords},properties:{parameterId:parameter,stationId,value,observed:new Date(observed).toISOString()}});
@@ -492,6 +492,24 @@ if(process.argv.includes('--clock')){
  const g=G.underwayDmiGaps([readingAt(t0),readingAt(t0+18*step,'B')],readingAt(t0+18*step,'B'),t0,t0+18*step,step);
  assert.equal(g.length,1);assert.equal(g[0].station.stationId,'A');assert.equal(g[0].slots.length,17);
  const api=vm.runInContext('GraceDmi',dmiEnv);
+ // Fill-only endpoint lookups must not query already stored fields.
+ {
+  const depart='2025-08-01T10:00',at=G.danishUtc(depart),observedAt=new Date(at).toISOString();
+  const r={value:7,stationId:'A',stationName:'Station A',observedAt,distanceKm:1};
+  const old={from:'Testhavn',depart,speed:5,direction:220,stationId:'A',stationName:'Station A',observedAt,distanceKm:1,gust:r,peakWind:{...r,sampleCount:4},pressure:r,temperature:null,weatherChecked:true};
+  const calls=[];
+  dmiEnv.fetch=async url=>{const u=new URL(url),parameter=u.searchParams.get('parameterId');if(u.pathname.includes('/station/'))return {ok:true,json:async()=>({features:[{properties:{stationId:'A',name:'Station A'}}]})};calls.push(parameter);return {ok:true,json:async()=>({features:[{geometry:{coordinates:[11.76,55.72]},properties:{parameterId:parameter,stationId:'A',value:17,observed:observedAt}}]})};};
+  const partial=await api.observe({lat:55.72,lon:11.76},'Testhavn',depart,null,'A',old);
+  assert.deepEqual(calls,['temp_dry']);assert.equal(partial.speed,5);assert.equal(partial.direction,220);assert.equal(partial.temperature.value,17);
+  calls.length=0;await api.observe({lat:55.72,lon:11.76},'Testhavn',depart,null,'A',partial);assert.equal(calls.length,0);
+  const arrive='2025-08-01T12:00',bounds=G.windHistoryBounds(depart,arrive),prior={stationId:'A',stationName:'Station A',depart,arrive,points:Array.from({length:bounds.count},(_,i)=>({from:new Date(bounds.start+i*3600000).toISOString(),to:new Date(bounds.start+(i+1)*3600000).toISOString(),mean:4,peak:5,gust:i===0?null:8,qc:{}}))};
+  dmiEnv.fetch=async url=>{const u=new URL(url);calls.push([u.searchParams.get('parameterId'),u.searchParams.get('datetime')]);return {ok:true,json:async()=>({features:[{properties:{stationId:'A',parameterId:'max_wind_speed_3sec',timeResolution:'hour',from:prior.points[0].from,to:prior.points[0].to,value:9}}]})};};
+  const filled=await api.windHistory({id:'A',name:'Station A'},depart,arrive,null,prior,true);
+  assert.equal(calls.length,1);assert.equal(calls[0][0],'max_wind_speed_3sec');assert.equal(calls[0][1],prior.points[0].from+'/'+prior.points[0].to);assert.equal(filled.points[0].mean,4);assert.equal(filled.points[0].gust,9);
+  calls.length=0;await api.windHistory({id:'A',name:'Station A'},depart,arrive,null,filled,true);assert.equal(calls.length,0);
+  dmiEnv.fetch=ordinaryDmiFetch;console.log('PASS fill-only historical endpoint and hourly gap requests preserve saved observations');
+ }
+
  dmiEnv.fetch=async url=>{const u=new URL(url);assert.equal(u.searchParams.get('stationId'),'A');assert.equal(u.searchParams.get('parameterId'),'wind_speed');return {ok:true,json:async()=>({features:[...g[0].slots.map(at=>({properties:{parameterId:'wind_speed',stationId:'A',value:6,observed:new Date(at).toISOString()}})),{properties:{parameterId:'wind_speed',stationId:'B',value:99,observed:new Date(g[0].slots[0]).toISOString()}}]})};};
  const recovered=await api.observeWindSeries(g[0],'wind_speed',null);
  assert.equal(recovered.length,17);assert.ok(recovered.every(r=>r.stationId==='A'&&r.value===6));

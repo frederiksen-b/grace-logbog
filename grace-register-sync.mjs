@@ -407,7 +407,7 @@ export function compareSyncConflict(conflict,taskName=key=>key){
 export function renderSyncConflictList(container,conflicts,onChoose){
  const doc=container.ownerDocument,node=(tag,text,cls)=>{const el=doc.createElement(tag);if(text!==undefined)el.textContent=text;if(cls)el.className=cls;return el;};
  container.replaceChildren();if(!conflicts.length)return;
- const intro=node('p','Vælg, hvilken version du vil beholde. Notater og steder afklares enkeltvis; øvrige registervalg erstatter hele den anden version. Ændringer gennemføres, når alle konflikter er afklaret. Gem en sikkerhedskopi først.','sync-conflict-intro');
+ const intro=node('p','Vælg, hvilken version du vil beholde. Notater og steder afklares enkeltvis. Øvrige registervalg erstatter hele den anden version. Ændringer gennemføres, når alle konflikter er afklaret. Gem en sikkerhedskopi først.','sync-conflict-intro');
  container.append(intro);
  function appendPaged(parent,items,render,limit){
   let shown=0;const more=node('button','','button compact sync-conflict-more');more.type='button';
