@@ -2968,14 +2968,15 @@ main summary,dialog summary{align-content:center}
 .wind-comparison-cards .analysis-kpi[data-kind="comparison"] .comparison-secondary-value{margin-top:var(--space-2)}
 .wind-comparison-cards .analysis-kpi .analysis-source-pair{background:none;border:0;padding:0;margin:var(--space-1) 0}
 .wind-card-folded{display:grid;gap:var(--space-1);margin-block:var(--space-2)}
-.wind-comparison-key{display:flex;justify-content:flex-start;flex-wrap:wrap;gap:var(--space-1) var(--space-2);font-size:.83rem;margin-block:var(--space-2)}
-.wind-comparison-key>span{display:inline-flex;align-items:center;gap:var(--space-1);flex:0 0 auto;min-width:0;max-width:100%}
-.wind-comparison-key>span>span{min-width:0;overflow-wrap:break-word}
-.wind-comparison-key>:is(.wind-key-mean,.wind-key-gust,.wind-key-own,.wind-key-over,.wind-key-under)>span{white-space:nowrap}
-.wind-comparison-key>span::before{content:'';flex:0 0 15px;height:4px;background:var(--swatch);border-radius:3px}
-.wind-comparison-key>.wind-key-gust::before{width:3px;height:14px;flex-basis:3px;margin-inline:6px}
-.wind-comparison-key>.wind-key-own::before{height:9px;flex-basis:9px;border-radius:50%}
-.wind-comparison-key>:is(.wind-key-over,.wind-key-under)::before{height:12px;opacity:.5}
+.wind-comparison-key{display:grid;gap:8px;font-size:.83rem;margin-block:var(--space-2)}
+.wind-comparison-key-row{display:flex;flex-wrap:wrap;align-items:center;gap:6px 16px;min-width:0}
+.wind-comparison-key-row>span{display:inline-flex;align-items:center;gap:6px;flex:none;width:max-content;max-width:100%;min-width:0}
+.wind-comparison-key-row>span>span{min-width:0;overflow-wrap:break-word}
+.wind-comparison-key-row>:is(.wind-key-mean,.wind-key-gust,.wind-key-own,.wind-key-over,.wind-key-under)>span{white-space:nowrap}
+.wind-comparison-key-row>span::before{content:'';flex:0 0 15px;height:4px;background:var(--swatch);border-radius:3px}
+.wind-comparison-key-row>.wind-key-gust::before{width:3px;height:14px;flex-basis:3px;margin-inline:6px}
+.wind-comparison-key-row>.wind-key-own::before{height:9px;flex-basis:9px;border-radius:50%}
+.wind-comparison-key-row>:is(.wind-key-over,.wind-key-under)::before{height:12px;opacity:.5}
 .wind-chart-options{margin:var(--space-2) 0}
 .wind-label-options{border-top:1px solid var(--line);margin-top:var(--space-2);display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:var(--space-1)}
 .wind-label-options label{min-height:var(--control-height);display:flex;align-items:center;gap:var(--space-2);font-size:.85rem;cursor:pointer}
@@ -3607,3 +3608,14 @@ details.start-weather-clear[open]>summary::after{transform:rotate(225deg);margin
 @media screen and (max-width:760px){
  html:has(#view-sailing:not([hidden])){scroll-padding-block-end:var(--app-bottom-inset,calc(80px + var(--safe-bottom)))}
 }
+
+/* A zero-result state offers one compact, reversible action. */
+.filter-recovery{display:flex;align-items:flex-start;flex-direction:column;gap:var(--space-2);padding:var(--space-3);border:1px solid var(--line);border-radius:var(--control-radius);background:var(--bg);min-width:0}
+.filter-recovery p{margin:0}
+.filter-recovery[hidden],.filter-recovery [hidden],#empty-view [hidden]{display:none!important}
+.filter-recovery .filter-reset,.filter-recovery-actions .filter-reset{align-self:flex-start;min-height:var(--control-height);white-space:normal;width:auto;max-width:100%}
+.empty.filtered-empty{padding:var(--space-4);text-align:left}
+.empty.filtered-empty .empty-symbol{display:none}
+.analysis-trip-count{margin:4px 12px;color:var(--muted)}
+.analysis-trip-no-results{margin:var(--space-2)}
+#season-checklist .filter-recovery-actions{justify-content:flex-start}

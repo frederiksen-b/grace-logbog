@@ -317,10 +317,19 @@ function matchingPortStations(){
  ));
 }
 
+function resetRegistryFilters(stations=false){
+ const search=deps.$('port-search');search.value='';
+ if(!stations)for(const id of ['port-filter','port-region','port-type-filter'])deps.$(id).value='';
+ search.dispatchEvent(new Event('input',{bubbles:true}));search.focus();
+}
 function renderPortStationList(parent){
  const stations=matchingPortStations().sort((a,b)=>a[1].label.localeCompare(b[1].label,'da'));
  deps.$('port-list-count').textContent=stations.length+' '+(stations.length===1?'stationsposition':'stationspositioner');
- if(!stations.length)parent.append(deps.el('p','small','Ingen DMI-målestationer matcher søgningen.'));
+ if(!stations.length){
+  if(deps.portStationGroups.size&&deps.$('port-search').value.trim()){
+   const recovery=GraceUX.filterRecovery('Ingen målestationer matcher søgningen.','No weather stations match your search.',()=>resetRegistryFilters(true),{searchOnly:true});parent.append(recovery);
+  }else if(!deps.portStationsPending)parent.append(deps.bilingualElement('p','small','Ingen målestationer tilgængelige med de valgte kriterier.','No weather stations available with the selected criteria.'));
+ }
  for(const [key,group] of stations.slice(0,deps.portStationListLimit)){
   const button=deps.el('button','port-record');button.type='button';button.dataset.dmi=key;
   button.setAttribute('aria-pressed',String(key===deps.portStationSelected));
@@ -415,7 +424,12 @@ function renderPorts(list=portFiltered()){
  deps.$('restore-recent').hidden=stationMode||!deps.hiddenRecentDestinations.length;
  if(stationMode){renderPortStationList(parent);drawPortMap();return;}
  deps.$('port-list-count').textContent=list.length+' '+(list.length===1?'sted':'steder');
- if(!list.length)parent.append(deps.el('p','small','Ingen steder matcher søgningen.'));
+ if(!list.length){
+  const filtered=['port-search','port-filter','port-region','port-type-filter'].some(id=>deps.$(id).value.trim());
+  if(filtered){
+   const recovery=GraceUX.filterRecovery('Ingen steder matcher filtrene.','No places match the filters.',()=>resetRegistryFilters());parent.append(recovery);
+  }else parent.append(deps.bilingualElement('p','small','Ingen aktive steder.','No active places.'));
+ }
  for(const place of list.slice(0,deps.portRecordsLimit)){
   const button=deps.el('button','port-record');button.type='button';
   button.setAttribute('aria-pressed',String(String(place.id)===deps.portSelected));

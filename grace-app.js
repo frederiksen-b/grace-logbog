@@ -1210,9 +1210,11 @@ function renderLog(){
  showStats($('log-stats'),GraceLog.aggregate(list));
  $('result-count').textContent=(list.length===entries.length?sejladsCount(list.length)+' i logbogen':list.length+' af '+sejladsCount(entries.length))+(fills.length?' · '+fills.length+' selvstændige optankninger'+(!dateSort?' (sidst i denne sortering)':''):'')+(GraceLog.forecastSortMetric(sort)?' · '+(GraceLog.forecastSortSpec(sort).field==='bias'?term('bias'):term('mae'))+' for '+(GraceLog.forecastSortMetric(sort)==='gust'?'vindstød':'vindhastighed')+' ('+(GraceLog.forecastSortSpec(sort).field==='bias'?(GraceLog.forecastSortSpec(sort).ascending?'for lav → for høj':'for høj → for lav'):(GraceLog.forecastSortSpec(sort).ascending?'mindst fejl først':'størst fejl først'))+'); sejladser uden sammenlignelige data sidst.':sort.startsWith('dmi-')?' · DMI-stationens historiske timeværdier; sejladser uden data sidst.':!['desc','asc'].includes(sort)?' · Sejladser uden registreret værdi sidst.':'');
  const rows=document.createDocumentFragment();$('tablewrap').hidden=mixed.length===0;$('empty-view').hidden=mixed.length!==0;
- $('empty-title').textContent=entries.length||refuels.length?'Ingen registreringer matcher':'Logbogen er klar';
- $('empty-text').textContent=entries.length||refuels.length?'Prøv at ændre søgningen eller årstallet.':'Registrér din første tur for at opbygge en sejlads- og motorhistorik for '+GraceVessel.name+'.';
- $('empty-add').textContent=entries.length||refuels.length?'＋ Ny sejlads':'＋ Opret første tur';
+ const hasRecords=!!(entries.length||refuels.length);
+ GraceUX.setText($('empty-title'),hasRecords?'Ingen registreringer matcher':'Logbogen er klar',hasRecords?'No matching records':'Your logbook is ready');
+ GraceUX.setText($('empty-text'),hasRecords?'Nulstil søgning og årstal for at se alle registreringer.':'Registrér din første sejlads.',hasRecords?'Reset search and year to see all records.':'Record your first voyage.');
+ $('empty-add').hidden=hasRecords;$('log-clear-filters').hidden=!hasRecords;
+ $('empty-view').classList.toggle('filtered-empty',hasRecords);
  for(const record of mixed){
   if(record.refuel){appendRefuelTableRow(rows,record.refuel,!!(spec||metric),dateSort);continue;}const e=record.trip;
   const row=el('tr','log-trip-record');row.dataset.tripId=e.id;
@@ -1298,7 +1300,10 @@ function renderNotes(){
   }else card.append(el('div','note-body',item.content));
   buttons.classList.add('stage4-note-actions');card.append(buttons);parent.append(card);
  }
- $('notes-count').textContent=records.length+' '+(records.length===1?'registrering':'registreringer');$('notes-empty').hidden=records.length!==0;$('notes-empty').textContent=onlyFollowUp?'Ingen notater til opfølgning matcher filtrene.':'Ingen notater eller tekniske observationer matcher.';
+ $('notes-count').textContent=records.length+' '+(records.length===1?'registrering':'registreringer');
+ const hasNotes=!!(standaloneNotes.length||entries.some(e=>e.notes||e.maintenance));
+ $('notes-empty').hidden=records.length!==0;$('notes-clear-filters').hidden=!hasNotes;$('notes-empty-add').hidden=hasNotes;
+ GraceUX.setText($('notes-empty-message'),!hasNotes?'Du har endnu ingen notater.':onlyFollowUp?'Ingen åbne opgaver matcher filtrene.':'Ingen notater matcher filtrene.',!hasNotes?'You have no notes yet.':onlyFollowUp?'No open tasks match the filters.':'No notes match the filters.');
 }
 function standaloneNoteError(msg){$('standalone-note-error').textContent=msg;$('standalone-note-error').hidden=!msg;}
 function openStandaloneNote(note=null){
@@ -4909,9 +4914,12 @@ function renderCombinedWindGraph(host,e,rows,priorHour='',sourceBar=null){
  if(partialExists){
   const options=el('div','wind-label-options'),label=el('label','checkline');toggle(label,'partialHours','windPartialHours',true,'Vis delvise timer før og efter sejladsen');label.append(bilingualElement('span','','Vis delvise timer ved afgang og ankomst','Show partial hours at departure and arrival'));options.append(label);filterBox.append(options);
  }
- const mainKey=el('div','wind-comparison-key');
+ const mainKey=el('div','wind-comparison-key'),keyRows={};
  for(const [key,da,en] of [['mean',term('mean'),'Mean wind'],['gust',term('gust'),'Gusts'],['dmiPeak',term('dmiPeak'),'DMI observation · 10-min mean wind (max.)'],['own',term('own'),'Own observations'],['over',term('over'),'Overestimated'],['under',term('under'),'Underestimated']]){
-  const line=el('span','wind-key-'+key);line.style.setProperty('--swatch','var(--kpi-'+key+')');line.append(bilingualElement('span','',da,en));mainKey.append(line);
+  const line=el('span','wind-key-'+key);line.style.setProperty('--swatch','var(--kpi-'+key+')');line.append(bilingualElement('span','',da,en));
+  const group=key==='mean'||key==='gust'?'wind':key==='over'||key==='under'?'deviation':key;
+  if(!keyRows[group]){keyRows[group]=el('div','wind-comparison-key-row');keyRows[group].dataset.legendGroup=group;mainKey.append(keyRows[group]);}
+  keyRows[group].append(line);
  }
  const styles=el('div','small wind-style-key');
  for(const [da,en] of [['━ ● DMI-måling','━ ● DMI observation'],['┄ ○ DMI-vejrudsigt','┄ ○ DMI forecast'],['│ Vindstød · fra middelvind til vindstødets værdi','│ Gust · from mean wind to gust value'],['◇ Særskilt DMI-måling ved afgang eller ankomst','◇ Separate DMI observation at departure or arrival']])styles.append(bilingualElement('span','',da,en));
@@ -5138,13 +5146,18 @@ function renderAnalysisTripPicker(list,selected){
   return [date,el('span','trip-picker-detail',analysisTripLabel(e).slice(11))];
  };
  current.replaceChildren(...(selected?tripText(selected):['Ingen sejladser']));
- options.replaceChildren(...GraceLog.filterTrips(list,{search:search.value}).map(e=>{
+ const matches=GraceLog.filterTrips(list,{search:search.value});
+ GraceUX.setText($('analysis-trip-count'),matches.length+' af '+list.length+' sejladser',matches.length+' of '+list.length+' voyages');
+ options.replaceChildren(...matches.map(e=>{
    const option=el('button','button trip-picker-option');option.type='button';option.dataset.id=e.id;
    option.append(...tripText(e));
    if(e.id===selected?.id)option.setAttribute('aria-current','true');
    return option;
  }));
- if(!options.children.length)options.append(bilingualElement('p','small analysis-trip-no-results','Ingen sejladser matcher søgningen.','No voyages match your search.'));
+ if(!matches.length&&list.length){
+  const recovery=GraceUX.filterRecovery('Ingen sejladser matcher søgningen.','No voyages match your search.',()=>{search.value='';renderAnalysisTripPicker(list,selected);search.focus();},{searchOnly:true});
+  recovery.classList.add('analysis-trip-no-results');options.append(recovery);
+ }
  $('analysis-trip').hidden=!selected;
 }
 function renderWeatherAnalysis(){
@@ -5901,6 +5914,7 @@ $('weather-update').addEventListener('click',()=>fetchMissingWeather());
 $('analysis-edit').addEventListener('click',()=>{const e=selectedAnalysisTrip();if(e)openForm(e,'',true);});
 $('analysis-edit-trip').addEventListener('click',()=>{const e=selectedAnalysisTrip();if(e)openForm(e);});
 $('add-btn').addEventListener('click',()=>openForm());$('empty-add').addEventListener('click',()=>openForm());
+$('log-clear-filters').addEventListener('click',()=>{$('search').value='';$('year-filter').value='';renderLog();$('search').focus();});
 $('close-form').addEventListener('click',cancelForm);$('cancel-form').addEventListener('click',cancelForm);
 $('trip-dialog').addEventListener('cancel',e=>{e.preventDefault();cancelForm();});
 form.addEventListener('submit',saveTrip);form.addEventListener('input',e=>{if(!['fuel-start-full','auto-fuel-start'].includes(e?.target?.id))updateCalc();});
@@ -5964,6 +5978,8 @@ function filterNoteTypes(){const a=$('filter-note-log').checked,b=$('filter-note
 $('filter-note-log').addEventListener('change',filterNoteTypes);$('filter-note-tech').addEventListener('change',filterNoteTypes);
 $('filter-note-followup').addEventListener('change',()=>{if($('filter-note-followup').checked){$('filter-note-log').checked=true;$('filter-note-tech').checked=true;}filterNoteTypes();});
 $('standalone-note-add').addEventListener('click',()=>openStandaloneNote());$('standalone-note-cancel').addEventListener('click',closeStandaloneNote);$('standalone-note-close').addEventListener('click',closeStandaloneNote);$('standalone-note-panel').addEventListener('cancel',e=>{e.preventDefault();closeStandaloneNote();});$('standalone-note-form').addEventListener('submit',saveStandaloneNote);
+$('notes-clear-filters').addEventListener('click',()=>{$('notes-search').value='';$('notes-year').value='';$('filter-note-followup').checked=false;$('filter-note-log').checked=$('filter-note-tech').checked=true;filterNoteTypes();$('notes-search').focus();});
+$('notes-empty-add').addEventListener('click',()=>openStandaloneNote());
 $('notes-search').addEventListener('input',renderNotes);$('notes-type').addEventListener('change',renderNotes);$('notes-year').addEventListener('change',renderNotes);
 for(const id of ['start-wind-trips-close','start-wind-trips-done'])$(id).addEventListener('click',()=>$('start-wind-trips-dialog').close());
 $('close-detail').addEventListener('click',()=>$('detail-dialog').close());$('finish-detail').addEventListener('click',()=>$('detail-dialog').close());
@@ -6223,6 +6239,8 @@ function stage5FilterSpecs(){
  }
  if(!query)stage5SpecBeforeSearch=null;
  const result=$('spec-search-count');result.textContent=count+' oplysninger';result.dataset.en=count+' entries';
+ const empty=$('spec-empty');empty.replaceChildren();
+ if(query&&!count)empty.append(GraceUX.filterRecovery('Ingen tekniske oplysninger matcher søgningen.','No technical entries match your search.',()=>{$('spec-search').value='';stage5FilterSpecs();$('spec-search').focus();},{searchOnly:true}));
 }
 function renderBoatSpecs(focus=null){
  const rows=specRecords(),groups=[...new Set(rows.map(r=>r.group))],host=$('spec-list'),opened=new Set([...host.querySelectorAll('.spec-section[open]')].map(e=>e.dataset.specGroup));host.replaceChildren();
