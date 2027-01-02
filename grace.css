@@ -4012,3 +4012,8 @@ select:not([multiple]):not([size]){
 /* Shared Add control: identical box display in flex headings and form flow. */
 .trip-add-action{display:flex;width:fit-content;max-width:100%}
 .trip-add-action[hidden]{display:none!important}
+
+/* Keep whole action labels readable when the voyage/observation footer reflows. */
+@media (max-width:760px){
+ #trip-form-foot>.button{flex:1 1 auto;min-width:var(--control-height);overflow-wrap:normal;word-break:normal}
+}

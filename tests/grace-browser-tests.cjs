@@ -2874,6 +2874,13 @@ const eventually=async (fn,msg,timeout=20000)=>{
   await call('Emulation.setDeviceMetricsOverride',{width:390,height:844,deviceScaleFactor:1,mobile:true});await evaluate(`GracePreferences.apply({language:'da',display:'normal'},{save:false});document.documentElement.style.fontSize='30px';`);
   await evaluate(`(()=>{const b=document.querySelector('#edit-trip-measurement-rows .edit-measurement-record:last-child .trip-time-buttons button:last-child');b.scrollIntoView({block:'center',behavior:'instant'});b.focus()})()`);
   assert.ok(await evaluate(`(()=>{const b=document.querySelector('#edit-trip-measurement-rows .edit-measurement-record:last-child .trip-time-buttons button:last-child'),r=b.getBoundingClientRect();return document.activeElement===b&&r.left>=-1&&r.right<=innerWidth+1&&r.height>=44})()`));
+  for(const language of ['da','en']){
+   await evaluate(`GracePreferences.apply({language:'${language}',display:'normal'},{save:false})`);
+   const footer=await evaluate(`(()=>{const f=document.querySelector('#trip-form-foot'),p=f.getBoundingClientRect(),ctx=document.createElement('canvas').getContext('2d');return [...f.querySelectorAll('button')].filter(b=>b.getClientRects().length).map(b=>{const s=getComputedStyle(b),r=b.getBoundingClientRect();ctx.font=s.fontWeight+' '+s.fontSize+' '+s.fontFamily;const word=Math.max(...b.textContent.trim().split(/\\s+/).map(w=>ctx.measureText(w).width));return {label:b.textContent,fit:r.left>=p.left-1&&r.right<=p.right+1&&r.width-parseFloat(s.paddingLeft)-parseFloat(s.paddingRight)-2>=word-1&&r.height>=44}})})()`);
+   assert.ok(footer.length>=3&&footer.every(b=>b.fit),JSON.stringify({language,footer}));
+   await sourceAuditViewport('72-copy-enlarged-'+language+'-footer');
+  }
+  await evaluate(`GracePreferences.apply({language:'da',display:'normal'},{save:false})`);
   await sourceAuditViewport('72-copy-enlarged-mobile');await evaluate(`document.documentElement.style.fontSize='';document.querySelector('#edit-trip-measurement-rows .edit-measurement-record:last-child > button').click()`);
   await call('Emulation.setDeviceMetricsOverride',{width:1440,height:900,deviceScaleFactor:1,mobile:false});
   console.log('PASS actual unified measurement previous time copy, 7 responsive localized layouts and enlarged focus');
@@ -3203,6 +3210,13 @@ const eventually=async (fn,msg,timeout=20000)=>{
      await call('Emulation.setDeviceMetricsOverride',{width,height:900,deviceScaleFactor:1,mobile:width<800});
      await visualEvidence('183-wave-'+i+'-'+language+'-'+width,'#analysis-weather-content [data-weather-type=wave]');
     }
+    if(i===2){
+     await call('Emulation.setDeviceMetricsOverride',{width:390,height:844,deviceScaleFactor:1,mobile:true});
+     await evaluate(`document.documentElement.style.fontSize='30px';const b=document.querySelector('#analysis-weather-content [data-weather-type=wave] .endpoint-info-trigger');b.scrollIntoView({block:'center',behavior:'instant'});b.focus()`);
+     assert.ok(await evaluate(`(()=>{const b=document.querySelector('#analysis-weather-content [data-weather-type=wave] .endpoint-info-trigger'),r=b.getBoundingClientRect();return b===document.activeElement&&r.width>=44&&r.height>=44&&r.left>=0&&r.right<=innerWidth+1&&b.contains(document.elementFromPoint(r.left+r.width/2,r.top+r.height/2))})()`),'Wave explanation fits and receives unobscured focus at 200% text');
+     await sourceAuditViewport('183-wave-enlarged-'+language);
+     await evaluate(`document.documentElement.style.fontSize=''`);
+    }
     if(i>0){
      await evaluate(`document.querySelector('#analysis-weather-content .analysis-endpoint-sources').open=true`);
      await eventually(()=>evaluate(`document.querySelector('#analysis-weather-content .analysis-endpoint-sources').textContent.includes(${JSON.stringify(language==='da'?'Modelpunkt 0 km fra havnen':'Model point 0 km from harbour')})`),'Wave model source translated without changing distance');
@@ -3377,6 +3391,11 @@ const eventually=async (fn,msg,timeout=20000)=>{
     await visualEvidence('181-branding-'+language+'-'+width,'#view-help h1');
     await sourceAuditViewport('181-branding-viewport-'+language+'-'+width);
    }
+   await call('Emulation.setDeviceMetricsOverride',{width:390,height:844,deviceScaleFactor:1,mobile:true});
+   await evaluate(`document.documentElement.style.fontSize='30px';document.querySelector('#view-help h1').scrollIntoView({block:'center',behavior:'instant'})`);
+   assert.ok(await evaluate(`(()=>{const h=document.querySelector('#view-help h1'),r=h.getBoundingClientRect();return r.width>0&&r.left>=0&&r.right<=innerWidth+1&&h.scrollWidth<=h.clientWidth+1})()`),'Dynamic heading fits 200% text in '+language);
+   await visualEvidence('181-branding-enlarged-'+language,'#view-help h1');
+   await evaluate(`document.documentElement.style.fontSize=''`);
   }
   await evaluate(`GracePreferences.apply({language:'da',display:'normal'},{save:false})`);
   assert.deepEqual(await evaluate(`(async()=>JSON.parse((await GracePrimary.create(indexedDB).read()).raw).entries)()`),brandingBefore,'Changing vessel name leaves voyage records unchanged');
