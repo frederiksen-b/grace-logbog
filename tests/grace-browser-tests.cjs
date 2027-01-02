@@ -485,37 +485,37 @@ const eventually=async (fn,msg,timeout=20000)=>{
   assert.ok(logReset,'An empty logbook search restores results without changing sort or data');
   const groupSnapshot=()=>evaluate(`[...document.querySelectorAll('#sort-filter,#boat-tech-mobile')].map(s=>({value:s.value,groups:[...s.querySelectorAll('optgroup')].map(g=>g.label)}))`);
   const originalGroups=await groupSnapshot();
-  // Native group labels are exposed in the accessibility tree of an expanded-size
-  // select. Restore the native dropdown immediately and do not mutate selections.
-  const nativeGroupAX=async()=>{
+  // The actual logbook picker is custom, backed by a hidden native select.
+  // Test its visible named groups. The boat menu is a visible native select.
+  const visibleGroupAX=async()=>{
    const out=[];
-   for(const [view,selector] of [['log','#sort-filter'],['boat','#boat-tech-mobile']]){
+   for(const [view,selector,groupSelector] of [['log','#log-sort-picker','#log-sort-options .log-sort-group'],['boat','#boat-tech-mobile','#boat-tech-mobile optgroup']]){
     await evaluate(`document.querySelector('nav [data-view=${view}]').click()`);
-    const labels=await evaluate(`(()=>{const e=document.querySelector('${selector}');e.setAttribute('size','8');return [...e.querySelectorAll('optgroup')].map(g=>g.label)})()`);
+    const labels=await evaluate(`(()=>{const e=document.querySelector('${selector}');if(!e.getClientRects().length)throw Error('Hidden control '+e.id);if(e.tagName==='DETAILS'){e.open=true;return [...e.querySelectorAll('.log-sort-group-title')].map(g=>g.textContent);}e.setAttribute('size','8');return [...e.querySelectorAll('optgroup')].map(g=>g.label)})()`);
     try{
-     const doc=await call('DOM.getDocument'),groups=await call('DOM.querySelectorAll',{nodeId:doc.root.nodeId,selector:selector+' optgroup'});
+     const doc=await call('DOM.getDocument'),groups=await call('DOM.querySelectorAll',{nodeId:doc.root.nodeId,selector:groupSelector});
      assert.equal(groups.nodeIds.length,labels.length);
      for(const [i,nodeId] of groups.nodeIds.entries()){
-      const ax=await call('Accessibility.getPartialAXTree',{nodeId,fetchRelatives:false});
-      assert.ok(ax.nodes.some(n=>!n.ignored&&n.name?.value===labels[i]),'Native optgroup AX name '+selector+' '+labels[i]+' '+JSON.stringify(ax.nodes.map(n=>({role:n.role?.value,name:n.name?.value,ignored:n.ignored}))));
+      const ax=await call('Accessibility.getPartialAXTree',{nodeId,fetchRelatives:true});
+      assert.ok(ax.nodes.some(n=>!n.ignored&&n.name?.value===labels[i]),'Visible group AX name '+selector+' '+labels[i]+' '+JSON.stringify(ax.nodes.map(n=>({role:n.role?.value,name:n.name?.value,ignored:n.ignored}))));
      }
      out.push(labels);
-    }finally{await evaluate(`document.querySelector('${selector}').removeAttribute('size')`);}
+    }finally{await evaluate(`(()=>{const e=document.querySelector('${selector}');if(e.tagName==='DETAILS')e.open=false;else e.removeAttribute('size')})()`);}
    }
    await evaluate(`document.querySelector('nav [data-view=log]').click()`);
    return out;
   };
-  assert.deepEqual(await nativeGroupAX(),originalGroups.map(x=>x.groups),'Danish visible native group AX names');
+  assert.deepEqual(await visibleGroupAX(),originalGroups.map(x=>x.groups),'Danish visible group AX names');
   await evaluate(`GracePreferences.apply({language:'en',display:'normal'},{save:false})`);
   await eventually(()=>evaluate(`document.querySelector('#trip-rows .log-cell-distance .log-card-label')?.textContent==='Nautical miles'`),'English small-screen metric labels');
   await eventually(()=>evaluate(`document.querySelector('[data-trip-id=quality-47] .log-route-title').textContent==='Late morning trip · destination Roskilde Marina'`),'English automatically generated title retains recorded place name');
   const englishGroups=await groupSnapshot();assert.deepEqual(englishGroups.map(x=>x.value),originalGroups.map(x=>x.value));assert.ok(englishGroups.every((x,i)=>x.groups.some((g,j)=>g!==originalGroups[i].groups[j])),'English optgroup names are translated');
-  assert.deepEqual(await nativeGroupAX(),englishGroups.map(x=>x.groups),'English visible native group AX names');
+  assert.deepEqual(await visibleGroupAX(),englishGroups.map(x=>x.groups),'English visible group AX names');
   await evaluate(`GracePreferences.apply({language:'da',display:'normal'},{save:false})`);
   await eventually(()=>evaluate(`document.querySelector('#trip-rows .log-cell-distance .log-card-label')?.textContent==='Sømil'`),'Danish small-screen metric labels restored');
   assert.deepEqual(await groupSnapshot(),originalGroups,'Language round-trip restores optgroup labels and selections');
-  assert.deepEqual(await nativeGroupAX(),originalGroups.map(x=>x.groups),'Restored Danish native group AX names');
-  console.log('PASS TXT-002 native optgroup AX names in Danish and English, restored selection and labels');
+  assert.deepEqual(await visibleGroupAX(),originalGroups.map(x=>x.groups),'Restored Danish visible group AX names');
+  console.log('PASS TXT-002 visible sort-group and native optgroup AX names in Danish and English, restored selection and labels');
   await evaluate(`document.querySelector('nav [data-view=stats]').click()`);
   const auditText=async(width,height,fontSize,dpr)=>{
    await call('Emulation.setDeviceMetricsOverride',{width,height,mobile:width<600,deviceScaleFactor:dpr});

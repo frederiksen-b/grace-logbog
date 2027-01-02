@@ -819,9 +819,9 @@ dialog{border:none;border-radius:var(--dialog-radius);padding:0;width:min(760px,
 .log-sort-picker>summary::marker,.log-sort-picker>summary::-webkit-details-marker{display:none}
 .log-sort-picker>summary::after{content:"▾";flex:none;color:var(--blue)}
 .log-sort-options{position:absolute;inset-inline-end:0;z-index:5;width:min(100%,28rem);min-width:min(100%,20rem);max-height:min(50dvh,350px);overflow:auto;border:1px solid var(--line);border-radius:8px;background:var(--white);box-shadow:0 6px 16px #102d4022}
-.log-sort-options>div{padding:7px 10px 3px;color:var(--muted);font-size:.77rem}
-.log-sort-options>button{display:block;width:100%;border:0;border-bottom:1px solid var(--line);border-radius:0;text-align:left;white-space:normal;line-height:1.35}
-.log-sort-options>button[aria-pressed="true"]{background:var(--night-surface-e5f1f3,#e5f1f3);color:var(--blueDark);font-weight:650}
+.log-sort-options .log-sort-group-title{padding:7px 10px 3px;color:var(--muted);font-size:.77rem}
+.log-sort-options button{display:block;width:100%;border:0;border-bottom:1px solid var(--line);border-radius:0;text-align:left;white-space:normal;line-height:1.35}
+.log-sort-options button[aria-pressed="true"]{background:var(--night-surface-e5f1f3,#e5f1f3);color:var(--blueDark);font-weight:650}
 @media(max-width:1050px),(pointer:coarse){
  #view-log .log-trip-panel .filters{grid-template-columns:minmax(0,1fr) minmax(90px,135px)}
  #view-log .log-trip-panel .filters .search{grid-column:auto}
@@ -2419,7 +2419,7 @@ body:has(dialog[open]) #view-help .settings-save-bar{visibility:hidden}
 #view-log .trips .tr-actions{gap:var(--space-1);justify-content:flex-end}
 #view-log .trips .tr-actions .button{white-space:normal;min-width:0;overflow-wrap:anywhere;min-height:var(--control-height)}
 #view-log .log-trip-top .buttons .button{min-height:var(--control-height);white-space:normal}
-#view-log .log-sort-picker>summary,#view-log .log-sort-options>button{min-height:var(--control-height)}
+#view-log .log-sort-picker>summary,#view-log .log-sort-options button{min-height:var(--control-height)}
 #view-log .log-wind-guide summary{display:flex;align-items:center;min-height:var(--control-height)}
 .log-card-only,.log-card-label{display:none}
 @media screen{

@@ -431,6 +431,7 @@ function applyKpiSettings(){
  const groups=$('sort-filter').querySelectorAll('optgroup');
  if(groups[1])groups[1].label=term('mae')+' · '+term('forecast');
  if(groups[2])groups[2].label=term('bias')+' · '+term('forecast');
+ for(const [i,group] of [...groups].entries()){const title=$('log-sort-group-title-'+i);if(title&&title.textContent!==group.label)title.textContent=group.label;}
  for(const option of $('sort-filter').querySelectorAll('option[value^="forecast-"]')){
   const kind=option.value.includes('gust')?'gust':'mean';
   option.textContent=term(kind)+' · '+(option.value.includes('bias')?(option.value.endsWith('-max')?term('over')+' → '+term('under'):term('under')+' → '+term('over')):(option.value.endsWith('-max')?'størst':'mindst'));
@@ -6605,11 +6606,16 @@ function updateLogSortPicker(){
   button.setAttribute('aria-pressed',String(button.value===logSortSelect.value));
  }
 }
+let logSortGroup=logSortOptions,logSortGroupIndex=0;
 for(const option of logSortSelect.options){
  const parent=option.parentElement;
- if(parent.tagName==='OPTGROUP'&&parent.firstElementChild===option){const title=el('div','',parent.label);title.dataset.uiText='';logSortOptions.append(title);}
+ if(parent.tagName==='OPTGROUP'&&parent.firstElementChild===option){
+  logSortGroup=el('div','log-sort-group');logSortGroup.setAttribute('role','group');
+  const title=el('div','log-sort-group-title',parent.label);title.dataset.uiText='';title.id='log-sort-group-title-'+logSortGroupIndex++;
+  logSortGroup.setAttribute('aria-labelledby',title.id);logSortGroup.append(title);logSortOptions.append(logSortGroup);
+ }else if(parent.tagName!=='OPTGROUP')logSortGroup=logSortOptions;
  const button=el('button','button compact',option.textContent);
- button.type='button';button.value=option.value;logSortOptions.append(button);
+ button.type='button';button.value=option.value;logSortGroup.append(button);
 }
 function closeLogSort(restoreFocus=false){
  logSortPicker.open=false;
