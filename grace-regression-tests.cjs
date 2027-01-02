@@ -988,6 +988,7 @@ if(process.argv.includes('--clock')){
  assert.ok(R.trackAt(track,first+15*day).stop);assert.deepEqual(Array.from(R.trackAt(track,first+15*day).ship),[-170,-10]);
  assert.ok(R.trackAt(track,first+30*day).done);
  assert.ok(R.windRequests(track).every(r=>r.month===1&&r.key===R.windKey(r.position,1)));
+ const secondTrack={segments:track.segments.map(s=>({...s,start:s.start+31*day,end:s.end+31*day}))};const union=R.comparisonWindRequests([track,secondTrack]);assert.equal(union.length,R.windRequests(track).length+R.windRequests(secondTrack).length);assert.equal(R.comparisonWindRequests([track,track]).length,R.windRequests(track).length,'Identical plans share cache requests');
  const weather={daily_units:{wind_speed_10m_max:'m/s'},daily:{time:Array.from({length:31},(_,i)=>'2025-01-'+String(i+1).padStart(2,'0')),wind_speed_10m_max:Array.from({length:31},(_,i)=>i/2)}};
  assert.equal(R.monthMax(weather,2025,1),15);assert.equal(R.monthMax({...weather,daily_units:{wind_speed_10m_max:'km/h'}},2025,1),null);
  assert.equal(R.monthMax({...weather,daily:{time:weather.daily.time,wind_speed_10m_max:weather.daily.wind_speed_10m_max.map((v,i)=>i<8?null:v)}},2025,1),null);
