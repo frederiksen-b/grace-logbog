@@ -219,7 +219,7 @@ Et katalog må ikke foregive at alle brede krav er opfyldt.
 
 **Relevans 3.9.113:** Relevant. Fælles release-, kilde- og databeskyttelseskontrol.
 
-**Manuel kontrol for 3.9.113:** Afventer. Kandidatens målrettede browser- og kildekontrol afventer.
+**Manuel kontrol for 3.9.113:** Verificeret. Katalogrevision 2 og 43 godkendte principper er uændrede. Ingen nye forslag, ingen falsk efterlevelsesprocent. [Evidens](https://github.com/frederiksen-b/grace-logbog/pull/182#issuecomment-8294614618).
 
 **Produktejerens beslutning:** [2027-01-01](https://github.com/frederiksen-b/grace-logbog/issues/146#issuecomment-8286408115) Godkendt uden ændring ved områdevis gennemgang.
 
@@ -253,7 +253,7 @@ Vigtige funktioner skal kunne findes hurtigt, også under sejlads.
 
 **Relevans 3.9.113:** Relevant. Valg af plan, etape, område og afspilning i Sejlerkalenderen.
 
-**Manuel kontrol for 3.9.113:** Afventer. Kandidatens målrettede browser- og kildekontrol afventer.
+**Manuel kontrol for 3.9.113:** Verificeret. Afstemt rutevælger, separate A/B-handlinger, afspilning og sammenligning ved siden af eller under kort. Ruteforklaring ved rute og afgangsforklaring ved A/B. Historiske data er tydeligt adskilt fra virkelig vejralarm. [Evidens](https://github.com/frederiksen-b/grace-logbog/actions/runs/53303354262).
 
 **Produktejerens beslutning:** [2027-01-01](https://github.com/frederiksen-b/grace-logbog/issues/146#issuecomment-8286431598) Godkendt uden ændring ved områdevis gennemgang.
 
@@ -285,7 +285,9 @@ Ikoner skal beskrive, hvilken type funktion de udfører.
 
 **Relevans 3.9.113:** Relevant. Kortnavigation og ensartet betjening af de to planer.
 
-**Manuel kontrol for 3.9.113:** Afventer. Kandidatens målrettede browser- og kildekontrol afventer.
+**Manuel kontrol for 3.9.113:** Afvigelse. Fælles knapper, native udfoldning, separate A/B-handlinger og navigationsvalg. Knappernes forskellige funktion er bekræftet. Særskilt tastaturvalg af kortbobler og tilgængelighedstræ i Chromium. Faktisk skærmlæser er ikke afprøvet. [Evidens](https://github.com/frederiksen-b/grace-logbog/actions/runs/53303354262).
+
+**Afvigelse i denne release:** Faktisk skærmlæser kan ikke udføres i det aktuelle testmiljø. Ejerens dokumenterede udsættelse er ikke en bestået test. Afhjælpning: Afprøv faktisk skærmlæser efter udgivelsen og registrér eventuelle afvigelser som åbne issues. [Godkendt undtagelse](https://github.com/frederiksen-b/grace-logbog/pull/183#issuecomment-8306797355).
 
 **Produktejerens beslutning:** [2027-01-01](https://github.com/frederiksen-b/grace-logbog/issues/146#issuecomment-8286431598) Godkendt uden ændring ved områdevis gennemgang.
 
@@ -312,7 +314,7 @@ Udfoldning må ikke få brugeren til at miste kontekst.
 
 **Relevans 3.9.113:** Relevant. Bevar valgt område, visning og position under opdatering og afspilning.
 
-**Manuel kontrol for 3.9.113:** Afventer. Kandidatens målrettede browser- og kildekontrol afventer.
+**Manuel kontrol for 3.9.113:** Verificeret. Browser skifter rute og afgang, afspilningen fortsætter mens data hentes, klik på etaper bevarer korrekt kontekst, og fælles scroll/fokusregression er bestået. [Evidens](https://github.com/frederiksen-b/grace-logbog/actions/runs/53303354262).
 
 **Produktejerens beslutning:** [2027-01-01](https://github.com/frederiksen-b/grace-logbog/issues/146#issuecomment-8286431598) Godkendt uden ændring ved områdevis gennemgang.
 
@@ -342,7 +344,9 @@ En genvej skal føre direkte til brugerens mål.
 
 **Relevans 3.9.113:** Relevant. Valg af område og etape skal lande i korrekt kontekst.
 
-**Manuel kontrol for 3.9.113:** Afventer. Kandidatens målrettede browser- og kildekontrol afventer.
+**Manuel kontrol for 3.9.113:** Afvigelse. Valg af havområde/etape fra kort eller liste markerer korrekt sammenligningsrække og relaterede månedsområder. Tastaturvalg og emuleret touch kontrolleret. Fysisk touchbetjening er ikke afprøvet. [Evidens](https://github.com/frederiksen-b/grace-logbog/actions/runs/53303354262).
+
+**Afvigelse i denne release:** Fysisk touchbetjening kan ikke udføres i det aktuelle testmiljø. Ejerens dokumenterede udsættelse er ikke en bestået test. Afhjælpning: Afprøv fysisk touchbetjening efter udgivelsen og registrér eventuelle afvigelser som åbne issues. [Godkendt undtagelse](https://github.com/frederiksen-b/grace-logbog/pull/183#issuecomment-8306797355).
 
 **Produktejerens beslutning:** [2027-01-01](https://github.com/frederiksen-b/grace-logbog/issues/146#issuecomment-8286431598) Godkendt uden ændring ved områdevis gennemgang.
 
@@ -398,7 +402,9 @@ Feedback skal hjælpe brugeren videre.
 
 **Relevans 3.9.113:** Relevant. Skeln ukendt vejr fra ingen valgte etaper eller områder.
 
-**Manuel kontrol for 3.9.113:** Afventer. Kandidatens målrettede browser- og kildekontrol afventer.
+**Manuel kontrol for 3.9.113:** Afvigelse. Kendt delvis, forældet og manglende historisk modeldata er adskilt, baggrundshentning bevarer gyldig cache, nulstil havområde genskaber hele listen. Kontrol med syntetisk browser. Faktisk skærmlæser er ikke afprøvet. [Evidens](https://github.com/frederiksen-b/grace-logbog/actions/runs/53303354262).
+
+**Afvigelse i denne release:** Faktisk skærmlæser kan ikke udføres i det aktuelle testmiljø. Ejerens dokumenterede udsættelse er ikke en bestået test. Afhjælpning: Afprøv faktisk skærmlæser efter udgivelsen og registrér eventuelle afvigelser som åbne issues. [Godkendt undtagelse](https://github.com/frederiksen-b/grace-logbog/pull/183#issuecomment-8306797355).
 
 **Produktejerens beslutning:** [2027-01-01](https://github.com/frederiksen-b/grace-logbog/issues/146#issuecomment-8286431598) Godkendt uden ændring ved områdevis gennemgang.
 
@@ -486,7 +492,9 @@ Mindre scroll må ikke koste læsbarhed.
 
 **Relevans 3.9.113:** Relevant. Responsivt kort, bobler, områdenavne og sammenligningstabel.
 
-**Manuel kontrol for 3.9.113:** Afventer. Kandidatens målrettede browser- og kildekontrol afventer.
+**Manuel kontrol for 3.9.113:** Afvigelse. Kontrolleret faktisk genererede kort, to planfelter, aktuelle statuslinjer og tabel på 390, 844, 768, 1440 og 1920 CSS-pixel. Automatisk 200 % tekst og reflow indgår i fuld test. Fysisk telefon er ikke afprøvet. [Evidens](https://github.com/frederiksen-b/grace-logbog/actions/runs/53303354262).
+
+**Afvigelse i denne release:** Fysisk telefon kan ikke udføres i det aktuelle testmiljø. Ejerens dokumenterede udsættelse er ikke en bestået test. Afhjælpning: Afprøv fysisk telefon efter udgivelsen og registrér eventuelle afvigelser som åbne issues. [Godkendt undtagelse](https://github.com/frederiksen-b/grace-logbog/pull/183#issuecomment-8306797355).
 
 **Produktejerens beslutning:** [2027-01-01](https://github.com/frederiksen-b/grace-logbog/issues/146#issuecomment-8286446329) Godkendt uden ændring ved områdevis gennemgang.
 
@@ -517,7 +525,9 @@ Betjening ombord skal fungere også på mindre skærme.
 
 **Relevans 3.9.113:** Relevant. Betjeningskontroller for kort, A/B og afspilning.
 
-**Manuel kontrol for 3.9.113:** Afventer. Kandidatens målrettede browser- og kildekontrol afventer.
+**Manuel kontrol for 3.9.113:** Afvigelse. Målrettet browserkontrol af 44 CSS-pixel kortbobbel-hitflade og tastaturvalg med bevaret fokus. Fælles browserkontrol af knapper og indhold på syv skærmstørrelser. Fysisk touchbetjening er ikke afprøvet. [Evidens](https://github.com/frederiksen-b/grace-logbog/actions/runs/53303354262).
+
+**Afvigelse i denne release:** Fysisk touchbetjening kan ikke udføres i det aktuelle testmiljø. Ejerens dokumenterede udsættelse er ikke en bestået test. Afhjælpning: Afprøv fysisk touchbetjening efter udgivelsen og registrér eventuelle afvigelser som åbne issues. [Godkendt undtagelse](https://github.com/frederiksen-b/grace-logbog/pull/183#issuecomment-8306797355).
 
 **Produktejerens beslutning:** [2027-01-01](https://github.com/frederiksen-b/grace-logbog/issues/146#issuecomment-8286446329) Godkendt uden ændring ved områdevis gennemgang.
 
@@ -548,7 +558,9 @@ Brugere må kunne forstå status uden at se farven.
 
 **Relevans 3.9.113:** Relevant. Vejrstatus via farve og værdi, ikke farve alene.
 
-**Manuel kontrol for 3.9.113:** Afventer. Kandidatens målrettede browser- og kildekontrol afventer.
+**Manuel kontrol for 3.9.113:** Afvigelse. Kernefarve viser vind, ring og tegn viser sæsonegnethed, markeret bobbel har særskilt ring og valgt række. Tal, delvis dækning og status er ikke kun farvekodning. Fuld browsersuite omfatter farvesynssimulering. Faktisk skærmlæser er ikke afprøvet. [Evidens](https://github.com/frederiksen-b/grace-logbog/actions/runs/53303354262).
+
+**Afvigelse i denne release:** Faktisk skærmlæser kan ikke udføres i det aktuelle testmiljø. Ejerens dokumenterede udsættelse er ikke en bestået test. Afhjælpning: Afprøv faktisk skærmlæser efter udgivelsen og registrér eventuelle afvigelser som åbne issues. [Godkendt undtagelse](https://github.com/frederiksen-b/grace-logbog/pull/183#issuecomment-8306797355).
 
 **Produktejerens beslutning:** [2027-01-01](https://github.com/frederiksen-b/grace-logbog/issues/146#issuecomment-8286446329) Godkendt uden ændring ved områdevis gennemgang.
 
@@ -609,7 +621,9 @@ Vigtige statusændringer bør kunne opfattes med hjælpemidler.
 
 **Relevans 3.9.113:** Relevant. Vejr- og opdateringsstatus i kalenderen.
 
-**Manuel kontrol for 3.9.113:** Afventer. Kandidatens målrettede browser- og kildekontrol afventer.
+**Manuel kontrol for 3.9.113:** Afvigelse. Dynamiske kortstatusser, valgt område, ændret cache og delvis data kontrolleret. Ingen ændring i operative alarmregioner. Fuld regression af enkelt status og fokus. Faktisk skærmlæser er ikke afprøvet. [Evidens](https://github.com/frederiksen-b/grace-logbog/actions/runs/53303354262).
+
+**Afvigelse i denne release:** Faktisk skærmlæser kan ikke udføres i det aktuelle testmiljø. Ejerens dokumenterede udsættelse er ikke en bestået test. Afhjælpning: Afprøv faktisk skærmlæser efter udgivelsen og registrér eventuelle afvigelser som åbne issues. [Godkendt undtagelse](https://github.com/frederiksen-b/grace-logbog/pull/183#issuecomment-8306797355).
 
 **Produktejerens beslutning:** [2027-01-01](https://github.com/frederiksen-b/grace-logbog/issues/146#issuecomment-8286446329) Godkendt uden ændring ved områdevis gennemgang.
 
@@ -637,7 +651,9 @@ Større tekst og zoom kan afsløre fejl, som viewporttest alene ikke finder.
 
 **Relevans 3.9.113:** Relevant. Kort, labels og tabel ved forstørrelse.
 
-**Manuel kontrol for 3.9.113:** Afventer. Kandidatens målrettede browser- og kildekontrol afventer.
+**Manuel kontrol for 3.9.113:** Afvigelse. Responsive rute- og tabelskærme i liggende mobil, stående mobil, tablet og desktop gennemgået. Fuld browserregression dækker 200 % tekst/reflow. Tæt kort prioriterer ikke-overlappende labels, etaper og tal bevares i tabellen. Fysiske hjælpeværktøjer er ikke afprøvet. [Evidens](https://github.com/frederiksen-b/grace-logbog/actions/runs/53303354262).
+
+**Afvigelse i denne release:** Fysiske hjælpeværktøjer kan ikke udføres i det aktuelle testmiljø. Ejerens dokumenterede udsættelse er ikke en bestået test. Afhjælpning: Afprøv fysiske hjælpeværktøjer efter udgivelsen og registrér eventuelle afvigelser som åbne issues. [Godkendt undtagelse](https://github.com/frederiksen-b/grace-logbog/pull/183#issuecomment-8306797355).
 
 **Produktejerens beslutning:** [2027-01-01](https://github.com/frederiksen-b/grace-logbog/issues/146#issuecomment-8286446329) Godkendt uden ændring ved områdevis gennemgang.
 
@@ -663,7 +679,7 @@ Brug original tekst og originalt skærmbillede som primær kilde. En opsummeret 
 
 **Relevans 3.9.113:** Relevant. Kildetro kontrol af alle berørte originale fejlregistreringer med privat visuel sammenligning.
 
-**Manuel kontrol for 3.9.113:** Afventer. Kandidatens målrettede browser- og kildekontrol afventer.
+**Manuel kontrol for 3.9.113:** Verificeret. P03–P18 afstemt mod de 16 originaltekster og 17 private originale billeder samt faktisk renderet kandidat. Ingen private billeder i repository. [Evidens](https://github.com/frederiksen-b/grace-logbog/actions/runs/53303354262).
 
 **Produktejerens beslutning:** [2027-01-02](https://github.com/frederiksen-b/grace-logbog/pull/182#issuecomment-8294614618) Udtrykkeligt godkendt af produktejeren.
 
@@ -689,7 +705,7 @@ Behandl pile, indramninger, markeringer og anviste placeringer som konkrete acce
 
 **Relevans 3.9.113:** Relevant. Kildetro kontrol af alle berørte originale fejlregistreringer med privat visuel sammenligning.
 
-**Manuel kontrol for 3.9.113:** Afventer. Kandidatens målrettede browser- og kildekontrol afventer.
+**Manuel kontrol for 3.9.113:** Verificeret. Markerede valg, overlap, kortmargener, placering af rute- og afgangshjælp, A/B-knapper, Cape Town, bortfald af overflødigt statusfelt og højrestillet etapeoversigt afstemt. [Evidens](https://github.com/frederiksen-b/grace-logbog/actions/runs/53303354262).
 
 **Produktejerens beslutning:** [2027-01-02](https://github.com/frederiksen-b/grace-logbog/pull/182#issuecomment-8294614618) Udtrykkeligt godkendt af produktejeren.
 
@@ -715,7 +731,7 @@ Layout og tilgængelighed · Visuelle fejlrettelser og nye visninger · Priorite
 
 **Relevans 3.9.113:** Relevant. Kildetro kontrol af alle berørte originale fejlregistreringer med privat visuel sammenligning.
 
-**Manuel kontrol for 3.9.113:** Afventer. Kandidatens målrettede browser- og kildekontrol afventer.
+**Manuel kontrol for 3.9.113:** Verificeret. Vis B bevarer selvvalgt afgang, forslag beregner ny; separate funktioner, ikke dublet. P10 sæsonfarve i ring, vindstyrke i kerne, begge forklaret. P15 begge planer får modeldata fra fælles hentning, identiske prøver deduplikeres. Faktisk datadækning angives. [Evidens](https://github.com/frederiksen-b/grace-logbog/actions/runs/53303354262).
 
 **Produktejerens beslutning:** [2027-01-02](https://github.com/frederiksen-b/grace-logbog/pull/182#issuecomment-8294614618) Udtrykkeligt godkendt af produktejeren.
 
@@ -741,7 +757,7 @@ Sammenhold den faktisk renderede skærm med originalen på relevant skærmstørr
 
 **Relevans 3.9.113:** Relevant. Kildetro kontrol af alle berørte originale fejlregistreringer med privat visuel sammenligning.
 
-**Manuel kontrol for 3.9.113:** Afventer. Kandidatens målrettede browser- og kildekontrol afventer.
+**Manuel kontrol for 3.9.113:** Verificeret. Sammenlignet faktisk kandidat med original: farvemarkering, ruteområder, kortlabels, valgt etape, tabel, cachetimestamp og ekstremetaper på relevante skærmstørrelser. 44 CSS-pixel og fysisk testadskillelse. [Evidens](https://github.com/frederiksen-b/grace-logbog/actions/runs/53303354262).
 
 **Produktejerens beslutning:** [2027-01-02](https://github.com/frederiksen-b/grace-logbog/pull/182#issuecomment-8294614618) Udtrykkeligt godkendt af produktejeren.
 
@@ -767,7 +783,7 @@ Gem før- og efterevidens for visuelle fejl uden at offentliggøre private bille
 
 **Relevans 3.9.113:** Relevant. Kildetro kontrol af alle berørte originale fejlregistreringer med privat visuel sammenligning.
 
-**Manuel kontrol for 3.9.113:** Afventer. Kandidatens målrettede browser- og kildekontrol afventer.
+**Manuel kontrol for 3.9.113:** Verificeret. Syntetiske skærmbilleder hentes fra CI-artifact privat. Originaler og kildeafstemning forbliver uden for offentligt repository. [Evidens](https://github.com/frederiksen-b/grace-logbog/actions/runs/53303354262).
 
 **Produktejerens beslutning:** [2027-01-02](https://github.com/frederiksen-b/grace-logbog/pull/182#issuecomment-8294614618) Udtrykkeligt godkendt af produktejeren.
 
@@ -793,7 +809,7 @@ Automatiske funktionstests og CSS-kontrol er ikke tilstrækkelig dokumentation f
 
 **Relevans 3.9.113:** Relevant. Kildetro kontrol af alle berørte originale fejlregistreringer med privat visuel sammenligning.
 
-**Manuel kontrol for 3.9.113:** Afventer. Kandidatens målrettede browser- og kildekontrol afventer.
+**Manuel kontrol for 3.9.113:** Verificeret. Visuel efterkontrol og automatiske tests dokumenteret i PR #184 og denne kandidats CI. Udgivelse afsluttes først ved bestået main, identisk Pages og gendannelsespunkt. [Evidens](https://github.com/frederiksen-b/grace-logbog/actions/runs/53303354262).
 
 **Produktejerens beslutning:** [2027-01-02](https://github.com/frederiksen-b/grace-logbog/pull/182#issuecomment-8294614618) Udtrykkeligt godkendt af produktejeren.
 
@@ -824,7 +840,7 @@ Kort tekst gør appen mere anvendelig i stående mobilvisning.
 
 **Relevans 3.9.113:** Relevant. Korte korttekster og sammenligningslabels.
 
-**Manuel kontrol for 3.9.113:** Afventer. Kandidatens målrettede browser- og kildekontrol afventer.
+**Manuel kontrol for 3.9.113:** Verificeret. Læsning af ændrede kort, valg, kilder, historiske maksimum og statusbeskeder som helhed på dansk/engelsk. Korte faktuelle labels. ERA5-afsnit foldes, sikkerhed og datagrundlag bevares. [Evidens](https://github.com/frederiksen-b/grace-logbog/actions/runs/53303354262).
 
 **Produktejerens beslutning:** [2027-01-01](https://github.com/frederiksen-b/grace-logbog/issues/146#issuecomment-8286461010) Godkendt uden ændring ved områdevis gennemgang.
 
@@ -853,7 +869,7 @@ Visningsvalg må ikke påvirke gemte data.
 
 **Relevans 3.9.113:** Relevant. Dansk og engelsk kort- og vejrtekst.
 
-**Manuel kontrol for 3.9.113:** Afventer. Kandidatens målrettede browser- og kildekontrol afventer.
+**Manuel kontrol for 3.9.113:** Verificeret. Nye A/B-handlinger, historiske vindtal, tidspunkt og manglende/delvis data med dansk og engelsk tekst. Browserens sprog og visning ændrer ikke syntetiske sejladser. [Evidens](https://github.com/frederiksen-b/grace-logbog/actions/runs/53303354262).
 
 **Produktejerens beslutning:** [2027-01-01](https://github.com/frederiksen-b/grace-logbog/issues/146#issuecomment-8286461010) Godkendt uden ændring ved områdevis gennemgang.
 
@@ -910,7 +926,7 @@ Privat logbog, billeder og adgangsoplysninger skal ikke offentliggøres.
 
 **Relevans 3.9.113:** Relevant. Fælles release-, kilde- og databeskyttelseskontrol.
 
-**Manuel kontrol for 3.9.113:** Afventer. Kandidatens målrettede browser- og kildekontrol afventer.
+**Manuel kontrol for 3.9.113:** Verificeret. Diff mod 3.9.112 gennemgået. Kun kode, syntetiske tests, dokumentation og metadata. Ingen brugerfotos, private sejladser, private samtaler eller nøgler. Originaler opbevares privat. [Evidens](https://github.com/frederiksen-b/grace-logbog/actions/runs/53303354262).
 
 **Produktejerens beslutning:** [2027-01-01](https://github.com/frederiksen-b/grace-logbog/issues/146#issuecomment-8286477989) Godkendt uden ændring ved områdevis gennemgang.
 
@@ -1063,7 +1079,9 @@ En manglende måling betyder ikke sikkert vejr.
 
 **Relevans 3.9.113:** Relevant. Manglende prognosedata angives særskilt fra status.
 
-**Manuel kontrol for 3.9.113:** Afventer. Kandidatens målrettede browser- og kildekontrol afventer.
+**Manuel kontrol for 3.9.113:** Afvigelse. Sejlerkalenderen viser historiske modelprøver, ikke aktuelle operative alarmer. Manglende prøver fremgår særskilt. Ingen ændring af alarmudløsning eller nødprocedurer; fuld regression kontrolleret. Fysisk beredskabsbetjening er ikke afprøvet. [Evidens](https://github.com/frederiksen-b/grace-logbog/actions/runs/53303354262).
+
+**Afvigelse i denne release:** Fysisk beredskabsbetjening kan ikke udføres i det aktuelle testmiljø. Ejerens dokumenterede udsættelse er ikke en bestået test. Afhjælpning: Afprøv fysisk beredskabsbetjening efter udgivelsen og registrér eventuelle afvigelser som åbne issues. [Godkendt undtagelse](https://github.com/frederiksen-b/grace-logbog/pull/183#issuecomment-8306797355).
 
 **Produktejerens beslutning:** [2027-01-01](https://github.com/frederiksen-b/grace-logbog/issues/146#issuecomment-8286492636) Godkendt uden ændring ved områdevis gennemgang.
 
@@ -1123,7 +1141,7 @@ Måling, vejrudsigt og egne observationer er forskellige datakilder.
 
 **Relevans 3.9.113:** Relevant. Kilder og tidsstempel på opdaterede prognoser.
 
-**Manuel kontrol for 3.9.113:** Afventer. Kandidatens målrettede browser- og kildekontrol afventer.
+**Manuel kontrol for 3.9.113:** Verificeret. 02.01.2027: Offentlig Open-Meteo archive API med generiske koordinater 55/12, 31 daglige ERA5-vindmaksima i januar 2024, m/s og HTTP 200. Ikke verifikation af enhver specifik ruteprøve; ingen private oplysninger. [Evidens](https://github.com/frederiksen-b/grace-logbog/actions/runs/53303354262).
 
 **Produktejerens beslutning:** [2027-01-01](https://github.com/frederiksen-b/grace-logbog/issues/146#issuecomment-8286492636) Godkendt uden ændring ved områdevis gennemgang.
 
@@ -1183,7 +1201,7 @@ Samme data må ikke have modstridende symboler.
 
 **Relevans 3.9.113:** Relevant. Genbrug vind- og signaturdefinitioner.
 
-**Manuel kontrol for 3.9.113:** Afventer. Kandidatens målrettede browser- og kildekontrol afventer.
+**Manuel kontrol for 3.9.113:** Verificeret. Samme etapevinddefinition på kort, bobbel, datadetalje og A/B-tabel. Ring og kerne adskilt; faktisk desktop, tablet og mobilbilleder sammenholdt. Vind-/vindstødsgrafer uændrede. [Evidens](https://github.com/frederiksen-b/grace-logbog/actions/runs/53303354262).
 
 **Produktejerens beslutning:** [2027-01-01](https://github.com/frederiksen-b/grace-logbog/issues/146#issuecomment-8286507684) Godkendt uden ændring ved områdevis gennemgang.
 
@@ -1215,7 +1233,9 @@ Vigtig grafik skal ses uden unødigt scroll.
 
 **Relevans 3.9.113:** Relevant. Læsbare kortdata og sammenligning ved tæt datasæt.
 
-**Manuel kontrol for 3.9.113:** Afventer. Kandidatens målrettede browser- og kildekontrol afventer.
+**Manuel kontrol for 3.9.113:** Afvigelse. Faktiske kort og tabeller ved stående/liggende mobil, tablet og desktop med tæt syntetisk datasæt. Historisk forklaring foldet fra start, kortet beskærer ubrugt polarplads. Fysisk iPhone og iPad er ikke afprøvet. [Evidens](https://github.com/frederiksen-b/grace-logbog/actions/runs/53303354262).
+
+**Afvigelse i denne release:** Fysisk iPhone og iPad kan ikke udføres i det aktuelle testmiljø. Ejerens dokumenterede udsættelse er ikke en bestået test. Afhjælpning: Afprøv fysisk iphone og ipad efter udgivelsen og registrér eventuelle afvigelser som åbne issues. [Godkendt undtagelse](https://github.com/frederiksen-b/grace-logbog/pull/183#issuecomment-8306797355).
 
 **Produktejerens beslutning:** [2027-01-01](https://github.com/frederiksen-b/grace-logbog/issues/146#issuecomment-8286507684) Godkendt uden ændring ved områdevis gennemgang.
 
@@ -1310,7 +1330,7 @@ Vis ikke en opdigtet rute eller en ukendt position.
 
 **Relevans 3.9.113:** Relevant. Skeln modelrute, områder og gemt GPS-spor.
 
-**Manuel kontrol for 3.9.113:** Afventer. Kandidatens målrettede browser- og kildekontrol afventer.
+**Manuel kontrol for 3.9.113:** Verificeret. Ruter er planlægningsskitser, havområder omtrentlige, kilde og ikke-søkort-forbehold bevaret. Ikke et GPS-spor. #130 ikke ændret i denne etape. [Evidens](https://github.com/frederiksen-b/grace-logbog/actions/runs/53303354262).
 
 **Produktejerens beslutning:** [2027-01-01](https://github.com/frederiksen-b/grace-logbog/issues/146#issuecomment-8286532898) Godkendt uden ændring ved områdevis gennemgang.
 
