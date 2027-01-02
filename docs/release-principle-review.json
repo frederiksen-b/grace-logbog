@@ -89,8 +89,9 @@
         "limitation": "177 PASS-markører i main-test af 3.9.113; kun navngivne markører anvendes, ikke evidens for ny kandidat eller fysisk enhed."
       },
       "manualReview": {
-        "state": "pending",
-        "note": "Kandidatens målrettede browser- og kildekontrol afventer."
+        "state": "verified",
+        "note": "Kataloget bevarer alle 43 godkendte ID'er og særskilte godkendelser, relevans og kontrolstatus. P02 afstemt mod godkendelsen af 37 principper og de seks senere principper. Ingen ny normativ ændring.",
+        "evidenceUrl": "https://github.com/frederiksen-b/grace-logbog/pull/182#issuecomment-8294614618"
       }
     },
     {
@@ -106,8 +107,9 @@
         "limitation": "177 PASS-markører i main-test af 3.9.113; kun navngivne markører anvendes, ikke evidens for ny kandidat eller fysisk enhed."
       },
       "manualReview": {
-        "state": "pending",
-        "note": "Kandidatens målrettede browser- og kildekontrol afventer."
+        "state": "verified",
+        "note": "Syntetiske efterbilleder viser primære Logbog, Vejrudsigt og MAYDAY, placerede kortmenuer og sekundære redigeringer P43/P55. P55 rettet efter visuelt fund, ny hit-test og efterbillede bestået.",
+        "evidenceUrl": "https://github.com/frederiksen-b/grace-logbog/actions/runs/53309168992"
       }
     },
     {
@@ -123,8 +125,14 @@
         "limitation": "177 PASS-markører i main-test af 3.9.113; kun navngivne markører anvendes, ikke evidens for ny kandidat eller fysisk enhed."
       },
       "manualReview": {
-        "state": "pending",
-        "note": "Kandidatens målrettede browser- og kildekontrol afventer."
+        "state": "deviation",
+        "note": "Kurvevalg P23, forklaringer og manuelle vejrtjek P76 er separate native disclosures. Syntetiske kontrolbilleder og keyboard/AX-test, ikke lytteprøve. Faktisk skærmlæser er ikke afprøvet.",
+        "evidenceUrl": "https://github.com/frederiksen-b/grace-logbog/actions/runs/53309168992"
+      },
+      "exception": {
+        "reason": "Faktisk skærmlæser kan ikke udføres i dette testmiljø. Ejerens dokumenterede udsættelse er ikke en bestået test.",
+        "remediation": "Afprøv faktisk skærmlæser efter udgivelsen og registrér eventuelle afvigelser som åbne issues.",
+        "ownerApprovalUrl": "https://github.com/frederiksen-b/grace-logbog/pull/183#issuecomment-8306797355"
       }
     },
     {
@@ -137,8 +145,9 @@
         "limitation": "177 PASS-markører i main-test af 3.9.113; kun navngivne markører anvendes, ikke evidens for ny kandidat eller fysisk enhed."
       },
       "manualReview": {
-        "state": "pending",
-        "note": "Kandidatens målrettede browser- og kildekontrol afventer."
+        "state": "verified",
+        "note": "Browseren testede både almindelig side og dialog med faktiske scrollere i portræt og landskab, stabilt fokus samt afbrydelse ved brugerinput. P37 forsinket opdatering fastholder konteksten.",
+        "evidenceUrl": "https://github.com/frederiksen-b/grace-logbog/actions/runs/53309168992"
       }
     },
     {
@@ -154,8 +163,14 @@
         "limitation": "177 PASS-markører i main-test af 3.9.113; kun navngivne markører anvendes, ikke evidens for ny kandidat eller fysisk enhed."
       },
       "manualReview": {
-        "state": "pending",
-        "note": "Kandidatens målrettede browser- og kildekontrol afventer."
+        "state": "deviation",
+        "note": "P53 reelt redigeringsflow og P55 genvej til detaljer, P58 hjælpekort med link til faktiske funktioner. Tastatur- og fokuskontroller udført i Chromium. Fysisk touchbetjening er ikke afprøvet.",
+        "evidenceUrl": "https://github.com/frederiksen-b/grace-logbog/actions/runs/53309168992"
+      },
+      "exception": {
+        "reason": "Fysisk touchbetjening kan ikke udføres i dette testmiljø. Ejerens dokumenterede udsættelse er ikke en bestået test.",
+        "remediation": "Afprøv fysisk touchbetjening efter udgivelsen og registrér eventuelle afvigelser som åbne issues.",
+        "ownerApprovalUrl": "https://github.com/frederiksen-b/grace-logbog/pull/183#issuecomment-8306797355"
       }
     },
     {
@@ -186,8 +201,14 @@
         "limitation": "177 PASS-markører i main-test af 3.9.113; kun navngivne markører anvendes, ikke evidens for ny kandidat eller fysisk enhed."
       },
       "manualReview": {
-        "state": "pending",
-        "note": "Kandidatens målrettede browser- og kildekontrol afventer."
+        "state": "deviation",
+        "note": "48 syntetiske kort, lang stednavnesøgning, filtreringsstatus og P46 stedvalg med tre forslag; P56 manglende værdier markeres enkeltvist frem for grøn status. Faktisk skærmlæser er ikke afprøvet.",
+        "evidenceUrl": "https://github.com/frederiksen-b/grace-logbog/actions/runs/53309168992"
+      },
+      "exception": {
+        "reason": "Faktisk skærmlæser kan ikke udføres i dette testmiljø. Ejerens dokumenterede udsættelse er ikke en bestået test.",
+        "remediation": "Afprøv faktisk skærmlæser efter udgivelsen og registrér eventuelle afvigelser som åbne issues.",
+        "ownerApprovalUrl": "https://github.com/frederiksen-b/grace-logbog/pull/183#issuecomment-8306797355"
       }
     },
     {
@@ -203,8 +224,9 @@
         "limitation": "177 PASS-markører i main-test af 3.9.113; kun navngivne markører anvendes, ikke evidens for ny kandidat eller fysisk enhed."
       },
       "manualReview": {
-        "state": "pending",
-        "note": "Kandidatens målrettede browser- og kildekontrol afventer."
+        "state": "verified",
+        "note": "P52 afslutningsdialog med Annuller før Gem og afslut, P67-P70 koordinatudkast og eksplicit Gem sted; indstillinger valideres før skrivning og annullering bevarer data.",
+        "evidenceUrl": "https://github.com/frederiksen-b/grace-logbog/actions/runs/53309168992"
       }
     },
     {
@@ -236,8 +258,14 @@
         "limitation": "177 PASS-markører i main-test af 3.9.113; kun navngivne markører anvendes, ikke evidens for ny kandidat eller fysisk enhed."
       },
       "manualReview": {
-        "state": "pending",
-        "note": "Kandidatens målrettede browser- og kildekontrol afventer."
+        "state": "deviation",
+        "note": "P28 fart og motor side om side på 1440 og stablet på 390, P48 fuld sidemenu ved normal laptop, P23 logiske linjeskift. Særskilt 200 procent tekst og reflow i tre temaer og to sprog. Fysisk telefon er ikke afprøvet.",
+        "evidenceUrl": "https://github.com/frederiksen-b/grace-logbog/actions/runs/53309168992"
+      },
+      "exception": {
+        "reason": "Fysisk telefon kan ikke udføres i dette testmiljø. Ejerens dokumenterede udsættelse er ikke en bestået test.",
+        "remediation": "Afprøv fysisk telefon efter udgivelsen og registrér eventuelle afvigelser som åbne issues.",
+        "ownerApprovalUrl": "https://github.com/frederiksen-b/grace-logbog/pull/183#issuecomment-8306797355"
       }
     },
     {
@@ -253,8 +281,14 @@
         "limitation": "177 PASS-markører i main-test af 3.9.113; kun navngivne markører anvendes, ikke evidens for ny kandidat eller fysisk enhed."
       },
       "manualReview": {
-        "state": "pending",
-        "note": "Kandidatens målrettede browser- og kildekontrol afventer."
+        "state": "deviation",
+        "note": "44-pixel standardmål, faktiske keyboard- og touch-events i Chromium, P55 placering og hit-test bestået. Topnavigation og synligt fokus kontrolleret i emulerede størrelser. Fysisk touchbetjening er ikke afprøvet.",
+        "evidenceUrl": "https://github.com/frederiksen-b/grace-logbog/actions/runs/53309168992"
+      },
+      "exception": {
+        "reason": "Fysisk touchbetjening kan ikke udføres i dette testmiljø. Ejerens dokumenterede udsættelse er ikke en bestået test.",
+        "remediation": "Afprøv fysisk touchbetjening efter udgivelsen og registrér eventuelle afvigelser som åbne issues.",
+        "ownerApprovalUrl": "https://github.com/frederiksen-b/grace-logbog/pull/183#issuecomment-8306797355"
       }
     },
     {
@@ -270,8 +304,14 @@
         "limitation": "177 PASS-markører i main-test af 3.9.113; kun navngivne markører anvendes, ikke evidens for ny kandidat eller fysisk enhed."
       },
       "manualReview": {
-        "state": "pending",
-        "note": "Kandidatens målrettede browser- og kildekontrol afventer."
+        "state": "deviation",
+        "note": "P44 røde statuslabels har også tekst Over grænsen; P39 og P29 manglende data/grænse særskilt fra grøn status, P23 signaturforklaring med symboler og tekst. Faktisk skærmlæser er ikke afprøvet.",
+        "evidenceUrl": "https://github.com/frederiksen-b/grace-logbog/actions/runs/53309168992"
+      },
+      "exception": {
+        "reason": "Faktisk skærmlæser kan ikke udføres i dette testmiljø. Ejerens dokumenterede udsættelse er ikke en bestået test.",
+        "remediation": "Afprøv faktisk skærmlæser efter udgivelsen og registrér eventuelle afvigelser som åbne issues.",
+        "ownerApprovalUrl": "https://github.com/frederiksen-b/grace-logbog/pull/183#issuecomment-8306797355"
       }
     },
     {
@@ -287,8 +327,14 @@
         "limitation": "177 PASS-markører i main-test af 3.9.113; kun navngivne markører anvendes, ikke evidens for ny kandidat eller fysisk enhed."
       },
       "manualReview": {
-        "state": "pending",
-        "note": "Kandidatens målrettede browser- og kildekontrol afventer."
+        "state": "deviation",
+        "note": "Åbningsfokus på overskrift, uafhængig dialogscroll, læse- og kontrolsektioner afprøvet ved syv viewportstørrelser og tre temaer; faktisk assistiv betjening ikke påstået. Faktisk NVDA/VoiceOver og fysisk enhed er ikke afprøvet.",
+        "evidenceUrl": "https://github.com/frederiksen-b/grace-logbog/actions/runs/53309168992"
+      },
+      "exception": {
+        "reason": "Faktisk NVDA/VoiceOver og fysisk enhed kan ikke udføres i dette testmiljø. Ejerens dokumenterede udsættelse er ikke en bestået test.",
+        "remediation": "Afprøv faktisk nvda/voiceover og fysisk enhed efter udgivelsen og registrér eventuelle afvigelser som åbne issues.",
+        "ownerApprovalUrl": "https://github.com/frederiksen-b/grace-logbog/pull/183#issuecomment-8306797355"
       }
     },
     {
@@ -304,8 +350,14 @@
         "limitation": "177 PASS-markører i main-test af 3.9.113; kun navngivne markører anvendes, ikke evidens for ny kandidat eller fysisk enhed."
       },
       "manualReview": {
-        "state": "pending",
-        "note": "Kandidatens målrettede browser- og kildekontrol afventer."
+        "state": "deviation",
+        "note": "Persistente tilgængelige statusregioner kontrolleret med AX-træ, en enkelt akut lagringsfejl, dubletundertrykkelse, DA/EN og uændret fokus. Faktisk skærmlæser er ikke afprøvet.",
+        "evidenceUrl": "https://github.com/frederiksen-b/grace-logbog/actions/runs/53309168992"
+      },
+      "exception": {
+        "reason": "Faktisk skærmlæser kan ikke udføres i dette testmiljø. Ejerens dokumenterede udsættelse er ikke en bestået test.",
+        "remediation": "Afprøv faktisk skærmlæser efter udgivelsen og registrér eventuelle afvigelser som åbne issues.",
+        "ownerApprovalUrl": "https://github.com/frederiksen-b/grace-logbog/pull/183#issuecomment-8306797355"
       }
     },
     {
@@ -318,8 +370,14 @@
         "limitation": "177 PASS-markører i main-test af 3.9.113; kun navngivne markører anvendes, ikke evidens for ny kandidat eller fysisk enhed."
       },
       "manualReview": {
-        "state": "pending",
-        "note": "Kandidatens målrettede browser- og kildekontrol afventer."
+        "state": "deviation",
+        "note": "200 procent tekstforstørrelse og separat reflow på logbog, sammenligning, sikkerhed, vedligeholdelse, data og årsoversigt i tre temaer og to sprog; ikke test på fysiske hjælpeværktøjer. Fysiske hjælpeværktøjer er ikke afprøvet.",
+        "evidenceUrl": "https://github.com/frederiksen-b/grace-logbog/actions/runs/53309168992"
+      },
+      "exception": {
+        "reason": "Fysiske hjælpeværktøjer kan ikke udføres i dette testmiljø. Ejerens dokumenterede udsættelse er ikke en bestået test.",
+        "remediation": "Afprøv fysiske hjælpeværktøjer efter udgivelsen og registrér eventuelle afvigelser som åbne issues.",
+        "ownerApprovalUrl": "https://github.com/frederiksen-b/grace-logbog/pull/183#issuecomment-8306797355"
       }
     },
     {
@@ -336,8 +394,9 @@
         "limitation": "177 PASS-markører i main-test af 3.9.113; kun navngivne markører anvendes, ikke evidens for ny kandidat eller fysisk enhed."
       },
       "manualReview": {
-        "state": "pending",
-        "note": "Kandidatens målrettede browser- og kildekontrol afventer."
+        "state": "verified",
+        "note": "P21 kort motortidsandel, P42 kolonformatering, P47 kompakt proveniens, P56 specifik datamangel, P58 handlingsorienterede kort og P59 fælles kortforklaring kontrolleret i syntetiske visninger.",
+        "evidenceUrl": "https://github.com/frederiksen-b/grace-logbog/actions/runs/53309168992"
       }
     },
     {
@@ -353,8 +412,9 @@
         "limitation": "177 PASS-markører i main-test af 3.9.113; kun navngivne markører anvendes, ikke evidens for ny kandidat eller fysisk enhed."
       },
       "manualReview": {
-        "state": "pending",
-        "note": "Kandidatens målrettede browser- og kildekontrol afventer."
+        "state": "verified",
+        "note": "Synlige danske/engelske sorteringsgrupper med faktiske tilgængelige navne, native optgroup i teknikmenu, DA-EN-DA og bevaret valg. Første AX-test afslørede forkert kontrolmål, derefter rettet.",
+        "evidenceUrl": "https://github.com/frederiksen-b/grace-logbog/actions/runs/53309168992"
       }
     },
     {
@@ -386,8 +446,9 @@
         "limitation": "177 PASS-markører i main-test af 3.9.113; kun navngivne markører anvendes, ikke evidens for ny kandidat eller fysisk enhed."
       },
       "manualReview": {
-        "state": "pending",
-        "note": "Kandidatens målrettede browser- og kildekontrol afventer."
+        "state": "verified",
+        "note": "Syntetiske fejl, offline og valideret transaktion, udkast før eksplicit skrivning, historiske værdier beskyttet og lokal gendannelsesarkiv med valideret fallback.",
+        "evidenceUrl": "https://github.com/frederiksen-b/grace-logbog/actions/runs/53309168992"
       }
     },
     {
@@ -404,8 +465,14 @@
         "limitation": "177 PASS-markører i main-test af 3.9.113; kun navngivne markører anvendes, ikke evidens for ny kandidat eller fysisk enhed."
       },
       "manualReview": {
-        "state": "pending",
-        "note": "Kandidatens målrettede browser- og kildekontrol afventer."
+        "state": "deviation",
+        "note": "To isolerede syntetiske klienter med kvittering før matchende data, identisk/afvigende indhold, revisionsfence og lokal ændring; faktisk download ZIP og uændret journal. Privat tværenhedstest er åben i #168. Privat installation er ikke afprøvet.",
+        "evidenceUrl": "https://github.com/frederiksen-b/grace-logbog/actions/runs/53309168992"
+      },
+      "exception": {
+        "reason": "Privat installation kan ikke udføres i dette testmiljø. Ejerens dokumenterede udsættelse er ikke en bestået test.",
+        "remediation": "Afprøv privat installation efter udgivelsen og registrér eventuelle afvigelser som åbne issues.",
+        "ownerApprovalUrl": "https://github.com/frederiksen-b/grace-logbog/pull/183#issuecomment-8306797355"
       }
     },
     {
@@ -476,8 +543,14 @@
         "limitation": "177 PASS-markører i main-test af 3.9.113; kun navngivne markører anvendes, ikke evidens for ny kandidat eller fysisk enhed."
       },
       "manualReview": {
-        "state": "pending",
-        "note": "Kandidatens målrettede browser- og kildekontrol afventer."
+        "state": "deviation",
+        "note": "P39 separate grænser, P44 eksplicit status, P76 cockpitgraf i vejrudsigten efter manuel kontrol; syntetiske alarmtests med manglende data, forældelse og ingen dubletalarmer. Fysisk beredskabsbetjening er ikke afprøvet.",
+        "evidenceUrl": "https://github.com/frederiksen-b/grace-logbog/actions/runs/53309168992"
+      },
+      "exception": {
+        "reason": "Fysisk beredskabsbetjening kan ikke udføres i dette testmiljø. Ejerens dokumenterede udsættelse er ikke en bestået test.",
+        "remediation": "Afprøv fysisk beredskabsbetjening efter udgivelsen og registrér eventuelle afvigelser som åbne issues.",
+        "ownerApprovalUrl": "https://github.com/frederiksen-b/grace-logbog/pull/183#issuecomment-8306797355"
       }
     },
     {
@@ -511,8 +584,9 @@
         "limitation": "177 PASS-markører i main-test af 3.9.113; kun navngivne markører anvendes, ikke evidens for ny kandidat eller fysisk enhed."
       },
       "manualReview": {
-        "state": "pending",
-        "note": "Kandidatens målrettede browser- og kildekontrol afventer."
+        "state": "verified",
+        "note": "DMI Open Data gav gyldig offentlig wind_speed-observation og Open-Meteo HARMONIE AROME gav begge vindserier med m/s i særskilt probe. Appens syntetiske kildeskift, mangeldækning og udfyld-kun-mangler testet.",
+        "evidenceUrl": "https://github.com/frederiksen-b/grace-logbog/actions/runs/53309168992"
       }
     },
     {
@@ -545,8 +619,9 @@
         "limitation": "177 PASS-markører i main-test af 3.9.113; kun navngivne markører anvendes, ikke evidens for ny kandidat eller fysisk enhed."
       },
       "manualReview": {
-        "state": "pending",
-        "note": "Kandidatens målrettede browser- og kildekontrol afventer."
+        "state": "verified",
+        "note": "P23 kurvevalg og nøgle har samme linje/markør for måling, prognose og egen observation. Forklaring af fyldt og åben cirkel; P40 særskilte stødgrænser og P71 genkendeligt Trimguide-ikon.",
+        "evidenceUrl": "https://github.com/frederiksen-b/grace-logbog/actions/runs/53309168992"
       }
     },
     {
@@ -563,8 +638,14 @@
         "limitation": "177 PASS-markører i main-test af 3.9.113; kun navngivne markører anvendes, ikke evidens for ny kandidat eller fysisk enhed."
       },
       "manualReview": {
-        "state": "pending",
-        "note": "Kandidatens målrettede browser- og kildekontrol afventer."
+        "state": "deviation",
+        "note": "P76 vejrgrafen vises i dialog efter manuel kontrol, vandrette søjler i stående historisk mobilgraf, særskilte forklaringer, stabile grafpositioner og kildevalg. Emulerede mobile og desktopvisninger. Fysisk iPhone og iPad er ikke afprøvet.",
+        "evidenceUrl": "https://github.com/frederiksen-b/grace-logbog/actions/runs/53309168992"
+      },
+      "exception": {
+        "reason": "Fysisk iPhone og iPad kan ikke udføres i dette testmiljø. Ejerens dokumenterede udsættelse er ikke en bestået test.",
+        "remediation": "Afprøv fysisk iphone og ipad efter udgivelsen og registrér eventuelle afvigelser som åbne issues.",
+        "ownerApprovalUrl": "https://github.com/frederiksen-b/grace-logbog/pull/183#issuecomment-8306797355"
       }
     },
     {
@@ -598,8 +679,9 @@
         "limitation": "177 PASS-markører i main-test af 3.9.113; kun navngivne markører anvendes, ikke evidens for ny kandidat eller fysisk enhed."
       },
       "manualReview": {
-        "state": "pending",
-        "note": "Kandidatens målrettede browser- og kildekontrol afventer."
+        "state": "verified",
+        "note": "P20 talhierarki, P22 og P55 sekundære handlinger, P28 fart og motor, P51 faktisk gemt note, P56 manglende endepunktsdata og P59 kort med fælles forklaring.",
+        "evidenceUrl": "https://github.com/frederiksen-b/grace-logbog/actions/runs/53309168992"
       }
     },
     {
@@ -616,8 +698,9 @@
         "limitation": "177 PASS-markører i main-test af 3.9.113; kun navngivne markører anvendes, ikke evidens for ny kandidat eller fysisk enhed."
       },
       "manualReview": {
-        "state": "pending",
-        "note": "Kandidatens målrettede browser- og kildekontrol afventer."
+        "state": "verified",
+        "note": "P67-P70 syntetisk kortvalg nær Bornholm, udkast Ny position og faktiske valgte koordinater, P59 ingen opdigtet GPS-rute og særskilt kortforklaring. Ingen automatisk gemning.",
+        "evidenceUrl": "https://github.com/frederiksen-b/grace-logbog/actions/runs/53309168992"
       }
     },
     {
@@ -648,8 +731,9 @@
         "limitation": "177 PASS-markører i main-test af 3.9.113; kun navngivne markører anvendes, ikke evidens for ny kandidat eller fysisk enhed."
       },
       "manualReview": {
-        "state": "pending",
-        "note": "Kandidatens målrettede browser- og kildekontrol afventer."
+        "state": "verified",
+        "note": "Alle 77 kildetekster er indekseret og afstemt mod private originaler. P20–P77 i den berørte restpakke koblet til punktvise acceptkrav og faktisk syntetisk renderevidens.",
+        "evidenceUrl": "https://github.com/frederiksen-b/grace-logbog/actions/runs/53309168992"
       }
     },
     {
@@ -662,8 +746,9 @@
         "limitation": "177 PASS-markører i main-test af 3.9.113; kun navngivne markører anvendes, ikke evidens for ny kandidat eller fysisk enhed."
       },
       "manualReview": {
-        "state": "pending",
-        "note": "Kandidatens målrettede browser- og kildekontrol afventer."
+        "state": "verified",
+        "note": "P45 klassifikation over slider, P48 sidemenu, P68 fjernet overflødig tekst ved koordinater, P71 tre vandrette justeringsskydere, P76 graf efter Manuel kontrol af farvandet kontrolleret mod markeringen.",
+        "evidenceUrl": "https://github.com/frederiksen-b/grace-logbog/actions/runs/53309168992"
       }
     },
     {
@@ -676,8 +761,9 @@
         "limitation": "177 PASS-markører i main-test af 3.9.113; kun navngivne markører anvendes, ikke evidens for ny kandidat eller fysisk enhed."
       },
       "manualReview": {
-        "state": "pending",
-        "note": "Kandidatens målrettede browser- og kildekontrol afventer."
+        "state": "verified",
+        "note": "P48 bevarer kun nødvendig tilgængelig scroll på for lav/forstørret skærm; P65 eksisterende tre primære knapper med Vejrudsigt; P58 lokale brugerafkrydsninger, ikke opdigtet opgavestatus. Ingen persondata i test.",
+        "evidenceUrl": "https://github.com/frederiksen-b/grace-logbog/actions/runs/53309168992"
       }
     },
     {
@@ -690,8 +776,9 @@
         "limitation": "177 PASS-markører i main-test af 3.9.113; kun navngivne markører anvendes, ikke evidens for ny kandidat eller fysisk enhed."
       },
       "manualReview": {
-        "state": "pending",
-        "note": "Kandidatens målrettede browser- og kildekontrol afventer."
+        "state": "verified",
+        "note": "Privat original og emuleret efterbillede sammenholdt. P55 overlap rettet og ny visuel/hit-test bestået; P43 viste begge redigeringer i udfoldet menu i normal vægt, P29 viste særskilte vindstød og ukendt grænse i udfoldede vejrrækker.",
+        "evidenceUrl": "https://github.com/frederiksen-b/grace-logbog/actions/runs/53309168992"
       }
     },
     {
@@ -704,8 +791,9 @@
         "limitation": "177 PASS-markører i main-test af 3.9.113; kun navngivne markører anvendes, ikke evidens for ny kandidat eller fysisk enhed."
       },
       "manualReview": {
-        "state": "pending",
-        "note": "Kandidatens målrettede browser- og kildekontrol afventer."
+        "state": "verified",
+        "note": "Originalmateriale og lokale før/efterarkiver er private; PR indeholder kun kode, syntetiske testdata og dokumentation. Efterbilleder fra præcis kandidat og versionsnummer 3.9.114 kontrolleret.",
+        "evidenceUrl": "https://github.com/frederiksen-b/grace-logbog/actions/runs/53309168992"
       }
     },
     {
@@ -718,8 +806,9 @@
         "limitation": "177 PASS-markører i main-test af 3.9.113; kun navngivne markører anvendes, ikke evidens for ny kandidat eller fysisk enhed."
       },
       "manualReview": {
-        "state": "pending",
-        "note": "Kandidatens målrettede browser- og kildekontrol afventer."
+        "state": "verified",
+        "note": "Efterbilleder fra endelig funktionel kandidat, sammenholdt med private originaler. P55, P43 og P29 genkontrolleret visuelt. P66 privat tværenhedstest og #92 fysisk/assistiv kontrol holdes åbne.",
+        "evidenceUrl": "https://github.com/frederiksen-b/grace-logbog/actions/runs/53309168992"
       }
     }
   ]
