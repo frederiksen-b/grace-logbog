@@ -2,9 +2,9 @@
   "schema": 2,
   "repository": "frederiksen-b/grace-logbog",
   "date": "2027-01-02",
-  "through": 186,
-  "main": "517b1b69ee948975c8430ec63f723fc77b719935",
-  "baseVersion": "3.9.115",
+  "through": 187,
+  "main": "a85fa2d35278b1243931d2c9b9c6cfb55ff99745",
+  "baseVersion": "3.9.116",
   "records": [
     {
       "number": 1,
@@ -933,6 +933,11 @@
     },
     {
       "number": 186,
+      "kind": "pull",
+      "state": "merged"
+    },
+    {
+      "number": 187,
       "kind": "pull",
       "state": "merged"
     }

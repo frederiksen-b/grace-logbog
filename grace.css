@@ -2300,8 +2300,8 @@ button.forecast-reference::before{width:18px;height:0;border-top:2px dashed var(
 #view-help>.guide-card{margin:0;min-width:0;max-width:100%;padding:clamp(16px,2.4vw,27px);border-radius:var(--panel-radius,14px)}
 #view-help>.guide-card>h2{font-size:clamp(1.15rem,1.4vw,1.35rem);margin-bottom:var(--space-2)}
 #view-help .about-hero{min-height:166px;margin:0}
-#view-help .about-hero-copy{padding:24px clamp(18px,3vw,34px);max-width:640px}
-#view-help .about-hero-copy h1{font-size:clamp(1.6rem,2.6vw,2.15rem);margin-bottom:5px}
+#view-help .about-hero-copy{padding:24px clamp(18px,3vw,34px);max-width:640px;min-width:0}
+#view-help .about-hero-copy h1{font-size:clamp(1.6rem,2.6vw,2.15rem);margin-bottom:5px;overflow-wrap:anywhere}
 #view-help .about-section-nav{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,9rem),1fr));gap:var(--space-1);scroll-margin-top:112px}
 #view-help .about-section-nav .button{min-height:var(--control-height);min-width:0;font-weight:600;white-space:normal;text-align:center;line-height:1.3}
 #view-help .about-section-nav .button[aria-current=true]{border:2px solid var(--blueDark);background:var(--bg);color:var(--heading);font-weight:750}

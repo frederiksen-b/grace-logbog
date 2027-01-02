@@ -413,6 +413,9 @@ Sand vindhastighed|True wind speed
 Enhed på instrumentet|Instrument unit
 Højeste vindstød (m/s)|Maximum gust (m/s)
 Måletidspunkt (valgfrit)|Observation time (optional)
+Dato og klokkeslæt (valgfrit)|Date and time (optional)
+Ryd måletidspunkt (valgfrit)|Clear observation time
+Ryd dato og klokkeslæt (valgfrit)|Clear date and time
 + Tilføj observation|+ Add observation
 Eget lufttryk ved afgang (hPa)|Own air pressure at departure (hPa)
 Eget lufttryk ved ankomst (hPa)|Own air pressure at arrival (hPa)
@@ -443,6 +446,9 @@ Hent manuelt|Retrieve manually
 Vindgraf · hele sejladsen|Wind chart · entire voyage
 Kilder til vinddata|Wind data sources
 Foreslå automatisk fra bølgedata|Suggest automatically from wave data
+Bølgeforhold|Wave conditions
+Ingen modeldata|No model data
+Forklaring: Bølgeforhold|Explanation: Wave conditions
 Roligt|Calm
 Let sø|Slight seas
 Moderat sø|Moderate seas
@@ -1516,6 +1522,8 @@ Delvist skyet|Partly cloudy
   [/^Afgang: (.+)$/,(m,v)=>'Departure: '+v],
  ];
  const dynamicPatterns=[
+  [/^([\d,.]+) m · (Roligt|Let sø|Moderat sø|Grov sø)$/,(m,v,k)=>v+' m · '+dictionary.get(k)],
+  [/^((?:DMI WAM · danske farvande|Open-Meteo Marine · DWD EWAM) · .+?) · Modelpunkt ([\d,.]+) km fra havnen$/,(m,source,distance)=>source.replace('danske farvande','Danish waters')+' · Model point '+distance+' km from harbour'],
   [/^([\d,.]+) % af samlet sejltid$/,(m,v)=>v+'% of total time underway'],
   [/^([\d,.]+) % af sammenlignelig sejltid \((\d+)\/(\d+) sejladser\)$/,(m,v,n,t)=>v+'% of comparable time underway ('+n+'/'+t+' voyages)'],
 

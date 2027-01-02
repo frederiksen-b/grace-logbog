@@ -1,0 +1,27 @@
+'use strict';
+// Execute the actual shared date/time editor and add/remove/copy handlers in a synthetic DOM.
+const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict'),path=require('node:path');
+const root=path.resolve(__dirname,'..'),source=fs.readFileSync(path.join(root,'grace-app.js'),'utf8'),index=fs.readFileSync(path.join(root,'index.html'),'utf8');
+const cut=(start,end)=>{let a=source.indexOf(start),b=source.indexOf(end,a+1);assert.ok(a>=0&&b>a);return source.slice(a,b);};
+class Node{constructor(tag,cls='',label=''){this.tag=tag;this.cls=cls;this.textContent=label;this.value='';this.children=[];this.handlers={};this.dataset={};}append(...children){for(const c of children){c.parent=this;this.children.push(c);}}addEventListener(e,fn){(this.handlers[e]??=[]).push(fn);}setAttribute(){}removeAttribute(){}setCustomValidity(v){this.validity=v;}replaceWith(){}cloneNode(){return new Node(this.tag);}querySelector(tag){return this.children.find(x=>x.tag===tag)??new Node(tag);}remove(){this.parent.children=this.parent.children.filter(x=>x!==this);this.parent=null;}dispatchEvent(e){for(const fn of this.handlers[e.type]??[])fn(e);if(e.bubbles)this.parent?.dispatchEvent(e);}click(){if(!this.disabled)this.dispatchEvent({type:'click',bubbles:false});}}
+const nodes=new Map(),$=k=>{if(!nodes.has(k))nodes.set(k,new Node('div'));return nodes.get(k);};
+const el=(...args)=>new Node(...args),all=e=>[e,...e.children.flatMap(all)],btn=(row,label)=>all(row).find(x=>x.tag==='button'&&x.textContent===label),rows=()=>$('edit-trip-measurement-rows').children;
+const ctx=vm.createContext({el,$,nowLocal:()=> '2027-01-02T17:00',extraWindField:(label,n)=>{let e=el('div');e.append(el('span','',label),n);return e;},makeRecentMeasurementDisclosure:()=>el('details'),createPlaceCapture:()=>({select(){},value:()=>null}),syncRecentDisclosure(){},showGustValidation(){},bilingualElement:(tag,cls,da)=>el(tag,cls,da),compactWindCompass(){},getLogSettings:()=>({windUnit:'ms'}),id:()=> 'synthetic',Option:class extends Node{constructor(label,value){super('option','',label);this.value=value;}},renderRecentPlaces(){},recentMeasurementPlaces:()=>[],updateTripMeasurementCount(){},updateCalc(){},updateOwnWind(){},focusTripField(){},Event:class{constructor(type,opts={}){this.type=type;this.bubbles=opts.bubbles;}}});
+vm.runInContext(fs.readFileSync(path.join(root,'grace-core.js'),'utf8')+'\n'+cut('function validWindTime(','function previousExtraWindTime(')+cut('function makeTripTime(','function loadTripMeasurementEditor(')+cut('function previousTripMeasurementTime(','function readTripMeasurements(')+source.match(/\$\('edit-trip-add-measurement'\)\.addEventListener\('click',.*\);/)[0],ctx);
+$('depart').value='2027-01-02T12:00';$('arrive').value='2027-01-02T15:00';
+ctx.addTripMeasurementRow({at:'2027-01-02T12:15',wind:{sample:5.5,unit:'ms'}});$('edit-trip-add-measurement').click();
+const [prev,next]=rows();assert.equal(prev.measurement.at.value,'2027-01-02T12:15');assert.equal(next.measurement.at.value,'');assert.equal(btn(prev,'Kopiér forrige').disabled,true);assert.equal(btn(next,'Kopiér forrige').disabled,false);
+btn(next,'Kopiér forrige').click();assert.equal(next.measurement.at.value,'2027-01-02T12:15');
+btn(prev,'Ryd').click();assert.equal(prev.measurement.at.value,'');assert.equal(btn(next,'Kopiér forrige').disabled,true);
+// A typed or selected time in the first row updates the second copy target.
+const field=all(prev).find(x=>x.cls.includes('waypoint-at-field'));const date=all(field).find(x=>x.type==='date'),timeParts=all(field).find(x=>x.cls==='time-parts');date.value='2027-01-02';timeParts.children[0].value='13';timeParts.children[2].value='45';date.dispatchEvent({type:'change',bubbles:true});assert.equal(btn(next,'Kopiér forrige').disabled,false);btn(next,'Kopiér forrige').click();assert.equal(next.measurement.at.value,'2027-01-02T13:45');
+ctx.addTripMeasurementRow({at:'',wind:{sample:2,unit:'ms'}});const third=rows()[2];assert.equal(third.measurement.at.value,'');btn(next,'Ryd').click();btn(third,'Kopiér forrige').click();assert.equal(third.measurement.at.value,'2027-01-02T13:45');btn(prev,'Fjern observation').click();assert.equal(btn(third,'Kopiér forrige').disabled,true);
+console.log('PASS unified measurement date/time copies previous valid reading, refreshes after edits, clearing and removal');
+$('depart').value='2027-01-02T12:00';$('arrive').value='';$('edit-trip-add-measurement').click();assert.equal(rows().at(-1).measurement.at.value,'2027-01-02T17:00');
+ctx.addTripMeasurementRow({at:'',wind:{sample:3,unit:'ms'}});assert.equal(rows().at(-1).measurement.at.value,'');
+$('depart').value='2027-01-03T12:00';$('edit-trip-add-measurement').click();assert.equal(rows().at(-1).measurement.at.value,'');
+$('depart').value='2027-01-02T17:00';$('arrive').value='2027-01-02T17:00';$('edit-trip-add-measurement').click();assert.equal(rows().at(-1).measurement.at.value,'2027-01-02T17:00');
+$('depart').value='2027-01-02T12:00';$('arrive').value='2027-01-02T16:59';$('edit-trip-add-measurement').click();assert.equal(rows().at(-1).measurement.at.value,'');
+const waypoint=ctx.makeTripTime('Dato og klokkeslæt (valgfrit)','',true);assert.ok(!btn(waypoint.field,'Kopiér forrige'));
+assert.ok(index.includes('id="quick-wind-copy"')&&source.includes("$('quick-wind-copy').addEventListener('click'"));
+console.log('PASS new measurement defaults to now only within voyage; untimed saved observations, historical trips, waypoint and quick editor preserved');
