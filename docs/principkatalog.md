@@ -285,7 +285,9 @@ Ikoner skal beskrive, hvilken type funktion de udfører.
 
 **Relevans 3.9.115:** Relevant. Ny sekundær handling i eksisterende afsnit om gendannelse. Ingen ny navigation.
 
-**Manuel kontrol for 3.9.115:** Afventer. Visuelt eksisterende native udfoldning og navngiven sekundær knap kontrolleret. Udvidet tastatur/AX-prøve skrevet; faktisk skærmlæser udestår. [Evidens](https://github.com/frederiksen-b/grace-logbog/pull/186#issuecomment-8310852249).
+**Manuel kontrol for 3.9.115:** Afvigelse. Native udfoldning og navngivne handlinger manuelt gennemgået. Faktisk Chromium AX-kontrol af navngivet radio/knap og Enter-annullering bestået. Faktisk skærmlæser udestår. Ejeren har godkendt udsættelse af den specifikke kontrol, ikke godkendelse af en gennemført test. [Evidens](https://github.com/frederiksen-b/grace-logbog/pull/186#issuecomment-8311084665).
+
+**Afvigelse i denne release:** Faktisk VoiceOver/NVDA udskudt; native semantik, AX og tastatur kontrolleret i syntetisk Chromium. Afhjælpning: Afprøv udfoldning og gendannelsesvalg med faktisk skærmlæser på testprofil efter udgivelse. [Godkendt undtagelse](https://github.com/frederiksen-b/grace-logbog/pull/186#issuecomment-8311135820).
 
 **Produktejerens beslutning:** [2027-01-01](https://github.com/frederiksen-b/grace-logbog/issues/146#issuecomment-8286431598) Godkendt uden ændring ved områdevis gennemgang.
 
@@ -486,7 +488,9 @@ Mindre scroll må ikke koste læsbarhed.
 
 **Relevans 3.9.115:** Relevant. Lagringsadvarsel, gendannelsesvalg og originaldownload skal fungere på smal og bred skærm.
 
-**Manuel kontrol for 3.9.115:** Afventer. 390/1440 CSS-pixel gendannelsesvalg og 390 CSS-pixel arkivudsæt læselige på faktiske Chromium-skærmbilleder. Udvidet tekstforstørrelsesprøve skrevet; fysisk telefon udestår. [Evidens](https://github.com/frederiksen-b/grace-logbog/pull/186#issuecomment-8310852249).
+**Manuel kontrol for 3.9.115:** Afvigelse. Smal/bred normal tekst visuelt gennemgået. Målrettet 200 % tekst og separat 2x reflow bestået i Chromium. Forstørrede skærmbilleder af selve valg, advarsel og handling er læselige; enkelte overskrifter dækkes af fast navigation i centreret udsnit. Særskilt scroll/hit-test afventer. Fysisk telefon udestår. Ejeren har godkendt udsættelse af den specifikke kontrol, ikke godkendelse af en gennemført test. [Evidens](https://github.com/frederiksen-b/grace-logbog/pull/186#issuecomment-8311084665).
+
+**Afvigelse i denne release:** Fysisk iPhone/iPad udskudt; øvrige reflow- og scrollkontroller skal fortsat gennemføres. Afhjælpning: Ikke-destruktiv visuel kontrol på fysisk iPhone/iPad efter udgivelse. [Godkendt undtagelse](https://github.com/frederiksen-b/grace-logbog/pull/186#issuecomment-8311135820).
 
 **Produktejerens beslutning:** [2027-01-01](https://github.com/frederiksen-b/grace-logbog/issues/146#issuecomment-8286446329) Godkendt uden ændring ved områdevis gennemgang.
 
@@ -517,7 +521,9 @@ Betjening ombord skal fungere også på mindre skærme.
 
 **Relevans 3.9.115:** Relevant. Gendannelsesknapper skal være synlige med tilstrækkelige betjeningsmål og fokus.
 
-**Manuel kontrol for 3.9.115:** Afventer. Eksisterende og nye automatisk kontrollerede berøringsmål samt skærmbilleder ved 390/1440 CSS-pixel. Ny tastatur- og zoomprøve skrevet; fysisk betjening udestår. [Evidens](https://github.com/frederiksen-b/grace-logbog/pull/186#issuecomment-8310852249).
+**Manuel kontrol for 3.9.115:** Afvigelse. Målrettet berøringsmål, AX-navne, Enter-annullering og reflow bestået. Særskilt scroll/hit-test ved forstørrelse afventer. Fysisk betjening udestår. Ejeren har godkendt udsættelse af den specifikke kontrol, ikke godkendelse af en gennemført test. [Evidens](https://github.com/frederiksen-b/grace-logbog/pull/186#issuecomment-8311084665).
+
+**Afvigelse i denne release:** Fysisk touchbetjening udskudt; AX, tastatur, zoom og resterende scroll/hit-test fastholdes. Afhjælpning: Afprøv fysiske touchmål og tastaturfokus på testprofil efter udgivelse. [Godkendt undtagelse](https://github.com/frederiksen-b/grace-logbog/pull/186#issuecomment-8311135820).
 
 **Produktejerens beslutning:** [2027-01-01](https://github.com/frederiksen-b/grace-logbog/issues/146#issuecomment-8286446329) Godkendt uden ændring ved områdevis gennemgang.
 
@@ -548,7 +554,9 @@ Brugere må kunne forstå status uden at se farven.
 
 **Relevans 3.9.115:** Relevant. Lagringsfejl og status beskrives med ord. Farve er ikke eneste indikator.
 
-**Manuel kontrol for 3.9.115:** Afventer. Risiko forklares i tekst og vælges med radio, også ved visuelt kontrolleret gendannelseskort. Ny farvesynssimulering og AX-prøve skrevet; faktisk skærmlæser udestår. [Evidens](https://github.com/frederiksen-b/grace-logbog/pull/186#issuecomment-8310852249).
+**Manuel kontrol for 3.9.115:** Afvigelse. Målrettet farvesynssimulering (achromatopsia) og AX-kontrol bestået. Visuelt dokumenteret valgt radio og læsbar risikotekst også uden farve. Faktisk skærmlæser udestår. Ejeren har godkendt udsættelse af den specifikke kontrol, ikke godkendelse af en gennemført test. [Evidens](https://github.com/frederiksen-b/grace-logbog/pull/186#issuecomment-8311084665).
+
+**Afvigelse i denne release:** Faktisk skærmlæser udskudt; farvesynssimulering og tekst/AX verificeret. Afhjælpning: Kontrollér status og risikotekst med VoiceOver/NVDA efter udgivelse. [Godkendt undtagelse](https://github.com/frederiksen-b/grace-logbog/pull/186#issuecomment-8311135820).
 
 **Produktejerens beslutning:** [2027-01-01](https://github.com/frederiksen-b/grace-logbog/issues/146#issuecomment-8286446329) Godkendt uden ændring ved områdevis gennemgang.
 
@@ -609,7 +617,9 @@ Vigtige statusændringer bør kunne opfattes med hjælpemidler.
 
 **Relevans 3.9.115:** Relevant. Gendannelsesresultat og fejl vises i det eksisterende statusfelt.
 
-**Manuel kontrol for 3.9.115:** Afventer. Eksisterende live-regioner og syntetiske statusprøver består. Ny tastaturprøve skrevet; faktisk skærmlæser udestår. [Evidens](https://github.com/frederiksen-b/grace-logbog/pull/186#issuecomment-8310852249).
+**Manuel kontrol for 3.9.115:** Afvigelse. Eksisterende dynamiske live-regioner og ny Enter-annullering bestået. Faktisk skærmlæser udestår. Ejeren har godkendt udsættelse af den specifikke kontrol, ikke godkendelse af en gennemført test. [Evidens](https://github.com/frederiksen-b/grace-logbog/pull/186#issuecomment-8311084665).
+
+**Afvigelse i denne release:** Faktisk skærmlæser udskudt; syntetiske live-regioner og tastaturprøve bestået. Afhjælpning: Kontrollér dynamiske statusbeskeder med faktisk skærmlæser efter udgivelse. [Godkendt undtagelse](https://github.com/frederiksen-b/grace-logbog/pull/186#issuecomment-8311135820).
 
 **Produktejerens beslutning:** [2027-01-01](https://github.com/frederiksen-b/grace-logbog/issues/146#issuecomment-8286446329) Godkendt uden ændring ved områdevis gennemgang.
 
@@ -637,7 +647,7 @@ Større tekst og zoom kan afsløre fejl, som viewporttest alene ikke finder.
 
 **Relevans 3.9.115:** Relevant. Nyt valg og downloadknap skal tåle tekstforstørrelse.
 
-**Manuel kontrol for 3.9.115:** Afventer. Generel reflow-regression bestået; ny særskilt 200 % tekst og reflow-prøve for gendannelsesvalg og originaldownload skrevet. Resultat og visuel kontrol afventer. [Evidens](https://github.com/frederiksen-b/grace-logbog/pull/186#issuecomment-8310852249).
+**Manuel kontrol for 3.9.115:** Afventer. Målrettet 200 % tekst og separat 2x reflow bestået i Chromium. Forstørrede udsnit viser læsbare kontroller, men enkelte overskrifter dækkes af fast navigation i centrerede optagelser. Særskilt scroll/hit-test og visuel kontrol afventer. [Evidens](https://github.com/frederiksen-b/grace-logbog/pull/186#issuecomment-8311084665).
 
 **Produktejerens beslutning:** [2027-01-01](https://github.com/frederiksen-b/grace-logbog/issues/146#issuecomment-8286446329) Godkendt uden ændring ved områdevis gennemgang.
 
@@ -824,7 +834,7 @@ Kort tekst gør appen mere anvendelig i stående mobilvisning.
 
 **Relevans 3.9.115:** Relevant. Nye advarsler og dialogtekster læses som samlet forløb uden unødig gentagelse.
 
-**Manuel kontrol for 3.9.115:** Afventer. Nye advarsler, dialogbeskeder og statusser læst i kilde på dansk/engelsk. Dansk gendannelsesvalg og arkiv læst som helhed på skærmbilleder. Nye engelske skærmbilleder afventer. [Evidens](https://github.com/frederiksen-b/grace-logbog/pull/186#issuecomment-8310852249).
+**Manuel kontrol for 3.9.115:** Verificeret. Nye advarsler, dialogbeskeder og statusser læst i kilde på dansk/engelsk. Dansk og engelsk normaltekst for gendannelsesvalg og originalarkiv visuelt gennemgået som helhed. Målrettet to-sprogstest bestået, nødvendige sikkerhedsoplysninger bevaret. [Evidens](https://github.com/frederiksen-b/grace-logbog/pull/186#issuecomment-8311084665).
 
 **Produktejerens beslutning:** [2027-01-01](https://github.com/frederiksen-b/grace-logbog/issues/146#issuecomment-8286461010) Godkendt uden ændring ved områdevis gennemgang.
 
@@ -853,7 +863,7 @@ Visningsvalg må ikke påvirke gemte data.
 
 **Relevans 3.9.115:** Relevant. Dansk og engelsk skal have identiske handlinger og registreringer.
 
-**Manuel kontrol for 3.9.115:** Afventer. Nye oversættelser og eksisterende sprogskifteautomatisk kontrol bestået; særskilt engelsk gendannelsesvalg og originalarkiv med forstørrelse afventer. [Evidens](https://github.com/frederiksen-b/grace-logbog/pull/186#issuecomment-8310852249).
+**Manuel kontrol for 3.9.115:** Verificeret. Dansk og engelsk tekst og nye labels visuelt gennemgået på normal skrift. Målrettet to-sprogstest og reflow bestået uden ændring af syntetiske registreringer. Ingen fysisk enhed. [Evidens](https://github.com/frederiksen-b/grace-logbog/pull/186#issuecomment-8311084665).
 
 **Produktejerens beslutning:** [2027-01-01](https://github.com/frederiksen-b/grace-logbog/issues/146#issuecomment-8286461010) Godkendt uden ændring ved områdevis gennemgang.
 
@@ -940,7 +950,9 @@ Brugeren må ikke miste gyldige data ved fejl.
 
 **Relevans 3.9.115:** Relevant. Konstateret tomt primærlager genskabes transaktionelt efter kontrol og samtykke. Originaler arkiveres.
 
-**Manuel kontrol for 3.9.115:** Afventer. Automatisk syntetisk gendannelse, transaktionsværn, originalarkiv, annullering og genåbning bestået i Chromium. Ingen testimport på privat installation; denne aftales særskilt. [Evidens](https://github.com/frederiksen-b/grace-logbog/pull/186#issuecomment-8310852249).
+**Manuel kontrol for 3.9.115:** Afvigelse. Fuld syntetisk gendannelse, transaktionsværn, originalarkiv, annullering og genåbning bestået i Chromium 202 PASS. Ingen testimport på privat installation; denne aftales særskilt. Ejeren har godkendt udsættelse af den specifikke kontrol, ikke godkendelse af en gennemført test. [Evidens](https://github.com/frederiksen-b/grace-logbog/pull/186#issuecomment-8311084665).
+
+**Afvigelse i denne release:** Privat installationsafprøvning udskudt; 202 PASS for fuld syntetisk gendannelse og øvrig regression. Afhjælpning: Ikke-destruktiv kontrol på privat installation efter udgivelse. Ingen testimport i produktionslogbogen. [Godkendt undtagelse](https://github.com/frederiksen-b/grace-logbog/pull/186#issuecomment-8311135820).
 
 **Produktejerens beslutning:** [2027-01-01](https://github.com/frederiksen-b/grace-logbog/issues/146#issuecomment-8286477989) Godkendt uden ændring ved områdevis gennemgang.
 

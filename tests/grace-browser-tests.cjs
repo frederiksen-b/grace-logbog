@@ -3207,6 +3207,13 @@ const eventually=async (fn,msg,timeout=20000)=>{
       await evaluate(`GracePreferences.apply({language:'${language}',display:'normal'},{save:false})`);
       await eventually(recoveryLayout,'Recovery controls fit '+language+' '+width+' '+font);
       await visualEvidence('180-absent-restore-'+language+'-reflow-'+width,'#restore-choices');
+      // A section taller than the viewport must be readable by scrolling.
+      // Capture the heading and review button independently below sticky navigation.
+      for(const [part,selector] of [['heading','#restore-choices h3'],['action','#restore-review']]){
+       await evaluate(`(async()=>{const e=document.querySelector('${selector}');e.scrollIntoView({block:'center',behavior:'instant'});await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));})()`);
+       assert.ok(await evaluate(`(()=>{const e=document.querySelector('${selector}'),r=e.getBoundingClientRect(),hit=document.elementFromPoint(r.left+r.width/2,r.top+r.height/2);return r.top>=0&&r.bottom<=innerHeight+1&&e.contains(hit);})()`),'Recovery '+part+' can be scrolled into unobscured view '+language+' '+width);
+       await sourceAuditViewport('180-absent-restore-'+language+'-'+width+'-'+part);
+      }
      }
     }
     await evaluate(`document.documentElement.style.removeProperty('font-size');GracePreferences.apply({language:'da',display:'normal'},{save:false})`);
@@ -3241,6 +3248,11 @@ const eventually=async (fn,msg,timeout=20000)=>{
     await evaluate(`document.documentElement.style.fontSize='30px'`);
     await eventually(()=>evaluate(`(()=>{const p=document.querySelector('#recovery-details'),b=document.querySelector('#recovery-originals'),r=b.getBoundingClientRect();return p.scrollWidth<=p.clientWidth+1&&r.width>=44&&r.height>=44&&r.right<=document.documentElement.clientWidth+1;})()`),'Original download fits enlarged text');
     await visualEvidence('180-absent-archive-en-reflow','#recovery-details');
+    for(const [part,selector] of [['heading','#recovery-details summary'],['action','#recovery-originals']]){
+     await evaluate(`(async()=>{const e=document.querySelector('${selector}');e.scrollIntoView({block:'center',behavior:'instant'});await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));})()`);
+     assert.ok(await evaluate(`(()=>{const e=document.querySelector('${selector}'),r=e.getBoundingClientRect(),hit=document.elementFromPoint(r.left+r.width/2,r.top+r.height/2);return r.top>=0&&r.bottom<=innerHeight+1&&e.contains(hit);})()`),'Archive '+part+' can be scrolled into unobscured view');
+     await sourceAuditViewport('180-absent-archive-en-reflow-'+part);
+    }
     await evaluate(`document.documentElement.style.removeProperty('font-size')`);
     await call('Emulation.setDeviceMetricsOverride',{width:390,height:844,deviceScaleFactor:1,mobile:true});
    }

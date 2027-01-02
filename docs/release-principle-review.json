@@ -125,9 +125,14 @@
         "limitation": "180 PASS-markører i main-test af 3.9.114. Ikke en test af den nye kandidat eller en fysisk enhed."
       },
       "manualReview": {
-        "state": "pending",
-        "note": "Visuelt eksisterende native udfoldning og navngiven sekundær knap kontrolleret. Udvidet tastatur/AX-prøve skrevet; faktisk skærmlæser udestår.",
-        "evidenceUrl": "https://github.com/frederiksen-b/grace-logbog/pull/186#issuecomment-8310852249"
+        "state": "deviation",
+        "note": "Native udfoldning og navngivne handlinger manuelt gennemgået. Faktisk Chromium AX-kontrol af navngivet radio/knap og Enter-annullering bestået. Faktisk skærmlæser udestår. Ejeren har godkendt udsættelse af den specifikke kontrol, ikke godkendelse af en gennemført test.",
+        "evidenceUrl": "https://github.com/frederiksen-b/grace-logbog/pull/186#issuecomment-8311084665"
+      },
+      "exception": {
+        "reason": "Faktisk VoiceOver/NVDA udskudt; native semantik, AX og tastatur kontrolleret i syntetisk Chromium.",
+        "remediation": "Afprøv udfoldning og gendannelsesvalg med faktisk skærmlæser på testprofil efter udgivelse.",
+        "ownerApprovalUrl": "https://github.com/frederiksen-b/grace-logbog/pull/186#issuecomment-8311135820"
       }
     },
     {
@@ -240,9 +245,14 @@
         "limitation": "180 PASS-markører i main-test af 3.9.114. Ikke en test af den nye kandidat eller en fysisk enhed."
       },
       "manualReview": {
-        "state": "pending",
-        "note": "390/1440 CSS-pixel gendannelsesvalg og 390 CSS-pixel arkivudsæt læselige på faktiske Chromium-skærmbilleder. Udvidet tekstforstørrelsesprøve skrevet; fysisk telefon udestår.",
-        "evidenceUrl": "https://github.com/frederiksen-b/grace-logbog/pull/186#issuecomment-8310852249"
+        "state": "deviation",
+        "note": "Smal/bred normal tekst visuelt gennemgået. Målrettet 200 % tekst og separat 2x reflow bestået i Chromium. Forstørrede skærmbilleder af selve valg, advarsel og handling er læselige; enkelte overskrifter dækkes af fast navigation i centreret udsnit. Særskilt scroll/hit-test afventer. Fysisk telefon udestår. Ejeren har godkendt udsættelse af den specifikke kontrol, ikke godkendelse af en gennemført test.",
+        "evidenceUrl": "https://github.com/frederiksen-b/grace-logbog/pull/186#issuecomment-8311084665"
+      },
+      "exception": {
+        "reason": "Fysisk iPhone/iPad udskudt; øvrige reflow- og scrollkontroller skal fortsat gennemføres.",
+        "remediation": "Ikke-destruktiv visuel kontrol på fysisk iPhone/iPad efter udgivelse.",
+        "ownerApprovalUrl": "https://github.com/frederiksen-b/grace-logbog/pull/186#issuecomment-8311135820"
       }
     },
     {
@@ -258,9 +268,14 @@
         "limitation": "180 PASS-markører i main-test af 3.9.114. Ikke en test af den nye kandidat eller en fysisk enhed."
       },
       "manualReview": {
-        "state": "pending",
-        "note": "Eksisterende og nye automatisk kontrollerede berøringsmål samt skærmbilleder ved 390/1440 CSS-pixel. Ny tastatur- og zoomprøve skrevet; fysisk betjening udestår.",
-        "evidenceUrl": "https://github.com/frederiksen-b/grace-logbog/pull/186#issuecomment-8310852249"
+        "state": "deviation",
+        "note": "Målrettet berøringsmål, AX-navne, Enter-annullering og reflow bestået. Særskilt scroll/hit-test ved forstørrelse afventer. Fysisk betjening udestår. Ejeren har godkendt udsættelse af den specifikke kontrol, ikke godkendelse af en gennemført test.",
+        "evidenceUrl": "https://github.com/frederiksen-b/grace-logbog/pull/186#issuecomment-8311084665"
+      },
+      "exception": {
+        "reason": "Fysisk touchbetjening udskudt; AX, tastatur, zoom og resterende scroll/hit-test fastholdes.",
+        "remediation": "Afprøv fysiske touchmål og tastaturfokus på testprofil efter udgivelse.",
+        "ownerApprovalUrl": "https://github.com/frederiksen-b/grace-logbog/pull/186#issuecomment-8311135820"
       }
     },
     {
@@ -276,9 +291,14 @@
         "limitation": "180 PASS-markører i main-test af 3.9.114. Ikke en test af den nye kandidat eller en fysisk enhed."
       },
       "manualReview": {
-        "state": "pending",
-        "note": "Risiko forklares i tekst og vælges med radio, også ved visuelt kontrolleret gendannelseskort. Ny farvesynssimulering og AX-prøve skrevet; faktisk skærmlæser udestår.",
-        "evidenceUrl": "https://github.com/frederiksen-b/grace-logbog/pull/186#issuecomment-8310852249"
+        "state": "deviation",
+        "note": "Målrettet farvesynssimulering (achromatopsia) og AX-kontrol bestået. Visuelt dokumenteret valgt radio og læsbar risikotekst også uden farve. Faktisk skærmlæser udestår. Ejeren har godkendt udsættelse af den specifikke kontrol, ikke godkendelse af en gennemført test.",
+        "evidenceUrl": "https://github.com/frederiksen-b/grace-logbog/pull/186#issuecomment-8311084665"
+      },
+      "exception": {
+        "reason": "Faktisk skærmlæser udskudt; farvesynssimulering og tekst/AX verificeret.",
+        "remediation": "Kontrollér status og risikotekst med VoiceOver/NVDA efter udgivelse.",
+        "ownerApprovalUrl": "https://github.com/frederiksen-b/grace-logbog/pull/186#issuecomment-8311135820"
       }
     },
     {
@@ -311,9 +331,14 @@
         "limitation": "180 PASS-markører i main-test af 3.9.114. Ikke en test af den nye kandidat eller en fysisk enhed."
       },
       "manualReview": {
-        "state": "pending",
-        "note": "Eksisterende live-regioner og syntetiske statusprøver består. Ny tastaturprøve skrevet; faktisk skærmlæser udestår.",
-        "evidenceUrl": "https://github.com/frederiksen-b/grace-logbog/pull/186#issuecomment-8310852249"
+        "state": "deviation",
+        "note": "Eksisterende dynamiske live-regioner og ny Enter-annullering bestået. Faktisk skærmlæser udestår. Ejeren har godkendt udsættelse af den specifikke kontrol, ikke godkendelse af en gennemført test.",
+        "evidenceUrl": "https://github.com/frederiksen-b/grace-logbog/pull/186#issuecomment-8311084665"
+      },
+      "exception": {
+        "reason": "Faktisk skærmlæser udskudt; syntetiske live-regioner og tastaturprøve bestået.",
+        "remediation": "Kontrollér dynamiske statusbeskeder med faktisk skærmlæser efter udgivelse.",
+        "ownerApprovalUrl": "https://github.com/frederiksen-b/grace-logbog/pull/186#issuecomment-8311135820"
       }
     },
     {
@@ -327,8 +352,8 @@
       },
       "manualReview": {
         "state": "pending",
-        "note": "Generel reflow-regression bestået; ny særskilt 200 % tekst og reflow-prøve for gendannelsesvalg og originaldownload skrevet. Resultat og visuel kontrol afventer.",
-        "evidenceUrl": "https://github.com/frederiksen-b/grace-logbog/pull/186#issuecomment-8310852249"
+        "note": "Målrettet 200 % tekst og separat 2x reflow bestået i Chromium. Forstørrede udsnit viser læsbare kontroller, men enkelte overskrifter dækkes af fast navigation i centrerede optagelser. Særskilt scroll/hit-test og visuel kontrol afventer.",
+        "evidenceUrl": "https://github.com/frederiksen-b/grace-logbog/pull/186#issuecomment-8311084665"
       }
     },
     {
@@ -345,9 +370,9 @@
         "limitation": "180 PASS-markører i main-test af 3.9.114. Ikke en test af den nye kandidat eller en fysisk enhed."
       },
       "manualReview": {
-        "state": "pending",
-        "note": "Nye advarsler, dialogbeskeder og statusser læst i kilde på dansk/engelsk. Dansk gendannelsesvalg og arkiv læst som helhed på skærmbilleder. Nye engelske skærmbilleder afventer.",
-        "evidenceUrl": "https://github.com/frederiksen-b/grace-logbog/pull/186#issuecomment-8310852249"
+        "state": "verified",
+        "note": "Nye advarsler, dialogbeskeder og statusser læst i kilde på dansk/engelsk. Dansk og engelsk normaltekst for gendannelsesvalg og originalarkiv visuelt gennemgået som helhed. Målrettet to-sprogstest bestået, nødvendige sikkerhedsoplysninger bevaret.",
+        "evidenceUrl": "https://github.com/frederiksen-b/grace-logbog/pull/186#issuecomment-8311084665"
       }
     },
     {
@@ -363,9 +388,9 @@
         "limitation": "180 PASS-markører i main-test af 3.9.114. Ikke en test af den nye kandidat eller en fysisk enhed."
       },
       "manualReview": {
-        "state": "pending",
-        "note": "Nye oversættelser og eksisterende sprogskifteautomatisk kontrol bestået; særskilt engelsk gendannelsesvalg og originalarkiv med forstørrelse afventer.",
-        "evidenceUrl": "https://github.com/frederiksen-b/grace-logbog/pull/186#issuecomment-8310852249"
+        "state": "verified",
+        "note": "Dansk og engelsk tekst og nye labels visuelt gennemgået på normal skrift. Målrettet to-sprogstest og reflow bestået uden ændring af syntetiske registreringer. Ingen fysisk enhed.",
+        "evidenceUrl": "https://github.com/frederiksen-b/grace-logbog/pull/186#issuecomment-8311084665"
       }
     },
     {
@@ -416,9 +441,14 @@
         "limitation": "180 PASS-markører i main-test af 3.9.114. Ikke en test af den nye kandidat eller en fysisk enhed."
       },
       "manualReview": {
-        "state": "pending",
-        "note": "Automatisk syntetisk gendannelse, transaktionsværn, originalarkiv, annullering og genåbning bestået i Chromium. Ingen testimport på privat installation; denne aftales særskilt.",
-        "evidenceUrl": "https://github.com/frederiksen-b/grace-logbog/pull/186#issuecomment-8310852249"
+        "state": "deviation",
+        "note": "Fuld syntetisk gendannelse, transaktionsværn, originalarkiv, annullering og genåbning bestået i Chromium 202 PASS. Ingen testimport på privat installation; denne aftales særskilt. Ejeren har godkendt udsættelse af den specifikke kontrol, ikke godkendelse af en gennemført test.",
+        "evidenceUrl": "https://github.com/frederiksen-b/grace-logbog/pull/186#issuecomment-8311084665"
+      },
+      "exception": {
+        "reason": "Privat installationsafprøvning udskudt; 202 PASS for fuld syntetisk gendannelse og øvrig regression.",
+        "remediation": "Ikke-destruktiv kontrol på privat installation efter udgivelse. Ingen testimport i produktionslogbogen.",
+        "ownerApprovalUrl": "https://github.com/frederiksen-b/grace-logbog/pull/186#issuecomment-8311135820"
       }
     },
     {
