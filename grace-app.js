@@ -634,6 +634,7 @@ function readPendingTripDeletions(value){
 }
 let localReadVerified=false,primaryFailure='',primaryStore=null,primaryRecord=null,storageMode='legacy',legacyExpected=null,markerExpected=null,storageWrites=0,writeQueue=Promise.resolve(),startupComplete=false;
 const migrationMarker=KEY+'.indexeddb-revision';
+let missingPrimarySessionContent=null,missingPrimaryRecoveryInProgress=false,missingPrimaryObserved=false,missingPrimaryReadableMirror=false;
 let primaryChannel=null;
 try{primaryChannel=new BroadcastChannel('Grace.Companion.Primary.v1');primaryChannel.onmessage=event=>{if(primaryRecord&&event.data!==primaryRecord.revision&&!storageWrites&&storageOk)warning('Logbogen er ændret i en anden fane. Genåbn appen.');};}catch{}
 function readMarker(){try{return localStorage.getItem(migrationMarker);}catch{return null;}}
@@ -658,13 +659,22 @@ async function initializePrimary(){
  try{
   primaryStore=GracePrimary.create(globalThis.indexedDB,{validate:parseLocalLogbook});
   let record=await primaryStore.read();
-  if(!record){
-   if(markerExpected){storageMode='blocked';readLocal(legacy);warning('Den primære IndexedDB-logbog kunne ikke findes. Den tidligere kompatibilitetskopi er kun til læsning. Gendan fra en sikkerhedskopi.');return;}
+  if(record===null){
+   if(markerExpected){
+    storageMode='blocked';readLocal(legacy);
+    missingPrimaryObserved=true;missingPrimaryReadableMirror=localReadVerified&&typeof legacy==='string';
+    missingPrimarySessionContent=backupSnapshotContent(backupPayload());
+    if(missingPrimaryReadableMirror)primaryFailure='missing-primary';
+    warning(missingPrimaryReadableMirror?'Den primære IndexedDB-logbog kunne ikke findes. Den tidligere kompatibilitetskopi er kun til læsning. Gendan fra en sikkerhedskopi.':'Den primære IndexedDB-logbog kunne ikke findes, og den lokale kopi mangler eller kan ikke læses. Gendan fra en sikkerhedskopi.');return;
+   }
    // Validate all existing records before creating the first database revision.
    if(legacy!==null)parseLocalLogbook(legacy);
    record=await primaryStore.replace(null,legacy,legacy,id());
   }
-  if(!record||typeof record.revision!=='string'||(record.raw!==null&&typeof record.raw!=='string'))throw Error('Ugyldig lagringsrevision.');
+  if(!record||typeof record.revision!=='string'||(record.raw!==null&&typeof record.raw!=='string')){
+   storageMode='blocked';readLocal(legacy);
+   warning('Det primære lager har en ugyldig lagringsrevision. Ingen gemte data overskrives. Gem en sikkerhedskopi, før du fortsætter.');return;
+  }
   primaryRecord=record;storageMode='indexeddb';readLocal(record.raw);
   // An old version or a separate browser tab may have modified the mirror.
   if(legacy!==null&&legacy!==record.raw&&legacy!==record.legacyBefore){
@@ -676,6 +686,56 @@ async function initializePrimary(){
   else {storageMode='legacy';primaryStore=null;primaryRecord=null;readLocal(legacy);}
  }
 }
+// A missing record is different from an unavailable or corrupt primary.
+// Preserve exact original bytes before replacing an empty primary record.
+async function recoverMissingPrimaryFromMirror(result,selectedRaw=null,description=''){
+ const raw=lastStored,marker=markerExpected,fromMirror=missingPrimaryReadableMirror;
+ const fail=(da,en)=>{result.textContent=restoreText(da,en);return false;};
+ if(storageMode!=='blocked'||!missingPrimaryObserved||!marker||!startupComplete||!recoveryReady||storageWrites||!primaryStore||missingPrimaryRecoveryInProgress||!recoveryArchive||recoveryError||settingsDraftDirty()||GraceChecklist.hasDraft())
+  return fail('Det primære lager kan ikke genskabes sikkert her. Gem en separat sikkerhedskopi og genåbn appen.','Primary storage cannot be safely rebuilt here. Save a separate backup and reopen the app.');
+ const replacement=fromMirror?raw:selectedRaw;
+ if(typeof replacement!=='string')return fail('Vælg en gyldig fuld logbogskopi.','Select a valid complete logbook backup.');
+ const source=JSON.parse(replacement);
+ parseLocalLogbook(replacement);
+ if((source.pendingTripDeletions!==undefined&&(!Array.isArray(source.pendingTripDeletions)||source.pendingTripDeletions.length))||pendingTripDeletions.size)
+  return fail('Der findes ventende online-sletninger. Gem en separat sikkerhedskopi. Genskabelse kræver særskilt kontrol.','Pending online deletions exist. Save a separate backup. Recovery requires separate review.');
+ const unchanged=()=>localStorage.getItem(KEY)===raw&&readMarker()===marker&&backupSnapshotContent(backupPayload())===missingPrimarySessionContent;
+ if(!unchanged())return fail('Data er ændret siden appen blev åbnet. Gem en separat kopi og genåbn appen.','Data changed since the app opened. Save a separate copy and reopen the app.');
+ const prompt=fromMirror?restoreText('Genskab det primære lager fra den læsbare lokale kopi? Kopien bevares uændret. Derefter kan du gennemgå ændringerne fra sikkerhedskopien.','Rebuild primary storage from the readable local copy? The copy remains unchanged. You can then review changes from the backup.'):restoreText('Den lokale kopi mangler eller kan ikke læses. Genskab logbogen fra den valgte fil? Eventuelle originaldata bevares separat. Ventende online-sletninger gendannes ikke.','The local copy is missing or unreadable. Rebuild the logbook from the selected file? Any original data is retained separately. Pending online deletions are not restored.')+'\n\n'+description;
+ if(!confirm(prompt))return fail('Gendannelse annulleret.','Restore cancelled.');
+ missingPrimaryRecoveryInProgress=true;
+ try{
+  if(!unchanged()||await primaryStore.read()!==null||!unchanged())throw Error('Storage changed');
+  if(raw!==null){
+   await recoveryArchive.preserveOriginal(raw);
+   const archive=await recoveryArchive.read();
+   if(!archive.originals.some(item=>item?.raw===raw))throw Error('Original not verified');
+   recoveryRecords=archive;
+  }
+  if(!unchanged())throw Error('Storage changed');
+  const next=await primaryStore.replace(null,replacement,raw,id());
+  const verified=await primaryStore.read();
+  if(!verified||verified.revision!==next.revision||verified.raw!==replacement||!unchanged())throw Error('Recovery not verified');
+  // The original is independently archived before any compatibility write.
+  // Leave the readable mirror byte-for-byte identical; replace a damaged/missing
+  // mirror only after verifying the newly committed primary.
+  if(!fromMirror)localStorage.setItem(KEY,replacement);
+  localStorage.setItem(migrationMarker,next.revision);
+  if(localStorage.getItem(KEY)!==replacement||readMarker()!==next.revision)throw Error('Storage changed');
+  primaryRecord=verified;storageMode='indexeddb';legacyExpected=replacement;markerExpected=next.revision;
+  readLocal(replacement);
+  if(!storageOk)throw Error('Reopen failed');
+  primaryChannel?.postMessage(next.revision);
+  missingPrimarySessionContent=null;missingPrimaryObserved=false;
+  $('storage-warning').hidden=true;$('save-status').hidden=true;
+  renderAll();captureRecoverySnapshot(replacement);
+  return true;
+ }catch(error){
+  storageOk=false;storageMode='blocked';
+  return fail('Genskabelse afbrudt. Eventuelle originaldata er bevaret. Genåbn appen.','Recovery stopped. Any original data is preserved. Reopen the app.');
+ }
+}
+
 function setSavingState(busy){
  const shell=$('app-shell');shell.inert=busy;for(const dialog of document.querySelectorAll('dialog'))dialog.inert=busy&&dialog.open;
  if(busy){
@@ -1652,7 +1712,8 @@ function renderRecoveryStatus(){
  $('recovery-download').hidden=!current;$('recovery-download-previous').hidden=!previous;
  $('recovery-damaged').hidden=!(damaged||primaryFailure==='corrupt'&&lastStored!==null);
  $('recovery-legacy-export').hidden=$('recovery-legacy-resolve').hidden=primaryFailure!=='legacy-conflict';
- $('recovery-repair').hidden=!(recoveryPending&&primaryFailure==='corrupt'&&current);
+ $('recovery-repair').hidden=!(recoveryPending&&primaryFailure==='corrupt'&&current&&storageMode!=='blocked');
+ $('recovery-originals').hidden=!recoveryRecords.originals?.length;
  $('recovery-restore').hidden=!recoveryPending||!storageOk;
  $('recovery-continue').hidden=!recoveryPending||!storageOk;
  $('recovery-warning').hidden=!recoveryPending;
@@ -1707,6 +1768,14 @@ $('recovery-damaged').addEventListener('click',()=>{
  download(backupFilename(GraceVessel.filename+'-beskadigede-originaldata','txt',record.at),'text/plain',record.raw);
  $('recovery-result').textContent='Originaldata er klargjort til download. Filen er ikke en almindelig JSON-sikkerhedskopi.';
 });
+$('recovery-originals').addEventListener('click',async()=>{
+ try{
+  const {originals}=await recoveryArchive.read();
+  if(!originals.length)return;
+  download(backupFilename(GraceVessel.filename+'-bevarede-originaldata','json'),'application/json',JSON.stringify({type:'grace-storage-originals',version:1,originals},null,2));
+  $('recovery-result').textContent=restoreText('Originaldata er klargjort til download. Filen er ikke en almindelig logbogskopi.','Original data is ready to download. This file is not a normal logbook backup.');
+ }catch{$('recovery-result').textContent=restoreText('Originaldata kunne ikke hentes.','Original data could not be downloaded.');}
+});
 $('recovery-legacy-export').addEventListener('click',()=>{
  try{const raw=localStorage.getItem(KEY);parseLocalLogbook(raw);download(backupFilename(GraceVessel.filename+'-tidligere-lager','json'),'application/json',raw);$('recovery-result').textContent='Tidligere lager klargjort. Kontrollér filen før du fortsætter.';}
  catch{const raw=localStorage.getItem(KEY);if(raw!==null)download(backupFilename(GraceVessel.filename+'-tidligere-lager','txt'),'text/plain',raw);$('recovery-result').textContent='Tidligere lager kan ikke læses som JSON. Originaldata er klargjort som tekst.';}
@@ -1719,7 +1788,7 @@ $('recovery-legacy-resolve').addEventListener('click',async()=>{
  readLocal(primaryRecord.raw);$('storage-warning').hidden=true;finishRecoveryChoice();renderAll();toast('IndexedDB er aktiv. Sammenflet eventuelt den tidligere JSON-kopi.');
 });
 $('recovery-repair').addEventListener('click',async()=>{
- if(!recoveryPending||primaryFailure!=='corrupt'||!recoveryRecords.current)return;
+ if(!recoveryPending||primaryFailure!=='corrupt'||!recoveryRecords.current||storageMode==='blocked')return;
  const button=$('recovery-repair'),original=lastStored,candidate=recoveryRecords.current;
  // Do not discard new registrations that were only made in memory.
  if(entries.length||refuels.length||standaloneNotes.length||crewNames.length||boatSpecs||GracePorts.getChanges().length||hiddenRecentDestinations.length){
@@ -6445,10 +6514,16 @@ async function importFile(file){
  if(file.size>maxSize){result.textContent='Filen er for stor til denne logbog.';$('import-input').value='';return;}
  try{
   const choice=$('import-mode').value;
+  if(storageMode==='blocked'&&['project-settings','crew','specs'].includes(choice)){
+   result.textContent=restoreText('Genskab først primærlageret med en fuld logbogskopi.','First rebuild primary storage using a complete logbook backup.');return false;
+  }
   if(choice==='project-settings'){await importProjectSettings(file,result);return;}
   const data=JSON.parse(isZip?await GraceProjectZip.read(file,'privat/logbog.json'):await file.text());
   if(choice==='crew'){await importCrewFromBackup(data,result);return;}
   if(choice==='specs'){await importBoatSpecsFromBackup(data,result);return;}
+  if(storageMode==='blocked'&&missingPrimaryObserved&&!missingPrimaryReadableMirror&&choice!=='replace'){
+   result.textContent=restoreText('Vælg Erstat hele logbogen for at genskabe logbogen fra filen.','Choose Replace the entire logbook to rebuild the logbook from the file.');return false;
+  }
   const incoming=GraceLog.decode(data),mode=['merge','update','replace'].includes(choice)?choice:'merge';
   const c={added:0,updated:0,removed:0,conflicts:[]};
   const nextEntries=mergeRecords(entries,incoming,mode,'Sejlads',e=>dtformat(e.depart)+' · '+routeText(e),c);
@@ -6471,14 +6546,28 @@ async function importFile(file){
   overview.push(restoreText('Serviceposter','Service records')+': '+serviceCount(maintenanceBook)+' → '+serviceCount(nextMaintenance)+(JSON.stringify(maintenanceBook)!==JSON.stringify(nextMaintenance)?restoreText(' (ændres)',' (changes)'):restoreText(' (uændret)',' (unchanged)')));
   const description=action+(mode==='replace'?restoreText('\nBemærk: Oplysninger, der ikke findes i filen, kan blive fjernet.','\nRecords absent from the file may be removed.'):'')+'\n'+restoreText(`${c.added} nye · ${c.updated} ændres · ${c.removed} fjernes · ${c.conflicts.length} konflikter`,`${c.added} new · ${c.updated} changed · ${c.removed} removed · ${c.conflicts.length} conflicts`)+
    '\n\n'+restoreText('Før → efter (antal poster):','Before → after (record counts):')+'\n'+overview.join('\n')+(c.conflicts.length?'\n\n'+restoreText('Forskelle:','Differences:')+'\n'+c.conflicts.slice(0,12).join('\n')+(c.conflicts.length>12?'\n… '+(c.conflicts.length-12)+' '+restoreText('flere','more'):''):'');
-  if(!c.added&&!c.updated&&!c.removed&&!settingsChanged){result.textContent='Ingen nye registreringer. '+c.conflicts.length+' konflikter. Eksisterende data er bevaret.'+(c.conflicts.length?'\n'+c.conflicts.slice(0,12).join('\n'):'');return c.conflicts.length===0;}
+  const rebuilding=storageMode==='blocked';
+  if(rebuilding&&missingPrimaryObserved&&!missingPrimaryReadableMirror){
+   if(!await recoverMissingPrimaryFromMirror(result,JSON.stringify(data),description))return false;
+   result.textContent=restoreText('Primærlageret er genskabt fra sikkerhedskopien.','Primary storage has been rebuilt from the backup.');
+   return true;
+  }
+  if(rebuilding&&!await recoverMissingPrimaryFromMirror(result))return false;
+  if(rebuilding&&(c.added||c.updated||c.removed||c.conflicts.length||settingsChanged)){
+   result.textContent=restoreText('Primærlageret er genskabt. Ingen ændringer fra filen er indlæst. Gem først en separat sikkerhedskopi af den genskabte logbog. Gennemgå derefter filen igen.','Primary storage has been rebuilt. No changes from the file have been imported. First save a separate backup of the recovered logbook. Then review the file again.');
+   return false;
+  }
+  if(!c.added&&!c.updated&&!c.removed&&!settingsChanged){result.textContent=(rebuilding?restoreText('Primærlageret er genskabt. ','Primary storage has been rebuilt. '):'')+restoreText('Ingen nye registreringer. '+c.conflicts.length+' konflikter. Eksisterende data er bevaret.','No new records. '+c.conflicts.length+' conflicts. Existing data is retained.')+(c.conflicts.length?'\n'+c.conflicts.slice(0,12).join('\n'):'');return c.conflicts.length===0;}
   if(!confirm(description+(mode!=='merge'?'\n\nDer klargøres først en sikkerhedskopi af dine nuværende data. Kontrollér downloadmappen.':'')+'\n\nFortsæt?')){result.textContent=restoreText('Gendannelse annulleret.','Restore cancelled.');return;}
   if(mode!=='merge')await exportBackup(GraceVessel.filename+'-Companion-foer-import');
   GracePorts.applyChanges(nextPorts);entries=ledger.entries;crewNames=nextCrew;standaloneNotes=nextNotes;refuels=nextRefuels;boatSpecs=nextSpecs;hiddenRecentDestinations=nextHidden;maintenanceBook=nextMaintenance;maintenancePlan=nextPlan;rememberPlaces(entries,refuels);
   const saved=await persist(true,true,true);renderAll();retryQuickWeather();scheduleArchiveForecasts();
   result.textContent=c.added+' nye registreringer, '+c.updated+' ændret, '+c.removed+' fjernet. '+(mode==='merge'?c.conflicts.length+' konflikter bevaret lokalt.':'Filens version anvendt ved konflikter.')+(saved?'':' Gem en sikkerhedskopi nu.');toast(result.textContent,!saved);return saved;
  }catch(e){result.textContent='Sikkerhedskopien kunne ikke indlæses: '+(e.message||'filen kunne ikke læses.');toast('Sikkerhedskopien kunne ikke indlæses. Kontrollér oplysningerne.',true);}
- finally{$('import-input').value='';}
+ finally{
+  $('import-input').value='';
+  if(missingPrimaryRecoveryInProgress){missingPrimaryRecoveryInProgress=false;window.dispatchEvent(new Event('grace:trip-storage-changed'));}
+ }
 }
 $('mobile-sailing-nav').addEventListener('click',()=>navigate('sailing',{fromMenu:true}));
 document.querySelectorAll('nav [data-view]').forEach(button=>button.addEventListener('click',()=>{
@@ -6721,8 +6810,9 @@ async function inspectRestoreFile(file){
   if(zip)try{await readProjectSettings(file);selection.modes.push('project-settings');}catch(e){selection.settingsError=String(e.message||e);}
  }
  if(generation!==restoreFileGeneration)return;
+ if(storageMode==='blocked')selection.modes=selection.modes.filter(mode=>missingPrimaryObserved&&!missingPrimaryReadableMirror?mode==='replace':['merge','update','replace'].includes(mode));
  selection.pending=false;$('import-mode').value=selection.modes[0]||'merge';
- $('restore-parts').open=selection.modes.length>0&&!selection.modes.includes('merge');renderRestoreMethod();renderRestoreFile();
+ $('restore-parts').open=selection.modes.some(mode=>['crew','specs','project-settings'].includes(mode))&&!selection.modes.includes('merge');renderRestoreMethod();renderRestoreFile();
 }
 for(const r of document.querySelectorAll('input[name=restore-option]'))r.addEventListener('change',()=>{if(r.checked&&restoreSelection?.modes.includes(r.value)){$('import-mode').value=r.value;renderRestoreMethod();}});
 $('import-mode').addEventListener('change',renderRestoreMethod);renderRestoreMethod();
@@ -8661,7 +8751,7 @@ window.GraceTripSyncStore={
   pauseReason(){
     if(settingsDraftDirty())return 'Gem eller forkast de ikke-gemte indstillinger før synkronisering.';
     if(GraceChecklist.hasDraft())return 'Gem eller annullér igangværende redigering i vedligeholdelsesplanen før synkronisering.';
-    if(!startupComplete||!recoveryReady||storageWrites)return 'Kontrollerer eller gemmer den lokale logbog.';
+    if(!startupComplete||!recoveryReady||storageWrites||missingPrimaryRecoveryInProgress)return 'Kontrollerer eller gemmer den lokale logbog.';
     if(recoveryPending)return 'Synkronisering er sat på pause. Kontrollér den lokale gendannelseskopi først.';
     if(!storageOk)return 'Lokal lagring er ikke tilgængelig. Gem en sikkerhedskopi, før du genåbner appen.';
     if(!sameStorageRevision())return 'Logbogen er ændret i en anden fane. Genåbn appen.';

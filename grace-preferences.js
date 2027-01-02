@@ -656,6 +656,10 @@ Tidligere version|Previous version
 Ny version|New version
 Primært lager: IndexedDB. Kompatibilitetskopien bevares.|Primary storage: IndexedDB. The compatibility copy is retained.
 Primært lager kan ikke åbnes. Kun læsning.|Primary storage cannot be opened. Read only.
+Det primære lager har en ugyldig lagringsrevision. Ingen gemte data overskrives. Gem en sikkerhedskopi, før du fortsætter.|The primary storage record has an invalid revision. No stored data is overwritten. Save a backup before continuing.
+Den primære IndexedDB-logbog kunne ikke findes, og den lokale kopi mangler eller kan ikke læses. Gendan fra en sikkerhedskopi.|The primary IndexedDB logbook could not be found, and the local copy is missing or unreadable. Restore from a backup.
+Den primære IndexedDB-logbog kunne ikke findes. Den tidligere kompatibilitetskopi er kun til læsning. Gendan fra en sikkerhedskopi.|The primary IndexedDB logbook could not be found. The previous compatibility copy is read-only. Restore from a backup.
+IndexedDB kunne ikke åbnes. Den tidligere kompatibilitetskopi er kun til læsning. Ingen gemte data overskrives.|IndexedDB could not be opened. The previous compatibility copy is read-only. No saved data is overwritten.
 Primært lager: browserens localStorage (IndexedDB kunne ikke klargøres).|Primary storage: browser localStorage (IndexedDB could not be initialised).
 Lokal lagring er aktiv på denne enhed.|Local storage is active on this device.
 Browseren oplyser ikke, om lokalt lager er beskyttet mod automatisk rydning.|The browser does not report whether local storage is protected against automatic deletion.

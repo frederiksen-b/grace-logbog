@@ -3116,6 +3116,151 @@ const eventually=async (fn,msg,timeout=20000)=>{
   assert.deepEqual(motorCopy[2],[['0 % af samlet sejltid · Beregnet for den ene sejlads','0% of total time underway · Based on the one voyage']]);
   assert.deepEqual(motorCopy[3],[['1 sejlads med motortid',null]]);
   console.log('PASS P21 actual rendered annual engine-share cards, distinct coverage, zero and missing time');
+
+  // #180: only the isolated synthetic copyServer profile is modified.
+  // Delete the primary record, NOT the database, compatibility copy or marker.
+  // The missing-primary recovery must be actionable even for an identical JSON.
+  await evaluate(`document.querySelector('nav [data-view=log]').click()`);
+  const missingPrimaryState=await evaluate(`(async()=>{const p=await GracePrimary.create(indexedDB).read(),key='Grace.Companion.Logbog.v1',raw=localStorage.getItem(key),marker=localStorage.getItem(key+'.indexeddb-revision');return {raw,marker,revision:p?.revision,primaryRaw:p?.raw}})()`);
+  assert.ok(missingPrimaryState.raw&&missingPrimaryState.marker,'Isolated synthetic primary is migrated');
+  assert.equal(missingPrimaryState.marker,missingPrimaryState.revision);
+  assert.equal(missingPrimaryState.raw,missingPrimaryState.primaryRaw);
+  await evaluate(`(async()=>{await new Promise((resolve,reject)=>{const req=indexedDB.open(GracePrimary.dbName,1);req.onerror=()=>reject(req.error);req.onsuccess=()=>{const db=req.result,tx=db.transaction(GracePrimary.storeName,'readwrite');tx.oncomplete=()=>{db.close();resolve();};tx.onabort=tx.onerror=()=>{db.close();reject(tx.error);};tx.objectStore(GracePrimary.storeName).delete('primary');};});return true;})()`);
+  assert.equal(await evaluate('GracePrimary.create(indexedDB).read()'),null);
+  const missingUrl='http://127.0.0.1:'+copyServer.address().port+'/?missing-primary=1';
+  await call('Page.navigate',{url:missingUrl});
+  await eventually(()=>evaluate(`document.readyState==='complete'&&location.search==='?missing-primary=1'&&!document.querySelector('#app-shell').inert&&!document.querySelector('#storage-warning').hidden&&document.querySelector('#storage-warning').textContent.includes('kunne ikke findes')`),'Missing primary is recognized, not silently recreated');
+  assert.match(await evaluate('GraceTripSyncStore.pauseReason()'),/Lokal lagring/);
+  await evaluate(`GracePreferences.apply({language:'en',display:'normal'},{save:false})`);
+  await eventually(()=>evaluate(`document.querySelector('#storage-warning').textContent.includes('primary IndexedDB logbook could not be found')`),'Missing-primary warning is readable in English');
+  await evaluate(`GracePreferences.apply({language:'da',display:'normal'},{save:false})`);
+  await eventually(()=>evaluate(`document.querySelector('#storage-warning').textContent.includes('kunne ikke findes')`),'Danish warning restored');
+  const checkMissingOriginal=async()=>{
+   const state=await evaluate(`(async()=>({primary:await GracePrimary.create(indexedDB).read(),raw:localStorage.getItem('Grace.Companion.Logbog.v1'),marker:localStorage.getItem('Grace.Companion.Logbog.v1.indexeddb-revision')}))()`);
+   assert.equal(state.primary,null);assert.equal(state.raw,missingPrimaryState.raw);assert.equal(state.marker,missingPrimaryState.marker);
+  };
+  await checkMissingOriginal();
+  await evaluate(`document.querySelector('nav [data-view=data]').click()`);
+  const loadIdenticalBackup=async()=>{
+   await evaluate(`(()=>{const input=document.querySelector('#import-input'),files=new DataTransfer();files.items.add(new File([${JSON.stringify(missingPrimaryState.raw)}],'synthetic-missing-primary.json',{type:'application/json'}));input.files=files.files;input.dispatchEvent(new Event('change',{bubbles:true}));})()`);
+   await eventually(()=>evaluate(`!document.querySelector('#restore-choices').hidden&&!document.querySelector('#restore-file-summary').textContent.includes('Undersøger')`),'Synthetic backup inspected');
+   await checkMissingOriginal();
+  };
+  await loadIdenticalBackup();
+  await evaluate(`window.missingPrimaryConfirmations=[];window.confirm=message=>{window.missingPrimaryConfirmations.push(message);return false;}`);
+  await click('restore-review');
+  await eventually(()=>evaluate(`!document.querySelector('#restore-review').disabled`),'Cancelled restoration finishes');
+  assert.ok(await evaluate(`window.missingPrimaryConfirmations.length>0`),'Identical backup must still offer an explicit primary-store recovery confirmation');
+  await checkMissingOriginal();
+  await loadIdenticalBackup();
+  await evaluate(`window.confirm=message=>{window.missingPrimaryConfirmations.push(message);return true;}`);
+  await click('restore-review');
+  await eventually(()=>evaluate(`(async()=>!!(await GracePrimary.create(indexedDB).read())&&document.querySelector('#storage-warning').hidden)()`),'Explicit recovery must create a durable primary record and clear warning');
+  const rebuilt=await evaluate(`(async()=>({record:await GracePrimary.create(indexedDB).read(),raw:localStorage.getItem('Grace.Companion.Logbog.v1'),marker:localStorage.getItem('Grace.Companion.Logbog.v1.indexeddb-revision')}))()`);
+  assert.equal(rebuilt.raw,rebuilt.record.raw);assert.equal(rebuilt.marker,rebuilt.record.revision);
+  assert.deepEqual(JSON.parse(rebuilt.raw).entries.map(x=>x.id).sort(),JSON.parse(missingPrimaryState.raw).entries.map(x=>x.id).sort());
+  assert.equal(await evaluate('GraceTripSyncStore.pauseReason()'),'','Sync can resume only after validated primary recovery');
+  await call('Page.navigate',{url:missingUrl});
+  await eventually(()=>evaluate(`document.readyState==='complete'&&!document.querySelector('#app-shell').inert&&document.querySelector('#storage-warning').hidden`),'Recovery persists after reload');
+  assert.deepEqual((await evaluate('GracePrimary.create(indexedDB).read()')).raw,rebuilt.raw);
+  console.log('PASS missing primary with migration marker: original preserved, explicit cancel/recovery of identical backup, durable record and reload');
+  // The earlier mirror must remain retrievable even after the primary/mirror
+  // are subsequently replaced. Test both absent and unreadable mirrors.
+  const readOriginals=()=>evaluate('(async()=> (await GraceStorageRecovery.create(indexedDB,()=>null).read()).originals)()');
+  assert.ok((await readOriginals()).some(item=>item.raw===missingPrimaryState.raw),'Exact original archived separately');
+  for(const kind of ['absent','unreadable']){
+   const badRaw=kind==='absent'?null:'{synthetic damaged original';
+   await evaluate(`(async()=>{const key='Grace.Companion.Logbog.v1',raw=${JSON.stringify(badRaw)};await new Promise((resolve,reject)=>{const req=indexedDB.open(GracePrimary.dbName,1);req.onerror=()=>reject(req.error);req.onsuccess=()=>{const db=req.result,tx=db.transaction(GracePrimary.storeName,'readwrite');tx.oncomplete=()=>{db.close();raw===null?localStorage.removeItem(key):localStorage.setItem(key,raw);resolve();};tx.onabort=tx.onerror=()=>{db.close();reject(tx.error);};tx.objectStore(GracePrimary.storeName).delete('primary');};});return true;})()`);
+   const url='http://127.0.0.1:'+copyServer.address().port+'/?missing-primary='+kind;
+   await call('Page.navigate',{url});
+   await eventually(()=>evaluate(`document.readyState==='complete'&&location.search==='?missing-primary=${kind}'&&!document.querySelector('#app-shell').inert&&!document.querySelector('#storage-warning').hidden&&document.querySelector('#storage-warning').textContent.includes('kunne ikke findes')`),'Known missing primary: '+kind);
+   assert.equal(await evaluate('GracePrimary.create(indexedDB).read()'),null);
+   assert.equal(await evaluate(`document.querySelector('#recovery-repair').hidden`),true,'Alternate repair cannot write directly to blocked compatibility storage');
+   await evaluate(`document.querySelector('nav [data-view=data]').click()`);
+   await evaluate(`(()=>{const input=document.querySelector('#import-input'),files=new DataTransfer();files.items.add(new File([${JSON.stringify(missingPrimaryState.raw)}],'synthetic-recovery.json',{type:'application/json'}));input.files=files.files;input.dispatchEvent(new Event('change',{bubbles:true}));})()`);
+   await eventually(()=>evaluate(`!document.querySelector('#restore-choices').hidden&&document.querySelector('#import-mode').value==='replace'`),'Only complete replacement is offered for '+kind);
+   assert.equal(await evaluate(`document.querySelector('[data-restore-mode=merge]').hidden`),true);
+   for(const width of [390,1440]){
+    await call('Emulation.setDeviceMetricsOverride',{width,height:width===390?844:900,deviceScaleFactor:1,mobile:width===390});
+    const layout=await evaluate(`(()=>{const e=document.querySelector('#restore-review'),r=e.getBoundingClientRect();return {width:r.width,height:r.height,overflow:document.documentElement.scrollWidth-document.documentElement.clientWidth};})()`);
+    assert.ok(layout.width>=44&&layout.height>=44&&layout.overflow<=1,'Accessible restore action without horizontal overflow: '+kind+' '+width);
+    await visualEvidence('180-'+kind+'-restore-'+width,'#restore-choices');
+   }
+   await call('Emulation.setDeviceMetricsOverride',{width:390,height:844,deviceScaleFactor:1,mobile:true});
+   if(kind==='absent'){
+    // Check the changed recovery controls, not just the central Data page.
+    const recoveryLayout=()=>evaluate(`(()=>{const root=document.documentElement,q=s=>document.querySelector(s),panel=q('#restore-choices'),button=q('#restore-review'),r=button.getBoundingClientRect();return panel.getClientRects().length>0&&panel.scrollWidth<=panel.clientWidth+1&&root.scrollWidth<=root.clientWidth+1&&r.width>=44&&r.height>=44&&r.right<=root.clientWidth+1;})()`);
+    await evaluate(`GracePreferences.apply({language:'en',display:'normal'},{save:false})`);
+    await eventually(()=>evaluate(`document.querySelector('#restore-review').textContent.trim()==='Review changes'&&document.querySelector('[data-restore-mode=replace] strong').textContent==='Replace the entire logbook'`),'English replacement option and action');
+    await visualEvidence('180-absent-restore-en-390','#restore-choices');
+    await call('Emulation.setEmulatedVisionDeficiency',{type:'achromatopsia'});
+    assert.ok(await evaluate(`document.querySelector('[data-restore-mode=replace] input').checked&&!document.querySelector('#stage6-restore-warning').hidden&&document.querySelector('#stage6-restore-warning').textContent.includes('separate confirmation')`),'Replacement risk conveyed by text and selected radio without color');
+    await visualEvidence('180-absent-restore-no-color','#restore-choices');
+    await call('Emulation.setEmulatedVisionDeficiency',{type:'none'});
+    const recoveryAX=await call('Accessibility.getFullAXTree');
+    assert.ok(recoveryAX.nodes.some(n=>!n.ignored&&n.role?.value==='radio'&&n.name?.value.includes('Replace the entire logbook')),'Named replacement radio');
+    assert.ok(recoveryAX.nodes.some(n=>!n.ignored&&n.role?.value==='button'&&n.name?.value==='Review changes'),'Named review button');
+    for(const [width,height,font,dpr] of [[1280,900,30,1],[640,450,15,2]]){
+     await call('Emulation.setDeviceMetricsOverride',{width,height,deviceScaleFactor:dpr,mobile:false});
+     await evaluate(`document.documentElement.style.fontSize='${font}px'`);
+     for(const language of ['da','en']){
+      await evaluate(`GracePreferences.apply({language:'${language}',display:'normal'},{save:false})`);
+      await eventually(recoveryLayout,'Recovery controls fit '+language+' '+width+' '+font);
+      await visualEvidence('180-absent-restore-'+language+'-reflow-'+width,'#restore-choices');
+      // A section taller than the viewport must be readable by scrolling.
+      // Capture the heading and review button independently below sticky navigation.
+      for(const [part,selector] of [['heading','#restore-choices h3'],['action','#restore-review']]){
+       await evaluate(`(async()=>{const e=document.querySelector('${selector}');e.scrollIntoView({block:'center',behavior:'instant'});await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));})()`);
+       assert.ok(await evaluate(`(()=>{const e=document.querySelector('${selector}'),r=e.getBoundingClientRect(),hit=document.elementFromPoint(r.left+r.width/2,r.top+r.height/2);return r.top>=0&&r.bottom<=innerHeight+1&&e.contains(hit);})()`),'Recovery '+part+' can be scrolled into unobscured view '+language+' '+width);
+       await sourceAuditViewport('180-absent-restore-'+language+'-'+width+'-'+part);
+      }
+     }
+    }
+    await evaluate(`document.documentElement.style.removeProperty('font-size');GracePreferences.apply({language:'da',display:'normal'},{save:false})`);
+    await call('Emulation.setDeviceMetricsOverride',{width:390,height:844,deviceScaleFactor:1,mobile:true});
+    await evaluate(`window.confirm=()=>false;document.querySelector('#restore-review').focus()`);
+    assert.equal(await evaluate(`document.activeElement.id`),'restore-review');
+    await call('Input.dispatchKeyEvent',{type:'keyDown',key:'Enter',code:'Enter',windowsVirtualKeyCode:13,nativeVirtualKeyCode:13,text:'\r',unmodifiedText:'\r'});
+    await call('Input.dispatchKeyEvent',{type:'keyUp',key:'Enter',code:'Enter',windowsVirtualKeyCode:13,nativeVirtualKeyCode:13});
+    await eventually(()=>evaluate(`document.querySelector('#import-result').textContent.includes('annulleret')`),'Keyboard triggers cancellable review');
+   }else{await evaluate(`window.confirm=()=>false`);await click('restore-review');}
+   await eventually(()=>evaluate(`!document.querySelector('#restore-review').disabled`),'Cancel finishes: '+kind);
+   assert.equal(await evaluate('GracePrimary.create(indexedDB).read()'),null);
+   assert.equal(await evaluate(`localStorage.getItem('Grace.Companion.Logbog.v1')`),badRaw);
+   await evaluate(`window.confirm=()=>true`);await click('restore-review');
+   await eventually(()=>evaluate(`(async()=>!!(await GracePrimary.create(indexedDB).read())&&document.querySelector('#storage-warning').hidden)()`),'Selected backup creates durable record: '+kind);
+   const restored=await evaluate(`(async()=>({primary:await GracePrimary.create(indexedDB).read(),raw:localStorage.getItem('Grace.Companion.Logbog.v1'),marker:localStorage.getItem('Grace.Companion.Logbog.v1.indexeddb-revision')}))()`);
+   assert.equal(restored.primary.raw,restored.raw);assert.equal(restored.primary.revision,restored.marker);
+   assert.deepEqual(JSON.parse(restored.raw).entries.map(x=>x.id).sort(),JSON.parse(missingPrimaryState.raw).entries.map(x=>x.id).sort());
+   if(badRaw!==null)assert.ok((await readOriginals()).some(item=>item.raw===badRaw),'Unreadable bytes retained exactly');
+   assert.ok((await readOriginals()).some(item=>item.raw===missingPrimaryState.raw),'Earlier original not overwritten');
+   await call('Page.navigate',{url});
+   await eventually(()=>evaluate(`document.readyState==='complete'&&!document.querySelector('#app-shell').inert&&document.querySelector('#storage-warning').hidden`),'Recovered '+kind+' mirror survives reload');
+   assert.equal((await evaluate('GracePrimary.create(indexedDB).read()')).raw,restored.raw);
+   assert.equal(await evaluate(`document.querySelector('#recovery-originals').hidden`),false);
+   await evaluate(`document.querySelector('nav [data-view=data]').click();document.querySelector('#stage6-storage').open=true;document.querySelector('#recovery-details').open=true;`);
+   await visualEvidence('180-'+kind+'-archive-mobile','#recovery-details');
+   await evaluate(`GracePreferences.apply({language:'en',display:'normal'},{save:false})`);
+   await eventually(()=>evaluate(`document.querySelector('#recovery-originals').textContent.trim()==='Download preserved original data'`),'Original export label translated');
+   if(kind==='absent'){
+    await visualEvidence('180-absent-archive-en-390','#recovery-details');
+    await call('Emulation.setDeviceMetricsOverride',{width:640,height:450,deviceScaleFactor:2,mobile:false});
+    await evaluate(`document.documentElement.style.fontSize='30px'`);
+    await eventually(()=>evaluate(`(()=>{const p=document.querySelector('#recovery-details'),b=document.querySelector('#recovery-originals'),r=b.getBoundingClientRect();return p.scrollWidth<=p.clientWidth+1&&r.width>=44&&r.height>=44&&r.right<=document.documentElement.clientWidth+1;})()`),'Original download fits enlarged text');
+    await visualEvidence('180-absent-archive-en-reflow','#recovery-details');
+    for(const [part,selector] of [['heading','#recovery-details summary'],['action','#recovery-originals']]){
+     await evaluate(`(async()=>{const e=document.querySelector('${selector}');e.scrollIntoView({block:'center',behavior:'instant'});await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));})()`);
+     assert.ok(await evaluate(`(()=>{const e=document.querySelector('${selector}'),r=e.getBoundingClientRect(),hit=document.elementFromPoint(r.left+r.width/2,r.top+r.height/2);return r.top>=0&&r.bottom<=innerHeight+1&&e.contains(hit);})()`),'Archive '+part+' can be scrolled into unobscured view');
+     await sourceAuditViewport('180-absent-archive-en-reflow-'+part);
+    }
+    await evaluate(`document.documentElement.style.removeProperty('font-size')`);
+    await call('Emulation.setDeviceMetricsOverride',{width:390,height:844,deviceScaleFactor:1,mobile:true});
+   }
+   await evaluate(`GracePreferences.apply({language:'da',display:'normal'},{save:false})`);
+  }
+  console.log('PASS missing primary: absent and unreadable mirrors, selected backup, cancel, original archive retention and reload');
+  console.log('PASS missing primary recovery controls: bilingual rendering, color independence, named AX controls, Enter cancellation, 200% text and 2x reflow');
+
   assert.deepEqual(exceptions,[],'Uncaught browser errors');assert.deepEqual(localFailures,[],'Missing local assets');
   console.log('PASS real Chromium: fresh app, desktop/mobile banner, navigation, all '+count+' offline assets and offline reload');
  }finally{

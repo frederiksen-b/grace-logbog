@@ -31,7 +31,7 @@ function fakeIndexedDB(){
  };
  return {open(){
   const req={};tick(()=>{req.result=db;if(!initialized)req.onupgradeneeded?.();req.onsuccess?.();});return req;
- },failNextWrite(){failWrite=true;},mutateArchive(fn){records.set('archive',fn(structuredClone(records.get('archive'))));}};
+ },failNextWrite(){failWrite=true;},mutatePrimary(value){records.set('primary',value);},mutateArchive(fn){records.set('archive',fn(structuredClone(records.get('archive'))));}};
 }
 async function testPrimary(){
  const fake=fakeIndexedDB(),p=require('../grace-primary.js').create(fake,{validate:raw=>JSON.parse(raw)});
@@ -47,6 +47,9 @@ async function testPrimary(){
  assert.equal((await p.replace('one',next,original,'two')).revision,'two');
  assert.equal((await p.read()).raw,next);
  await assert.rejects(p.replace('one',original,next,'stale'),/anden fane/);
+ fake.mutatePrimary({raw:'bad'});
+ await assert.rejects(p.replace(null,original,null,'repair'),/anden fane/);
+ assert.equal((await p.read()).raw,'bad','A corrupt existing record is not an absent record');
  console.log('PASS primary migration, compare-and-set, failed transaction, validation, and stale revision rejection');
 }
 async function testArchive(){
@@ -82,6 +85,22 @@ async function testArchive(){
  result=await withValidation.read();assert.equal(result.fallenBack,true);assert.equal(result.current.count,2);
  primary=raw(['invalid']);await assert.rejects(withValidation.capture(primary),/invalid application record/);
  assert.equal((await withValidation.read()).current.count,2);
+ // The original archive is independent of normal snapshot rotation and quarantine.
+ primary='unreadable original A';
+ fake.failNextWrite();await assert.rejects(archive.preserveOriginal(primary));
+ assert.equal((await archive.read()).originals.length,0);
+ result=await archive.preserveOriginal(primary);
+ assert.equal(result.originals[0].raw,primary);
+ const first=primary;
+ await archive.preserveOriginal(primary);
+ assert.equal((await archive.read()).originals.length,1);
+ primary='unreadable original B';await archive.preserveOriginal(primary);
+ await assert.rejects(archive.preserveOriginal(first),/anden fane/);
+ const second=primary;
+ primary=raw(['one','two','three','four']);result=await archive.capture(primary);
+ assert.deepEqual(result.originals.map(x=>x.raw),[first,second]);assert.equal(result.damaged.raw,broken);
+ assert.deepEqual((await archive.read()).originals.map(x=>x.raw),[first,second]);
+ console.log('PASS original archive: failed write, exact raw bytes, deduplication, stale rejection and retention across normal snapshot rotation');
  console.log('PASS recovery archive keeps committed, previous and stale-safe snapshots; excludes pending cloud deletions; failed writes preserve previous data; corrupt primary quarantined; invalid latest snapshot falls back to validated previous');
 }
 async function testSync(){
