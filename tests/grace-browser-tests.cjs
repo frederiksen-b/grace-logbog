@@ -67,6 +67,12 @@ const eventually=async (fn,msg,timeout=20000)=>{
    const screenshot=await call('Page.captureScreenshot',{format:'png',clip:box,captureBeyondViewport:true,fromSurface:true});
    fs.mkdirSync(dir,{recursive:true});fs.writeFileSync(path.join(dir,name+'.png'),Buffer.from(screenshot.data,'base64'));
   };
+  const visualViewport=async(name,selector)=>{
+   const dir=process.env.GRACE_VISUAL_EVIDENCE_DIR;if(!dir)return;
+   await evaluate(`(async()=>{const e=document.querySelector(${JSON.stringify(selector)});if(!e||!e.getClientRects().length)throw Error('Missing evidence target: '+${JSON.stringify(selector)});e.scrollIntoView({block:'start',inline:'nearest',behavior:'instant'});await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));})()`);
+   const screenshot=await call('Page.captureScreenshot',{format:'png',fromSurface:true});
+   fs.mkdirSync(dir,{recursive:true});fs.writeFileSync(path.join(dir,name+'.png'),Buffer.from(screenshot.data,'base64'));
+  };
   await call('Page.enable');await call('Runtime.enable');await call('Network.enable');
   await call('Network.setBlockedURLs',{urls:['https://*']});
   await call('Emulation.setDeviceMetricsOverride',{width:390,height:844,deviceScaleFactor:1,mobile:true});
@@ -1425,6 +1431,12 @@ const eventually=async (fn,msg,timeout=20000)=>{
   await eventually(()=>evaluate('document.querySelector("#start-wind-trips-dialog").open'),'Tap on phone histogram should open voyage list');
   assert.equal(await evaluate('document.activeElement.id'),'start-wind-trips-title','Reading list starts at the heading');
   await evaluate('document.querySelector("#start-wind-trips-done").click()');
+  // P32: the same historical comparison is also used at departure.
+  const startGust=await evaluate(`(()=>{const q=s=>document.querySelector(s),host=q('#start-wind-history'),picker=q('#start-wind-history .historic-wind-metric select'),alarm=q('#start-wind-alert').textContent;picker.value='gust';picker.dispatchEvent(new Event('change'));const measured=[...host.querySelectorAll('button.start-wind-bin:not(.historical-forecast)')],forecast=[...host.querySelectorAll('button.start-wind-bin.historical-forecast')];return {measured:measured.length>0&&measured.every(b=>b.title.includes('vindstød')),forecast:forecast.length>0&&forecast.every(b=>b.title.includes('vindstød')),alarmSame:q('#start-wind-alert').textContent===alarm,metric:q('#start-wind-history .historic-wind-metric select').value};})()`);
+  assert.deepEqual(startGust,{measured:true,forecast:true,alarmSame:true,metric:'gust'});
+  await visualViewport('p32-start-gust-mobile-toolbar','#start-wind-history .start-wind-history-toolbar');
+  await visualViewport('p32-start-gust-mobile-plot','#start-wind-history figure');
+  await evaluate(`(()=>{const p=document.querySelector('#start-wind-history .historic-wind-metric select');p.value='mean';p.dispatchEvent(new Event('change'));})()`);
   await call('Emulation.setTouchEmulationEnabled',{enabled:false});
   await call('Emulation.setDeviceMetricsOverride',{width:1440,height:900,deviceScaleFactor:1,mobile:false});
   const warning=await evaluate('document.querySelector("#start-wind-alert").textContent');
@@ -1781,6 +1793,9 @@ const eventually=async (fn,msg,timeout=20000)=>{
    await visualEvidence('p32-p62-histogram-gust','#annual-wind-history');
    await call('Emulation.setDeviceMetricsOverride',{width:390,height:844,deviceScaleFactor:1,mobile:false});
    await visualEvidence('p32-p62-histogram-gust-mobile','#annual-wind-history');
+   await visualViewport('p32-annual-gust-mobile-toolbar','#annual-wind-history .historic-wind-metric');
+   await visualViewport('p62-annual-gust-mobile-legend','#annual-wind-history .wind-key-count');
+
    await call('Emulation.setDeviceMetricsOverride',{width:1440,height:900,deviceScaleFactor:1,mobile:false});
 
    await evaluate(`(()=>{const p=document.querySelector('#annual-wind-history .historic-wind-metric select');p.value='mean';p.dispatchEvent(new Event('change'));})()`);
@@ -1801,6 +1816,7 @@ const eventually=async (fn,msg,timeout=20000)=>{
   await eventually(()=>evaluate(`(()=>{const q=s=>document.querySelector(s),scroll=q('#annual-forecast-chart .annual-forecast-chart-scroll'),bar=[...q('#annual-forecast-chart-bars').children].find(b=>b.querySelector('[data-value]'));if(!bar)return false;const b=bar.getBoundingClientRect(),r=scroll.getBoundingClientRect();return b.left>=r.left-2&&b.right<=r.right+2})()`),'First populated forecast period is visible on the phone');
   await call('Emulation.setDeviceMetricsOverride',{width:1440,height:900,mobile:false,deviceScaleFactor:1});
   await visualEvidence('p33-forecast-deviation-desktop','#annual-forecast-chart');
+  await visualViewport('p33-forecast-deviation-viewport','#annual-forecast-chart');
   await visualEvidence('p34-speed-desktop','#annual-speed');
   const averageChart=await evaluate(`(()=>{const q=s=>document.querySelector(s),line=q('#annual-speed-hull-label').getBoundingClientRect(),bars=q('#annual-speed-bars').getBoundingClientRect();return {rail:line.left>=bars.right-1&&line.top>=bars.top-1&&line.bottom<=bars.bottom+1,averageDots:document.querySelectorAll('#annual-speed-average-line .annual-speed-average-dot').length,stat:q('#year-stats .stat-average-speed')?.textContent}})()`);assert.ok(averageChart.rail&&averageChart.averageDots===2&&averageChart.stat?.includes('km/t'),JSON.stringify(averageChart));
   // Every curve and column shares the same horizontal scale even when

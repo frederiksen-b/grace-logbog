@@ -664,7 +664,7 @@ function renderAnnualSpeed(list,year){
  });
  const bars=deps.$('annual-speed-bars'),detail=deps.$('annual-speed-detail'),reset=deps.$('annual-speed-reset'),ranking=deps.$('annual-speed-ranking');
  deps.$('annual-speed-chart-title').textContent=year?deps.term('boatMax')+' pr. måned i '+year:deps.term('boatMax')+' pr. år';
- deps.$('annual-speed-hull-label').textContent=deps.term('hullSpeed')+' '+deps.unit(deps.boatHullSpeed,'kn',1);
+ deps.$('annual-speed-hull-label').textContent=deps.term('hullSpeed')+' '+deps.unit(deps.boatHullSpeed,'kn',1).replace(/\s+kn$/,'\u00a0kn');
  const max=Math.max(8,Math.ceil(Math.max(top??0,deps.boatHullSpeed,...periods.map(p=>p.avg??0))/4)*4);
  deps.$('annual-speed-scale').replaceChildren(...[max,max*.75,max*.5,max*.25,0].map((n,i)=>deps.el('span','',deps.fmt(n,0)+(i===0?' kn':''))));
  const windMax=Math.max(4,Math.ceil(Math.max(0,...periods.map(p=>p.wind.value??0))/4)*4),hasWind=periods.some(p=>p.wind.count);
