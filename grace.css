@@ -3937,3 +3937,7 @@ select:not([multiple]):not([size]){
   select:not([multiple]):not([size]),#grace-world-seasons .world-playback-speed select{appearance:auto;background-image:none}
 }
 .panoramic-topline .section-heading-copy h1{overflow-wrap:anywhere;white-space:normal;min-width:0;max-width:100%}
+
+/* Shared Add control: identical box display in flex headings and form flow. */
+.trip-add-action{display:flex;width:fit-content;max-width:100%}
+.trip-add-action[hidden]{display:none!important}
