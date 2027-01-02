@@ -1689,10 +1689,10 @@ const eventually=async (fn,msg,timeout=20000)=>{
   assert.match(recapText,/Hvad fortæller grafen/);assert.match(recapText,/Middelvind/);assert.match(recapText,/Vindstød/);
   assert.match(recapText,/9,4\s*m\/s/);assert.doesNotMatch(recapText,/21\s*m\/s/);assert.match(recapText,/2 timer/);
   // P25, P26, P27: inspect the actual interpretation and disclosure together.
-  const sourceCopy=await evaluate(`(()=>{const box=document.querySelector('${recapSelector}'),n=document.querySelector('#analysis-forecast-content .graph-notes');return {source:box.querySelector('.wind-interpretation-context').textContent,icons:[...box.querySelectorAll('strong[data-weather-icon]')].map(e=>e.dataset.weatherIcon),notes:n.textContent,headings:n.querySelectorAll('summary,h3,h4').length};})()`);
+  const sourceCopy=await evaluate(`(()=>{const box=document.querySelector('${recapSelector}'),n=document.querySelector('#analysis-forecast-content .graph-notes');return {source:box.querySelector('.wind-interpretation-context').textContent,icons:[...box.querySelectorAll('strong[data-weather-icon]')].map(e=>e.dataset.weatherIcon),notes:n.textContent,headings:n.querySelectorAll('summary').length,redundant:[...n.querySelectorAll('h3,h4')].some(h=>h.textContent==='Datagrundlag og målinger')};})()`);
   assert.match(sourceCopy.source,/Hele klokketimer i sejladsen.*Teststation.*Holbæk Marina/);
   assert.deepEqual(sourceCopy.icons,['wind','gust']);
-  assert.equal(sourceCopy.headings,1);
+  assert.equal(sourceCopy.headings,1);assert.equal(sourceCopy.redundant,false);
   for(const phrase of ['3-sekunders','Blågrønt','Delvise timer','1 m/s','1,5 m/s','ikke alarmgrænser'])assert.ok(sourceCopy.notes.includes(phrase),phrase);
   if(process.env.GRACE_VISUAL_EVIDENCE_DIR){
    await call('Emulation.setDeviceMetricsOverride',{width:390,height:844,deviceScaleFactor:1,mobile:true});

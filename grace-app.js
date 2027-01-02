@@ -3352,7 +3352,7 @@ function appendWindHistoryInfo(extras,w,dep=null,arr=null,withForecast=false,opt
  const heading=(text,section=false)=>info.append(el('h4','measurement-info-heading'+(section?' measurement-info-section':''),text));
  const list=()=>el('ul','analysis-explanation');
  const item=(label,explanation)=>{const line=el('li','');line.append(el('strong','',label+': '),document.createTextNode(explanation));return line;};
- if(forecast)heading(graphNotes?'Datagrundlag og målinger':'Vejrudsigt vs. faktiske målinger',true);
+ if(forecast&&!graphNotes)heading('Vejrudsigt vs. faktiske målinger',true);
  if(bounds){
   heading(options.analysis?'Faktiske vindmålinger (fuldt optrukne linjer og spyd)':'Faktiske vindmålinger (fuldt optrukne kurver)');
   const measured=list();
