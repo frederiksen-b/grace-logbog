@@ -8474,12 +8474,35 @@ function appendTimedPoints(body,e){
   else if(p.at)panel.append(el('p','small',p.position?'Ingen DMI-måling hentet ved stedet.':'Ingen kendte koordinater.'));
  }
  const button=el('button','button compact','Hent DMI-målinger ved stederne');button.type='button';button.addEventListener('click',async()=>{
-  button.disabled=true;const original=entries.find(x=>x.id===e.id);if(!original)return;
+  const original=entries.find(x=>x.id===e.id);if(!original)return;button.disabled=true;
   const controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),45000);
+  const en=GracePreferences.get().language==='en',message=(da,english)=>en?english:da;
+  const aborted=()=>{if(controller.signal.aborted)throw Error(message('Opslaget blev afbrudt. Gemte målinger er bevaret.','Request interrupted. Saved observations retained.'));};
   try{
-   let count=0;const points=[];for(const p of original.routePoints){const position=p.position??knownPosition(p.name);let weather=p.weather;if(position&&p.at)try{weather=await GraceDmi.observe(position,p.name,p.at,controller.signal);if(weather)count++;}catch{}points.push({...p,position,weather});}
-   if(entries.find(x=>x.id===e.id)!==original)throw Error('Turen er ændret under opslaget. Prøv igen.');
-   const clean=GraceLog.clean({...original,routePoints:points,updatedAt:new Date().toISOString()},{imported:true});entries=entries.map(x=>x.id===e.id?clean:x);const saved=await persist();renderAll();toast(count+' steder med hentede DMI-observationer.'+(saved?'':' Gem sikkerhedskopi.'),!count||!saved);
+   let count=0,changed=false,failed=0;const points=[];
+   for(const p of original.routePoints){
+    aborted();const position=p.position??knownPosition(p.name);let next=p;
+    if(position&&p.at&&!completeDmiEndpoint(p.weather))try{
+     // Stored weather belongs to the saved waypoint key (name, time, position).
+     // Editing any key discards that association in readWaypointRows. Reuse the
+     // same fill-only adapter as trip endpoints, including its station lock.
+     const previous=p.position?p.weather:null;
+     const weather=await GraceDmi.observe(position,p.name,p.at,controller.signal,savedWindStation(previous),previous);
+     aborted();
+     const candidate=GraceLog.cleanRoutePoints([{...p,position,weather}],original.depart,original.arrive)[0];
+     if(candidate.weather){
+      const measurements=w=>w?Object.fromEntries(Object.entries(w).filter(([k])=>k!=='weatherChecked')):null;
+      if(JSON.stringify(measurements(candidate.weather))!==JSON.stringify(measurements(p.weather)))count++;
+      if(JSON.stringify(candidate)!==JSON.stringify(p)){next=candidate;changed=true;}
+     }
+    }catch{aborted();failed++;}
+    points.push(next);
+   }
+   aborted();if(entries.find(x=>x.id===e.id)!==original)throw Error(message('Turen er ændret under opslaget. Prøv igen.','The voyage changed during the request. Try again.'));
+   const summary=count?message(count+' steder med nye DMI-målinger.',count+' places with new DMI observations.'):message('Ingen nye DMI-målinger.','No new DMI observations.');
+   const detail=failed?message(' Nogle opslag mislykkedes. Gemte målinger er bevaret.',' Some requests failed. Saved observations retained.'):'';
+   if(!changed){toast(summary+detail,!!failed);return;}
+   const clean=GraceLog.clean({...original,routePoints:points,updatedAt:new Date().toISOString()},{imported:true});entries=entries.map(x=>x.id===e.id?clean:x);const saved=await persist();renderAll();toast(summary+detail+(saved?'':message(' Gem sikkerhedskopi.',' Save a backup.')),!!failed||!saved);
   }catch(err){toast(err.message,true);}finally{clearTimeout(timeout);button.disabled=false;}
  });if(e.routePoints.some(p=>p.at))panel.append(button,el('p','small','Målinger fra vejrstationer nær stederne, ikke målinger langs hele sejlruten.'));appendGpsAccuracyInfo(panel,e.routePoints);body.append(panel);
 }
