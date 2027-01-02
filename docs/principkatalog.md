@@ -486,7 +486,9 @@ Mindre scroll må ikke koste læsbarhed.
 
 **Relevans 3.9.116:** Relevant. Samme knap og kort, nye statustekster skal passe på smal skærm.
 
-**Manuel kontrol for 3.9.116:** Afventer. Målrettet lokal syntetisk test bestået, relevante manuelle kontroller eller specifik dokumenteret udsættelse afventer. Ingen fysisk/privat/skærmlæserkontrol påstås. [Evidens](https://github.com/frederiksen-b/grace-opgaver/issues/182#issuecomment-8311623807).
+**Manuel kontrol for 3.9.116:** Afvigelse. Smal 390 px DA/EN, forstørrelse og 2x desktopreflow bestået ved faktisk stedkort; fysisk enhed ikke afprøvet. Ejeren har godkendt udsættelse for 3.9.116, ikke en gennemført test. [Evidens](https://github.com/frederiksen-b/grace-logbog/pull/187#issuecomment-8314991385).
+
+**Afvigelse i denne release:** Fysisk iPhone/iPad udskudt; øvrige visuelle kontroller bestået. Afhjælpning: Ikke-destruktiv visuel kontrol af stedkort, knap og status på fysisk iPhone/iPad efter udgivelse. [Godkendt undtagelse](https://github.com/frederiksen-b/grace-logbog/pull/187#issuecomment-8315211797).
 
 **Produktejerens beslutning:** [2027-01-01](https://github.com/frederiksen-b/grace-logbog/issues/146#issuecomment-8286446329) Godkendt uden ændring ved områdevis gennemgang.
 
@@ -517,7 +519,9 @@ Betjening ombord skal fungere også på mindre skærme.
 
 **Relevans 3.9.116:** Relevant. Samme knap, tastatur og forstørrelse kontrolleres.
 
-**Manuel kontrol for 3.9.116:** Afventer. Målrettet lokal syntetisk test bestået, relevante manuelle kontroller eller specifik dokumenteret udsættelse afventer. Ingen fysisk/privat/skærmlæserkontrol påstås. [Evidens](https://github.com/frederiksen-b/grace-opgaver/issues/182#issuecomment-8311623807).
+**Manuel kontrol for 3.9.116:** Afvigelse. Fokuseret knap, Enter og hit-test ved forstørrelse/reflow bestod; fysisk touch ikke afprøvet. Ejeren har godkendt udsættelse for 3.9.116, ikke en gennemført test. [Evidens](https://github.com/frederiksen-b/grace-logbog/pull/187#issuecomment-8314991385).
+
+**Afvigelse i denne release:** Fysisk touchbetjening udskudt; tastatur, zoom og hit-test bestået. Afhjælpning: Afprøv touchmål og tastaturfokus på fysisk testprofil efter udgivelse. [Godkendt undtagelse](https://github.com/frederiksen-b/grace-logbog/pull/187#issuecomment-8315211797).
 
 **Produktejerens beslutning:** [2027-01-01](https://github.com/frederiksen-b/grace-logbog/issues/146#issuecomment-8286446329) Godkendt uden ændring ved områdevis gennemgang.
 
@@ -548,7 +552,9 @@ Brugere må kunne forstå status uden at se farven.
 
 **Relevans 3.9.116:** Relevant. Ny status angiver resultat i tekst, ikke kun farve.
 
-**Manuel kontrol for 3.9.116:** Afventer. Målrettet lokal syntetisk test bestået, relevante manuelle kontroller eller specifik dokumenteret udsættelse afventer. Ingen fysisk/privat/skærmlæserkontrol påstås. [Evidens](https://github.com/frederiksen-b/grace-opgaver/issues/182#issuecomment-8311623807).
+**Manuel kontrol for 3.9.116:** Afvigelse. Gråtonesimulering og tekststatus bestod; faktisk skærmlæser ikke afprøvet. Ejeren har godkendt udsættelse for 3.9.116, ikke en gennemført test. [Evidens](https://github.com/frederiksen-b/grace-logbog/pull/187#issuecomment-8314991385).
+
+**Afvigelse i denne release:** Faktisk VoiceOver/NVDA udskudt; gråtonesimulering og tekststatus bestået. Afhjælpning: Kontrollér statusbeskeder og kildetekst med faktisk skærmlæser på testprofil efter udgivelse. [Godkendt undtagelse](https://github.com/frederiksen-b/grace-logbog/pull/187#issuecomment-8315211797).
 
 **Produktejerens beslutning:** [2027-01-01](https://github.com/frederiksen-b/grace-logbog/issues/146#issuecomment-8286446329) Godkendt uden ændring ved områdevis gennemgang.
 
@@ -609,7 +615,9 @@ Vigtige statusændringer bør kunne opfattes med hjælpemidler.
 
 **Relevans 3.9.116:** Relevant. Status fra hentningen skal være tydelig og tilgængelig.
 
-**Manuel kontrol for 3.9.116:** Afventer. Målrettet lokal syntetisk test bestået, relevante manuelle kontroller eller specifik dokumenteret udsættelse afventer. Ingen fysisk/privat/skærmlæserkontrol påstås. [Evidens](https://github.com/frederiksen-b/grace-opgaver/issues/182#issuecomment-8311623807).
+**Manuel kontrol for 3.9.116:** Afvigelse. Live-region rolle/status, AX-navn for knap, tastaturstatus og fokus bestod; faktisk skærmlæser ikke afprøvet. Ejeren har godkendt udsættelse for 3.9.116, ikke en gennemført test. [Evidens](https://github.com/frederiksen-b/grace-logbog/pull/187#issuecomment-8314991385).
+
+**Afvigelse i denne release:** Faktisk VoiceOver/NVDA udskudt; AX-navn, live-region og tastaturprøve bestået. Afhjælpning: Afprøv dynamisk status ved opslag med faktisk skærmlæser efter udgivelse. [Godkendt undtagelse](https://github.com/frederiksen-b/grace-logbog/pull/187#issuecomment-8315211797).
 
 **Produktejerens beslutning:** [2027-01-01](https://github.com/frederiksen-b/grace-logbog/issues/146#issuecomment-8286446329) Godkendt uden ændring ved områdevis gennemgang.
 
@@ -637,7 +645,7 @@ Større tekst og zoom kan afsløre fejl, som viewporttest alene ikke finder.
 
 **Relevans 3.9.116:** Relevant. Nye statustekster kontrolleres med forstørrelse.
 
-**Manuel kontrol for 3.9.116:** Afventer. Målrettet lokal syntetisk test bestået, relevante manuelle kontroller eller specifik dokumenteret udsættelse afventer. Ingen fysisk/privat/skærmlæserkontrol påstås. [Evidens](https://github.com/frederiksen-b/grace-opgaver/issues/182#issuecomment-8311623807).
+**Manuel kontrol for 3.9.116:** Verificeret. Målrettet 200 % tekst og separat 2x reflow bestod; Enter, fokus og hit-test verificeret i Chromium. Fem optagelser gennemgået, knap og toast læselige, også ved forstørrelse. [Evidens](https://github.com/frederiksen-b/grace-logbog/pull/187#issuecomment-8314991385).
 
 **Produktejerens beslutning:** [2027-01-01](https://github.com/frederiksen-b/grace-logbog/issues/146#issuecomment-8286446329) Godkendt uden ændring ved områdevis gennemgang.
 
@@ -824,7 +832,7 @@ Kort tekst gør appen mere anvendelig i stående mobilvisning.
 
 **Relevans 3.9.116:** Relevant. Nye korte statusbeskeder på dansk og engelsk.
 
-**Manuel kontrol for 3.9.116:** Afventer. Nye statusser læst på dansk og engelsk i kilde; entalsfejl identificeret i første browseroptagelse og korrigeret. Kort status og forbehold bevaret. Ny faktisk browserregression påkrævet for rettet tekst. [Evidens](https://github.com/frederiksen-b/grace-logbog/pull/187#issuecomment-8311907376).
+**Manuel kontrol for 3.9.116:** Verificeret. Entalsfejl i den første kandidat rettet og visuelt kontrolleret. Korte statusbeskeder og nødvendigt forbehold bevaret. Ny faktisk test af ental, intet nyt og stationstekst bestod. [Evidens](https://github.com/frederiksen-b/grace-logbog/pull/187#issuecomment-8314991385).
 
 **Produktejerens beslutning:** [2027-01-01](https://github.com/frederiksen-b/grace-logbog/issues/146#issuecomment-8286461010) Godkendt uden ændring ved områdevis gennemgang.
 
@@ -853,7 +861,7 @@ Visningsvalg må ikke påvirke gemte data.
 
 **Relevans 3.9.116:** Relevant. Oversættelse af resultat uden ændrede værdier.
 
-**Manuel kontrol for 3.9.116:** Afventer. Første browseroptagelse viste blandet DA/EN i eksisterende stedmålingstekst. Korrigeret ved genbrug af fælles vindlabels med separat stationsnavn, uden ændrede værdier. Kildetekster gennemgået; ny browserregression og visuel kontrol påkrævet. [Evidens](https://github.com/frederiksen-b/grace-logbog/pull/187#issuecomment-8311907376).
+**Manuel kontrol for 3.9.116:** Verificeret. Ændret dansk/engelsk stedmålingstekst visuelt kontrolleret efter ny CI, fælles labels, stationsnavn og værdier bevaret. Tilstødende uændrede bølgelabels har egen sag #183, ikke omfattet af denne dataintegritetsrettelse. [Evidens](https://github.com/frederiksen-b/grace-logbog/pull/187#issuecomment-8314991385).
 
 **Produktejerens beslutning:** [2027-01-01](https://github.com/frederiksen-b/grace-logbog/issues/146#issuecomment-8286461010) Godkendt uden ændring ved områdevis gennemgang.
 
@@ -940,7 +948,9 @@ Brugeren må ikke miste gyldige data ved fejl.
 
 **Relevans 3.9.116:** Relevant. Bevar tidligere målinger, skriv kun ændringer, verificér genlæsning.
 
-**Manuel kontrol for 3.9.116:** Afventer. Målrettet lokal syntetisk test bestået, relevante manuelle kontroller eller specifik dokumenteret udsættelse afventer. Ingen fysisk/privat/skærmlæserkontrol påstås. [Evidens](https://github.com/frederiksen-b/grace-opgaver/issues/182#issuecomment-8311623807).
+**Manuel kontrol for 3.9.116:** Afvigelse. Syntetisk faktisk DMI-knap, bevaring af målinger, station og tid, ingen unødig netværksforespørgsel/skrivning samt primær genåbning bestod; privat installation ikke afprøvet. Ejeren har godkendt udsættelse for 3.9.116, ikke en gennemført test. [Evidens](https://github.com/frederiksen-b/grace-logbog/pull/187#issuecomment-8314991385).
+
+**Afvigelse i denne release:** Privat installationsafprøvning udskudt; syntetisk faktisk opslag, databevaring og genåbning bestået. Afhjælpning: Ikke-destruktiv kontrol på privat installation efter særskilt aftale. Ingen testimport, ændringer eller prøveopslag på privat logbog uden tilladelse. [Godkendt undtagelse](https://github.com/frederiksen-b/grace-logbog/pull/187#issuecomment-8315211797).
 
 **Produktejerens beslutning:** [2027-01-01](https://github.com/frederiksen-b/grace-logbog/issues/146#issuecomment-8286477989) Godkendt uden ændring ved områdevis gennemgang.
 

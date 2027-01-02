@@ -238,9 +238,14 @@
         "limitation": "202 PASS-markører i main-test af 3.9.115. Ikke test af 3.9.116 eller privat/fysisk enhed."
       },
       "manualReview": {
-        "state": "pending",
-        "note": "Målrettet lokal syntetisk test bestået, relevante manuelle kontroller eller specifik dokumenteret udsættelse afventer. Ingen fysisk/privat/skærmlæserkontrol påstås.",
-        "evidenceUrl": "https://github.com/frederiksen-b/grace-opgaver/issues/182#issuecomment-8311623807"
+        "state": "deviation",
+        "note": "Smal 390 px DA/EN, forstørrelse og 2x desktopreflow bestået ved faktisk stedkort; fysisk enhed ikke afprøvet. Ejeren har godkendt udsættelse for 3.9.116, ikke en gennemført test.",
+        "evidenceUrl": "https://github.com/frederiksen-b/grace-logbog/pull/187#issuecomment-8314991385"
+      },
+      "exception": {
+        "reason": "Fysisk iPhone/iPad udskudt; øvrige visuelle kontroller bestået.",
+        "remediation": "Ikke-destruktiv visuel kontrol af stedkort, knap og status på fysisk iPhone/iPad efter udgivelse.",
+        "ownerApprovalUrl": "https://github.com/frederiksen-b/grace-logbog/pull/187#issuecomment-8315211797"
       }
     },
     {
@@ -256,9 +261,14 @@
         "limitation": "202 PASS-markører i main-test af 3.9.115. Ikke test af 3.9.116 eller privat/fysisk enhed."
       },
       "manualReview": {
-        "state": "pending",
-        "note": "Målrettet lokal syntetisk test bestået, relevante manuelle kontroller eller specifik dokumenteret udsættelse afventer. Ingen fysisk/privat/skærmlæserkontrol påstås.",
-        "evidenceUrl": "https://github.com/frederiksen-b/grace-opgaver/issues/182#issuecomment-8311623807"
+        "state": "deviation",
+        "note": "Fokuseret knap, Enter og hit-test ved forstørrelse/reflow bestod; fysisk touch ikke afprøvet. Ejeren har godkendt udsættelse for 3.9.116, ikke en gennemført test.",
+        "evidenceUrl": "https://github.com/frederiksen-b/grace-logbog/pull/187#issuecomment-8314991385"
+      },
+      "exception": {
+        "reason": "Fysisk touchbetjening udskudt; tastatur, zoom og hit-test bestået.",
+        "remediation": "Afprøv touchmål og tastaturfokus på fysisk testprofil efter udgivelse.",
+        "ownerApprovalUrl": "https://github.com/frederiksen-b/grace-logbog/pull/187#issuecomment-8315211797"
       }
     },
     {
@@ -274,9 +284,14 @@
         "limitation": "202 PASS-markører i main-test af 3.9.115. Ikke test af 3.9.116 eller privat/fysisk enhed."
       },
       "manualReview": {
-        "state": "pending",
-        "note": "Målrettet lokal syntetisk test bestået, relevante manuelle kontroller eller specifik dokumenteret udsættelse afventer. Ingen fysisk/privat/skærmlæserkontrol påstås.",
-        "evidenceUrl": "https://github.com/frederiksen-b/grace-opgaver/issues/182#issuecomment-8311623807"
+        "state": "deviation",
+        "note": "Gråtonesimulering og tekststatus bestod; faktisk skærmlæser ikke afprøvet. Ejeren har godkendt udsættelse for 3.9.116, ikke en gennemført test.",
+        "evidenceUrl": "https://github.com/frederiksen-b/grace-logbog/pull/187#issuecomment-8314991385"
+      },
+      "exception": {
+        "reason": "Faktisk VoiceOver/NVDA udskudt; gråtonesimulering og tekststatus bestået.",
+        "remediation": "Kontrollér statusbeskeder og kildetekst med faktisk skærmlæser på testprofil efter udgivelse.",
+        "ownerApprovalUrl": "https://github.com/frederiksen-b/grace-logbog/pull/187#issuecomment-8315211797"
       }
     },
     {
@@ -309,9 +324,14 @@
         "limitation": "202 PASS-markører i main-test af 3.9.115. Ikke test af 3.9.116 eller privat/fysisk enhed."
       },
       "manualReview": {
-        "state": "pending",
-        "note": "Målrettet lokal syntetisk test bestået, relevante manuelle kontroller eller specifik dokumenteret udsættelse afventer. Ingen fysisk/privat/skærmlæserkontrol påstås.",
-        "evidenceUrl": "https://github.com/frederiksen-b/grace-opgaver/issues/182#issuecomment-8311623807"
+        "state": "deviation",
+        "note": "Live-region rolle/status, AX-navn for knap, tastaturstatus og fokus bestod; faktisk skærmlæser ikke afprøvet. Ejeren har godkendt udsættelse for 3.9.116, ikke en gennemført test.",
+        "evidenceUrl": "https://github.com/frederiksen-b/grace-logbog/pull/187#issuecomment-8314991385"
+      },
+      "exception": {
+        "reason": "Faktisk VoiceOver/NVDA udskudt; AX-navn, live-region og tastaturprøve bestået.",
+        "remediation": "Afprøv dynamisk status ved opslag med faktisk skærmlæser efter udgivelse.",
+        "ownerApprovalUrl": "https://github.com/frederiksen-b/grace-logbog/pull/187#issuecomment-8315211797"
       }
     },
     {
@@ -324,9 +344,9 @@
         "limitation": "202 PASS-markører i main-test af 3.9.115. Ikke test af 3.9.116 eller privat/fysisk enhed."
       },
       "manualReview": {
-        "state": "pending",
-        "note": "Målrettet lokal syntetisk test bestået, relevante manuelle kontroller eller specifik dokumenteret udsættelse afventer. Ingen fysisk/privat/skærmlæserkontrol påstås.",
-        "evidenceUrl": "https://github.com/frederiksen-b/grace-opgaver/issues/182#issuecomment-8311623807"
+        "state": "verified",
+        "note": "Målrettet 200 % tekst og separat 2x reflow bestod; Enter, fokus og hit-test verificeret i Chromium. Fem optagelser gennemgået, knap og toast læselige, også ved forstørrelse.",
+        "evidenceUrl": "https://github.com/frederiksen-b/grace-logbog/pull/187#issuecomment-8314991385"
       }
     },
     {
@@ -343,9 +363,9 @@
         "limitation": "202 PASS-markører i main-test af 3.9.115. Ikke test af 3.9.116 eller privat/fysisk enhed."
       },
       "manualReview": {
-        "state": "pending",
-        "note": "Nye statusser læst på dansk og engelsk i kilde; entalsfejl identificeret i første browseroptagelse og korrigeret. Kort status og forbehold bevaret. Ny faktisk browserregression påkrævet for rettet tekst.",
-        "evidenceUrl": "https://github.com/frederiksen-b/grace-logbog/pull/187#issuecomment-8311907376"
+        "state": "verified",
+        "note": "Entalsfejl i den første kandidat rettet og visuelt kontrolleret. Korte statusbeskeder og nødvendigt forbehold bevaret. Ny faktisk test af ental, intet nyt og stationstekst bestod.",
+        "evidenceUrl": "https://github.com/frederiksen-b/grace-logbog/pull/187#issuecomment-8314991385"
       }
     },
     {
@@ -361,9 +381,9 @@
         "limitation": "202 PASS-markører i main-test af 3.9.115. Ikke test af 3.9.116 eller privat/fysisk enhed."
       },
       "manualReview": {
-        "state": "pending",
-        "note": "Første browseroptagelse viste blandet DA/EN i eksisterende stedmålingstekst. Korrigeret ved genbrug af fælles vindlabels med separat stationsnavn, uden ændrede værdier. Kildetekster gennemgået; ny browserregression og visuel kontrol påkrævet.",
-        "evidenceUrl": "https://github.com/frederiksen-b/grace-logbog/pull/187#issuecomment-8311907376"
+        "state": "verified",
+        "note": "Ændret dansk/engelsk stedmålingstekst visuelt kontrolleret efter ny CI, fælles labels, stationsnavn og værdier bevaret. Tilstødende uændrede bølgelabels har egen sag #183, ikke omfattet af denne dataintegritetsrettelse.",
+        "evidenceUrl": "https://github.com/frederiksen-b/grace-logbog/pull/187#issuecomment-8314991385"
       }
     },
     {
@@ -414,9 +434,14 @@
         "limitation": "202 PASS-markører i main-test af 3.9.115. Ikke test af 3.9.116 eller privat/fysisk enhed."
       },
       "manualReview": {
-        "state": "pending",
-        "note": "Målrettet lokal syntetisk test bestået, relevante manuelle kontroller eller specifik dokumenteret udsættelse afventer. Ingen fysisk/privat/skærmlæserkontrol påstås.",
-        "evidenceUrl": "https://github.com/frederiksen-b/grace-opgaver/issues/182#issuecomment-8311623807"
+        "state": "deviation",
+        "note": "Syntetisk faktisk DMI-knap, bevaring af målinger, station og tid, ingen unødig netværksforespørgsel/skrivning samt primær genåbning bestod; privat installation ikke afprøvet. Ejeren har godkendt udsættelse for 3.9.116, ikke en gennemført test.",
+        "evidenceUrl": "https://github.com/frederiksen-b/grace-logbog/pull/187#issuecomment-8314991385"
+      },
+      "exception": {
+        "reason": "Privat installationsafprøvning udskudt; syntetisk faktisk opslag, databevaring og genåbning bestået.",
+        "remediation": "Ikke-destruktiv kontrol på privat installation efter særskilt aftale. Ingen testimport, ændringer eller prøveopslag på privat logbog uden tilladelse.",
+        "ownerApprovalUrl": "https://github.com/frederiksen-b/grace-logbog/pull/187#issuecomment-8315211797"
       }
     },
     {
