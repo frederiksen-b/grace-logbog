@@ -59,6 +59,20 @@ const eventually=async (fn,msg,timeout=20000)=>{
    if(r.exceptionDetails)throw Error(r.exceptionDetails.exception?.description||r.exceptionDetails.text);
    return r.result.value;
   };
+  // Evidence from the empty synthetic browser only. Never capture private user data.
+  const visualEvidence=async(name,selector)=>{
+   const dir=process.env.GRACE_VISUAL_EVIDENCE_DIR;if(!dir)return;
+   const box=await evaluate(`(()=>{const e=document.querySelector(${JSON.stringify(selector)});if(!e||!e.getClientRects().length)return null;e.scrollIntoView({block:'center',inline:'nearest'});const r=e.getBoundingClientRect();return {x:Math.max(0,r.left+scrollX),y:Math.max(0,r.top+scrollY),width:r.width,height:r.height,scale:1};})()`);
+   assert.ok(box&&box.width>0&&box.height>0,'Visual evidence target: '+name);
+   const screenshot=await call('Page.captureScreenshot',{format:'png',clip:box,captureBeyondViewport:true,fromSurface:true});
+   fs.mkdirSync(dir,{recursive:true});fs.writeFileSync(path.join(dir,name+'.png'),Buffer.from(screenshot.data,'base64'));
+  };
+  const visualViewport=async(name,selector)=>{
+   const dir=process.env.GRACE_VISUAL_EVIDENCE_DIR;if(!dir)return;
+   await evaluate(`(async()=>{const e=document.querySelector(${JSON.stringify(selector)});if(!e||!e.getClientRects().length)throw Error('Missing evidence target: '+${JSON.stringify(selector)});e.scrollIntoView({block:'start',inline:'nearest',behavior:'instant'});await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));})()`);
+   const screenshot=await call('Page.captureScreenshot',{format:'png',fromSurface:true});
+   fs.mkdirSync(dir,{recursive:true});fs.writeFileSync(path.join(dir,name+'.png'),Buffer.from(screenshot.data,'base64'));
+  };
   await call('Page.enable');await call('Runtime.enable');await call('Network.enable');
   await call('Network.setBlockedURLs',{urls:['https://*']});
   await call('Emulation.setDeviceMetricsOverride',{width:390,height:844,deviceScaleFactor:1,mobile:true});
@@ -304,6 +318,7 @@ const eventually=async (fn,msg,timeout=20000)=>{
   await call('Page.removeScriptToEvaluateOnNewDocument',{identifier:auditSeed.identifier});
   assert.equal(await evaluate('document.querySelector("#log-stats .stat-km").textContent'),'≈ 1.067 km','Convert the unrounded distance sum to kilometres');
   assert.equal(await evaluate('document.querySelector("#log-stats .stat-engine-share").textContent'),'49 % af samlet sejltid');
+  assert.equal(await evaluate("document.querySelector('#stats-year').value"),'2026','Default year follows latest actual data year');
   await evaluate(`(()=>{document.querySelector('nav [data-view=stats]').click();const y=document.querySelector('#stats-year');y.value='2026';y.dispatchEvent(new Event('change',{bubbles:true}));})()`);
   assert.equal(await evaluate('document.querySelector("#year-stats .stat-km").textContent'),'≈ 1.067 km','Annual distance card must also show kilometres');
   assert.equal(await evaluate('document.querySelector("#year-stats .stat-engine-share").textContent'),'49 % af samlet sejltid');
@@ -314,11 +329,26 @@ const eventually=async (fn,msg,timeout=20000)=>{
    for(const a of geometry)for(const b of geometry)if(Math.abs(a.card-b.card)<1)assert.ok(Math.abs(a.plot-b.plot)<1,'Monthly chart baselines must align within each card row: '+JSON.stringify(geometry));
   };
   await assertAnnualChartAlignment();
+  assert.ok(await evaluate(`(()=>{const q=s=>document.querySelector(s),c=q('#month-chart'),m=c.querySelector('[data-activity-month="0"]'),reset=c.querySelector('.annual-month-reset');m.click();const selected=m.getAttribute('aria-pressed')==='true'&&!reset.hidden;reset.click();return selected&&reset.hidden&&m.getAttribute('aria-pressed')==='false'&&!c.querySelector('select')&&getComputedStyle(m).pointerEvents==='auto'&&m.getBoundingClientRect().width>=44;})()`),'Direct monthly graph selection and reset with touch-sized cells');
+  assert.ok(await evaluate(`(()=>{const q=s=>document.querySelector(s),m=q('#season-months button[data-month="0"]'),reset=q('#season-reset');m.click();const selected=m.getAttribute('aria-pressed')==='true'&&!reset.hidden;m.click();return selected&&reset.hidden&&m.getAttribute('aria-pressed')==='false'&&!q('#season-graph select')&&getComputedStyle(m).pointerEvents==='auto'&&m.getBoundingClientRect().width>=44;})()`),'Direct season graph selection and second-press reset');
+
   await evaluate(`document.querySelector('#year-stats .stat-engine-share').textContent='49 % af sammenlignelig sejltid (47/48 sejladser)';document.querySelector('#year-stats details summary').click()`);
   await assertAnnualChartAlignment();
   await evaluate(`document.querySelector('#year-stats details summary').click()`);
   await call('Emulation.setDeviceMetricsOverride',{width:390,height:844,deviceScaleFactor:1,mobile:true});
   await assertAnnualChartAlignment();
+  await visualEvidence('p60-season-mobile','#season-comparison');
+  await visualEvidence('p61-data-year-mobile','.stats-year-control');
+  await visualEvidence('p64-month-mobile','#month-chart');
+  if(process.env.GRACE_VISUAL_EVIDENCE_DIR){
+   await evaluate(`document.querySelector('#season-months button[data-month="0"]').click()`);
+   await visualEvidence('p60-season-mobile-selected','#season-comparison');
+   await evaluate(`document.querySelector('#season-months button[data-month="0"]').click()`);
+   await evaluate(`document.querySelector('#month-chart [data-activity-month="0"]').click()`);
+   await visualEvidence('p64-month-mobile-selected','#month-chart');
+   await evaluate(`document.querySelector('#month-chart .annual-month-reset').click()`);
+  }
+
   await call('Emulation.clearDeviceMetricsOverride');
   console.log('PASS annual monthly chart baselines aligned with unequal text, expanded details, and mobile wrapping');
   // The actual log rows are reused as cards and resolve to the original voyage.
@@ -429,6 +459,14 @@ const eventually=async (fn,msg,timeout=20000)=>{
   await eventually(()=>evaluate(`document.querySelector('#trip-rows .log-cell-distance .log-card-label')?.textContent==='Sømil'`),'Danish small-screen metric labels restored');
   assert.deepEqual(await groupSnapshot(),originalGroups,'Language round-trip restores optgroup labels and selections');
   await evaluate(`document.querySelector('nav [data-view=stats]').click()`);
+  const auditText=async(width,height,fontSize,dpr)=>{
+   await call('Emulation.setDeviceMetricsOverride',{width,height,mobile:width<600,deviceScaleFactor:dpr});
+   return evaluate(`(async()=>{const old=GracePreferences.get(),failures=[],q=s=>document.querySelector(s),frame=()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))),root=document.documentElement;root.style.fontSize='${fontSize}px';try{for(const display of ['normal','contrast','night'])for(const language of ['da','en']){GracePreferences.apply({language,display},{save:false});for(const [view,controls] of [['log',['#search','#sort-filter-label']],['analysis',['#analysis-trip-current','#analysis-back']],['safety',['#safety-locate','.safety-choices .safety-mayday']],['boat',['#view-boat h1']],['data',['#stage6-status-heading']],['stats',['#stats-year']]]){q('nav [data-view='+view+']').click();await frame();const w=root.clientWidth,sw=root.scrollWidth,bad=controls.map(sel=>({sel,node:q(sel)})).filter(({node})=>{if(!node?.getClientRects().length)return true;const r=node.getBoundingClientRect();return r.left< -2||r.right>w+2||node.scrollWidth>node.clientWidth+2;}).map(x=>x.sel);if(sw>w+2||bad.length)failures.push({view,display,language,width:w,scrollWidth:sw,bad});}}return failures;}finally{root.style.removeProperty('font-size');GracePreferences.apply(old,{save:false});q('nav [data-view=stats]').click();await frame();}})()`);
+  };
+  const zoomFailures=[...await auditText(1280,900,30,1),...await auditText(640,450,15,2)];
+  assert.deepEqual(zoomFailures,[],'Central pages must preserve critical controls under separate 200% text and 2x reflow');
+  await call('Emulation.setDeviceMetricsOverride',{width:390,height:844,deviceScaleFactor:1,mobile:true});
+  console.log('PASS 200 percent text and separate reflow audit of logbook, comparison, safety, maintenance, data and annual overview in three themes and two languages');
   const monthPicker=await evaluate(`(()=>{const card=document.querySelector('#year-stats .stat'),picker=card.querySelector('[data-kpi-month-select]'),b=picker.getBoundingClientRect();picker.value='0';picker.dispatchEvent(new Event('change',{bubbles:true}));const selected=card.querySelector('[data-kpi-month="0"]').getAttribute('aria-pressed')==='true';const details=card.querySelector('details');const opened=details.open&&details.dataset.month==='0';details.open=false;return {height:b.height,width:b.width,selected,opened};})()`);
   assert.ok(monthPicker.height>=43&&monthPicker.width>=43&&monthPicker.selected&&monthPicker.opened,JSON.stringify(monthPicker));
   await call('Emulation.setDeviceMetricsOverride',{width:1920,height:1080,deviceScaleFactor:1,mobile:false});
@@ -548,7 +586,14 @@ const eventually=async (fn,msg,timeout=20000)=>{
   assert.equal(await evaluate(`document.querySelector('#ports-layout').dataset.pane`),'list');
   await evaluate(`document.querySelector('#port-list .port-record').click()`);
   assert.ok(await evaluate(`document.querySelector('#ports-layout').dataset.pane==='map'&&document.querySelector('#port-editor').hidden&&!document.querySelector('#port-selection-actions').hidden`),'Select place reveals map without editor');
-  await stage4Click('port-edit-selected');assert.equal(await evaluate(`document.querySelector('#port-edit-type').value`),'anchorage');await stage4Input('port-edit-area','Isefjord');await stage4Input('port-edit-type','waypoint');await evaluate(`document.querySelector('#port-edit-form').requestSubmit()`);
+  await stage4Click('port-show-list');
+  await visualEvidence('place-card-mobile-closed','#port-list .port-record-card');
+  const placeMenu=await evaluate(`(()=>{const card=document.querySelector('#port-list .port-record-card'),trigger=card?.querySelector('.port-record-menu summary'),row=card?.querySelector('.port-record'),a=trigger?.getBoundingClientRect(),b=row?.getBoundingClientRect(),c=card?.getBoundingClientRect();if(!a||!b||!c)return false;trigger.click();return row.getAttribute('aria-pressed')==='true'&&a.left>=b.right-1&&a.right<=c.right&&a.width>=44&&a.height>=44&&card.querySelector('.port-record-menu').open&&!!card.querySelector('[data-port-action=edit-selected]');})()`);
+  assert.ok(placeMenu,'P49 selected place card has a right-side vertical menu within the card, not a map toolbar');
+  await visualEvidence('place-card-mobile-open','#port-list .port-record-card');
+  await evaluate(`document.querySelector('#port-list [data-port-action=edit-selected]').click()`);
+  console.log('PASS P49 selected place card right-side menu geometry and edit action');
+  assert.equal(await evaluate(`document.querySelector('#port-edit-type').value`),'anchorage');await stage4Input('port-edit-area','Isefjord');await stage4Input('port-edit-type','waypoint');await evaluate(`document.querySelector('#port-edit-form').requestSubmit()`);
   await eventually(async()=>{const d=await stage4Read();return d.portChanges?.some(p=>p.name===stage4Place&&p.area==='Isefjord'&&p.placeType==='waypoint');},'Edit saved place');
   await eventually(()=>evaluate(`document.querySelector('#port-editor').hidden`),'Place editor closes after change');
   // 3 pages, 7 emulated screens, 3 display modes. The map and list are tested
@@ -616,6 +661,16 @@ const eventually=async (fn,msg,timeout=20000)=>{
   await evaluate(`(()=>{const p=document.querySelector('#gs-plan');p.selectedIndex=1;p.dispatchEvent(new Event('change',{bubbles:true}));document.querySelector('#gs-best-start').click();document.querySelector('#gs-map-b').click()})()`);
   assert.ok(await evaluate(`document.querySelector('#gs-map-b').getAttribute('aria-pressed')==='true'&&document.querySelector('#gs-plan-rows').children.length>0&&document.querySelector('#gs-routes .plan-leg')!==null`),'Route choice, best departure and map comparison');
   assert.ok(await evaluate(`(()=>{const q=s=>document.querySelector(s),r=q('#gs-map').getBoundingClientRect();return r.height<=r.width*.5+65&&q('#gs-bubble-legend').textContent.includes('5-årsmaks.');})()`),'Compact world map follows projection proportions and has a bubble legend');
+  // Tempo is a shared styled, single-choice native select, not an unstyled square field.
+  const tempo=await evaluate(`(()=>{const q=s=>document.querySelector(s),field=q('#gs-play-speed'),r=field.getBoundingClientRect(),cs=getComputedStyle(field);return {value:field.value,width:r.width,height:r.height,appearance:cs.appearance,rounded:parseFloat(cs.borderTopLeftRadius)>0,chevron:cs.backgroundImage!=='none'};})()`);
+  assert.ok(tempo.value==='25'&&tempo.width>44&&tempo.height>=44&&tempo.appearance==='none'&&tempo.rounded&&tempo.chevron,'Tempo follows shared select styling: '+JSON.stringify(tempo));
+  await visualEvidence('tempo-mobile','#gs-playback .world-playback-tools');
+  if(process.env.GRACE_VISUAL_EVIDENCE_DIR){
+   await call('Emulation.setDeviceMetricsOverride',{width:1440,height:900,deviceScaleFactor:1,mobile:false});
+   await visualEvidence('tempo-desktop','#gs-playback .world-playback-tools');
+   await call('Emulation.setDeviceMetricsOverride',{width:390,height:844,deviceScaleFactor:1,mobile:true});
+  }
+  console.log('PASS route playback tempo native select and shared control styling');
   const simulation=await evaluate(`(()=>{const q=s=>document.querySelector(s),a=q('#gs-start-a'),b=q('#gs-start-b');a.value='2027-01';b.value='2027-07';a.dispatchEvent(new Event('change',{bubbles:true}));b.dispatchEvent(new Event('change',{bubbles:true}));q('#gs-map-a').click();const datesA=[...document.querySelectorAll('#gs-destination-labels [data-date]')].map(e=>e.dataset.date);q('#gs-map-b').click();const datesB=[...document.querySelectorAll('#gs-destination-labels [data-date]')].map(e=>e.dataset.date),ship=q('#gs-play-ship').getAttribute('transform');const slider=q('#gs-play-time');slider.value=String(Number(slider.max)*.6);slider.dispatchEvent(new Event('input',{bubbles:true}));return {datesA,datesB,ship,moved:q('#gs-play-ship').getAttribute('transform')!==ship,display:q('#gs-play-date').textContent,locations:q('#gs-route-dates').querySelectorAll('button').length};})()`);
   assert.ok(simulation.datesA.length>10&&simulation.datesA[0]!==simulation.datesB[0]&&simulation.moved&&simulation.display.includes('Plan B')&&simulation.locations>=simulation.datesA.length,'Dated route labels follow A/B and slider moves ship');
   await evaluate(`(()=>{const fetchBefore=window.fetch;window.__routeFetch=fetchBefore;window.fetch=async (input,opts)=>{const u=new URL(String(input),location.href);if(u.hostname!=='archive-api.open-meteo.com')return fetchBefore(input,opts);const p=u.searchParams,year=Number(p.get('start_date').slice(0,4)),month=Number(p.get('start_date').slice(5,7)),prefix=p.get('start_date').slice(0,8),days=new Date(Date.UTC(year,month,0)).getUTCDate(),lats=p.get('latitude').split(',').map(Number),lons=p.get('longitude').split(',').map(Number),data=lats.map((latitude,i)=>({latitude,longitude:lons[i],daily_units:{wind_speed_10m_max:'m/s'},daily:{time:Array.from({length:days},(_,d)=>prefix+String(d+1).padStart(2,'0')),wind_speed_10m_max:Array(days).fill(year-2013)}}));return new Response(JSON.stringify(data.length===1?data[0]:data));};document.querySelector('#gs-restart').click();document.querySelector('#gs-play').click()})()`);
@@ -1355,6 +1410,7 @@ const eventually=async (fn,msg,timeout=20000)=>{
   const oldYear=await evaluate(`(()=>{const q=s=>document.querySelector(s),year=q('.start-wind-history-toolbar select'),initial=year.value,before=q('#start-wind-alert [data-alarm-key=forecast]').textContent;year.value='2025';year.dispatchEvent(new Event('change'));q('#start-wind-history button.start-wind-bin:not(.historical-forecast)').click();const id=q('#start-wind-trips-list button').dataset.tripId;q('#start-wind-trips-done').click();const same=q('#start-wind-alert [data-alarm-key=forecast]').textContent===before,next=q('.start-wind-history-toolbar select');next.value='2027';next.dispatchEvent(new Event('change'));const emptySame=q('#start-wind-alert [data-alarm-key=forecast]').textContent===before;q('.start-wind-history-toolbar select').value=initial;q('.start-wind-history-toolbar select').dispatchEvent(new Event('change'));return {initial,id,same,emptySame};})()`);
   assert.deepEqual(oldYear,{initial:'2026',id:'chart-old',same:true,emptySame:true});
   console.log('PASS historical chart year filter and drilldown do not change personal wind limits');
+  await visualEvidence('p36-start-history-desktop','#start-wind-history');
   await evaluate(`(()=>{
     window.beforeWindWarningFetch=window.fetch;window.beforeWindWarningObservation=GraceDmi.observeCurrentWind;
     GraceDmi.observeCurrentWind=async()=>({speed:7.2,observedAt:new Date(Date.now()-1000).toISOString(),stationName:'Teststation',stationId:'A',distanceKm:4,direction:180});
@@ -1375,6 +1431,12 @@ const eventually=async (fn,msg,timeout=20000)=>{
   await eventually(()=>evaluate('document.querySelector("#start-wind-trips-dialog").open'),'Tap on phone histogram should open voyage list');
   assert.equal(await evaluate('document.activeElement.id'),'start-wind-trips-title','Reading list starts at the heading');
   await evaluate('document.querySelector("#start-wind-trips-done").click()');
+  // P32: the same historical comparison is also used at departure.
+  const startGust=await evaluate(`(()=>{const q=s=>document.querySelector(s),host=q('#start-wind-history'),picker=q('#start-wind-history .historic-wind-metric select'),alarm=q('#start-wind-alert').textContent;picker.value='gust';picker.dispatchEvent(new Event('change'));const measured=[...host.querySelectorAll('button.start-wind-bin:not(.historical-forecast)')],forecast=[...host.querySelectorAll('button.start-wind-bin.historical-forecast')];return {measured:measured.length>0&&measured.every(b=>b.title.includes('vindstød')),forecast:forecast.length>0&&forecast.every(b=>b.title.includes('vindstød')),alarmSame:q('#start-wind-alert').textContent===alarm,metric:q('#start-wind-history .historic-wind-metric select').value};})()`);
+  assert.deepEqual(startGust,{measured:true,forecast:true,alarmSame:true,metric:'gust'});
+  await visualViewport('p32-start-gust-mobile-toolbar','#start-wind-history .start-wind-history-toolbar');
+  await visualViewport('p32-start-gust-mobile-plot','#start-wind-history figure');
+  await evaluate(`(()=>{const p=document.querySelector('#start-wind-history .historic-wind-metric select');p.value='mean';p.dispatchEvent(new Event('change'));})()`);
   await call('Emulation.setTouchEmulationEnabled',{enabled:false});
   await call('Emulation.setDeviceMetricsOverride',{width:1440,height:900,deviceScaleFactor:1,mobile:false});
   const warning=await evaluate('document.querySelector("#start-wind-alert").textContent');
@@ -1571,6 +1633,8 @@ const eventually=async (fn,msg,timeout=20000)=>{
   const stageCReading=await evaluate(`(()=>{const host=document.querySelector('#analysis-forecast-content'),canvas=host.querySelector('.analysis-chart canvas'),cards=host.querySelector('.wind-comparison-cards'),source=host.querySelector('.wind-comparison-sources');return {source:source.textContent,sourceCount:host.querySelectorAll('.wind-comparison-sources').length,noDuplicate:!host.querySelector('.stage3-wind-summary'),labels:canvas.windLabelSeries.map(s=>s[0]),stems:canvas.windGustStems,shades:canvas.windShadedSegments,groups:[...cards.querySelectorAll('.analysis-kpis')].map(e=>e.dataset.metric),values:['dmi','dmi-peak','own'].map(k=>cards.querySelector('.analysis-kpis[data-metric=wind] [data-kind='+k+']>strong')?.textContent),gust:cards.querySelector('.analysis-kpis[data-metric=gust] [data-kind=dmi]>strong').textContent,oldFolded:!host.querySelector('.wind-error-details').open,rects:[...cards.querySelectorAll('.analysis-wind-metric-group')].map(e=>{const r=e.getBoundingClientRect();return [r.width,r.height,r.top]})};})()`);
   assert.equal(stageCReading.sourceCount,1);assert.match(stageCReading.source,/Teststation/);assert.match(stageCReading.source,/HARMONIE AROME/);assert.ok(stageCReading.noDuplicate&&stageCReading.oldFolded);assert.deepEqual(stageCReading.labels,[]);assert.ok(stageCReading.stems>0&&stageCReading.shades>0);assert.deepEqual(stageCReading.groups,['wind','gust']);assert.deepEqual(stageCReading.values,['7,4 m/s','8,4 m/s','4,2 m/s']);assert.equal(stageCReading.gust,'9,4 m/s');
   assert.ok(stageCReading.rects[0].every((v,i)=>Math.abs(v-stageCReading.rects[1][i])<2),'Two cards must have equal dimensions and be aligned on PC');
+  const graphAxis=await evaluate(`(()=>{const c=document.querySelector('#analysis-forecast-content .analysis-chart canvas'),values=c.windCurveData.points.flatMap(p=>c.windCurveSeries.map(([k])=>p[k]).filter(Number.isFinite)),max=Math.max(0,...values),order=c.windDrawOrder;return {step:c.windAxisStep,top:c.windAxisTop,max,spacing:c.windPlot.height/c.windAxisTop,forecastLast:order.indexOf('forecastWind')>order.indexOf('mean')&&order.indexOf('forecastGust')>order.indexOf('gust')};})()`);
+  assert.equal(graphAxis.step,1);assert.ok(graphAxis.top>graphAxis.max&&graphAxis.spacing>=14.9&&graphAxis.forecastLast,'Whole m/s ticks, headroom and forecast drawn above observations: '+JSON.stringify(graphAxis));
   const labelSwitch=await evaluate(`(()=>{const root=document.querySelector('#view-analysis .analysis-chart'),canvas=root.querySelector('canvas'),forecast=root.querySelector('[data-wind-label=labelForecastWind]'),mean=root.querySelector('[data-wind-label=labelMean]'),initial=canvas.windCurveSeries.length;forecast.click();mean.click();const labels=canvas.windLabelSeries.map(s=>s[0]);forecast.click();mean.click();return {labels,series:canvas.windCurveSeries.length,initial};})()`);
   assert.deepEqual(labelSwitch.labels,['mean','forecastWind']);assert.equal(labelSwitch.series,labelSwitch.initial);
   const pairedControls=await evaluate(`(()=>{const root=document.querySelector('#view-analysis .analysis-chart'),canvas=root.querySelector('canvas'),peak=root.querySelector('[data-wind-metric=peak]'),label=root.querySelector('[data-wind-label=labelPeak]'),pred=root.querySelector('[data-wind-metric=forecastWind]'),mean=root.querySelector('[data-wind-metric=mean]');const initial=!peak.checked&&mean.checked&&pred.checked&&label.disabled&&canvas.windLabelSeries.length===0&&root.querySelectorAll('.graph-series-row').length===5&&peak.closest('.graph-series-row')===label.closest('.graph-series-row');peak.click();label.click();const enabled=canvas.windCurveSeries.some(s=>s[0]==='peak')&&canvas.windLabelSeries.some(s=>s[0]==='peak');pred.click();const independent=canvas.windCurveSeries.some(s=>s[0]==='mean')&&!canvas.windCurveSeries.some(s=>s[0]==='forecastWind')&&root.querySelector('.wind-legend-series[data-series-key=forecastWind]').hidden&&!root.querySelector('.wind-legend-series[data-series-key=mean]').hidden;pred.click();label.click();peak.click();return {initial,enabled,independent,legend:[...root.querySelectorAll('.wind-style-key span')].slice(0,2).map(e=>e.textContent).join('|')==='● Fyldt cirkel: DMI-måling|○ Åben cirkel: DMI-vejrudsigt'};})()`);
@@ -1586,6 +1650,16 @@ const eventually=async (fn,msg,timeout=20000)=>{
    return {measuredOff,forecastOff,ownOff,styles,signatures};
   })()`);
   assert.deepEqual(visibleLegend,{measuredOff:true,forecastOff:true,ownOff:true,styles:[['vertical','filled','false'],['vertical','open','true']],signatures:true});
+  await visualEvidence('p41-p75-wind-desktop','#analysis-forecast-content .analysis-chart');
+  if(process.env.GRACE_VISUAL_EVIDENCE_DIR){
+   // Exact coincident measured/forecast series, using only the synthetic test profile.
+   await evaluate(`(()=>{const c=document.querySelector('#analysis-forecast-content .analysis-chart canvas');c.evidenceOriginalWind=c.windCurveData;c.evidenceOriginalWidth=c.style.width;const w={...c.windCurveData,points:c.windCurveData.points.map(p=>({...p,forecastWind:p.mean,forecastGust:p.gust}))};c.windCurveData=w;c.style.width='97%';})()`);
+   await eventually(()=>evaluate(`(()=>{const c=document.querySelector('#analysis-forecast-content .analysis-chart canvas');return c.historyDrawnWidth===Math.round(c.clientWidth)&&c.windShadedSegments===0;})()`),'Exact overlap redrawn');
+   await visualEvidence('p75-exact-overlap-desktop','#analysis-forecast-content .analysis-chart canvas');
+   await evaluate(`(()=>{const c=document.querySelector('#analysis-forecast-content .analysis-chart canvas');c.windCurveData=c.evidenceOriginalWind;c.style.width=c.evidenceOriginalWidth;delete c.evidenceOriginalWind;delete c.evidenceOriginalWidth;})()`);
+   await eventually(()=>evaluate(`(()=>{const c=document.querySelector('#analysis-forecast-content .analysis-chart canvas');return c.historyDrawnWidth===Math.round(c.clientWidth)&&c.windShadedSegments>0;})()`),'Original comparison restored');
+  }
+
   console.log('PASS conditional wind-source, own and comparison legends, vertical gust symbols');
   const peakColours=await evaluate(`(()=>{const q=s=>document.querySelector(s),peak=q('#analysis-forecast-content [data-kind=dmi-peak]>strong'),gust=q('#analysis-forecast-content .analysis-kpis[data-metric=gust] [data-kind=dmi]>strong'),swatch=q('[data-wind-metric=peak]').closest('.graph-row-control').querySelector('.wind-series-symbol');return {value:getComputedStyle(peak).color,swatch:getComputedStyle(swatch).color,gust:getComputedStyle(gust).color};})()`);
   assert.equal(peakColours.value,peakColours.swatch,'10-min maximum uses the same colour in its KPI and curve');assert.notEqual(peakColours.value,peakColours.gust,'Peak mean and gust must have different colours');
@@ -1712,6 +1786,20 @@ const eventually=async (fn,msg,timeout=20000)=>{
   await evaluate('document.querySelector("nav [data-view=stats]").click()');
   await eventually(()=>evaluate('document.querySelectorAll("#annual-wind-history button.start-wind-bin").length===4 && !!document.querySelector("#month-chart [data-activity-month]")'),'Annual wind or activity chart missing');
   checkWindBars(await windBarAppearance('#annual-wind-history'));
+  const histogramGust=await evaluate(`(()=>{const host=document.querySelector('#annual-wind-history');let picker=host.querySelector('.historic-wind-metric select');picker.value='gust';picker.dispatchEvent(new Event('change'));const gust=host.textContent.includes('Vindstød')&&!host.querySelector('.wind-limit-transfer')&&!!host.querySelector('.historic-wind-metric select');picker=host.querySelector('.historic-wind-metric select');picker.value='mean';picker.dispatchEvent(new Event('change'));return gust&&!!host.querySelector('.wind-limit-transfer')&&host.querySelector('.wind-key-count')?.textContent.includes('perioden');})()`);
+  assert.ok(histogramGust,'Gust histogram uses real gust data without transferring mean-wind alert limits, restores mean view');
+  if(process.env.GRACE_VISUAL_EVIDENCE_DIR){
+   await evaluate(`(()=>{const p=document.querySelector('#annual-wind-history .historic-wind-metric select');p.value='gust';p.dispatchEvent(new Event('change'));})()`);
+   await visualEvidence('p32-p62-histogram-gust','#annual-wind-history');
+   await call('Emulation.setDeviceMetricsOverride',{width:390,height:844,deviceScaleFactor:1,mobile:false});
+   await visualEvidence('p32-p62-histogram-gust-mobile','#annual-wind-history');
+   await visualViewport('p32-annual-gust-mobile-toolbar','#annual-wind-history .historic-wind-metric');
+   await visualViewport('p62-annual-gust-mobile-legend','#annual-wind-history .wind-key-count');
+
+   await call('Emulation.setDeviceMetricsOverride',{width:1440,height:900,deviceScaleFactor:1,mobile:false});
+
+   await evaluate(`(()=>{const p=document.querySelector('#annual-wind-history .historic-wind-metric select');p.value='mean';p.dispatchEvent(new Event('change'));})()`);
+  }
   const transfer=await evaluate(`(()=>{const before=localStorage.getItem('Grace.Companion.LogSettings.v1'),button=document.querySelector('#annual-wind-history .wind-limit-transfer button');button.click();const fields=[document.querySelector('#settings-wind-alert-measured').valueAsNumber,document.querySelector('#settings-wind-alert-forecast').valueAsNumber],dirty=GraceSettingsDraft.dirty(),unchanged=localStorage.getItem('Grace.Companion.LogSettings.v1')===before;document.querySelector('#settings-discard-all').click();return {fields,dirty,unchanged,discarded:!GraceSettingsDraft.dirty()&&localStorage.getItem('Grace.Companion.LogSettings.v1')===before};})()`);
   assert.deepEqual(transfer.fields,[8.4,7.2]);assert.ok(transfer.dirty&&transfer.unchanged&&transfer.discarded);await evaluate('document.querySelector("nav [data-view=stats]").click()');
   const chosenLimits=await evaluate(`(()=>{const q=s=>document.querySelector(s);q('#annual-wind-history .wind-proposal-check.measured[aria-pressed=false]').click();q('#annual-wind-history .wind-proposal-check.forecast[aria-pressed=false]').click();const checked=document.querySelectorAll('#annual-wind-history .wind-proposal-check[aria-pressed=true]').length;q('#annual-wind-history .wind-limit-transfer button').click();const values=[q('#settings-wind-alert-measured').valueAsNumber,q('#settings-wind-alert-forecast').valueAsNumber];q('#settings-discard-all').click();return {checked,values};})()`);
@@ -1727,7 +1815,10 @@ const eventually=async (fn,msg,timeout=20000)=>{
   await evaluate(`(()=>{const q=s=>document.querySelector(s);q('#annual-forecast-chart [data-error-mode=signed]').click();q('#annual-forecast-chart [data-error-mode=absolute]').click()})()`);
   await eventually(()=>evaluate(`(()=>{const q=s=>document.querySelector(s),scroll=q('#annual-forecast-chart .annual-forecast-chart-scroll'),bar=[...q('#annual-forecast-chart-bars').children].find(b=>b.querySelector('[data-value]'));if(!bar)return false;const b=bar.getBoundingClientRect(),r=scroll.getBoundingClientRect();return b.left>=r.left-2&&b.right<=r.right+2})()`),'First populated forecast period is visible on the phone');
   await call('Emulation.setDeviceMetricsOverride',{width:1440,height:900,mobile:false,deviceScaleFactor:1});
-  const averageChart=await evaluate(`(()=>{const q=s=>document.querySelector(s),line=q('#annual-speed-hull-label').getBoundingClientRect(),bars=q('#annual-speed-bars').getBoundingClientRect();return {rail:line.left>=bars.right-1,averageDots:document.querySelectorAll('#annual-speed-average-line .annual-speed-average-dot').length,stat:q('#year-stats .stat-average-speed')?.textContent}})()`);assert.ok(averageChart.rail&&averageChart.averageDots===2&&averageChart.stat?.includes('km/t'),JSON.stringify(averageChart));
+  await visualEvidence('p33-forecast-deviation-desktop','#annual-forecast-chart');
+  await visualViewport('p33-forecast-deviation-viewport','#annual-forecast-chart');
+  await visualEvidence('p34-speed-desktop','#annual-speed');
+  const averageChart=await evaluate(`(()=>{const q=s=>document.querySelector(s),line=q('#annual-speed-hull-label').getBoundingClientRect(),bars=q('#annual-speed-bars').getBoundingClientRect();return {rail:line.left>=bars.right-1&&line.top>=bars.top-1&&line.bottom<=bars.bottom+1,averageDots:document.querySelectorAll('#annual-speed-average-line .annual-speed-average-dot').length,stat:q('#year-stats .stat-average-speed')?.textContent}})()`);assert.ok(averageChart.rail&&averageChart.averageDots===2&&averageChart.stat?.includes('km/t'),JSON.stringify(averageChart));
   // Every curve and column shares the same horizontal scale even when
   // twelve minimum-width months do not fit on a phone.
   for(const width of [320,390,768,1440]){
@@ -2334,6 +2425,12 @@ const eventually=async (fn,msg,timeout=20000)=>{
   }
   await call('Emulation.setDeviceMetricsOverride',{width:1440,height:900,deviceScaleFactor:1,mobile:false});
 
+  await call('Emulation.setDeviceMetricsOverride',{width:1280,height:900,deviceScaleFactor:1,mobile:false});
+  await evaluate(`document.documentElement.style.fontSize='30px'`);
+  await eventually(()=>evaluate(`(()=>{const viewport=document.documentElement.clientWidth;return document.documentElement.scrollWidth<=viewport+2&&['#cockpit-wind-add','#cockpit-point-add','#cockpit-note-add','#cockpit-alarm-test'].every(sel=>{const el=document.querySelector(sel),r=el.getBoundingClientRect();return r.width>=44&&r.height>=44&&r.left>=0&&r.right<=viewport+1&&el.scrollWidth<=el.clientWidth+2;});})()`),'Active voyage primary controls fit at 200% text size');
+  await evaluate(`document.documentElement.style.removeProperty('font-size')`);
+  await call('Emulation.setDeviceMetricsOverride',{width:1440,height:900,deviceScaleFactor:1,mobile:false});
+  console.log('PASS active voyage controls at 200 percent text');
   await click('cockpit-note-add');await checkCockpitPopup('cockpit-entry-dialog');
   await evaluate(`(()=>{const n=document.querySelector('#cockpit-entry-note');n.value='Syntetisk note under sejlads';n.dispatchEvent(new Event('input',{bubbles:true}));document.querySelector('#cockpit-entry-form').requestSubmit();})()`);
   await eventually(()=>evaluate(`!document.querySelector('#cockpit-entry-dialog').open&&document.querySelector('#cockpit-saved-notes').textContent.includes('Syntetisk note under sejlads')&&document.querySelector('#cockpit-saved-notes').textContent.includes('Senest gemt:')`),'Saved cockpit note immediately visible with actual save time');

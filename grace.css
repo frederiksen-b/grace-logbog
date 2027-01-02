@@ -2413,7 +2413,8 @@ body:has(dialog[open]) #view-help .settings-save-bar{visibility:hidden}
 :root[data-display=night] #cockpit-wind-alarm-rows[data-alert-status="unknown"]{background:var(--amberbg);color:var(--amber)}
 
 /* Etape 3 · the logbook adapts to its actual available width. The same records,
-   controls and sort order are used in both card and table layouts. */
+   controls and sort order are used in both card and table layouts. Text-relative
+   breakpoints retain the card layout when the user enlarges text. */
 #view-log .log-trip-panel{container:logbook / inline-size;min-width:0}
 #view-log .trips{min-width:0;table-layout:auto}
 #view-log .trips .route-cell{min-width:9rem;max-width:17rem}
@@ -2424,7 +2425,7 @@ body:has(dialog[open]) #view-help .settings-save-bar{visibility:hidden}
 #view-log .log-wind-guide summary{display:flex;align-items:center;min-height:var(--control-height)}
 .log-card-only,.log-card-label{display:none}
 @media screen{
- @container logbook (max-width:1060px){
+ @container logbook (max-width:66.25rem){
   #view-log .trips{display:block;width:100%;border:0}
   #view-log .trips thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
   #view-log .trips tbody{display:grid;grid-template-columns:minmax(0,1fr);gap:var(--space-3)}
@@ -2456,8 +2457,8 @@ body:has(dialog[open]) #view-help .settings-save-bar{visibility:hidden}
   #view-log .log-trip-panel .filters{grid-template-columns:minmax(0,1fr) minmax(0,9rem)}
   #view-log .log-trip-panel .log-sort-field{grid-column:1/-1}
  }
- @container logbook (min-width:800px) and (max-width:1060px){#view-log .trips tbody{grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}}
- @container logbook (max-width:420px){
+ @container logbook (min-width:50rem) and (max-width:66.25rem){#view-log .trips tbody{grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}}
+ @container logbook (max-width:26.25rem){
   #view-log .log-trip-panel .filters{grid-template-columns:minmax(0,1fr)}
   #view-log .log-trip-top .buttons{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));width:100%;gap:var(--space-2)}
   #view-log .log-trip-top .buttons #save-status{grid-column:1/-1}
@@ -3434,6 +3435,8 @@ main summary,dialog summary{align-content:center}
 #annual-speed-bars{gap:0}
 #annual-speed-reference{right:0;border-color:var(--kpi-hullSpeed)}
 #annual-speed-hull-label{position:absolute;right:0;width:calc(var(--speed-label-rail) - 5px);top:0;transform:translateY(-100%);padding:0 4px 2px;text-align:right;font-size:.72rem;font-weight:600;color:var(--kpi-hullSpeed);line-height:1.2;overflow-wrap:normal}
+/* Place the label on the roomier side of the reference line within the plot. */
+#annual-speed-reference[data-label-below] #annual-speed-hull-label{top:2px;transform:none;padding:2px 4px 0}
 #annual-speed-wind-line,#annual-speed-average-line{right:var(--speed-label-rail)}
 #annual-speed-average-line{position:absolute;left:0;top:0;height:var(--forecast-plot-height);color:var(--avg-speed-color);z-index:2;pointer-events:none}
 #annual-speed-average-line svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}#annual-speed-average-line polyline{fill:none;stroke:currentColor;stroke-width:2;stroke-dasharray:4 3;vector-effect:non-scaling-stroke}
@@ -3637,7 +3640,7 @@ dialog [data-reading-dialog-title][tabindex="-1"]:focus{outline:none}
 :root[data-display=night] .log-map-image{filter:brightness(.48) sepia(.35)}
 :root[data-display=contrast] .log-map-image{filter:contrast(1.2)}
 @media screen{
- @container logbook (max-width:1060px){
+ @container logbook (max-width:66.25rem){
   #view-log .trips .log-trip-record{gap:var(--space-2) var(--space-1);padding:var(--space-3)}
   #view-log .trips .log-trip-record .log-cell-map{order:-2;grid-column:1/-1}
   #view-log .trips .log-trip-record .log-map-empty{display:none}
@@ -3698,7 +3701,7 @@ dialog [data-reading-dialog-title][tabindex="-1"]:focus{outline:none}
 .log-table-actions{display:flex;align-items:flex-start;justify-content:flex-end;gap:var(--space-1)}
 #view-log .log-card-menu{display:none}
 @media screen{
- @container logbook (max-width:1060px){
+ @container logbook (max-width:66.25rem){
   #view-log .trips .log-trip-record .log-cell-date{display:flex;align-items:center;justify-content:space-between;gap:var(--space-2)}
   #view-log .trips .log-trip-record .log-compact-date{min-width:0;overflow-wrap:anywhere}
   #view-log .trips .log-trip-record .log-card-menu{display:block;position:relative;flex:0 0 44px}
@@ -3871,3 +3874,57 @@ dialog [data-reading-dialog-title][tabindex="-1"]:focus{outline:none}
 
 #view-ports:has(#port-editor:not([hidden])) #port-selected-menu #port-menu-hide,#view-ports:has(#port-editor:not([hidden])) #port-selected-menu #port-menu-restore,#view-ports:has(#port-editor:not([hidden])) #port-selected-menu #port-menu-delete{display:none}
 @media (max-width:380px){[data-mobile-view="forecast"]{font-size:.875rem;overflow-wrap:anywhere}}
+
+/* Monthly and seasonal plots are directly operable at every width. Internal scrolling
+   provides 44px columns instead of shrinking month targets or adding duplicate pickers. */
+.annual-graph-scroll{max-width:100%;min-width:0;overflow-x:auto;overscroll-behavior-inline:contain}
+.annual-graph-scroll>.month-chart-grid{min-width:610px}
+.annual-graph-scroll>.season-chart{min-width:580px}
+.annual-graph-scroll:focus-visible{outline:2px solid var(--blueDark);outline-offset:2px}
+#view-stats :is(.month-plot-cell,.season-months button){pointer-events:auto}
+.annual-month-reset,#season-reset{margin-top:var(--space-2)}
+.annual-forecast-chart-shell+.annual-forecast-chart-legend,.annual-forecast-chart-shell+.annual-speed-legend{margin-top:var(--space-3);margin-bottom:var(--space-2)}
+/* This is a standalone reference marker, not a forecast time-series curve. */
+.start-wind-x-marker.forecast,.start-wind-comparison-key .forecast-key::before{border-left-style:solid}
+@media (max-width:600px) and (orientation:portrait){#start-wind-history .start-wind-x-marker.forecast{border-top-style:solid}}
+@media print{.annual-graph-scroll{overflow:visible}.annual-graph-scroll>.month-chart-grid,.annual-graph-scroll>.season-chart{min-width:0}}
+
+#view-stats .historic-wind-metric,.start-wind-history-toolbar .historic-wind-metric{display:flex;align-items:center;gap:8px;max-width:100%;width:fit-content}
+.historic-wind-metric select{width:auto;min-width:7rem}
+.wind-key-group .wind-key-numbered{display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:5px;row-gap:2px;align-items:start}
+.wind-key-label{font-weight:inherit;grid-column:2}
+.wind-key-count{grid-column:2;color:var(--muted);font-size:var(--font-help)}
+
+/* P49: selected place card, not a toolbar. Keep the menu in its marked right edge.
+   Expanded actions occupy the card's own next row, so the scroll list cannot clip them. */
+#view-ports .port-record-card{display:grid;grid-template-columns:minmax(0,1fr) 44px;align-items:start;gap:0;min-width:0;border:1px solid var(--blueDark);border-radius:var(--control-radius);background:var(--bg);box-shadow:inset 3px 0 var(--blueDark);padding-inline-end:var(--space-2)}
+#view-ports .port-record-card>.port-record{border:0;box-shadow:none;background:transparent;grid-column:1;grid-row:1;min-width:0}
+#view-ports .port-record-card>.port-record-menu{display:contents}
+#view-ports .port-record-menu>summary{grid-column:2;grid-row:1;align-self:start;margin:var(--space-2) 0 0;background:transparent;border-color:transparent}
+#view-ports .port-record-menu>.secondary-actions-panel{grid-column:1/-1;min-width:0;margin:0 var(--space-2) var(--space-2);overflow-wrap:anywhere}
+@container stage4-page (min-width:801px){#view-ports:has(.port-record-card) #port-map-home #port-selected-menu{display:none}}
+
+/* Shared single-select presentation: preserve native picker interaction while
+   providing a consistent, theme-aware outline and disclosure chevron. */
+select:not([multiple]):not([size]){
+  appearance:none;
+  background-image:linear-gradient(45deg,transparent 50%,currentColor 50%),linear-gradient(135deg,currentColor 50%,transparent 50%);
+  background-size:5px 5px,5px 5px;
+  background-position:right 15px center,right 10px center;
+  background-repeat:no-repeat;
+  padding-inline-end:30px;
+}
+#grace-world-seasons .world-playback-speed select{
+  appearance:none;
+  background-image:linear-gradient(45deg,transparent 50%,currentColor 50%),linear-gradient(135deg,currentColor 50%,transparent 50%);
+  background-size:5px 5px,5px 5px;
+  background-position:right 15px center,right 10px center;
+  background-repeat:no-repeat;
+  padding-inline-end:30px;
+  min-height:44px;
+  border-radius:var(--control-radius);
+}
+@media (forced-colors:active){
+  select:not([multiple]):not([size]),#grace-world-seasons .world-playback-speed select{appearance:auto;background-image:none}
+}
+.panoramic-topline .section-heading-copy h1{overflow-wrap:anywhere;white-space:normal;min-width:0;max-width:100%}

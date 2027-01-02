@@ -31,6 +31,8 @@ jobs:
           node-version: 24
       - name: Samlet regressionstest
         id: regression_tests
+        env:
+          GRACE_VISUAL_EVIDENCE_DIR: ${{ runner.temp }}/grace-visual
         shell: bash
         run: |
           set -o pipefail
@@ -74,3 +76,11 @@ jobs:
           } >> "$GITHUB_STEP_SUMMARY"
           # Report actual test markers and outstanding manual checks, not an approval percentage.
           node tools/principle-review.cjs --report "$RUNNER_TEMP/grace-regression.log" "$TEST_OUTCOME" >> "$GITHUB_STEP_SUMMARY"
+      - name: Syntetisk visuel dokumentation
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: grace-visual-check
+          path: ${{ runner.temp }}/grace-visual/*.png
+          if-no-files-found: warn
+          retention-days: 7

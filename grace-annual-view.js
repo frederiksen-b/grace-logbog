@@ -26,7 +26,7 @@ function showFirstDataPeriod(bars,index,key){
 function monthAxisScales(values){return GraceInsights.monthAxisScales(values);}
 
 function renderMonthlyChart(chart,months,values,list){
- chart.replaceChildren();const scales=monthAxisScales(values),{distanceStep,countStep,distanceMax,countMax}=scales;
+ const previousScroll=chart.querySelector('.annual-graph-scroll')?.scrollLeft??0;chart.replaceChildren();const scales=monthAxisScales(values),{distanceStep,countStep,distanceMax,countMax}=scales;
  const legend=deps.el('div','month-legend');
  const barKey=deps.el('span','month-legend-item'),lineKey=deps.el('span','month-legend-item');
  barKey.append(deps.el('span','month-legend-bar'),deps.el('span','','Sømil (venstre akse)'));
@@ -60,8 +60,9 @@ function renderMonthlyChart(chart,months,values,list){
  flushSegment();
  plot.append(cells,svg,dots);
  const distanceTitle=deps.el('span','month-axis-title month-title-distance','Sømil'),countTitle=deps.el('span','month-axis-title month-title-count','Antal');distanceTitle.dataset.en='Nautical miles';countTitle.dataset.en='Count';grid.append(distanceTitle,countTitle,numbers,left,plot,right,labels);
- const picker=deps.stage3PeriodPicker('Måned','Month',[['','Alle måneder','All months'],...deps.stage3MonthOptions()],value=>deps.selectAnnualActivityMonth(value===''?null:Number(value),list));
- picker.select.value=deps.annualActivityMonth===null?'':String(deps.annualActivityMonth);chart.append(legend,grid,picker.control);
+ const scroll=deps.el('div','annual-graph-scroll');scroll.tabIndex=0;scroll.setAttribute('role','region');scroll.setAttribute('aria-label','Månedsdiagram');scroll.append(grid);
+ const reset=deps.el('button','button compact annual-month-reset','Vis alle måneder');reset.type='button';reset.hidden=deps.annualActivityMonth===null;reset.onclick=()=>{const selected=chart.querySelector('[aria-pressed=true]');deps.selectAnnualActivityMonth(null,list);selected?.focus({preventScroll:true});};
+ chart.append(scroll,legend,reset);scroll.scrollLeft=previousScroll;
  chart.setAttribute('aria-label',months.map((m,i)=>m+': '+(values[i].distanceCount?deps.unit(values[i].distance,'sm',1):'ingen registreret distance')+', '+deps.sejladsCount(values[i].count)).join('. '));
 }
 
@@ -502,7 +503,7 @@ function showAnnualForecastForAnalysis(trip,mode,metric,at=null){
  const year=trip.depart.slice(0,4),month=trip.depart.slice(5,7),yearSelect=deps.$('stats-year');
  deps.refreshYears();
  if(![...yearSelect.options].some(option=>option.value===year))return;
- yearSelect.value=year;
+ deps.chooseStatsYear(year);
  const chart=deps.$('annual-forecast-chart'),bars=deps.$('annual-forecast-chart-bars');
  chart.dataset.errorMode=mode;chart.dataset.tripId=trip.id;chart.dataset.periodId=month;chart.dataset.forecastYear=year;
  chart.dataset.contextMetric=metric;
@@ -605,8 +606,7 @@ function renderSeasonComparison(year,months,monthly){
  deps.$('season-period').textContent='Fra januar til og med '+deps.seasonMonths[index]+
   (Number(year)===currentYear&&index===currentMonth-1?' (indeværende måned er i gang).':'.');
  const graph=deps.$('season-graph'),plot=deps.$('season-plot'),axis=deps.$('season-axis');
- const picker=deps.stage3PeriodPicker('Til og med måned','Through month',deps.stage3MonthOptions().slice(0,lastMonth),value=>choices.children[Number(value)]?.click());
- picker.select.value=String(index);graph.querySelector('.stage3-period-picker')?.remove();graph.append(picker.control);
+ const reset=deps.$('season-reset');reset.hidden=index===lastMonth-1;reset.onclick=()=>{choices.children[lastMonth-1]?.click();choices.children[lastMonth-1]?.focus({preventScroll:true});};
  graph.hidden=series.every(({values})=>values.every(value=>value===null));
  const scale=monthAxisScales(series.flatMap(({values})=>values.map(distance=>({distance:distance??0,count:0}))));
  const makeSvg=(tag,attributes)=>{
@@ -664,7 +664,7 @@ function renderAnnualSpeed(list,year){
  });
  const bars=deps.$('annual-speed-bars'),detail=deps.$('annual-speed-detail'),reset=deps.$('annual-speed-reset'),ranking=deps.$('annual-speed-ranking');
  deps.$('annual-speed-chart-title').textContent=year?deps.term('boatMax')+' pr. måned i '+year:deps.term('boatMax')+' pr. år';
- deps.$('annual-speed-hull-label').textContent=deps.term('hullSpeed')+' '+deps.unit(deps.boatHullSpeed,'kn',1);
+ deps.$('annual-speed-hull-label').textContent=deps.term('hullSpeed')+' '+deps.unit(deps.boatHullSpeed,'kn',1).replace(/\s+kn$/,'\u00a0kn');
  const max=Math.max(8,Math.ceil(Math.max(top??0,deps.boatHullSpeed,...periods.map(p=>p.avg??0))/4)*4);
  deps.$('annual-speed-scale').replaceChildren(...[max,max*.75,max*.5,max*.25,0].map((n,i)=>deps.el('span','',deps.fmt(n,0)+(i===0?' kn':''))));
  const windMax=Math.max(4,Math.ceil(Math.max(0,...periods.map(p=>p.wind.value??0))/4)*4),hasWind=periods.some(p=>p.wind.count);
@@ -676,7 +676,9 @@ function renderAnnualSpeed(list,year){
  const avgLine=deps.$('annual-speed-average-line');avgLine.replaceChildren();const avgSvg=document.createElementNS(svg.namespaceURI,'svg');avgSvg.setAttribute('viewBox','0 0 1000 100');avgSvg.setAttribute('preserveAspectRatio','none');
  let avgSegment=[];const flushAvg=()=>{if(avgSegment.length>1){const line=document.createElementNS(svg.namespaceURI,'polyline');line.setAttribute('points',avgSegment.join(' '));avgSvg.append(line);}avgSegment=[];};for(const [i,p] of periods.entries()){if(!Number.isFinite(p.avg)){flushAvg();continue;}const x=(i+.5)/periods.length*1000,y=100-p.avg/max*100;avgSegment.push(x+','+y);const dot=deps.el('span','annual-speed-average-dot');dot.dataset.periodIndex=String(i);dot.style.left=x/10+'%';dot.style.top=y+'%';avgLine.append(dot);}flushAvg();avgLine.prepend(avgSvg);avgLine.hidden=!periods.some(p=>Number.isFinite(p.avg));deps.$('annual-speed-average-key').hidden=avgLine.hidden;
  deps.$('annual-speed-wind-key').hidden=!hasWind;deps.$('annual-speed-wind-key').textContent=GraceLog.dmiWindLabels.peak+' · højeste (højre akse)';
- deps.$('annual-speed-reference').style.setProperty('--speed-hull-ratio',String(deps.boatHullSpeed/max));
+ const hullReference=deps.$('annual-speed-reference');
+ hullReference.style.setProperty('--speed-hull-ratio',String(deps.boatHullSpeed/max));
+ hullReference.toggleAttribute('data-label-below',deps.boatHullSpeed/max>=.5);
  bars.style.setProperty('--period-count',String(periods.length));
  const plot=bars.closest('.annual-speed-plot');plot.style.setProperty('--period-count',String(periods.length));plot.style.setProperty('--speed-period-min',year?'32px':'42px');
  bars.toggleAttribute('data-by-year',!year);
