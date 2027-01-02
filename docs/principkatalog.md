@@ -663,7 +663,7 @@ Brug original tekst og originalt skærmbillede som primær kilde. En opsummeret 
 
 **Relevans 3.9.111:** Relevant. Visuel kildeafstemning i denne kandidat.
 
-**Manuel kontrol for 3.9.111:** Afventer. Afventer dokumenteret kandidatkontrol mod originalkilden.
+**Manuel kontrol for 3.9.111:** Verificeret. Kandidat 0fa5ebf: originaltekster og private originalbilleder afstemt for P19, P32–34, P36, P41, P49, P60–62, P64 og P75. Ikke en påstand om færdig afstemning af øvrige 77-punktsager. [Evidens](https://github.com/frederiksen-b/grace-logbog/actions/runs/53282698802).
 
 **Produktejerens beslutning:** [2027-01-02](https://github.com/frederiksen-b/grace-logbog/pull/182#issuecomment-8294614618) Udtrykkeligt godkendt af produktejeren.
 
@@ -689,7 +689,7 @@ Behandl pile, indramninger, markeringer og anviste placeringer som konkrete acce
 
 **Relevans 3.9.111:** Relevant. Visuel kildeafstemning i denne kandidat.
 
-**Manuel kontrol for 3.9.111:** Afventer. Afventer dokumenteret kandidatkontrol mod originalkilden.
+**Manuel kontrol for 3.9.111:** Verificeret. Visuelt kontrolleret: Tempo-feltet følger nabokontrollerne (P19), lodrette tre prikker i højre side af selve stedkortet med menu åben (P49), signaturforklaringer under grafer (P33–34), fuldt optrukket orange reference (P36), 1 m/s gitter (P41), datatællelinje under hver serie (P62). [Evidens](https://github.com/frederiksen-b/grace-logbog/actions/runs/53282698802).
 
 **Produktejerens beslutning:** [2027-01-02](https://github.com/frederiksen-b/grace-logbog/pull/182#issuecomment-8294614618) Udtrykkeligt godkendt af produktejeren.
 
@@ -715,7 +715,7 @@ Layout og tilgængelighed · Visuelle fejlrettelser og nye visninger · Priorite
 
 **Relevans 3.9.111:** Relevant. Visuel kildeafstemning i denne kandidat.
 
-**Manuel kontrol for 3.9.111:** Afventer. Afventer dokumenteret kandidatkontrol mod originalkilden.
+**Manuel kontrol for 3.9.111:** Verificeret. Ingen ændring af originalkravenes tilsigtede funktion: P32 giver middelvind/vindstød i både Start sejlads og Årsoversigt, P60/P64 vælger måned direkte med nulstilling, P61 vælger seneste dataår. P75 bevarer måletid og vindværdi og gør samtidige serier synlige. Supplerende funktionstests bestået. [Evidens](https://github.com/frederiksen-b/grace-logbog/actions/runs/53282698802).
 
 **Produktejerens beslutning:** [2027-01-02](https://github.com/frederiksen-b/grace-logbog/pull/182#issuecomment-8294614618) Udtrykkeligt godkendt af produktejeren.
 
@@ -741,7 +741,7 @@ Sammenhold den faktisk renderede skærm med originalen på relevant skærmstørr
 
 **Relevans 3.9.111:** Relevant. Visuel kildeafstemning i denne kandidat.
 
-**Manuel kontrol for 3.9.111:** Afventer. Afventer dokumenteret kandidatkontrol mod originalkilden.
+**Manuel kontrol for 3.9.111:** Verificeret. Gennemset faktisk renderede syntetiske skærmbilleder i den samlede kandidatkørsel: stående mobil for Tempo, stedkort, vindstødsvalg, månedvalg, dataår og legend; desktop for fart, afvigelse, prognosemarkør og kurvesammenfald. Grafens brede dataområde kan fortsat rulles. Ingen test på fysisk enhed. [Evidens](https://github.com/frederiksen-b/grace-logbog/actions/runs/53282698802).
 
 **Produktejerens beslutning:** [2027-01-02](https://github.com/frederiksen-b/grace-logbog/pull/182#issuecomment-8294614618) Udtrykkeligt godkendt af produktejeren.
 
@@ -767,7 +767,7 @@ Gem før- og efterevidens for visuelle fejl uden at offentliggøre private bille
 
 **Relevans 3.9.111:** Relevant. Visuel kildeafstemning i denne kandidat.
 
-**Manuel kontrol for 3.9.111:** Afventer. Afventer dokumenteret kandidatkontrol mod originalkilden.
+**Manuel kontrol for 3.9.111:** Verificeret. Originale billeder holdes i privat kildeaudit. Før/efter afstemmes mod faktisk kandidat 0fa5ebf. GitHub-artefakt grace-visual-check indeholder alene syntetiske skærmbilleder, ikke private originalbilleder eller logbogsdata. [Evidens](https://github.com/frederiksen-b/grace-logbog/actions/runs/53282698802).
 
 **Produktejerens beslutning:** [2027-01-02](https://github.com/frederiksen-b/grace-logbog/pull/182#issuecomment-8294614618) Udtrykkeligt godkendt af produktejeren.
 
@@ -793,7 +793,7 @@ Automatiske funktionstests og CSS-kontrol er ikke tilstrækkelig dokumentation f
 
 **Relevans 3.9.111:** Relevant. Visuel kildeafstemning i denne kandidat.
 
-**Manuel kontrol for 3.9.111:** Afventer. Afventer dokumenteret kandidatkontrol mod originalkilden.
+**Manuel kontrol for 3.9.111:** Verificeret. Visuelt dokumenterede kandidatpunkter vurderet efter faktiske skærmbilleder samt bestået samlet regressionstest. Punkter holdes åbne til grøn kontrol af dokumentationscommit, udgivelse og verificeret Pages. Øvrige auditpunkter er ikke afsluttet af denne kandidat. [Evidens](https://github.com/frederiksen-b/grace-logbog/actions/runs/53282698802).
 
 **Produktejerens beslutning:** [2027-01-02](https://github.com/frederiksen-b/grace-logbog/pull/182#issuecomment-8294614618) Udtrykkeligt godkendt af produktejeren.
 
