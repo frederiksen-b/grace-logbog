@@ -2300,8 +2300,8 @@ button.forecast-reference::before{width:18px;height:0;border-top:2px dashed var(
 #view-help>.guide-card{margin:0;min-width:0;max-width:100%;padding:clamp(16px,2.4vw,27px);border-radius:var(--panel-radius,14px)}
 #view-help>.guide-card>h2{font-size:clamp(1.15rem,1.4vw,1.35rem);margin-bottom:var(--space-2)}
 #view-help .about-hero{min-height:166px;margin:0}
-#view-help .about-hero-copy{padding:24px clamp(18px,3vw,34px);max-width:640px}
-#view-help .about-hero-copy h1{font-size:clamp(1.6rem,2.6vw,2.15rem);margin-bottom:5px}
+#view-help .about-hero-copy{padding:24px clamp(18px,3vw,34px);max-width:640px;min-width:0}
+#view-help .about-hero-copy h1{font-size:clamp(1.6rem,2.6vw,2.15rem);margin-bottom:5px;overflow-wrap:anywhere}
 #view-help .about-section-nav{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,9rem),1fr));gap:var(--space-1);scroll-margin-top:112px}
 #view-help .about-section-nav .button{min-height:var(--control-height);min-width:0;font-weight:600;white-space:normal;text-align:center;line-height:1.3}
 #view-help .about-section-nav .button[aria-current=true]{border:2px solid var(--blueDark);background:var(--bg);color:var(--heading);font-weight:750}
@@ -4012,3 +4012,26 @@ select:not([multiple]):not([size]){
 /* Shared Add control: identical box display in flex headings and form flow. */
 .trip-add-action{display:flex;width:fit-content;max-width:100%}
 .trip-add-action[hidden]{display:none!important}
+
+/* Keep whole action labels readable when the voyage/observation footer reflows. */
+@media (max-width:760px){
+ #trip-form-foot>.button{flex:1 1 auto;min-width:var(--control-height);overflow-wrap:normal;word-break:normal}
+}
+
+/* The shared date/time editor must accommodate the text rather than clipping
+   native date and time controls when browser text is enlarged. */
+.field.waypoint-at-field .datetime-parts>input[type=date]{
+ height:auto;min-height:max(var(--control-height),calc(1.4em + 10px));
+}
+.field.waypoint-at-field .time-parts select{
+ height:auto;min-height:max(var(--control-height),calc(1.4em + 2 * var(--space-2) + 2px));
+}
+
+/* Only when available width is narrow relative to enlarged text, let this
+   comparison table keep readable columns in its own scroll region. */
+.analysis-endpoint-table-scroll{min-width:0;max-width:100%;overflow-x:auto;container-type:inline-size;container-name:endpoint-table;border-radius:10px}
+.analysis-endpoint-table-scroll:focus-visible{outline:2px solid var(--focus-ring);outline-offset:-2px}
+@container endpoint-table (max-width:18rem){
+ .analysis-endpoint-table{min-width:20rem;table-layout:auto}
+ .analysis-endpoint-table :is(td,th){overflow-wrap:normal;hyphens:auto}
+}

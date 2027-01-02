@@ -2796,16 +2796,20 @@ const eventually=async (fn,msg,timeout=20000)=>{
   await evaluate(`(()=>{window.previousOwnWindGeo=navigator.geolocation;const p=GracePorts.resolve('Holbæk Marina');Object.defineProperty(navigator,'geolocation',{configurable:true,value:{getCurrentPosition(ok){ok({timestamp:Date.now(),coords:{latitude:p.lat,longitude:p.lon,accuracy:9}})}}});})()`);
   await click('cockpit-wind-add');
   await checkCockpitPopup('quick-wind-dialog');
+  assert.ok(await evaluate(`(()=>{const f=document.querySelector('#quick-wind-time-field'),q=s=>f.querySelector(s),date=q('input[type=date]'),[hour,minute]=f.querySelectorAll('select'),[now,clear,copy]=f.querySelectorAll('.trip-time-buttons button'),combined=()=>date.value+'T'+hour.value+':'+minute.value;const initial=combined();clear.click();const cleared=!date.value&&!hour.value&&!minute.value;now.click();return /^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}$/.test(initial)&&cleared&&date.value&&hour.value&&minute.value&&copy.disabled})()`),'Quick observation uses the same date, 24-hour time, Now and Clear controls');
   await eventually(()=>evaluate('document.querySelector("#quick-wind-place").value==="Holbæk Marina"'),'Nearby place automatically fills');
   assert.ok(await evaluate('!document.querySelector("#quick-wind-recent-place").open'),'Nearby place automatically folds recent places');
   await evaluate(`(()=>{const field=document.querySelector('#quick-wind-place');field.value='Teststed manuelt';field.dispatchEvent(new Event('input',{bubbles:true}));document.querySelector('#quick-wind-use-gps').click();})()`);
   assert.equal(await evaluate('document.querySelector("#quick-wind-place").value'),'Teststed manuelt','Explicit GPS lookup must not overwrite manual place');
   await evaluate(`(()=>{const field=document.querySelector('#quick-wind-place');field.value='';field.dispatchEvent(new Event('input',{bubbles:true}));document.querySelector('#quick-wind-clear-gps').click();Object.defineProperty(navigator,'geolocation',{configurable:true,value:window.previousOwnWindGeo});delete window.previousOwnWindGeo;})()`);
-  for(const [width,height] of [[320,568],[375,667],[390,844],[430,932],[844,390],[768,1024],[1194,834],[1440,900]]){
+  for(const [width,height,language,display] of [[320,568,'da','normal'],[375,667,'en','normal'],[390,844,'da','night'],[430,932,'en','normal'],[844,390,'da','normal'],[768,1024,'en','normal'],[1194,834,'da','normal'],[1440,900,'da','normal']]){
    await call('Emulation.setDeviceMetricsOverride',{width,height,deviceScaleFactor:1,mobile:width<600});
-   await delay(50);
-   assert.ok(await evaluate(`(()=>{const q=s=>document.querySelector(s),field=q('#quick-wind-at'),r=field.getBoundingClientRect(),wrap=field.parentElement.getBoundingClientRect(),value=q('#quick-wind-speed').getBoundingClientRect(),unit=q('#quick-wind-unit').getBoundingClientRect();return r.width<=wrap.width+1&&r.right<=wrap.right+1&&r.height>=43&&Math.abs(value.top-unit.top)<2&&unit.width>=43;})()`),'Compact own wind date/unit at '+width+'x'+height);
+   await evaluate(`GracePreferences.apply({language:'${language}',display:'${display}'},{save:false})`);await delay(50);
+   assert.ok(await evaluate(`(()=>{const q=s=>document.querySelector(s),field=q('#quick-wind-time-field .waypoint-at-field'),wrap=field.getBoundingClientRect(),value=q('#quick-wind-speed').getBoundingClientRect(),unit=q('#quick-wind-unit').getBoundingClientRect();return Math.abs(value.top-unit.top)<2&&unit.width>=43&&[...field.querySelectorAll('button,input,select')].every(b=>{const x=b.getBoundingClientRect();return x.left>=wrap.left-1&&x.right<=wrap.right+1&&x.width>=44&&x.height>=44;});})()`),'Compact own wind date/unit at '+width+'x'+height+' '+language);
+   assert.equal(await evaluate(`document.querySelector('#quick-wind-time-field .trip-time-buttons button:last-child').textContent`),language==='en'?'Copy previous':'Kopiér forrige');
+   if(width===390||width===430)await visualViewport('72-quick-'+language+'-'+width,'#quick-wind-time-field');
   }
+  await evaluate(`GracePreferences.apply({language:'da',display:'normal'},{save:false})`);
   await call('Emulation.setDeviceMetricsOverride',{width:1440,height:900,deviceScaleFactor:1,mobile:false});
 
   const compass=await evaluate(`(()=>{const q=s=>document.querySelector(s),fold=q('#quick-wind-dialog .compact-wind-compass'),select=q('#quick-wind-direction');const beganClosed=!fold.open;fold.querySelector('summary').click();const buttons=[...fold.querySelectorAll('.compass-choice')];const large=buttons.length===8&&buttons.every(b=>b.getBoundingClientRect().width>=44&&b.getBoundingClientRect().height>=44);const fits=fold.getBoundingClientRect().right<=innerWidth+1;buttons.find(b=>b.dataset.directionValue==='NØ').click();const selected=select.value==='NØ'&&!fold.open&&fold.querySelector('summary').textContent.includes('NØ');fold.querySelector('summary').click();fold.querySelector('[data-direction-value=""]').click();return {beganClosed,large,fits,selected,cleared:select.value===''&&!fold.open}})()`);
@@ -2855,6 +2859,35 @@ const eventually=async (fn,msg,timeout=20000)=>{
   }
   await click('finish-first-measurement');
   assert.ok(await evaluate(`(()=>{const q=s=>document.querySelector(s),d=q('#edit-trip-measurements'),r=q('#edit-trip-measurement-rows');return !d.hidden&&d.open&&q('#finish-first-measurement').hidden&&r.children.length===1&&r.contains(document.activeElement);})()`),'First measurement opens and focuses the actual editor');
+  // #72: copy the preceding actual date/time in the shared voyage editor.
+  assert.ok(await evaluate(`(()=>{const b=document.querySelector('#edit-trip-add-measurement');return !b.hidden&&b.getClientRects().length>0&&!b.disabled})()`),'Actual add measurement action is visible in the open editor');
+  await evaluate(`document.querySelector('#edit-trip-measurement-rows .trip-time-buttons button').click()`);
+  await click('edit-trip-add-measurement');
+  assert.ok(await evaluate(`(()=>{const [a,b]=document.querySelector('#edit-trip-measurement-rows').children;return a.measurement.at.value&&a.querySelector('.trip-time-buttons button:last-child').disabled&&!b.querySelector('.trip-time-buttons button:last-child').disabled})()`),'First row has no preceding time; second copy enabled');
+  await evaluate(`(()=>{const b=document.querySelector('#edit-trip-measurement-rows').lastElementChild;b.querySelector('.trip-time-buttons button:nth-child(2)').click();b.querySelector('.trip-time-buttons button:last-child').click();})()`);
+  assert.ok(await evaluate(`(()=>{const [a,b]=document.querySelector('#edit-trip-measurement-rows').children;return a.measurement.at.value===b.measurement.at.value})()`),'Copy fills exact previous date and time');
+  for(const [width,height,language,display] of [[320,568,'da','normal'],[375,667,'da','normal'],[390,844,'da','night'],[430,932,'en','normal'],[844,390,'da','normal'],[768,1024,'en','normal'],[1440,900,'da','normal']]){
+   await call('Emulation.setDeviceMetricsOverride',{width,height,deviceScaleFactor:1,mobile:width<600});await evaluate(`GracePreferences.apply({language:'${language}',display:'${display}'},{save:false})`);
+   const layout=await evaluate(`(()=>{const r=document.querySelector('#edit-trip-measurement-rows').lastElementChild,b=r.querySelector('.trip-time-buttons'),p=r.querySelector('.waypoint-at-field').getBoundingClientRect(),buttons=[...b.querySelectorAll('button')],inputs=[...r.querySelectorAll('.datetime-parts input,.datetime-parts select')],names=inputs.map(x=>x.getAttribute('aria-labelledby').split(' ').map(id=>document.getElementById(id).textContent).join(' '));return {fit:[...buttons,...inputs].every(x=>{const d=x.getBoundingClientRect();return d.left>=p.left-1&&d.right<=p.right+1&&d.height>=44&&d.width>=44}),copy:buttons[2].textContent,names}})()`);
+   assert.ok(layout.fit,JSON.stringify({width,height,layout}));assert.equal(layout.copy,language==='en'?'Copy previous':'Kopiér forrige');assert.deepEqual(layout.names,language==='en'?['Observation time (optional) Date','Observation time (optional) Hour','Observation time (optional) Minute']:['Måletidspunkt (valgfrit) Dato','Måletidspunkt (valgfrit) Time','Måletidspunkt (valgfrit) Minut']);
+   if(width===390||width===430)await visualViewport('72-copy-'+language+'-'+width,'#edit-trip-measurement-rows .edit-measurement-record:last-child .trip-time-buttons');
+  }
+  await call('Emulation.setDeviceMetricsOverride',{width:390,height:844,deviceScaleFactor:1,mobile:true});await evaluate(`GracePreferences.apply({language:'da',display:'normal'},{save:false});document.documentElement.style.fontSize='30px';`);
+  await evaluate(`(()=>{const b=document.querySelector('#edit-trip-measurement-rows .edit-measurement-record:last-child .trip-time-buttons button:last-child');b.scrollIntoView({block:'center',behavior:'instant'});b.focus()})()`);
+  assert.ok(await evaluate(`(()=>{const b=document.querySelector('#edit-trip-measurement-rows .edit-measurement-record:last-child .trip-time-buttons button:last-child'),r=b.getBoundingClientRect();return document.activeElement===b&&r.left>=-1&&r.right<=innerWidth+1&&r.height>=44})()`));
+  for(const language of ['da','en']){
+   await evaluate(`GracePreferences.apply({language:'${language}',display:'normal'},{save:false})`);
+   const footer=await evaluate(`(()=>{const f=document.querySelector('#trip-form-foot'),p=f.getBoundingClientRect(),ctx=document.createElement('canvas').getContext('2d');return [...f.querySelectorAll('button')].filter(b=>b.getClientRects().length).map(b=>{const s=getComputedStyle(b),r=b.getBoundingClientRect();ctx.font=s.fontWeight+' '+s.fontSize+' '+s.fontFamily;const word=Math.max(...b.textContent.trim().split(/\\s+/).map(w=>ctx.measureText(w).width));return {label:b.textContent,fit:r.left>=p.left-1&&r.right<=p.right+1&&r.width-parseFloat(s.paddingLeft)-parseFloat(s.paddingRight)-2>=word-1&&r.height>=44}})})()`);
+   assert.ok(footer.length>=3&&footer.every(b=>b.fit),JSON.stringify({language,footer}));
+   await sourceAuditViewport('72-copy-enlarged-'+language+'-footer');
+  }
+  await evaluate(`GracePreferences.apply({language:'da',display:'normal'},{save:false})`);
+  const enlargedTime=await evaluate(`(()=>{const field=document.querySelector('#edit-trip-measurement-rows .edit-measurement-record:last-child .waypoint-at-field');return [...field.querySelectorAll('input[type=date],select')].map(e=>{const s=getComputedStyle(e),r=e.getBoundingClientRect();return {height:r.height,contentHeight:r.height-parseFloat(s.paddingTop)-parseFloat(s.paddingBottom)-parseFloat(s.borderTopWidth)-parseFloat(s.borderBottomWidth),fontSize:parseFloat(s.fontSize)}})})()`);
+  assert.equal(enlargedTime.length,3);assert.ok(enlargedTime.every(e=>e.height>=44&&e.contentHeight>=e.fontSize*1.2),JSON.stringify(enlargedTime));
+  await visualViewport('72-copy-enlarged-date-time','#edit-trip-measurement-rows .edit-measurement-record:last-child .waypoint-at-field .datetime-parts');
+  await sourceAuditViewport('72-copy-enlarged-mobile');await evaluate(`document.documentElement.style.fontSize='';document.querySelector('#edit-trip-measurement-rows .edit-measurement-record:last-child > button').click()`);
+  await call('Emulation.setDeviceMetricsOverride',{width:1440,height:900,deviceScaleFactor:1,mobile:false});
+  console.log('PASS actual unified measurement previous time copy, 7 responsive localized layouts and enlarged focus');
   await evaluate(`(()=>{const r=document.querySelector('#edit-trip-measurement-rows').firstElementChild;r.measurement.sample.value='5';r.measurement.sample.dispatchEvent(new Event('input',{bubbles:true}));})()`);
   assert.match(await evaluate("document.querySelector('#edit-trip-measurement-count').textContent"),/1 måling/);
   await evaluate(`document.querySelector('#edit-trip-measurement-rows .edit-measurement-record > button').click();document.querySelector('#edit-trip-measurements').open=false;`);
@@ -3099,6 +3132,10 @@ const eventually=async (fn,msg,timeout=20000)=>{
   }));
   const waypointDate='2026-01-01T10:00',waypointObserved='2026-01-01T09:00:00Z';
   copyEntries[0].routePoints=[{id:'182-test',name:'Fiktivt sted',at:waypointDate,position:{lat:55,lon:11},weather:{source:'DMI Open Data',from:'Fiktivt sted',depart:waypointDate,speed:5.5,direction:240,stationId:'wind-a',stationName:'Teststation',distanceKm:0,observedAt:waypointObserved}}];
+  for(const [index,height,source] of [[1,0,'DMI WAM · danske farvande'],[2,1.5,'Open-Meteo Marine · DWD EWAM']]){
+   const trip=copyEntries[index],pos={lat:55,lon:11};trip.harbourPosition=pos;
+   trip.departureWave={source,port:trip.from,date:trip.depart,height,distanceKm:0,validAt:trip.depart.slice(0,10)+'T07:00:00Z',grid:pos,requested:pos};
+  }
   const copySeed={...qualitySeed,entries:copyEntries};
   const copyInit=await call('Page.addScriptToEvaluateOnNewDocument',{source:'if(location.search==="?engine-copy=1")localStorage.setItem("Grace.Companion.Logbog.v1",'+JSON.stringify(JSON.stringify(copySeed))+')'});
   await call('Page.navigate',{url:'http://127.0.0.1:'+copyServer.address().port+'/?engine-copy=1'});
@@ -3161,6 +3198,43 @@ const eventually=async (fn,msg,timeout=20000)=>{
   await eventually(()=>evaluate(`document.readyState==='complete'&&location.search==='?waypoint-reload=1'&&!document.querySelector('#app-shell').inert`),'Waypoint persisted reload');
   assert.deepEqual(await readWaypoint(),waypointWeather);
   console.log('PASS waypoint button real Chromium, partial DMI source retention, no repeat pressure request, DA/EN and primary reload');
+
+  // #183: actual endpoint rows and source information from synthetic persisted waves.
+  const waveBefore=await evaluate(`(async()=>JSON.parse((await GracePrimary.create(indexedDB).read()).raw).entries.filter(e=>['engine-copy-0-0','engine-copy-0-1','engine-copy-0-2'].includes(e.id)).map(e=>[e.id,e.departureWave]))()`);
+  assert.equal(waveBefore.find(e=>e[0]==='engine-copy-0-1')[1].height,0);
+  assert.equal(waveBefore.find(e=>e[0]==='engine-copy-0-2')[1].height,1.5);
+  await evaluate(`document.querySelector('nav [data-view=analysis]').click()`);
+  for(const [i,da,en] of [[0,'Ingen modeldata','No model data'],[1,'0 m · Roligt','0 m · Calm'],[2,'1,5 m · Moderat sø','1,5 m · Moderate seas']]){
+   await evaluate(`(()=>{const q=s=>document.querySelector(s);q('#analysis-trip-current').click();q('#analysis-trip-options [data-id=engine-copy-0-${i}]').click()})()`);
+   for(const [language,label,value,missing] of [['da','Bølgeforhold',da,'Ingen modeldata'],['en','Wave conditions',en,'No model data']]){
+    await evaluate(`GracePreferences.apply({language:'${language}',display:'normal'},{save:false})`);
+    await eventually(()=>evaluate(`(()=>{const q=s=>document.querySelector('#analysis-weather-content [data-weather-type=wave] '+s);return q('th')?.textContent.trim()===${JSON.stringify(label)}&&q('[data-endpoint=dep] strong')?.textContent===${JSON.stringify(value)}&&q('[data-endpoint=arr] strong')?.textContent===${JSON.stringify(missing)};})()`),'Actual wave endpoint row '+i+' '+language);
+    assert.equal(await evaluate(`document.querySelector('#analysis-weather-content [data-weather-type=wave] .endpoint-info-trigger').getAttribute('aria-label')`),language==='da'?'Forklaring: Bølgeforhold':'Explanation: Wave conditions');
+    for(const width of [390,1440]){
+     await call('Emulation.setDeviceMetricsOverride',{width,height:900,deviceScaleFactor:1,mobile:width<800});
+     await visualEvidence('183-wave-'+i+'-'+language+'-'+width,'#analysis-weather-content [data-weather-type=wave]');
+    }
+    if(i===2){
+     await call('Emulation.setDeviceMetricsOverride',{width:390,height:844,deviceScaleFactor:1,mobile:true});
+     await evaluate(`(()=>{document.documentElement.style.fontSize='30px';const b=document.querySelector('#analysis-weather-content [data-weather-type=wave] .endpoint-info-trigger');b.scrollIntoView({block:'center',behavior:'instant'});b.focus()})()`);
+     assert.ok(await evaluate(`(()=>{const b=document.querySelector('#analysis-weather-content [data-weather-type=wave] .endpoint-info-trigger'),r=b.getBoundingClientRect();return b===document.activeElement&&r.width>=44&&r.height>=44&&r.left>=0&&r.right<=innerWidth+1&&b.contains(document.elementFromPoint(r.left+r.width/2,r.top+r.height/2))})()`),'Wave explanation fits and receives unobscured focus at 200% text');
+     assert.ok(await evaluate(`(()=>{const w=document.querySelector('#analysis-weather-content .analysis-endpoint-table-scroll'),r=w.getBoundingClientRect(),t=w.querySelector('table'),row=t.querySelector('[data-weather-type=wave]');return r.right<=innerWidth+1&&r.left>=0&&w.scrollWidth>w.clientWidth&&getComputedStyle(row.querySelector('td')).overflowWrap==='normal'&&row.querySelector('td').getBoundingClientRect().width>=120})()`),'Enlarged wave comparison scrolls in its own region with readable columns');
+     await sourceAuditViewport('183-wave-enlarged-'+language);
+     await evaluate(`(()=>{const w=document.querySelector('#analysis-weather-content .analysis-endpoint-table-scroll');w.scrollLeft=w.scrollWidth})()`);
+     await sourceAuditViewport('183-wave-enlarged-'+language+'-end');
+     await evaluate(`document.querySelector('#analysis-weather-content .analysis-endpoint-table-scroll').scrollLeft=0;document.documentElement.style.fontSize=''`);
+    }
+    if(i>0){
+     await evaluate(`document.querySelector('#analysis-weather-content .analysis-endpoint-sources').open=true`);
+     await eventually(()=>evaluate(`document.querySelector('#analysis-weather-content .analysis-endpoint-sources').textContent.includes(${JSON.stringify(language==='da'?'Modelpunkt 0 km fra havnen':'Model point 0 km from harbour')})`),'Wave model source translated without changing distance');
+     await eventually(()=>evaluate(`[...document.querySelectorAll('#analysis-weather-content .analysis-endpoint-source-grid h3')].map(e=>e.firstElementChild.textContent).join('|')===${JSON.stringify(language==='da'?'Afgang|Ankomst':'Departure|Arrival')}`),'Endpoint source headings localize while preserving harbour names');
+    }
+   }
+  }
+  await evaluate(`GracePreferences.apply({language:'da',display:'normal'},{save:false})`);
+  assert.deepEqual(await evaluate(`(async()=>JSON.parse((await GracePrimary.create(indexedDB).read()).raw).entries.filter(e=>['engine-copy-0-0','engine-copy-0-1','engine-copy-0-2'].includes(e.id)).map(e=>[e.id,e.departureWave]))()`),waveBefore,'Language switching leaves saved waves intact');
+  await call('Emulation.setDeviceMetricsOverride',{width:390,height:844,deviceScaleFactor:1,mobile:true});
+  console.log('PASS #183 real bilingual wave data and no-data cells, zero, model source, responsive layouts and unchanged saved data');
 
   // #180: only the isolated synthetic copyServer profile is modified.
   // Delete the primary record, NOT the database, compatibility copy or marker.
@@ -3305,6 +3379,46 @@ const eventually=async (fn,msg,timeout=20000)=>{
   }
   console.log('PASS missing primary: absent and unreadable mirrors, selected backup, cancel, original archive retention and reload');
   console.log('PASS missing primary recovery controls: bilingual rendering, color independence, named AX controls, Enter cancellation, 200% text and 2x reflow');
+
+  // #181: save a fictional vessel in the actual settings form, reopen, and check both languages.
+  const brandingName='Fiktiv Testbåd',brandingExpected=brandingName+' Companion';
+  const brandingBefore=await evaluate(`(async()=>JSON.parse((await GracePrimary.create(indexedDB).read()).raw).entries)()`);
+  await evaluate(`(()=>{document.querySelector('nav [data-view=help]').click();const e=document.querySelector('#profile-vessel'),section=e.closest('[data-about-section]');if(section)document.querySelector('#stage7-about-nav [data-about-jump="'+section.id+'"]')?.click();const details=e.closest('details');if(details)details.open=true;})()`);
+  await evaluate(`(()=>{const e=document.querySelector('#profile-vessel');e.value=${JSON.stringify(brandingName)};e.dispatchEvent(new Event('input',{bubbles:true}));document.querySelector('#settings-save-all').click()})()`);
+  await eventually(()=>evaluate(`document.title===${JSON.stringify(brandingExpected)} && document.querySelector('#sidebar-companion').textContent===document.title`),'Saved fictional app name');
+  await call('Page.navigate',{url:'http://127.0.0.1:'+copyServer.address().port+'/?branding=1'});
+  await eventually(()=>evaluate(`document.readyState==='complete'&&!document.querySelector('#app-shell').inert&&document.title===${JSON.stringify(brandingExpected)}`),'Saved name survives reopening');
+  await evaluate(`document.querySelector('nav [data-view=help]').click()`);
+  for(const [language,prefix] of [['da','Om'],['en','About']]){
+   await evaluate(`GracePreferences.apply({language:${JSON.stringify(language)},display:'normal'},{save:false})`);
+   await eventually(()=>evaluate(`document.querySelector('#view-help h1').textContent===${JSON.stringify(prefix+' '+brandingExpected)}`),'About title agrees with saved app name in '+language);
+   for(const width of [390,1440]){
+    await call('Emulation.setDeviceMetricsOverride',{width,height:900,deviceScaleFactor:1,mobile:width<800});
+    assert.ok(await evaluate(`(()=>{const h=document.querySelector('#view-help h1');return h.getBoundingClientRect().width>0&&h.scrollWidth<=h.clientWidth+1&&h.querySelector('[data-app-name]').textContent===document.title&&document.querySelector('#sidebar-companion').textContent===document.title})()`),'Dynamic title fits '+width+' '+language);
+    await evaluate(`document.querySelector('#view-help h1').scrollIntoView({block:'center',behavior:'instant'})`);
+    await visualEvidence('181-branding-'+language+'-'+width,'#view-help h1');
+    await sourceAuditViewport('181-branding-viewport-'+language+'-'+width);
+   }
+   await call('Emulation.setDeviceMetricsOverride',{width:390,height:844,deviceScaleFactor:1,mobile:true});
+   await evaluate(`document.documentElement.style.fontSize='30px';document.querySelector('#view-help h1').scrollIntoView({block:'center',behavior:'instant'})`);
+   assert.ok(await evaluate(`(()=>{const h=document.querySelector('#view-help h1'),r=h.getBoundingClientRect();return r.width>0&&r.left>=0&&r.right<=innerWidth+1&&h.scrollWidth<=h.clientWidth+1})()`),'Dynamic heading fits 200% text in '+language);
+   await visualEvidence('181-branding-enlarged-'+language,'#view-help h1');
+   await evaluate(`document.documentElement.style.fontSize=''`);
+  }
+  await evaluate(`GracePreferences.apply({language:'da',display:'normal'},{save:false})`);
+  assert.deepEqual(await evaluate(`(async()=>JSON.parse((await GracePrimary.create(indexedDB).read()).raw).entries)()`),brandingBefore,'Changing vessel name leaves voyage records unchanged');
+  // The actual profile input permits 60 characters; an unbroken fictional name must fit the heading.
+  const longestBrand='A'.repeat(60);
+  await evaluate(`(()=>{const e=document.querySelector('#profile-vessel'),section=e.closest('[data-about-section]');if(section)document.querySelector('#stage7-about-nav [data-about-jump="'+section.id+'"]')?.click();const details=e.closest('details');if(details)details.open=true;e.value=${JSON.stringify(longestBrand)};e.dispatchEvent(new Event('input',{bubbles:true}));document.querySelector('#settings-save-all').click()})()`);
+  await eventually(()=>evaluate(`document.querySelector('#view-help h1 [data-app-name]').textContent===${JSON.stringify(longestBrand+' Companion')}`),'Actual maximum length name saved');
+  for(const width of [320,390,1440]){
+   await call('Emulation.setDeviceMetricsOverride',{width,height:900,deviceScaleFactor:1,mobile:width<800});
+   assert.ok(await evaluate(`(()=>{const h=document.querySelector('#view-help h1'),r=h.getBoundingClientRect();return r.width>0&&h.scrollWidth<=h.clientWidth+1&&r.right<=innerWidth+1})()`),'Maximum length title wraps at '+width);
+   await visualEvidence('181-long-name-'+width,'#view-help h1');
+  }
+  assert.deepEqual(await evaluate(`(async()=>JSON.parse((await GracePrimary.create(indexedDB).read()).raw).entries)()`),brandingBefore,'Maximum-length name does not modify voyages');
+  console.log('PASS #181 real settings save, reload, Danish and English app name, responsive heading and unchanged voyages');
+  await call('Emulation.setDeviceMetricsOverride',{width:390,height:844,deviceScaleFactor:1,mobile:true});
 
   assert.deepEqual(exceptions,[],'Uncaught browser errors');assert.deepEqual(localFailures,[],'Missing local assets');
   console.log('PASS real Chromium: fresh app, desktop/mobile banner, navigation, all '+count+' offline assets and offline reload');

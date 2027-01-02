@@ -85,6 +85,14 @@ if(!process.argv.includes('--clock')){
  execFileSync(process.execPath,[path.join(__dirname,'tools','principle-review.cjs')],{stdio:'inherit'});
 
 }
+if(!process.argv.includes('--clock'))require('./tests/grace-branding-tests.cjs');
+if(!process.argv.includes('--clock')){
+ const ctx=vm.createContext({localStorage:{getItem:()=>JSON.stringify({language:'en',display:'normal'})}});
+ vm.runInContext(fs.readFileSync(path.join(__dirname,'grace-preferences.js'),'utf8'),ctx);
+ const t=ctx.GracePreferences.t;
+ for(const [da,en] of [['Bølgeforhold','Wave conditions'],['Ingen modeldata','No model data'],['0 m · Roligt','0 m · Calm'],['0,5 m · Let sø','0,5 m · Slight seas'],['1,5 m · Moderat sø','1,5 m · Moderate seas'],['3 m · Grov sø','3 m · Rough seas'],['Forklaring: Bølgeforhold','Explanation: Wave conditions'],['DMI WAM · danske farvande · 01.01.2026 08:00 · Modelpunkt 0 km fra havnen','DMI WAM · Danish waters · 01.01.2026 08:00 · Model point 0 km from harbour'],['Open-Meteo Marine · DWD EWAM · 03.01.2026 08:00 · Modelpunkt 1,5 km fra havnen','Open-Meteo Marine · DWD EWAM · 03.01.2026 08:00 · Model point 1,5 km from harbour']])assert.equal(t(da),en);
+ console.log('PASS #183 wave localization preserves missing vs zero, classification, source, timestamp and distance');
+}
 const root=__dirname,h=fs.readFileSync(path.join(root,'index.html'),'utf8'),read=name=>fs.readFileSync(path.join(root,name),'utf8'),core=read('grace-core.js'),app=read('grace-app.js');
 const block=(a,b)=>{const start=app.indexOf(a),end=app.indexOf(b,start);assert.ok(start>=0&&end>start,a);return app.slice(start,end);};
 const env={localStorage:{getItem:()=>null}};vm.createContext(env);vm.runInContext(core,env);const G=vm.runInContext('GraceLog',env);
@@ -952,6 +960,7 @@ if(process.argv.includes('--clock')){
  execFileSync(process.execPath,[path.join(root,'tests','grace-sync-storage-tests.cjs')],{stdio:'inherit'});
  execFileSync(process.execPath,[path.join(root,'tests','grace-missing-primary-tests.cjs')],{stdio:'inherit'});
  execFileSync(process.execPath,[path.join(root,'tests','grace-waypoint-weather-tests.cjs')],{stdio:'inherit'});
+ execFileSync(process.execPath,[path.join(root,'tests','grace-measurement-copy-tests.cjs')],{stdio:'inherit'});
  if(process.env.GITHUB_ACTIONS==='true'||process.env.GRACE_BROWSER_TEST==='1'){
   // The expanded source-audit matrix includes real renders, screenshots and AX checks.
   // Retain a hard timeout without aborting healthy but slower CI runners.
