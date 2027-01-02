@@ -246,11 +246,11 @@
       },
       "manualReview": {
         "state": "deviation",
-        "note": "Smal/bred normal tekst visuelt gennemgået. Målrettet 200 % tekst og separat 2x reflow bestået i Chromium. Forstørrede skærmbilleder af selve valg, advarsel og handling er læselige; enkelte overskrifter dækkes af fast navigation i centreret udsnit. Særskilt scroll/hit-test afventer. Fysisk telefon udestår. Ejeren har godkendt udsættelse af den specifikke kontrol, ikke godkendelse af en gennemført test.",
-        "evidenceUrl": "https://github.com/frederiksen-b/grace-logbog/pull/186#issuecomment-8311084665"
+        "note": "Smal/bred normal tekst visuelt gennemgået. Målrettet 200 % tekst og separat 2x reflow bestået i Chromium. Forstørrede skærmbilleder af selve valg, advarsel og handling er læselige; enkelte overskrifter dækkes af fast navigation i centreret udsnit. Særskilt scroll/hit-test og visuel kontrol bestået. Fysisk telefon udestår. Ejeren har godkendt udsættelse af den specifikke kontrol, ikke godkendelse af en gennemført test.",
+        "evidenceUrl": "https://github.com/frederiksen-b/grace-logbog/pull/186#issuecomment-8311298232"
       },
       "exception": {
-        "reason": "Fysisk iPhone/iPad udskudt; øvrige reflow- og scrollkontroller skal fortsat gennemføres.",
+        "reason": "Fysisk iPhone/iPad udskudt; øvrige reflow- og scrollkontroller bestået.",
         "remediation": "Ikke-destruktiv visuel kontrol på fysisk iPhone/iPad efter udgivelse.",
         "ownerApprovalUrl": "https://github.com/frederiksen-b/grace-logbog/pull/186#issuecomment-8311135820"
       }
@@ -269,11 +269,11 @@
       },
       "manualReview": {
         "state": "deviation",
-        "note": "Målrettet berøringsmål, AX-navne, Enter-annullering og reflow bestået. Særskilt scroll/hit-test ved forstørrelse afventer. Fysisk betjening udestår. Ejeren har godkendt udsættelse af den specifikke kontrol, ikke godkendelse af en gennemført test.",
-        "evidenceUrl": "https://github.com/frederiksen-b/grace-logbog/pull/186#issuecomment-8311084665"
+        "note": "Målrettet berøringsmål, AX-navne, Enter-annullering og reflow bestået. Særskilt scroll/hit-test ved forstørrelse og visuel kontrol bestået. Fysisk betjening udestår. Ejeren har godkendt udsættelse af den specifikke kontrol, ikke godkendelse af en gennemført test.",
+        "evidenceUrl": "https://github.com/frederiksen-b/grace-logbog/pull/186#issuecomment-8311298232"
       },
       "exception": {
-        "reason": "Fysisk touchbetjening udskudt; AX, tastatur, zoom og resterende scroll/hit-test fastholdes.",
+        "reason": "Fysisk touchbetjening udskudt; AX, tastatur, zoom og scroll/hit-test bestået.",
         "remediation": "Afprøv fysiske touchmål og tastaturfokus på testprofil efter udgivelse.",
         "ownerApprovalUrl": "https://github.com/frederiksen-b/grace-logbog/pull/186#issuecomment-8311135820"
       }
@@ -351,9 +351,9 @@
         "limitation": "180 PASS-markører i main-test af 3.9.114. Ikke en test af den nye kandidat eller en fysisk enhed."
       },
       "manualReview": {
-        "state": "pending",
-        "note": "Målrettet 200 % tekst og separat 2x reflow bestået i Chromium. Forstørrede udsnit viser læsbare kontroller, men enkelte overskrifter dækkes af fast navigation i centrerede optagelser. Særskilt scroll/hit-test og visuel kontrol afventer.",
-        "evidenceUrl": "https://github.com/frederiksen-b/grace-logbog/pull/186#issuecomment-8311084665"
+        "state": "verified",
+        "note": "200 % tekst og separat 2x reflow bestået i Chromium. Målrettet scroll/hit-test ved overskrift og handling på dansk og engelsk bestod. Ti syntetiske viewportoptagelser gennemgået; måloverskrifter og handlinger synlige efter scroll. Tidligere centrerede udsnit kunne vise noget indhold bag fast navigation, men afsnit og knapper er tilgængelige ved scroll. Ingen fysisk enhed afprøvet.",
+        "evidenceUrl": "https://github.com/frederiksen-b/grace-logbog/pull/186#issuecomment-8311298232"
       }
     },
     {

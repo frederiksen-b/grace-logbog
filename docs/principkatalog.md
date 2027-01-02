@@ -488,9 +488,9 @@ Mindre scroll må ikke koste læsbarhed.
 
 **Relevans 3.9.115:** Relevant. Lagringsadvarsel, gendannelsesvalg og originaldownload skal fungere på smal og bred skærm.
 
-**Manuel kontrol for 3.9.115:** Afvigelse. Smal/bred normal tekst visuelt gennemgået. Målrettet 200 % tekst og separat 2x reflow bestået i Chromium. Forstørrede skærmbilleder af selve valg, advarsel og handling er læselige; enkelte overskrifter dækkes af fast navigation i centreret udsnit. Særskilt scroll/hit-test afventer. Fysisk telefon udestår. Ejeren har godkendt udsættelse af den specifikke kontrol, ikke godkendelse af en gennemført test. [Evidens](https://github.com/frederiksen-b/grace-logbog/pull/186#issuecomment-8311084665).
+**Manuel kontrol for 3.9.115:** Afvigelse. Smal/bred normal tekst visuelt gennemgået. Målrettet 200 % tekst og separat 2x reflow bestået i Chromium. Forstørrede skærmbilleder af selve valg, advarsel og handling er læselige; enkelte overskrifter dækkes af fast navigation i centreret udsnit. Særskilt scroll/hit-test og visuel kontrol bestået. Fysisk telefon udestår. Ejeren har godkendt udsættelse af den specifikke kontrol, ikke godkendelse af en gennemført test. [Evidens](https://github.com/frederiksen-b/grace-logbog/pull/186#issuecomment-8311298232).
 
-**Afvigelse i denne release:** Fysisk iPhone/iPad udskudt; øvrige reflow- og scrollkontroller skal fortsat gennemføres. Afhjælpning: Ikke-destruktiv visuel kontrol på fysisk iPhone/iPad efter udgivelse. [Godkendt undtagelse](https://github.com/frederiksen-b/grace-logbog/pull/186#issuecomment-8311135820).
+**Afvigelse i denne release:** Fysisk iPhone/iPad udskudt; øvrige reflow- og scrollkontroller bestået. Afhjælpning: Ikke-destruktiv visuel kontrol på fysisk iPhone/iPad efter udgivelse. [Godkendt undtagelse](https://github.com/frederiksen-b/grace-logbog/pull/186#issuecomment-8311135820).
 
 **Produktejerens beslutning:** [2027-01-01](https://github.com/frederiksen-b/grace-logbog/issues/146#issuecomment-8286446329) Godkendt uden ændring ved områdevis gennemgang.
 
@@ -521,9 +521,9 @@ Betjening ombord skal fungere også på mindre skærme.
 
 **Relevans 3.9.115:** Relevant. Gendannelsesknapper skal være synlige med tilstrækkelige betjeningsmål og fokus.
 
-**Manuel kontrol for 3.9.115:** Afvigelse. Målrettet berøringsmål, AX-navne, Enter-annullering og reflow bestået. Særskilt scroll/hit-test ved forstørrelse afventer. Fysisk betjening udestår. Ejeren har godkendt udsættelse af den specifikke kontrol, ikke godkendelse af en gennemført test. [Evidens](https://github.com/frederiksen-b/grace-logbog/pull/186#issuecomment-8311084665).
+**Manuel kontrol for 3.9.115:** Afvigelse. Målrettet berøringsmål, AX-navne, Enter-annullering og reflow bestået. Særskilt scroll/hit-test ved forstørrelse og visuel kontrol bestået. Fysisk betjening udestår. Ejeren har godkendt udsættelse af den specifikke kontrol, ikke godkendelse af en gennemført test. [Evidens](https://github.com/frederiksen-b/grace-logbog/pull/186#issuecomment-8311298232).
 
-**Afvigelse i denne release:** Fysisk touchbetjening udskudt; AX, tastatur, zoom og resterende scroll/hit-test fastholdes. Afhjælpning: Afprøv fysiske touchmål og tastaturfokus på testprofil efter udgivelse. [Godkendt undtagelse](https://github.com/frederiksen-b/grace-logbog/pull/186#issuecomment-8311135820).
+**Afvigelse i denne release:** Fysisk touchbetjening udskudt; AX, tastatur, zoom og scroll/hit-test bestået. Afhjælpning: Afprøv fysiske touchmål og tastaturfokus på testprofil efter udgivelse. [Godkendt undtagelse](https://github.com/frederiksen-b/grace-logbog/pull/186#issuecomment-8311135820).
 
 **Produktejerens beslutning:** [2027-01-01](https://github.com/frederiksen-b/grace-logbog/issues/146#issuecomment-8286446329) Godkendt uden ændring ved områdevis gennemgang.
 
@@ -647,7 +647,7 @@ Større tekst og zoom kan afsløre fejl, som viewporttest alene ikke finder.
 
 **Relevans 3.9.115:** Relevant. Nyt valg og downloadknap skal tåle tekstforstørrelse.
 
-**Manuel kontrol for 3.9.115:** Afventer. Målrettet 200 % tekst og separat 2x reflow bestået i Chromium. Forstørrede udsnit viser læsbare kontroller, men enkelte overskrifter dækkes af fast navigation i centrerede optagelser. Særskilt scroll/hit-test og visuel kontrol afventer. [Evidens](https://github.com/frederiksen-b/grace-logbog/pull/186#issuecomment-8311084665).
+**Manuel kontrol for 3.9.115:** Verificeret. 200 % tekst og separat 2x reflow bestået i Chromium. Målrettet scroll/hit-test ved overskrift og handling på dansk og engelsk bestod. Ti syntetiske viewportoptagelser gennemgået; måloverskrifter og handlinger synlige efter scroll. Tidligere centrerede udsnit kunne vise noget indhold bag fast navigation, men afsnit og knapper er tilgængelige ved scroll. Ingen fysisk enhed afprøvet. [Evidens](https://github.com/frederiksen-b/grace-logbog/pull/186#issuecomment-8311298232).
 
 **Produktejerens beslutning:** [2027-01-01](https://github.com/frederiksen-b/grace-logbog/issues/146#issuecomment-8286446329) Godkendt uden ændring ved områdevis gennemgang.
 
