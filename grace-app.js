@@ -5510,7 +5510,7 @@ function renderHourlyErrorDetail(host,e,r,mode='signed'){
 function renderHourlyForecastErrors(host,e,rows,onSelection=()=>{}){
  const errors=GraceInsights.hourlyErrors(rows),section=el('section','hourly-error-panel'),title=el('h3','',term('deviation')+' gennem sejladsen');
  section.append(title);
- if(!errors.some(r=>r.wind!==null||r.gust!==null)){section.append(el('p','small','Ingen hele klokketimer med både måling og vejrudsigt.'));host.append(section);onSelection(null);return;}
+ if(!errors.some(r=>r.wind!==null||r.gust!==null)){section.append(el('p','small','Ingen hele klokketimer med både måling og vejrudsigt.'));host.append(section);host.selectWindHour=onSelection;onSelection(null);return;}
  const modes=el('div','annual-forecast-modes hourly-error-modes');modes.setAttribute('role','group');modes.setAttribute('aria-label','Vis prognosefejl som');
  const labels={absolute:term('mae'),signed:term('bias'),'max-signed':term('maxDeviation')+' med fortegn'};
  const modeChoices=Object.entries(labels).map(([key,label])=>{const button=el('button','button compact',label);button.type='button';button.dataset.hourlyErrorMode=key;modes.append(button);return button;});
@@ -5522,11 +5522,11 @@ function renderHourlyForecastErrors(host,e,rows,onSelection=()=>{}){
  const accuracy=GraceLog.forecastAccuracy(e,rows),keys=['wind','gust'],names=[term('mean'),term('gust')];
  const hourButtons=[];
  const picker=stage3PeriodPicker('Vælg time','Select hour',[['','Hele sejladsen','Entire voyage'],...errors.map((r,i)=>[i,GraceDmi.localTime(r.at)])],value=>select(value===''?-1:Number(value)));
- const modeHost=$('analysis-forecast-content');let mode=Object.hasOwn(labels,modeHost.hourlyErrorMode)?modeHost.hourlyErrorMode:'signed',selected=-1;
+ const modeHost=$('analysis-forecast-content');let mode=Object.hasOwn(labels,modeHost.hourlyErrorMode)?modeHost.hourlyErrorMode:'signed',selected=-1,outsideHour=null;
  const valueText=v=>Number.isFinite(v)?(mode==='absolute'?unit1(Math.abs(v),'m/s'):signedHour(v)):'–';
- function select(index){
-  selected=index;picker.select.value=index<0?'':String(index);
-  onSelection(index>=0?errors[index].at:null);
+ function select(index,otherAt=null){
+  selected=index;outsideHour=index<0?otherAt:null;picker.select.value=index<0?'':String(index);
+  onSelection(index>=0?errors[index].at:outsideHour);
   hourButtons.forEach((b,i)=>b.setAttribute('aria-pressed',String(i===index)));
  }
  for(const [index,r] of errors.entries()){
@@ -5567,11 +5567,11 @@ function renderHourlyForecastErrors(host,e,rows,onSelection=()=>{}){
    }
    button.title=GraceDmi.localTime(r.at)+' · '+names[0]+' '+valueText(r.wind)+' · '+names[1]+' '+valueText(r.gust);button.setAttribute('aria-label',button.title);
   }
-  select(selected);
+  select(selected,outsideHour);
  }
  for(const button of modeChoices)button.addEventListener('click',()=>applyMode(button.dataset.hourlyErrorMode));
  applyMode(mode);
- host.selectWindHour=at=>select(errors.findIndex(r=>r.at===at));
+ host.selectWindHour=at=>select(errors.findIndex(r=>r.at===at),at);
  host.append(section);
 }
 function signedHour(v){return v===null||!Number.isFinite(v)?'–':(v>0?'+':v<0?'−':'')+fmt(Math.abs(v),1)+' m/s';}
@@ -5601,7 +5601,7 @@ function renderForecastComparison(e){
  // The existing hour picker and graph now control the same visible cards.
  host.historyCanvas?.addEventListener('wind-hour-selection',event=>{
   const selectedAt=event.detail?Date.parse(event.detail)+3600000:null;
-  if(selectedAt===null||rows.some(r=>r.at===selectedAt))errorDetails.selectWindHour?.(selectedAt);
+  errorDetails.selectWindHour?.(selectedAt);
  });
 
  if(history||f)appendWindHistoryInfo(host,history,e.departureWeather,e.arrivalWeather,graphRows.some(r=>Number.isFinite(r.wind)||Number.isFinite(r.gust)),{forecast:f,compare:graphRows.length>0,analysis:true});
