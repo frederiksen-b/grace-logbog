@@ -4586,14 +4586,15 @@ function compactWindCompass(select){
  sync();return {sync,close:()=>{fold.open=false;sync();}};
 }
 const quickDirectionCompass=compactWindCompass($('quick-wind-direction'));
-let quickWindTripId=null;
+let quickWindTripId=null,quickWindTimeControl=null;
 function previousSavedWindTime(e){
  return e?GraceLog.manualRows(e).map(o=>o.at).filter(validWindTime).sort().at(-1)??'':'';
 }
 function openQuickWind(e=activeQuickTrip()){
  if(!e||!e.quickActive||e.arrive)return;
  quickWindTripId=e.id;delete $('quick-wind-recent-place').dataset.userToggled;quickWindPlaceCapture.reset();renderRecentPlaces($('quick-wind-recent-place'),recentMeasurementPlaces(),quickWindPlaceCapture.select);$('quick-wind-subtitle').textContent=routeText(e);
- $('quick-wind-at').value=nowLocal();$('quick-wind-copy').disabled=!previousSavedWindTime(e);$('quick-wind-speed').value='';$('quick-wind-gust').value='';$('quick-wind-unit').value=e.ownWindUnit||getLogSettings().windUnit;
+ quickWindTimeControl=makeTripTime('Måletidspunkt (valgfrit)',nowLocal(),true,()=>previousSavedWindTime(entries.find(x=>x.id===quickWindTripId)));
+ quickWindTimeControl.field.addEventListener('input',syncQuickBoatLabel);$('quick-wind-time-field').replaceChildren(quickWindTimeControl.field);quickWindTimeControl.refreshCopy();$('quick-wind-speed').value='';$('quick-wind-gust').value='';$('quick-wind-unit').value=e.ownWindUnit||getLogSettings().windUnit;
  $('quick-boat-speed').value='';syncQuickBoatLabel();$('quick-wind-direction').value='';quickDirectionCompass.close();$('quick-wind-pressure').value='';
  $('quick-wind-error').hidden=true;validateQuickGust();
  const touch=matchMedia('(pointer:coarse)').matches||innerWidth<=760,title=$('quick-wind-title');
@@ -4621,7 +4622,7 @@ async function saveQuickWind(ev){
  try{
   const e=entries.find(x=>x.id===quickWindTripId);
   if(!e||!e.quickActive||e.arrive)throw Error('Sejladsen er ikke længere i gang.');
-  const at=$('quick-wind-at').value,number=id=>$(id).value.trim()===''?null:Number($(id).value.trim().replace(',','.'));
+  const at=quickWindTimeControl?.at.value||'',number=id=>$(id).value.trim()===''?null:Number($(id).value.trim().replace(',','.'));
   if(at&&(!GraceLog.localDateValid(at)||at<e.depart||at>nowLocal()))throw Error('Måletidspunktet skal ligge mellem afgang og nu, eller være helt tomt.');
   const row={at,sample:number('quick-wind-speed'),gust:number('quick-wind-gust'),unit:$('quick-wind-unit').value,knots:number('quick-boat-speed'),direction:$('quick-wind-direction').value,pressure:number('quick-wind-pressure'),observationId:id(),location:quickWindPlaceCapture.value(),origin:'manual'};
   if(validateQuickGust()){$('quick-wind-gust').focus();throw Error(gustErrorDa);}
@@ -4632,11 +4633,7 @@ async function saveQuickWind(ev){
  }catch(e){error.textContent=e.message;error.hidden=false;}
 }
 $('quick-wind-form').addEventListener('submit',saveQuickWind);
-function syncQuickBoatLabel(){document.querySelector('label[for=quick-boat-speed]').textContent=$('quick-wind-at').value?'Bådens fart (kn)':'Maks. fart (kn)';}
-$('quick-wind-at').addEventListener('input',syncQuickBoatLabel);
-$('quick-wind-now').addEventListener('click',()=>{$('quick-wind-at').value=nowLocal();syncQuickBoatLabel();});
-$('quick-wind-clear').addEventListener('click',()=>{$('quick-wind-at').value='';syncQuickBoatLabel();});
-$('quick-wind-copy').addEventListener('click',()=>{const previous=previousSavedWindTime(entries.find(x=>x.id===quickWindTripId));if(previous)$('quick-wind-at').value=previous;syncQuickBoatLabel();});
+function syncQuickBoatLabel(){document.querySelector('label[for=quick-boat-speed]').textContent=quickWindTimeControl?.at.value?'Bådens fart (kn)':'Maks. fart (kn)';}
 for(const k of ['quick-wind-close','quick-wind-cancel'])$(k).addEventListener('click',()=>{quickWindPlaceCapture.reset();$('quick-wind-dialog').close();});
 let gpxPreview=null;
 $('gpx-import').addEventListener('click',()=>{$('gpx-file').value='';$('gpx-file').click();});
@@ -7421,7 +7418,7 @@ function makeTripTime(label,initial='',allowClear=true,previousTime=null){
  const field=el('div','field waypoint-at-field'),controls=el('div','datetime-parts'),parts=el('div','time-parts');
  const date=el('input'),hour=$('depart-hour').cloneNode(true),minute=$('depart-minute').cloneNode(true),now=el('button','button compact','Nu'),clear=el('button','button compact','Ryd'),buttons=el('div','trip-time-buttons');
  date.type='date';
- const labelText=el('span','',label),labelId='trip-time-'+id();labelText.id=labelId;labelText.dataset.uiText='';
+ const labelText=el('span','',label),labelId='trip-time-'+id();labelText.id=labelId;labelText.dataset.uiText='';field.append(labelText);
  // A referenced text label is translated by the shared UI mechanism, including
  // the native date input whose value must never be treated as translatable text.
  for(const [input,suffix] of [[date,'Dato'],[hour,'Time'],[minute,'Minut']]){
@@ -7444,7 +7441,7 @@ function makeTripTime(label,initial='',allowClear=true,previousTime=null){
  parts.append(hour,colon,minute);buttons.append(now);if(allowClear)buttons.append(clear);
  const copy=previousTime?el('button','button compact','Kopiér forrige'):null;
  if(copy){copy.type='button';copy.title='Kopiér dato og tid fra forrige måling';copy.disabled=true;copy.addEventListener('click',()=>{const value=previousTime();if(validWindTime(value)){set(value);read();}});buttons.append(copy);}
- controls.append(date,parts,buttons);field.append(labelText,controls);set(initial);
+ controls.append(date,parts,buttons);field.append(controls);set(initial);
  return {field,at,refreshCopy:()=>{if(copy)copy.disabled=!validWindTime(previousTime());}};
 }
 function loadTripMeasurementEditor(trip){

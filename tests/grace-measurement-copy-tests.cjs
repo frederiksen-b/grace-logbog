@@ -23,5 +23,6 @@ $('depart').value='2027-01-03T12:00';$('edit-trip-add-measurement').click();asse
 $('depart').value='2027-01-02T17:00';$('arrive').value='2027-01-02T17:00';$('edit-trip-add-measurement').click();assert.equal(rows().at(-1).measurement.at.value,'2027-01-02T17:00');
 $('depart').value='2027-01-02T12:00';$('arrive').value='2027-01-02T16:59';$('edit-trip-add-measurement').click();assert.equal(rows().at(-1).measurement.at.value,'');
 const waypoint=ctx.makeTripTime('Dato og klokkeslæt (valgfrit)','',true);assert.ok(!btn(waypoint.field,'Kopiér forrige'));
-assert.ok(index.includes('id="quick-wind-copy"')&&source.includes("$('quick-wind-copy').addEventListener('click'"));
+assert.ok(index.includes('id="quick-wind-time-field"')&&source.includes("quickWindTimeControl=makeTripTime(")&&source.includes("quickWindTimeControl?.at.value"));
+const quick=ctx.makeTripTime('Måletidspunkt (valgfrit)','2027-01-02T17:00',true,()=> '2027-01-02T13:45');quick.refreshCopy();assert.equal(btn(quick.field,'Kopiér forrige').disabled,false);btn(quick.field,'Kopiér forrige').click();assert.equal(quick.at.value,'2027-01-02T13:45');btn(quick.field,'Ryd').click();assert.equal(quick.at.value,'');btn(quick.field,'Nu').click();assert.equal(quick.at.value,'2027-01-02T17:00');
 console.log('PASS new measurement defaults to now only within voyage; untimed saved observations, historical trips, waypoint and quick editor preserved');

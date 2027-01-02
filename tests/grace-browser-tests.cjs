@@ -2796,6 +2796,7 @@ const eventually=async (fn,msg,timeout=20000)=>{
   await evaluate(`(()=>{window.previousOwnWindGeo=navigator.geolocation;const p=GracePorts.resolve('Holbæk Marina');Object.defineProperty(navigator,'geolocation',{configurable:true,value:{getCurrentPosition(ok){ok({timestamp:Date.now(),coords:{latitude:p.lat,longitude:p.lon,accuracy:9}})}}});})()`);
   await click('cockpit-wind-add');
   await checkCockpitPopup('quick-wind-dialog');
+  assert.ok(await evaluate(`(()=>{const f=document.querySelector('#quick-wind-time-field'),q=s=>f.querySelector(s),date=q('input[type=date]'),[hour,minute]=f.querySelectorAll('select'),[now,clear,copy]=f.querySelectorAll('.trip-time-buttons button'),combined=()=>date.value+'T'+hour.value+':'+minute.value;const initial=combined();clear.click();const cleared=!date.value&&!hour.value&&!minute.value;now.click();return /^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}$/.test(initial)&&cleared&&date.value&&hour.value&&minute.value&&copy.disabled})()`),'Quick observation uses the same date, 24-hour time, Now and Clear controls');
   await eventually(()=>evaluate('document.querySelector("#quick-wind-place").value==="Holbæk Marina"'),'Nearby place automatically fills');
   assert.ok(await evaluate('!document.querySelector("#quick-wind-recent-place").open'),'Nearby place automatically folds recent places');
   await evaluate(`(()=>{const field=document.querySelector('#quick-wind-place');field.value='Teststed manuelt';field.dispatchEvent(new Event('input',{bubbles:true}));document.querySelector('#quick-wind-use-gps').click();})()`);
@@ -2804,9 +2805,9 @@ const eventually=async (fn,msg,timeout=20000)=>{
   for(const [width,height,language,display] of [[320,568,'da','normal'],[375,667,'en','normal'],[390,844,'da','night'],[430,932,'en','normal'],[844,390,'da','normal'],[768,1024,'en','normal'],[1194,834,'da','normal'],[1440,900,'da','normal']]){
    await call('Emulation.setDeviceMetricsOverride',{width,height,deviceScaleFactor:1,mobile:width<600});
    await evaluate(`GracePreferences.apply({language:'${language}',display:'${display}'},{save:false})`);await delay(50);
-   assert.ok(await evaluate(`(()=>{const q=s=>document.querySelector(s),field=q('#quick-wind-at'),r=field.getBoundingClientRect(),wrap=field.parentElement.getBoundingClientRect(),value=q('#quick-wind-speed').getBoundingClientRect(),unit=q('#quick-wind-unit').getBoundingClientRect();return r.width<=wrap.width+1&&r.right<=wrap.right+1&&r.height>=44&&Math.abs(value.top-unit.top)<2&&unit.width>=43&&[...field.parentElement.querySelectorAll('button')].every(b=>{const x=b.getBoundingClientRect();return x.left>=wrap.left-1&&x.right<=wrap.right+1&&x.height>=44;});})()`),'Compact own wind date/unit at '+width+'x'+height+' '+language);
-   assert.equal(await evaluate(`document.querySelector('#quick-wind-copy').textContent`),language==='en'?'Copy previous':'Kopiér forrige');
-   if(width===390||width===430)await visualViewport('72-quick-'+language+'-'+width,'#quick-wind-at');
+   assert.ok(await evaluate(`(()=>{const q=s=>document.querySelector(s),field=q('#quick-wind-time-field .waypoint-at-field'),wrap=field.getBoundingClientRect(),value=q('#quick-wind-speed').getBoundingClientRect(),unit=q('#quick-wind-unit').getBoundingClientRect();return Math.abs(value.top-unit.top)<2&&unit.width>=43&&[...field.querySelectorAll('button,input,select')].every(b=>{const x=b.getBoundingClientRect();return x.left>=wrap.left-1&&x.right<=wrap.right+1&&x.width>=44&&x.height>=44;});})()`),'Compact own wind date/unit at '+width+'x'+height+' '+language);
+   assert.equal(await evaluate(`document.querySelector('#quick-wind-time-field .trip-time-buttons button:last-child').textContent`),language==='en'?'Copy previous':'Kopiér forrige');
+   if(width===390||width===430)await visualViewport('72-quick-'+language+'-'+width,'#quick-wind-time-field');
   }
   await evaluate(`GracePreferences.apply({language:'da',display:'normal'},{save:false})`);
   await call('Emulation.setDeviceMetricsOverride',{width:1440,height:900,deviceScaleFactor:1,mobile:false});
@@ -3212,7 +3213,7 @@ const eventually=async (fn,msg,timeout=20000)=>{
     }
     if(i===2){
      await call('Emulation.setDeviceMetricsOverride',{width:390,height:844,deviceScaleFactor:1,mobile:true});
-     await evaluate(`document.documentElement.style.fontSize='30px';const b=document.querySelector('#analysis-weather-content [data-weather-type=wave] .endpoint-info-trigger');b.scrollIntoView({block:'center',behavior:'instant'});b.focus()`);
+     await evaluate(`(()=>{document.documentElement.style.fontSize='30px';const b=document.querySelector('#analysis-weather-content [data-weather-type=wave] .endpoint-info-trigger');b.scrollIntoView({block:'center',behavior:'instant'});b.focus()})()`);
      assert.ok(await evaluate(`(()=>{const b=document.querySelector('#analysis-weather-content [data-weather-type=wave] .endpoint-info-trigger'),r=b.getBoundingClientRect();return b===document.activeElement&&r.width>=44&&r.height>=44&&r.left>=0&&r.right<=innerWidth+1&&b.contains(document.elementFromPoint(r.left+r.width/2,r.top+r.height/2))})()`),'Wave explanation fits and receives unobscured focus at 200% text');
      await sourceAuditViewport('183-wave-enlarged-'+language);
      await evaluate(`document.documentElement.style.fontSize=''`);
