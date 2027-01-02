@@ -3187,7 +3187,36 @@ const eventually=async (fn,msg,timeout=20000)=>{
     await visualEvidence('180-'+kind+'-restore-'+width,'#restore-choices');
    }
    await call('Emulation.setDeviceMetricsOverride',{width:390,height:844,deviceScaleFactor:1,mobile:true});
-   await evaluate(`window.confirm=()=>false`);await click('restore-review');
+   if(kind==='absent'){
+    // Check the changed recovery controls, not just the central Data page.
+    const recoveryLayout=()=>evaluate(`(()=>{const root=document.documentElement,q=s=>document.querySelector(s),panel=q('#restore-choices'),button=q('#restore-review'),r=button.getBoundingClientRect();return panel.getClientRects().length>0&&panel.scrollWidth<=panel.clientWidth+1&&root.scrollWidth<=root.clientWidth+1&&r.width>=44&&r.height>=44&&r.right<=root.clientWidth+1;})()`);
+    await evaluate(`GracePreferences.apply({language:'en',display:'normal'},{save:false})`);
+    await eventually(()=>evaluate(`document.querySelector('#restore-review').textContent.trim()==='Review changes'&&document.querySelector('[data-restore-mode=replace] strong').textContent==='Replace the entire logbook'`),'English replacement option and action');
+    await visualEvidence('180-absent-restore-en-390','#restore-choices');
+    await call('Emulation.setEmulatedVisionDeficiency',{type:'achromatopsia'});
+    assert.ok(await evaluate(`document.querySelector('[data-restore-mode=replace] input').checked&&!document.querySelector('#stage6-restore-warning').hidden&&document.querySelector('#stage6-restore-warning').textContent.includes('separate confirmation')`),'Replacement risk conveyed by text and selected radio without color');
+    await visualEvidence('180-absent-restore-no-color','#restore-choices');
+    await call('Emulation.setEmulatedVisionDeficiency',{type:'none'});
+    const recoveryAX=await call('Accessibility.getFullAXTree');
+    assert.ok(recoveryAX.nodes.some(n=>!n.ignored&&n.role?.value==='radio'&&n.name?.value.includes('Replace the entire logbook')),'Named replacement radio');
+    assert.ok(recoveryAX.nodes.some(n=>!n.ignored&&n.role?.value==='button'&&n.name?.value==='Review changes'),'Named review button');
+    for(const [width,height,font,dpr] of [[1280,900,30,1],[640,450,15,2]]){
+     await call('Emulation.setDeviceMetricsOverride',{width,height,deviceScaleFactor:dpr,mobile:false});
+     await evaluate(`document.documentElement.style.fontSize='${font}px'`);
+     for(const language of ['da','en']){
+      await evaluate(`GracePreferences.apply({language:'${language}',display:'normal'},{save:false})`);
+      await eventually(recoveryLayout,'Recovery controls fit '+language+' '+width+' '+font);
+      await visualEvidence('180-absent-restore-'+language+'-reflow-'+width,'#restore-choices');
+     }
+    }
+    await evaluate(`document.documentElement.style.removeProperty('font-size');GracePreferences.apply({language:'da',display:'normal'},{save:false})`);
+    await call('Emulation.setDeviceMetricsOverride',{width:390,height:844,deviceScaleFactor:1,mobile:true});
+    await evaluate(`window.confirm=()=>false;document.querySelector('#restore-review').focus()`);
+    assert.equal(await evaluate(`document.activeElement.id`),'restore-review');
+    await call('Input.dispatchKeyEvent',{type:'keyDown',key:'Enter',code:'Enter',windowsVirtualKeyCode:13,nativeVirtualKeyCode:13,text:'\r',unmodifiedText:'\r'});
+    await call('Input.dispatchKeyEvent',{type:'keyUp',key:'Enter',code:'Enter',windowsVirtualKeyCode:13,nativeVirtualKeyCode:13});
+    await eventually(()=>evaluate(`document.querySelector('#import-result').textContent.includes('annulleret')`),'Keyboard triggers cancellable review');
+   }else{await evaluate(`window.confirm=()=>false`);await click('restore-review');}
    await eventually(()=>evaluate(`!document.querySelector('#restore-review').disabled`),'Cancel finishes: '+kind);
    assert.equal(await evaluate('GracePrimary.create(indexedDB).read()'),null);
    assert.equal(await evaluate(`localStorage.getItem('Grace.Companion.Logbog.v1')`),badRaw);
@@ -3206,9 +3235,19 @@ const eventually=async (fn,msg,timeout=20000)=>{
    await visualEvidence('180-'+kind+'-archive-mobile','#recovery-details');
    await evaluate(`GracePreferences.apply({language:'en',display:'normal'},{save:false})`);
    await eventually(()=>evaluate(`document.querySelector('#recovery-originals').textContent.trim()==='Download preserved original data'`),'Original export label translated');
+   if(kind==='absent'){
+    await visualEvidence('180-absent-archive-en-390','#recovery-details');
+    await call('Emulation.setDeviceMetricsOverride',{width:640,height:450,deviceScaleFactor:2,mobile:false});
+    await evaluate(`document.documentElement.style.fontSize='30px'`);
+    await eventually(()=>evaluate(`(()=>{const p=document.querySelector('#recovery-details'),b=document.querySelector('#recovery-originals'),r=b.getBoundingClientRect();return p.scrollWidth<=p.clientWidth+1&&r.width>=44&&r.height>=44&&r.right<=document.documentElement.clientWidth+1;})()`),'Original download fits enlarged text');
+    await visualEvidence('180-absent-archive-en-reflow','#recovery-details');
+    await evaluate(`document.documentElement.style.removeProperty('font-size')`);
+    await call('Emulation.setDeviceMetricsOverride',{width:390,height:844,deviceScaleFactor:1,mobile:true});
+   }
    await evaluate(`GracePreferences.apply({language:'da',display:'normal'},{save:false})`);
   }
   console.log('PASS missing primary: absent and unreadable mirrors, selected backup, cancel, original archive retention and reload');
+  console.log('PASS missing primary recovery controls: bilingual rendering, color independence, named AX controls, Enter cancellation, 200% text and 2x reflow');
 
   assert.deepEqual(exceptions,[],'Uncaught browser errors');assert.deepEqual(localFailures,[],'Missing local assets');
   console.log('PASS real Chromium: fresh app, desktop/mobile banner, navigation, all '+count+' offline assets and offline reload');

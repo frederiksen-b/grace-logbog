@@ -107,8 +107,9 @@
         "limitation": "180 PASS-markører i main-test af 3.9.114. Ikke en test af den nye kandidat eller en fysisk enhed."
       },
       "manualReview": {
-        "state": "pending",
-        "note": "Kandidatens manuelle kontrol afventer. Ingen fysisk enhed eller privat installation er afprøvet."
+        "state": "verified",
+        "note": "Manuel visuel gennemgang af syntetiske skærmbilleder ved 390/1440 CSS-pixel. Kun relevant fuld gendannelse ved manglende læsbar kopi. Eksisterende primære gennemgangsknap og sekundær navngivet originaldownload i avancerede lagringsdetaljer.",
+        "evidenceUrl": "https://github.com/frederiksen-b/grace-logbog/pull/186#issuecomment-8310852249"
       }
     },
     {
@@ -125,7 +126,8 @@
       },
       "manualReview": {
         "state": "pending",
-        "note": "Kandidatens manuelle kontrol afventer. Ingen fysisk enhed eller privat installation er afprøvet."
+        "note": "Visuelt eksisterende native udfoldning og navngiven sekundær knap kontrolleret. Udvidet tastatur/AX-prøve skrevet; faktisk skærmlæser udestår.",
+        "evidenceUrl": "https://github.com/frederiksen-b/grace-logbog/pull/186#issuecomment-8310852249"
       }
     },
     {
@@ -204,8 +206,9 @@
         "limitation": "180 PASS-markører i main-test af 3.9.114. Ikke en test af den nye kandidat eller en fysisk enhed."
       },
       "manualReview": {
-        "state": "pending",
-        "note": "Kandidatens manuelle kontrol afventer. Ingen fysisk enhed eller privat installation er afprøvet."
+        "state": "verified",
+        "note": "Gennemgået syntetisk forløb med korrekt backupvalg, annullering, ugyldig fil og ventende sletninger. Ny bekræftelse er adskilt fra efterfølgende import. Kode- og funktionsprøver 201 PASS i første kandidat, ingen privat installation.",
+        "evidenceUrl": "https://github.com/frederiksen-b/grace-logbog/pull/186#issuecomment-8310852249"
       }
     },
     {
@@ -238,7 +241,8 @@
       },
       "manualReview": {
         "state": "pending",
-        "note": "Kandidatens manuelle kontrol afventer. Ingen fysisk enhed eller privat installation er afprøvet."
+        "note": "390/1440 CSS-pixel gendannelsesvalg og 390 CSS-pixel arkivudsæt læselige på faktiske Chromium-skærmbilleder. Udvidet tekstforstørrelsesprøve skrevet; fysisk telefon udestår.",
+        "evidenceUrl": "https://github.com/frederiksen-b/grace-logbog/pull/186#issuecomment-8310852249"
       }
     },
     {
@@ -255,7 +259,8 @@
       },
       "manualReview": {
         "state": "pending",
-        "note": "Kandidatens manuelle kontrol afventer. Ingen fysisk enhed eller privat installation er afprøvet."
+        "note": "Eksisterende og nye automatisk kontrollerede berøringsmål samt skærmbilleder ved 390/1440 CSS-pixel. Ny tastatur- og zoomprøve skrevet; fysisk betjening udestår.",
+        "evidenceUrl": "https://github.com/frederiksen-b/grace-logbog/pull/186#issuecomment-8310852249"
       }
     },
     {
@@ -272,7 +277,8 @@
       },
       "manualReview": {
         "state": "pending",
-        "note": "Kandidatens manuelle kontrol afventer. Ingen fysisk enhed eller privat installation er afprøvet."
+        "note": "Risiko forklares i tekst og vælges med radio, også ved visuelt kontrolleret gendannelseskort. Ny farvesynssimulering og AX-prøve skrevet; faktisk skærmlæser udestår.",
+        "evidenceUrl": "https://github.com/frederiksen-b/grace-logbog/pull/186#issuecomment-8310852249"
       }
     },
     {
@@ -306,7 +312,8 @@
       },
       "manualReview": {
         "state": "pending",
-        "note": "Kandidatens manuelle kontrol afventer. Ingen fysisk enhed eller privat installation er afprøvet."
+        "note": "Eksisterende live-regioner og syntetiske statusprøver består. Ny tastaturprøve skrevet; faktisk skærmlæser udestår.",
+        "evidenceUrl": "https://github.com/frederiksen-b/grace-logbog/pull/186#issuecomment-8310852249"
       }
     },
     {
@@ -320,7 +327,8 @@
       },
       "manualReview": {
         "state": "pending",
-        "note": "Kandidatens manuelle kontrol afventer. Ingen fysisk enhed eller privat installation er afprøvet."
+        "note": "Generel reflow-regression bestået; ny særskilt 200 % tekst og reflow-prøve for gendannelsesvalg og originaldownload skrevet. Resultat og visuel kontrol afventer.",
+        "evidenceUrl": "https://github.com/frederiksen-b/grace-logbog/pull/186#issuecomment-8310852249"
       }
     },
     {
@@ -338,7 +346,8 @@
       },
       "manualReview": {
         "state": "pending",
-        "note": "Kandidatens manuelle kontrol afventer. Ingen fysisk enhed eller privat installation er afprøvet."
+        "note": "Nye advarsler, dialogbeskeder og statusser læst i kilde på dansk/engelsk. Dansk gendannelsesvalg og arkiv læst som helhed på skærmbilleder. Nye engelske skærmbilleder afventer.",
+        "evidenceUrl": "https://github.com/frederiksen-b/grace-logbog/pull/186#issuecomment-8310852249"
       }
     },
     {
@@ -355,7 +364,8 @@
       },
       "manualReview": {
         "state": "pending",
-        "note": "Kandidatens manuelle kontrol afventer. Ingen fysisk enhed eller privat installation er afprøvet."
+        "note": "Nye oversættelser og eksisterende sprogskifteautomatisk kontrol bestået; særskilt engelsk gendannelsesvalg og originalarkiv med forstørrelse afventer.",
+        "evidenceUrl": "https://github.com/frederiksen-b/grace-logbog/pull/186#issuecomment-8310852249"
       }
     },
     {
@@ -387,8 +397,9 @@
         "limitation": "180 PASS-markører i main-test af 3.9.114. Ikke en test af den nye kandidat eller en fysisk enhed."
       },
       "manualReview": {
-        "state": "pending",
-        "note": "Kandidatens manuelle kontrol afventer. Ingen fysisk enhed eller privat installation er afprøvet."
+        "state": "verified",
+        "note": "Gennemgået alle 14 ændrede filer: appkode, genereret dokumentation og syntetiske fixtures; ingen private registreringer, private billeder, nøgler eller private kildetekster tilføjet. Udvidede test ændrer kun den isolerede fiktive browserprofil.",
+        "evidenceUrl": "https://github.com/frederiksen-b/grace-logbog/pull/186#issuecomment-8310852249"
       }
     },
     {
@@ -406,7 +417,8 @@
       },
       "manualReview": {
         "state": "pending",
-        "note": "Kandidatens manuelle kontrol afventer. Ingen fysisk enhed eller privat installation er afprøvet."
+        "note": "Automatisk syntetisk gendannelse, transaktionsværn, originalarkiv, annullering og genåbning bestået i Chromium. Ingen testimport på privat installation; denne aftales særskilt.",
+        "evidenceUrl": "https://github.com/frederiksen-b/grace-logbog/pull/186#issuecomment-8310852249"
       }
     },
     {
@@ -423,8 +435,9 @@
         "limitation": "180 PASS-markører i main-test af 3.9.114. Ikke en test af den nye kandidat eller en fysisk enhed."
       },
       "manualReview": {
-        "state": "pending",
-        "note": "Kandidatens manuelle kontrol afventer. Ingen fysisk enhed eller privat installation er afprøvet."
+        "state": "verified",
+        "note": "Ingen ændring af eksterne adgangsindstillinger, Firebase-konfiguration eller regler. Kildegennemgang og syntetiske prøver af afvisning af ventende online-sletninger, samtidige lagringsændringer og pause under gendannelse. Aktuelle eksterne indstillinger er ikke kontrolleret og påstås ikke verificeret.",
+        "evidenceUrl": "https://github.com/frederiksen-b/grace-logbog/pull/186#issuecomment-8310852249"
       }
     },
     {
