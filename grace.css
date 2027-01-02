@@ -3891,3 +3891,37 @@ dialog [data-reading-dialog-title][tabindex="-1"]:focus{outline:none}
 .wind-key-group .wind-key-numbered{display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:5px;row-gap:2px;align-items:start}
 .wind-key-label{font-weight:inherit;grid-column:2}
 .wind-key-count{grid-column:2;color:var(--muted);font-size:var(--font-help)}
+
+/* P49: selected place card, not a toolbar. Keep the menu in its marked right edge.
+   Expanded actions occupy the card's own next row, so the scroll list cannot clip them. */
+#view-ports .port-record-card{display:grid;grid-template-columns:minmax(0,1fr) 44px;align-items:start;gap:0;min-width:0;border:1px solid var(--blueDark);border-radius:var(--control-radius);background:var(--bg);box-shadow:inset 3px 0 var(--blueDark);padding-inline-end:var(--space-2)}
+#view-ports .port-record-card>.port-record{border:0;box-shadow:none;background:transparent;grid-column:1;grid-row:1;min-width:0}
+#view-ports .port-record-card>.port-record-menu{display:contents}
+#view-ports .port-record-menu>summary{grid-column:2;grid-row:1;align-self:start;margin:var(--space-2) 0 0;background:transparent;border-color:transparent}
+#view-ports .port-record-menu>.secondary-actions-panel{grid-column:1/-1;min-width:0;margin:0 var(--space-2) var(--space-2);overflow-wrap:anywhere}
+@container stage4-page (min-width:801px){#view-ports:has(.port-record-card) #port-map-home #port-selected-menu{display:none}}
+
+/* Shared single-select presentation: preserve native picker interaction while
+   providing a consistent, theme-aware outline and disclosure chevron. */
+select:not([multiple]):not([size]){
+  appearance:none;
+  background-image:linear-gradient(45deg,transparent 50%,currentColor 50%),linear-gradient(135deg,currentColor 50%,transparent 50%);
+  background-size:5px 5px,5px 5px;
+  background-position:right 15px center,right 10px center;
+  background-repeat:no-repeat;
+  padding-inline-end:30px;
+}
+#grace-world-seasons .world-playback-speed select{
+  appearance:none;
+  background-image:linear-gradient(45deg,transparent 50%,currentColor 50%),linear-gradient(135deg,currentColor 50%,transparent 50%);
+  background-size:5px 5px,5px 5px;
+  background-position:right 15px center,right 10px center;
+  background-repeat:no-repeat;
+  padding-inline-end:30px;
+  min-height:44px;
+  border-radius:var(--control-radius);
+}
+@media (forced-colors:active){
+  select:not([multiple]):not([size]),#grace-world-seasons .world-playback-speed select{appearance:auto;background-image:none}
+}
+.panoramic-topline .section-heading-copy h1{overflow-wrap:anywhere;white-space:normal;min-width:0;max-width:100%}

@@ -1,8 +1,8 @@
 {
   "schema": 1,
-  "catalogRevision": 1,
+  "catalogRevision": 2,
   "version": "3.9.111",
-  "scope": "Grafers læsbarhed og serier, vindstød i historisk sammenligning, direkte måned- og sæsonvalg, automatisk seneste dataår og tekstforstørrelseskontrol.",
+  "scope": "Grafers læsbarhed og serier, vindstød i historisk sammenligning, direkte måned- og sæsonvalg, automatisk seneste dataår og tekstforstørrelseskontrol. Kildetro visuel afstemning og korrigeret stedkort og dropdown.",
   "baseline": {
     "version": "3.9.110",
     "date": "2027-01-02",
@@ -649,6 +649,90 @@
       "manualReview": {
         "state": "not-relevant",
         "note": "Ingen direkte ændring i denne etape."
+      }
+    },
+    {
+      "id": "VIS-007",
+      "applicability": "relevant",
+      "reason": "Visuel kildeafstemning i denne kandidat.",
+      "baseline": {
+        "markers": [],
+        "status": "not-tested",
+        "limitation": "Ingen dokumenteret visuel sammenligning for kandidaten endnu."
+      },
+      "manualReview": {
+        "state": "pending",
+        "note": "Afventer dokumenteret kandidatkontrol mod originalkilden."
+      }
+    },
+    {
+      "id": "VIS-008",
+      "applicability": "relevant",
+      "reason": "Visuel kildeafstemning i denne kandidat.",
+      "baseline": {
+        "markers": [],
+        "status": "not-tested",
+        "limitation": "Ingen dokumenteret visuel sammenligning for kandidaten endnu."
+      },
+      "manualReview": {
+        "state": "pending",
+        "note": "Afventer dokumenteret kandidatkontrol mod originalkilden."
+      }
+    },
+    {
+      "id": "VIS-009",
+      "applicability": "relevant",
+      "reason": "Visuel kildeafstemning i denne kandidat.",
+      "baseline": {
+        "markers": [],
+        "status": "not-tested",
+        "limitation": "Ingen dokumenteret visuel sammenligning for kandidaten endnu."
+      },
+      "manualReview": {
+        "state": "pending",
+        "note": "Afventer dokumenteret kandidatkontrol mod originalkilden."
+      }
+    },
+    {
+      "id": "VIS-010",
+      "applicability": "relevant",
+      "reason": "Visuel kildeafstemning i denne kandidat.",
+      "baseline": {
+        "markers": [],
+        "status": "not-tested",
+        "limitation": "Ingen dokumenteret visuel sammenligning for kandidaten endnu."
+      },
+      "manualReview": {
+        "state": "pending",
+        "note": "Afventer dokumenteret kandidatkontrol mod originalkilden."
+      }
+    },
+    {
+      "id": "VIS-011",
+      "applicability": "relevant",
+      "reason": "Visuel kildeafstemning i denne kandidat.",
+      "baseline": {
+        "markers": [],
+        "status": "not-tested",
+        "limitation": "Ingen dokumenteret visuel sammenligning for kandidaten endnu."
+      },
+      "manualReview": {
+        "state": "pending",
+        "note": "Afventer dokumenteret kandidatkontrol mod originalkilden."
+      }
+    },
+    {
+      "id": "VIS-012",
+      "applicability": "relevant",
+      "reason": "Visuel kildeafstemning i denne kandidat.",
+      "baseline": {
+        "markers": [],
+        "status": "not-tested",
+        "limitation": "Ingen dokumenteret visuel sammenligning for kandidaten endnu."
+      },
+      "manualReview": {
+        "state": "pending",
+        "note": "Afventer dokumenteret kandidatkontrol mod originalkilden."
       }
     }
   ]

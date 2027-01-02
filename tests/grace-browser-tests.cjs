@@ -59,6 +59,14 @@ const eventually=async (fn,msg,timeout=20000)=>{
    if(r.exceptionDetails)throw Error(r.exceptionDetails.exception?.description||r.exceptionDetails.text);
    return r.result.value;
   };
+  // Evidence from the empty synthetic browser only. Never capture private user data.
+  const visualEvidence=async(name,selector)=>{
+   const dir=process.env.GRACE_VISUAL_EVIDENCE_DIR;if(!dir)return;
+   const box=await evaluate(`(()=>{const e=document.querySelector(${JSON.stringify(selector)});if(!e||!e.getClientRects().length)return null;e.scrollIntoView({block:'center',inline:'nearest'});const r=e.getBoundingClientRect();return {x:Math.max(0,r.left+scrollX),y:Math.max(0,r.top+scrollY),width:r.width,height:r.height,scale:1};})()`);
+   assert.ok(box&&box.width>0&&box.height>0,'Visual evidence target: '+name);
+   const screenshot=await call('Page.captureScreenshot',{format:'png',clip:box,captureBeyondViewport:true,fromSurface:true});
+   fs.mkdirSync(dir,{recursive:true});fs.writeFileSync(path.join(dir,name+'.png'),Buffer.from(screenshot.data,'base64'));
+  };
   await call('Page.enable');await call('Runtime.enable');await call('Network.enable');
   await call('Network.setBlockedURLs',{urls:['https://*']});
   await call('Emulation.setDeviceMetricsOverride',{width:390,height:844,deviceScaleFactor:1,mobile:true});
@@ -560,7 +568,14 @@ const eventually=async (fn,msg,timeout=20000)=>{
   assert.equal(await evaluate(`document.querySelector('#ports-layout').dataset.pane`),'list');
   await evaluate(`document.querySelector('#port-list .port-record').click()`);
   assert.ok(await evaluate(`document.querySelector('#ports-layout').dataset.pane==='map'&&document.querySelector('#port-editor').hidden&&!document.querySelector('#port-selection-actions').hidden`),'Select place reveals map without editor');
-  await stage4Click('port-edit-selected');assert.equal(await evaluate(`document.querySelector('#port-edit-type').value`),'anchorage');await stage4Input('port-edit-area','Isefjord');await stage4Input('port-edit-type','waypoint');await evaluate(`document.querySelector('#port-edit-form').requestSubmit()`);
+  await stage4Click('port-show-list');
+  await visualEvidence('place-card-mobile-closed','#port-list .port-record-card');
+  const placeMenu=await evaluate(`(()=>{const card=document.querySelector('#port-list .port-record-card'),trigger=card?.querySelector('.port-record-menu summary'),row=card?.querySelector('.port-record'),a=trigger?.getBoundingClientRect(),b=row?.getBoundingClientRect(),c=card?.getBoundingClientRect();if(!a||!b||!c)return false;trigger.click();return row.getAttribute('aria-pressed')==='true'&&a.left>=b.right-1&&a.right<=c.right&&a.width>=44&&a.height>=44&&card.querySelector('.port-record-menu').open&&!!card.querySelector('[data-port-action=edit-selected]');})()`);
+  assert.ok(placeMenu,'P49 selected place card has a right-side vertical menu within the card, not a map toolbar');
+  await visualEvidence('place-card-mobile-open','#port-list .port-record-card');
+  await evaluate(`document.querySelector('#port-list [data-port-action=edit-selected]').click()`);
+  console.log('PASS P49 selected place card right-side menu geometry and edit action');
+  assert.equal(await evaluate(`document.querySelector('#port-edit-type').value`),'anchorage');await stage4Input('port-edit-area','Isefjord');await stage4Input('port-edit-type','waypoint');await evaluate(`document.querySelector('#port-edit-form').requestSubmit()`);
   await eventually(async()=>{const d=await stage4Read();return d.portChanges?.some(p=>p.name===stage4Place&&p.area==='Isefjord'&&p.placeType==='waypoint');},'Edit saved place');
   await eventually(()=>evaluate(`document.querySelector('#port-editor').hidden`),'Place editor closes after change');
   // 3 pages, 7 emulated screens, 3 display modes. The map and list are tested
@@ -628,6 +643,16 @@ const eventually=async (fn,msg,timeout=20000)=>{
   await evaluate(`(()=>{const p=document.querySelector('#gs-plan');p.selectedIndex=1;p.dispatchEvent(new Event('change',{bubbles:true}));document.querySelector('#gs-best-start').click();document.querySelector('#gs-map-b').click()})()`);
   assert.ok(await evaluate(`document.querySelector('#gs-map-b').getAttribute('aria-pressed')==='true'&&document.querySelector('#gs-plan-rows').children.length>0&&document.querySelector('#gs-routes .plan-leg')!==null`),'Route choice, best departure and map comparison');
   assert.ok(await evaluate(`(()=>{const q=s=>document.querySelector(s),r=q('#gs-map').getBoundingClientRect();return r.height<=r.width*.5+65&&q('#gs-bubble-legend').textContent.includes('5-årsmaks.');})()`),'Compact world map follows projection proportions and has a bubble legend');
+  // Tempo is a shared styled, single-choice native select, not an unstyled square field.
+  const tempo=await evaluate(`(()=>{const q=s=>document.querySelector(s),field=q('#gs-play-speed'),r=field.getBoundingClientRect(),cs=getComputedStyle(field);return {value:field.value,width:r.width,height:r.height,appearance:cs.appearance,rounded:parseFloat(cs.borderTopLeftRadius)>0,chevron:cs.backgroundImage!=='none'};})()`);
+  assert.ok(tempo.value==='25'&&tempo.width>44&&tempo.height>=44&&tempo.appearance==='none'&&tempo.rounded&&tempo.chevron,'Tempo follows shared select styling: '+JSON.stringify(tempo));
+  await visualEvidence('tempo-mobile','#gs-playback .world-playback-tools');
+  if(process.env.GRACE_VISUAL_EVIDENCE_DIR){
+   await call('Emulation.setDeviceMetricsOverride',{width:1440,height:900,deviceScaleFactor:1,mobile:false});
+   await visualEvidence('tempo-desktop','#gs-playback .world-playback-tools');
+   await call('Emulation.setDeviceMetricsOverride',{width:390,height:844,deviceScaleFactor:1,mobile:true});
+  }
+  console.log('PASS route playback tempo native select and shared control styling');
   const simulation=await evaluate(`(()=>{const q=s=>document.querySelector(s),a=q('#gs-start-a'),b=q('#gs-start-b');a.value='2027-01';b.value='2027-07';a.dispatchEvent(new Event('change',{bubbles:true}));b.dispatchEvent(new Event('change',{bubbles:true}));q('#gs-map-a').click();const datesA=[...document.querySelectorAll('#gs-destination-labels [data-date]')].map(e=>e.dataset.date);q('#gs-map-b').click();const datesB=[...document.querySelectorAll('#gs-destination-labels [data-date]')].map(e=>e.dataset.date),ship=q('#gs-play-ship').getAttribute('transform');const slider=q('#gs-play-time');slider.value=String(Number(slider.max)*.6);slider.dispatchEvent(new Event('input',{bubbles:true}));return {datesA,datesB,ship,moved:q('#gs-play-ship').getAttribute('transform')!==ship,display:q('#gs-play-date').textContent,locations:q('#gs-route-dates').querySelectorAll('button').length};})()`);
   assert.ok(simulation.datesA.length>10&&simulation.datesA[0]!==simulation.datesB[0]&&simulation.moved&&simulation.display.includes('Plan B')&&simulation.locations>=simulation.datesA.length,'Dated route labels follow A/B and slider moves ship');
   await evaluate(`(()=>{const fetchBefore=window.fetch;window.__routeFetch=fetchBefore;window.fetch=async (input,opts)=>{const u=new URL(String(input),location.href);if(u.hostname!=='archive-api.open-meteo.com')return fetchBefore(input,opts);const p=u.searchParams,year=Number(p.get('start_date').slice(0,4)),month=Number(p.get('start_date').slice(5,7)),prefix=p.get('start_date').slice(0,8),days=new Date(Date.UTC(year,month,0)).getUTCDate(),lats=p.get('latitude').split(',').map(Number),lons=p.get('longitude').split(',').map(Number),data=lats.map((latitude,i)=>({latitude,longitude:lons[i],daily_units:{wind_speed_10m_max:'m/s'},daily:{time:Array.from({length:days},(_,d)=>prefix+String(d+1).padStart(2,'0')),wind_speed_10m_max:Array(days).fill(year-2013)}}));return new Response(JSON.stringify(data.length===1?data[0]:data));};document.querySelector('#gs-restart').click();document.querySelector('#gs-play').click()})()`);

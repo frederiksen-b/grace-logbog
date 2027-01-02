@@ -71,7 +71,7 @@ Kildegrundlag: [W3C – Modal Dialog Pattern](https://www.w3.org/WAI/ARIA/apg/pa
 
 ## Principkatalog og dokumenteret releasekontrol (#146)
 
-- Kataloget i `docs/principkatalog.md` er genereret fra `docs/principles.json`. Revision 1 med samtlige 37 principper er udtrykkeligt godkendt af produktejeren. De godkendte principper er fælles udviklings- og reviewgrundlag for alle kommende udgivelser. De eksisterende regler i dette dokument gælder uændret. Nye/ændrede katalogprincipper er forslag, indtil de godkendes særskilt. Produktionstilladelse er ikke i sig selv kataloggodkendelse.
+- Kataloget i `docs/principkatalog.md` er genereret fra `docs/principles.json`. Revision 2 med samtlige 43 principper (37 eksisterende og seks nye VIS-007–VIS-012) er udtrykkeligt godkendt af produktejeren. De godkendte principper er fælles udviklings- og reviewgrundlag for alle kommende udgivelser. De eksisterende regler i dette dokument gælder uændret. Nye/ændrede katalogprincipper er forslag, indtil de godkendes særskilt. Produktionstilladelse er ikke i sig selv kataloggodkendelse.
 - Før enhver release: gennemgå de relevante principper og begrund hvorfor øvrige principper ikke er direkte berørt i `docs/release-principle-review.json`. Brug de registrerede acceptkriterier som reviewgrundlag for godkendte principper. Opdater version og verificeret baseline, generér katalog/Om appen med `node tools/principle-review.cjs --prepare`, og kør hele testpakken. Bevar syntetiske testdata.
 - Registrér konkrete testresultater, manuelle kontroller med evidens og mangler/afvigelser med afhjælpningsplan. Godkendte relevante principper skal have dokumenteret kontrol eller en udtrykkelig, dokumenteret godkendt undtagelse. Den fulde regressionstest skal altid bestå. Den aktuelle GitHub-rapport viser testmarkører og manuelle punkter, ikke en efterlevelsesprocent.
 - Nye eller ændrede principper forelægges produktejeren med stabile ID'er. Behold tidligere ID'er ved ændring, og markér afviste eller udgåede principper med beslutningsreference. Ingen personlige samtaledata eller private logbogsregistreringer må indgå i det offentlige katalog.
@@ -79,3 +79,11 @@ Kildegrundlag: [W3C – Modal Dialog Pattern](https://www.w3.org/WAI/ARIA/apg/pa
 - Faseopfølgning for REL-001, REL-002, REL-003 og DATA-005: dokumentér kun verificeret forberedelse før kandidaten. De faste kontrolpunkter før sammenfletning og efter publicering fremgår af kvalitetsrapporten. Kontrollér og dokumentér dem i issue/PR inden henholdsvis sammenfletning og afslutning af release. Gør aldrig en kandidattest til bevis for fremtidig produktionsgodkendelse, main-test eller publicering. Ingen afslutning eller lukning før verificeret levering.
 
 - Ved en godkendt flertrinsplan: forbered uafhængige næste ændringer lokalt i separat worktree, mens GitHub-kandidaten afventer CI. Hold kandidatens commit og testgrundlag uændret, og afstem næste etape med den verificerede main før dens kandidat. CI-kø er ikke i sig selv stopgrund for uafhængig udvikling; ingen omgåelse af kontrolpunkter eller rapportering af uverificeret arbejde som leveret.
+
+### Kildetro visuel implementering (VIS-007–VIS-012)
+- Brug original tekst og originalt skærmbillede som primær kilde. En opsummeret issuebeskrivelse kan ikke erstatte dem.
+- Behandl pile, indramninger, markeringer og anviste placeringer som konkrete acceptkrav.
+- Ændr ikke den angivne placering, funktion eller betydning frit. Dokumentér nødvendige afvigelser, og indhent godkendelse af ændret omfang.
+- Sammenhold den faktisk renderede skærm med originalen på relevant skærmstørrelse og orientering.
+- Gem før- og efterevidens for visuelle fejl uden at offentliggøre private billeder eller logbogsdata.
+- Automatiske funktionstests og CSS-kontrol er ikke tilstrækkelig dokumentation for visuelle krav. Hold punktet åbent indtil visuel kontrol er dokumenteret.

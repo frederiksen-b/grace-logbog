@@ -1,8 +1,8 @@
 {
   "schema": 1,
-  "revision": 1,
+  "revision": 2,
   "review": "approved",
-  "asOf": "2027-01-01",
+  "asOf": "2027-01-02",
   "sources": {
     "rules": {
       "type": "project-rule",
@@ -282,6 +282,11 @@
       "type": "product-issue",
       "label": "GitHub-issue #170",
       "url": "https://github.com/frederiksen-b/grace-logbog/issues/170"
+    },
+    "visual-source": {
+      "type": "product-issue",
+      "label": "Godkendelse af kildetro visuel implementering",
+      "url": "https://github.com/frederiksen-b/grace-logbog/pull/182#issuecomment-8294614618"
     }
   },
   "principles": [
@@ -897,6 +902,168 @@
       }
     },
     {
+      "id": "VIS-007",
+      "category": "Layout og tilgængelighed",
+      "origin": "product-decision",
+      "review": "accepted",
+      "title": "Originalkilden er styrende",
+      "scope": "Visuelle fejlrettelser og nye visninger",
+      "priority": "skal",
+      "rationale": "Brug original tekst og originalt skærmbillede som primær kilde. En opsummeret issuebeskrivelse kan ikke erstatte dem.",
+      "acceptance": [
+        "Brug original tekst og originalt skærmbillede som primær kilde. En opsummeret issuebeskrivelse kan ikke erstatte dem."
+      ],
+      "sources": [
+        "visual-source"
+      ],
+      "checks": {
+        "automatic": [],
+        "manual": [
+          "Afstem hvert berørt acceptpunkt med originalkilden."
+        ]
+      },
+      "ownerDecision": {
+        "date": "2027-01-02",
+        "url": "https://github.com/frederiksen-b/grace-logbog/pull/182#issuecomment-8294614618",
+        "reason": "Udtrykkeligt godkendt af produktejeren."
+      }
+    },
+    {
+      "id": "VIS-008",
+      "category": "Layout og tilgængelighed",
+      "origin": "product-decision",
+      "review": "accepted",
+      "title": "Visuelle markeringer er konkrete krav",
+      "scope": "Visuelle fejlrettelser og nye visninger",
+      "priority": "skal",
+      "rationale": "Behandl pile, indramninger, markeringer og anviste placeringer som konkrete acceptkrav.",
+      "acceptance": [
+        "Behandl pile, indramninger, markeringer og anviste placeringer som konkrete acceptkrav."
+      ],
+      "sources": [
+        "visual-source"
+      ],
+      "checks": {
+        "automatic": [],
+        "manual": [
+          "Kontrollér markeret element, position og kontekst mod kilden."
+        ]
+      },
+      "ownerDecision": {
+        "date": "2027-01-02",
+        "url": "https://github.com/frederiksen-b/grace-logbog/pull/182#issuecomment-8294614618",
+        "reason": "Udtrykkeligt godkendt af produktejeren."
+      }
+    },
+    {
+      "id": "VIS-009",
+      "category": "Layout og tilgængelighed",
+      "origin": "product-decision",
+      "review": "accepted",
+      "title": "Ingen ubegrundede afvigelser fra kilden",
+      "scope": "Visuelle fejlrettelser og nye visninger",
+      "priority": "skal",
+      "rationale": "Ændr ikke den angivne placering, funktion eller betydning frit. Dokumentér nødvendige afvigelser, og indhent godkendelse af ændret omfang.",
+      "acceptance": [
+        "Ændr ikke den angivne placering, funktion eller betydning frit. Dokumentér nødvendige afvigelser, og indhent godkendelse af ændret omfang."
+      ],
+      "sources": [
+        "visual-source"
+      ],
+      "checks": {
+        "automatic": [],
+        "manual": [
+          "Sammenlign krav og ændring, og registrér eventuelle godkendte afvigelser."
+        ]
+      },
+      "ownerDecision": {
+        "date": "2027-01-02",
+        "url": "https://github.com/frederiksen-b/grace-logbog/pull/182#issuecomment-8294614618",
+        "reason": "Udtrykkeligt godkendt af produktejeren."
+      }
+    },
+    {
+      "id": "VIS-010",
+      "category": "Layout og tilgængelighed",
+      "origin": "product-decision",
+      "review": "accepted",
+      "title": "Visuel sammenligning af resultatet",
+      "scope": "Visuelle fejlrettelser og nye visninger",
+      "priority": "skal",
+      "rationale": "Sammenhold den faktisk renderede skærm med originalen på relevant skærmstørrelse og orientering.",
+      "acceptance": [
+        "Sammenhold den faktisk renderede skærm med originalen på relevant skærmstørrelse og orientering."
+      ],
+      "sources": [
+        "visual-source"
+      ],
+      "checks": {
+        "automatic": [],
+        "manual": [
+          "Kontrollér placering, visuel hierarki, form, tekst og berøringsmål."
+        ]
+      },
+      "ownerDecision": {
+        "date": "2027-01-02",
+        "url": "https://github.com/frederiksen-b/grace-logbog/pull/182#issuecomment-8294614618",
+        "reason": "Udtrykkeligt godkendt af produktejeren."
+      }
+    },
+    {
+      "id": "VIS-011",
+      "category": "Layout og tilgængelighed",
+      "origin": "product-decision",
+      "review": "accepted",
+      "title": "Privat før- og efterdokumentation",
+      "scope": "Visuelle fejlrettelser og nye visninger",
+      "priority": "skal",
+      "rationale": "Gem før- og efterevidens for visuelle fejl uden at offentliggøre private billeder eller logbogsdata.",
+      "acceptance": [
+        "Gem før- og efterevidens for visuelle fejl uden at offentliggøre private billeder eller logbogsdata."
+      ],
+      "sources": [
+        "visual-source"
+      ],
+      "checks": {
+        "automatic": [],
+        "manual": [
+          "Kontrollér privat evidens og kandidatens version."
+        ]
+      },
+      "ownerDecision": {
+        "date": "2027-01-02",
+        "url": "https://github.com/frederiksen-b/grace-logbog/pull/182#issuecomment-8294614618",
+        "reason": "Udtrykkeligt godkendt af produktejeren."
+      }
+    },
+    {
+      "id": "VIS-012",
+      "category": "Layout og tilgængelighed",
+      "origin": "product-decision",
+      "review": "accepted",
+      "title": "Visuel lukning kræver visuel kontrol",
+      "scope": "Visuelle fejlrettelser og nye visninger",
+      "priority": "skal",
+      "rationale": "Automatiske funktionstests og CSS-kontrol er ikke tilstrækkelig dokumentation for visuelle krav. Hold punktet åbent indtil visuel kontrol er dokumenteret.",
+      "acceptance": [
+        "Automatiske funktionstests og CSS-kontrol er ikke tilstrækkelig dokumentation for visuelle krav. Hold punktet åbent indtil visuel kontrol er dokumenteret."
+      ],
+      "sources": [
+        "visual-source"
+      ],
+      "checks": {
+        "automatic": [],
+        "manual": [
+          "Kontrollér faktisk visuel evidens og sporbarhed før lukning."
+        ]
+      },
+      "ownerDecision": {
+        "date": "2027-01-02",
+        "url": "https://github.com/frederiksen-b/grace-logbog/pull/182#issuecomment-8294614618",
+        "reason": "Udtrykkeligt godkendt af produktejeren."
+      }
+    },
+    {
       "id": "TXT-001",
       "category": "Tekst og sprog",
       "origin": "existing-rule",
@@ -1494,9 +1661,9 @@
     }
   ],
   "approval": {
-    "revision": 1,
-    "date": "2027-01-01",
-    "url": "https://github.com/frederiksen-b/grace-logbog/issues/146#issuecomment-8286532898",
-    "reason": "Produktejeren har udtrykkeligt godkendt samtlige 37 principper og den samlede revision."
+    "revision": 2,
+    "date": "2027-01-02",
+    "url": "https://github.com/frederiksen-b/grace-logbog/pull/182#issuecomment-8294614618",
+    "reason": "Produktejeren har udtrykkeligt godkendt tilføjelse af seks principper til de eksisterende 37."
   }
 }

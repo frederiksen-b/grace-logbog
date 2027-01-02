@@ -354,7 +354,7 @@ function renderPortStationList(parent){
   const more=deps.el('button','button compact','Vis flere målestationer');more.type='button';
   more.addEventListener('click',()=>{
    const next=deps.portStationListLimit;
-   deps.portStationListLimit+=80;renderPorts();deps.$('port-list').children[next]?.focus();
+   deps.portStationListLimit+=80;renderPorts();(deps.$('port-list').children[next]?.querySelector('.port-record')??deps.$('port-list').children[next])?.focus();
   });
   parent.append(more);
  }
@@ -452,9 +452,26 @@ function renderPorts(list=portFiltered()){
   const type=deps.placeTypeLabels[place.placeType]??deps.placeTypeLabels.unknown;button.append(deps.bilingualElement('small','port-type-label',type[0],type[1]));
   const detail=[place.area,portRegionTags(place).join(' / '),place.deleted?'Skjult':place.edited?'Tilpasset':''].filter(Boolean).join(' · ');
   if(detail)button.append(deps.el('small','',detail));
-  button.addEventListener('click',()=>{selectRegistryPort(place);stage4PortPane('map',{scroll:true});});parent.append(button);
+  button.addEventListener('click',()=>{selectRegistryPort(place);stage4PortPane('map',{scroll:true});});
+  if(String(place.id)===deps.portSelected){
+   // P49: the selected list card itself owns its right-hand vertical menu.
+   const card=deps.el('div','port-record-card');card.dataset.portId=String(place.id);
+   const actions=[];
+   for(const key of ['edit-selected','hide','restore','delete']){
+    const action=deps.$('port-'+key);
+    if(action.hidden||key!=='edit-selected'&&!deps.$('port-editor').hidden)continue;
+    const proxy=deps.el('button','button compact'+(key==='delete'?' danger':''),action.textContent);
+    proxy.type='button';proxy.dataset.portAction=key;
+    if(action.dataset.en)proxy.dataset.en=action.dataset.en;
+    proxy.addEventListener('click',()=>{if(String(place.id)===deps.portSelected&&!action.hidden&&(key==='edit-selected'||deps.$('port-editor').hidden))action.click();});
+    actions.push(proxy);
+   }
+   const menu=deps.secondaryActions(...actions);menu.classList.add('port-record-menu');
+   const trigger=menu.querySelector('summary');trigger.setAttribute('aria-label','Flere handlinger: '+place.label);trigger.title=trigger.getAttribute('aria-label');
+   card.append(button,menu);parent.append(card);
+  }else parent.append(button);
  }
- if(list.length>deps.portRecordsLimit){const more=deps.bilingualElement('button','button','Vis flere steder ('+(list.length-deps.portRecordsLimit)+')','Show more places ('+(list.length-deps.portRecordsLimit)+')');more.type='button';more.addEventListener('click',()=>{const next=deps.portRecordsLimit;deps.portRecordsLimit+=40;renderPorts();deps.$('port-list').children[next]?.focus();});parent.append(more);}
+ if(list.length>deps.portRecordsLimit){const more=deps.bilingualElement('button','button','Vis flere steder ('+(list.length-deps.portRecordsLimit)+')','Show more places ('+(list.length-deps.portRecordsLimit)+')');more.type='button';more.addEventListener('click',()=>{const next=deps.portRecordsLimit;deps.portRecordsLimit+=40;renderPorts();(deps.$('port-list').children[next]?.querySelector('.port-record')??deps.$('port-list').children[next])?.focus();});parent.append(more);}
  drawPortMap();
 }
 

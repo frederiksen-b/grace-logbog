@@ -72,6 +72,7 @@ const {canDeletePort,commitPortChanges,drawPortMap,fitPortMap,fitStationMap,load
  get detailedPortMap(){return detailedPortMap;},
  get dmiPosition(){return dmiPosition;},
  get dmiStates(){return dmiStates;},
+ get secondaryActions(){return secondaryActions;},
  get el(){return el;},
  get entries(){return entries;},
  get fmt(){return fmt;},

@@ -1,14 +1,14 @@
 # Grace Companion – principkatalog
 
-Revision 1 · 01.01.2027 · **Godkendt katalog**
+Revision 2 · 02.01.2027 · **Godkendt katalog**
 
-Kataloget samler 37 afgrænsede principper. Det er ikke en påstand om at appen opfylder WCAG eller alle de anførte kriterier. De eksisterende, allerede godkendte projektregler i AGENTS.md gælder fortsat. Ny eller ændret katalogtekst træder først i kraft efter eksplicit godkendelse fra produktejeren. Oprindelse og godkendelse er adskilt.
+Kataloget samler 43 afgrænsede principper. Det er ikke en påstand om at appen opfylder WCAG eller alle de anførte kriterier. De eksisterende, allerede godkendte projektregler i AGENTS.md gælder fortsat. Ny eller ændret katalogtekst træder først i kraft efter eksplicit godkendelse fra produktejeren. Oprindelse og godkendelse er adskilt.
 
 ## Sådan gennemgår og ændrer du kataloget
 
 Henvis til det stabile ID (fx UX-001). Du kan godkende, ændre, tilføje eller afvise et princip i samtalen eller på GitHub-issue #146. Kataloget opdateres i en særskilt ændring efter din beslutning. Ved ændring bevares ID og historik. Ved fjernelse markeres ID som udgået, så det ikke genbruges. En godkendt release er ikke i sig selv en godkendelse af nye katalogregler.
 
-Oprindelser: Eksisterende godkendt projektregel · Tidligere brugerkrav · Produktspecifik beslutning · Ekstern anbefaling · Nyt forslag. Prioritet **skal** eller **bør** fremgår af hvert princip. Godkendte principper er udviklings- og reviewgrundlag. [Samlet godkendelse 2027-01-01](https://github.com/frederiksen-b/grace-logbog/issues/146#issuecomment-8286532898).
+Oprindelser: Eksisterende godkendt projektregel · Tidligere brugerkrav · Produktspecifik beslutning · Ekstern anbefaling · Nyt forslag. Prioritet **skal** eller **bør** fremgår af hvert princip. Godkendte principper er udviklings- og reviewgrundlag. [Samlet godkendelse 2027-01-02](https://github.com/frederiksen-b/grace-logbog/pull/182#issuecomment-8294614618).
 
 ## Oversigt
 
@@ -33,6 +33,12 @@ Oprindelser: Eksisterende godkendt projektregel · Tidligere brugerkrav · Produ
 | [VIS-004](#vis-004) | Læsevindue åbner med meningsfuldt fokus | Eksisterende godkendt projektregel | Godkendt |
 | [VIS-005](#vis-005) | Digitale statusbeskeder uden unødigt fokusskift | Ekstern anbefaling | Godkendt |
 | [VIS-006](#vis-006) | Kontrollér tekstforstørrelse på relevante visninger | Nyt forslag | Godkendt |
+| [VIS-007](#vis-007) | Originalkilden er styrende | Produktspecifik beslutning | Godkendt |
+| [VIS-008](#vis-008) | Visuelle markeringer er konkrete krav | Produktspecifik beslutning | Godkendt |
+| [VIS-009](#vis-009) | Ingen ubegrundede afvigelser fra kilden | Produktspecifik beslutning | Godkendt |
+| [VIS-010](#vis-010) | Visuel sammenligning af resultatet | Produktspecifik beslutning | Godkendt |
+| [VIS-011](#vis-011) | Privat før- og efterdokumentation | Produktspecifik beslutning | Godkendt |
+| [VIS-012](#vis-012) | Visuel lukning kræver visuel kontrol | Produktspecifik beslutning | Godkendt |
 | [TXT-001](#txt-001) | Kort og operationelt dansk | Eksisterende godkendt projektregel | Godkendt |
 | [TXT-002](#txt-002) | Sprog og visning ændrer ikke registreringer | Produktspecifik beslutning | Godkendt |
 | [DATA-001](#data-001) | Skeln redigérbare data fra hentede og beregnede data | Eksisterende godkendt projektregel | Godkendt |
@@ -56,11 +62,11 @@ Oprindelser: Eksisterende godkendt projektregel · Tidligere brugerkrav · Produ
 
 Version 3.9.110 · [02.01.2027 / GitHub-test](https://github.com/frederiksen-b/grace-logbog/actions/runs/53218554265) · commit `ff97dba548ca60df0861a9c8b526a297bb82b004`.
 
-Verificeret afgrænset: 7 · Delvist verificeret: 26 · Ikke testet: 4 · Afvigelser: 0. Tallene tæller principper, ikke krav eller procentvis efterlevelse. Kun navngivne tests, der er fundet i testloggen, er anvendt som evidens. Fravær af en registreret afvigelse er ikke bevis for fravær af fejl.
+Verificeret afgrænset: 7 · Delvist verificeret: 26 · Ikke testet: 10 · Afvigelser: 0. Tallene tæller principper, ikke krav eller procentvis efterlevelse. Kun navngivne tests, der er fundet i testloggen, er anvendt som evidens. Fravær af en registreret afvigelse er ikke bevis for fravær af fejl.
 
-Udgivelse 3.9.111: Grafers læsbarhed og serier, vindstød i historisk sammenligning, direkte måned- og sæsonvalg, automatisk seneste dataår og tekstforstørrelseskontrol.
+Udgivelse 3.9.111: Grafers læsbarhed og serier, vindstød i historisk sammenligning, direkte måned- og sæsonvalg, automatisk seneste dataår og tekstforstørrelseskontrol. Kildetro visuel afstemning og korrigeret stedkort og dropdown.
 
-Relevant: 21 · Ikke direkte relevant: 16. Sidstnævnte er begrundet i releaseafgrænsningen og fritages ikke fra den fulde regressionstest.
+Relevant: 27 · Ikke direkte relevant: 16. Sidstnævnte er begrundet i releaseafgrænsningen og fritages ikke fra den fulde regressionstest.
 
 ## Principper
 
@@ -634,6 +640,162 @@ Større tekst og zoom kan afsløre fejl, som viewporttest alene ikke finder.
 **Manuel kontrol for 3.9.111:** Verificeret. Tilføjet kontroller ved 200 procent rodtekst, flere temaer og sprog; fysisk zoom og iOS afventer. Afgrænset kildegennemgang; kandidatens browserkontrol og fysisk enhedstest er ikke hermed dokumenteret. [Evidens](https://github.com/frederiksen-b/grace-logbog/blob/arbejde/3.9.111-grafer-og-aar/tests/grace-browser-tests.cjs).
 
 **Produktejerens beslutning:** [2027-01-01](https://github.com/frederiksen-b/grace-logbog/issues/146#issuecomment-8286446329) Godkendt uden ændring ved områdevis gennemgang.
+
+### VIS-007
+
+**Originalkilden er styrende**
+
+Layout og tilgængelighed · Visuelle fejlrettelser og nye visninger · Prioritet: skal · Produktspecifik beslutning · Godkendt
+
+Brug original tekst og originalt skærmbillede som primær kilde. En opsummeret issuebeskrivelse kan ikke erstatte dem.
+
+**Acceptkriterier**
+- Brug original tekst og originalt skærmbillede som primær kilde. En opsummeret issuebeskrivelse kan ikke erstatte dem.
+
+**Kilder**
+- [Godkendelse af kildetro visuel implementering](https://github.com/frederiksen-b/grace-logbog/pull/182#issuecomment-8294614618)
+
+**Kontrolmetode**
+- Ingen navngiven automatisk kontrol endnu.
+- Manuel: Afstem hvert berørt acceptpunkt med originalkilden.
+
+**Baseline: Ikke testet.** Ingen dokumenteret visuel sammenligning for kandidaten endnu.
+
+**Relevans 3.9.111:** Relevant. Visuel kildeafstemning i denne kandidat.
+
+**Manuel kontrol for 3.9.111:** Afventer. Afventer dokumenteret kandidatkontrol mod originalkilden.
+
+**Produktejerens beslutning:** [2027-01-02](https://github.com/frederiksen-b/grace-logbog/pull/182#issuecomment-8294614618) Udtrykkeligt godkendt af produktejeren.
+
+### VIS-008
+
+**Visuelle markeringer er konkrete krav**
+
+Layout og tilgængelighed · Visuelle fejlrettelser og nye visninger · Prioritet: skal · Produktspecifik beslutning · Godkendt
+
+Behandl pile, indramninger, markeringer og anviste placeringer som konkrete acceptkrav.
+
+**Acceptkriterier**
+- Behandl pile, indramninger, markeringer og anviste placeringer som konkrete acceptkrav.
+
+**Kilder**
+- [Godkendelse af kildetro visuel implementering](https://github.com/frederiksen-b/grace-logbog/pull/182#issuecomment-8294614618)
+
+**Kontrolmetode**
+- Ingen navngiven automatisk kontrol endnu.
+- Manuel: Kontrollér markeret element, position og kontekst mod kilden.
+
+**Baseline: Ikke testet.** Ingen dokumenteret visuel sammenligning for kandidaten endnu.
+
+**Relevans 3.9.111:** Relevant. Visuel kildeafstemning i denne kandidat.
+
+**Manuel kontrol for 3.9.111:** Afventer. Afventer dokumenteret kandidatkontrol mod originalkilden.
+
+**Produktejerens beslutning:** [2027-01-02](https://github.com/frederiksen-b/grace-logbog/pull/182#issuecomment-8294614618) Udtrykkeligt godkendt af produktejeren.
+
+### VIS-009
+
+**Ingen ubegrundede afvigelser fra kilden**
+
+Layout og tilgængelighed · Visuelle fejlrettelser og nye visninger · Prioritet: skal · Produktspecifik beslutning · Godkendt
+
+Ændr ikke den angivne placering, funktion eller betydning frit. Dokumentér nødvendige afvigelser, og indhent godkendelse af ændret omfang.
+
+**Acceptkriterier**
+- Ændr ikke den angivne placering, funktion eller betydning frit. Dokumentér nødvendige afvigelser, og indhent godkendelse af ændret omfang.
+
+**Kilder**
+- [Godkendelse af kildetro visuel implementering](https://github.com/frederiksen-b/grace-logbog/pull/182#issuecomment-8294614618)
+
+**Kontrolmetode**
+- Ingen navngiven automatisk kontrol endnu.
+- Manuel: Sammenlign krav og ændring, og registrér eventuelle godkendte afvigelser.
+
+**Baseline: Ikke testet.** Ingen dokumenteret visuel sammenligning for kandidaten endnu.
+
+**Relevans 3.9.111:** Relevant. Visuel kildeafstemning i denne kandidat.
+
+**Manuel kontrol for 3.9.111:** Afventer. Afventer dokumenteret kandidatkontrol mod originalkilden.
+
+**Produktejerens beslutning:** [2027-01-02](https://github.com/frederiksen-b/grace-logbog/pull/182#issuecomment-8294614618) Udtrykkeligt godkendt af produktejeren.
+
+### VIS-010
+
+**Visuel sammenligning af resultatet**
+
+Layout og tilgængelighed · Visuelle fejlrettelser og nye visninger · Prioritet: skal · Produktspecifik beslutning · Godkendt
+
+Sammenhold den faktisk renderede skærm med originalen på relevant skærmstørrelse og orientering.
+
+**Acceptkriterier**
+- Sammenhold den faktisk renderede skærm med originalen på relevant skærmstørrelse og orientering.
+
+**Kilder**
+- [Godkendelse af kildetro visuel implementering](https://github.com/frederiksen-b/grace-logbog/pull/182#issuecomment-8294614618)
+
+**Kontrolmetode**
+- Ingen navngiven automatisk kontrol endnu.
+- Manuel: Kontrollér placering, visuel hierarki, form, tekst og berøringsmål.
+
+**Baseline: Ikke testet.** Ingen dokumenteret visuel sammenligning for kandidaten endnu.
+
+**Relevans 3.9.111:** Relevant. Visuel kildeafstemning i denne kandidat.
+
+**Manuel kontrol for 3.9.111:** Afventer. Afventer dokumenteret kandidatkontrol mod originalkilden.
+
+**Produktejerens beslutning:** [2027-01-02](https://github.com/frederiksen-b/grace-logbog/pull/182#issuecomment-8294614618) Udtrykkeligt godkendt af produktejeren.
+
+### VIS-011
+
+**Privat før- og efterdokumentation**
+
+Layout og tilgængelighed · Visuelle fejlrettelser og nye visninger · Prioritet: skal · Produktspecifik beslutning · Godkendt
+
+Gem før- og efterevidens for visuelle fejl uden at offentliggøre private billeder eller logbogsdata.
+
+**Acceptkriterier**
+- Gem før- og efterevidens for visuelle fejl uden at offentliggøre private billeder eller logbogsdata.
+
+**Kilder**
+- [Godkendelse af kildetro visuel implementering](https://github.com/frederiksen-b/grace-logbog/pull/182#issuecomment-8294614618)
+
+**Kontrolmetode**
+- Ingen navngiven automatisk kontrol endnu.
+- Manuel: Kontrollér privat evidens og kandidatens version.
+
+**Baseline: Ikke testet.** Ingen dokumenteret visuel sammenligning for kandidaten endnu.
+
+**Relevans 3.9.111:** Relevant. Visuel kildeafstemning i denne kandidat.
+
+**Manuel kontrol for 3.9.111:** Afventer. Afventer dokumenteret kandidatkontrol mod originalkilden.
+
+**Produktejerens beslutning:** [2027-01-02](https://github.com/frederiksen-b/grace-logbog/pull/182#issuecomment-8294614618) Udtrykkeligt godkendt af produktejeren.
+
+### VIS-012
+
+**Visuel lukning kræver visuel kontrol**
+
+Layout og tilgængelighed · Visuelle fejlrettelser og nye visninger · Prioritet: skal · Produktspecifik beslutning · Godkendt
+
+Automatiske funktionstests og CSS-kontrol er ikke tilstrækkelig dokumentation for visuelle krav. Hold punktet åbent indtil visuel kontrol er dokumenteret.
+
+**Acceptkriterier**
+- Automatiske funktionstests og CSS-kontrol er ikke tilstrækkelig dokumentation for visuelle krav. Hold punktet åbent indtil visuel kontrol er dokumenteret.
+
+**Kilder**
+- [Godkendelse af kildetro visuel implementering](https://github.com/frederiksen-b/grace-logbog/pull/182#issuecomment-8294614618)
+
+**Kontrolmetode**
+- Ingen navngiven automatisk kontrol endnu.
+- Manuel: Kontrollér faktisk visuel evidens og sporbarhed før lukning.
+
+**Baseline: Ikke testet.** Ingen dokumenteret visuel sammenligning for kandidaten endnu.
+
+**Relevans 3.9.111:** Relevant. Visuel kildeafstemning i denne kandidat.
+
+**Manuel kontrol for 3.9.111:** Afventer. Afventer dokumenteret kandidatkontrol mod originalkilden.
+
+**Produktejerens beslutning:** [2027-01-02](https://github.com/frederiksen-b/grace-logbog/pull/182#issuecomment-8294614618) Udtrykkeligt godkendt af produktejeren.
 
 ### TXT-001
 
