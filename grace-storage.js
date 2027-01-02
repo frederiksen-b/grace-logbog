@@ -21,7 +21,7 @@
       const damaged=value.damaged&&typeof value.damaged.raw==='string'&&Number.isFinite(Date.parse(value.damaged.at))?value.damaged:null;
       // A structurally valid but semantically broken snapshot is not trusted.
       // Keep using the valid previous snapshot if the latest cannot be decoded.
-      return {current:current||previous,previous:current?previous:null,fallenBack:!current&&!!previous,damaged};
+      return {current:current||previous,previous:current?previous:null,fallenBack:!current&&!!previous,damaged,originals:Array.isArray(value.originals)?value.originals:[]};
     }
     const name='Grace.Companion.Recovery.v1',storeName='snapshots';
     let queue=Promise.resolve();
@@ -76,9 +76,9 @@
             const next={raw:snapshot.raw,at:new Date().toISOString()};
             const oldContent=current?serialize(current.raw).content:null;
             const prev=current&&oldContent!==snapshot.content?{raw:current.raw,at:current.at}:previous?{raw:previous.raw,at:previous.at}:null;
-            store.put({current:next,previous:prev,damaged:state.damaged},'archive');
+            store.put({...v,current:next,previous:prev,damaged:state.damaged},'archive');
             // Resolve only after the encompassing transaction commits.
-            done({current:checked(next),previous:checked(prev),fallenBack:false,damaged:state.damaged});
+            done({current:checked(next),previous:checked(prev),fallenBack:false,damaged:state.damaged,originals:state.originals});
           }catch(error){fail(error);}
         };
       }));
@@ -102,7 +102,26 @@
         };
       }));
     }
-    return {read,capture,quarantine};
+    // Retain exact original storage independently of the rotating snapshots.
+    // Never replace an earlier original, even if another recovery is attempted.
+    function preserveOriginal(raw){
+      if(typeof raw!=='string')return Promise.reject(Error('Ingen oprindelige data at bevare.'));
+      return ordered(async()=>transaction(await open(),'readwrite',(store,done,fail)=>{
+        const req=store.get('archive');
+        req.onsuccess=()=>{
+          try{
+            if(readPrimary()!==raw)throw Error('Logbogen er ændret i en anden fane.');
+            const v=req.result||{},state=inspect(v);
+            if(v.originals!==undefined&&!Array.isArray(v.originals))throw Error('Originalarkivet kan ikke læses.');
+            if(state.originals.some(item=>item?.raw===raw)){done(state);return;}
+            const originals=[...state.originals,{raw,at:new Date().toISOString()}];
+            store.put({...v,originals},'archive');
+            done({...state,originals});
+          }catch(error){fail(error);}
+        };
+      }));
+    }
+    return {read,capture,quarantine,preserveOriginal};
   }
   const api={create,serialize,validRecord};
   if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.GraceStorageRecovery=api;

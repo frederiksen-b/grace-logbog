@@ -36,7 +36,7 @@
    if(raw!==null)validate(raw);
    return transaction('readwrite',(old,store)=>{
     // Compare the entire previous revision rather than a wall-clock timestamp.
-    if((old?.revision??null)!==expected)throw Error('Logbogen er ændret i en anden fane.');
+    if(expected===null?old!==null:old?.revision!==expected)throw Error('Logbogen er ændret i en anden fane.');
     const next={revision,raw,legacyBefore,at:new Date().toISOString()};
     store.put(next,'primary');
     return next;
