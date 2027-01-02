@@ -723,6 +723,12 @@ if(process.argv.includes('--clock')){
  assert.deepEqual(histogram.history,[{id:'voyage-a',value:4},{id:'voyage-b',value:4.7}]);
  assert.deepEqual(histogram.historicalForecasts,[{id:'voyage-a',value:4},{id:'voyage-b',value:4}]);
  assert.deepEqual([histogram.lower,histogram.similar,histogram.higher,histogram.total],[1,0,1,2]);
+ const gustHistogram=JSON.parse(vm.runInContext("JSON.stringify(historicWindComparison([{gust:9,wind:2}],samples,null,'gust'))",histogramContext));
+ assert.deepEqual(gustHistogram.history,[{id:'voyage-a',value:5},{id:'voyage-b',value:5}]);
+ assert.ok(gustHistogram.historicalForecasts.every(x=>x.value===6));assert.equal(gustHistogram.peak,9);
+ histogramContext.noGust=samples.map(t=>({...t,windHistory:{...t.windHistory,points:(t.windHistory?.points??[]).map(p=>({...p,gust:null}))},departureForecast:t.departureForecast?{...t.departureForecast,rows:t.departureForecast.rows.map(r=>({...r,gust:null}))}:null}));
+ assert.equal(vm.runInContext("historicWindComparison([{wind:4}],noGust,null,'gust')",histogramContext),null);
+ console.log('PASS histograms distinguish actual mean wind and gusts, exclude missing gusts and partial hours');
   const hours=Array.from({length:8},(_,i)=>({at:(i+1)*3600000,wind:4.5}));
  histogramContext.hours=hours;
  assert.equal(vm.runInContext('historicWindComparison(hours,samples).coverage',histogramContext),8);

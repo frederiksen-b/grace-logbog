@@ -472,24 +472,27 @@ function drawWindHistory(canvas,w,selected='',series=deps.historySeries){
  if(typeof canvas.getContext!=='function')return;
  const c=canvas.getContext('2d');if(!c)return;
  refreshWindGraphNotes(canvas,w,series);
- const full=GraceLog.fullTripHourBounds(w.depart,w.arrive),W=Math.max(220,Math.round(canvas.clientWidth||680)),chosen=w.points.find(p=>p.from===selected),comparison=selectedGustComparison(chosen,series,full),annotationHeight=comparison?66:0,H=(W<420?320:Math.max(330,Math.min(450,Math.round(W*.43)+20)))+annotationHeight;
+ const full=GraceLog.fullTripHourBounds(w.depart,w.arrive),W=Math.max(220,Math.round(canvas.clientWidth||680)),chosen=w.points.find(p=>p.from===selected),comparison=selectedGustComparison(chosen,series,full),annotationHeight=comparison?66:0;
+ const own=w.ownObservations??[],endpoints=w.endpointReadings??[],max=Math.max(5,...endpoints.map(p=>p.value),...w.points.flatMap(p=>series.map(([k])=>p[k]).filter(Number.isFinite)),...own.flatMap(o=>[o.speed,o.gust].filter(Number.isFinite))),comparisonStyle=!!canvas.comparisonStyle,step=comparisonStyle?1:max<=5?1:max<=10?2:max<=25?5:max<=60?10:20,top=comparisonStyle?Math.floor(max)+1:Math.ceil(max/step)*step;
+ // Reserve sufficient vertical plot space for every whole m/s tick.
+ const H=Math.max(W<420?320:Math.max(330,Math.min(450,Math.round(W*.43)+20)),comparisonStyle?top*15+127:0)+annotationHeight;
  const dpr=Math.max(1,Math.min(3,Number(window.devicePixelRatio)||1));
  canvas.style.height=H+'px';canvas.width=Math.round(W*dpr);canvas.height=Math.round(H*dpr);
  if(typeof c.setTransform==='function')c.setTransform(dpr,0,0,dpr,0,0);
- canvas.historyDrawnWidth=W;canvas.windSelection=selected;
+ canvas.historyDrawnWidth=W;canvas.windSelection=selected;canvas.windAxisStep=step;canvas.windAxisTop=top;
  const L=W<420?Math.min(110,Math.floor(W*.43)):125,R=W<420?18:30,T=62+annotationHeight,B=65,plotW=W-L-R,plotH=H-T-B;
  const bounds=graphBounds(w.depart,w.arrive),start=bounds.start,end=bounds.end,count=bounds.count;
- const own=w.ownObservations??[],endpoints=w.endpointReadings??[],max=Math.max(5,...endpoints.map(p=>p.value),...w.points.flatMap(p=>series.map(([k])=>p[k]).filter(Number.isFinite)),...own.flatMap(o=>[o.speed,o.gust].filter(Number.isFinite))),step=max<=5?1:max<=10?2:max<=25?5:max<=60?10:20,top=Math.ceil(max/step)*step;
  // Equal time margins outside the actual trip, retaining every measured hour.
  const a=GraceLog.danishUtc(w.depart),b=GraceLog.danishUtc(w.arrive);
  const padding=Math.max(3600000,a-start,end-b,(b-a)*0.05),hour=3600000,plotStart=a-padding,plotEnd=b+padding;
  canvas.windPlot={left:L,top:T,width:plotW,height:plotH,start:plotStart,end:plotEnd};
  const x=t=>L+(t-plotStart)/(plotEnd-plotStart)*plotW,y=v=>T+plotH-v/top*plotH;
- const comparisonStyle=!!canvas.comparisonStyle,theme=comparisonStyle?getComputedStyle(document.documentElement):null,background=theme?.getPropertyValue('--white').trim()||'#fff',ink=theme?.getPropertyValue('--ink').trim()||'#294653',grid=theme?.getPropertyValue('--line').trim()||'#d9e3e7';
+ const theme=comparisonStyle?getComputedStyle(document.documentElement):null,background=theme?.getPropertyValue('--white').trim()||'#fff',ink=theme?.getPropertyValue('--ink').trim()||'#294653',grid=theme?.getPropertyValue('--line').trim()||'#d9e3e7';
  c.fillStyle=background;c.fillRect(0,0,W,H);c.font='15px system-ui, sans-serif';c.lineWidth=1;c.textAlign='right';c.textBaseline='middle';
  if(chosen){c.fillStyle=theme?.getPropertyValue('--night-surface-e5f1f3').trim()||'#dcebf6';c.fillRect(x(Date.parse(chosen.from)),T,x(Date.parse(chosen.to))-x(Date.parse(chosen.from)),plotH);}
  c.fillStyle=theme?.getPropertyValue('--night-surface-f2f6f7').trim()||'#eef2f3';c.fillRect(L,T,x(a)-L,plotH);c.fillRect(x(b),T,W-R-x(b),plotH);
- for(let v=0;v<=top;v+=step){const Y=y(v);c.strokeStyle=grid;c.beginPath();c.moveTo(L,Y);c.lineTo(W-R,Y);c.stroke();c.fillStyle=ink;c.font='11px system-ui, sans-serif';c.fillText(GraceLog.windClass(v).label+' · '+v,L-7,Y,L-12);}
+ let priorClass=null;
+ for(let v=0;v<=top;v+=step){const Y=y(v),windClass=GraceLog.windClass(v).label;c.strokeStyle=grid;c.beginPath();c.moveTo(L,Y);c.lineTo(W-R,Y);c.stroke();c.fillStyle=ink;c.font='11px system-ui, sans-serif';c.fillText((!comparisonStyle||priorClass!==windClass?windClass+' · ':'')+v,L-7,Y,L-12);priorClass=windClass;}
  c.textAlign='left';c.font='12px system-ui, sans-serif';c.fillText('Beaufort · m/s',8,11+annotationHeight);
  const fmtTime=new Intl.DateTimeFormat('en-GB',{timeZone:'Europe/Copenhagen',hour:'2-digit',minute:'2-digit',hourCycle:'h23'});
  const fmtDay=new Intl.DateTimeFormat('da-DK',{timeZone:'Europe/Copenhagen',day:'2-digit',month:'2-digit'});
@@ -517,17 +520,23 @@ function drawWindHistory(canvas,w,selected='',series=deps.historySeries){
   for(const p of w.points){const t=Date.parse(p.to);if(!GraceLog.isFullTripHour(t,full)||!Number.isFinite(p.mean)||!Number.isFinite(p.forecastWind)){prev=null;continue;}const item={t,m:p.mean,f:p.forecastWind};if(prev&&t-prev.t===3600000)shade(prev,item);prev=item;}
  }else canvas.windShadedSegments=0;
  canvas.windGustStems=0;
- for(const spec of series){
+ const orderedSeries=comparisonStyle?[...series].sort((a,b)=>Number(!!a[3])-Number(!!b[3])):series;
+ canvas.windDrawOrder=orderedSeries.map(s=>s[0]);
+ for(const spec of orderedSeries){
   const [key,,color,dashed]=spec,signature=comparisonSignature(key,spec);
+  const paired=comparisonStyle&&series.some(([k])=>k===({gust:'forecastGust',mean:'forecastWind',forecastGust:'gust',forecastWind:'mean'}[key]));
+  // Forecast dashes retain their center coordinates. A thin contrasting outline
+  // reveals dashes even when the underlying solid observation is identical.
+  const strokeSeries=width=>{if(paired&&dashed){c.strokeStyle=background;c.lineWidth=width+1.6;c.stroke();c.strokeStyle=color;}c.lineWidth=width;c.stroke();};
   if(comparisonStyle&&signature.line==='vertical'){
    const base=key==='gust'?'mean':'forecastWind',hasBase=series.some(([k])=>k===base);
-   c.strokeStyle=color;c.fillStyle=color;c.lineWidth=1.8;
+   c.strokeStyle=color;c.fillStyle=color;c.lineWidth=paired&&!dashed?3.5:1.8;
    for(const p of w.points){if(!Number.isFinite(p[key]))continue;const at=Date.parse(p.to),partial=!GraceLog.isFullTripHour(at,full),X=x(at),Y=y(p[key]);c.globalAlpha=partial?.48:1;
-    if(hasBase&&Number.isFinite(p[base])){c.setLineDash(signature.dashed?signature.dash:[]);c.beginPath();c.moveTo(X,y(p[base]));c.lineTo(X,Y);c.stroke();canvas.windGustStems++;}
-    c.setLineDash([]);c.beginPath();c.arc(X,Y,dashed?3.5:3,0,Math.PI*2);if(signature.marker==='open'){c.stroke();}else c.fill();c.globalAlpha=1;
+    if(hasBase&&Number.isFinite(p[base])){c.setLineDash(signature.dashed?signature.dash:[]);c.beginPath();c.moveTo(X,y(p[base]));c.lineTo(X,Y);strokeSeries(paired&&!dashed?3.5:1.5);canvas.windGustStems++;}
+    c.setLineDash([]);c.beginPath();c.arc(X,Y,dashed?(paired?5.5:3.5):3,0,Math.PI*2);if(signature.marker==='open'){c.strokeStyle=color;c.lineWidth=1.5;c.stroke();}else c.fill();c.globalAlpha=1;
    }continue;
   }
-  c.strokeStyle=color;c.fillStyle=color;c.lineWidth=dashed?1.5:1.7;
+  c.strokeStyle=color;c.fillStyle=color;c.lineWidth=dashed?1.5:paired?3.5:1.7;
   if(typeof c.setLineDash==='function')c.setLineDash(dashed?(comparisonStyle?signature.dash:[7,5]):[]);
   let previous=null;c.beginPath();
   for(const p of w.points){
@@ -539,7 +548,7 @@ function drawWindHistory(canvas,w,selected='',series=deps.historySeries){
    if(previous!==null&&t-previous===3600000)c.lineTo(X,Y);else c.moveTo(X,Y);
    previous=t;
   }
-  c.stroke();
+  strokeSeries(dashed?1.5:paired?3.5:1.7);
   // Draw only genuine consecutive pairs at the trip edges in a paler style.
   // This is a visual connection, never a new measurement or statistic.
   c.globalAlpha=.5;c.lineWidth=dashed?1.35:1.45;c.beginPath();
@@ -552,10 +561,10 @@ function drawWindHistory(canvas,w,selected='',series=deps.historySeries){
    }
    contextPrevious={t,v,eligible};
   }
-  c.stroke();c.globalAlpha=1;
+  strokeSeries(dashed?1.35:paired?2.8:1.45);c.globalAlpha=1;
   if(typeof c.setLineDash==='function')c.setLineDash([]);
-  const mark=(p,r)=>{const X=x(Date.parse(p.to)),Y=y(p[key]),context=!GraceLog.isFullTripHour(Date.parse(p.to),full);c.globalAlpha=context ? .48 : 1;c.beginPath();c.arc(X,Y,r,0,Math.PI*2);
-   if((comparisonStyle?signature.marker==='open':dashed)||context){c.fillStyle=background;c.fill();c.strokeStyle=color;c.lineWidth=context?1.8:1.3;c.stroke();c.fillStyle=color;}else c.fill();
+  const mark=(p,r)=>{const X=x(Date.parse(p.to)),Y=y(p[key]),context=!GraceLog.isFullTripHour(Date.parse(p.to),full);c.globalAlpha=context ? .48 : 1;c.beginPath();c.arc(X,Y,paired&&dashed?Math.max(5,r+1):r,0,Math.PI*2);
+   if((comparisonStyle?signature.marker==='open':dashed)||context){if(!paired||!dashed){c.fillStyle=background;c.fill();}c.strokeStyle=color;c.lineWidth=context?1.8:1.3;c.stroke();c.fillStyle=color;}else c.fill();
    c.globalAlpha=1;
   };
   const showAll=count<=Math.min(96,Math.floor(plotW/5));

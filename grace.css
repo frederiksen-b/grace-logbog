@@ -3871,3 +3871,23 @@ dialog [data-reading-dialog-title][tabindex="-1"]:focus{outline:none}
 
 #view-ports:has(#port-editor:not([hidden])) #port-selected-menu #port-menu-hide,#view-ports:has(#port-editor:not([hidden])) #port-selected-menu #port-menu-restore,#view-ports:has(#port-editor:not([hidden])) #port-selected-menu #port-menu-delete{display:none}
 @media (max-width:380px){[data-mobile-view="forecast"]{font-size:.875rem;overflow-wrap:anywhere}}
+
+/* Monthly and seasonal plots are directly operable at every width. Internal scrolling
+   provides 44px columns instead of shrinking month targets or adding duplicate pickers. */
+.annual-graph-scroll{max-width:100%;min-width:0;overflow-x:auto;overscroll-behavior-inline:contain}
+.annual-graph-scroll>.month-chart-grid{min-width:610px}
+.annual-graph-scroll>.season-chart{min-width:580px}
+.annual-graph-scroll:focus-visible{outline:2px solid var(--blueDark);outline-offset:2px}
+#view-stats :is(.month-plot-cell,.season-months button){pointer-events:auto}
+.annual-month-reset,#season-reset{margin-top:var(--space-2)}
+.annual-forecast-chart-shell+.annual-forecast-chart-legend,.annual-forecast-chart-shell+.annual-speed-legend{margin-top:var(--space-3);margin-bottom:var(--space-2)}
+/* This is a standalone reference marker, not a forecast time-series curve. */
+.start-wind-x-marker.forecast,.start-wind-comparison-key .forecast-key::before{border-left-style:solid}
+@media (max-width:600px) and (orientation:portrait){#start-wind-history .start-wind-x-marker.forecast{border-top-style:solid}}
+@media print{.annual-graph-scroll{overflow:visible}.annual-graph-scroll>.month-chart-grid,.annual-graph-scroll>.season-chart{min-width:0}}
+
+#view-stats .historic-wind-metric,.start-wind-history-toolbar .historic-wind-metric{display:flex;align-items:center;gap:8px;max-width:100%;width:fit-content}
+.historic-wind-metric select{width:auto;min-width:7rem}
+.wind-key-group .wind-key-numbered{display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:5px;row-gap:2px;align-items:start}
+.wind-key-label{font-weight:inherit;grid-column:2}
+.wind-key-count{grid-column:2;color:var(--muted);font-size:var(--font-help)}
