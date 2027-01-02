@@ -1219,7 +1219,20 @@ function secondaryActions(...buttons){
  summary.setAttribute('aria-label','Flere handlinger');summary.title='Flere handlinger';
  const dots=el('span','secondary-actions-dots','⋮');dots.setAttribute('aria-hidden','true');summary.append(dots);
  const panel=el('div','secondary-actions-panel');panel.append(...buttons);menu.append(summary,panel);
- menu.addEventListener('toggle',()=>{if(menu.open)for(const other of document.querySelectorAll('.secondary-actions[open]'))if(other!==menu)other.open=false;});
+ menu.addEventListener('toggle',()=>{
+  if(!menu.open)return;
+  for(const other of document.querySelectorAll('.secondary-actions[open]'))if(other!==menu)other.open=false;
+  // A mobile record disclosure should start below the sticky navigation and
+  // keep its actions reachable without moving the trigger inside its card.
+  if(matchMedia('(max-width:760px)').matches&&menu.matches('.log-card-menu,.stage4-note-actions .secondary-actions')&&summary.getClientRects().length){
+   const header=document.querySelector('.shell>aside'),inset=header&&getComputedStyle(header).position==='sticky'?Math.max(0,header.getBoundingClientRect().bottom):0;
+   const trigger=summary.getBoundingClientRect(),body=panel.getBoundingClientRect(),gap=8;
+   if(body.bottom>innerHeight-gap||trigger.top<inset+gap){
+    const shift=trigger.top<inset+gap?trigger.top-inset-gap:Math.min(body.bottom-innerHeight+gap,trigger.top-inset-gap);
+    if(shift)window.scrollBy({top:shift,behavior:'instant'});
+   }
+  }
+ });
  panel.addEventListener('click',event=>{if(event.target.closest('button')){menu.open=false;summary.focus({preventScroll:true});}},true);
  return menu;
 }

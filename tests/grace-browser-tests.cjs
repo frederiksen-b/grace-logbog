@@ -422,7 +422,7 @@ const eventually=async (fn,msg,timeout=20000)=>{
    await evaluate(`(()=>{const row=document.querySelector('[data-trip-id=${id}]'),menu=row.querySelector('.log-card-menu'),button=width=>width<600?menu.querySelector('[data-action=analysis]'):row.querySelector('.log-table-actions [data-action=analysis]');const visibleMenu=${width}<600?menu:row.querySelector('.log-table-actions details.secondary-actions');visibleMenu.querySelector('summary').click();button(${width}).click();})()`);
    await eventually(()=>evaluate(`(()=>{const h=document.querySelector('#analysis-comparison h2'),r=h.getBoundingClientRect(),inset=parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop)||0;return document.querySelector('#analysis-trip-options [aria-current=true]')?.dataset.id==='${id}'&&document.activeElement===h&&r.top>=inset-2&&r.bottom<=innerHeight;})()`),'Context link lands at selected voyage weather analysis on '+width+'px');
    assert.ok(await evaluate(`(()=>{const q=s=>document.querySelector(s),menu=q('#analysis-actions'),trigger=menu.querySelector('summary'),before=trigger.getBoundingClientRect();trigger.click();const after=trigger.getBoundingClientRect(),panel=menu.querySelector('.secondary-actions-panel').getBoundingClientRect(),update=q('#weather-update').getBoundingClientRect(),picker=q('#analysis-trip-current').getBoundingClientRect(),buttons=[q('#analysis-edit'),q('#analysis-edit-trip')];const ok=Math.abs(before.left-after.left)<1&&Math.abs(before.top-after.top)<1&&panel.left>=0&&panel.right<=document.documentElement.clientWidth+1&&panel.top>=picker.bottom-1&&update.top>=panel.bottom-1&&buttons.every(b=>b.getBoundingClientRect().height>=44&&getComputedStyle(b).fontWeight==='400');menu.open=false;return ok;})()`),'Weather analysis actions stay anchored and do not cover the weather update control at '+width+'px');
-   if(process.env.GRACE_VISUAL_EVIDENCE_DIR){await evaluate(`document.querySelector('#analysis-actions summary').click()`);await visualViewport('p43-secondary-action-weights-'+width,'#analysis-actions');await evaluate(`document.querySelector('#analysis-actions summary').click()`);}
+   if(process.env.GRACE_VISUAL_EVIDENCE_DIR){await evaluate(`document.querySelector('#analysis-actions summary').click()`);await evaluate(`document.querySelector('#analysis-actions').scrollIntoView({block:'center',behavior:'instant'})`);await new Promise(r=>setTimeout(r,150));await sourceAuditViewport('p43-secondary-action-weights-'+width);await evaluate(`document.querySelector('#analysis-actions summary').click()`);}
    await evaluate(`document.querySelector('#analysis-context-back').click()`);
    await eventually(()=>evaluate(`!document.querySelector('#view-log').hidden&&document.activeElement.closest('[data-trip-id]')?.dataset.tripId==='${id}'`),'Return to relevant voyage card');
   }
@@ -1419,7 +1419,10 @@ const eventually=async (fn,msg,timeout=20000)=>{
    if(width<600)await visualViewport('p56-missing-weather-detail-mobile','[data-trip-id=chart-c] .log-weather-status');
    const menu=width<600?'.log-card-menu':'.log-table-actions details.secondary-actions',row='[data-trip-id=chart-c]';
    assert.ok(await evaluate(`(()=>{const r=document.querySelector('${row}'),m=r.querySelector('${menu}');return ['view','quick-weather'].every(a=>m.querySelectorAll('[data-action='+a+']').length===1&&[...r.querySelectorAll('[data-action='+a+']')].every(b=>!!b.closest('.log-card-menu,.log-table-actions')));})()`),'P55 details and fetch in the relevant three-dot menu '+width);
-   if(process.env.GRACE_VISUAL_EVIDENCE_DIR){await evaluate(`document.querySelector('${row} ${menu} summary').click()`);await visualViewport('p55-details-weather-menu-'+width,row+' '+menu);await evaluate(`document.querySelector('${row} ${menu} summary').click()`);}
+   await evaluate(`(async()=>{const m=document.querySelector('${row} ${menu}'),t=m.querySelector('summary');t.scrollIntoView({block:'center',behavior:'instant'});await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));t.click();await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));})()`);
+   if(width<600)assert.ok(await evaluate(`(()=>{const m=document.querySelector('${row} ${menu}'),panel=m.querySelector('.secondary-actions-panel'),h=document.querySelector('.shell>aside'),r=panel.getBoundingClientRect(),first=panel.querySelector('button').getBoundingClientRect(),hit=document.elementFromPoint(first.left+first.width/2,first.top+first.height/2);return r.top>=h.getBoundingClientRect().bottom-1&&r.bottom<=innerHeight+1&&panel.contains(hit);})()`),'P55 open menu stays entirely below sticky navigation, first action receives pointer');
+   await sourceAuditViewport('p55-details-weather-menu-'+width);
+   await evaluate(`document.querySelector('${row} ${menu} summary').click()`);
   }
 
   await call('Emulation.setDeviceMetricsOverride',{width:1440,height:900,deviceScaleFactor:1,mobile:false});
@@ -2269,9 +2272,12 @@ const eventually=async (fn,msg,timeout=20000)=>{
   assert.match(await evaluate('document.querySelector("#start-wind-alert [data-alarm-key=measuredGust]").textContent'),/DMI-måling · vindstød/);
   assert.match(await evaluate('document.querySelector("#start-wind-alert [data-alarm-key=measuredGust]").textContent'),/Teststation · 5 km/);
   assert.match(await evaluate('document.querySelector("#start-wind-alert [data-alarm-key=measured]").textContent'),/Teststation · 5 km/);
-  await visualViewport('p29-gust-separate-from-mean-desktop','#start-wind-alert');
+  await evaluate(`document.querySelector('#start-wind-alert .start-weather-clear').open=true;document.querySelector('#start-wind-alert .alarm-missing-panel').open=true`);
+  await visualViewport('p29-gust-separate-from-mean-desktop','#start-wind-alert .start-weather-clear');
   await call('Emulation.setDeviceMetricsOverride',{width:390,height:844,mobile:true,deviceScaleFactor:1});
-  await visualViewport('p29-gust-separate-from-mean-mobile','#start-wind-alert');
+  await visualViewport('p29-gust-separate-from-mean-mobile','#start-wind-alert .start-weather-clear');
+  await visualViewport('p29-gust-missing-limit-mobile','#start-wind-alert .alarm-missing-panel');
+  await evaluate(`document.querySelector('#start-wind-alert .start-weather-clear').open=false;document.querySelector('#start-wind-alert .alarm-missing-panel').open=false`);
   await call('Emulation.setDeviceMetricsOverride',{width:1440,height:900,mobile:false,deviceScaleFactor:1});
   assert.ok(await evaluate(`[...document.querySelectorAll('#forecast-table td.forecast-gust')].every(c=>c.dataset.limitDirection==='missing'&&c.textContent.includes('Ingen grænse'))`),'Unset gust limit remains neutral in hourly table');
   assert.ok(await evaluate('!document.querySelector(".start-wind-overview")&&!document.querySelector("#start-wind-verdict")'));

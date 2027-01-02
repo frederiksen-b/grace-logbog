@@ -3279,6 +3279,9 @@ main summary,dialog summary{align-content:center}
 /* Consistent scroll clearance and operational departure weather. */
 @media screen and (max-width:760px){
  html{scroll-padding-block-start:var(--app-top-inset,0px)}
+ /* Content disclosures must never cover the fixed primary navigation. */
+ .shell>aside,.shell.is-sidebar-collapsed>aside{z-index:11}
+ #view-log .log-card-menu .secondary-actions-panel,#view-notes .stage4-note-actions .secondary-actions-panel{max-height:max(44px,calc(100dvh - var(--app-top-inset,0px) - 60px));overflow-y:auto;overscroll-behavior:contain}
  #view-sailing #cockpit-safety{display:none!important}
  #view-sailing .cockpit-secondary-actions>#cockpit-note-add{grid-column:1/-1}
 }
