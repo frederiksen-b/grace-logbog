@@ -331,6 +331,9 @@ const eventually=async (fn,msg,timeout=20000)=>{
   await evaluate(`document.querySelector('#year-stats details summary').click()`);
   await call('Emulation.setDeviceMetricsOverride',{width:390,height:844,deviceScaleFactor:1,mobile:true});
   await assertAnnualChartAlignment();
+  await visualEvidence('p60-season-mobile','#season-comparison');
+  await visualEvidence('p61-data-year-mobile','.stats-year-control');
+  await visualEvidence('p64-month-mobile','#month-chart');
   await call('Emulation.clearDeviceMetricsOverride');
   console.log('PASS annual monthly chart baselines aligned with unequal text, expanded details, and mobile wrapping');
   // The actual log rows are reused as cards and resolve to the original voyage.
@@ -1392,6 +1395,7 @@ const eventually=async (fn,msg,timeout=20000)=>{
   const oldYear=await evaluate(`(()=>{const q=s=>document.querySelector(s),year=q('.start-wind-history-toolbar select'),initial=year.value,before=q('#start-wind-alert [data-alarm-key=forecast]').textContent;year.value='2025';year.dispatchEvent(new Event('change'));q('#start-wind-history button.start-wind-bin:not(.historical-forecast)').click();const id=q('#start-wind-trips-list button').dataset.tripId;q('#start-wind-trips-done').click();const same=q('#start-wind-alert [data-alarm-key=forecast]').textContent===before,next=q('.start-wind-history-toolbar select');next.value='2027';next.dispatchEvent(new Event('change'));const emptySame=q('#start-wind-alert [data-alarm-key=forecast]').textContent===before;q('.start-wind-history-toolbar select').value=initial;q('.start-wind-history-toolbar select').dispatchEvent(new Event('change'));return {initial,id,same,emptySame};})()`);
   assert.deepEqual(oldYear,{initial:'2026',id:'chart-old',same:true,emptySame:true});
   console.log('PASS historical chart year filter and drilldown do not change personal wind limits');
+  await visualEvidence('p36-start-history-desktop','#start-wind-history');
   await evaluate(`(()=>{
     window.beforeWindWarningFetch=window.fetch;window.beforeWindWarningObservation=GraceDmi.observeCurrentWind;
     GraceDmi.observeCurrentWind=async()=>({speed:7.2,observedAt:new Date(Date.now()-1000).toISOString(),stationName:'Teststation',stationId:'A',distanceKm:4,direction:180});
@@ -1625,6 +1629,7 @@ const eventually=async (fn,msg,timeout=20000)=>{
    return {measuredOff,forecastOff,ownOff,styles,signatures};
   })()`);
   assert.deepEqual(visibleLegend,{measuredOff:true,forecastOff:true,ownOff:true,styles:[['vertical','filled','false'],['vertical','open','true']],signatures:true});
+  await visualEvidence('p41-p75-wind-desktop','#analysis-forecast-content .analysis-chart');
   console.log('PASS conditional wind-source, own and comparison legends, vertical gust symbols');
   const peakColours=await evaluate(`(()=>{const q=s=>document.querySelector(s),peak=q('#analysis-forecast-content [data-kind=dmi-peak]>strong'),gust=q('#analysis-forecast-content .analysis-kpis[data-metric=gust] [data-kind=dmi]>strong'),swatch=q('[data-wind-metric=peak]').closest('.graph-row-control').querySelector('.wind-series-symbol');return {value:getComputedStyle(peak).color,swatch:getComputedStyle(swatch).color,gust:getComputedStyle(gust).color};})()`);
   assert.equal(peakColours.value,peakColours.swatch,'10-min maximum uses the same colour in its KPI and curve');assert.notEqual(peakColours.value,peakColours.gust,'Peak mean and gust must have different colours');
@@ -1753,6 +1758,11 @@ const eventually=async (fn,msg,timeout=20000)=>{
   checkWindBars(await windBarAppearance('#annual-wind-history'));
   const histogramGust=await evaluate(`(()=>{const host=document.querySelector('#annual-wind-history');let picker=host.querySelector('.historic-wind-metric select');picker.value='gust';picker.dispatchEvent(new Event('change'));const gust=host.textContent.includes('Vindstød')&&!host.querySelector('.wind-limit-transfer')&&!!host.querySelector('.historic-wind-metric select');picker=host.querySelector('.historic-wind-metric select');picker.value='mean';picker.dispatchEvent(new Event('change'));return gust&&!!host.querySelector('.wind-limit-transfer')&&host.querySelector('.wind-key-count')?.textContent.includes('perioden');})()`);
   assert.ok(histogramGust,'Gust histogram uses real gust data without transferring mean-wind alert limits, restores mean view');
+  if(process.env.GRACE_VISUAL_EVIDENCE_DIR){
+   await evaluate(`(()=>{const p=document.querySelector('#annual-wind-history .historic-wind-metric select');p.value='gust';p.dispatchEvent(new Event('change'));})()`);
+   await visualEvidence('p32-p62-histogram-gust','#annual-wind-history');
+   await evaluate(`(()=>{const p=document.querySelector('#annual-wind-history .historic-wind-metric select');p.value='mean';p.dispatchEvent(new Event('change'));})()`);
+  }
   const transfer=await evaluate(`(()=>{const before=localStorage.getItem('Grace.Companion.LogSettings.v1'),button=document.querySelector('#annual-wind-history .wind-limit-transfer button');button.click();const fields=[document.querySelector('#settings-wind-alert-measured').valueAsNumber,document.querySelector('#settings-wind-alert-forecast').valueAsNumber],dirty=GraceSettingsDraft.dirty(),unchanged=localStorage.getItem('Grace.Companion.LogSettings.v1')===before;document.querySelector('#settings-discard-all').click();return {fields,dirty,unchanged,discarded:!GraceSettingsDraft.dirty()&&localStorage.getItem('Grace.Companion.LogSettings.v1')===before};})()`);
   assert.deepEqual(transfer.fields,[8.4,7.2]);assert.ok(transfer.dirty&&transfer.unchanged&&transfer.discarded);await evaluate('document.querySelector("nav [data-view=stats]").click()');
   const chosenLimits=await evaluate(`(()=>{const q=s=>document.querySelector(s);q('#annual-wind-history .wind-proposal-check.measured[aria-pressed=false]').click();q('#annual-wind-history .wind-proposal-check.forecast[aria-pressed=false]').click();const checked=document.querySelectorAll('#annual-wind-history .wind-proposal-check[aria-pressed=true]').length;q('#annual-wind-history .wind-limit-transfer button').click();const values=[q('#settings-wind-alert-measured').valueAsNumber,q('#settings-wind-alert-forecast').valueAsNumber];q('#settings-discard-all').click();return {checked,values};})()`);
@@ -1768,6 +1778,8 @@ const eventually=async (fn,msg,timeout=20000)=>{
   await evaluate(`(()=>{const q=s=>document.querySelector(s);q('#annual-forecast-chart [data-error-mode=signed]').click();q('#annual-forecast-chart [data-error-mode=absolute]').click()})()`);
   await eventually(()=>evaluate(`(()=>{const q=s=>document.querySelector(s),scroll=q('#annual-forecast-chart .annual-forecast-chart-scroll'),bar=[...q('#annual-forecast-chart-bars').children].find(b=>b.querySelector('[data-value]'));if(!bar)return false;const b=bar.getBoundingClientRect(),r=scroll.getBoundingClientRect();return b.left>=r.left-2&&b.right<=r.right+2})()`),'First populated forecast period is visible on the phone');
   await call('Emulation.setDeviceMetricsOverride',{width:1440,height:900,mobile:false,deviceScaleFactor:1});
+  await visualEvidence('p33-forecast-deviation-desktop','#annual-forecast-chart');
+  await visualEvidence('p34-speed-desktop','#annual-speed');
   const averageChart=await evaluate(`(()=>{const q=s=>document.querySelector(s),line=q('#annual-speed-hull-label').getBoundingClientRect(),bars=q('#annual-speed-bars').getBoundingClientRect();return {rail:line.left>=bars.right-1,averageDots:document.querySelectorAll('#annual-speed-average-line .annual-speed-average-dot').length,stat:q('#year-stats .stat-average-speed')?.textContent}})()`);assert.ok(averageChart.rail&&averageChart.averageDots===2&&averageChart.stat?.includes('km/t'),JSON.stringify(averageChart));
   // Every curve and column shares the same horizontal scale even when
   // twelve minimum-width months do not fit on a phone.
