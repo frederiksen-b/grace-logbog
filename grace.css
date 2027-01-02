@@ -4017,3 +4017,21 @@ select:not([multiple]):not([size]){
 @media (max-width:760px){
  #trip-form-foot>.button{flex:1 1 auto;min-width:var(--control-height);overflow-wrap:normal;word-break:normal}
 }
+
+/* The shared date/time editor must accommodate the text rather than clipping
+   native date and time controls when browser text is enlarged. */
+.field.waypoint-at-field .datetime-parts>input[type=date]{
+ height:auto;min-height:max(var(--control-height),calc(1.4em + 10px));
+}
+.field.waypoint-at-field .time-parts select{
+ height:auto;min-height:max(var(--control-height),calc(1.4em + 2 * var(--space-2) + 2px));
+}
+
+/* Only when available width is narrow relative to enlarged text, let this
+   comparison table keep readable columns in its own scroll region. */
+.analysis-endpoint-table-scroll{min-width:0;max-width:100%;overflow-x:auto;container-type:inline-size;container-name:endpoint-table;border-radius:10px}
+.analysis-endpoint-table-scroll:focus-visible{outline:2px solid var(--focus-ring);outline-offset:-2px}
+@container endpoint-table (max-width:18rem){
+ .analysis-endpoint-table{min-width:20rem;table-layout:auto}
+ .analysis-endpoint-table :is(td,th){overflow-wrap:normal;hyphens:auto}
+}

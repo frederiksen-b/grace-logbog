@@ -2882,6 +2882,9 @@ const eventually=async (fn,msg,timeout=20000)=>{
    await sourceAuditViewport('72-copy-enlarged-'+language+'-footer');
   }
   await evaluate(`GracePreferences.apply({language:'da',display:'normal'},{save:false})`);
+  const enlargedTime=await evaluate(`(()=>{const field=document.querySelector('#edit-trip-measurement-rows .edit-measurement-record:last-child .waypoint-at-field');return [...field.querySelectorAll('input[type=date],select')].map(e=>{const s=getComputedStyle(e),r=e.getBoundingClientRect();return {height:r.height,contentHeight:r.height-parseFloat(s.paddingTop)-parseFloat(s.paddingBottom)-parseFloat(s.borderTopWidth)-parseFloat(s.borderBottomWidth),fontSize:parseFloat(s.fontSize)}})})()`);
+  assert.equal(enlargedTime.length,3);assert.ok(enlargedTime.every(e=>e.height>=44&&e.contentHeight>=e.fontSize*1.2),JSON.stringify(enlargedTime));
+  await visualViewport('72-copy-enlarged-date-time','#edit-trip-measurement-rows .edit-measurement-record:last-child .waypoint-at-field .datetime-parts');
   await sourceAuditViewport('72-copy-enlarged-mobile');await evaluate(`document.documentElement.style.fontSize='';document.querySelector('#edit-trip-measurement-rows .edit-measurement-record:last-child > button').click()`);
   await call('Emulation.setDeviceMetricsOverride',{width:1440,height:900,deviceScaleFactor:1,mobile:false});
   console.log('PASS actual unified measurement previous time copy, 7 responsive localized layouts and enlarged focus');
@@ -3215,12 +3218,16 @@ const eventually=async (fn,msg,timeout=20000)=>{
      await call('Emulation.setDeviceMetricsOverride',{width:390,height:844,deviceScaleFactor:1,mobile:true});
      await evaluate(`(()=>{document.documentElement.style.fontSize='30px';const b=document.querySelector('#analysis-weather-content [data-weather-type=wave] .endpoint-info-trigger');b.scrollIntoView({block:'center',behavior:'instant'});b.focus()})()`);
      assert.ok(await evaluate(`(()=>{const b=document.querySelector('#analysis-weather-content [data-weather-type=wave] .endpoint-info-trigger'),r=b.getBoundingClientRect();return b===document.activeElement&&r.width>=44&&r.height>=44&&r.left>=0&&r.right<=innerWidth+1&&b.contains(document.elementFromPoint(r.left+r.width/2,r.top+r.height/2))})()`),'Wave explanation fits and receives unobscured focus at 200% text');
+     assert.ok(await evaluate(`(()=>{const w=document.querySelector('#analysis-weather-content .analysis-endpoint-table-scroll'),r=w.getBoundingClientRect(),t=w.querySelector('table'),row=t.querySelector('[data-weather-type=wave]');return r.right<=innerWidth+1&&r.left>=0&&w.scrollWidth>w.clientWidth&&getComputedStyle(row.querySelector('td')).overflowWrap==='normal'&&row.querySelector('td').getBoundingClientRect().width>=120})()`),'Enlarged wave comparison scrolls in its own region with readable columns');
      await sourceAuditViewport('183-wave-enlarged-'+language);
-     await evaluate(`document.documentElement.style.fontSize=''`);
+     await evaluate(`(()=>{const w=document.querySelector('#analysis-weather-content .analysis-endpoint-table-scroll');w.scrollLeft=w.scrollWidth})()`);
+     await sourceAuditViewport('183-wave-enlarged-'+language+'-end');
+     await evaluate(`document.querySelector('#analysis-weather-content .analysis-endpoint-table-scroll').scrollLeft=0;document.documentElement.style.fontSize=''`);
     }
     if(i>0){
      await evaluate(`document.querySelector('#analysis-weather-content .analysis-endpoint-sources').open=true`);
      await eventually(()=>evaluate(`document.querySelector('#analysis-weather-content .analysis-endpoint-sources').textContent.includes(${JSON.stringify(language==='da'?'Modelpunkt 0 km fra havnen':'Model point 0 km from harbour')})`),'Wave model source translated without changing distance');
+     await eventually(()=>evaluate(`[...document.querySelectorAll('#analysis-weather-content .analysis-endpoint-source-grid h3')].map(e=>e.firstElementChild.textContent).join('|')===${JSON.stringify(language==='da'?'Afgang|Ankomst':'Departure|Arrival')}`),'Endpoint source headings localize while preserving harbour names');
     }
    }
   }

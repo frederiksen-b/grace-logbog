@@ -5190,7 +5190,7 @@ function appendTripWeather(body,e,supplementalInfo=null){
  const tbody=el('tbody'),sourceDetails=el('details','info-box analysis-endpoint-sources');sourceDetails.append(el('summary','','Målesteder, tidspunkter og kilder'));
  const sourceList=el('div','analysis-endpoint-source-grid');
  for(const [role,title,,port] of endpoints){
-  const column=el('section');column.append(el('h3','',title+' · '+(port||'–')));const list=el('dl');
+  const column=el('section'),heading=el('h3'),place=el('span','',' · '+(port||'–'));place.dataset.userText='';heading.append(bilingualElement('span','',title,role==='dep'?'Departure':'Arrival'),place);column.append(heading);const list=el('dl');
   for(const type of ['pressure-reading','pressure','temperature','weather','sealev_dvr','tw','wave']){
    const reading=readings.get(type),item=reading?.values[role];if(!item||!item.provenance&&!item.explanation)continue;
    const dt=el('dt','',reading.label),dd=el('dd','',item.provenance);if(type==='wave'){dt.dataset.uiText='';dd.dataset.uiText='';}if(item.explanation)dd.append(el('p','small',item.explanation));list.append(dt,dd);
@@ -5218,7 +5218,7 @@ function appendTripWeather(body,e,supplementalInfo=null){
    difference.firstChild?.remove();deltaCell.append(difference);deltaRow.append(deltaLabel,deltaCell);tbody.append(deltaRow);
   }
  }
- table.append(tbody);compact.append(table);
+ table.append(tbody);const tableScroll=el('div','analysis-endpoint-table-scroll');tableScroll.tabIndex=0;tableScroll.setAttribute('role','region');tableScroll.setAttribute('aria-label','Vejr og søforhold ved afgang og ankomst');tableScroll.append(table);compact.append(tableScroll);
  sourceDetails.append(sourceList);compact.append(sourceDetails);
  if(supplementalInfo)compact.append(supplementalInfo);
  body.append(compact);
