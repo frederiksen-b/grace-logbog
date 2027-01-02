@@ -2413,7 +2413,8 @@ body:has(dialog[open]) #view-help .settings-save-bar{visibility:hidden}
 :root[data-display=night] #cockpit-wind-alarm-rows[data-alert-status="unknown"]{background:var(--amberbg);color:var(--amber)}
 
 /* Etape 3 · the logbook adapts to its actual available width. The same records,
-   controls and sort order are used in both card and table layouts. */
+   controls and sort order are used in both card and table layouts. Text-relative
+   breakpoints retain the card layout when the user enlarges text. */
 #view-log .log-trip-panel{container:logbook / inline-size;min-width:0}
 #view-log .trips{min-width:0;table-layout:auto}
 #view-log .trips .route-cell{min-width:9rem;max-width:17rem}
@@ -2424,7 +2425,7 @@ body:has(dialog[open]) #view-help .settings-save-bar{visibility:hidden}
 #view-log .log-wind-guide summary{display:flex;align-items:center;min-height:var(--control-height)}
 .log-card-only,.log-card-label{display:none}
 @media screen{
- @container logbook (max-width:1060px){
+ @container logbook (max-width:66.25rem){
   #view-log .trips{display:block;width:100%;border:0}
   #view-log .trips thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
   #view-log .trips tbody{display:grid;grid-template-columns:minmax(0,1fr);gap:var(--space-3)}
@@ -2456,8 +2457,8 @@ body:has(dialog[open]) #view-help .settings-save-bar{visibility:hidden}
   #view-log .log-trip-panel .filters{grid-template-columns:minmax(0,1fr) minmax(0,9rem)}
   #view-log .log-trip-panel .log-sort-field{grid-column:1/-1}
  }
- @container logbook (min-width:800px) and (max-width:1060px){#view-log .trips tbody{grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}}
- @container logbook (max-width:420px){
+ @container logbook (min-width:50rem) and (max-width:66.25rem){#view-log .trips tbody{grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}}
+ @container logbook (max-width:26.25rem){
   #view-log .log-trip-panel .filters{grid-template-columns:minmax(0,1fr)}
   #view-log .log-trip-top .buttons{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));width:100%;gap:var(--space-2)}
   #view-log .log-trip-top .buttons #save-status{grid-column:1/-1}
@@ -3639,7 +3640,7 @@ dialog [data-reading-dialog-title][tabindex="-1"]:focus{outline:none}
 :root[data-display=night] .log-map-image{filter:brightness(.48) sepia(.35)}
 :root[data-display=contrast] .log-map-image{filter:contrast(1.2)}
 @media screen{
- @container logbook (max-width:1060px){
+ @container logbook (max-width:66.25rem){
   #view-log .trips .log-trip-record{gap:var(--space-2) var(--space-1);padding:var(--space-3)}
   #view-log .trips .log-trip-record .log-cell-map{order:-2;grid-column:1/-1}
   #view-log .trips .log-trip-record .log-map-empty{display:none}
@@ -3700,7 +3701,7 @@ dialog [data-reading-dialog-title][tabindex="-1"]:focus{outline:none}
 .log-table-actions{display:flex;align-items:flex-start;justify-content:flex-end;gap:var(--space-1)}
 #view-log .log-card-menu{display:none}
 @media screen{
- @container logbook (max-width:1060px){
+ @container logbook (max-width:66.25rem){
   #view-log .trips .log-trip-record .log-cell-date{display:flex;align-items:center;justify-content:space-between;gap:var(--space-2)}
   #view-log .trips .log-trip-record .log-compact-date{min-width:0;overflow-wrap:anywhere}
   #view-log .trips .log-trip-record .log-card-menu{display:block;position:relative;flex:0 0 44px}
