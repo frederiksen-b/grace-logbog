@@ -519,7 +519,17 @@ const eventually=async (fn,msg,timeout=20000)=>{
   await evaluate(`document.querySelector('nav [data-view=stats]').click()`);
   const auditText=async(width,height,fontSize,dpr)=>{
    await call('Emulation.setDeviceMetricsOverride',{width,height,mobile:width<600,deviceScaleFactor:dpr});
-   return evaluate(`(async()=>{const old=GracePreferences.get(),failures=[],q=s=>document.querySelector(s),frame=()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))),root=document.documentElement;root.style.fontSize='${fontSize}px';try{for(const display of ['normal','contrast','night'])for(const language of ['da','en']){GracePreferences.apply({language,display},{save:false});for(const [view,controls] of [['log',['#search','#sort-filter-label']],['analysis',['#analysis-trip-current','#analysis-back']],['safety',['#safety-locate','.safety-choices .safety-mayday']],['boat',['#view-boat h1']],['data',['#stage6-status-heading']],['stats',['#stats-year']]]){q('nav [data-view='+view+']').click();await frame();const w=root.clientWidth,sw=root.scrollWidth,bad=controls.map(sel=>({sel,node:q(sel)})).filter(({node})=>{if(!node?.getClientRects().length)return true;const r=node.getBoundingClientRect();return r.left< -2||r.right>w+2||node.scrollWidth>node.clientWidth+2;}).map(x=>x.sel);if(sw>w+2||bad.length)failures.push({view,display,language,width:w,scrollWidth:sw,bad});}}return failures;}finally{root.style.removeProperty('font-size');GracePreferences.apply(old,{save:false});q('nav [data-view=stats]').click();await frame();}})()`);
+   const old=await evaluate('GracePreferences.get()'),failures=[];
+   await evaluate(`document.documentElement.style.fontSize='${fontSize}px'`);
+   try{
+    // Keep every original theme/language/view assertion, but avoid putting
+    // all 36 render/layout cycles inside a single 15-second CDP request.
+    for(const display of ['normal','contrast','night'])for(const language of ['da','en']){
+     const result=await evaluate(`(async()=>{const failures=[],q=s=>document.querySelector(s),frame=()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))),root=document.documentElement,display=${JSON.stringify(display)},language=${JSON.stringify(language)};GracePreferences.apply({language,display},{save:false});for(const [view,controls] of [['log',['#search','#sort-filter-label']],['analysis',['#analysis-trip-current','#analysis-back']],['safety',['#safety-locate','.safety-choices .safety-mayday']],['boat',['#view-boat h1']],['data',['#stage6-status-heading']],['stats',['#stats-year']]]){q('nav [data-view='+view+']').click();await frame();const w=root.clientWidth,sw=root.scrollWidth,bad=controls.map(sel=>({sel,node:q(sel)})).filter(({node})=>{if(!node?.getClientRects().length)return true;const r=node.getBoundingClientRect();return r.left< -2||r.right>w+2||node.scrollWidth>node.clientWidth+2;}).map(x=>x.sel);if(sw>w+2||bad.length)failures.push({view,display,language,width:w,scrollWidth:sw,bad});}return failures;})()`);
+     failures.push(...result);
+    }
+    return failures;
+   }finally{await evaluate(`(async()=>{document.documentElement.style.removeProperty('font-size');GracePreferences.apply(${JSON.stringify(old)},{save:false});document.querySelector('nav [data-view=stats]').click();await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));})()`);}
   };
   const zoomFailures=[...await auditText(1280,900,30,1),...await auditText(640,450,15,2)];
   assert.deepEqual(zoomFailures,[],'Central pages must preserve critical controls under separate 200% text and 2x reflow');
