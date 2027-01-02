@@ -428,7 +428,7 @@ Brugeren skal kunne annullere eller gemme bevidst.
 
 **Relevans 3.9.116:** Relevant. Ingen unødvendig skrivning ved intet nyt, ændringer under opslag afvises.
 
-**Manuel kontrol for 3.9.116:** Afventer. Målrettet lokal syntetisk test bestået, relevante manuelle kontroller eller specifik dokumenteret udsættelse afventer. Ingen fysisk/privat/skærmlæserkontrol påstås. [Evidens](https://github.com/frederiksen-b/grace-opgaver/issues/182#issuecomment-8311623807).
+**Manuel kontrol for 3.9.116:** Verificeret. Ingen ny formular. Faktisk handler og browserprøver af tomme/delvise/mislykkede opslag, nul, afbrudt opslag, samtidige ændringer og ingen unødvendig skrivning bestået (209 PASS første kandidat). [Evidens](https://github.com/frederiksen-b/grace-logbog/pull/187#issuecomment-8311907376).
 
 **Produktejerens beslutning:** [2027-01-01](https://github.com/frederiksen-b/grace-logbog/issues/146#issuecomment-8286431598) Godkendt uden ændring ved områdevis gennemgang.
 
@@ -824,7 +824,7 @@ Kort tekst gør appen mere anvendelig i stående mobilvisning.
 
 **Relevans 3.9.116:** Relevant. Nye korte statusbeskeder på dansk og engelsk.
 
-**Manuel kontrol for 3.9.116:** Afventer. Målrettet lokal syntetisk test bestået, relevante manuelle kontroller eller specifik dokumenteret udsættelse afventer. Ingen fysisk/privat/skærmlæserkontrol påstås. [Evidens](https://github.com/frederiksen-b/grace-opgaver/issues/182#issuecomment-8311623807).
+**Manuel kontrol for 3.9.116:** Afventer. Nye statusser læst på dansk og engelsk i kilde; entalsfejl identificeret i første browseroptagelse og korrigeret. Kort status og forbehold bevaret. Ny faktisk browserregression påkrævet for rettet tekst. [Evidens](https://github.com/frederiksen-b/grace-logbog/pull/187#issuecomment-8311907376).
 
 **Produktejerens beslutning:** [2027-01-01](https://github.com/frederiksen-b/grace-logbog/issues/146#issuecomment-8286461010) Godkendt uden ændring ved områdevis gennemgang.
 
@@ -853,7 +853,7 @@ Visningsvalg må ikke påvirke gemte data.
 
 **Relevans 3.9.116:** Relevant. Oversættelse af resultat uden ændrede værdier.
 
-**Manuel kontrol for 3.9.116:** Afventer. Målrettet lokal syntetisk test bestået, relevante manuelle kontroller eller specifik dokumenteret udsættelse afventer. Ingen fysisk/privat/skærmlæserkontrol påstås. [Evidens](https://github.com/frederiksen-b/grace-opgaver/issues/182#issuecomment-8311623807).
+**Manuel kontrol for 3.9.116:** Afventer. Første browseroptagelse viste blandet DA/EN i eksisterende stedmålingstekst. Korrigeret ved genbrug af fælles vindlabels med separat stationsnavn, uden ændrede værdier. Kildetekster gennemgået; ny browserregression og visuel kontrol påkrævet. [Evidens](https://github.com/frederiksen-b/grace-logbog/pull/187#issuecomment-8311907376).
 
 **Produktejerens beslutning:** [2027-01-01](https://github.com/frederiksen-b/grace-logbog/issues/146#issuecomment-8286461010) Godkendt uden ændring ved områdevis gennemgang.
 
@@ -970,7 +970,7 @@ Konflikter må ikke overskrive uafhængige registreringer.
 
 **Relevans 3.9.116:** Relevant. Afvis ændret sejlads under opslag, ingen ændring af synkopsætning.
 
-**Manuel kontrol for 3.9.116:** Afventer. Målrettet lokal syntetisk test bestået, relevante manuelle kontroller eller specifik dokumenteret udsættelse afventer. Ingen fysisk/privat/skærmlæserkontrol påstås. [Evidens](https://github.com/frederiksen-b/grace-opgaver/issues/182#issuecomment-8311623807).
+**Manuel kontrol for 3.9.116:** Verificeret. Faktisk handler afviser samtidig ændring af sejlads. Ingen ændring af ekstern adgang, Firebase-konfiguration eller regler; aktuelle eksterne indstillinger ikke verificeret eller påstået verificeret. [Evidens](https://github.com/frederiksen-b/grace-logbog/pull/187#issuecomment-8311907376).
 
 **Produktejerens beslutning:** [2027-01-01](https://github.com/frederiksen-b/grace-logbog/issues/146#issuecomment-8286477989) Godkendt uden ændring ved områdevis gennemgang.
 
@@ -1123,7 +1123,7 @@ Måling, vejrudsigt og egne observationer er forskellige datakilder.
 
 **Relevans 3.9.116:** Relevant. Genbrug fill-only DMI-adapter; fasthold station og præcist observationstidspunkt.
 
-**Manuel kontrol for 3.9.116:** Afventer. Målrettet lokal syntetisk test bestået, relevante manuelle kontroller eller specifik dokumenteret udsættelse afventer. Ingen fysisk/privat/skærmlæserkontrol påstås. [Evidens](https://github.com/frederiksen-b/grace-opgaver/issues/182#issuecomment-8311623807).
+**Manuel kontrol for 3.9.116:** Verificeret. Offentlig tilgængelighedsprøve 02-01-2027: HTTP 200 og én gyldig FeatureCollection-post for hver af wind_speed, wind_dir, pressure_at_sea og wind_gust_always_past1h; ingen private data eller geografisk brugerposition. Syntetiske prøver af kilder, station og tid bestod; ikke bevis for historisk dækning ved brugerens rute. [Evidens](https://github.com/frederiksen-b/grace-logbog/pull/187#issuecomment-8311907376).
 
 **Produktejerens beslutning:** [2027-01-01](https://github.com/frederiksen-b/grace-logbog/issues/146#issuecomment-8286492636) Godkendt uden ændring ved områdevis gennemgang.
 

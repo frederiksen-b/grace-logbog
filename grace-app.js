@@ -8470,7 +8470,13 @@ function appendTimedPoints(body,e){
  if(!(e.routePoints??[]).length)return;
  const panel=el('section','panel');panel.append(el('h3','','Steder undervejs'));
  for(const p of e.routePoints){const row=el('div','route-step');row.append(el('strong','',routeDisplayName(p.name)),el('span','small',p.at?dtformat(p.at):'Uden tidspunkt'));panel.append(row);if(p.position)panel.append(el('p','small',portCoordinatesText(p.position)+gpsAccuracyText(p.accuracy)));
-  if(p.weather)panel.append(el('p','small','DMI · Observationer · '+(p.weather.stationName??p.weather.gust?.stationName??'Station')+' · '+GraceLog.dmiWindLabels.current+': '+(Number.isFinite(p.weather.speed)?unit(p.weather.speed,'m/s'):'Ingen vindværdi')+(p.weather.gust?' · '+GraceLog.dmiWindLabels.gust+': '+unit(p.weather.gust.value,'m/s')+' ('+GraceDmi.localTime(p.weather.gust.observedAt)+')':'')));
+  if(p.weather){
+   const w=p.weather,station=w.stationName??w.gust?.stationName??'Station',wind=Number.isFinite(w.speed)?unit(w.speed,'m/s'):null;
+   const gust=w.gust?' '+unit(w.gust.value,'m/s')+' ('+GraceDmi.localTime(w.gust.observedAt)+')':'';
+   const labelEn=key=>GraceLog.windMasterdata.find(item=>item.key===key).labelEn;
+   panel.append(bilingualElement('p','small',station+' · '+GraceLog.dmiWindLabels.current+': '+(wind??'Ingen vindværdi')+(gust?' · '+GraceLog.dmiWindLabels.gust+':'+gust:''),
+    station+' · '+labelEn('current')+': '+(wind??'No wind reading')+(gust?' · '+labelEn('gust')+':'+gust:'')));
+  }
   else if(p.at)panel.append(el('p','small',p.position?'Ingen DMI-måling hentet ved stedet.':'Ingen kendte koordinater.'));
  }
  const button=el('button','button compact','Hent DMI-målinger ved stederne');button.type='button';button.addEventListener('click',async()=>{
@@ -8499,7 +8505,7 @@ function appendTimedPoints(body,e){
     points.push(next);
    }
    aborted();if(entries.find(x=>x.id===e.id)!==original)throw Error(message('Turen er ændret under opslaget. Prøv igen.','The voyage changed during the request. Try again.'));
-   const summary=count?message(count+' steder med nye DMI-målinger.',count+' places with new DMI observations.'):message('Ingen nye DMI-målinger.','No new DMI observations.');
+   const summary=count===1?message('1 sted med nye DMI-målinger.','1 place with new DMI observations.'):count?message(count+' steder med nye DMI-målinger.',count+' places with new DMI observations.'):message('Ingen nye DMI-målinger.','No new DMI observations.');
    const detail=failed?message(' Nogle opslag mislykkedes. Gemte målinger er bevaret.',' Some requests failed. Saved observations retained.'):'';
    if(!changed){toast(summary+detail,!!failed);return;}
    const clean=GraceLog.clean({...original,routePoints:points,updatedAt:new Date().toISOString()},{imported:true});entries=entries.map(x=>x.id===e.id?clean:x);const saved=await persist();renderAll();toast(summary+detail+(saved?'':message(' Gem sikkerhedskopi.',' Save a backup.')),!!failed||!saved);

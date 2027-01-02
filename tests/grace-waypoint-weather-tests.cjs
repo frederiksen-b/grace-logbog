@@ -10,7 +10,7 @@ const wind={source:'DMI Open Data',from,depart:at,speed:5.5,direction:240,statio
 const feature=(parameterId,value,stationId='wind-a',time=observed)=>({geometry:{coordinates:[11,55]},properties:{parameterId,value,stationId,observed:time}});
 async function scenario(opts={}){
  const nodes=[],writes=[],messages=[],queries=[];let controller;const el=(tag,cls,label)=>{const n={tag,cls,label,append(){},addEventListener:(event,fn)=>n[event]=fn};nodes.push(n);return n;};
- const c=vm.createContext({el,routeDisplayName:x=>x,dtformat:x=>x,portCoordinatesText:()=>'',gpsAccuracyText:()=>'',unit:v=>String(v),URLSearchParams,URL,DOMException,GracePreferences:{get:()=>({language:opts.en?'en':'da'})},
+ const c=vm.createContext({el,bilingualElement:(tag,cls,da,en)=>el(tag,cls,opts.en?en:da),routeDisplayName:x=>x,dtformat:x=>x,portCoordinatesText:()=>'',gpsAccuracyText:()=>'',unit:v=>String(v),URLSearchParams,URL,DOMException,GracePreferences:{get:()=>({language:opts.en?'en':'da'})},
   fetch:async url=>{const u=new URL(url),q=u.searchParams,k=q.get('parameterId');if(u.pathname.includes('/station/'))return {ok:true,json:async()=>({features:[{properties:{stationId:q.get('stationId'),name:q.get('stationId')}}]})};queries.push(k);if(opts.abort)controller.abort();if(opts.concurrent)c.entries=[{...c.entries[0],notes:'Changed concurrently'}];if(opts.fail||opts.failedKeys?.includes(k))throw Error('Synthetic network error');return {ok:true,json:async()=>({features:opts.features?.[k]??[]})};},
   knownPosition:()=>pos,AbortController:class extends AbortController{constructor(){super();controller=this;}},setTimeout,clearTimeout,toast:(t,bad)=>messages.push({t,bad}),persist:async()=>{writes.push(JSON.parse(JSON.stringify(c.entries)));return true;},renderAll(){},appendGpsAccuracyInfo(){}});
  const other={id:'other',name:'Untimed place',at:'',position:{lat:54,lon:10}};
@@ -23,7 +23,7 @@ async function scenario(opts={}){
 }
 (async()=>{
  let r=await scenario({features:{pressure_at_sea:[feature('pressure_at_sea',1012,'pressure-b')]}});
- assert.equal(r.writes.length,1);assert.equal(r.weather.speed,5.5);assert.equal(r.weather.direction,240);assert.equal(r.weather.stationId,'wind-a');assert.equal(r.weather.observedAt,observed);assert.equal(r.weather.pressure.value,1012);assert.equal(r.weather.pressure.stationId,'pressure-b');assert.equal(r.after.notes,r.before.notes);
+ assert.equal(r.writes.length,1);assert.equal(r.weather.speed,5.5);assert.equal(r.weather.direction,240);assert.equal(r.weather.stationId,'wind-a');assert.equal(r.weather.observedAt,observed);assert.equal(r.weather.pressure.value,1012);assert.equal(r.weather.pressure.stationId,'pressure-b');assert.equal(r.after.notes,r.before.notes);assert.equal(r.messages[0].t,'1 sted med nye DMI-målinger.');
  console.log('PASS waypoint pressure-only response preserves wind, direction and original provenance; new pressure keeps independent source');
  r=await scenario({old:{...wind,speed:null,direction:null,pressure:reading(1012,'pressure-b')},features:{wind_speed:[feature('wind_speed',0)],wind_dir:[feature('wind_dir',0)]}});
  assert.equal(r.weather.speed,0);assert.equal(r.weather.direction,0);assert.equal(r.weather.pressure.value,1012);assert.ok(!r.queries.includes('pressure_at_sea'));assert.equal(r.writes.length,1);

@@ -204,9 +204,9 @@
         "limitation": "202 PASS-markører i main-test af 3.9.115. Ikke test af 3.9.116 eller privat/fysisk enhed."
       },
       "manualReview": {
-        "state": "pending",
-        "note": "Målrettet lokal syntetisk test bestået, relevante manuelle kontroller eller specifik dokumenteret udsættelse afventer. Ingen fysisk/privat/skærmlæserkontrol påstås.",
-        "evidenceUrl": "https://github.com/frederiksen-b/grace-opgaver/issues/182#issuecomment-8311623807"
+        "state": "verified",
+        "note": "Ingen ny formular. Faktisk handler og browserprøver af tomme/delvise/mislykkede opslag, nul, afbrudt opslag, samtidige ændringer og ingen unødvendig skrivning bestået (209 PASS første kandidat).",
+        "evidenceUrl": "https://github.com/frederiksen-b/grace-logbog/pull/187#issuecomment-8311907376"
       }
     },
     {
@@ -344,8 +344,8 @@
       },
       "manualReview": {
         "state": "pending",
-        "note": "Målrettet lokal syntetisk test bestået, relevante manuelle kontroller eller specifik dokumenteret udsættelse afventer. Ingen fysisk/privat/skærmlæserkontrol påstås.",
-        "evidenceUrl": "https://github.com/frederiksen-b/grace-opgaver/issues/182#issuecomment-8311623807"
+        "note": "Nye statusser læst på dansk og engelsk i kilde; entalsfejl identificeret i første browseroptagelse og korrigeret. Kort status og forbehold bevaret. Ny faktisk browserregression påkrævet for rettet tekst.",
+        "evidenceUrl": "https://github.com/frederiksen-b/grace-logbog/pull/187#issuecomment-8311907376"
       }
     },
     {
@@ -362,8 +362,8 @@
       },
       "manualReview": {
         "state": "pending",
-        "note": "Målrettet lokal syntetisk test bestået, relevante manuelle kontroller eller specifik dokumenteret udsættelse afventer. Ingen fysisk/privat/skærmlæserkontrol påstås.",
-        "evidenceUrl": "https://github.com/frederiksen-b/grace-opgaver/issues/182#issuecomment-8311623807"
+        "note": "Første browseroptagelse viste blandet DA/EN i eksisterende stedmålingstekst. Korrigeret ved genbrug af fælles vindlabels med separat stationsnavn, uden ændrede værdier. Kildetekster gennemgået; ny browserregression og visuel kontrol påkrævet.",
+        "evidenceUrl": "https://github.com/frederiksen-b/grace-logbog/pull/187#issuecomment-8311907376"
       }
     },
     {
@@ -433,9 +433,9 @@
         "limitation": "202 PASS-markører i main-test af 3.9.115. Ikke test af 3.9.116 eller privat/fysisk enhed."
       },
       "manualReview": {
-        "state": "pending",
-        "note": "Målrettet lokal syntetisk test bestået, relevante manuelle kontroller eller specifik dokumenteret udsættelse afventer. Ingen fysisk/privat/skærmlæserkontrol påstås.",
-        "evidenceUrl": "https://github.com/frederiksen-b/grace-opgaver/issues/182#issuecomment-8311623807"
+        "state": "verified",
+        "note": "Faktisk handler afviser samtidig ændring af sejlads. Ingen ændring af ekstern adgang, Firebase-konfiguration eller regler; aktuelle eksterne indstillinger ikke verificeret eller påstået verificeret.",
+        "evidenceUrl": "https://github.com/frederiksen-b/grace-logbog/pull/187#issuecomment-8311907376"
       }
     },
     {
@@ -523,9 +523,9 @@
         "limitation": "202 PASS-markører i main-test af 3.9.115. Ikke test af 3.9.116 eller privat/fysisk enhed."
       },
       "manualReview": {
-        "state": "pending",
-        "note": "Målrettet lokal syntetisk test bestået, relevante manuelle kontroller eller specifik dokumenteret udsættelse afventer. Ingen fysisk/privat/skærmlæserkontrol påstås.",
-        "evidenceUrl": "https://github.com/frederiksen-b/grace-opgaver/issues/182#issuecomment-8311623807"
+        "state": "verified",
+        "note": "Offentlig tilgængelighedsprøve 02-01-2027: HTTP 200 og én gyldig FeatureCollection-post for hver af wind_speed, wind_dir, pressure_at_sea og wind_gust_always_past1h; ingen private data eller geografisk brugerposition. Syntetiske prøver af kilder, station og tid bestod; ikke bevis for historisk dækning ved brugerens rute.",
+        "evidenceUrl": "https://github.com/frederiksen-b/grace-logbog/pull/187#issuecomment-8311907376"
       }
     },
     {
