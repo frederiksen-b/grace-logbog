@@ -3800,7 +3800,7 @@ async function findNearbyPorts(field,automatic=false){
    if(places.closest)panel.append(el('p','port-gps-explanation','Nærmeste registrerede sted: '+places.closest.label+' ('+fmt(places.closest.distance,1)+' km væk).'));
    const canCreate=lat>=54&&lat<=58&&lon>=7.5&&lon<=16.5;
    panel.append(el('p','port-gps-explanation','Søg efter havnen i feltet ovenfor.'+(canCreate?' Du kan også oprette et nyt sted ved positionen.':' Stedregistret understøtter danske positioner.')));
-   if(canCreate){const create=el('button','button compact port-new-option','＋ Opret sted ved GPS-positionen');create.type='button';create.addEventListener('click',()=>openRegistryFromTrip(field,position));panel.append(create);}
+   if(canCreate){const create=el('button','button compact port-new-option','+ Opret sted ved GPS-positionen');create.type='button';create.addEventListener('click',()=>openRegistryFromTrip(field,position));panel.append(create);}
   }
   panel.hidden=false;
  },err=>{
@@ -4168,7 +4168,7 @@ function balanceCrewChoices(){
 }
 if(typeof ResizeObserver==='function')new ResizeObserver(balanceCrewChoices).observe($('crew-choices'));
 function rosterError(msg){$('roster-error').textContent=msg;$('roster-error').hidden=!msg;}
-function resetRosterForm(){crewEditing=null;$('roster-name').value='';$('roster-title').textContent='Nyt besætningsmedlem';$('roster-save').textContent='＋ Tilføj';rosterError('');if($('roster-editor').open)$('roster-editor').close();}
+function resetRosterForm(){crewEditing=null;$('roster-name').value='';$('roster-title').textContent='Nyt besætningsmedlem';$('roster-save').textContent='+ Tilføj';rosterError('');if($('roster-editor').open)$('roster-editor').close();}
 function stage4OpenRoster(i=null){resetRosterForm();crewEditing=i;if(i!==null){$('roster-name').value=crewNames[i];$('roster-title').textContent='Redigér navn';$('roster-save').textContent='Gem navn';}$('roster-editor').showModal();$('roster-title').focus({preventScroll:true});}
 let crewSortOrder='trips';
 function renderRoster(){

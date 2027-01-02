@@ -2608,7 +2608,7 @@ const eventually=async (fn,msg,timeout=20000)=>{
   for(const [width,height] of [[320,740],[390,844],[768,1024],[1440,900]]){
    await call('Emulation.setDeviceMetricsOverride',{width,height,deviceScaleFactor:1,mobile:width<600});
    await delay(50);
-   const comparison=await evaluate(`(()=>{const q=s=>document.querySelector(s),a=q('#finish-first-measurement'),b=q('#waypoint-add'),d=q('#edit-trip-measurements'),properties=['color','backgroundColor','borderTopWidth','borderTopStyle','borderTopColor','borderRadius','fontFamily','fontSize','fontWeight','lineHeight','paddingTop','paddingRight','paddingBottom','paddingLeft','minHeight','minWidth','display','alignItems','justifyContent','gap'],sa=getComputedStyle(a),sb=getComputedStyle(b);return {visible:!a.hidden&&a.getClientRects().length>0&&b.getClientRects().length>0,emptyDisclosureHidden:d.hidden,plus:a.textContent.trim().startsWith('＋')&&b.textContent.trim().startsWith('＋'),height:a.getBoundingClientRect().height>=44&&b.getBoundingClientRect().height>=44,styles:properties.filter(p=>sa[p]!==sb[p])};})()`);
+   const comparison=await evaluate(`(()=>{const q=s=>document.querySelector(s),a=q('#finish-first-measurement'),b=q('#waypoint-add'),d=q('#edit-trip-measurements'),properties=['color','backgroundColor','borderTopWidth','borderTopStyle','borderTopColor','borderRadius','fontFamily','fontSize','fontWeight','lineHeight','paddingTop','paddingRight','paddingBottom','paddingLeft','minHeight','minWidth','display','alignItems','justifyContent','gap'],sa=getComputedStyle(a),sb=getComputedStyle(b);return {visible:!a.hidden&&a.getClientRects().length>0&&b.getClientRects().length>0,emptyDisclosureHidden:d.hidden,plus:a.textContent.trim().startsWith('+')&&b.textContent.trim().startsWith('+'),height:a.getBoundingClientRect().height>=44&&b.getBoundingClientRect().height>=44,styles:properties.filter(p=>sa[p]!==sb[p])};})()`);
    assert.deepEqual(comparison,{visible:true,emptyDisclosureHidden:true,plus:true,height:true,styles:[]},'P54: consistent Add controls at '+width+'x'+height);
    if(process.env.GRACE_VISUAL_EVIDENCE_DIR&&width===390){
     await evaluate(`document.querySelector('#waypoint-add').scrollIntoView({block:'center',behavior:'instant'})`);
@@ -2812,7 +2812,7 @@ const eventually=async (fn,msg,timeout=20000)=>{
   await eventually(()=>evaluate('!document.querySelector("#meter-previous-voyage").hidden'),'P53 missing previous meter shows inline edit link');
   assert.ok(await evaluate(`(()=>{const a=document.querySelector('#meter-previous-voyage');return a.parentElement.id==='meter-start-help'&&a.textContent.includes('Redigér')&&a.dataset.tripId==='meter-prior'&&a.getBoundingClientRect().height>=44;})()`));
   await evaluate(`(()=>{for(const [id,value] of [['distance','3.7'],['notes','Fiktiv kladde P53'],['meterEnd','102']]){const e=document.getElementById(id);e.value=value;e.dispatchEvent(new Event('input',{bubbles:true}));}})()`);
-  await sourceAuditViewport('p53-previous-voyage-action-mobile');
+  await visualViewport('p53-previous-voyage-action-mobile','#meter-start-help');
   const originalDraft=await evaluate(`(()=>['distance','notes','meterEnd','arrive'].map(id=>document.getElementById(id).value))()`);
   const expectReturn=async()=>{
    await eventually(()=>evaluate('document.querySelector("#trip-dialog").open && document.querySelector("#form-title").textContent==="Afslut sejlads" && !document.querySelector("#app-shell").inert'),'P53 automatic return to active completion form');

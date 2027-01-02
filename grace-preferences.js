@@ -57,7 +57,7 @@ Fortryd igangværende sejlads|Cancel active voyage
 Sejlads|Voyage
 Sejladser|Voyages
 Tilføj måling|Add observation
-＋ Tilføj måling|＋ Add observation
++ Tilføj måling|+ Add observation
 Vejrudsigt|Forecast
 Vejrudsigt under sejlads|Forecast underway
 Opdatér vejrudsigt her|Refresh forecast here
@@ -66,12 +66,12 @@ Se vejranalysen|View weather analysis
 Egne målinger af vind og fart|Own wind and speed observations
 Egne målinger af vind, fart og lufttryk|Own wind, speed and pressure observations
 Steder undervejs|Waypoints
-＋ Sted undervejs|＋ Waypoint
-＋ Notater|＋ Notes
++ Sted undervejs|+ Waypoint
++ Notater|+ Notes
 Redigér tur|Edit voyage
 Afslut sejlads|Finish voyage
 Udskriv|Print
-＋ Vind og fart|＋ Wind and speed
++ Vind og fart|+ Wind and speed
 ▶ Start sejlads|▶ Start voyage
 Start sejlads|Start voyage
 Efterregistrér tur|Log past voyage
@@ -82,7 +82,7 @@ Tankbeholdning|Fuel in tank
 Dieselforbrug · fuld til fuld|Fuel consumption · full to full
 Kontrol af sejladser|Voyage checks
 Vindpile|Wind arrows
-＋ Registrér optankning|＋ Record refuelling
++ Registrér optankning|+ Record refuelling
 Søg|Search
 År|Year
 Alle år|All years
@@ -119,7 +119,7 @@ Middelvind|Mean wind
 Vejrudsigtens afvigelse|Forecast error
 Handling|Action
 Logbogen er klar|Logbook ready
-＋ Opret første tur|＋ Create first voyage
++ Opret første tur|+ Create first voyage
 Redigér vejrdata|Edit weather data
 Redigér hele sejladsen|Edit full voyage
 Hent manglende vejrdata|Retrieve missing weather data
@@ -146,7 +146,7 @@ Fuld skærm ⛶|Fullscreen ⛶
 Luk fuld skærm ×|Exit fullscreen ×
 Fuld skærm|Fullscreen
 Luk fuld skærm|Exit fullscreen
-＋ Nyt notat|＋ New note
++ Nyt notat|+ New note
 Nyt notat|New note
 Dato|Date
 Type|Type
@@ -164,12 +164,12 @@ Ingen|None
 Vis åbne opgaver|Show open tasks
 Nyt besætningsmedlem|New crew member
 Navn|Name
-＋ Tilføj|＋ Add
++ Tilføj|+ Add
 Sortér besætning|Sort crew
 Flest afsluttede sejladser|Most completed voyages
 Alfabetisk|Alphabetical
 Flest sejlede sømil|Most nautical miles
-＋ Nyt sted|＋ New place
++ Nyt sted|+ New place
 Tilbage uden at oprette|Go back without creating
 Turbøjer|Mooring buoys
 Søg sted eller område|Search place or area
@@ -221,7 +221,7 @@ Etape|Leg
 Afgang A|Departure A
 Afgang B|Departure B
 Sæsoner i sejladskområderne|Seasons in sailing areas
-＋ Tilføj oplysning|＋ Add detail
++ Tilføj oplysning|+ Add detail
 Tilføj oplysning|Add detail
 Kategori|Category
 Betegnelse|Description
@@ -370,8 +370,8 @@ Anden havn|Other port
 Senest anvendte ankomsthavne|Recent arrival ports
 Ryd|Clear
 Samme dato og tid|Same date and time
-＋ Tilføj og vælg|＋ Add and select
-＋ Tilføj sted|＋ Add place
++ Tilføj og vælg|+ Add and select
++ Tilføj sted|+ Add place
 Vejrudsigt · næste 8 timer|Forecast · next 8 hours
 Opdatér|Refresh
 Varsler og sejladsområde|Warnings and sailing area
@@ -413,7 +413,7 @@ Sand vindhastighed|True wind speed
 Enhed på instrumentet|Instrument unit
 Højeste vindstød (m/s)|Maximum gust (m/s)
 Måletidspunkt (valgfrit)|Observation time (optional)
-＋ Tilføj observation|＋ Add observation
++ Tilføj observation|+ Add observation
 Eget lufttryk ved afgang (hPa)|Own air pressure at departure (hPa)
 Eget lufttryk ved ankomst (hPa)|Own air pressure at arrival (hPa)
 Samme som afgang|Same as departure
@@ -1231,7 +1231,7 @@ mindst fejl først|smallest error first
 størst fejl først|largest error first
 vejrudsigt minus måling|forecast minus observation
 ■ Afslut sejlads|■ Finish voyage
-＋ Ny sejlads|＋ New voyage
++ Ny sejlads|+ New voyage
 De gemte bådoplysninger kunne ikke læses.|Could not read the saved boat details.
 Kontrollér bådens navn, kaldesignalet og de ni cifre i MMSI.|Check the boat name, call sign and nine-digit MMSI.
 Oplysningerne er gemt på denne enhed.|Details saved on this device.
