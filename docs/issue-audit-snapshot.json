@@ -1,10 +1,10 @@
 {
   "schema": 2,
   "repository": "frederiksen-b/grace-logbog",
-  "date": "2027-01-01",
-  "through": 175,
-  "main": "f5b06a244b49ebccc08842e1f80d8b46f18e617d",
-  "baseVersion": "3.9.104",
+  "date": "2027-01-02",
+  "through": 184,
+  "main": "78a07e194c2993292a747ba46daa2b4a19e4e271",
+  "baseVersion": "3.9.113",
   "records": [
     {
       "number": 1,
@@ -878,6 +878,51 @@
     },
     {
       "number": 175,
+      "kind": "pull",
+      "state": "merged"
+    },
+    {
+      "number": 176,
+      "kind": "pull",
+      "state": "merged"
+    },
+    {
+      "number": 177,
+      "kind": "pull",
+      "state": "merged"
+    },
+    {
+      "number": 178,
+      "kind": "pull",
+      "state": "merged"
+    },
+    {
+      "number": 179,
+      "kind": "pull",
+      "state": "merged"
+    },
+    {
+      "number": 180,
+      "kind": "pull",
+      "state": "merged"
+    },
+    {
+      "number": 181,
+      "kind": "pull",
+      "state": "merged"
+    },
+    {
+      "number": 182,
+      "kind": "pull",
+      "state": "merged"
+    },
+    {
+      "number": 183,
+      "kind": "pull",
+      "state": "merged"
+    },
+    {
+      "number": 184,
       "kind": "pull",
       "state": "merged"
     }

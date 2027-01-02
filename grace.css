@@ -819,9 +819,9 @@ dialog{border:none;border-radius:var(--dialog-radius);padding:0;width:min(760px,
 .log-sort-picker>summary::marker,.log-sort-picker>summary::-webkit-details-marker{display:none}
 .log-sort-picker>summary::after{content:"▾";flex:none;color:var(--blue)}
 .log-sort-options{position:absolute;inset-inline-end:0;z-index:5;width:min(100%,28rem);min-width:min(100%,20rem);max-height:min(50dvh,350px);overflow:auto;border:1px solid var(--line);border-radius:8px;background:var(--white);box-shadow:0 6px 16px #102d4022}
-.log-sort-options>div{padding:7px 10px 3px;color:var(--muted);font-size:.77rem}
-.log-sort-options>button{display:block;width:100%;border:0;border-bottom:1px solid var(--line);border-radius:0;text-align:left;white-space:normal;line-height:1.35}
-.log-sort-options>button[aria-pressed="true"]{background:var(--night-surface-e5f1f3,#e5f1f3);color:var(--blueDark);font-weight:650}
+.log-sort-options .log-sort-group-title{padding:7px 10px 3px;color:var(--muted);font-size:.77rem}
+.log-sort-options button{display:block;width:100%;border:0;border-bottom:1px solid var(--line);border-radius:0;text-align:left;white-space:normal;line-height:1.35}
+.log-sort-options button[aria-pressed="true"]{background:var(--night-surface-e5f1f3,#e5f1f3);color:var(--blueDark);font-weight:650}
 @media(max-width:1050px),(pointer:coarse){
  #view-log .log-trip-panel .filters{grid-template-columns:minmax(0,1fr) minmax(90px,135px)}
  #view-log .log-trip-panel .filters .search{grid-column:auto}
@@ -2419,7 +2419,7 @@ body:has(dialog[open]) #view-help .settings-save-bar{visibility:hidden}
 #view-log .trips .tr-actions{gap:var(--space-1);justify-content:flex-end}
 #view-log .trips .tr-actions .button{white-space:normal;min-width:0;overflow-wrap:anywhere;min-height:var(--control-height)}
 #view-log .log-trip-top .buttons .button{min-height:var(--control-height);white-space:normal}
-#view-log .log-sort-picker>summary,#view-log .log-sort-options>button{min-height:var(--control-height)}
+#view-log .log-sort-picker>summary,#view-log .log-sort-options button{min-height:var(--control-height)}
 #view-log .log-wind-guide summary{display:flex;align-items:center;min-height:var(--control-height)}
 .log-card-only,.log-card-label{display:none}
 @media screen{
@@ -3279,6 +3279,9 @@ main summary,dialog summary{align-content:center}
 /* Consistent scroll clearance and operational departure weather. */
 @media screen and (max-width:760px){
  html{scroll-padding-block-start:var(--app-top-inset,0px)}
+ /* Content disclosures must never cover the fixed primary navigation. */
+ .shell>aside,.shell.is-sidebar-collapsed>aside{z-index:11}
+ #view-log .log-card-menu .secondary-actions-panel,#view-notes .stage4-note-actions .secondary-actions-panel{max-height:max(44px,calc(100dvh - var(--app-top-inset,0px) - 60px));overflow-y:auto;overscroll-behavior:contain}
  #view-sailing #cockpit-safety{display:none!important}
  #view-sailing .cockpit-secondary-actions>#cockpit-note-add{grid-column:1/-1}
 }
@@ -3833,7 +3836,7 @@ dialog [data-reading-dialog-title][tabindex="-1"]:focus{outline:none}
 
 /* Forecast table: neutral numeric values, explicit status labels. */
 .forecast-limit-status{display:block;font-size:.7rem;line-height:1.25;font-weight:600;white-space:normal;margin-top:3px}
-.forecast-table [data-limit-direction="above"] .forecast-limit-status{color:var(--amber)}
+.forecast-table [data-limit-direction="above"] .forecast-limit-status{color:var(--red)}
 .forecast-table [data-limit-direction="below"] .forecast-limit-status{color:var(--green)}
 .forecast-table [data-limit-direction="same"] .forecast-limit-status{color:var(--amber)}
 .forecast-table [data-limit-direction="missing"] .forecast-limit-status{color:var(--muted)}
@@ -3863,6 +3866,16 @@ dialog [data-reading-dialog-title][tabindex="-1"]:focus{outline:none}
 .log-table-actions .secondary-actions-panel{min-width:min(13rem,100%);}
 @media screen and (min-width:761px){.shell>aside{gap:var(--space-3);padding-block:var(--space-3)}.shell>aside>.navigation{gap:2px}.shell>aside>.navigation button{padding-block:var(--space-1);min-height:var(--control-height)}.shell>aside>.sidefoot{padding-block:var(--space-1)}}
 
+/* P48: preserve 44px targets and every menu entry at ordinary laptop heights.
+   At genuinely short/zoomed viewports the existing accessible overflow remains. */
+@media screen and (min-width:761px) and (max-height:850px){
+ .shell>aside{gap:4px;padding-block:6px}
+ .shell>aside>.navigation{gap:0}
+ .shell>aside>.navigation button{padding-block:1px}
+ .shell>aside>.sidefoot{padding-block:3px;gap:2px}
+ .sidebar-head .brand .small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+}
+
 .cockpit-notes-panel{margin-top:var(--space-4);display:grid;gap:var(--space-2);min-width:0}
 #cockpit-saved-notes{display:grid;gap:var(--space-2);grid-template-columns:repeat(auto-fit,minmax(min(100%,16rem),1fr))}
 .cockpit-note-card{display:grid;gap:var(--space-1);padding:var(--space-3);border:1px solid var(--line);border-radius:var(--control-radius);min-width:0}
@@ -3871,7 +3884,8 @@ dialog [data-reading-dialog-title][tabindex="-1"]:focus{outline:none}
 .meter-voyage-link{display:inline-flex;align-items:center;min-height:var(--control-height);white-space:normal;text-decoration:underline;color:var(--blueDark)}
 .graph-series-copy{display:grid;gap:2px;min-width:0;overflow-wrap:break-word;word-break:normal;hyphens:none}
 .graph-series-source{font-size:.875em;color:var(--muted)}
-.graph-series-metric{line-height:1.35;overflow-wrap:break-word}
+.graph-series-metric{line-height:1.35;overflow-wrap:break-word;word-break:normal;hyphens:none}
+.wind-legend-series .graph-series-copy{overflow-wrap:break-word;word-break:normal;hyphens:none}
 .graph-series-controls .graph-curve-key{overflow-wrap:break-word;word-break:normal}
 #trip-dialog:has(#trip-form[data-quick-phase=start]) .modal-body,#weather-preview-dialog .modal-body{overflow-anchor:none}
 #port-selection-actions>.secondary-actions{min-width:44px}
@@ -3927,6 +3941,40 @@ dialog [data-reading-dialog-title][tabindex="-1"]:focus{outline:none}
 }
 
 #grace-world-seasons .plan-region-heading.selected-region th{box-shadow:inset 4px 0 var(--blueDark);font-weight:750}
+
+/* P45/P47: classification above the range, source details within the lookup. */
+.trim-speed-context{display:flex;align-items:baseline;justify-content:space-between;gap:8px;flex-wrap:wrap}
+#trim-workbench .trim-speed-context .trim-beaufort{font-size:var(--font-help);font-weight:400;color:var(--muted);margin:0}
+.trim-gust-origin{font-weight:400;margin-inline-start:4px}
+.trim-source-details{display:grid;gap:4px;overflow-wrap:break-word}
+
+/* P58 · compact, action-oriented guide with manual checklist. */
+#view-help .guide-checklist{list-style:none;padding:0;display:grid;gap:var(--space-1);margin-block:var(--space-2)}
+#view-help .guide-checklist li{display:grid;gap:var(--space-1);padding:10px 12px;border:1px solid var(--line);border-radius:var(--control-radius);background:var(--white)}
+#view-help .guide-check{display:flex;align-items:center;gap:10px;font-weight:650;color:var(--heading);cursor:pointer;margin:0;line-height:1.35}
+#view-help .guide-check input{flex:0 0 auto;width:22px;height:22px;margin:0;accent-color:var(--blueDark)}
+#view-help .guide-checklist p{margin:0;font-size:.88rem;line-height:1.4;color:var(--muted)}
+#view-help .guide-checklist a.button{justify-self:start;margin:0;white-space:normal;text-align:center}
+#view-help .guide-topic h3{display:flex;align-items:center;gap:9px}
+#view-help .guide-topic-icon{flex:0 0 28px;width:28px;height:28px;color:var(--blueDark)}
+#view-help .guide-topic .button-row{flex-wrap:wrap}
+/* P57 · group related technical reference, retain independent disclosures. */
+#view-help .tech-group-grid{display:grid;gap:var(--space-1);margin-block:var(--space-2)}
+#view-help .tech-group-grid>h3{margin:var(--space-2) 0 0;font-size:1.04rem;color:var(--heading)}
+#view-help .tech-group-grid>details{margin:0}
+#view-help .tech-group-body{display:grid;gap:var(--space-1)}
+#view-help .tech-group-body h4{margin:var(--space-1) 0 0;color:var(--heading)}
+#view-help .tech-group-body p{margin:0}
+#view-help .tech-group-grid .button-row{flex-wrap:wrap}
+
+/* P28 · put engine time and readings alongside the gauge, not below a blank column. */
+.detail-performance{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--space-2);margin-block:var(--space-2);align-items:stretch}
+.detail-motor-stack{display:grid;gap:var(--space-2);grid-template-rows:repeat(2,minmax(0,1fr));min-width:0}
+.detail-performance .detail-speed-tile{min-width:0}
+@media(max-width:580px){.detail-performance{grid-template-columns:minmax(0,1fr)}.detail-motor-stack{grid-template-rows:auto;grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:420px){.detail-motor-stack{grid-template-columns:minmax(0,1fr)}}
+
+.forecast-table caption{caption-side:top;text-align:left;padding:8px;color:var(--muted);font-size:var(--font-help);line-height:1.4}
 /* P49: selected place card, not a toolbar. Keep the menu in its marked right edge.
    Expanded actions occupy the card's own next row, so the scroll list cannot clip them. */
 #view-ports .port-record-card{display:grid;grid-template-columns:minmax(0,1fr) 44px;align-items:start;gap:0;min-width:0;border:1px solid var(--blueDark);border-radius:var(--control-radius);background:var(--bg);box-shadow:inset 3px 0 var(--blueDark);padding-inline-end:var(--space-2)}
