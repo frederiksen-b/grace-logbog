@@ -20,7 +20,7 @@
   if(/sigtbarhed|visibility|tåge|fog/.test(value))return 'visibility';
   if(/vindstød|gust/.test(value))return 'gust';
   if(/middelvind|vindhastighed|vindmåling|vind fra|^vind$|mean wind|wind speed|wind observation|wind from/.test(value))return 'wind';
-  if(/lufttryk|barometer|air pressure|pressure trend/.test(value))return 'pressure';
+  if(/lufttryk|tryktendens|barometer|air pressure|pressure trend/.test(value))return 'pressure';
   if(/temperatur|temperature/.test(value))return 'temperature';
   if(/n[eé]dbør|precipitation|rain/.test(value))return 'rain';
   if(/bølge|wave/.test(value))return 'wave';

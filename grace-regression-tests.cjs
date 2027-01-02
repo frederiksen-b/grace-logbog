@@ -221,6 +221,7 @@ if(process.argv.includes('--clock')){
  assert.equal(ux.weatherIconKind('DMI-måling · registrerede lyn'),'lightning');
  assert.equal(ux.weatherIconKind('DMI-vejrudsigt · torden'),'thunder');
  assert.equal(ux.weatherIconKind('Lufttrykstendens'),'pressure');
+ assert.equal(ux.weatherIconKind('Tryktendens · 3 timer'),'pressure');
  assert.equal(ux.weatherIconKind('Sigtbarhed'),'visibility');
  assert.equal(new Set(ux.weatherIcons).size,10);
  assert.deepEqual(ux.windLimitComparison(null),{direction:'missing',difference:null});
@@ -266,7 +267,7 @@ if(process.argv.includes('--clock')){
  assert.ok(G.csv([]).includes(G.dmiWindLabels.gust+' ved afgang (m/s)'));
  assert.equal(Object.keys(G.windLabels).length,8);
  assert.deepEqual(Array.from(G.windMasterdata,x=>x.key),Object.keys(G.windLabels));
- for(const item of G.windMasterdata)assert.ok(item.official&&item.da&&item.en&&item.labelEn);
+ for(const item of G.windMasterdata){assert.ok(item.official&&item.da&&item.en&&item.labelEn);assert.doesNotMatch(item.da,/\b(?:[01]\d|2[0-3])\.[0-5]\d\b/,'Clock examples in wind definitions use a colon');}
  assert.match(G.windMasterdata.find(x=>x.key==='peak').da,/foregående 60 minutter/);
  assert.match(G.windMasterdata.find(x=>x.key==='forecastMean').da,/ikke et gennemsnit/);
  assert.equal((h.match(/data-wind-masterdata>/g)||[]).length,4);

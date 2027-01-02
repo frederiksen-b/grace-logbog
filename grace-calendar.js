@@ -454,10 +454,11 @@
           if(extremes.textContent!==range)extremes.textContent=range;
           const {count,changedAt,checkedAt}=routeWindCacheStatus(cache,requests,Date.now());
           const comparison=routeWindCacheStatus(cache,comparisonRequests,Date.now());
-          const updated=changedAt?new Intl.DateTimeFormat(lang()?'en-GB':'da-DK',{dateStyle:'short',timeStyle:'short'}).format(changedAt):t('Ikke registreret','Not recorded');
+          const formatStamp=at=>new Intl.DateTimeFormat(lang()?'en-GB':'da-DK',{dateStyle:'short',timeStyle:'short'}).format(at).replace(/(\d{2})\.(\d{2})$/,'$1:$2');
+          const updated=changedAt?formatStamp(changedAt):t('Ikke registreret','Not recorded');
           const stampText=count?t('Senest ændrede vinddata: ','Wind data last changed: ')+updated:t('Ingen gemte vinddata','No cached wind data');
           if(mapUpdated.textContent!==stampText)mapUpdated.textContent=stampText;
-          mapUpdated.title=checkedAt?t('Senest kontrolleret: ','Last checked: ')+new Intl.DateTimeFormat(lang()?'en-GB':'da-DK',{dateStyle:'short',timeStyle:'short'}).format(checkedAt):'';
+          mapUpdated.title=checkedAt?t('Senest kontrolleret: ','Last checked: ')+formatStamp(checkedAt):'';
           let detail=message;
           if(controller&&comparison.count<comparisonRequests.length)detail+=(detail?' ':'')+t('Henter ruteprøver for A og B.','Loading route samples for A and B.');
           if(comparison.stale&&!controller)detail+=(detail?' ':'')+comparison.stale+t(' gemte ruteprøver bør kontrolleres.',' cached route samples should be checked.');
