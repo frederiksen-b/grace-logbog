@@ -656,7 +656,7 @@ const eventually=async (fn,msg,timeout=20000)=>{
   assert.ok(await evaluate(`!document.querySelector('#gs-season-overview').open&&Boolean(document.querySelector('#gs-plan-rows').compareDocumentPosition(document.querySelector('#gs-season-overview'))&Node.DOCUMENT_POSITION_FOLLOWING)`),'Season overview must begin closed at the bottom');
   await evaluate(`document.querySelector('[data-calendar-jump=gs-season-overview]').click()`);
   assert.ok(await evaluate(`document.querySelector('#gs-season-overview').open`),'Season overview shortcut must open it');
-  assert.ok(await evaluate(`(()=>{const q=s=>document.querySelector(s),fold=q('#gs-season-overview'),map=q('#gs-map-wrap');return ['#gs-detail-region','#gs-count','#gs-month','#gs-jump-map'].every(id=>fold.contains(q(id)))&&!q('#gs-plan-stats')&&map.contains(q('#gs-plan-distance'))&&Boolean(map.compareDocumentPosition(q('.stage5-calendar-explainer'))&Node.DOCUMENT_POSITION_FOLLOWING);})()`),'Season card stays with the folded overview; distance on map before explanatory text, without duplicate stats');
+  assert.ok(await evaluate(`(()=>{const q=s=>document.querySelector(s),fold=q('#gs-season-overview'),map=q('#gs-map-wrap');return ['#gs-detail-region','#gs-count','#gs-month','#gs-jump-map'].every(id=>fold.contains(q(id)))&&!q('#gs-plan-stats')&&map.contains(q('#gs-plan-distance'))&&Boolean(q('.stage5-calendar-explainer').compareDocumentPosition(map)&Node.DOCUMENT_POSITION_FOLLOWING);})()`),'Season card stays with the folded overview; departure help before map and distance on map, without duplicate stats');
   await evaluate(`(()=>{const e=document.querySelector('#gs-month');e.value='5';e.dispatchEvent(new Event('change',{bubbles:true}));document.querySelector('[data-filter=A]').click()})()`);
   assert.equal(await evaluate(`document.querySelectorAll('#gs-month-view [data-compact-region]').length`),21,'All regions in compact calendar');
   assert.ok(await evaluate(`(()=>{const c=[...document.querySelectorAll('#gs-month-view [data-compact-region]')];return c.every(b=>b.querySelector('[data-status]').dataset.status===document.querySelector('#gs-body tr[data-region="'+b.dataset.compactRegion+'"] [data-month="5"]').dataset.status)})()`),'Compact calendar uses same seasonal values as the full year');
@@ -664,6 +664,19 @@ const eventually=async (fn,msg,timeout=20000)=>{
   assert.ok(await evaluate(`[...document.querySelectorAll('#gs-month-view [data-status]')].every(e=>e.dataset.status==='G')`),'Season filter applies to mobile list');
   await evaluate(`document.querySelector('#gs-month-view [data-compact-region]').click()`);
   assert.ok(await evaluate(`document.querySelector('#gs-show-areas').checked&&document.querySelector('#gs-month-view [aria-pressed=true]')!==null&&document.querySelector('#gs-markers .mark[aria-pressed=true]')!==null`),'Area selection and map share selection');
+  // P09/P12/P17: contextual help and controls belong to the relevant plan fields.
+  assert.ok(await evaluate(`(()=>{const q=s=>document.querySelector(s),a=q('#gs-start-a').closest('.field'),b=q('#gs-start-b').closest('.field'),r=q('#gs-plan').closest('.field');return a.contains(q('#gs-map-a'))&&b.contains(q('#gs-map-b'))&&b.contains(q('#gs-best-start'))&&r.contains(q('#gs-route-choices'))&&Boolean(q('#gs-plan').compareDocumentPosition(q('#gs-route-choices'))&Node.DOCUMENT_POSITION_FOLLOWING)&&q('.world-plan-dates').contains(q('.stage5-calendar-explainer'));})()`),'Plan actions and help are physically grouped with their fields');
+  assert.ok(await evaluate(`(()=>{const q=s=>document.querySelector(s),b=q('#gs-start-b');b.value='2028-07';b.dispatchEvent(new Event('change'));q('#gs-map-b').click();const unchanged=b.value==='2028-07';q('#gs-best-start').click();return unchanged&&b.value!=='2028-07'&&q('#gs-map-b').getAttribute('aria-pressed')==='true';})()`),'P11 show B preserves the chosen month; suggesting a month recalculates it');
+  if(process.env.GRACE_VISUAL_EVIDENCE_DIR){
+   await evaluate(`document.querySelector('.world-plan-controls').scrollIntoView({block:'start',behavior:'instant'})`);
+   await sourceAuditViewport('p09-p12-p17-plan-mobile');
+   await visualEvidence('p09-p12-plan-a-b-mobile','.world-plan-dates');
+   await visualEvidence('p17-route-help-mobile','#gs-plan');
+   await call('Emulation.setDeviceMetricsOverride',{width:1440,height:900,deviceScaleFactor:1,mobile:false});
+   await evaluate(`document.querySelector('.world-plan-controls').scrollIntoView({block:'start',behavior:'instant'})`);
+   await sourceAuditViewport('p09-p12-p17-plan-desktop');
+   await call('Emulation.setDeviceMetricsOverride',{width:390,height:844,deviceScaleFactor:1,mobile:true});
+  }
   await evaluate(`(()=>{const p=document.querySelector('#gs-plan');p.selectedIndex=1;p.dispatchEvent(new Event('change',{bubbles:true}));document.querySelector('#gs-best-start').click();document.querySelector('#gs-map-b').click()})()`);
   assert.ok(await evaluate(`document.querySelector('#gs-map-b').getAttribute('aria-pressed')==='true'&&document.querySelector('#gs-plan-rows').children.length>0&&document.querySelector('#gs-routes .plan-leg')!==null`),'Route choice, best departure and map comparison');
   assert.ok(await evaluate(`(()=>{const q=s=>document.querySelector(s),r=q('#gs-map').getBoundingClientRect();return r.height<=r.width*.5+65&&q('#gs-bubble-legend').textContent.includes('5-årsmaks.');})()`),'Compact world map follows projection proportions and has a bubble legend');
@@ -678,13 +691,73 @@ const eventually=async (fn,msg,timeout=20000)=>{
   }
   console.log('PASS route playback tempo native select and shared control styling');
   const simulation=await evaluate(`(()=>{const q=s=>document.querySelector(s),a=q('#gs-start-a'),b=q('#gs-start-b');a.value='2027-01';b.value='2027-07';a.dispatchEvent(new Event('change',{bubbles:true}));b.dispatchEvent(new Event('change',{bubbles:true}));q('#gs-map-a').click();const datesA=[...document.querySelectorAll('#gs-destination-labels [data-date]')].map(e=>e.dataset.date);q('#gs-map-b').click();const datesB=[...document.querySelectorAll('#gs-destination-labels [data-date]')].map(e=>e.dataset.date),ship=q('#gs-play-ship').getAttribute('transform');const slider=q('#gs-play-time');slider.value=String(Number(slider.max)*.6);slider.dispatchEvent(new Event('input',{bubbles:true}));return {datesA,datesB,ship,moved:q('#gs-play-ship').getAttribute('transform')!==ship,display:q('#gs-play-date').textContent,locations:q('#gs-route-dates').querySelectorAll('button').length};})()`);
+  assert.ok(await evaluate(`(()=>{const q=s=>document.querySelector(s),p=q('#gs-playback');return !q('#gs-play-current')&&!p.querySelector('.world-playback-endpoints')&&p.querySelector('.world-wind-help').textContent.includes('Farverne er ikke sikre sejladsgrænser')&&!p.querySelector('#gs-wind-status').textContent.includes('Ruteprøve:');})()`),'P14 redundant playback block removed; safety legend retained in contextual help');
   assert.ok(simulation.datesA.length>10&&simulation.datesA[0]!==simulation.datesB[0]&&simulation.moved&&simulation.display.includes('Plan B')&&simulation.locations>=simulation.datesA.length,'Dated route labels follow A/B and slider moves ship');
-  await evaluate(`(()=>{const fetchBefore=window.fetch;window.__routeFetch=fetchBefore;window.fetch=async (input,opts)=>{const u=new URL(String(input),location.href);if(u.hostname!=='archive-api.open-meteo.com')return fetchBefore(input,opts);const p=u.searchParams,year=Number(p.get('start_date').slice(0,4)),month=Number(p.get('start_date').slice(5,7)),prefix=p.get('start_date').slice(0,8),days=new Date(Date.UTC(year,month,0)).getUTCDate(),lats=p.get('latitude').split(',').map(Number),lons=p.get('longitude').split(',').map(Number),data=lats.map((latitude,i)=>({latitude,longitude:lons[i],daily_units:{wind_speed_10m_max:'m/s'},daily:{time:Array.from({length:days},(_,d)=>prefix+String(d+1).padStart(2,'0')),wind_speed_10m_max:Array(days).fill(year-2013)}}));return new Response(JSON.stringify(data.length===1?data[0]:data));};document.querySelector('#gs-restart').click();document.querySelector('#gs-play').click()})()`);
-  await eventually(()=>evaluate('document.querySelector("#gs-load-wind").disabled && document.querySelector("#gs-wind-typical").textContent.includes("10,0") && document.querySelector("#gs-wind-max").textContent.includes("12,0")'),'Historical route statistics calculated from synthetic archive',30000);
-  await eventually(()=>evaluate('Number(document.querySelector("#gs-play-time").value)>0.1'),'Playback advances automatically after wind statistics load');
+  await evaluate(`(()=>{const fetchBefore=window.fetch;window.__routeFetch=fetchBefore;window.__holdRouteFetch=true;window.__routeOffset=0;window.fetch=async (input,opts)=>{const u=new URL(String(input),location.href);if(u.hostname!=='archive-api.open-meteo.com')return fetchBefore(input,opts);if(window.__holdRouteFetch)await new Promise(r=>window.__releaseRouteFetch=r);const p=u.searchParams,year=Number(p.get('start_date').slice(0,4)),month=Number(p.get('start_date').slice(5,7)),prefix=p.get('start_date').slice(0,8),days=new Date(Date.UTC(year,month,0)).getUTCDate(),lats=p.get('latitude').split(',').map(Number),lons=p.get('longitude').split(',').map(Number),data=lats.map((latitude,i)=>({latitude,longitude:lons[i],daily_units:{wind_speed_10m_max:'m/s'},daily:{time:Array.from({length:days},(_,d)=>prefix+String(d+1).padStart(2,'0')),wind_speed_10m_max:Array(days).fill(year-2013+window.__routeOffset)}}));return new Response(JSON.stringify(data.length===1?data[0]:data));};document.querySelector('#gs-restart').click();document.querySelector('#gs-play').click()})()`);
+  await eventually(()=>evaluate('typeof window.__releaseRouteFetch==="function" && Number(document.querySelector("#gs-play-time").value)>0.1'),'Playback advances while the very first data request is still blocked');
+  await evaluate('window.__holdRouteFetch=false;window.__releaseRouteFetch()');
+  await eventually(()=>evaluate('document.querySelector("#gs-load-wind").textContent.includes("Kontrollér vinddata") && document.querySelector("#gs-wind-typical").textContent.includes("10,0") && document.querySelector("#gs-wind-max").textContent.includes("12,0")'),'Historical route statistics calculated from synthetic archive',30000);
+  await eventually(()=>evaluate('Number(document.querySelector("#gs-play-time").value)>0.1'),'Playback advances independently of wind statistics load');
   await evaluate(`document.querySelector('#gs-play').click();document.querySelector('#gs-restart').click()`);
+  const firstCache=await evaluate(`JSON.parse(localStorage.getItem('grace-route-era5-2021-2025-v1'))`);
+  assert.ok(Object.values(firstCache).some(v=>v.changedAt>0&&v.checkedAt===v.changedAt));
+  await evaluate(`document.querySelector('#gs-load-wind').click()`);
+  await eventually(()=>evaluate('document.querySelector("#gs-load-wind").textContent.includes("Kontrollér vinddata")'),'Identical weather refresh completed',30000);
+  const sameCache=await evaluate(`JSON.parse(localStorage.getItem('grace-route-era5-2021-2025-v1'))`);
+  for(const [k,v] of Object.entries(firstCache))if(sameCache[k])assert.equal(sameCache[k].changedAt,v.changedAt,'Identical content does not change content timestamp');
+  await evaluate(`window.__routeOffset=1;document.querySelector('#gs-load-wind').click()`);
+  await eventually(()=>evaluate('document.querySelector("#gs-load-wind").textContent.includes("Kontrollér vinddata")&&document.querySelector("#gs-wind-status").textContent.includes("Vinddata ændret")'),'Actual changed weather is reported',30000);
+  assert.ok(await evaluate(`(()=>{const rows=[...document.querySelectorAll('#gs-plan-rows tr[data-leg]')];return rows.length>0&&rows.every(r=>r.querySelectorAll('.plan-leg-wind').length===2)&&rows.every(r=>[...r.querySelectorAll('.plan-leg-wind')].every(e=>e.textContent.includes('13,0 m/s')));})()`),'P15 departure table shows historical sample maxima for both plans when available');
+  assert.ok(await evaluate(`(()=>{const e=document.querySelector('#gs-route-extremes');return !e.hidden&&e.textContent.includes('13,0 m/s (')&&e.textContent.includes('11,0 m/s')&&e.textContent.includes('Typisk maksimum op til')&&e.textContent.includes('fuld dækning')&&e.textContent.includes('Plan B');})()`),'P18 selected route statistics use actual cached historical maxima and expose coverage');
+  if(process.env.GRACE_VISUAL_EVIDENCE_DIR){await evaluate(`document.querySelector('#gs-wind-map-updated').scrollIntoView({block:'center',behavior:'instant'})`);await sourceAuditViewport('p08-calendar-cache-updated');}
+  await evaluate(`if(document.querySelector('#gs-show-areas').checked)document.querySelector('#gs-show-areas').click()`);
+  await visualViewport('p18-route-extremes-mobile','#gs-map-wrap');
+  await visualEvidence('p08-p18-map-status-mobile','#gs-map-wrap');
+  // P03/P05/P10/P13: exercise completed route at wide and compact sizes.
+  await call('Emulation.setDeviceMetricsOverride',{width:1440,height:900,deviceScaleFactor:1,mobile:false});
+  await evaluate(`(()=>{const q=s=>document.querySelector(s);if(q('#gs-show-areas').checked)q('#gs-show-areas').click();const slider=q('#gs-play-time');slider.value=slider.max;slider.dispatchEvent(new Event('input',{bubbles:true}));})()`);
+  await eventually(()=>evaluate(`document.querySelectorAll('#gs-passed-wind .world-wind-season-ring').length>0`),'Completed route rings are present');
+  const mapProof=await evaluate(`(()=>{const q=s=>document.querySelector(s),overlap=(a,b)=>a.left<b.right&&a.right>b.left&&a.top<b.bottom&&a.bottom>b.top;const labels=[...document.querySelectorAll('.world-destination-name,.world-destination-date')].map(e=>e.getBoundingClientRect());const bubbles=[...document.querySelectorAll('.world-passed-wind')];const clear=bubbles.every(b=>labels.every(l=>!overlap(b.querySelector('.world-wind-season-ring').getBoundingClientRect(),l)));const consistent=bubbles.every(b=>b.dataset.seasonRisk===q('.plan-leg[data-leg="'+b.dataset.leg+'"]').dataset.risk);const selected=bubbles[0];selected.dispatchEvent(new MouseEvent('click',{bubbles:true}));const active=q('.world-passed-wind[aria-pressed=true]');const ring=active&&getComputedStyle(active.querySelector('.world-wind-selection-ring'));return {clear,consistent,selected:!!active&&ring.stroke!=='none'&&ring.strokeWidth!=='0px',linked:!q('#gs-linked-area').hidden,hasCape:!!q('.world-destination[data-destination=capeTown] .world-destination-dot')};})()`);
+  assert.ok(mapProof.clear&&mapProof.consistent&&mapProof.selected&&mapProof.linked&&mapProof.hasCape,JSON.stringify(mapProof));
+  await evaluate(`document.querySelector('.world-passed-wind[aria-pressed=true]').focus({preventScroll:true})`);
+  await call('Input.dispatchKeyEvent',{type:'keyDown',key:'Enter',code:'Enter',windowsVirtualKeyCode:13,nativeVirtualKeyCode:13,text:'\r',unmodifiedText:'\r'});
+  await call('Input.dispatchKeyEvent',{type:'keyUp',key:'Enter',code:'Enter',windowsVirtualKeyCode:13,nativeVirtualKeyCode:13});
+  assert.ok(await evaluate(`(()=>{const e=document.activeElement,r=e?.querySelector('.world-wind-hit')?.getBoundingClientRect();return e?.classList.contains('world-passed-wind')&&e.getAttribute('aria-pressed')==='true'&&r.width>=43.5&&r.height>=43.5;})()`),'Keyboard selection retains focus and bubble has a 44px hit circle');
+  if(process.env.GRACE_VISUAL_EVIDENCE_DIR){await evaluate(`document.querySelector('#gs-map-wrap').scrollIntoView({block:'start',behavior:'instant'})`);await sourceAuditViewport('p03-p05-p10-p13-route-bubbles-desktop');}
+  await visualViewport('p14-playback-desktop','#gs-playback');
+  await visualViewport('p18-route-extremes-desktop','#gs-map-wrap');
+  await call('Emulation.setDeviceMetricsOverride',{width:1920,height:1080,mobile:false,deviceScaleFactor:1});
+  await eventually(()=>evaluate(`(()=>{const q=s=>document.querySelector(s),a=q('.world-route-map-column').getBoundingClientRect(),b=q('.world-route-table-column').getBoundingClientRect(),cape=q('.world-destination[data-destination=capeTown]');return b.left>=a.right&&Math.abs(a.top-b.top)<2&&!!cape.querySelector('.world-destination-name')&&Number(cape.dataset.labelDistance)<=150;})()`),'P13 and P15: Cape Town label close to its marker and comparison table to right on a wide screen');
+  await visualViewport('p13-p15-wide-route-and-table','.world-route-comparison');
+  if(process.env.GRACE_VISUAL_EVIDENCE_DIR){
+   for(const [width,height,name] of [[844,390,'landscape'],[768,1024,'tablet']]){
+    await call('Emulation.setDeviceMetricsOverride',{width,height,mobile:true,deviceScaleFactor:1});
+    await visualEvidence('p03-p15-map-'+name,'#gs-map-wrap');
+   }
+  }
+  await call('Emulation.setDeviceMetricsOverride',{width:1440,height:900,mobile:false,deviceScaleFactor:1});
+  // P04/P16: when viewing the route alone, unused polar space is cropped.
+  await evaluate(`document.querySelector('#gs-plan-area-reset').click()`);
+  const mapCrop=await evaluate(`(()=>{const q=s=>document.querySelector(s),map=q('#gs-map'),crop=map.getBoundingClientRect().height;q('#gs-show-areas').click();const full=map.getBoundingClientRect().height;q('#gs-show-areas').click();return {crop,full};})()`);
+  assert.ok(mapCrop.crop<mapCrop.full,JSON.stringify(mapCrop));
+  if(process.env.GRACE_VISUAL_EVIDENCE_DIR){await evaluate(`document.querySelector('#gs-map-wrap').scrollIntoView({block:'start',behavior:'instant'})`);await sourceAuditViewport('p04-p06-p16-route-map-desktop');await evaluate(`document.querySelector('.world-route-comparison').scrollIntoView({block:'start',behavior:'instant'})`);await sourceAuditViewport('p15-comparison-desktop');}
+  await call('Emulation.setDeviceMetricsOverride',{width:390,height:844,deviceScaleFactor:1,mobile:true});
   assert.ok(await evaluate(`(()=>{const q=s=>document.querySelector(s),slider=q('#gs-play-time');slider.value=slider.max;slider.dispatchEvent(new Event('input',{bubbles:true}));const n=q('#gs-passed-wind').children.length,first=q('#gs-passed-wind [role=button]');first?.dispatchEvent(new MouseEvent('click',{bubbles:true}));const details=!q('#gs-passed-detail').hidden&&q('#gs-passed-detail').textContent.includes('5-årsmaks.');const date=q('#gs-play-date').textContent;q('#gs-clear-wind').click();const cleared=!q('#gs-passed-wind').children.length&&q('#gs-play-date').textContent===date&&q('#gs-passed-detail').hidden;q('#gs-restart').click();return n>0&&details&&cleared&&!q('#gs-passed-wind').children.length&&q('#gs-plan-summary-a').parentElement.contains(q('#gs-start-a'))&&q('#gs-map-wrap').contains(q('#gs-plan-distance'));})()`),'Completed route badges selectable, clearable independently, and reset on restart');
   assert.ok(await evaluate(`(()=>{const q=s=>document.querySelector(s),region=q('#gs-plan-regions [data-plan-region=pacific]');region.dispatchEvent(new MouseEvent('click',{bubbles:true}));const ok=region.getAttribute('aria-pressed')==='true'&&q('#gs-selected-leg').textContent.includes('Stillehavet');q('#gs-plan-area-reset').click();return ok;})()`),'Ocean planning area selectable without clicking a route segment');
+  if(process.env.GRACE_VISUAL_EVIDENCE_DIR){
+   await evaluate(`document.querySelector('#gs-plan-regions [data-plan-region=pacific]').dispatchEvent(new MouseEvent('click',{bubbles:true}))`);
+   await visualViewport('p06-p07-selected-ocean-mobile','#gs-map-wrap');
+   await visualViewport('p07-linked-area-mobile','#gs-selected-leg');
+   await evaluate(`document.querySelector('#gs-season-overview').open=true`);
+   assert.ok(await evaluate(`document.querySelectorAll('#gs-month-view [aria-pressed=true]').length>1&&document.querySelectorAll('#gs-body .active-row').length>1`),'P07 actual monthly list marks linked regions');
+   await visualViewport('p07-monthly-list-mobile','#gs-linked-area');
+   await visualViewport('p07-monthly-list-selected-mobile','#gs-month-view [aria-pressed=true]');
+   await evaluate(`document.querySelector('#gs-season-overview').open=false`);
+   await call('Emulation.setDeviceMetricsOverride',{width:1440,height:900,mobile:false,deviceScaleFactor:1});
+   await visualViewport('p06-p07-selected-ocean-desktop','#gs-map-wrap');
+   await evaluate(`document.querySelector('#gs-plan-area-reset').click()`);
+   await call('Emulation.setDeviceMetricsOverride',{width:390,height:844,mobile:true,deviceScaleFactor:1});
+  }
   await evaluate(`window.fetch=window.__routeFetch;delete window.__routeFetch;document.querySelector('#gs-show-route').click()`);
   assert.ok(await evaluate('document.querySelector("#gs-playback").hidden && document.querySelector("#gs-destination-labels").style.display==="none"'),'Route toggle hides simulation and labels');
   await evaluate(`document.querySelector('#gs-show-route').click();document.querySelector('#gs-plan-rows button').click()`);

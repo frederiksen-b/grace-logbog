@@ -1,49 +1,49 @@
 {
   "schema": 1,
   "catalogRevision": 2,
-  "version": "3.9.112",
-  "scope": "Vejranalysens afvigelser, konteksthjælp og kildeforklaringer, direkte redigering af sejlads, kortfattet motorandel, fastholdelse af scrollposition, ens tilføjelsesknap og sikkerhedskopikvittering mellem enheder.",
+  "version": "3.9.113",
+  "scope": "P03–P18: Sejlerkalenderens rute, etaper, havområder, kortmarkeringer, Plan A/B, værdivisning og opdatering af vejrdata.",
   "baseline": {
-    "version": "3.9.111",
+    "version": "3.9.112",
     "date": "2027-01-02",
-    "commit": "2a4088fde944440f69fc91c1d25fe1217b629c8d",
-    "runUrl": "https://github.com/frederiksen-b/grace-logbog/actions/runs/53284115784"
+    "commit": "74e90146ca42b305a283a43a16ea4aae8049a86b",
+    "runUrl": "https://github.com/frederiksen-b/grace-logbog/actions/runs/53300522531"
   },
   "entries": [
     {
       "id": "REL-001",
       "applicability": "relevant",
-      "reason": "Obligatorisk release- og databeskyttelseskontrol.",
+      "reason": "Fælles release-, kilde- og databeskyttelseskontrol.",
       "baseline": {
         "markers": [],
         "status": "not-tested",
-        "limitation": "169 PASS-markører i main-test af 3.9.111. Baseline er ikke evidens for de nye rettelser eller test på fysiske enheder."
+        "limitation": "176 PASS-markører i main-test af 3.9.112; kun navngivne markører anvendes, ikke evidens for ny kandidat eller fysisk enhed."
       },
       "manualReview": {
         "state": "preflight-verified",
-        "note": "3.9.111 main-test med 169 PASS, publiceret versionsfil og gendannelsespunkt verificeret. Kandidat, main og Pages kontrolleres særskilt.",
-        "evidenceUrl": "https://github.com/frederiksen-b/grace-logbog/tree/gendannelse/3.9.111-grafer-og-aar"
+        "note": "3.9.112 main-test, publiceret versionsfil og gendannelsespunkt verificeret. Kandidat, main og Pages kontrolleres særskilt.",
+        "evidenceUrl": "https://github.com/frederiksen-b/grace-logbog/tree/gendannelse/3.9.112-kildeafstemning-og-backup"
       }
     },
     {
       "id": "REL-002",
       "applicability": "relevant",
-      "reason": "Obligatorisk release- og databeskyttelseskontrol.",
+      "reason": "Fælles release-, kilde- og databeskyttelseskontrol.",
       "baseline": {
         "markers": [],
         "status": "not-tested",
-        "limitation": "169 PASS-markører i main-test af 3.9.111. Baseline er ikke evidens for de nye rettelser eller test på fysiske enheder."
+        "limitation": "176 PASS-markører i main-test af 3.9.112; kun navngivne markører anvendes, ikke evidens for ny kandidat eller fysisk enhed."
       },
       "manualReview": {
         "state": "preflight-verified",
-        "note": "3.9.111 main-test med 169 PASS, publiceret versionsfil og gendannelsespunkt verificeret. Kandidat, main og Pages kontrolleres særskilt.",
-        "evidenceUrl": "https://github.com/frederiksen-b/grace-logbog/tree/gendannelse/3.9.111-grafer-og-aar"
+        "note": "3.9.112 main-test, publiceret versionsfil og gendannelsespunkt verificeret. Kandidat, main og Pages kontrolleres særskilt.",
+        "evidenceUrl": "https://github.com/frederiksen-b/grace-logbog/tree/gendannelse/3.9.112-kildeafstemning-og-backup"
       }
     },
     {
       "id": "REL-003",
       "applicability": "relevant",
-      "reason": "Obligatorisk release- og databeskyttelseskontrol.",
+      "reason": "Fælles release-, kilde- og databeskyttelseskontrol.",
       "baseline": {
         "markers": [
           "source counts for",
@@ -51,25 +51,25 @@
           "real Chromium: fresh app, desktop/mobile banner"
         ],
         "status": "partial",
-        "limitation": "169 PASS-markører i main-test af 3.9.111. Baseline er ikke evidens for de nye rettelser eller test på fysiske enheder."
+        "limitation": "176 PASS-markører i main-test af 3.9.112; kun navngivne markører anvendes, ikke evidens for ny kandidat eller fysisk enhed."
       },
       "manualReview": {
         "state": "preflight-verified",
-        "note": "3.9.111 main-test med 169 PASS, publiceret versionsfil og gendannelsespunkt verificeret. Kandidat, main og Pages kontrolleres særskilt.",
-        "evidenceUrl": "https://github.com/frederiksen-b/grace-logbog/tree/gendannelse/3.9.111-grafer-og-aar"
+        "note": "3.9.112 main-test, publiceret versionsfil og gendannelsespunkt verificeret. Kandidat, main og Pages kontrolleres særskilt.",
+        "evidenceUrl": "https://github.com/frederiksen-b/grace-logbog/tree/gendannelse/3.9.112-kildeafstemning-og-backup"
       }
     },
     {
       "id": "REL-004",
       "applicability": "relevant",
-      "reason": "Berørt af ændringer i visning, redigering, vejranalyse, synkronisering eller releasekontrol.",
+      "reason": "Fælles release-, kilde- og databeskyttelseskontrol.",
       "baseline": {
         "markers": [
           "distinct GitHub issue and pull request snapshot counts:",
           "distinct GitHub issue and pull request counts visible in Danish and English"
         ],
         "status": "verified",
-        "limitation": "169 PASS-markører i main-test af 3.9.111. Baseline er ikke evidens for de nye rettelser eller test på fysiske enheder."
+        "limitation": "176 PASS-markører i main-test af 3.9.112; kun navngivne markører anvendes, ikke evidens for ny kandidat eller fysisk enhed."
       },
       "manualReview": {
         "state": "not-required",
@@ -79,110 +79,110 @@
     {
       "id": "REL-005",
       "applicability": "relevant",
-      "reason": "Berørt af ændringer i visning, redigering, vejranalyse, synkronisering eller releasekontrol.",
+      "reason": "Fælles release-, kilde- og databeskyttelseskontrol.",
       "baseline": {
         "markers": [
           "principle catalogue, owner decisions and release-review validation",
           "principle snapshot and review status visible in Danish and English"
         ],
         "status": "partial",
-        "limitation": "169 PASS-markører i main-test af 3.9.111. Baseline er ikke evidens for de nye rettelser eller test på fysiske enheder."
+        "limitation": "176 PASS-markører i main-test af 3.9.112; kun navngivne markører anvendes, ikke evidens for ny kandidat eller fysisk enhed."
       },
       "manualReview": {
         "state": "verified",
-        "note": "Katalog revision 2 har 43 godkendte principper. Ingen nye eller ændrede principper i kandidaten; eksisterende ejergodkendelse på PR #182 er bevaret.",
+        "note": "Katalogrevision 2 og 43 godkendte principper er uændrede. Ingen nye forslag, ingen falsk efterlevelsesprocent.",
         "evidenceUrl": "https://github.com/frederiksen-b/grace-logbog/pull/182#issuecomment-8294614618"
       }
     },
     {
       "id": "UX-001",
       "applicability": "relevant",
-      "reason": "Berørt af ændringer i visning, redigering, vejranalyse, synkronisering eller releasekontrol.",
+      "reason": "Valg af plan, etape, område og afspilning i Sejlerkalenderen.",
       "baseline": {
         "markers": [
           "main-content activity automatically collapses sidebar",
           "48 all-clear weather disclosure layouts"
         ],
         "status": "partial",
-        "limitation": "169 PASS-markører i main-test af 3.9.111. Baseline er ikke evidens for de nye rettelser eller test på fysiske enheder."
+        "limitation": "176 PASS-markører i main-test af 3.9.112; kun navngivne markører anvendes, ikke evidens for ny kandidat eller fysisk enhed."
       },
       "manualReview": {
         "state": "verified",
-        "note": "Gennemgået faktiske syntetiske skærmbilleder: P21 motorandel, P24–27 vejrfortolkning, P30 KPI, P37 opdatering, P38 historik, P50 før graf, P53 advarsel og redigering, P54 tilføjelse, P72–74 kildetabel. Primære handlinger og alarmer bevaret.",
-        "evidenceUrl": "https://github.com/frederiksen-b/grace-logbog/actions/runs/53291467113"
+        "note": "Afstemt rutevælger, separate A/B-handlinger, afspilning og sammenligning ved siden af eller under kort. Ruteforklaring ved rute og afgangsforklaring ved A/B. Historiske data er tydeligt adskilt fra virkelig vejralarm.",
+        "evidenceUrl": "https://github.com/frederiksen-b/grace-logbog/actions/runs/53303354262"
       }
     },
     {
       "id": "UX-002",
       "applicability": "relevant",
-      "reason": "Berørt af ændringer i visning, redigering, vejranalyse, synkronisering eller releasekontrol.",
+      "reason": "Kortnavigation og ensartet betjening af de to planer.",
       "baseline": {
         "markers": [
           "30 compact marine-check layouts",
           "contextual source and alarm dialogs"
         ],
         "status": "partial",
-        "limitation": "169 PASS-markører i main-test af 3.9.111. Baseline er ikke evidens for de nye rettelser eller test på fysiske enheder."
+        "limitation": "176 PASS-markører i main-test af 3.9.112; kun navngivne markører anvendes, ikke evidens for ny kandidat eller fysisk enhed."
       },
       "manualReview": {
         "state": "deviation",
-        "note": "Fælles vind-/vindstød- og plusikoner afstemt visuelt. Tastatur, returfokus og tilgængelighedstræ samt navngivne dialoger kontrolleret i Chromium. Faktisk skærmlæser er ikke afprøvet.",
-        "evidenceUrl": "https://github.com/frederiksen-b/grace-logbog/actions/runs/53291467113"
+        "note": "Fælles knapper, native udfoldning, separate A/B-handlinger og navigationsvalg. Knappernes forskellige funktion er bekræftet. Særskilt tastaturvalg af kortbobler og tilgængelighedstræ i Chromium. Faktisk skærmlæser er ikke afprøvet.",
+        "evidenceUrl": "https://github.com/frederiksen-b/grace-logbog/actions/runs/53303354262"
       },
       "exception": {
-        "reason": "Faktisk skærmlæser kan ikke udføres i det aktuelle testmiljø. Ejer har godkendt udsættelse, ikke erklæret testen bestået.",
-        "remediation": "Afprøv faktisk skærmlæser efter udgivelsen, uden at ændre private data; registrér eventuelle afvigelser som åbne issues.",
+        "reason": "Faktisk skærmlæser kan ikke udføres i det aktuelle testmiljø. Ejerens dokumenterede udsættelse er ikke en bestået test.",
+        "remediation": "Afprøv faktisk skærmlæser efter udgivelsen og registrér eventuelle afvigelser som åbne issues.",
         "ownerApprovalUrl": "https://github.com/frederiksen-b/grace-logbog/pull/183#issuecomment-8306797355"
       }
     },
     {
       "id": "UX-003",
       "applicability": "relevant",
-      "reason": "Berørt af ændringer i visning, redigering, vejranalyse, synkronisering eller releasekontrol.",
+      "reason": "Bevar valgt område, visning og position under opdatering og afspilning.",
       "baseline": {
         "markers": [],
         "status": "not-tested",
-        "limitation": "169 PASS-markører i main-test af 3.9.111. Baseline er ikke evidens for de nye rettelser eller test på fysiske enheder."
+        "limitation": "176 PASS-markører i main-test af 3.9.112; kun navngivne markører anvendes, ikke evidens for ny kandidat eller fysisk enhed."
       },
       "manualReview": {
         "state": "verified",
-        "note": "P37 før, under og efter opdatering kontrolleret på 390 og 1440 px; browserregression dækker stående/liggende mobil, dialog, scrollanker og afbrydelse ved ny brugerbevægelse.",
-        "evidenceUrl": "https://github.com/frederiksen-b/grace-logbog/actions/runs/53291467113"
+        "note": "Browser skifter rute og afgang, afspilningen fortsætter mens data hentes, klik på etaper bevarer korrekt kontekst, og fælles scroll/fokusregression er bestået.",
+        "evidenceUrl": "https://github.com/frederiksen-b/grace-logbog/actions/runs/53303354262"
       }
     },
     {
       "id": "UX-004",
       "applicability": "relevant",
-      "reason": "Berørt af ændringer i visning, redigering, vejranalyse, synkronisering eller releasekontrol.",
+      "reason": "Valg af område og etape skal lande i korrekt kontekst.",
       "baseline": {
         "markers": [
           "analysis links select voyage year, month and signed mean or signed maximum",
           "Stage 7: five independently selected sections"
         ],
         "status": "partial",
-        "limitation": "169 PASS-markører i main-test af 3.9.111. Baseline er ikke evidens for de nye rettelser eller test på fysiske enheder."
+        "limitation": "176 PASS-markører i main-test af 3.9.112; kun navngivne markører anvendes, ikke evidens for ny kandidat eller fysisk enhed."
       },
       "manualReview": {
         "state": "deviation",
-        "note": "Faktisk P53 genvej i motortællerens advarsel kontrolleret visuelt; browser åbner tidligere sejlads, gemmer/annullerer og bevarer kladden. Tastatur og emuleret touch er kontrolleret. Fysisk touchbetjening er ikke afprøvet.",
-        "evidenceUrl": "https://github.com/frederiksen-b/grace-logbog/actions/runs/53291467113"
+        "note": "Valg af havområde/etape fra kort eller liste markerer korrekt sammenligningsrække og relaterede månedsområder. Tastaturvalg og emuleret touch kontrolleret. Fysisk touchbetjening er ikke afprøvet.",
+        "evidenceUrl": "https://github.com/frederiksen-b/grace-logbog/actions/runs/53303354262"
       },
       "exception": {
-        "reason": "Fysisk touchbetjening kan ikke udføres i det aktuelle testmiljø. Ejer har godkendt udsættelse, ikke erklæret testen bestået.",
-        "remediation": "Afprøv fysisk touchbetjening efter udgivelsen, uden at ændre private data; registrér eventuelle afvigelser som åbne issues.",
+        "reason": "Fysisk touchbetjening kan ikke udføres i det aktuelle testmiljø. Ejerens dokumenterede udsættelse er ikke en bestået test.",
+        "remediation": "Afprøv fysisk touchbetjening efter udgivelsen og registrér eventuelle afvigelser som åbne issues.",
         "ownerApprovalUrl": "https://github.com/frederiksen-b/grace-logbog/pull/183#issuecomment-8306797355"
       }
     },
     {
       "id": "UX-005",
       "applicability": "not-relevant",
-      "reason": "Denne funktion ændres ikke direkte i etapen. Fuld regression bevares.",
+      "reason": "Ingen direkte funktionel ændring i denne etape; fuld regression bevares.",
       "baseline": {
         "markers": [
           "order-independent search, Danish characters, date and text, exact registry suggestions"
         ],
         "status": "verified",
-        "limitation": "169 PASS-markører i main-test af 3.9.111. Baseline er ikke evidens for de nye rettelser eller test på fysiske enheder."
+        "limitation": "176 PASS-markører i main-test af 3.9.112; kun navngivne markører anvendes, ikke evidens for ny kandidat eller fysisk enhed."
       },
       "manualReview": {
         "state": "not-relevant",
@@ -192,53 +192,52 @@
     {
       "id": "UX-006",
       "applicability": "relevant",
-      "reason": "Berørt af ændringer i visning, redigering, vejranalyse, synkronisering eller releasekontrol.",
+      "reason": "Skeln ukendt vejr fra ingen valgte etaper eller områder.",
       "baseline": {
         "markers": [
           "48 shared table/card records, long-place search"
         ],
         "status": "partial",
-        "limitation": "169 PASS-markører i main-test af 3.9.111. Baseline er ikke evidens for de nye rettelser eller test på fysiske enheder."
+        "limitation": "176 PASS-markører i main-test af 3.9.112; kun navngivne markører anvendes, ikke evidens for ny kandidat eller fysisk enhed."
       },
       "manualReview": {
         "state": "deviation",
-        "note": "Tomt målepanel, første måling, sletning/retur til tom tilstand, filter og tom søgning samt tilgængelighedstræ og fokus kontrolleret i Chromium. Faktisk skærmlæser er ikke afprøvet.",
-        "evidenceUrl": "https://github.com/frederiksen-b/grace-logbog/actions/runs/53291467113"
+        "note": "Kendt delvis, forældet og manglende historisk modeldata er adskilt, baggrundshentning bevarer gyldig cache, nulstil havområde genskaber hele listen. Kontrol med syntetisk browser. Faktisk skærmlæser er ikke afprøvet.",
+        "evidenceUrl": "https://github.com/frederiksen-b/grace-logbog/actions/runs/53303354262"
       },
       "exception": {
-        "reason": "Faktisk skærmlæser kan ikke udføres i det aktuelle testmiljø. Ejer har godkendt udsættelse, ikke erklæret testen bestået.",
-        "remediation": "Afprøv faktisk skærmlæser efter udgivelsen, uden at ændre private data; registrér eventuelle afvigelser som åbne issues.",
+        "reason": "Faktisk skærmlæser kan ikke udføres i det aktuelle testmiljø. Ejerens dokumenterede udsættelse er ikke en bestået test.",
+        "remediation": "Afprøv faktisk skærmlæser efter udgivelsen og registrér eventuelle afvigelser som åbne issues.",
         "ownerApprovalUrl": "https://github.com/frederiksen-b/grace-logbog/pull/183#issuecomment-8306797355"
       }
     },
     {
       "id": "UX-007",
-      "applicability": "relevant",
-      "reason": "Berørt af ændringer i visning, redigering, vejranalyse, synkronisering eller releasekontrol.",
+      "applicability": "not-relevant",
+      "reason": "Ingen direkte funktionel ændring i denne etape; fuld regression bevares.",
       "baseline": {
         "markers": [
           "common settings save, pending edit warning",
           "Stage B: save bar only for drafts"
         ],
         "status": "partial",
-        "limitation": "169 PASS-markører i main-test af 3.9.111. Baseline er ikke evidens for de nye rettelser eller test på fysiske enheder."
+        "limitation": "176 PASS-markører i main-test af 3.9.112; kun navngivne markører anvendes, ikke evidens for ny kandidat eller fysisk enhed."
       },
       "manualReview": {
-        "state": "verified",
-        "note": "P53 faktisk formular med motortidsvalidering og gem/annullér, manglende værdier og P54 tom/målerække kontrolleret i syntetisk browserregression; ingen private data.",
-        "evidenceUrl": "https://github.com/frederiksen-b/grace-logbog/actions/runs/53291467113"
+        "state": "not-relevant",
+        "note": "Ingen direkte funktionsændring."
       }
     },
     {
       "id": "UX-008",
       "applicability": "not-relevant",
-      "reason": "Denne funktion ændres ikke direkte i etapen. Fuld regression bevares.",
+      "reason": "Ingen direkte funktionel ændring i denne etape; fuld regression bevares.",
       "baseline": {
         "markers": [
           "GPS, typed and recent place choices restore focus without focusing date picker or changing departure time"
         ],
         "status": "verified",
-        "limitation": "169 PASS-markører i main-test af 3.9.111. Baseline er ikke evidens for de nye rettelser eller test på fysiske enheder."
+        "limitation": "176 PASS-markører i main-test af 3.9.112; kun navngivne markører anvendes, ikke evidens for ny kandidat eller fysisk enhed."
       },
       "manualReview": {
         "state": "not-relevant",
@@ -248,142 +247,136 @@
     {
       "id": "VIS-001",
       "applicability": "relevant",
-      "reason": "Berørt af ændringer i visning, redigering, vejranalyse, synkronisering eller releasekontrol.",
+      "reason": "Responsivt kort, bobler, områdenavne og sammenligningstabel.",
       "baseline": {
         "markers": [
           "shared dialog structure, responsive date/time controls, touch targets",
           "Stage 7: five independently selected sections"
         ],
         "status": "partial",
-        "limitation": "169 PASS-markører i main-test af 3.9.111. Baseline er ikke evidens for de nye rettelser eller test på fysiske enheder."
+        "limitation": "176 PASS-markører i main-test af 3.9.112; kun navngivne markører anvendes, ikke evidens for ny kandidat eller fysisk enhed."
       },
       "manualReview": {
         "state": "deviation",
-        "note": "Visuel gennemgang af 390 px og desktop samt særskilt 200 % tekststørrelse og reflow i browser. Fysisk telefon er ikke afprøvet.",
-        "evidenceUrl": "https://github.com/frederiksen-b/grace-logbog/actions/runs/53291467113"
+        "note": "Kontrolleret faktisk genererede kort, to planfelter, aktuelle statuslinjer og tabel på 390, 844, 768, 1440 og 1920 CSS-pixel. Automatisk 200 % tekst og reflow indgår i fuld test. Fysisk telefon er ikke afprøvet.",
+        "evidenceUrl": "https://github.com/frederiksen-b/grace-logbog/actions/runs/53303354262"
       },
       "exception": {
-        "reason": "Fysisk telefon kan ikke udføres i det aktuelle testmiljø. Ejer har godkendt udsættelse, ikke erklæret testen bestået.",
-        "remediation": "Afprøv fysisk telefon efter udgivelsen, uden at ændre private data; registrér eventuelle afvigelser som åbne issues.",
+        "reason": "Fysisk telefon kan ikke udføres i det aktuelle testmiljø. Ejerens dokumenterede udsættelse er ikke en bestået test.",
+        "remediation": "Afprøv fysisk telefon efter udgivelsen og registrér eventuelle afvigelser som åbne issues.",
         "ownerApprovalUrl": "https://github.com/frederiksen-b/grace-logbog/pull/183#issuecomment-8306797355"
       }
     },
     {
       "id": "VIS-002",
       "applicability": "relevant",
-      "reason": "Berørt af ændringer i visning, redigering, vejranalyse, synkronisering eller releasekontrol.",
+      "reason": "Betjeningskontroller for kort, A/B og afspilning.",
       "baseline": {
         "markers": [
           "shared dialog structure, responsive date/time controls, touch targets",
           "actual keyboard and touch, modal focus"
         ],
         "status": "partial",
-        "limitation": "169 PASS-markører i main-test af 3.9.111. Baseline er ikke evidens for de nye rettelser eller test på fysiske enheder."
+        "limitation": "176 PASS-markører i main-test af 3.9.112; kun navngivne markører anvendes, ikke evidens for ny kandidat eller fysisk enhed."
       },
       "manualReview": {
         "state": "deviation",
-        "note": "44 CSS-pixel berøringsmål og fælles plusknapper, tastaturfokus og 200 % reflow kontrolleret i Chromium. Fysisk touchbetjening er ikke afprøvet.",
-        "evidenceUrl": "https://github.com/frederiksen-b/grace-logbog/actions/runs/53291467113"
+        "note": "Målrettet browserkontrol af 44 CSS-pixel kortbobbel-hitflade og tastaturvalg med bevaret fokus. Fælles browserkontrol af knapper og indhold på syv skærmstørrelser. Fysisk touchbetjening er ikke afprøvet.",
+        "evidenceUrl": "https://github.com/frederiksen-b/grace-logbog/actions/runs/53303354262"
       },
       "exception": {
-        "reason": "Fysisk touchbetjening kan ikke udføres i det aktuelle testmiljø. Ejer har godkendt udsættelse, ikke erklæret testen bestået.",
-        "remediation": "Afprøv fysisk touchbetjening efter udgivelsen, uden at ændre private data; registrér eventuelle afvigelser som åbne issues.",
+        "reason": "Fysisk touchbetjening kan ikke udføres i det aktuelle testmiljø. Ejerens dokumenterede udsættelse er ikke en bestået test.",
+        "remediation": "Afprøv fysisk touchbetjening efter udgivelsen og registrér eventuelle afvigelser som åbne issues.",
         "ownerApprovalUrl": "https://github.com/frederiksen-b/grace-logbog/pull/183#issuecomment-8306797355"
       }
     },
     {
       "id": "VIS-003",
       "applicability": "relevant",
-      "reason": "Berørt af ændringer i visning, redigering, vejranalyse, synkronisering eller releasekontrol.",
+      "reason": "Vejrstatus via farve og værdi, ikke farve alene.",
       "baseline": {
         "markers": [
           "departure warning distinguishes actual below-limit reading and unavailable mean wind",
           "shared wind series signatures for DMI, forecast, own and endpoints"
         ],
         "status": "partial",
-        "limitation": "169 PASS-markører i main-test af 3.9.111. Baseline er ikke evidens for de nye rettelser eller test på fysiske enheder."
+        "limitation": "176 PASS-markører i main-test af 3.9.112; kun navngivne markører anvendes, ikke evidens for ny kandidat eller fysisk enhed."
       },
       "manualReview": {
         "state": "deviation",
-        "note": "Achromatopsi-simulering, symbol-/tekstforskel, tilgængelighedstræ og kontrast i normal-, kontrast- og natvisning bestået. Faktisk skærmlæser er ikke afprøvet.",
-        "evidenceUrl": "https://github.com/frederiksen-b/grace-logbog/actions/runs/53291467113"
+        "note": "Kernefarve viser vind, ring og tegn viser sæsonegnethed, markeret bobbel har særskilt ring og valgt række. Tal, delvis dækning og status er ikke kun farvekodning. Fuld browsersuite omfatter farvesynssimulering. Faktisk skærmlæser er ikke afprøvet.",
+        "evidenceUrl": "https://github.com/frederiksen-b/grace-logbog/actions/runs/53303354262"
       },
       "exception": {
-        "reason": "Faktisk skærmlæser kan ikke udføres i det aktuelle testmiljø. Ejer har godkendt udsættelse, ikke erklæret testen bestået.",
-        "remediation": "Afprøv faktisk skærmlæser efter udgivelsen, uden at ændre private data; registrér eventuelle afvigelser som åbne issues.",
+        "reason": "Faktisk skærmlæser kan ikke udføres i det aktuelle testmiljø. Ejerens dokumenterede udsættelse er ikke en bestået test.",
+        "remediation": "Afprøv faktisk skærmlæser efter udgivelsen og registrér eventuelle afvigelser som åbne issues.",
         "ownerApprovalUrl": "https://github.com/frederiksen-b/grace-logbog/pull/183#issuecomment-8306797355"
       }
     },
     {
       "id": "VIS-004",
-      "applicability": "relevant",
-      "reason": "Berørt af ændringer i visning, redigering, vejranalyse, synkronisering eller releasekontrol.",
+      "applicability": "not-relevant",
+      "reason": "Ingen direkte funktionel ændring i denne etape; fuld regression bevares.",
       "baseline": {
         "markers": [
           "contextual source and alarm dialogs",
           "actual keyboard and touch, modal focus"
         ],
         "status": "partial",
-        "limitation": "169 PASS-markører i main-test af 3.9.111. Baseline er ikke evidens for de nye rettelser eller test på fysiske enheder."
+        "limitation": "176 PASS-markører i main-test af 3.9.112; kun navngivne markører anvendes, ikke evidens for ny kandidat eller fysisk enhed."
       },
       "manualReview": {
-        "state": "deviation",
-        "note": "Fokus på overskrift og tilbage til valgt kontrol er kontrolleret i Chromium; tilgængelighedstræ navngiver dialogerne. NVDA/VoiceOver og fysisk returfokus er ikke afprøvet.",
-        "evidenceUrl": "https://github.com/frederiksen-b/grace-logbog/actions/runs/53291467113"
-      },
-      "exception": {
-        "reason": "NVDA/VoiceOver og fysisk returfokus kan ikke udføres i det aktuelle testmiljø. Ejer har godkendt udsættelse, ikke erklæret testen bestået.",
-        "remediation": "Afprøv nvda/voiceover og fysisk returfokus efter udgivelsen, uden at ændre private data; registrér eventuelle afvigelser som åbne issues.",
-        "ownerApprovalUrl": "https://github.com/frederiksen-b/grace-logbog/pull/183#issuecomment-8306797355"
+        "state": "not-relevant",
+        "note": "Ingen direkte funktionsændring."
       }
     },
     {
       "id": "VIS-005",
       "applicability": "relevant",
-      "reason": "Berørt af ændringer i visning, redigering, vejranalyse, synkronisering eller releasekontrol.",
+      "reason": "Vejr- og opdateringsstatus i kalenderen.",
       "baseline": {
         "markers": [
           "status message model: persistent named live regions",
           "VIS-005 status browser: persistent accessible regions"
         ],
         "status": "partial",
-        "limitation": "169 PASS-markører i main-test af 3.9.111. Baseline er ikke evidens for de nye rettelser eller test på fysiske enheder."
+        "limitation": "176 PASS-markører i main-test af 3.9.112; kun navngivne markører anvendes, ikke evidens for ny kandidat eller fysisk enhed."
       },
       "manualReview": {
         "state": "deviation",
-        "note": "Browserkontrol af vedvarende statusregioner, én akut lageradvarsel, ingen dubletter/fokusskift, dansk/engelsk og fejltilknytning bestået. Faktisk skærmlæser er ikke afprøvet.",
-        "evidenceUrl": "https://github.com/frederiksen-b/grace-logbog/actions/runs/53291467113"
+        "note": "Dynamiske kortstatusser, valgt område, ændret cache og delvis data kontrolleret. Ingen ændring i operative alarmregioner. Fuld regression af enkelt status og fokus. Faktisk skærmlæser er ikke afprøvet.",
+        "evidenceUrl": "https://github.com/frederiksen-b/grace-logbog/actions/runs/53303354262"
       },
       "exception": {
-        "reason": "Faktisk skærmlæser kan ikke udføres i det aktuelle testmiljø. Ejer har godkendt udsættelse, ikke erklæret testen bestået.",
-        "remediation": "Afprøv faktisk skærmlæser efter udgivelsen, uden at ændre private data; registrér eventuelle afvigelser som åbne issues.",
+        "reason": "Faktisk skærmlæser kan ikke udføres i det aktuelle testmiljø. Ejerens dokumenterede udsættelse er ikke en bestået test.",
+        "remediation": "Afprøv faktisk skærmlæser efter udgivelsen og registrér eventuelle afvigelser som åbne issues.",
         "ownerApprovalUrl": "https://github.com/frederiksen-b/grace-logbog/pull/183#issuecomment-8306797355"
       }
     },
     {
       "id": "VIS-006",
       "applicability": "relevant",
-      "reason": "Berørt af ændringer i visning, redigering, vejranalyse, synkronisering eller releasekontrol.",
+      "reason": "Kort, labels og tabel ved forstørrelse.",
       "baseline": {
         "markers": [],
         "status": "not-tested",
-        "limitation": "169 PASS-markører i main-test af 3.9.111. Baseline er ikke evidens for de nye rettelser eller test på fysiske enheder."
+        "limitation": "176 PASS-markører i main-test af 3.9.112; kun navngivne markører anvendes, ikke evidens for ny kandidat eller fysisk enhed."
       },
       "manualReview": {
         "state": "deviation",
-        "note": "Særskilt 200 % tekstforstørrelse og 2x reflow på 640 px CSS-viewport i Chromium; kritiske kontroller og grafvalg bevaret. Fysiske hjælpeværktøjer er ikke afprøvet.",
-        "evidenceUrl": "https://github.com/frederiksen-b/grace-logbog/actions/runs/53291467113"
+        "note": "Responsive rute- og tabelskærme i liggende mobil, stående mobil, tablet og desktop gennemgået. Fuld browserregression dækker 200 % tekst/reflow. Tæt kort prioriterer ikke-overlappende labels, etaper og tal bevares i tabellen. Fysiske hjælpeværktøjer er ikke afprøvet.",
+        "evidenceUrl": "https://github.com/frederiksen-b/grace-logbog/actions/runs/53303354262"
       },
       "exception": {
-        "reason": "Fysiske hjælpeværktøjer kan ikke udføres i det aktuelle testmiljø. Ejer har godkendt udsættelse, ikke erklæret testen bestået.",
-        "remediation": "Afprøv fysiske hjælpeværktøjer efter udgivelsen, uden at ændre private data; registrér eventuelle afvigelser som åbne issues.",
+        "reason": "Fysiske hjælpeværktøjer kan ikke udføres i det aktuelle testmiljø. Ejerens dokumenterede udsættelse er ikke en bestået test.",
+        "remediation": "Afprøv fysiske hjælpeværktøjer efter udgivelsen og registrér eventuelle afvigelser som åbne issues.",
         "ownerApprovalUrl": "https://github.com/frederiksen-b/grace-logbog/pull/183#issuecomment-8306797355"
       }
     },
     {
       "id": "TXT-001",
       "applicability": "relevant",
-      "reason": "Berørt af ændringer i visning, redigering, vejranalyse, synkronisering eller releasekontrol.",
+      "reason": "Korte korttekster og sammenligningslabels.",
       "baseline": {
         "markers": [
           "app copy audit:",
@@ -391,70 +384,70 @@
           "English route wind help and partial sync status with unchanged data and safety caveats"
         ],
         "status": "partial",
-        "limitation": "169 PASS-markører i main-test af 3.9.111. Baseline er ikke evidens for de nye rettelser eller test på fysiske enheder."
+        "limitation": "176 PASS-markører i main-test af 3.9.112; kun navngivne markører anvendes, ikke evidens for ny kandidat eller fysisk enhed."
       },
       "manualReview": {
         "state": "verified",
-        "note": "Læst og sammenholdt ændrede kort og forklaringer som helhed: motorandel, timeafvigelse, kilder, datagrundlag, historik, tidligere sejlads og måletabel. Danske/engelske tekster gennemgået i ændringsdiff og automatiske renderede tilstande; P21 uden dobbelt antal.",
-        "evidenceUrl": "https://github.com/frederiksen-b/grace-logbog/actions/runs/53291467113"
+        "note": "Læsning af ændrede kort, valg, kilder, historiske maksimum og statusbeskeder som helhed på dansk/engelsk. Korte faktuelle labels. ERA5-afsnit foldes, sikkerhed og datagrundlag bevares.",
+        "evidenceUrl": "https://github.com/frederiksen-b/grace-logbog/actions/runs/53303354262"
       }
     },
     {
       "id": "TXT-002",
       "applicability": "relevant",
-      "reason": "Berørt af ændringer i visning, redigering, vejranalyse, synkronisering eller releasekontrol.",
+      "reason": "Dansk og engelsk kort- og vejrtekst.",
       "baseline": {
         "markers": [
           "language switching, unchanged import mode",
           "Stage 7: five independently selected sections"
         ],
         "status": "partial",
-        "limitation": "169 PASS-markører i main-test af 3.9.111. Baseline er ikke evidens for de nye rettelser eller test på fysiske enheder."
+        "limitation": "176 PASS-markører i main-test af 3.9.112; kun navngivne markører anvendes, ikke evidens for ny kandidat eller fysisk enhed."
       },
       "manualReview": {
         "state": "verified",
-        "note": "P24–27, P30, P38, P50, P53–54 og P72–74 labels gennemgået i kilde/efterbilleder; dansk/engelsk test, vindkilder, enheder, plus og informationsikoner. Lang tryktendens-label får yderligere kompaktering i 3.9.114.",
-        "evidenceUrl": "https://github.com/frederiksen-b/grace-logbog/actions/runs/53291467113"
+        "note": "Nye A/B-handlinger, historiske vindtal, tidspunkt og manglende/delvis data med dansk og engelsk tekst. Browserens sprog og visning ændrer ikke syntetiske sejladser.",
+        "evidenceUrl": "https://github.com/frederiksen-b/grace-logbog/actions/runs/53303354262"
       }
     },
     {
       "id": "DATA-001",
-      "applicability": "relevant",
-      "reason": "Berørt af ændringer i visning, redigering, vejranalyse, synkronisering eller releasekontrol.",
+      "applicability": "not-relevant",
+      "reason": "Ingen direkte funktionel ændring i denne etape; fuld regression bevares.",
       "baseline": {
         "markers": [
           "own observations and sea state separated from view-only retrieved weather and source retrieval controls"
         ],
         "status": "verified",
-        "limitation": "169 PASS-markører i main-test af 3.9.111. Baseline er ikke evidens for de nye rettelser eller test på fysiske enheder."
+        "limitation": "176 PASS-markører i main-test af 3.9.112; kun navngivne markører anvendes, ikke evidens for ny kandidat eller fysisk enhed."
       },
       "manualReview": {
-        "state": "not-required",
-        "note": "Ingen særskilt manuel kontrol defineret. Fuld regression kræves."
+        "state": "not-relevant",
+        "note": "Ingen direkte funktionsændring."
       }
     },
     {
       "id": "DATA-002",
       "applicability": "relevant",
-      "reason": "Berørt af ændringer i visning, redigering, vejranalyse, synkronisering eller releasekontrol.",
+      "reason": "Fælles release-, kilde- og databeskyttelseskontrol.",
       "baseline": {
         "markers": [
           "offline resource budget:",
           "app sharing uses only the public link"
         ],
         "status": "partial",
-        "limitation": "169 PASS-markører i main-test af 3.9.111. Baseline er ikke evidens for de nye rettelser eller test på fysiske enheder."
+        "limitation": "176 PASS-markører i main-test af 3.9.112; kun navngivne markører anvendes, ikke evidens for ny kandidat eller fysisk enhed."
       },
       "manualReview": {
         "state": "verified",
-        "note": "Diff mod 3.9.111 gennemgået: 17 kode-, test-, dokumentations- og metadatafiler, ingen brugerfotos, rå samtaler, private logbogsdata eller nye nøgler. Private originaler og audit ligger uden for repository; tests bruger syntetiske data.",
-        "evidenceUrl": "https://github.com/frederiksen-b/grace-logbog/actions/runs/53291467113"
+        "note": "Diff mod 3.9.112 gennemgået. Kun kode, syntetiske tests, dokumentation og metadata. Ingen brugerfotos, private sejladser, private samtaler eller nøgler. Originaler opbevares privat.",
+        "evidenceUrl": "https://github.com/frederiksen-b/grace-logbog/actions/runs/53303354262"
       }
     },
     {
       "id": "DATA-003",
-      "applicability": "relevant",
-      "reason": "Berørt af ændringer i visning, redigering, vejranalyse, synkronisering eller releasekontrol.",
+      "applicability": "not-relevant",
+      "reason": "Ingen direkte funktionel ændring i denne etape; fuld regression bevares.",
       "baseline": {
         "markers": [
           "primary migration, compare-and-set, failed transaction",
@@ -462,23 +455,17 @@
           "local draft recovery across an actual offline reload"
         ],
         "status": "partial",
-        "limitation": "169 PASS-markører i main-test af 3.9.111. Baseline er ikke evidens for de nye rettelser eller test på fysiske enheder."
+        "limitation": "176 PASS-markører i main-test af 3.9.112; kun navngivne markører anvendes, ikke evidens for ny kandidat eller fysisk enhed."
       },
       "manualReview": {
-        "state": "deviation",
-        "note": "P66 backupkvittering og konflikt-/lagringstest med syntetiske profiler, ingen import i produktionslogbogen. Privat installation og rigtig backup mellem brugerens enheder er ikke afprøvet.",
-        "evidenceUrl": "https://github.com/frederiksen-b/grace-logbog/actions/runs/53291467113"
-      },
-      "exception": {
-        "reason": "Privat installation og rigtig backup mellem brugerens enheder kan ikke udføres i det aktuelle testmiljø. Ejer har godkendt udsættelse, ikke erklæret testen bestået.",
-        "remediation": "Afprøv privat installation og rigtig backup mellem brugerens enheder efter udgivelsen, uden at ændre private data; registrér eventuelle afvigelser som åbne issues.",
-        "ownerApprovalUrl": "https://github.com/frederiksen-b/grace-logbog/pull/183#issuecomment-8306797355"
+        "state": "not-relevant",
+        "note": "Ingen direkte funktionsændring."
       }
     },
     {
       "id": "DATA-004",
-      "applicability": "relevant",
-      "reason": "Berørt af ændringer i visning, redigering, vejranalyse, synkronisering eller releasekontrol.",
+      "applicability": "not-relevant",
+      "reason": "Ingen direkte funktionel ændring i denne etape; fuld regression bevares.",
       "baseline": {
         "markers": [
           "partial-sync checkpoint",
@@ -486,18 +473,17 @@
           "exact place identity deduplication"
         ],
         "status": "partial",
-        "limitation": "169 PASS-markører i main-test af 3.9.111. Baseline er ikke evidens for de nye rettelser eller test på fysiske enheder."
+        "limitation": "176 PASS-markører i main-test af 3.9.112; kun navngivne markører anvendes, ikke evidens for ny kandidat eller fysisk enhed."
       },
       "manualReview": {
-        "state": "verified",
-        "note": "Ingen ændring af eksterne adgangsregler eller Firebase-konfiguration i kandidatens diff. Eksisterende klientkonfiguration bevaret; ingen adgang til privat installation forsøgt.",
-        "evidenceUrl": "https://github.com/frederiksen-b/grace-logbog/actions/runs/53291467113"
+        "state": "not-relevant",
+        "note": "Ingen direkte funktionsændring."
       }
     },
     {
       "id": "DATA-005",
       "applicability": "relevant",
-      "reason": "Obligatorisk release- og databeskyttelseskontrol.",
+      "reason": "Fælles release-, kilde- og databeskyttelseskontrol.",
       "baseline": {
         "markers": [
           "explicit update guard, late edits during worker activation",
@@ -505,35 +491,35 @@
           "16 offline reloads, 192 offline page states"
         ],
         "status": "partial",
-        "limitation": "169 PASS-markører i main-test af 3.9.111. Baseline er ikke evidens for de nye rettelser eller test på fysiske enheder."
+        "limitation": "176 PASS-markører i main-test af 3.9.112; kun navngivne markører anvendes, ikke evidens for ny kandidat eller fysisk enhed."
       },
       "manualReview": {
         "state": "preflight-verified",
-        "note": "3.9.111 main-test med 169 PASS, publiceret versionsfil og gendannelsespunkt verificeret. Kandidat, main og Pages kontrolleres særskilt.",
-        "evidenceUrl": "https://github.com/frederiksen-b/grace-logbog/tree/gendannelse/3.9.111-grafer-og-aar"
+        "note": "3.9.112 main-test, publiceret versionsfil og gendannelsespunkt verificeret. Kandidat, main og Pages kontrolleres særskilt.",
+        "evidenceUrl": "https://github.com/frederiksen-b/grace-logbog/tree/gendannelse/3.9.112-kildeafstemning-og-backup"
       }
     },
     {
       "id": "DATA-006",
-      "applicability": "relevant",
-      "reason": "Berørt af ændringer i visning, redigering, vejranalyse, synkronisering eller releasekontrol.",
+      "applicability": "not-relevant",
+      "reason": "Ingen direkte funktionel ændring i denne etape; fuld regression bevares.",
       "baseline": {
         "markers": [
           "actual positive refuellings, unknown vs zero, standalone fills",
           "pure voyage statistics: actual GraceLog observations"
         ],
         "status": "verified",
-        "limitation": "169 PASS-markører i main-test af 3.9.111. Baseline er ikke evidens for de nye rettelser eller test på fysiske enheder."
+        "limitation": "176 PASS-markører i main-test af 3.9.112; kun navngivne markører anvendes, ikke evidens for ny kandidat eller fysisk enhed."
       },
       "manualReview": {
-        "state": "not-required",
-        "note": "Ingen særskilt manuel kontrol defineret. Fuld regression kræves."
+        "state": "not-relevant",
+        "note": "Ingen direkte funktionsændring."
       }
     },
     {
       "id": "WEA-001",
       "applicability": "relevant",
-      "reason": "Berørt af ændringer i visning, redigering, vejranalyse, synkronisering eller releasekontrol.",
+      "reason": "Manglende prognosedata angives særskilt fra status.",
       "baseline": {
         "markers": [
           "48 all-clear weather disclosure layouts",
@@ -541,30 +527,30 @@
           "departure warning distinguishes actual below-limit reading and unavailable mean wind"
         ],
         "status": "partial",
-        "limitation": "169 PASS-markører i main-test af 3.9.111. Baseline er ikke evidens for de nye rettelser eller test på fysiske enheder."
+        "limitation": "176 PASS-markører i main-test af 3.9.112; kun navngivne markører anvendes, ikke evidens for ny kandidat eller fysisk enhed."
       },
       "manualReview": {
         "state": "deviation",
-        "note": "Alarmudløsning og nødprocedurer er uændrede. P37 opdateringsstatus, P50 grafhjælp og alarmer afprøvet i syntetiske browserflow uden at ændre alarmgrænser. Fysisk beredskabsbetjening er ikke afprøvet.",
-        "evidenceUrl": "https://github.com/frederiksen-b/grace-logbog/actions/runs/53291467113"
+        "note": "Sejlerkalenderen viser historiske modelprøver, ikke aktuelle operative alarmer. Manglende prøver fremgår særskilt. Ingen ændring af alarmudløsning eller nødprocedurer; fuld regression kontrolleret. Fysisk beredskabsbetjening er ikke afprøvet.",
+        "evidenceUrl": "https://github.com/frederiksen-b/grace-logbog/actions/runs/53303354262"
       },
       "exception": {
-        "reason": "Fysisk beredskabsbetjening kan ikke udføres i det aktuelle testmiljø. Ejer har godkendt udsættelse, ikke erklæret testen bestået.",
-        "remediation": "Afprøv fysisk beredskabsbetjening efter udgivelsen, uden at ændre private data; registrér eventuelle afvigelser som åbne issues.",
+        "reason": "Fysisk beredskabsbetjening kan ikke udføres i det aktuelle testmiljø. Ejerens dokumenterede udsættelse er ikke en bestået test.",
+        "remediation": "Afprøv fysisk beredskabsbetjening efter udgivelsen og registrér eventuelle afvigelser som åbne issues.",
         "ownerApprovalUrl": "https://github.com/frederiksen-b/grace-logbog/pull/183#issuecomment-8306797355"
       }
     },
     {
       "id": "WEA-002",
       "applicability": "relevant",
-      "reason": "Berørt af ændringer i visning, redigering, vejranalyse, synkronisering eller releasekontrol.",
+      "reason": "Vejrgrænser og klassifikationer i kalenderen.",
       "baseline": {
         "markers": [
           "personal wind-limit comparison above, below, equal, limited coverage, missing data",
           "48 personal wind-limit layouts"
         ],
         "status": "verified",
-        "limitation": "169 PASS-markører i main-test af 3.9.111. Baseline er ikke evidens for de nye rettelser eller test på fysiske enheder."
+        "limitation": "176 PASS-markører i main-test af 3.9.112; kun navngivne markører anvendes, ikke evidens for ny kandidat eller fysisk enhed."
       },
       "manualReview": {
         "state": "not-required",
@@ -574,7 +560,7 @@
     {
       "id": "WEA-003",
       "applicability": "relevant",
-      "reason": "Berørt af ændringer i visning, redigering, vejranalyse, synkronisering eller releasekontrol.",
+      "reason": "Kilder og tidsstempel på opdaterede prognoser.",
       "baseline": {
         "markers": [
           "fill-only historical endpoint and hourly gap requests preserve saved observations",
@@ -582,24 +568,24 @@
           "wind analysis cards and hourly error detail identify measurement source"
         ],
         "status": "partial",
-        "limitation": "169 PASS-markører i main-test af 3.9.111. Baseline er ikke evidens for de nye rettelser eller test på fysiske enheder."
+        "limitation": "176 PASS-markører i main-test af 3.9.112; kun navngivne markører anvendes, ikke evidens for ny kandidat eller fysisk enhed."
       },
       "manualReview": {
         "state": "verified",
-        "note": "02.01.2027: særskilte offentlige kontrolforespørgsler til Open-Meteo forecast (generiske koordinater) og DMI metObs station (limit=1) gav begge HTTP 200. Ingen private data anvendt; dette er tilgængelighed, ikke verifikation af enhver specifik måling.",
-        "evidenceUrl": "https://github.com/frederiksen-b/grace-logbog/actions/runs/53291467113"
+        "note": "02.01.2027: Offentlig Open-Meteo archive API med generiske koordinater 55/12, 31 daglige ERA5-vindmaksima i januar 2024, m/s og HTTP 200. Ikke verifikation af enhver specifik ruteprøve; ingen private oplysninger.",
+        "evidenceUrl": "https://github.com/frederiksen-b/grace-logbog/actions/runs/53303354262"
       }
     },
     {
       "id": "WEA-004",
       "applicability": "not-relevant",
-      "reason": "Denne funktion ændres ikke direkte i etapen. Fuld regression bevares.",
+      "reason": "Ingen direkte funktionel ændring i denne etape; fuld regression bevares.",
       "baseline": {
         "markers": [
           "30 compact marine-check layouts"
         ],
         "status": "partial",
-        "limitation": "169 PASS-markører i main-test af 3.9.111. Baseline er ikke evidens for de nye rettelser eller test på fysiske enheder."
+        "limitation": "176 PASS-markører i main-test af 3.9.112; kun navngivne markører anvendes, ikke evidens for ny kandidat eller fysisk enhed."
       },
       "manualReview": {
         "state": "not-relevant",
@@ -609,7 +595,7 @@
     {
       "id": "GRA-001",
       "applicability": "relevant",
-      "reason": "Berørt af ændringer i visning, redigering, vejranalyse, synkronisering eller releasekontrol.",
+      "reason": "Genbrug vind- og signaturdefinitioner.",
       "baseline": {
         "markers": [
           "shared wind series signatures for DMI, forecast, own and endpoints",
@@ -617,18 +603,18 @@
           "96 wind proposal checks"
         ],
         "status": "partial",
-        "limitation": "169 PASS-markører i main-test af 3.9.111. Baseline er ikke evidens for de nye rettelser eller test på fysiske enheder."
+        "limitation": "176 PASS-markører i main-test af 3.9.112; kun navngivne markører anvendes, ikke evidens for ny kandidat eller fysisk enhed."
       },
       "manualReview": {
         "state": "verified",
-        "note": "Faktiske mobil- og desktopbilleder af P24–27, P30, P38, P50 og bevarede vind/historikgrafer gennemgået; grafdata er syntetiske.",
-        "evidenceUrl": "https://github.com/frederiksen-b/grace-logbog/actions/runs/53291467113"
+        "note": "Samme etapevinddefinition på kort, bobbel, datadetalje og A/B-tabel. Ring og kerne adskilt; faktisk desktop, tablet og mobilbilleder sammenholdt. Vind-/vindstødsgrafer uændrede.",
+        "evidenceUrl": "https://github.com/frederiksen-b/grace-logbog/actions/runs/53303354262"
       }
     },
     {
       "id": "GRA-002",
       "applicability": "relevant",
-      "reason": "Berørt af ændringer i visning, redigering, vejranalyse, synkronisering eller releasekontrol.",
+      "reason": "Læsbare kortdata og sammenligning ved tæt datasæt.",
       "baseline": {
         "markers": [
           "annual monthly chart baselines aligned with unequal text",
@@ -636,23 +622,23 @@
           "actual keyboard and touch, modal focus"
         ],
         "status": "partial",
-        "limitation": "169 PASS-markører i main-test af 3.9.111. Baseline er ikke evidens for de nye rettelser eller test på fysiske enheder."
+        "limitation": "176 PASS-markører i main-test af 3.9.112; kun navngivne markører anvendes, ikke evidens for ny kandidat eller fysisk enhed."
       },
       "manualReview": {
         "state": "deviation",
-        "note": "Grafregression på 16 viewportstørrelser i tre visningstilstande og 96 vindvalgskontroller; mobil stående/liggende reflow og faktiske mobile/desktop efterbilleder. Fysiske enheder er ikke afprøvet. Fysisk iPhone og iPad er ikke afprøvet.",
-        "evidenceUrl": "https://github.com/frederiksen-b/grace-logbog/actions/runs/53291467113"
+        "note": "Faktiske kort og tabeller ved stående/liggende mobil, tablet og desktop med tæt syntetisk datasæt. Historisk forklaring foldet fra start, kortet beskærer ubrugt polarplads. Fysisk iPhone og iPad er ikke afprøvet.",
+        "evidenceUrl": "https://github.com/frederiksen-b/grace-logbog/actions/runs/53303354262"
       },
       "exception": {
-        "reason": "Fysisk iPhone og iPad kan ikke udføres i det aktuelle testmiljø. Ejer har godkendt udsættelse, ikke erklæret testen bestået.",
-        "remediation": "Afprøv fysisk iphone og ipad efter udgivelsen, uden at ændre private data; registrér eventuelle afvigelser som åbne issues.",
+        "reason": "Fysisk iPhone og iPad kan ikke udføres i det aktuelle testmiljø. Ejerens dokumenterede udsættelse er ikke en bestået test.",
+        "remediation": "Afprøv fysisk iphone og ipad efter udgivelsen og registrér eventuelle afvigelser som åbne issues.",
         "ownerApprovalUrl": "https://github.com/frederiksen-b/grace-logbog/pull/183#issuecomment-8306797355"
       }
     },
     {
       "id": "GRA-003",
-      "applicability": "relevant",
-      "reason": "Berørt af ændringer i visning, redigering, vejranalyse, synkronisering eller releasekontrol.",
+      "applicability": "not-relevant",
+      "reason": "Ingen direkte funktionel ændring i denne etape; fuld regression bevares.",
       "baseline": {
         "markers": [
           "only complete hours contribute to forecast statistics",
@@ -660,43 +646,7 @@
           "all three annual error modes also update both voyage rankings"
         ],
         "status": "verified",
-        "limitation": "169 PASS-markører i main-test af 3.9.111. Baseline er ikke evidens for de nye rettelser eller test på fysiske enheder."
-      },
-      "manualReview": {
-        "state": "not-required",
-        "note": "Ingen særskilt manuel kontrol defineret. Fuld regression kræves."
-      }
-    },
-    {
-      "id": "LOG-001",
-      "applicability": "relevant",
-      "reason": "Berørt af ændringer i visning, redigering, vejranalyse, synkronisering eller releasekontrol.",
-      "baseline": {
-        "markers": [
-          "locally derived voyage card titles:",
-          "48 shared table/card records"
-        ],
-        "status": "partial",
-        "limitation": "169 PASS-markører i main-test af 3.9.111. Baseline er ikke evidens for de nye rettelser eller test på fysiske enheder."
-      },
-      "manualReview": {
-        "state": "verified",
-        "note": "Visuel gennemgang af P21 motorandel, P53/P54 formular samt bevaret stedkort og trepriksmenu; responsive kort og lange stednavne i regression.",
-        "evidenceUrl": "https://github.com/frederiksen-b/grace-logbog/actions/runs/53291467113"
-      }
-    },
-    {
-      "id": "LOG-002",
-      "applicability": "not-relevant",
-      "reason": "Denne funktion ændres ikke direkte i etapen. Fuld regression bevares.",
-      "baseline": {
-        "markers": [
-          "registered harbour candidates, radius and GPS accuracy",
-          "GPX segment distance, time coverage and coordinate validation",
-          "default GPS dot, stable map"
-        ],
-        "status": "partial",
-        "limitation": "169 PASS-markører i main-test af 3.9.111. Baseline er ikke evidens for de nye rettelser eller test på fysiske enheder."
+        "limitation": "176 PASS-markører i main-test af 3.9.112; kun navngivne markører anvendes, ikke evidens for ny kandidat eller fysisk enhed."
       },
       "manualReview": {
         "state": "not-relevant",
@@ -704,9 +654,45 @@
       }
     },
     {
+      "id": "LOG-001",
+      "applicability": "not-relevant",
+      "reason": "Ingen direkte funktionel ændring i denne etape; fuld regression bevares.",
+      "baseline": {
+        "markers": [
+          "locally derived voyage card titles:",
+          "48 shared table/card records"
+        ],
+        "status": "partial",
+        "limitation": "176 PASS-markører i main-test af 3.9.112; kun navngivne markører anvendes, ikke evidens for ny kandidat eller fysisk enhed."
+      },
+      "manualReview": {
+        "state": "not-relevant",
+        "note": "Ingen direkte funktionsændring."
+      }
+    },
+    {
+      "id": "LOG-002",
+      "applicability": "relevant",
+      "reason": "Skeln modelrute, områder og gemt GPS-spor.",
+      "baseline": {
+        "markers": [
+          "registered harbour candidates, radius and GPS accuracy",
+          "GPX segment distance, time coverage and coordinate validation",
+          "default GPS dot, stable map"
+        ],
+        "status": "partial",
+        "limitation": "176 PASS-markører i main-test af 3.9.112; kun navngivne markører anvendes, ikke evidens for ny kandidat eller fysisk enhed."
+      },
+      "manualReview": {
+        "state": "verified",
+        "note": "Ruter er planlægningsskitser, havområder omtrentlige, kilde og ikke-søkort-forbehold bevaret. Ikke et GPS-spor. #130 ikke ændret i denne etape.",
+        "evidenceUrl": "https://github.com/frederiksen-b/grace-logbog/actions/runs/53303354262"
+      }
+    },
+    {
       "id": "LOG-003",
       "applicability": "not-relevant",
-      "reason": "Denne funktion ændres ikke direkte i etapen. Fuld regression bevares.",
+      "reason": "Ingen direkte funktionel ændring i denne etape; fuld regression bevares.",
       "baseline": {
         "markers": [
           "seasonal checklist exact round-trip",
@@ -714,7 +700,7 @@
           "seasonal maintenance import, phase filter"
         ],
         "status": "partial",
-        "limitation": "169 PASS-markører i main-test af 3.9.111. Baseline er ikke evidens for de nye rettelser eller test på fysiske enheder."
+        "limitation": "176 PASS-markører i main-test af 3.9.112; kun navngivne markører anvendes, ikke evidens for ny kandidat eller fysisk enhed."
       },
       "manualReview": {
         "state": "not-relevant",
@@ -724,91 +710,91 @@
     {
       "id": "VIS-007",
       "applicability": "relevant",
-      "reason": "Berørt af ændringer i visning, redigering, vejranalyse, synkronisering eller releasekontrol.",
+      "reason": "Kildetro kontrol af alle berørte originale fejlregistreringer med privat visuel sammenligning.",
       "baseline": {
         "markers": [],
         "status": "not-tested",
-        "limitation": "169 PASS-markører i main-test af 3.9.111. Baseline er ikke evidens for de nye rettelser eller test på fysiske enheder."
+        "limitation": "176 PASS-markører i main-test af 3.9.112; kun navngivne markører anvendes, ikke evidens for ny kandidat eller fysisk enhed."
       },
       "manualReview": {
         "state": "verified",
-        "note": "Private originaltekster og skærmbilleder for P21,24–27,30–31,37–38,50,53–54,66,72–74 afstemt mod faktisk kandidat; øvrige punkter forbliver i egne pakker.",
-        "evidenceUrl": "https://github.com/frederiksen-b/grace-logbog/actions/runs/53291467113"
+        "note": "P03–P18 afstemt mod de 16 originaltekster og 17 private originale billeder samt faktisk renderet kandidat. Ingen private billeder i repository.",
+        "evidenceUrl": "https://github.com/frederiksen-b/grace-logbog/actions/runs/53303354262"
       }
     },
     {
       "id": "VIS-008",
       "applicability": "relevant",
-      "reason": "Berørt af ændringer i visning, redigering, vejranalyse, synkronisering eller releasekontrol.",
+      "reason": "Kildetro kontrol af alle berørte originale fejlregistreringer med privat visuel sammenligning.",
       "baseline": {
         "markers": [],
         "status": "not-tested",
-        "limitation": "169 PASS-markører i main-test af 3.9.111. Baseline er ikke evidens for de nye rettelser eller test på fysiske enheder."
+        "limitation": "176 PASS-markører i main-test af 3.9.112; kun navngivne markører anvendes, ikke evidens for ny kandidat eller fysisk enhed."
       },
       "manualReview": {
         "state": "verified",
-        "note": "Markerede placeringer af P30 KPI-scope, P37 opdateringsknap, P50 hjælp over graf, P53 link i motortælleradvarsel, P54 fælles plus og P72–74 info i måletabel kontrolleret.",
-        "evidenceUrl": "https://github.com/frederiksen-b/grace-logbog/actions/runs/53291467113"
+        "note": "Markerede valg, overlap, kortmargener, placering af rute- og afgangshjælp, A/B-knapper, Cape Town, bortfald af overflødigt statusfelt og højrestillet etapeoversigt afstemt.",
+        "evidenceUrl": "https://github.com/frederiksen-b/grace-logbog/actions/runs/53303354262"
       }
     },
     {
       "id": "VIS-009",
       "applicability": "relevant",
-      "reason": "Berørt af ændringer i visning, redigering, vejranalyse, synkronisering eller releasekontrol.",
+      "reason": "Kildetro kontrol af alle berørte originale fejlregistreringer med privat visuel sammenligning.",
       "baseline": {
         "markers": [],
         "status": "not-tested",
-        "limitation": "169 PASS-markører i main-test af 3.9.111. Baseline er ikke evidens for de nye rettelser eller test på fysiske enheder."
+        "limitation": "176 PASS-markører i main-test af 3.9.112; kun navngivne markører anvendes, ikke evidens for ny kandidat eller fysisk enhed."
       },
       "manualReview": {
         "state": "verified",
-        "note": "Originalerne og aktuelle skærme afstemt. Ingen ændring i aftalt funktion eller placering; fysisk testudsættelse dokumenteres særskilt. P74 kortere tryktendens-label er planlagt i 3.9.114.",
-        "evidenceUrl": "https://github.com/frederiksen-b/grace-logbog/actions/runs/53291467113"
+        "note": "Vis B bevarer selvvalgt afgang, forslag beregner ny; separate funktioner, ikke dublet. P10 sæsonfarve i ring, vindstyrke i kerne, begge forklaret. P15 begge planer får modeldata fra fælles hentning, identiske prøver deduplikeres. Faktisk datadækning angives.",
+        "evidenceUrl": "https://github.com/frederiksen-b/grace-logbog/actions/runs/53303354262"
       }
     },
     {
       "id": "VIS-010",
       "applicability": "relevant",
-      "reason": "Berørt af ændringer i visning, redigering, vejranalyse, synkronisering eller releasekontrol.",
+      "reason": "Kildetro kontrol af alle berørte originale fejlregistreringer med privat visuel sammenligning.",
       "baseline": {
         "markers": [],
         "status": "not-tested",
-        "limitation": "169 PASS-markører i main-test af 3.9.111. Baseline er ikke evidens for de nye rettelser eller test på fysiske enheder."
+        "limitation": "176 PASS-markører i main-test af 3.9.112; kun navngivne markører anvendes, ikke evidens for ny kandidat eller fysisk enhed."
       },
       "manualReview": {
         "state": "verified",
-        "note": "Visuel efterkontrol af hierarki, form, tekst og placering; 44 CSS-pixel fælles plusmål verificeret; P53 linkkontrast rettet og genafprøvet i natvisning.",
-        "evidenceUrl": "https://github.com/frederiksen-b/grace-logbog/actions/runs/53291467113"
+        "note": "Sammenlignet faktisk kandidat med original: farvemarkering, ruteområder, kortlabels, valgt etape, tabel, cachetimestamp og ekstremetaper på relevante skærmstørrelser. 44 CSS-pixel og fysisk testadskillelse.",
+        "evidenceUrl": "https://github.com/frederiksen-b/grace-logbog/actions/runs/53303354262"
       }
     },
     {
       "id": "VIS-011",
       "applicability": "relevant",
-      "reason": "Berørt af ændringer i visning, redigering, vejranalyse, synkronisering eller releasekontrol.",
+      "reason": "Kildetro kontrol af alle berørte originale fejlregistreringer med privat visuel sammenligning.",
       "baseline": {
         "markers": [],
         "status": "not-tested",
-        "limitation": "169 PASS-markører i main-test af 3.9.111. Baseline er ikke evidens for de nye rettelser eller test på fysiske enheder."
+        "limitation": "176 PASS-markører i main-test af 3.9.112; kun navngivne markører anvendes, ikke evidens for ny kandidat eller fysisk enhed."
       },
       "manualReview": {
         "state": "verified",
-        "note": "43 filer med CI-artifact inkl. zip og syntetiske skærmbilleder fra version 3.9.112 hentet privat; originalfiler og afstemningsliste holdes uden for offentligt repository.",
-        "evidenceUrl": "https://github.com/frederiksen-b/grace-logbog/actions/runs/53291467113"
+        "note": "Syntetiske skærmbilleder hentes fra CI-artifact privat. Originaler og kildeafstemning forbliver uden for offentligt repository.",
+        "evidenceUrl": "https://github.com/frederiksen-b/grace-logbog/actions/runs/53303354262"
       }
     },
     {
       "id": "VIS-012",
       "applicability": "relevant",
-      "reason": "Berørt af ændringer i visning, redigering, vejranalyse, synkronisering eller releasekontrol.",
+      "reason": "Kildetro kontrol af alle berørte originale fejlregistreringer med privat visuel sammenligning.",
       "baseline": {
         "markers": [],
         "status": "not-tested",
-        "limitation": "169 PASS-markører i main-test af 3.9.111. Baseline er ikke evidens for de nye rettelser eller test på fysiske enheder."
+        "limitation": "176 PASS-markører i main-test af 3.9.112; kun navngivne markører anvendes, ikke evidens for ny kandidat eller fysisk enhed."
       },
       "manualReview": {
         "state": "verified",
-        "note": "Faktiske syntetiske efterbilleder og browserhandlinger dokumenteret i PR #183, CI 53291467113 og privat afstemningsliste. Issues lukkes først efter main/Pages og verificeret gendannelsespunkt.",
-        "evidenceUrl": "https://github.com/frederiksen-b/grace-logbog/actions/runs/53291467113"
+        "note": "Visuel efterkontrol og automatiske tests dokumenteret i PR #184 og denne kandidats CI. Udgivelse afsluttes først ved bestået main, identisk Pages og gendannelsespunkt.",
+        "evidenceUrl": "https://github.com/frederiksen-b/grace-logbog/actions/runs/53303354262"
       }
     }
   ]

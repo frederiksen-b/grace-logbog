@@ -3308,10 +3308,10 @@ main summary,dialog summary{align-content:center}
 #grace-world-seasons .plan-region-area:hover,#grace-world-seasons .plan-region-area:focus-visible,#grace-world-seasons .plan-region-area[aria-pressed=true]{fill:#17678020;stroke:#176780;stroke-dasharray:4 4;stroke-width:1.4}
 #grace-world-seasons .world-wind-bubble{fill:var(--white);stroke:var(--blueDark);stroke-width:1}
 #grace-world-seasons .world-wind-label{font-size:10px;font-weight:650;fill:var(--ink)}
-#grace-world-seasons .world-passed-wind circle{fill:#637f88;stroke:#fff;stroke-width:1.5}
-#grace-world-seasons .world-passed-wind[data-wind-level=low] circle{fill:#137351}
-#grace-world-seasons .world-passed-wind[data-wind-level=middle] circle{fill:#946509}
-#grace-world-seasons .world-passed-wind[data-wind-level=high] circle{fill:#ae3d3d}
+#grace-world-seasons .world-passed-wind .world-wind-value{fill:#637f88;stroke:#fff;stroke-width:1.5}
+#grace-world-seasons .world-passed-wind[data-wind-level=low] .world-wind-value{fill:#137351}
+#grace-world-seasons .world-passed-wind[data-wind-level=middle] .world-wind-value{fill:#946509}
+#grace-world-seasons .world-passed-wind[data-wind-level=high] .world-wind-value{fill:#ae3d3d}
 #grace-world-seasons .world-passed-wind text{font-size:10px;font-weight:700;fill:white;pointer-events:none}
 #grace-world-seasons .world-playback-tools details{flex:1 1 11rem;min-width:0}
 #grace-world-seasons .world-playback-tools details summary{min-height:44px;align-content:center}
@@ -3737,7 +3737,15 @@ dialog [data-reading-dialog-title][tabindex="-1"]:focus{outline:none}
 #grace-world-seasons .world-wind-selection{border-top:1px solid var(--line);font-weight:600}
 #grace-world-seasons .world-passed-wind{cursor:pointer;outline:none}
 #grace-world-seasons .world-passed-wind .world-wind-hit{fill:transparent;stroke:none}
-#grace-world-seasons .world-passed-wind:is(:focus-visible,[aria-pressed=true]) circle:first-of-type{stroke:var(--ink);stroke-width:3}
+#grace-world-seasons .world-passed-wind .world-wind-leader{stroke:var(--muted);stroke-width:1;pointer-events:none}
+#grace-world-seasons .world-passed-wind .world-wind-season-ring{fill:#637f88;stroke:var(--calendar-water);stroke-width:1.2}
+#grace-world-seasons .world-passed-wind[data-season-risk=G] .world-wind-season-ring{fill:#137351}
+#grace-world-seasons .world-passed-wind[data-season-risk=Y] .world-wind-season-ring{fill:#946509}
+#grace-world-seasons .world-passed-wind[data-season-risk=R] .world-wind-season-ring{fill:#ae3d3d}
+#grace-world-seasons .world-passed-wind .world-wind-season-symbol{font-size:9px;paint-order:stroke;stroke-width:2px;stroke:var(--calendar-water);fill:var(--ink)}
+#grace-world-seasons .world-passed-wind .world-wind-selection-ring{fill:none;stroke:none;pointer-events:none}
+#grace-world-seasons .world-passed-wind:is(:focus-visible,[aria-pressed=true]) .world-wind-selection-ring{stroke:var(--ink);stroke-width:3}
+#grace-world-seasons .world-passed-wind[aria-pressed=true] .world-wind-value{stroke:white;stroke-width:2}
 /* Keep the narrow action trigger beside the voyage picker. The opened panel
    occupies real row height, so weather update controls cannot be covered. */
 #view-analysis .analysis-controls{display:grid;grid-template-columns:minmax(0,1fr) 44px;align-items:start}
@@ -3904,6 +3912,21 @@ dialog [data-reading-dialog-title][tabindex="-1"]:focus{outline:none}
 .endpoint-info-copy p{margin:0}
 .endpoint-pressure-difference{line-height:1.45;overflow-wrap:anywhere}
 .endpoint-refresh{justify-self:start}
+
+/* Keep each control in its own plan column, with contextual help before the map. */
+#grace-world-seasons .world-plan-dates>.stage5-calendar-explainer{grid-column:1/-1;margin:0}
+#grace-world-seasons .world-plan-dates>.field{align-self:start}
+#grace-world-seasons .world-plan-dates .plan-comparison-actions{margin-top:var(--space-2);margin-bottom:0}
+#grace-world-seasons .world-plan-controls #gs-route-choices{margin:var(--space-2) 0 0}
+
+#grace-world-seasons .world-route-comparison{display:grid;grid-template-columns:minmax(0,1fr);gap:var(--space-3);align-items:start}
+#grace-world-seasons .world-route-map-column,#grace-world-seasons .world-route-table-column{display:grid;gap:var(--space-2);min-width:0}
+#grace-world-seasons .plan-leg-wind{font-weight:600;overflow-wrap:anywhere}
+@container stage5-page (min-width:1050px){
+  #grace-world-seasons .world-route-comparison{grid-template-columns:minmax(0,1.35fr) minmax(0,1fr)}
+}
+
+#grace-world-seasons .plan-region-heading.selected-region th{box-shadow:inset 4px 0 var(--blueDark);font-weight:750}
 /* P49: selected place card, not a toolbar. Keep the menu in its marked right edge.
    Expanded actions occupy the card's own next row, so the scroll list cannot clip them. */
 #view-ports .port-record-card{display:grid;grid-template-columns:minmax(0,1fr) 44px;align-items:start;gap:0;min-width:0;border:1px solid var(--blueDark);border-radius:var(--control-radius);background:var(--bg);box-shadow:inset 3px 0 var(--blueDark);padding-inline-end:var(--space-2)}
