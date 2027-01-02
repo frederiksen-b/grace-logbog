@@ -83,7 +83,7 @@
  function windCacheDue(value,now){return !value||!value.checkedAt||value.checkedAt>now||now-value.checkedAt>=WIND_RECHECK_MS;}
  function routeWindCacheStatus(cache,requests,now){
   const values=requests.map(r=>cache.get(r.key));
-  return {count:values.filter(Boolean).length,total:requests.length,due:values.filter(v=>windCacheDue(v,now)).length,changedAt:Math.max(0,...values.map(v=>v?.changedAt??0))||null};
+  return {count:values.filter(Boolean).length,total:requests.length,due:values.filter(v=>windCacheDue(v,now)).length,stale:values.filter(v=>v&&windCacheDue(v,now)).length,changedAt:Math.max(0,...values.map(v=>v?.changedAt??0))||null,checkedAt:Math.max(0,...values.map(v=>v?.checkedAt??0))||null};
  }
  // Use the same leg maxima as the map bubbles, ignoring time at anchor.
  function routeLegWind(track,cache){
@@ -96,7 +96,7 @@
   }
   return [...groups].map(([leg,g])=>{
    const values=[...g.keys.keys()].map(k=>cache.get(k)).filter(Boolean);
-   return {leg,name:g.name,count:values.length,total:g.keys.size,max:values.length?Math.max(...values.map(v=>v.max)):null};
+   return {leg,name:g.name,count:values.length,total:g.keys.size,max:values.length?Math.max(...values.map(v=>v.max)):null,typical:values.length?Math.max(...values.map(v=>v.median)):null};
   });
  }
  // Crop unused polar space around the active itinerary, not around labels or guessed
@@ -447,16 +447,18 @@
           typical.textContent=t('Typisk: ','Typical: ')+windNumber(value?.median);max.textContent=t('5-årsmaks.: ','5-year max: ')+windNumber(value?.max);
           updatePassedWind();refreshComparisonWind();
           const legs=routeLegWind(track,cache),known=legs.filter(l=>l.count),complete=legs.filter(l=>l.count===l.total);
-          const maxima=known.map(l=>l.max);
+          const peak=k=>known.reduce((best,l)=>!best||l[k]>best[k]?l:best,null),typicalPeak=peak('typical'),historicalPeak=peak('max');
           extremes.hidden=panel.hidden||!known.length;
-          const range=known.length?t('Plan ','Plan ')+choice+t(' · Historiske 5-årsmaks. pr. etape: ',' · Historical 5-year maxima per leg: ')+windNumber(Math.min(...maxima))+' – '+windNumber(Math.max(...maxima))+t(' · fuld dækning: ',' · full coverage: ')+complete.length+'/'+legs.length+t(' etaper.',' legs.'):'';
+          const range=known.length?t('Plan ','Plan ')+choice+t(' · Typisk maksimum op til ',' · Typical maximum up to ')+windNumber(typicalPeak.typical)+' ('+typicalPeak.name+')'+t(' · Historisk 5-årsmaks. ',' · Historical 5-year max ')+windNumber(historicalPeak.max)+' ('+historicalPeak.name+')'+t(' · fuld dækning: ',' · full coverage: ')+complete.length+'/'+legs.length+t(' etaper.',' legs.'):'';
           if(extremes.textContent!==range)extremes.textContent=range;
-          const {count,due,changedAt}=routeWindCacheStatus(cache,requests,Date.now());
+          const {count,stale,changedAt,checkedAt}=routeWindCacheStatus(cache,requests,Date.now());
           const updated=changedAt?new Intl.DateTimeFormat(lang()?'en-GB':'da-DK',{dateStyle:'short',timeStyle:'short'}).format(changedAt):t('Ikke registreret','Not recorded');
           const stampText=count?t('Senest ændrede vinddata: ','Wind data last changed: ')+updated:t('Ingen gemte vinddata','No cached wind data');
           if(mapUpdated.textContent!==stampText)mapUpdated.textContent=stampText;
+          mapUpdated.title=checkedAt?t('Senest kontrolleret: ','Last checked: ')+new Intl.DateTimeFormat(lang()?'en-GB':'da-DK',{dateStyle:'short',timeStyle:'short'}).format(checkedAt):'';
           let detail=message;
           if(controller&&count<requests.length)detail+=(detail?' ':'')+t('Henter manglende ruteprøver.','Loading missing route samples.');
+          if(stale&&!controller)detail+=(detail?' ':'')+stale+t(' gemte ruteprøver bør kontrolleres.',' cached route samples should be checked.');
           windStatus.hidden=!detail;
           if(windStatus.textContent!==detail)windStatus.textContent=detail;
           fetchButton.disabled=false;
@@ -468,9 +470,9 @@
           const byLeg=new Map();
           for(const segment of track.segments){
             if(segment.stop||segment.end>furthest)continue;
-            const key=segment.leg,group=byLeg.get(key)||{segments:[],values:[],medians:[],total:0};
+            const key=segment.leg,group=byLeg.get(key)||{segments:[],keys:new Set(),values:[],medians:[],total:0};
             group.segments.push(segment);
-            for(const r of windRequests({segments:[segment]})){group.total++;const v=cache.get(r.key);if(v){group.values.push(v.max);group.medians.push(v.median);}}
+            for(const r of windRequests({segments:[segment]})){if(group.keys.has(r.key))continue;group.keys.add(r.key);group.total++;const v=cache.get(r.key);if(v){group.values.push(v.max);group.medians.push(v.median);}}
             byLeg.set(key,group);
           }
           for(const [leg,group] of byLeg){

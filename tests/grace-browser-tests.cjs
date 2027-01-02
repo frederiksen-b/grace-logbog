@@ -670,6 +670,8 @@ const eventually=async (fn,msg,timeout=20000)=>{
   if(process.env.GRACE_VISUAL_EVIDENCE_DIR){
    await evaluate(`document.querySelector('.world-plan-controls').scrollIntoView({block:'start',behavior:'instant'})`);
    await sourceAuditViewport('p09-p12-p17-plan-mobile');
+   await visualEvidence('p09-p12-plan-a-b-mobile','.world-plan-dates');
+   await visualEvidence('p17-route-help-mobile','#gs-plan');
    await call('Emulation.setDeviceMetricsOverride',{width:1440,height:900,deviceScaleFactor:1,mobile:false});
    await evaluate(`document.querySelector('.world-plan-controls').scrollIntoView({block:'start',behavior:'instant'})`);
    await sourceAuditViewport('p09-p12-p17-plan-desktop');
@@ -706,9 +708,10 @@ const eventually=async (fn,msg,timeout=20000)=>{
   await evaluate(`window.__routeOffset=1;document.querySelector('#gs-load-wind').click()`);
   await eventually(()=>evaluate('document.querySelector("#gs-load-wind").textContent.includes("Kontrollér vinddata")&&document.querySelector("#gs-wind-status").textContent.includes("Vinddata ændret")'),'Actual changed weather is reported',30000);
   assert.ok(await evaluate(`(()=>{const rows=[...document.querySelectorAll('#gs-plan-rows tr[data-leg]')];return rows.length>0&&rows.every(r=>r.querySelectorAll('.plan-leg-wind').length===2)&&rows.some(r=>r.querySelectorAll('.plan-leg-wind')[1].textContent.includes('13,0 m/s'));})()`),'P15 departure table shows historical sample maxima for both plans when available');
-  assert.ok(await evaluate(`(()=>{const e=document.querySelector('#gs-route-extremes');return !e.hidden&&e.textContent.includes('13,0 m/s')&&e.textContent.includes('fuld dækning')&&e.textContent.includes('Plan B');})()`),'P18 selected route statistics use actual cached historical maxima and expose coverage');
+  assert.ok(await evaluate(`(()=>{const e=document.querySelector('#gs-route-extremes');return !e.hidden&&e.textContent.includes('13,0 m/s (')&&e.textContent.includes('11,0 m/s (')&&e.textContent.includes('Typisk maksimum op til')&&e.textContent.includes('fuld dækning')&&e.textContent.includes('Plan B');})()`),'P18 selected route statistics use actual cached historical maxima and expose coverage');
   if(process.env.GRACE_VISUAL_EVIDENCE_DIR){await evaluate(`document.querySelector('#gs-wind-map-updated').scrollIntoView({block:'center',behavior:'instant'})`);await sourceAuditViewport('p08-calendar-cache-updated');}
-  await visualViewport('p18-route-extremes-mobile','#gs-route-extremes');
+  await visualViewport('p18-route-extremes-mobile','#gs-map-wrap');
+  await visualEvidence('p08-p18-map-status-mobile','#gs-map-wrap');
   // P03/P05/P10/P13: exercise completed route at wide and compact sizes.
   await call('Emulation.setDeviceMetricsOverride',{width:1440,height:900,deviceScaleFactor:1,mobile:false});
   await evaluate(`(()=>{const q=s=>document.querySelector(s);if(q('#gs-show-areas').checked)q('#gs-show-areas').click();const slider=q('#gs-play-time');slider.value=slider.max;slider.dispatchEvent(new Event('input',{bubbles:true}));})()`);
@@ -717,7 +720,7 @@ const eventually=async (fn,msg,timeout=20000)=>{
   assert.ok(mapProof.clear&&mapProof.consistent&&mapProof.selected&&mapProof.linked&&mapProof.hasCape,JSON.stringify(mapProof));
   if(process.env.GRACE_VISUAL_EVIDENCE_DIR){await evaluate(`document.querySelector('#gs-map-wrap').scrollIntoView({block:'start',behavior:'instant'})`);await sourceAuditViewport('p03-p05-p10-p13-route-bubbles-desktop');}
   await visualViewport('p14-playback-desktop','#gs-playback');
-  await visualViewport('p18-route-extremes-desktop','#gs-route-extremes');
+  await visualViewport('p18-route-extremes-desktop','#gs-map-wrap');
   await call('Emulation.setDeviceMetricsOverride',{width:1920,height:1080,mobile:false,deviceScaleFactor:1});
   await eventually(()=>evaluate(`(()=>{const q=s=>document.querySelector(s),a=q('.world-route-map-column').getBoundingClientRect(),b=q('.world-route-table-column').getBoundingClientRect(),cape=q('.world-destination[data-destination=capeTown]');return b.left>=a.right&&Math.abs(a.top-b.top)<2&&!!cape.querySelector('.world-destination-name')&&Number(cape.dataset.labelDistance)<=150;})()`),'P13 and P15: Cape Town label close to its marker and comparison table to right on a wide screen');
   await visualViewport('p13-p15-wide-route-and-table','.world-route-comparison');
@@ -734,6 +737,10 @@ const eventually=async (fn,msg,timeout=20000)=>{
    await evaluate(`document.querySelector('#gs-plan-regions [data-plan-region=pacific]').dispatchEvent(new MouseEvent('click',{bubbles:true}))`);
    await visualViewport('p06-p07-selected-ocean-mobile','#gs-map-wrap');
    await visualViewport('p07-linked-area-mobile','#gs-selected-leg');
+   await evaluate(`document.querySelector('#gs-season-overview').open=true`);
+   assert.ok(await evaluate(`document.querySelectorAll('#gs-month-view [aria-pressed=true]').length>1&&document.querySelectorAll('#gs-body .active-row').length>1`),'P07 actual monthly list marks linked regions');
+   await visualViewport('p07-monthly-list-mobile','#gs-linked-area');
+   await evaluate(`document.querySelector('#gs-season-overview').open=false`);
    await call('Emulation.setDeviceMetricsOverride',{width:1440,height:900,mobile:false,deviceScaleFactor:1});
    await visualViewport('p06-p07-selected-ocean-desktop','#gs-map-wrap');
    await evaluate(`document.querySelector('#gs-plan-area-reset').click()`);

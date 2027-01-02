@@ -1003,12 +1003,14 @@ if(process.argv.includes('--clock')){
  assert.equal(R.windCacheDue(updated,now+3000),false);assert.equal(R.windCacheDue(updated,now+8*86400000),true);
  assert.equal(R.routeWindCacheStatus(new Map([[req.key,updated],['unrelated',firstFetch]]),[req],now+3000).changedAt,now+2000);
  assert.equal(R.routeWindCacheStatus(new Map([[req.key,updated]]),[{key:'other'}],now+3000).changedAt,null);
+ const staleStatus=R.routeWindCacheStatus(new Map([[req.key,updated]]),[req,{key:'other'}],now+8*86400000);assert.equal(staleStatus.stale,1);assert.equal(staleStatus.due,2);assert.equal(staleStatus.checkedAt,now+2000);
+ const verifiedSame=R.routeWindCacheStatus(new Map([[req.key,same]]),[req],now+3000);assert.equal(verifiedSame.checkedAt,now+1000);assert.equal(verifiedSame.changedAt,now);
  const cropped=R.routeMapFrame(1200,[160,310]),whole=R.routeMapFrame(1200,[]);
  assert.ok(cropped.h<whole.h&&160*cropped.s+cropped.oy>=30&&310*cropped.s+cropped.oy<=cropped.h-30);
  const farSouth=R.routeMapFrame(600,[120,420]);assert.ok(420*farSouth.s+farSouth.oy<farSouth.h&&120*farSouth.s+farSouth.oy>0);
  const legSegment={leg:0,position:req.position,start:Date.UTC(2027,req.month-1,2),end:Date.UTC(2027,req.month-1,3),name:'Test'};
  const legSummary=R.routeLegWind({segments:[legSegment,{...legSegment,stop:true,leg:1},{...legSegment,leg:2,position:[0,0]}]},new Map([[req.key,updated]]));
- assert.equal(legSummary.length,2);assert.equal(legSummary[0].max,15);assert.equal(legSummary[0].count,1);assert.equal(legSummary[1].max,null);
+ assert.equal(legSummary.length,2);assert.equal(legSummary[0].max,15);assert.equal(legSummary[0].count,1);assert.equal(legSummary[1].max,null);assert.equal(legSummary[0].typical,10);assert.equal(legSummary[1].typical,null);const duplicateSummary=R.routeLegWind({segments:[legSegment,legSegment]},new Map([[req.key,updated]]));assert.equal(duplicateSummary[0].count,1);assert.equal(duplicateSummary[0].total,1);
 
  console.log('PASS route weather stale cache, unchanged content, real changes, missing fetch and route-scoped timestamp');
  assert.match(fs.readFileSync(path.join(__dirname,'index.html'),'utf8'),/connect-src[^;]*https:\/\/archive-api\.open-meteo\.com/,'Historical weather endpoint allowed by CSP');console.log('PASS route dates, stopovers, dateline, historical sample months, model units, completeness, median, maximum and cache validation');
