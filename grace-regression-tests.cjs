@@ -951,6 +951,7 @@ if(process.argv.includes('--clock')){
  console.log('PASS all assets present, versioned and included in both offline cache and project backup');
  execFileSync(process.execPath,[path.join(root,'tests','grace-sync-storage-tests.cjs')],{stdio:'inherit'});
  execFileSync(process.execPath,[path.join(root,'tests','grace-missing-primary-tests.cjs')],{stdio:'inherit'});
+ execFileSync(process.execPath,[path.join(root,'tests','grace-waypoint-weather-tests.cjs')],{stdio:'inherit'});
  if(process.env.GITHUB_ACTIONS==='true'||process.env.GRACE_BROWSER_TEST==='1'){
   // The expanded source-audit matrix includes real renders, screenshots and AX checks.
   // Retain a hard timeout without aborting healthy but slower CI runners.

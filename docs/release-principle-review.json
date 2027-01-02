@@ -1,49 +1,49 @@
 {
   "schema": 1,
   "catalogRevision": 2,
-  "version": "3.9.115",
-  "scope": "Sikker gendannelse ved konstateret manglende primærlogbog, bevaring af originaldata, kontrol af backupvalg og forebyggelse af utilsigtet synkronisering (#180).",
+  "version": "3.9.116",
+  "scope": "Bevar eksisterende DMI-målinger ved stedopslag, hent kun manglende værdier og undgå unødvendig skrivning (#182). Ingen ændring af alarmer, grafer eller register.",
   "baseline": {
-    "version": "3.9.114",
+    "version": "3.9.115",
     "date": "2027-01-02",
-    "commit": "dd2fd9a6ae0ac695bb36aacd9ee154fcd0d40d1a",
-    "runUrl": "https://github.com/frederiksen-b/grace-logbog/actions/runs/53312669793"
+    "commit": "517b1b69ee948975c8430ec63f723fc77b719935",
+    "runUrl": "https://github.com/frederiksen-b/grace-logbog/actions/runs/53325739211"
   },
   "entries": [
     {
       "id": "REL-001",
       "applicability": "relevant",
-      "reason": "Afgrænset til #180. Ingen nye historiske rettelser i denne kandidat.",
+      "reason": "Afgrænset til #182, ingen øvrige historiske rettelser.",
       "baseline": {
         "markers": [],
         "status": "not-tested",
-        "limitation": "180 PASS-markører i main-test af 3.9.114. Ikke en test af den nye kandidat eller en fysisk enhed."
+        "limitation": "202 PASS-markører i main-test af 3.9.115. Ikke test af 3.9.116 eller privat/fysisk enhed."
       },
       "manualReview": {
         "state": "preflight-verified",
-        "note": "Baselineversion, main-test og tidligere gendannelsespunkt kontrolleret. Senere releasekontrol afventer.",
-        "evidenceUrl": "https://github.com/frederiksen-b/grace-logbog/tree/gendannelse/3.9.114-slutafstemning"
+        "note": "Verificeret produktionsbaseline og gendannelsespunkt. Kandidat/main og produktionsgodkendelse kontrolleres særskilt i de efterfølgende faser.",
+        "evidenceUrl": "https://github.com/frederiksen-b/grace-logbog/tree/gendannelse/3.9.115-sikker-gendannelse"
       }
     },
     {
       "id": "REL-002",
       "applicability": "relevant",
-      "reason": "Produktionsbaseline og gendannelsespunkt beskyttes. Ingen produktionsudgivelse uden godkendelse.",
+      "reason": "Verificeret main og gendannelsespunkt 3.9.115, særskilt produktionsgodkendelse senere.",
       "baseline": {
         "markers": [],
         "status": "not-tested",
-        "limitation": "180 PASS-markører i main-test af 3.9.114. Ikke en test af den nye kandidat eller en fysisk enhed."
+        "limitation": "202 PASS-markører i main-test af 3.9.115. Ikke test af 3.9.116 eller privat/fysisk enhed."
       },
       "manualReview": {
         "state": "preflight-verified",
-        "note": "Baselineversion, main-test og tidligere gendannelsespunkt kontrolleret. Senere releasekontrol afventer.",
-        "evidenceUrl": "https://github.com/frederiksen-b/grace-logbog/tree/gendannelse/3.9.114-slutafstemning"
+        "note": "Verificeret produktionsbaseline og gendannelsespunkt. Kandidat/main og produktionsgodkendelse kontrolleres særskilt i de efterfølgende faser.",
+        "evidenceUrl": "https://github.com/frederiksen-b/grace-logbog/tree/gendannelse/3.9.115-sikker-gendannelse"
       }
     },
     {
       "id": "REL-003",
       "applicability": "relevant",
-      "reason": "Den fulde eksisterende regression og nye lagringsprøver skal bestå.",
+      "reason": "Samlet regression og målrettede datatests.",
       "baseline": {
         "markers": [
           "source counts for",
@@ -51,315 +51,308 @@
           "real Chromium: fresh app, desktop/mobile banner"
         ],
         "status": "partial",
-        "limitation": "180 PASS-markører i main-test af 3.9.114. Ikke en test af den nye kandidat eller en fysisk enhed."
+        "limitation": "202 PASS-markører i main-test af 3.9.115. Ikke test af 3.9.116 eller privat/fysisk enhed."
       },
       "manualReview": {
         "state": "preflight-verified",
-        "note": "Baselineversion, main-test og tidligere gendannelsespunkt kontrolleret. Senere releasekontrol afventer.",
-        "evidenceUrl": "https://github.com/frederiksen-b/grace-logbog/tree/gendannelse/3.9.114-slutafstemning"
+        "note": "Verificeret produktionsbaseline og gendannelsespunkt. Kandidat/main og produktionsgodkendelse kontrolleres særskilt i de efterfølgende faser.",
+        "evidenceUrl": "https://github.com/frederiksen-b/grace-logbog/tree/gendannelse/3.9.115-sikker-gendannelse"
       }
     },
     {
       "id": "REL-004",
       "applicability": "relevant",
-      "reason": "Versionsskiftet opdaterer daterede udviklings- og issuestatistikker.",
+      "reason": "Release opdaterer daterede statistikker.",
       "baseline": {
         "markers": [
           "distinct GitHub issue and pull request snapshot counts:",
           "distinct GitHub issue and pull request counts visible in Danish and English"
         ],
         "status": "verified",
-        "limitation": "180 PASS-markører i main-test af 3.9.114. Ikke en test af den nye kandidat eller en fysisk enhed."
+        "limitation": "202 PASS-markører i main-test af 3.9.115. Ikke test af 3.9.116 eller privat/fysisk enhed."
       },
       "manualReview": {
         "state": "not-required",
-        "note": "Automatisk kontrol er angivet i kataloget."
+        "note": "Navngivne kontroller i kataloget og målrettede stedmålingstests."
       }
     },
     {
       "id": "REL-005",
       "applicability": "relevant",
-      "reason": "Alle 43 godkendte principper er gennemgået for relevans. Kataloget ændres ikke.",
+      "reason": "Alle 43 principper vurderet, ingen katalogændring.",
       "baseline": {
         "markers": [
           "principle catalogue, owner decisions and release-review validation",
           "principle snapshot and review status visible in Danish and English"
         ],
         "status": "partial",
-        "limitation": "180 PASS-markører i main-test af 3.9.114. Ikke en test af den nye kandidat eller en fysisk enhed."
+        "limitation": "202 PASS-markører i main-test af 3.9.115. Ikke test af 3.9.116 eller privat/fysisk enhed."
       },
       "manualReview": {
         "state": "verified",
-        "note": "Ingen nye eller ændrede principper. Revision 2 uændret.",
-        "evidenceUrl": "https://github.com/frederiksen-b/grace-logbog/blob/main/docs/principles.json"
+        "note": "Ingen nye eller ændrede principper. Godkendt revision 2, samtlige relevanser vurderet.",
+        "evidenceUrl": "https://github.com/frederiksen-b/grace-logbog/pull/182#issuecomment-8294614618"
       }
     },
     {
       "id": "UX-001",
-      "applicability": "relevant",
-      "reason": "Ved lagringsfejl tilbydes kun relevante gendannelseshandlinger.",
+      "applicability": "not-relevant",
+      "reason": "Den afgrænsede stedmåling ændrer ikke dette princips funktion eller visuelle elementer. Fuld regression bevares.",
       "baseline": {
         "markers": [
           "main-content activity automatically collapses sidebar",
           "48 all-clear weather disclosure layouts"
         ],
         "status": "partial",
-        "limitation": "180 PASS-markører i main-test af 3.9.114. Ikke en test af den nye kandidat eller en fysisk enhed."
+        "limitation": "202 PASS-markører i main-test af 3.9.115. Ikke test af 3.9.116 eller privat/fysisk enhed."
       },
       "manualReview": {
-        "state": "verified",
-        "note": "Manuel visuel gennemgang af syntetiske skærmbilleder ved 390/1440 CSS-pixel. Kun relevant fuld gendannelse ved manglende læsbar kopi. Eksisterende primære gennemgangsknap og sekundær navngivet originaldownload i avancerede lagringsdetaljer.",
-        "evidenceUrl": "https://github.com/frederiksen-b/grace-logbog/pull/186#issuecomment-8310852249"
+        "state": "not-relevant",
+        "note": "Ikke direkte relevant for stedopslag; eksisterende regression bibeholdes."
       }
     },
     {
       "id": "UX-002",
-      "applicability": "relevant",
-      "reason": "Ny sekundær handling i eksisterende afsnit om gendannelse. Ingen ny navigation.",
+      "applicability": "not-relevant",
+      "reason": "Den afgrænsede stedmåling ændrer ikke dette princips funktion eller visuelle elementer. Fuld regression bevares.",
       "baseline": {
         "markers": [
           "30 compact marine-check layouts",
           "contextual source and alarm dialogs"
         ],
         "status": "partial",
-        "limitation": "180 PASS-markører i main-test af 3.9.114. Ikke en test af den nye kandidat eller en fysisk enhed."
+        "limitation": "202 PASS-markører i main-test af 3.9.115. Ikke test af 3.9.116 eller privat/fysisk enhed."
       },
       "manualReview": {
-        "state": "deviation",
-        "note": "Native udfoldning og navngivne handlinger manuelt gennemgået. Faktisk Chromium AX-kontrol af navngivet radio/knap og Enter-annullering bestået. Faktisk skærmlæser udestår. Ejeren har godkendt udsættelse af den specifikke kontrol, ikke godkendelse af en gennemført test.",
-        "evidenceUrl": "https://github.com/frederiksen-b/grace-logbog/pull/186#issuecomment-8311084665"
-      },
-      "exception": {
-        "reason": "Faktisk VoiceOver/NVDA udskudt; native semantik, AX og tastatur kontrolleret i syntetisk Chromium.",
-        "remediation": "Afprøv udfoldning og gendannelsesvalg med faktisk skærmlæser på testprofil efter udgivelse.",
-        "ownerApprovalUrl": "https://github.com/frederiksen-b/grace-logbog/pull/186#issuecomment-8311135820"
+        "state": "not-relevant",
+        "note": "Ikke direkte relevant for stedopslag; eksisterende regression bibeholdes."
       }
     },
     {
       "id": "UX-003",
       "applicability": "not-relevant",
-      "reason": "Ingen ændring af søgning, genveje, scrollforankring, GPS-valg eller tomme søgeresultater.",
+      "reason": "Den afgrænsede stedmåling ændrer ikke dette princips funktion eller visuelle elementer. Fuld regression bevares.",
       "baseline": {
         "markers": [],
         "status": "not-tested",
-        "limitation": "180 PASS-markører i main-test af 3.9.114. Ikke en test af den nye kandidat eller en fysisk enhed."
+        "limitation": "202 PASS-markører i main-test af 3.9.115. Ikke test af 3.9.116 eller privat/fysisk enhed."
       },
       "manualReview": {
         "state": "not-relevant",
-        "note": "Den eksisterende regressionstest bibeholdes."
+        "note": "Ikke direkte relevant for stedopslag; eksisterende regression bibeholdes."
       }
     },
     {
       "id": "UX-004",
       "applicability": "not-relevant",
-      "reason": "Ingen ændring af søgning, genveje, scrollforankring, GPS-valg eller tomme søgeresultater.",
+      "reason": "Den afgrænsede stedmåling ændrer ikke dette princips funktion eller visuelle elementer. Fuld regression bevares.",
       "baseline": {
         "markers": [
           "analysis links select voyage year, month and signed mean or signed maximum",
           "Stage 7: five independently selected sections"
         ],
         "status": "partial",
-        "limitation": "180 PASS-markører i main-test af 3.9.114. Ikke en test af den nye kandidat eller en fysisk enhed."
+        "limitation": "202 PASS-markører i main-test af 3.9.115. Ikke test af 3.9.116 eller privat/fysisk enhed."
       },
       "manualReview": {
         "state": "not-relevant",
-        "note": "Den eksisterende regressionstest bibeholdes."
+        "note": "Ikke direkte relevant for stedopslag; eksisterende regression bibeholdes."
       }
     },
     {
       "id": "UX-005",
       "applicability": "not-relevant",
-      "reason": "Ingen ændring af søgning, genveje, scrollforankring, GPS-valg eller tomme søgeresultater.",
+      "reason": "Den afgrænsede stedmåling ændrer ikke dette princips funktion eller visuelle elementer. Fuld regression bevares.",
       "baseline": {
         "markers": [
           "order-independent search, Danish characters, date and text, exact registry suggestions"
         ],
         "status": "verified",
-        "limitation": "180 PASS-markører i main-test af 3.9.114. Ikke en test af den nye kandidat eller en fysisk enhed."
+        "limitation": "202 PASS-markører i main-test af 3.9.115. Ikke test af 3.9.116 eller privat/fysisk enhed."
       },
       "manualReview": {
         "state": "not-relevant",
-        "note": "Den eksisterende regressionstest bibeholdes."
+        "note": "Ikke direkte relevant for stedopslag; eksisterende regression bibeholdes."
       }
     },
     {
       "id": "UX-006",
       "applicability": "not-relevant",
-      "reason": "Ingen ændring af søgning, genveje, scrollforankring, GPS-valg eller tomme søgeresultater.",
+      "reason": "Den afgrænsede stedmåling ændrer ikke dette princips funktion eller visuelle elementer. Fuld regression bevares.",
       "baseline": {
         "markers": [
           "48 shared table/card records, long-place search"
         ],
         "status": "partial",
-        "limitation": "180 PASS-markører i main-test af 3.9.114. Ikke en test af den nye kandidat eller en fysisk enhed."
+        "limitation": "202 PASS-markører i main-test af 3.9.115. Ikke test af 3.9.116 eller privat/fysisk enhed."
       },
       "manualReview": {
         "state": "not-relevant",
-        "note": "Den eksisterende regressionstest bibeholdes."
+        "note": "Ikke direkte relevant for stedopslag; eksisterende regression bibeholdes."
       }
     },
     {
       "id": "UX-007",
       "applicability": "relevant",
-      "reason": "Fuld gendannelse kræver eksplicit bekræftelse og afviser ubrugelige filer.",
+      "reason": "Ingen unødvendig skrivning ved intet nyt, ændringer under opslag afvises.",
       "baseline": {
         "markers": [
           "common settings save, pending edit warning",
           "Stage B: save bar only for drafts"
         ],
         "status": "partial",
-        "limitation": "180 PASS-markører i main-test af 3.9.114. Ikke en test af den nye kandidat eller en fysisk enhed."
+        "limitation": "202 PASS-markører i main-test af 3.9.115. Ikke test af 3.9.116 eller privat/fysisk enhed."
       },
       "manualReview": {
         "state": "verified",
-        "note": "Gennemgået syntetisk forløb med korrekt backupvalg, annullering, ugyldig fil og ventende sletninger. Ny bekræftelse er adskilt fra efterfølgende import. Kode- og funktionsprøver 201 PASS i første kandidat, ingen privat installation.",
-        "evidenceUrl": "https://github.com/frederiksen-b/grace-logbog/pull/186#issuecomment-8310852249"
+        "note": "Ingen ny formular. Faktisk handler og browserprøver af tomme/delvise/mislykkede opslag, nul, afbrudt opslag, samtidige ændringer og ingen unødvendig skrivning bestået (209 PASS første kandidat).",
+        "evidenceUrl": "https://github.com/frederiksen-b/grace-logbog/pull/187#issuecomment-8311907376"
       }
     },
     {
       "id": "UX-008",
       "applicability": "not-relevant",
-      "reason": "Ingen ændring af søgning, genveje, scrollforankring, GPS-valg eller tomme søgeresultater.",
+      "reason": "Den afgrænsede stedmåling ændrer ikke dette princips funktion eller visuelle elementer. Fuld regression bevares.",
       "baseline": {
         "markers": [
           "GPS, typed and recent place choices restore focus without focusing date picker or changing departure time"
         ],
         "status": "verified",
-        "limitation": "180 PASS-markører i main-test af 3.9.114. Ikke en test af den nye kandidat eller en fysisk enhed."
+        "limitation": "202 PASS-markører i main-test af 3.9.115. Ikke test af 3.9.116 eller privat/fysisk enhed."
       },
       "manualReview": {
         "state": "not-relevant",
-        "note": "Den eksisterende regressionstest bibeholdes."
+        "note": "Ikke direkte relevant for stedopslag; eksisterende regression bibeholdes."
       }
     },
     {
       "id": "VIS-001",
       "applicability": "relevant",
-      "reason": "Lagringsadvarsel, gendannelsesvalg og originaldownload skal fungere på smal og bred skærm.",
+      "reason": "Samme knap og kort, nye statustekster skal passe på smal skærm.",
       "baseline": {
         "markers": [
           "shared dialog structure, responsive date/time controls, touch targets",
           "Stage 7: five independently selected sections"
         ],
         "status": "partial",
-        "limitation": "180 PASS-markører i main-test af 3.9.114. Ikke en test af den nye kandidat eller en fysisk enhed."
+        "limitation": "202 PASS-markører i main-test af 3.9.115. Ikke test af 3.9.116 eller privat/fysisk enhed."
       },
       "manualReview": {
         "state": "deviation",
-        "note": "Smal/bred normal tekst visuelt gennemgået. Målrettet 200 % tekst og separat 2x reflow bestået i Chromium. Forstørrede skærmbilleder af selve valg, advarsel og handling er læselige; enkelte overskrifter dækkes af fast navigation i centreret udsnit. Særskilt scroll/hit-test og visuel kontrol bestået. Fysisk telefon udestår. Ejeren har godkendt udsættelse af den specifikke kontrol, ikke godkendelse af en gennemført test.",
-        "evidenceUrl": "https://github.com/frederiksen-b/grace-logbog/pull/186#issuecomment-8311298232"
+        "note": "Smal 390 px DA/EN, forstørrelse og 2x desktopreflow bestået ved faktisk stedkort; fysisk enhed ikke afprøvet. Ejeren har godkendt udsættelse for 3.9.116, ikke en gennemført test.",
+        "evidenceUrl": "https://github.com/frederiksen-b/grace-logbog/pull/187#issuecomment-8314991385"
       },
       "exception": {
-        "reason": "Fysisk iPhone/iPad udskudt; øvrige reflow- og scrollkontroller bestået.",
-        "remediation": "Ikke-destruktiv visuel kontrol på fysisk iPhone/iPad efter udgivelse.",
-        "ownerApprovalUrl": "https://github.com/frederiksen-b/grace-logbog/pull/186#issuecomment-8311135820"
+        "reason": "Fysisk iPhone/iPad udskudt; øvrige visuelle kontroller bestået.",
+        "remediation": "Ikke-destruktiv visuel kontrol af stedkort, knap og status på fysisk iPhone/iPad efter udgivelse.",
+        "ownerApprovalUrl": "https://github.com/frederiksen-b/grace-logbog/pull/187#issuecomment-8315211797"
       }
     },
     {
       "id": "VIS-002",
       "applicability": "relevant",
-      "reason": "Gendannelsesknapper skal være synlige med tilstrækkelige betjeningsmål og fokus.",
+      "reason": "Samme knap, tastatur og forstørrelse kontrolleres.",
       "baseline": {
         "markers": [
           "shared dialog structure, responsive date/time controls, touch targets",
           "actual keyboard and touch, modal focus"
         ],
         "status": "partial",
-        "limitation": "180 PASS-markører i main-test af 3.9.114. Ikke en test af den nye kandidat eller en fysisk enhed."
+        "limitation": "202 PASS-markører i main-test af 3.9.115. Ikke test af 3.9.116 eller privat/fysisk enhed."
       },
       "manualReview": {
         "state": "deviation",
-        "note": "Målrettet berøringsmål, AX-navne, Enter-annullering og reflow bestået. Særskilt scroll/hit-test ved forstørrelse og visuel kontrol bestået. Fysisk betjening udestår. Ejeren har godkendt udsættelse af den specifikke kontrol, ikke godkendelse af en gennemført test.",
-        "evidenceUrl": "https://github.com/frederiksen-b/grace-logbog/pull/186#issuecomment-8311298232"
+        "note": "Fokuseret knap, Enter og hit-test ved forstørrelse/reflow bestod; fysisk touch ikke afprøvet. Ejeren har godkendt udsættelse for 3.9.116, ikke en gennemført test.",
+        "evidenceUrl": "https://github.com/frederiksen-b/grace-logbog/pull/187#issuecomment-8314991385"
       },
       "exception": {
-        "reason": "Fysisk touchbetjening udskudt; AX, tastatur, zoom og scroll/hit-test bestået.",
-        "remediation": "Afprøv fysiske touchmål og tastaturfokus på testprofil efter udgivelse.",
-        "ownerApprovalUrl": "https://github.com/frederiksen-b/grace-logbog/pull/186#issuecomment-8311135820"
+        "reason": "Fysisk touchbetjening udskudt; tastatur, zoom og hit-test bestået.",
+        "remediation": "Afprøv touchmål og tastaturfokus på fysisk testprofil efter udgivelse.",
+        "ownerApprovalUrl": "https://github.com/frederiksen-b/grace-logbog/pull/187#issuecomment-8315211797"
       }
     },
     {
       "id": "VIS-003",
       "applicability": "relevant",
-      "reason": "Lagringsfejl og status beskrives med ord. Farve er ikke eneste indikator.",
+      "reason": "Ny status angiver resultat i tekst, ikke kun farve.",
       "baseline": {
         "markers": [
           "departure warning distinguishes actual below-limit reading and unavailable mean wind",
           "shared wind series signatures for DMI, forecast, own and endpoints"
         ],
         "status": "partial",
-        "limitation": "180 PASS-markører i main-test af 3.9.114. Ikke en test af den nye kandidat eller en fysisk enhed."
+        "limitation": "202 PASS-markører i main-test af 3.9.115. Ikke test af 3.9.116 eller privat/fysisk enhed."
       },
       "manualReview": {
         "state": "deviation",
-        "note": "Målrettet farvesynssimulering (achromatopsia) og AX-kontrol bestået. Visuelt dokumenteret valgt radio og læsbar risikotekst også uden farve. Faktisk skærmlæser udestår. Ejeren har godkendt udsættelse af den specifikke kontrol, ikke godkendelse af en gennemført test.",
-        "evidenceUrl": "https://github.com/frederiksen-b/grace-logbog/pull/186#issuecomment-8311084665"
+        "note": "Gråtonesimulering og tekststatus bestod; faktisk skærmlæser ikke afprøvet. Ejeren har godkendt udsættelse for 3.9.116, ikke en gennemført test.",
+        "evidenceUrl": "https://github.com/frederiksen-b/grace-logbog/pull/187#issuecomment-8314991385"
       },
       "exception": {
-        "reason": "Faktisk skærmlæser udskudt; farvesynssimulering og tekst/AX verificeret.",
-        "remediation": "Kontrollér status og risikotekst med VoiceOver/NVDA efter udgivelse.",
-        "ownerApprovalUrl": "https://github.com/frederiksen-b/grace-logbog/pull/186#issuecomment-8311135820"
+        "reason": "Faktisk VoiceOver/NVDA udskudt; gråtonesimulering og tekststatus bestået.",
+        "remediation": "Kontrollér statusbeskeder og kildetekst med faktisk skærmlæser på testprofil efter udgivelse.",
+        "ownerApprovalUrl": "https://github.com/frederiksen-b/grace-logbog/pull/187#issuecomment-8315211797"
       }
     },
     {
       "id": "VIS-004",
       "applicability": "not-relevant",
-      "reason": "Ændringen vedrører gendannelse af lager, ikke denne funktion eller visning.",
+      "reason": "Den afgrænsede stedmåling ændrer ikke dette princips funktion eller visuelle elementer. Fuld regression bevares.",
       "baseline": {
         "markers": [
           "contextual source and alarm dialogs",
           "actual keyboard and touch, modal focus"
         ],
         "status": "partial",
-        "limitation": "180 PASS-markører i main-test af 3.9.114. Ikke en test af den nye kandidat eller en fysisk enhed."
+        "limitation": "202 PASS-markører i main-test af 3.9.115. Ikke test af 3.9.116 eller privat/fysisk enhed."
       },
       "manualReview": {
         "state": "not-relevant",
-        "note": "Den eksisterende regressionstest bibeholdes."
+        "note": "Ikke direkte relevant for stedopslag; eksisterende regression bibeholdes."
       }
     },
     {
       "id": "VIS-005",
       "applicability": "relevant",
-      "reason": "Gendannelsesresultat og fejl vises i det eksisterende statusfelt.",
+      "reason": "Status fra hentningen skal være tydelig og tilgængelig.",
       "baseline": {
         "markers": [
           "status message model: persistent named live regions",
           "VIS-005 status browser: persistent accessible regions"
         ],
         "status": "partial",
-        "limitation": "180 PASS-markører i main-test af 3.9.114. Ikke en test af den nye kandidat eller en fysisk enhed."
+        "limitation": "202 PASS-markører i main-test af 3.9.115. Ikke test af 3.9.116 eller privat/fysisk enhed."
       },
       "manualReview": {
         "state": "deviation",
-        "note": "Eksisterende dynamiske live-regioner og ny Enter-annullering bestået. Faktisk skærmlæser udestår. Ejeren har godkendt udsættelse af den specifikke kontrol, ikke godkendelse af en gennemført test.",
-        "evidenceUrl": "https://github.com/frederiksen-b/grace-logbog/pull/186#issuecomment-8311084665"
+        "note": "Live-region rolle/status, AX-navn for knap, tastaturstatus og fokus bestod; faktisk skærmlæser ikke afprøvet. Ejeren har godkendt udsættelse for 3.9.116, ikke en gennemført test.",
+        "evidenceUrl": "https://github.com/frederiksen-b/grace-logbog/pull/187#issuecomment-8314991385"
       },
       "exception": {
-        "reason": "Faktisk skærmlæser udskudt; syntetiske live-regioner og tastaturprøve bestået.",
-        "remediation": "Kontrollér dynamiske statusbeskeder med faktisk skærmlæser efter udgivelse.",
-        "ownerApprovalUrl": "https://github.com/frederiksen-b/grace-logbog/pull/186#issuecomment-8311135820"
+        "reason": "Faktisk VoiceOver/NVDA udskudt; AX-navn, live-region og tastaturprøve bestået.",
+        "remediation": "Afprøv dynamisk status ved opslag med faktisk skærmlæser efter udgivelse.",
+        "ownerApprovalUrl": "https://github.com/frederiksen-b/grace-logbog/pull/187#issuecomment-8315211797"
       }
     },
     {
       "id": "VIS-006",
       "applicability": "relevant",
-      "reason": "Nyt valg og downloadknap skal tåle tekstforstørrelse.",
+      "reason": "Nye statustekster kontrolleres med forstørrelse.",
       "baseline": {
         "markers": [],
         "status": "not-tested",
-        "limitation": "180 PASS-markører i main-test af 3.9.114. Ikke en test af den nye kandidat eller en fysisk enhed."
+        "limitation": "202 PASS-markører i main-test af 3.9.115. Ikke test af 3.9.116 eller privat/fysisk enhed."
       },
       "manualReview": {
         "state": "verified",
-        "note": "200 % tekst og separat 2x reflow bestået i Chromium. Målrettet scroll/hit-test ved overskrift og handling på dansk og engelsk bestod. Ti syntetiske viewportoptagelser gennemgået; måloverskrifter og handlinger synlige efter scroll. Tidligere centrerede udsnit kunne vise noget indhold bag fast navigation, men afsnit og knapper er tilgængelige ved scroll. Ingen fysisk enhed afprøvet.",
-        "evidenceUrl": "https://github.com/frederiksen-b/grace-logbog/pull/186#issuecomment-8311298232"
+        "note": "Målrettet 200 % tekst og separat 2x reflow bestod; Enter, fokus og hit-test verificeret i Chromium. Fem optagelser gennemgået, knap og toast læselige, også ved forstørrelse.",
+        "evidenceUrl": "https://github.com/frederiksen-b/grace-logbog/pull/187#issuecomment-8314991385"
       }
     },
     {
       "id": "TXT-001",
       "applicability": "relevant",
-      "reason": "Nye advarsler og dialogtekster læses som samlet forløb uden unødig gentagelse.",
+      "reason": "Nye korte statusbeskeder på dansk og engelsk.",
       "baseline": {
         "markers": [
           "app copy audit:",
@@ -367,70 +360,70 @@
           "English route wind help and partial sync status with unchanged data and safety caveats"
         ],
         "status": "partial",
-        "limitation": "180 PASS-markører i main-test af 3.9.114. Ikke en test af den nye kandidat eller en fysisk enhed."
+        "limitation": "202 PASS-markører i main-test af 3.9.115. Ikke test af 3.9.116 eller privat/fysisk enhed."
       },
       "manualReview": {
         "state": "verified",
-        "note": "Nye advarsler, dialogbeskeder og statusser læst i kilde på dansk/engelsk. Dansk og engelsk normaltekst for gendannelsesvalg og originalarkiv visuelt gennemgået som helhed. Målrettet to-sprogstest bestået, nødvendige sikkerhedsoplysninger bevaret.",
-        "evidenceUrl": "https://github.com/frederiksen-b/grace-logbog/pull/186#issuecomment-8311084665"
+        "note": "Entalsfejl i den første kandidat rettet og visuelt kontrolleret. Korte statusbeskeder og nødvendigt forbehold bevaret. Ny faktisk test af ental, intet nyt og stationstekst bestod.",
+        "evidenceUrl": "https://github.com/frederiksen-b/grace-logbog/pull/187#issuecomment-8314991385"
       }
     },
     {
       "id": "TXT-002",
       "applicability": "relevant",
-      "reason": "Dansk og engelsk skal have identiske handlinger og registreringer.",
+      "reason": "Oversættelse af resultat uden ændrede værdier.",
       "baseline": {
         "markers": [
           "language switching, unchanged import mode",
           "Stage 7: five independently selected sections"
         ],
         "status": "partial",
-        "limitation": "180 PASS-markører i main-test af 3.9.114. Ikke en test af den nye kandidat eller en fysisk enhed."
+        "limitation": "202 PASS-markører i main-test af 3.9.115. Ikke test af 3.9.116 eller privat/fysisk enhed."
       },
       "manualReview": {
         "state": "verified",
-        "note": "Dansk og engelsk tekst og nye labels visuelt gennemgået på normal skrift. Målrettet to-sprogstest og reflow bestået uden ændring af syntetiske registreringer. Ingen fysisk enhed.",
-        "evidenceUrl": "https://github.com/frederiksen-b/grace-logbog/pull/186#issuecomment-8311084665"
+        "note": "Ændret dansk/engelsk stedmålingstekst visuelt kontrolleret efter ny CI, fælles labels, stationsnavn og værdier bevaret. Tilstødende uændrede bølgelabels har egen sag #183, ikke omfattet af denne dataintegritetsrettelse.",
+        "evidenceUrl": "https://github.com/frederiksen-b/grace-logbog/pull/187#issuecomment-8314991385"
       }
     },
     {
       "id": "DATA-001",
-      "applicability": "not-relevant",
-      "reason": "Ændringen vedrører gendannelse af lager, ikke denne funktion eller visning.",
+      "applicability": "relevant",
+      "reason": "DMI-data forbliver hentede målinger, ikke egne målinger.",
       "baseline": {
         "markers": [
           "own observations and sea state separated from view-only retrieved weather and source retrieval controls"
         ],
         "status": "verified",
-        "limitation": "180 PASS-markører i main-test af 3.9.114. Ikke en test af den nye kandidat eller en fysisk enhed."
+        "limitation": "202 PASS-markører i main-test af 3.9.115. Ikke test af 3.9.116 eller privat/fysisk enhed."
       },
       "manualReview": {
-        "state": "not-relevant",
-        "note": "Den eksisterende regressionstest bibeholdes."
+        "state": "not-required",
+        "note": "Navngivne kontroller i kataloget og målrettede stedmålingstests."
       }
     },
     {
       "id": "DATA-002",
       "applicability": "relevant",
-      "reason": "Prøver bruger fiktive data. Originalarkivet ligger kun på brugerens egen enhed.",
+      "reason": "Ingen privat data i test eller repository.",
       "baseline": {
         "markers": [
           "offline resource budget:",
           "app sharing uses only the public link"
         ],
         "status": "partial",
-        "limitation": "180 PASS-markører i main-test af 3.9.114. Ikke en test af den nye kandidat eller en fysisk enhed."
+        "limitation": "202 PASS-markører i main-test af 3.9.115. Ikke test af 3.9.116 eller privat/fysisk enhed."
       },
       "manualReview": {
         "state": "verified",
-        "note": "Gennemgået alle 14 ændrede filer: appkode, genereret dokumentation og syntetiske fixtures; ingen private registreringer, private billeder, nøgler eller private kildetekster tilføjet. Udvidede test ændrer kun den isolerede fiktive browserprofil.",
-        "evidenceUrl": "https://github.com/frederiksen-b/grace-logbog/pull/186#issuecomment-8310852249"
+        "note": "Syntetiske prøver uden private registreringer; kun kode og fiktive testdata i arbejdsændringen.",
+        "evidenceUrl": "https://github.com/frederiksen-b/grace-opgaver/issues/182#issuecomment-8311623807"
       }
     },
     {
       "id": "DATA-003",
       "applicability": "relevant",
-      "reason": "Konstateret tomt primærlager genskabes transaktionelt efter kontrol og samtykke. Originaler arkiveres.",
+      "reason": "Bevar tidligere målinger, skriv kun ændringer, verificér genlæsning.",
       "baseline": {
         "markers": [
           "primary migration, compare-and-set, failed transaction",
@@ -438,23 +431,23 @@
           "local draft recovery across an actual offline reload"
         ],
         "status": "partial",
-        "limitation": "180 PASS-markører i main-test af 3.9.114. Ikke en test af den nye kandidat eller en fysisk enhed."
+        "limitation": "202 PASS-markører i main-test af 3.9.115. Ikke test af 3.9.116 eller privat/fysisk enhed."
       },
       "manualReview": {
         "state": "deviation",
-        "note": "Fuld syntetisk gendannelse, transaktionsværn, originalarkiv, annullering og genåbning bestået i Chromium 202 PASS. Ingen testimport på privat installation; denne aftales særskilt. Ejeren har godkendt udsættelse af den specifikke kontrol, ikke godkendelse af en gennemført test.",
-        "evidenceUrl": "https://github.com/frederiksen-b/grace-logbog/pull/186#issuecomment-8311084665"
+        "note": "Syntetisk faktisk DMI-knap, bevaring af målinger, station og tid, ingen unødig netværksforespørgsel/skrivning samt primær genåbning bestod; privat installation ikke afprøvet. Ejeren har godkendt udsættelse for 3.9.116, ikke en gennemført test.",
+        "evidenceUrl": "https://github.com/frederiksen-b/grace-logbog/pull/187#issuecomment-8314991385"
       },
       "exception": {
-        "reason": "Privat installationsafprøvning udskudt; 202 PASS for fuld syntetisk gendannelse og øvrig regression.",
-        "remediation": "Ikke-destruktiv kontrol på privat installation efter udgivelse. Ingen testimport i produktionslogbogen.",
-        "ownerApprovalUrl": "https://github.com/frederiksen-b/grace-logbog/pull/186#issuecomment-8311135820"
+        "reason": "Privat installationsafprøvning udskudt; syntetisk faktisk opslag, databevaring og genåbning bestået.",
+        "remediation": "Ikke-destruktiv kontrol på privat installation efter særskilt aftale. Ingen testimport, ændringer eller prøveopslag på privat logbog uden tilladelse.",
+        "ownerApprovalUrl": "https://github.com/frederiksen-b/grace-logbog/pull/187#issuecomment-8315211797"
       }
     },
     {
       "id": "DATA-004",
       "applicability": "relevant",
-      "reason": "Synkronisering holdes på pause under gendannelse. Ventende online-sletninger afvises.",
+      "reason": "Afvis ændret sejlads under opslag, ingen ændring af synkopsætning.",
       "baseline": {
         "markers": [
           "partial-sync checkpoint",
@@ -462,18 +455,18 @@
           "exact place identity deduplication"
         ],
         "status": "partial",
-        "limitation": "180 PASS-markører i main-test af 3.9.114. Ikke en test af den nye kandidat eller en fysisk enhed."
+        "limitation": "202 PASS-markører i main-test af 3.9.115. Ikke test af 3.9.116 eller privat/fysisk enhed."
       },
       "manualReview": {
         "state": "verified",
-        "note": "Ingen ændring af eksterne adgangsindstillinger, Firebase-konfiguration eller regler. Kildegennemgang og syntetiske prøver af afvisning af ventende online-sletninger, samtidige lagringsændringer og pause under gendannelse. Aktuelle eksterne indstillinger er ikke kontrolleret og påstås ikke verificeret.",
-        "evidenceUrl": "https://github.com/frederiksen-b/grace-logbog/pull/186#issuecomment-8310852249"
+        "note": "Faktisk handler afviser samtidig ændring af sejlads. Ingen ændring af ekstern adgang, Firebase-konfiguration eller regler; aktuelle eksterne indstillinger ikke verificeret eller påstået verificeret.",
+        "evidenceUrl": "https://github.com/frederiksen-b/grace-logbog/pull/187#issuecomment-8311907376"
       }
     },
     {
       "id": "DATA-005",
       "applicability": "relevant",
-      "reason": "Versions- og cachekonsistens samt genindlæsning efter gendannelse kontrolleres.",
+      "reason": "Version og cache opdateres, offlinefunktioner bevares.",
       "baseline": {
         "markers": [
           "explicit update guard, late edits during worker activation",
@@ -481,35 +474,35 @@
           "16 offline reloads, 192 offline page states"
         ],
         "status": "partial",
-        "limitation": "180 PASS-markører i main-test af 3.9.114. Ikke en test af den nye kandidat eller en fysisk enhed."
+        "limitation": "202 PASS-markører i main-test af 3.9.115. Ikke test af 3.9.116 eller privat/fysisk enhed."
       },
       "manualReview": {
         "state": "preflight-verified",
-        "note": "Baselineversion, main-test og tidligere gendannelsespunkt kontrolleret. Senere releasekontrol afventer.",
-        "evidenceUrl": "https://github.com/frederiksen-b/grace-logbog/tree/gendannelse/3.9.114-slutafstemning"
+        "note": "Verificeret produktionsbaseline og gendannelsespunkt. Kandidat/main og produktionsgodkendelse kontrolleres særskilt i de efterfølgende faser.",
+        "evidenceUrl": "https://github.com/frederiksen-b/grace-logbog/tree/gendannelse/3.9.115-sikker-gendannelse"
       }
     },
     {
       "id": "DATA-006",
-      "applicability": "not-relevant",
-      "reason": "Ændringen vedrører gendannelse af lager, ikke denne funktion eller visning.",
+      "applicability": "relevant",
+      "reason": "Nulvind og nulretning er gyldige, manglende er ikke nul.",
       "baseline": {
         "markers": [
           "actual positive refuellings, unknown vs zero, standalone fills",
           "pure voyage statistics: actual GraceLog observations"
         ],
         "status": "verified",
-        "limitation": "180 PASS-markører i main-test af 3.9.114. Ikke en test af den nye kandidat eller en fysisk enhed."
+        "limitation": "202 PASS-markører i main-test af 3.9.115. Ikke test af 3.9.116 eller privat/fysisk enhed."
       },
       "manualReview": {
-        "state": "not-relevant",
-        "note": "Den eksisterende regressionstest bibeholdes."
+        "state": "not-required",
+        "note": "Navngivne kontroller i kataloget og målrettede stedmålingstests."
       }
     },
     {
       "id": "WEA-001",
       "applicability": "not-relevant",
-      "reason": "Ingen ændring af vejrdata, alarmgrænser, farvandskilder eller beredskabsfunktioner.",
+      "reason": "Den afgrænsede stedmåling ændrer ikke dette princips funktion eller visuelle elementer. Fuld regression bevares.",
       "baseline": {
         "markers": [
           "48 all-clear weather disclosure layouts",
@@ -517,34 +510,34 @@
           "departure warning distinguishes actual below-limit reading and unavailable mean wind"
         ],
         "status": "partial",
-        "limitation": "180 PASS-markører i main-test af 3.9.114. Ikke en test af den nye kandidat eller en fysisk enhed."
+        "limitation": "202 PASS-markører i main-test af 3.9.115. Ikke test af 3.9.116 eller privat/fysisk enhed."
       },
       "manualReview": {
         "state": "not-relevant",
-        "note": "Den eksisterende regressionstest bibeholdes."
+        "note": "Ikke direkte relevant for stedopslag; eksisterende regression bibeholdes."
       }
     },
     {
       "id": "WEA-002",
       "applicability": "not-relevant",
-      "reason": "Ingen ændring af vejrdata, alarmgrænser, farvandskilder eller beredskabsfunktioner.",
+      "reason": "Den afgrænsede stedmåling ændrer ikke dette princips funktion eller visuelle elementer. Fuld regression bevares.",
       "baseline": {
         "markers": [
           "personal wind-limit comparison above, below, equal, limited coverage, missing data",
           "48 personal wind-limit layouts"
         ],
         "status": "verified",
-        "limitation": "180 PASS-markører i main-test af 3.9.114. Ikke en test af den nye kandidat eller en fysisk enhed."
+        "limitation": "202 PASS-markører i main-test af 3.9.115. Ikke test af 3.9.116 eller privat/fysisk enhed."
       },
       "manualReview": {
         "state": "not-relevant",
-        "note": "Den eksisterende regressionstest bibeholdes."
+        "note": "Ikke direkte relevant for stedopslag; eksisterende regression bibeholdes."
       }
     },
     {
       "id": "WEA-003",
-      "applicability": "not-relevant",
-      "reason": "Ingen ændring af vejrdata, alarmgrænser, farvandskilder eller beredskabsfunktioner.",
+      "applicability": "relevant",
+      "reason": "Genbrug fill-only DMI-adapter; fasthold station og præcist observationstidspunkt.",
       "baseline": {
         "markers": [
           "fill-only historical endpoint and hourly gap requests preserve saved observations",
@@ -552,33 +545,34 @@
           "wind analysis cards and hourly error detail identify measurement source"
         ],
         "status": "partial",
-        "limitation": "180 PASS-markører i main-test af 3.9.114. Ikke en test af den nye kandidat eller en fysisk enhed."
+        "limitation": "202 PASS-markører i main-test af 3.9.115. Ikke test af 3.9.116 eller privat/fysisk enhed."
       },
       "manualReview": {
-        "state": "not-relevant",
-        "note": "Den eksisterende regressionstest bibeholdes."
+        "state": "verified",
+        "note": "Offentlig tilgængelighedsprøve 02-01-2027: HTTP 200 og én gyldig FeatureCollection-post for hver af wind_speed, wind_dir, pressure_at_sea og wind_gust_always_past1h; ingen private data eller geografisk brugerposition. Syntetiske prøver af kilder, station og tid bestod; ikke bevis for historisk dækning ved brugerens rute.",
+        "evidenceUrl": "https://github.com/frederiksen-b/grace-logbog/pull/187#issuecomment-8311907376"
       }
     },
     {
       "id": "WEA-004",
       "applicability": "not-relevant",
-      "reason": "Ingen ændring af vejrdata, alarmgrænser, farvandskilder eller beredskabsfunktioner.",
+      "reason": "Den afgrænsede stedmåling ændrer ikke dette princips funktion eller visuelle elementer. Fuld regression bevares.",
       "baseline": {
         "markers": [
           "30 compact marine-check layouts"
         ],
         "status": "partial",
-        "limitation": "180 PASS-markører i main-test af 3.9.114. Ikke en test af den nye kandidat eller en fysisk enhed."
+        "limitation": "202 PASS-markører i main-test af 3.9.115. Ikke test af 3.9.116 eller privat/fysisk enhed."
       },
       "manualReview": {
         "state": "not-relevant",
-        "note": "Den eksisterende regressionstest bibeholdes."
+        "note": "Ikke direkte relevant for stedopslag; eksisterende regression bibeholdes."
       }
     },
     {
       "id": "GRA-001",
       "applicability": "not-relevant",
-      "reason": "Ingen ændring af grafer, signaturer, akser eller meteorologiske beregninger.",
+      "reason": "Den afgrænsede stedmåling ændrer ikke dette princips funktion eller visuelle elementer. Fuld regression bevares.",
       "baseline": {
         "markers": [
           "shared wind series signatures for DMI, forecast, own and endpoints",
@@ -586,35 +580,34 @@
           "96 wind proposal checks"
         ],
         "status": "partial",
-        "limitation": "180 PASS-markører i main-test af 3.9.114. Ikke en test af den nye kandidat eller en fysisk enhed."
+        "limitation": "202 PASS-markører i main-test af 3.9.115. Ikke test af 3.9.116 eller privat/fysisk enhed."
       },
       "manualReview": {
         "state": "not-relevant",
-        "note": "Den eksisterende regressionstest bibeholdes."
+        "note": "Ikke direkte relevant for stedopslag; eksisterende regression bibeholdes."
       }
     },
     {
       "id": "GRA-002",
       "applicability": "not-relevant",
-      "reason": "Ingen ændring af grafer, signaturer, akser eller meteorologiske beregninger.",
+      "reason": "Den afgrænsede stedmåling ændrer ikke dette princips funktion eller visuelle elementer. Fuld regression bevares.",
       "baseline": {
         "markers": [
-          "annual monthly chart baselines aligned with unequal text",
           "Stage C one source bar, equal cards in mean/gust order",
           "actual keyboard and touch, modal focus"
         ],
         "status": "partial",
-        "limitation": "180 PASS-markører i main-test af 3.9.114. Ikke en test af den nye kandidat eller en fysisk enhed."
+        "limitation": "202 PASS-markører i main-test af 3.9.115. Ikke test af 3.9.116 eller privat/fysisk enhed."
       },
       "manualReview": {
         "state": "not-relevant",
-        "note": "Den eksisterende regressionstest bibeholdes."
+        "note": "Ikke direkte relevant for stedopslag; eksisterende regression bibeholdes."
       }
     },
     {
       "id": "GRA-003",
       "applicability": "not-relevant",
-      "reason": "Ingen ændring af grafer, signaturer, akser eller meteorologiske beregninger.",
+      "reason": "Den afgrænsede stedmåling ændrer ikke dette princips funktion eller visuelle elementer. Fuld regression bevares.",
       "baseline": {
         "markers": [
           "only complete hours contribute to forecast statistics",
@@ -622,34 +615,34 @@
           "all three annual error modes also update both voyage rankings"
         ],
         "status": "verified",
-        "limitation": "180 PASS-markører i main-test af 3.9.114. Ikke en test af den nye kandidat eller en fysisk enhed."
+        "limitation": "202 PASS-markører i main-test af 3.9.115. Ikke test af 3.9.116 eller privat/fysisk enhed."
       },
       "manualReview": {
         "state": "not-relevant",
-        "note": "Den eksisterende regressionstest bibeholdes."
+        "note": "Ikke direkte relevant for stedopslag; eksisterende regression bibeholdes."
       }
     },
     {
       "id": "LOG-001",
       "applicability": "not-relevant",
-      "reason": "Logbogskort, rutegrundlag og vedligeholdelsesfunktioner ændres ikke. Bevaring af alle registreringer kontrolleres under DATA-003.",
+      "reason": "Den afgrænsede stedmåling ændrer ikke dette princips funktion eller visuelle elementer. Fuld regression bevares.",
       "baseline": {
         "markers": [
           "locally derived voyage card titles:",
           "48 shared table/card records"
         ],
         "status": "partial",
-        "limitation": "180 PASS-markører i main-test af 3.9.114. Ikke en test af den nye kandidat eller en fysisk enhed."
+        "limitation": "202 PASS-markører i main-test af 3.9.115. Ikke test af 3.9.116 eller privat/fysisk enhed."
       },
       "manualReview": {
         "state": "not-relevant",
-        "note": "Den eksisterende regressionstest bibeholdes."
+        "note": "Ikke direkte relevant for stedopslag; eksisterende regression bibeholdes."
       }
     },
     {
       "id": "LOG-002",
       "applicability": "not-relevant",
-      "reason": "Logbogskort, rutegrundlag og vedligeholdelsesfunktioner ændres ikke. Bevaring af alle registreringer kontrolleres under DATA-003.",
+      "reason": "Den afgrænsede stedmåling ændrer ikke dette princips funktion eller visuelle elementer. Fuld regression bevares.",
       "baseline": {
         "markers": [
           "registered harbour candidates, radius and GPS accuracy",
@@ -657,17 +650,17 @@
           "default GPS dot, stable map"
         ],
         "status": "partial",
-        "limitation": "180 PASS-markører i main-test af 3.9.114. Ikke en test af den nye kandidat eller en fysisk enhed."
+        "limitation": "202 PASS-markører i main-test af 3.9.115. Ikke test af 3.9.116 eller privat/fysisk enhed."
       },
       "manualReview": {
         "state": "not-relevant",
-        "note": "Den eksisterende regressionstest bibeholdes."
+        "note": "Ikke direkte relevant for stedopslag; eksisterende regression bibeholdes."
       }
     },
     {
       "id": "LOG-003",
       "applicability": "not-relevant",
-      "reason": "Logbogskort, rutegrundlag og vedligeholdelsesfunktioner ændres ikke. Bevaring af alle registreringer kontrolleres under DATA-003.",
+      "reason": "Den afgrænsede stedmåling ændrer ikke dette princips funktion eller visuelle elementer. Fuld regression bevares.",
       "baseline": {
         "markers": [
           "seasonal checklist exact round-trip",
@@ -675,95 +668,95 @@
           "seasonal maintenance import, phase filter"
         ],
         "status": "partial",
-        "limitation": "180 PASS-markører i main-test af 3.9.114. Ikke en test af den nye kandidat eller en fysisk enhed."
+        "limitation": "202 PASS-markører i main-test af 3.9.115. Ikke test af 3.9.116 eller privat/fysisk enhed."
       },
       "manualReview": {
         "state": "not-relevant",
-        "note": "Den eksisterende regressionstest bibeholdes."
+        "note": "Ikke direkte relevant for stedopslag; eksisterende regression bibeholdes."
       }
     },
     {
       "id": "VIS-007",
       "applicability": "not-relevant",
-      "reason": "Teknisk fejl fundet ved historikafstemning, uden en oprindelig visuel anvisning eller markeret skærmbillede. UI-kontrol af nye gendannelsesvalg er relevant under VIS-001–006.",
+      "reason": "Den afgrænsede stedmåling ændrer ikke dette princips funktion eller visuelle elementer. Fuld regression bevares.",
       "baseline": {
         "markers": [],
         "status": "not-tested",
-        "limitation": "180 PASS-markører i main-test af 3.9.114. Ikke en test af den nye kandidat eller en fysisk enhed."
+        "limitation": "202 PASS-markører i main-test af 3.9.115. Ikke test af 3.9.116 eller privat/fysisk enhed."
       },
       "manualReview": {
         "state": "not-relevant",
-        "note": "Den eksisterende regressionstest bibeholdes."
+        "note": "Ikke direkte relevant for stedopslag; eksisterende regression bibeholdes."
       }
     },
     {
       "id": "VIS-008",
       "applicability": "not-relevant",
-      "reason": "Teknisk fejl fundet ved historikafstemning, uden en oprindelig visuel anvisning eller markeret skærmbillede. UI-kontrol af nye gendannelsesvalg er relevant under VIS-001–006.",
+      "reason": "Den afgrænsede stedmåling ændrer ikke dette princips funktion eller visuelle elementer. Fuld regression bevares.",
       "baseline": {
         "markers": [],
         "status": "not-tested",
-        "limitation": "180 PASS-markører i main-test af 3.9.114. Ikke en test af den nye kandidat eller en fysisk enhed."
+        "limitation": "202 PASS-markører i main-test af 3.9.115. Ikke test af 3.9.116 eller privat/fysisk enhed."
       },
       "manualReview": {
         "state": "not-relevant",
-        "note": "Den eksisterende regressionstest bibeholdes."
+        "note": "Ikke direkte relevant for stedopslag; eksisterende regression bibeholdes."
       }
     },
     {
       "id": "VIS-009",
       "applicability": "not-relevant",
-      "reason": "Teknisk fejl fundet ved historikafstemning, uden en oprindelig visuel anvisning eller markeret skærmbillede. UI-kontrol af nye gendannelsesvalg er relevant under VIS-001–006.",
+      "reason": "Den afgrænsede stedmåling ændrer ikke dette princips funktion eller visuelle elementer. Fuld regression bevares.",
       "baseline": {
         "markers": [],
         "status": "not-tested",
-        "limitation": "180 PASS-markører i main-test af 3.9.114. Ikke en test af den nye kandidat eller en fysisk enhed."
+        "limitation": "202 PASS-markører i main-test af 3.9.115. Ikke test af 3.9.116 eller privat/fysisk enhed."
       },
       "manualReview": {
         "state": "not-relevant",
-        "note": "Den eksisterende regressionstest bibeholdes."
+        "note": "Ikke direkte relevant for stedopslag; eksisterende regression bibeholdes."
       }
     },
     {
       "id": "VIS-010",
       "applicability": "not-relevant",
-      "reason": "Teknisk fejl fundet ved historikafstemning, uden en oprindelig visuel anvisning eller markeret skærmbillede. UI-kontrol af nye gendannelsesvalg er relevant under VIS-001–006.",
+      "reason": "Den afgrænsede stedmåling ændrer ikke dette princips funktion eller visuelle elementer. Fuld regression bevares.",
       "baseline": {
         "markers": [],
         "status": "not-tested",
-        "limitation": "180 PASS-markører i main-test af 3.9.114. Ikke en test af den nye kandidat eller en fysisk enhed."
+        "limitation": "202 PASS-markører i main-test af 3.9.115. Ikke test af 3.9.116 eller privat/fysisk enhed."
       },
       "manualReview": {
         "state": "not-relevant",
-        "note": "Den eksisterende regressionstest bibeholdes."
+        "note": "Ikke direkte relevant for stedopslag; eksisterende regression bibeholdes."
       }
     },
     {
       "id": "VIS-011",
       "applicability": "not-relevant",
-      "reason": "Teknisk fejl fundet ved historikafstemning, uden en oprindelig visuel anvisning eller markeret skærmbillede. UI-kontrol af nye gendannelsesvalg er relevant under VIS-001–006.",
+      "reason": "Den afgrænsede stedmåling ændrer ikke dette princips funktion eller visuelle elementer. Fuld regression bevares.",
       "baseline": {
         "markers": [],
         "status": "not-tested",
-        "limitation": "180 PASS-markører i main-test af 3.9.114. Ikke en test af den nye kandidat eller en fysisk enhed."
+        "limitation": "202 PASS-markører i main-test af 3.9.115. Ikke test af 3.9.116 eller privat/fysisk enhed."
       },
       "manualReview": {
         "state": "not-relevant",
-        "note": "Den eksisterende regressionstest bibeholdes."
+        "note": "Ikke direkte relevant for stedopslag; eksisterende regression bibeholdes."
       }
     },
     {
       "id": "VIS-012",
       "applicability": "not-relevant",
-      "reason": "Teknisk fejl fundet ved historikafstemning, uden en oprindelig visuel anvisning eller markeret skærmbillede. UI-kontrol af nye gendannelsesvalg er relevant under VIS-001–006.",
+      "reason": "Den afgrænsede stedmåling ændrer ikke dette princips funktion eller visuelle elementer. Fuld regression bevares.",
       "baseline": {
         "markers": [],
         "status": "not-tested",
-        "limitation": "180 PASS-markører i main-test af 3.9.114. Ikke en test af den nye kandidat eller en fysisk enhed."
+        "limitation": "202 PASS-markører i main-test af 3.9.115. Ikke test af 3.9.116 eller privat/fysisk enhed."
       },
       "manualReview": {
         "state": "not-relevant",
-        "note": "Den eksisterende regressionstest bibeholdes."
+        "note": "Ikke direkte relevant for stedopslag; eksisterende regression bibeholdes."
       }
     }
   ]

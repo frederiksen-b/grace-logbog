@@ -3097,6 +3097,8 @@ const eventually=async (fn,msg,timeout=20000)=>{
    const date=(2026-c)+'-01-'+String(i+1).padStart(2,'0');
    return {id:'engine-copy-'+c+'-'+i,from:'Holbæk Marina',to:'Roskilde Marina',depart:date+'T08:00',arrive:date+'T18:00',underwayMode:'manual',crew:'Testperson',...row,createdAt:date+'T19:00:00Z',updatedAt:date+'T19:00:00Z'};
   }));
+  const waypointDate='2026-01-01T10:00',waypointObserved='2026-01-01T09:00:00Z';
+  copyEntries[0].routePoints=[{id:'182-test',name:'Fiktivt sted',at:waypointDate,position:{lat:55,lon:11},weather:{source:'DMI Open Data',from:'Fiktivt sted',depart:waypointDate,speed:5.5,direction:240,stationId:'wind-a',stationName:'Teststation',distanceKm:0,observedAt:waypointObserved}}];
   const copySeed={...qualitySeed,entries:copyEntries};
   const copyInit=await call('Page.addScriptToEvaluateOnNewDocument',{source:'if(location.search==="?engine-copy=1")localStorage.setItem("Grace.Companion.Logbog.v1",'+JSON.stringify(JSON.stringify(copySeed))+')'});
   await call('Page.navigate',{url:'http://127.0.0.1:'+copyServer.address().port+'/?engine-copy=1'});
@@ -3116,6 +3118,49 @@ const eventually=async (fn,msg,timeout=20000)=>{
   assert.deepEqual(motorCopy[2],[['0 % af samlet sejltid · Beregnet for den ene sejlads','0% of total time underway · Based on the one voyage']]);
   assert.deepEqual(motorCopy[3],[['1 sejlads med motortid',null]]);
   console.log('PASS P21 actual rendered annual engine-share cards, distinct coverage, zero and missing time');
+
+  // #182: exercise the actual waypoint button and DMI adapter in the isolated copy profile.
+  await evaluate(`(()=>{const q=s=>document.querySelector(s);q('nav [data-view=analysis]').click();q('#analysis-trip-current').click();q('#analysis-trip-options [data-id=engine-copy-0-0]').click();window.waypointFetchBefore=window.fetch;window.waypointQueries=[];window.fetch=async(input,init)=>{const u=new URL(String(input),location.href);if(!u.hostname.includes('opendataapi.dmi.dk'))return window.waypointFetchBefore(input,init);const k=u.searchParams.get('parameterId'),id=u.searchParams.get('stationId');window.waypointQueries.push(k);const features=u.pathname.includes('/station/')?[{properties:{stationId:id,name:'Test pressure station'}}]:k==='pressure_at_sea'?[{geometry:{coordinates:[11,55]},properties:{parameterId:k,stationId:'pressure-b',value:1012,observed:${JSON.stringify(waypointObserved)}}}]:[];return new Response(JSON.stringify({features}),{status:200});};})()`);
+  const waypointButton=lang=>`[...document.querySelectorAll('#analysis-weather-content button')].find(b=>b.textContent.trim()===${JSON.stringify(lang==='en'?'Retrieve DMI observations at the places':'Hent DMI-målinger ved stederne')})`;
+  await eventually(()=>evaluate(`!!(${waypointButton('da')})`),'Waypoint retrieval button present');
+  await evaluate(`${waypointButton('da')}.click()`);
+  const readWaypoint=()=>evaluate(`(async()=>JSON.parse((await GracePrimary.create(indexedDB).read()).raw).entries.find(e=>e.id==='engine-copy-0-0').routePoints[0].weather)()`);
+  await eventually(async()=>{const w=await readWaypoint();return w.pressure?.value===1012;},'Waypoint pressure committed');
+  let waypointWeather=await readWaypoint();assert.equal(waypointWeather.speed,5.5);assert.equal(waypointWeather.direction,240);assert.equal(waypointWeather.stationId,'wind-a');assert.equal(waypointWeather.observedAt,waypointObserved);assert.equal(waypointWeather.pressure.stationId,'pressure-b');
+  assert.match(await evaluate(`document.querySelector('#analysis-weather-content').textContent`),/5,5 m\/s/);
+  assert.equal(await evaluate(`document.querySelector('#toast').textContent`),'1 sted med nye DMI-målinger.');
+  await visualViewport('182-waypoint-da-mobile','#analysis-weather-content .panel:has(.route-step)');
+  await evaluate(`GracePreferences.apply({language:'en',display:'normal'},{save:false})`);
+  await eventually(()=>evaluate(`!!(${waypointButton('en')})`),'English waypoint retrieval button');
+  await eventually(()=>evaluate(`document.querySelector('#analysis-weather-content').textContent.includes('Teststation · DMI observation · 10-min mean wind: 5,5 m/s')`),'English station and canonical wind label');
+  await evaluate(`window.waypointQueries=[];${waypointButton('en')}.click()`);
+  await eventually(()=>evaluate(`document.querySelector('#toast').textContent.includes('No new DMI observations.')`),'English no-new-observations status');
+  assert.ok(!(await evaluate('window.waypointQueries')).includes('pressure_at_sea'),'Do not fetch saved pressure again');
+  assert.deepEqual(await readWaypoint(),waypointWeather);
+  await visualViewport('182-waypoint-en-mobile','#analysis-weather-content .panel:has(.route-step)');
+  await evaluate(`document.documentElement.style.fontSize='30px';${waypointButton('en')}.scrollIntoView({block:'center',behavior:'instant'});${waypointButton('en')}.focus()`);
+  assert.ok(await evaluate(`(()=>{const b=${waypointButton('en')},r=b.getBoundingClientRect();return b===document.activeElement&&r.width>0&&r.left>=-1&&r.right<=innerWidth+1&&document.elementFromPoint(r.left+r.width/2,r.top+r.height/2)?.closest('button')===b})()`),'Enlarged waypoint control is visible and focusable');
+  await call('Input.dispatchKeyEvent',{type:'keyDown',key:'Enter',code:'Enter',windowsVirtualKeyCode:13});await call('Input.dispatchKeyEvent',{type:'keyUp',key:'Enter',code:'Enter',windowsVirtualKeyCode:13});
+  await eventually(()=>evaluate(`document.querySelector('#toast').textContent.includes('No new DMI observations.')`),'Enlarged keyboard retrieval status');
+  await sourceAuditViewport('182-waypoint-en-enlarged');
+  await evaluate(`document.documentElement.style.fontSize=''`);
+  await call('Emulation.setEmulatedVisionDeficiency',{type:'achromatopsia'});
+  await evaluate(`${waypointButton('en')}.click()`);
+  await eventually(()=>evaluate(`(()=>{const t=document.querySelector('#toast'),live=document.querySelector('#app-toast-live');return !t.hidden&&t.textContent.includes('No new DMI observations.')&&live.getAttribute('role')==='status'&&live.textContent.includes('No new DMI observations.')})()`),'Status text and live region independent of color');
+  await visualViewport('182-waypoint-en-no-color','#analysis-weather-content .panel:has(.route-step)');
+  await call('Emulation.setEmulatedVisionDeficiency',{type:'none'});
+  const waypointAX=await call('Accessibility.getFullAXTree');
+  assert.ok(waypointAX.nodes.some(n=>!n.ignored&&n.role?.value==='button'&&n.name?.value==='Retrieve DMI observations at the places'),'Named waypoint action in AX tree');
+  await call('Emulation.setDeviceMetricsOverride',{width:640,height:450,deviceScaleFactor:2,mobile:false});
+  await evaluate(`${waypointButton('en')}.scrollIntoView({block:'center',behavior:'instant'});${waypointButton('en')}.focus()`);
+  assert.ok(await evaluate(`(()=>{const b=${waypointButton('en')},r=b.getBoundingClientRect();return b===document.activeElement&&r.width>0&&r.left>=-1&&r.right<=innerWidth+1&&document.elementFromPoint(r.left+r.width/2,r.top+r.height/2)?.closest('button')===b})()`),'Separate 2x reflow preserves focus and hit target');
+  await sourceAuditViewport('182-waypoint-en-zoom-reflow');
+  await call('Emulation.setDeviceMetricsOverride',{width:390,height:844,deviceScaleFactor:1,mobile:true});
+  await evaluate(`window.fetch=window.waypointFetchBefore;GracePreferences.apply({language:'da',display:'normal'},{save:false})`);
+  await call('Page.navigate',{url:'http://127.0.0.1:'+copyServer.address().port+'/?waypoint-reload=1'});
+  await eventually(()=>evaluate(`document.readyState==='complete'&&location.search==='?waypoint-reload=1'&&!document.querySelector('#app-shell').inert`),'Waypoint persisted reload');
+  assert.deepEqual(await readWaypoint(),waypointWeather);
+  console.log('PASS waypoint button real Chromium, partial DMI source retention, no repeat pressure request, DA/EN and primary reload');
 
   // #180: only the isolated synthetic copyServer profile is modified.
   // Delete the primary record, NOT the database, compatibility copy or marker.
