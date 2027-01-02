@@ -676,7 +676,9 @@ function renderAnnualSpeed(list,year){
  const avgLine=deps.$('annual-speed-average-line');avgLine.replaceChildren();const avgSvg=document.createElementNS(svg.namespaceURI,'svg');avgSvg.setAttribute('viewBox','0 0 1000 100');avgSvg.setAttribute('preserveAspectRatio','none');
  let avgSegment=[];const flushAvg=()=>{if(avgSegment.length>1){const line=document.createElementNS(svg.namespaceURI,'polyline');line.setAttribute('points',avgSegment.join(' '));avgSvg.append(line);}avgSegment=[];};for(const [i,p] of periods.entries()){if(!Number.isFinite(p.avg)){flushAvg();continue;}const x=(i+.5)/periods.length*1000,y=100-p.avg/max*100;avgSegment.push(x+','+y);const dot=deps.el('span','annual-speed-average-dot');dot.dataset.periodIndex=String(i);dot.style.left=x/10+'%';dot.style.top=y+'%';avgLine.append(dot);}flushAvg();avgLine.prepend(avgSvg);avgLine.hidden=!periods.some(p=>Number.isFinite(p.avg));deps.$('annual-speed-average-key').hidden=avgLine.hidden;
  deps.$('annual-speed-wind-key').hidden=!hasWind;deps.$('annual-speed-wind-key').textContent=GraceLog.dmiWindLabels.peak+' · højeste (højre akse)';
- deps.$('annual-speed-reference').style.setProperty('--speed-hull-ratio',String(deps.boatHullSpeed/max));
+ const hullReference=deps.$('annual-speed-reference');
+ hullReference.style.setProperty('--speed-hull-ratio',String(deps.boatHullSpeed/max));
+ hullReference.toggleAttribute('data-label-below',deps.boatHullSpeed/max>=.5);
  bars.style.setProperty('--period-count',String(periods.length));
  const plot=bars.closest('.annual-speed-plot');plot.style.setProperty('--period-count',String(periods.length));plot.style.setProperty('--speed-period-min',year?'32px':'42px');
  bars.toggleAttribute('data-by-year',!year);
