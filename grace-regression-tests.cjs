@@ -995,6 +995,22 @@ if(process.argv.includes('--clock')){
  const req=R.windRequests(track)[0],url=new URL(R.windUrl([req],2025,2));assert.equal(url.searchParams.get('end_date'),'2025-02-28');assert.equal(url.searchParams.get('models'),'era5');assert.equal(url.searchParams.get('cell_selection'),'sea');assert.equal(url.searchParams.get('daily'),'wind_speed_10m_max');
  const multi=new URL(R.windUrl([req,{position:[-20,30]}],2025,2));assert.equal(multi.searchParams.get('elevation'),'nan,nan');assert.equal(multi.searchParams.get('latitude').split(',').length,2);
  assert.equal(R.validateWindCache({[req.key]:{median:10,max:14,years:5},bad:{median:20,max:10,years:5}}).size,1);
+ const now=Date.UTC(2027,0,2),old={median:10,max:14,years:5};
+ const migrated=R.validateWindCache({[req.key]:old}).get(req.key);assert.equal(migrated.changedAt,null);assert.ok(R.windCacheDue(migrated,now));
+ const firstFetch=R.windCacheUpdate(null,old,now);assert.equal(firstFetch.checkedAt,now);assert.equal(firstFetch.changedAt,now);
+ const same=R.windCacheUpdate(firstFetch,old,now+1000);assert.equal(same.changedAt,now);assert.equal(same.checkedAt,now+1000);
+ const updated=R.windCacheUpdate(same,{...old,max:15},now+2000);assert.equal(updated.changedAt,now+2000);assert.equal(R.windCacheUpdate(updated,null,now+3000),updated);
+ assert.equal(R.windCacheDue(updated,now+3000),false);assert.equal(R.windCacheDue(updated,now+8*86400000),true);
+ assert.equal(R.routeWindCacheStatus(new Map([[req.key,updated],['unrelated',firstFetch]]),[req],now+3000).changedAt,now+2000);
+ assert.equal(R.routeWindCacheStatus(new Map([[req.key,updated]]),[{key:'other'}],now+3000).changedAt,null);
+ const cropped=R.routeMapFrame(1200,[160,310]),whole=R.routeMapFrame(1200,[]);
+ assert.ok(cropped.h<whole.h&&160*cropped.s+cropped.oy>=30&&310*cropped.s+cropped.oy<=cropped.h-30);
+ const farSouth=R.routeMapFrame(600,[120,420]);assert.ok(420*farSouth.s+farSouth.oy<farSouth.h&&120*farSouth.s+farSouth.oy>0);
+ const legSegment={leg:0,position:req.position,start:Date.UTC(2027,req.month-1,2),end:Date.UTC(2027,req.month-1,3),name:'Test'};
+ const legSummary=R.routeLegWind({segments:[legSegment,{...legSegment,stop:true,leg:1},{...legSegment,leg:2,position:[0,0]}]},new Map([[req.key,updated]]));
+ assert.equal(legSummary.length,2);assert.equal(legSummary[0].max,15);assert.equal(legSummary[0].count,1);assert.equal(legSummary[1].max,null);
+
+ console.log('PASS route weather stale cache, unchanged content, real changes, missing fetch and route-scoped timestamp');
  assert.match(fs.readFileSync(path.join(__dirname,'index.html'),'utf8'),/connect-src[^;]*https:\/\/archive-api\.open-meteo\.com/,'Historical weather endpoint allowed by CSP');console.log('PASS route dates, stopovers, dateline, historical sample months, model units, completeness, median, maximum and cache validation');
 }
 
