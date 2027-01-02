@@ -511,7 +511,7 @@ function returnFromRegistry(p=null){
  Object.values(deps.dmiStates).forEach(deps.scheduleDmi);
 }
 
-function registryOption(field){const b=deps.el('button','button compact port-new-option','＋ Opret sted i registret');b.type='button';b.addEventListener('click',()=>openRegistryFromTrip(field));return b;}
+function registryOption(field){const b=deps.el('button','button compact port-new-option','+ Opret sted i registret');b.type='button';b.addEventListener('click',()=>openRegistryFromTrip(field));return b;}
 
 async function commitPortChanges(next,selected){
  GracePorts.applyChanges(GracePorts.synchronizeDuplicateEdit(next,selected));const saved=await deps.persist(true,true,true);deps.renderData();deps.renderRecents();const selectedPort=GracePorts.canonicalRecord(selected)??null;selectRegistryPort(selectedPort);

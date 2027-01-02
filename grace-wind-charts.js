@@ -363,12 +363,23 @@ function drawWindValueLabels(c,w,series,x,y,L,R,plotBottom,chosen=null,labelTop=
 
 function selectedGustComparison(point,series,full){
  if(!point||!GraceLog.isFullTripHour(Date.parse(point.to),full)||!series.some(s=>s[0]==='gust')||!series.some(s=>s[0]==='forecastGust'))return null;
- const difference=Number.isFinite(point.gust)&&Number.isFinite(point.forecastGust)?point.forecastGust-point.gust:null;
- const display=Number.isFinite(difference)?(difference>0?'+':'')+deps.unit1(difference,'m/s'):'–';
- const label='Forskel i vindstød for den valgte time';
- const direction=difference===null?'en værdi mangler':difference>0?'udsigten var højere':difference<0?'udsigten var lavere':'værdierne er ens';
- const formula=GraceLog.dmiWindLabels.forecastGust+' minus '+GraceLog.dmiWindLabels.gust;
- return {lines:[label,formula,display+' · '+direction],summary:label+'. Forventet maksimum i DMI-vejrudsigten minus højeste målte 3-sekunders vindstød hos DMI i samme time: '+display+' ('+direction+').'};
+ const en=deps.language==='en',locale=en?'en-GB':'da-DK',format=n=>n.toLocaleString(locale,{minimumFractionDigits:1,maximumFractionDigits:1});
+ const clock=new Intl.DateTimeFormat('en-GB',{timeZone:'Europe/Copenhagen',hour:'2-digit',minute:'2-digit',hourCycle:'h23'});
+ const period=clock.format(new Date(point.from))+'–'+clock.format(new Date(point.to));
+ const label=(en?'Gusts':'Vindstød')+' · '+period;
+ const measured=Number.isFinite(point.gust),forecast=Number.isFinite(point.forecastGust);
+ const values=(en?'Observed ':'Målt ')+(measured?format(point.gust):'–')+(en?' · forecast ':' · udsigt ')+(forecast?format(point.forecastGust):'–')+' m/s';
+ let message;
+ if(!measured||!forecast)message=en?'Comparison data missing':'Måling eller udsigt mangler';
+ else{
+  // Report the observed direction rather than the algebraic sign of the forecast error.
+  const delta=point.gust-point.forecastGust,amount=Math.abs(delta);
+  const magnitude=amount<.05?(en?'Less than ':'Under ')+format(.1):format(amount);
+  if(amount<1e-9)message=en?'Observed gust matched forecast':'Måling og udsigt var ens';
+  else if(en)message=magnitude+' m/s '+(delta>0?'stronger':'weaker')+' than forecast';
+  else message=magnitude+' m/s '+(delta>0?'kraftigere':'svagere')+' end ventet';
+ }
+ return {lines:[label,values,message],summary:label+'. '+values+'. '+message+'.'};
 }
 
 function drawSelectedGustComparison(c,info,W,selectedX,theme=null){

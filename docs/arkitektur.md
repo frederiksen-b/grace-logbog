@@ -143,7 +143,7 @@ Der oprettes aldrig et kvitteringsregister automatisk. Først når ejeren har ak
 adgangen og oprettet et tomt, checksum-verificeret registerindeks med ét segment,
 inkluderes kvitteringer i den eksisterende versionstjekkede synkronisering.
 Højst 40 kvitteringer bevares. Ældre klienter kan fortsat ignorere dette register.
-Appen sammenligner indholdet på ny, før en delt kvittering kan skjule en påmindelse.
+Appen sammenligner indholdet på ny efter hver vellykket fuld synkronisering, også hvis kvitteringen er uændret, og de matchende registreringer først er modtaget senere. Dette udløser ikke nye online-skrivninger af uændrede kvitteringer. En indstillingsspecifik påmindelse adskilles fra et behov for logbogskopi.
 Den lokale ændringsjournal slettes ikke. Afvigende data eller indstillinger, en
 skiftet konto, lagerfejl eller manglende registeraktivering kan ikke nulstille lokale behov.
 

@@ -21,6 +21,7 @@ GitHub skal fortsat udføre hele testpakken for ændringsforslag til `main`, for
 - Frys omfanget, når Brian godkender en release. Registrér nye issues straks i backloggen uden at ændre det låste releaseomfang.
 - Kvittering har højeste prioritet. Kvitter kort med verificeret issue/link, backlogstatus og konkret status på igangværende release. Vis både release- og backlogoversigt ved versionsopstart og ved »status«. Foreslå en afgrænset næste release og tilbyd en godkendelsesknap i chatten, når det er muligt.
 - Undgå semikolon i appens brugerrettede tekster. Brug korte, naturlige sætninger, punktummer og tydelige lister. Bevar faglig betydning, kilder, sikkerhedsoplysninger og maskinlæsbare formater.
+- Kontrol af det allerede godkendte TXT-001: Læs alle synlige tekster i hvert ændret kort, panel eller dialog som én helhed (dansk og engelsk, især stående mobil). Fjern gentagelser mellem titel, nøgletal, status og forklaring. Angiv samme antal, enhed eller beregningsgrundlag kun én gang, medmindre en reel forskel kræver præcisering. Bevar nødvendige faglige forbehold og sikkerhedsoplysninger. Dokumentér før/efter og test den samlede renderede tekst i relevante datatilstande, ikke blot enkelte strenge eller fravær af semikolon. Dette er et kontroltrin for eksisterende TXT-001, ikke et nyt katalogprincip.
 
 ## Fælles UX-standard
 
@@ -79,6 +80,7 @@ Kildegrundlag: [W3C – Modal Dialog Pattern](https://www.w3.org/WAI/ARIA/apg/pa
 - Faseopfølgning for REL-001, REL-002, REL-003 og DATA-005: dokumentér kun verificeret forberedelse før kandidaten. De faste kontrolpunkter før sammenfletning og efter publicering fremgår af kvalitetsrapporten. Kontrollér og dokumentér dem i issue/PR inden henholdsvis sammenfletning og afslutning af release. Gør aldrig en kandidattest til bevis for fremtidig produktionsgodkendelse, main-test eller publicering. Ingen afslutning eller lukning før verificeret levering.
 
 - Ved en godkendt flertrinsplan: forbered uafhængige næste ændringer lokalt i separat worktree, mens GitHub-kandidaten afventer CI. Hold kandidatens commit og testgrundlag uændret, og afstem næste etape med den verificerede main før dens kandidat. CI-kø er ikke i sig selv stopgrund for uafhængig udvikling; ingen omgåelse af kontrolpunkter eller rapportering af uverificeret arbejde som leveret.
+- Fast fremdriftsprincip (godkendt 2027-01-02): Arbejd videre uden selvvalgte pauser fra opgave til opgave inden for den godkendte plan. Udnyt ventetid på eksterne tests til uafhængig udvikling, kildekontrol og verificering. Ved midlertidigt adgangsstop: afprøv tilgængelige alternativer og genoptag ved første mulige kørsel. Dokumentér reelle blokeringer og lov ikke uafbrudt baggrundsarbejde, som platformen ikke understøtter.
 
 ### Kildetro visuel implementering (VIS-007–VIS-012)
 - Brug original tekst og originalt skærmbillede som primær kilde. En opsummeret issuebeskrivelse kan ikke erstatte dem.
