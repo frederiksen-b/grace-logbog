@@ -2811,7 +2811,7 @@ const eventually=async (fn,msg,timeout=20000)=>{
   await click('cockpit-finish');
   await eventually(()=>evaluate('!document.querySelector("#meter-previous-voyage").hidden'),'P53 missing previous meter shows inline edit link');
   assert.ok(await evaluate(`(()=>{const a=document.querySelector('#meter-previous-voyage');return a.parentElement.id==='meter-start-help'&&a.textContent.includes('Redigér')&&a.dataset.tripId==='meter-prior'&&a.getBoundingClientRect().height>=44;})()`));
-  await evaluate(`(()=>{for(const [id,value] of [['distance','3.7'],['notes','Fiktiv kladde P53'],['meterEnd','112']]){const e=document.getElementById(id);e.value=value;e.dispatchEvent(new Event('input',{bubbles:true}));}})()`);
+  await evaluate(`(()=>{for(const [id,value] of [['distance','3.7'],['notes','Fiktiv kladde P53'],['meterEnd','102']]){const e=document.getElementById(id);e.value=value;e.dispatchEvent(new Event('input',{bubbles:true}));}})()`);
   await sourceAuditViewport('p53-previous-voyage-action-mobile');
   const originalDraft=await evaluate(`(()=>['distance','notes','meterEnd','arrive'].map(id=>document.getElementById(id).value))()`);
   const expectReturn=async()=>{
@@ -2825,15 +2825,20 @@ const eventually=async (fn,msg,timeout=20000)=>{
    await sourceAuditViewport('p53-actual-edit-form-mobile');
   };
   await openPrevious();
-  await evaluate(`(()=>{const e=document.querySelector('#meterEnd');e.value='105';e.dispatchEvent(new Event('input',{bubbles:true}));})()`);
+  await evaluate(`(()=>{const e=document.querySelector('#meterEnd');e.value='101.5';e.dispatchEvent(new Event('input',{bubbles:true}));})()`);
   await click('cancel-form');await expectReturn();
   assert.equal((await read()).entries.find(x=>x.id==='meter-prior').meterEnd,null,'Cancel must not change earlier voyage');
   await openPrevious();
-  await evaluate(`(()=>{const e=document.querySelector('#meterEnd');e.value='105';e.dispatchEvent(new Event('input',{bubbles:true}));})()`);
-  await click('trip-save');
-  await expectReturn();
-  assert.equal((await read()).entries.find(x=>x.id==='meter-prior').meterEnd,105,'Save changes the real earlier voyage');
-  assert.equal(await evaluate('document.querySelector("#meterStart").value'),'105','Automatic carry refreshed on return');
+  await evaluate(`(()=>{const e=document.querySelector('#meterEnd');e.value='101.5';e.dispatchEvent(new Event('input',{bubbles:true}));})()`);
+  await eventually(()=>evaluate(`(()=>{const q=s=>document.querySelector(s),save=q('#trip-save'),now=q('#trip-save-now');return !save.disabled||!now.hidden&&!now.disabled;})()`),'P53 save controls available');
+  const invalidFields=await evaluate(`([...document.querySelectorAll('#trip-form input,#trip-form select,#trip-form textarea')].filter(e=>e.willValidate&&!e.validity.valid).map(e=>({id:e.id,message:e.validationMessage})))`);
+  assert.deepEqual(invalidFields,[],'P53 valid fixture for former voyage');
+  const saveButton=await evaluate(`document.querySelector('#trip-save').disabled?'trip-save-now':'trip-save'`);
+  await click(saveButton);
+  try{await expectReturn();}catch(error){const state=await evaluate(`(()=>{const q=s=>document.querySelector(s);return {title:q('#form-title').textContent,err:q('#form-error').textContent,open:q('#trip-dialog').open,saveDisabled:q('#trip-save').disabled,invalid:[...q('#trip-form').querySelectorAll('input,select,textarea')].filter(e=>e.willValidate&&!e.validity.valid).map(e=>({id:e.id,message:e.validationMessage}))};})()`);throw Error(error.message+' · '+JSON.stringify(state)+' · '+JSON.stringify(dialogs.slice(-3)));}
+
+  assert.equal((await read()).entries.find(x=>x.id==='meter-prior').meterEnd,101.5,'Save changes the real earlier voyage');
+  assert.equal(await evaluate('Number(document.querySelector("#meterStart").value.replace(",","."))'),101.5,'Automatic carry refreshed on return');
   assert.ok(await evaluate('document.querySelector("#meter-previous-voyage").hidden && document.querySelector("#auto-meter-start").checked'));
   assert.ok((await read()).entries.find(x=>x.id==='meter-active').quickActive,'Original voyage must not be completed implicitly');
   await click('cancel-form');await eventually(()=>evaluate('!document.querySelector("#trip-dialog").open'),'Cancel original completion');
