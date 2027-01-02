@@ -335,8 +335,13 @@ function setup(store) {
     }
     if(!stillCurrent()){note('Onlineændringer er bekræftet. Lokal ændring kontrolleres igen.');schedule();return;}
     if((plan.tripUpdates.size||plan.registerUpdates.size||plan.acknowledged.size)&&!await store.applyFull(before.revision,plan.tripUpdates,plan.registerUpdates,plan.acknowledged)){schedule();return;}
+    checkSession(auth);
+    // Receipt metadata is re-evaluated only after the actual log/register data
+    // have been applied and the account is still current, even on a no-op sync.
+    if(plan.backupReceipts===null)store.sharedBackupUnavailable?.(auth.uid,true);
+    else if(Array.isArray(plan.backupReceipts))await store.acceptSharedBackupReceipts?.(auth.uid,plan.backupReceipts,()=>sessionMatches(session)&&session.uid===auth.uid);
     checkSession(auth);checkpointBaseline(tripKey,plan.tripBaseline);checkpointBaseline(registerKey,plan.registerBaseline);choices.clear();showFullConflicts([]);
-    const stamp={at:new Date().toISOString(),uploaded:plan.writes.filter(w=>w.collection==='trips'||registerNames.includes(w.id)).length,downloaded:plan.tripUpdates.size+plan.registerUpdates.size,conflicts:0,full:true};
+    const stamp={at:new Date().toISOString(),uploaded:plan.writes.filter(w=>w.collection==='trips'||registerNames.includes(w.id)).length,downloaded:plan.tripUpdates.size+[...plan.registerUpdates.keys()].filter(key=>key!=='backupReceipts').length,conflicts:0,full:true};
     try{localStorage.setItem(summaryPrefix+auth.uid,JSON.stringify(stamp));}catch{}
     note('Sejladser og private registre er synkroniseret · '+new Intl.DateTimeFormat('da-DK',{timeZone:'Europe/Copenhagen',hour:'2-digit',minute:'2-digit'}).format(new Date())+'.');
   }
@@ -367,6 +372,7 @@ function setup(store) {
           catch(error){
             if(error.status!==403)throw error;
             fullAvailable=false;
+            store.sharedBackupUnavailable?.(auth.uid,true);
             if(readBaseline(registryBaselinePrefix+auth.uid).size){note('Adgangen til de private registre er ændret. Fuld synkronisering er sat på pause.');return;}
           }
           if(documents){fullAvailable=true;await fullSync(auth,headers,url,full,documents);return;}

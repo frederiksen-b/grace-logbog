@@ -373,9 +373,38 @@ if(process.argv.includes('--clock')){
  const riskNodes=new Map(),riskContext={GraceUX:require('./grace-ux.js'),GracePreferences:{get:()=>({language:"da"})},storageOk:true,entries:[],renderBackupChanges(){},backupMeta:{changes:0},settingsBackupDirty:false,$:id=>{if(!riskNodes.has(id))riskNodes.set(id,{open:false,dataset:{}});return riskNodes.get(id)}};vm.createContext(riskContext);vm.runInContext(block('function backupNeeds','function backupChangeElement')+block('function renderLocalStorageWarning','function renderBackupReminder'),riskContext);
  vm.runInContext('renderLocalStorageWarning()',riskContext);assert.equal(riskNodes.get('backup-storage-warning').hidden,true);assert.equal(riskNodes.get('backup-risk-info').hidden,false);
  riskContext.backupMeta.changes=1;vm.runInContext('renderLocalStorageWarning()',riskContext);assert.equal(riskNodes.get('backup-storage-warning').hidden,false);assert.equal(riskNodes.get('backup-risk-info').hidden,true);
- riskContext.backupMeta.changes=0;riskContext.settingsBackupDirty=true;vm.runInContext('renderLocalStorageWarning()',riskContext);assert.equal(riskNodes.get('backup-storage-warning').hidden,false);
+ riskContext.backupMeta.changes=0;riskContext.settingsBackupDirty=true;vm.runInContext('renderLocalStorageWarning()',riskContext);assert.equal(riskNodes.get('backup-storage-warning').hidden,false);assert.equal(riskNodes.get('stage6-storage-warning-heading').textContent,'Indstillinger bør sikkerhedskopieres');
  riskContext.settingsBackupDirty=false;riskContext.storageOk=false;vm.runInContext('renderLocalStorageWarning()',riskContext);assert.equal(riskNodes.get('backup-storage-warning').hidden,false);assert.equal(riskNodes.get('stage6-storage-warning-details').open,true);assert.match(riskNodes.get('stage6-storage-warning-message').textContent,/kan ikke gemme/);
  console.log('PASS local data warning for actual unbacked-up changes and storage failure');
+ // P66: isolate two local clients and use the real backup receipt creation,
+ // register planning and warning rendering. The first receipt is received
+ // before device B has the backed-up data, then rechecked with no cloud write.
+ {
+  const {planFull,encodeRegister,decodeRegisters}=await import('./grace-register-sync.mjs');
+  const uid='synthetic-shared-backup',stamp=new Date().toISOString();
+  const makeClient=initial=>{
+   const disk=new Map(),nodes=new Map([['app-version',{textContent:'3.9.109'}]]);
+   let data=initial,revision=0;
+   const ctx={crypto:webcrypto,TextEncoder,Uint8Array,GraceUX:require('./grace-ux.js'),GracePreferences:{get:()=>({language:'da'})},GraceDmi:{localTime:x=>x},GraceVessel:{filename:'test'},storageOk:true,storageWrites:0,sameStorageRevision:()=>true,pendingTripDeletions:new Map(),settingsBackupDirty:false,settingsBackupChanges:[],entries:[{}],renderBackupChanges(){},renderLastProjectBackup(){},projectBackupSettings:()=>({example:true}),backupPayload:()=>({entries:data,exportedAt:stamp}),persist:()=>true,localStorage:{getItem:k=>disk.get(k)??null,setItem:(k,v)=>disk.set(k,String(v)),removeItem:k=>disk.delete(k)},$:(id)=>{if(!nodes.has(id))nodes.set(id,{dataset:{},addEventListener(){}});return nodes.get(id)},Event:class{},window:{GraceTripSyncStore:{deletionOwner:()=>uid,pauseReason:()=>''},dispatchEvent(){}},cleanSyncRegister:(_,v)=>v};
+   Object.defineProperty(ctx,'lastStored',{get:()=>revision});
+   vm.createContext(ctx);
+   vm.runInContext("let backupMeta={changes:1,lastExportAt:null,lastConfirmedAt:null};"+block('const backupReceiptPrefix=','function mergeRecords(')+block('function backupNeeds','function backupChangeElement')+block('function renderLocalStorageWarning','function renderBackupReminder')+block('function renderBackupReminder','function planIncomingTrips'),ctx);
+   return {run:code=>vm.runInContext(code,ctx),disk,nodes,change:value=>{data=value;revision++;},ctx};
+  };
+  const full=[{id:'one'},{id:'two'}],a=makeClient(full),b=makeClient([{id:'one'}]);
+  await a.run("recordSharedBackup('json',currentBackupContent('json'),"+JSON.stringify(stamp)+","+JSON.stringify(uid)+")");
+  const receiptRows=JSON.parse(a.disk.get('grace-companion-shared-backup-v1-'+uid));
+  const remoteDocs=new Map([...await encodeRegister('backupReceipts',receiptRows)].map(([key,v])=>[key,{...v,time:'t1'}]));
+  const remoteRegisters=await decodeRegisters(remoteDocs,(_,v)=>v);
+  const plan=local=>planFull({before:{trips:[],deletions:new Map(),registers:{backupReceipts:local},sharedReceiptsCheck:false},cloud:new Map(),documents:remoteDocs,remoteRegisters,tripBaseline:new Map(),registerBaseline:new Map(),uid,choices:new Map(),tripSignature:async()=>null,planTrip:()=>null});
+  const apply=async p=>{b.ctx.rows=JSON.parse(JSON.stringify(p.backupReceipts));await b.run('acceptSharedBackupReceipts('+JSON.stringify(uid)+',rows,()=>true)');};
+  await apply(await plan([]));assert.equal(b.nodes.get('backup-storage-warning').hidden,false);
+  b.change(full);const second=await plan(receiptRows);assert.equal(second.writes.length,0);assert.equal(second.registerUpdates.size,0);
+  await apply(second);assert.equal(b.nodes.get('backup-storage-warning').hidden,true);
+  assert.equal(b.run('backupMeta.changes'),1,'Shared receipt never erases local backup journal');
+  b.change([...full,{id:'three'}]);await apply(second);assert.equal(b.nodes.get('backup-storage-warning').hidden,false);
+  console.log('PASS P66 two isolated clients: receipt before matching data, no-op receipt refresh, visible warning and local divergence');
+ }
  const gpsContext={GracePorts:{norm:s=>String(s??'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim(),records:[{name:'GPS-position · 55° 27′',label:'GPS-position · 55° 27′',lat:55.45,lon:11.6},{name:'Navngiven havn',label:'Navngiven havn',lat:55.7,lon:11.6}],nearby:(pos,places)=>places.filter(p=>Math.abs(p.lat-pos.lat)<=.09).map(p=>({...p,distance:0}))},GraceDmi:{km:(pos,p)=>Math.abs(pos.lat-p.lat)*111},rememberedPorts:()=>[]};vm.createContext(gpsContext);vm.runInContext(block('function isNamedGpsPlace','async function findNearbyPorts'),gpsContext);
  const gpsNoPort=gpsContext.gpsTripPlaces({lat:55.45,lon:11.6});assert.equal(gpsNoPort.nearby.length,0);assert.equal(gpsNoPort.closest.label,'Navngiven havn');assert.ok(gpsNoPort.closest.distance>10);assert.equal(gpsContext.gpsTripPlaces({lat:55.7,lon:11.6}).nearby.length,1);
  console.log('PASS GPS suggestions exclude unnamed saved coordinates and explain nearest registered place');
@@ -476,7 +505,7 @@ if(process.argv.includes('--clock')){
  // Render actual application-authored graph text for all the comparison branches.
  const node=(tag,cls='',da='',en='')=>({tag,cls,da,en,children:[],append(...items){this.children.push(...items);},get childElementCount(){return this.children.length;}});
  let interpretation;
- const copyContext={GraceLog:{windGraphInterpretation:()=>interpretation},el:node,bilingualElement:node};
+ const copyContext={GraceLog:{windGraphInterpretation:()=>interpretation},GraceUX:{weatherIcon:(n,k)=>{n.icon=k;return n;}},el:node,bilingualElement:node};
  vm.createContext(copyContext);vm.runInContext(block('function renderWindGraphInterpretation','function renderCombinedWindGraph'),copyContext);
  const collect=(n,key)=>[n[key],...n.children.flatMap(c=>collect(c,key))].join(' ');
  for(const [stronger,weaker,close,da,en] of [[2,0,3,'Nogle timer var kraftigere','Some hours were stronger'],[0,2,3,'Nogle timer var svagere','Some hours were weaker'],[1,1,3,'Der var afvigelser i begge retninger','There were errors in both directions']]){
@@ -801,6 +830,20 @@ if(process.argv.includes('--clock')){
  const graph={windPlot:{left:10,top:5,width:200,height:100,start,end},historyDrawnWidth:220,style:{height:'110px'},getBoundingClientRect:()=>({left:0,top:0,width:220,height:110})};
  assert.equal(windView.windGraphPointAt(graph,points,90,30),points[0]);assert.equal(windView.windGraphPointAt(graph,points,190,30),points[1]);assert.equal(windView.windGraphPointAt(graph,points,3,30),null);
  assert.equal(windView.windBarShortPeriod(start,end,start),clock.format(start)+'–'+clock.format(end));
+ const gustPair=[['gust'],['forecastGust']],fullGustHours={start,end,count:2};
+ const gustPoint={...points[0],gust:6.4,forecastGust:5.9};
+ const gustText=windView.selectedGustComparison(gustPoint,gustPair,fullGustHours);
+ assert.deepEqual(Array.from(gustText.lines),['Vindstød · 11:00–12:00','Målt 6,4 · udsigt 5,9 m/s','0,5 m/s kraftigere end ventet']);
+ assert.match(windView.selectedGustComparison({...gustPoint,gust:5.4},gustPair,fullGustHours).summary,/0,5 m\/s svagere end ventet/);
+ assert.match(windView.selectedGustComparison({...gustPoint,gust:5.9},gustPair,fullGustHours).summary,/Måling og udsigt var ens/);
+ assert.match(windView.selectedGustComparison({...gustPoint,gust:null},gustPair,fullGustHours).summary,/Måling eller udsigt mangler/);
+ assert.match(windView.selectedGustComparison({...gustPoint,gust:5.91},gustPair,fullGustHours).summary,/Under 0,1 m\/s kraftigere/);
+ assert.equal(windView.selectedGustComparison(gustPoint,[['gust']],fullGustHours),null);
+ assert.equal(windView.selectedGustComparison(gustPoint,gustPair,{start:end,end:end+3600000,count:1}),null);
+ const englishGustView=viewContext.GraceWindCharts.create({language:'en'});
+ assert.match(englishGustView.selectedGustComparison(gustPoint,gustPair,fullGustHours).summary,/0\.5 m\/s stronger than forecast/);
+ console.log('PASS P24 selected gust hour explains observed deviation in plain language, missing data, equality and English');
+
  assert.equal(windView.windBarShortPeriod(start,end,start-86400000),'full range');
  console.log('PASS independent annual, port and wind view factories, live coordinator state, map projection and zoom, and wind graph selection');
  }

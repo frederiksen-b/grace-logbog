@@ -326,5 +326,12 @@ async function testConflictComparison(){
  const online=await decodeRegisters(new Map(result.writes.map(w=>[w.id,{...w,time:'t2'}])),(_,value)=>value);
  result=await run([],online);assert.deepEqual(result.registerUpdates.get('backupReceipts'),[json]);assert.equal(result.writes.length,0);
  result=await run([zip],online);assert.deepEqual(result.registerUpdates.get('backupReceipts'),[json,zip]);
+ // P66: receipt had already been received by device B, but new local data
+ // may only arrive on a later sync. The unchanged register must be applied
+ // for coverage evaluation again, without writing any remote document.
+ result=await planFull({...base,remoteRegisters:online,before:{trips:[],deletions:new Map(),registers:{backupReceipts:[json]},sharedReceiptsCheck:false}});
+ assert.deepEqual(result.backupReceipts,[json]);assert.equal(result.registerUpdates.size,0);assert.equal(result.writes.length,0);
+ result=await planFull({...base,remoteRegisters:new Map(),before:{trips:[],deletions:new Map(),registers:{backupReceipts:[json]},sharedReceiptsCheck:false}});
+ assert.equal(result.backupReceipts,null);assert.equal(result.registerUpdates.size,0);assert.equal(result.writes.length,0);
  console.log('PASS shared backup receipts: two synthetic devices, exact log and settings hashes, scoped fields, and no writes before explicit register activation');
 })().catch(err=>{console.error(err);process.exitCode=1;});

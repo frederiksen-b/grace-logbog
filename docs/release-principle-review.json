@@ -1,49 +1,49 @@
 {
   "schema": 1,
   "catalogRevision": 2,
-  "version": "3.9.111",
-  "scope": "Grafers læsbarhed og serier, vindstød i historisk sammenligning, direkte måned- og sæsonvalg, automatisk seneste dataår og tekstforstørrelseskontrol. Kildetro visuel afstemning og korrigeret stedkort og dropdown.",
+  "version": "3.9.112",
+  "scope": "Vejranalysens afvigelser, konteksthjælp og kildeforklaringer, direkte redigering af sejlads, kortfattet motorandel, fastholdelse af scrollposition, ens tilføjelsesknap og sikkerhedskopikvittering mellem enheder.",
   "baseline": {
-    "version": "3.9.110",
+    "version": "3.9.111",
     "date": "2027-01-02",
-    "commit": "ff97dba548ca60df0861a9c8b526a297bb82b004",
-    "runUrl": "https://github.com/frederiksen-b/grace-logbog/actions/runs/53218554265"
+    "commit": "2a4088fde944440f69fc91c1d25fe1217b629c8d",
+    "runUrl": "https://github.com/frederiksen-b/grace-logbog/actions/runs/53284115784"
   },
   "entries": [
     {
       "id": "REL-001",
       "applicability": "relevant",
-      "reason": "Releasekontrol og verificeret baseline.",
+      "reason": "Obligatorisk release- og databeskyttelseskontrol.",
       "baseline": {
         "markers": [],
         "status": "not-tested",
-        "limitation": "Navngivne PASS-markører i den verificerede main-kontrol af 3.9.110; ikke kandidatens ændringer eller fysisk enhedstest."
+        "limitation": "169 PASS-markører i main-test af 3.9.111. Baseline er ikke evidens for de nye rettelser eller test på fysiske enheder."
       },
       "manualReview": {
         "state": "preflight-verified",
-        "note": "Forrige release, main-test med 164 PASS, Pages og gendannelsespunkt verificeret. Kandidat, main og Pages afventer særskilt kontrol.",
-        "evidenceUrl": "https://github.com/frederiksen-b/grace-logbog/tree/gendannelse/3.9.110-faelles-ux-logbog"
+        "note": "3.9.111 main-test med 169 PASS, publiceret versionsfil og gendannelsespunkt verificeret. Kandidat, main og Pages kontrolleres særskilt.",
+        "evidenceUrl": "https://github.com/frederiksen-b/grace-logbog/tree/gendannelse/3.9.111-grafer-og-aar"
       }
     },
     {
       "id": "REL-002",
       "applicability": "relevant",
-      "reason": "Releasekontrol og verificeret baseline.",
+      "reason": "Obligatorisk release- og databeskyttelseskontrol.",
       "baseline": {
         "markers": [],
         "status": "not-tested",
-        "limitation": "Navngivne PASS-markører i den verificerede main-kontrol af 3.9.110; ikke kandidatens ændringer eller fysisk enhedstest."
+        "limitation": "169 PASS-markører i main-test af 3.9.111. Baseline er ikke evidens for de nye rettelser eller test på fysiske enheder."
       },
       "manualReview": {
         "state": "preflight-verified",
-        "note": "Forrige release, main-test med 164 PASS, Pages og gendannelsespunkt verificeret. Kandidat, main og Pages afventer særskilt kontrol.",
-        "evidenceUrl": "https://github.com/frederiksen-b/grace-logbog/tree/gendannelse/3.9.110-faelles-ux-logbog"
+        "note": "3.9.111 main-test med 169 PASS, publiceret versionsfil og gendannelsespunkt verificeret. Kandidat, main og Pages kontrolleres særskilt.",
+        "evidenceUrl": "https://github.com/frederiksen-b/grace-logbog/tree/gendannelse/3.9.111-grafer-og-aar"
       }
     },
     {
       "id": "REL-003",
       "applicability": "relevant",
-      "reason": "Releasekontrol og verificeret baseline.",
+      "reason": "Obligatorisk release- og databeskyttelseskontrol.",
       "baseline": {
         "markers": [
           "source counts for",
@@ -51,289 +51,281 @@
           "real Chromium: fresh app, desktop/mobile banner"
         ],
         "status": "partial",
-        "limitation": "Navngivne PASS-markører i den verificerede main-kontrol af 3.9.110; ikke kandidatens ændringer eller fysisk enhedstest."
+        "limitation": "169 PASS-markører i main-test af 3.9.111. Baseline er ikke evidens for de nye rettelser eller test på fysiske enheder."
       },
       "manualReview": {
         "state": "preflight-verified",
-        "note": "Forrige release, main-test med 164 PASS, Pages og gendannelsespunkt verificeret. Kandidat, main og Pages afventer særskilt kontrol.",
-        "evidenceUrl": "https://github.com/frederiksen-b/grace-logbog/tree/gendannelse/3.9.110-faelles-ux-logbog"
+        "note": "3.9.111 main-test med 169 PASS, publiceret versionsfil og gendannelsespunkt verificeret. Kandidat, main og Pages kontrolleres særskilt.",
+        "evidenceUrl": "https://github.com/frederiksen-b/grace-logbog/tree/gendannelse/3.9.111-grafer-og-aar"
       }
     },
     {
       "id": "REL-004",
       "applicability": "relevant",
-      "reason": "Berørt af grafik, visningsvalg eller release.",
+      "reason": "Berørt af ændringer i visning, redigering, vejranalyse, synkronisering eller releasekontrol.",
       "baseline": {
         "markers": [
           "distinct GitHub issue and pull request snapshot counts:",
           "distinct GitHub issue and pull request counts visible in Danish and English"
         ],
         "status": "verified",
-        "limitation": "Navngivne PASS-markører i den verificerede main-kontrol af 3.9.110; ikke kandidatens ændringer eller fysisk enhedstest."
+        "limitation": "169 PASS-markører i main-test af 3.9.111. Baseline er ikke evidens for de nye rettelser eller test på fysiske enheder."
       },
       "manualReview": {
         "state": "not-required",
-        "note": "Ingen særskilt manuel kontrol defineret i kataloget; regression køres."
+        "note": "Ingen særskilt manuel kontrol defineret. Fuld regression kræves."
       }
     },
     {
       "id": "REL-005",
-      "applicability": "not-relevant",
-      "reason": "Ingen direkte ændring af dette princips funktion; almindelig regression bevares.",
+      "applicability": "relevant",
+      "reason": "Berørt af ændringer i visning, redigering, vejranalyse, synkronisering eller releasekontrol.",
       "baseline": {
         "markers": [
           "principle catalogue, owner decisions and release-review validation",
           "principle snapshot and review status visible in Danish and English"
         ],
         "status": "partial",
-        "limitation": "Navngivne PASS-markører i den verificerede main-kontrol af 3.9.110; ikke kandidatens ændringer eller fysisk enhedstest."
+        "limitation": "169 PASS-markører i main-test af 3.9.111. Baseline er ikke evidens for de nye rettelser eller test på fysiske enheder."
       },
       "manualReview": {
-        "state": "not-relevant",
-        "note": "Ingen direkte ændring i denne etape."
+        "state": "pending",
+        "note": "Kandidatens browser- og kildekontrol afventer."
       }
     },
     {
       "id": "UX-001",
       "applicability": "relevant",
-      "reason": "Berørt af grafik, årsoversigt eller fælles visning.",
+      "reason": "Berørt af ændringer i visning, redigering, vejranalyse, synkronisering eller releasekontrol.",
       "baseline": {
         "markers": [
           "main-content activity automatically collapses sidebar",
           "48 all-clear weather disclosure layouts"
         ],
         "status": "partial",
-        "limitation": "Navngivne PASS-markører i den verificerede main-kontrol af 3.9.110; ikke kandidatens ændringer eller fysisk enhedstest."
+        "limitation": "169 PASS-markører i main-test af 3.9.111. Baseline er ikke evidens for de nye rettelser eller test på fysiske enheder."
       },
       "manualReview": {
-        "state": "verified",
-        "note": "Direkte månedsvalg og sæsonvalg med synlig nulstilling; mindre betjeningsarbejde i årsoversigten. Afgrænset kildegennemgang; kandidatens browserkontrol og fysisk enhedstest er ikke hermed dokumenteret.",
-        "evidenceUrl": "https://github.com/frederiksen-b/grace-logbog/blob/arbejde/3.9.111-grafer-og-aar/grace-annual-view.js"
+        "state": "pending",
+        "note": "Kandidatens browser- og kildekontrol afventer."
       }
     },
     {
       "id": "UX-002",
       "applicability": "relevant",
-      "reason": "Berørt af grafik, årsoversigt eller fælles visning.",
+      "reason": "Berørt af ændringer i visning, redigering, vejranalyse, synkronisering eller releasekontrol.",
       "baseline": {
         "markers": [
           "30 compact marine-check layouts",
           "contextual source and alarm dialogs"
         ],
         "status": "partial",
-        "limitation": "Navngivne PASS-markører i den verificerede main-kontrol af 3.9.110; ikke kandidatens ændringer eller fysisk enhedstest."
+        "limitation": "169 PASS-markører i main-test af 3.9.111. Baseline er ikke evidens for de nye rettelser eller test på fysiske enheder."
       },
       "manualReview": {
-        "state": "verified",
-        "note": "Ens kontroller og graflegender med synlige kildebetydninger. Afgrænset kildegennemgang; kandidatens browserkontrol og fysisk enhedstest er ikke hermed dokumenteret.",
-        "evidenceUrl": "https://github.com/frederiksen-b/grace-logbog/blob/arbejde/3.9.111-grafer-og-aar/grace-wind-charts.js"
+        "state": "pending",
+        "note": "Kandidatens browser- og kildekontrol afventer."
       }
     },
     {
       "id": "UX-003",
       "applicability": "relevant",
-      "reason": "Berørt af grafik, årsoversigt eller fælles visning.",
+      "reason": "Berørt af ændringer i visning, redigering, vejranalyse, synkronisering eller releasekontrol.",
       "baseline": {
         "markers": [],
         "status": "not-tested",
-        "limitation": "Navngivne PASS-markører i den verificerede main-kontrol af 3.9.110; ikke kandidatens ændringer eller fysisk enhedstest."
+        "limitation": "169 PASS-markører i main-test af 3.9.111. Baseline er ikke evidens for de nye rettelser eller test på fysiske enheder."
       },
       "manualReview": {
-        "state": "verified",
-        "note": "Måneds- og sæsonvalg og eksplicit årsvalg undersøgt i kildekoden; bevaret valg ved gengivelse. Afgrænset kildegennemgang; kandidatens browserkontrol og fysisk enhedstest er ikke hermed dokumenteret.",
-        "evidenceUrl": "https://github.com/frederiksen-b/grace-logbog/blob/arbejde/3.9.111-grafer-og-aar/grace-app.js"
+        "state": "pending",
+        "note": "Kandidatens browser- og kildekontrol afventer."
       }
     },
     {
       "id": "UX-004",
       "applicability": "relevant",
-      "reason": "Berørt af grafik, årsoversigt eller fælles visning.",
+      "reason": "Berørt af ændringer i visning, redigering, vejranalyse, synkronisering eller releasekontrol.",
       "baseline": {
         "markers": [
           "analysis links select voyage year, month and signed mean or signed maximum",
           "Stage 7: five independently selected sections"
         ],
         "status": "partial",
-        "limitation": "Navngivne PASS-markører i den verificerede main-kontrol af 3.9.110; ikke kandidatens ændringer eller fysisk enhedstest."
+        "limitation": "169 PASS-markører i main-test af 3.9.111. Baseline er ikke evidens for de nye rettelser eller test på fysiske enheder."
       },
       "manualReview": {
-        "state": "verified",
-        "note": "Årsvalg, tilbageførsel og kontekst fra sejlads sammenholdt i kildekoden. Afgrænset kildegennemgang; kandidatens browserkontrol og fysisk enhedstest er ikke hermed dokumenteret.",
-        "evidenceUrl": "https://github.com/frederiksen-b/grace-logbog/blob/arbejde/3.9.111-grafer-og-aar/grace-app.js"
+        "state": "pending",
+        "note": "Kandidatens browser- og kildekontrol afventer."
       }
     },
     {
       "id": "UX-005",
       "applicability": "not-relevant",
-      "reason": "Ingen direkte ændring af dette princips funktion; almindelig regression bevares.",
+      "reason": "Denne funktion ændres ikke direkte i etapen. Fuld regression bevares.",
       "baseline": {
         "markers": [
           "order-independent search, Danish characters, date and text, exact registry suggestions"
         ],
         "status": "verified",
-        "limitation": "Navngivne PASS-markører i den verificerede main-kontrol af 3.9.110; ikke kandidatens ændringer eller fysisk enhedstest."
+        "limitation": "169 PASS-markører i main-test af 3.9.111. Baseline er ikke evidens for de nye rettelser eller test på fysiske enheder."
       },
       "manualReview": {
         "state": "not-relevant",
-        "note": "Ingen direkte ændring i denne etape."
+        "note": "Ingen direkte funktionsændring."
       }
     },
     {
       "id": "UX-006",
-      "applicability": "not-relevant",
-      "reason": "Ingen direkte ændring af dette princips funktion; almindelig regression bevares.",
+      "applicability": "relevant",
+      "reason": "Berørt af ændringer i visning, redigering, vejranalyse, synkronisering eller releasekontrol.",
       "baseline": {
         "markers": [
           "48 shared table/card records, long-place search"
         ],
         "status": "partial",
-        "limitation": "Navngivne PASS-markører i den verificerede main-kontrol af 3.9.110; ikke kandidatens ændringer eller fysisk enhedstest."
+        "limitation": "169 PASS-markører i main-test af 3.9.111. Baseline er ikke evidens for de nye rettelser eller test på fysiske enheder."
       },
       "manualReview": {
-        "state": "not-relevant",
-        "note": "Ingen direkte ændring i denne etape."
+        "state": "pending",
+        "note": "Kandidatens browser- og kildekontrol afventer."
       }
     },
     {
       "id": "UX-007",
-      "applicability": "not-relevant",
-      "reason": "Ingen direkte ændring af dette princips funktion; almindelig regression bevares.",
+      "applicability": "relevant",
+      "reason": "Berørt af ændringer i visning, redigering, vejranalyse, synkronisering eller releasekontrol.",
       "baseline": {
         "markers": [
           "common settings save, pending edit warning",
           "Stage B: save bar only for drafts"
         ],
         "status": "partial",
-        "limitation": "Navngivne PASS-markører i den verificerede main-kontrol af 3.9.110; ikke kandidatens ændringer eller fysisk enhedstest."
+        "limitation": "169 PASS-markører i main-test af 3.9.111. Baseline er ikke evidens for de nye rettelser eller test på fysiske enheder."
       },
       "manualReview": {
-        "state": "not-relevant",
-        "note": "Ingen direkte ændring i denne etape."
+        "state": "pending",
+        "note": "Kandidatens browser- og kildekontrol afventer."
       }
     },
     {
       "id": "UX-008",
       "applicability": "not-relevant",
-      "reason": "Ingen direkte ændring af dette princips funktion; almindelig regression bevares.",
+      "reason": "Denne funktion ændres ikke direkte i etapen. Fuld regression bevares.",
       "baseline": {
         "markers": [
           "GPS, typed and recent place choices restore focus without focusing date picker or changing departure time"
         ],
         "status": "verified",
-        "limitation": "Navngivne PASS-markører i den verificerede main-kontrol af 3.9.110; ikke kandidatens ændringer eller fysisk enhedstest."
+        "limitation": "169 PASS-markører i main-test af 3.9.111. Baseline er ikke evidens for de nye rettelser eller test på fysiske enheder."
       },
       "manualReview": {
         "state": "not-relevant",
-        "note": "Ingen direkte ændring i denne etape."
+        "note": "Ingen direkte funktionsændring."
       }
     },
     {
       "id": "VIS-001",
       "applicability": "relevant",
-      "reason": "Berørt af grafik, årsoversigt eller fælles visning.",
+      "reason": "Berørt af ændringer i visning, redigering, vejranalyse, synkronisering eller releasekontrol.",
       "baseline": {
         "markers": [
           "shared dialog structure, responsive date/time controls, touch targets",
           "Stage 7: five independently selected sections"
         ],
         "status": "partial",
-        "limitation": "Navngivne PASS-markører i den verificerede main-kontrol af 3.9.110; ikke kandidatens ændringer eller fysisk enhedstest."
+        "limitation": "169 PASS-markører i main-test af 3.9.111. Baseline er ikke evidens for de nye rettelser eller test på fysiske enheder."
       },
       "manualReview": {
-        "state": "verified",
-        "note": "Kontroller i et afgrænset vandret scrollområde; grafhøjde og indre bredde tilpasset. Afgrænset kildegennemgang; kandidatens browserkontrol og fysisk enhedstest er ikke hermed dokumenteret.",
-        "evidenceUrl": "https://github.com/frederiksen-b/grace-logbog/blob/arbejde/3.9.111-grafer-og-aar/grace.css"
+        "state": "pending",
+        "note": "Kandidatens browser- og kildekontrol afventer."
       }
     },
     {
       "id": "VIS-002",
       "applicability": "relevant",
-      "reason": "Berørt af grafik, årsoversigt eller fælles visning.",
+      "reason": "Berørt af ændringer i visning, redigering, vejranalyse, synkronisering eller releasekontrol.",
       "baseline": {
         "markers": [
           "shared dialog structure, responsive date/time controls, touch targets",
           "actual keyboard and touch, modal focus"
         ],
         "status": "partial",
-        "limitation": "Navngivne PASS-markører i den verificerede main-kontrol af 3.9.110; ikke kandidatens ændringer eller fysisk enhedstest."
+        "limitation": "169 PASS-markører i main-test af 3.9.111. Baseline er ikke evidens for de nye rettelser eller test på fysiske enheder."
       },
       "manualReview": {
-        "state": "verified",
-        "note": "Måneds- og sæsonknapper med mindst 44 px og native betjening. Afgrænset kildegennemgang; kandidatens browserkontrol og fysisk enhedstest er ikke hermed dokumenteret.",
-        "evidenceUrl": "https://github.com/frederiksen-b/grace-logbog/blob/arbejde/3.9.111-grafer-og-aar/grace.css"
+        "state": "pending",
+        "note": "Kandidatens browser- og kildekontrol afventer."
       }
     },
     {
       "id": "VIS-003",
       "applicability": "relevant",
-      "reason": "Berørt af grafik, årsoversigt eller fælles visning.",
+      "reason": "Berørt af ændringer i visning, redigering, vejranalyse, synkronisering eller releasekontrol.",
       "baseline": {
         "markers": [
           "departure warning distinguishes actual below-limit reading and unavailable mean wind",
           "shared wind series signatures for DMI, forecast, own and endpoints"
         ],
         "status": "partial",
-        "limitation": "Navngivne PASS-markører i den verificerede main-kontrol af 3.9.110; ikke kandidatens ændringer eller fysisk enhedstest."
+        "limitation": "169 PASS-markører i main-test af 3.9.111. Baseline er ikke evidens for de nye rettelser eller test på fysiske enheder."
       },
       "manualReview": {
-        "state": "verified",
-        "note": "Målinger og prognoser skelnes også på markør, streg og rækkefølge. Afgrænset kildegennemgang; kandidatens browserkontrol og fysisk enhedstest er ikke hermed dokumenteret.",
-        "evidenceUrl": "https://github.com/frederiksen-b/grace-logbog/blob/arbejde/3.9.111-grafer-og-aar/grace-wind-charts.js"
+        "state": "pending",
+        "note": "Kandidatens browser- og kildekontrol afventer."
       }
     },
     {
       "id": "VIS-004",
-      "applicability": "not-relevant",
-      "reason": "Ingen direkte ændring af dette princips funktion; almindelig regression bevares.",
+      "applicability": "relevant",
+      "reason": "Berørt af ændringer i visning, redigering, vejranalyse, synkronisering eller releasekontrol.",
       "baseline": {
         "markers": [
           "contextual source and alarm dialogs",
           "actual keyboard and touch, modal focus"
         ],
         "status": "partial",
-        "limitation": "Navngivne PASS-markører i den verificerede main-kontrol af 3.9.110; ikke kandidatens ændringer eller fysisk enhedstest."
+        "limitation": "169 PASS-markører i main-test af 3.9.111. Baseline er ikke evidens for de nye rettelser eller test på fysiske enheder."
       },
       "manualReview": {
-        "state": "not-relevant",
-        "note": "Ingen direkte ændring i denne etape."
+        "state": "pending",
+        "note": "Kandidatens browser- og kildekontrol afventer."
       }
     },
     {
       "id": "VIS-005",
-      "applicability": "not-relevant",
-      "reason": "Ingen direkte ændring af dette princips funktion; almindelig regression bevares.",
+      "applicability": "relevant",
+      "reason": "Berørt af ændringer i visning, redigering, vejranalyse, synkronisering eller releasekontrol.",
       "baseline": {
         "markers": [
           "status message model: persistent named live regions",
           "VIS-005 status browser: persistent accessible regions"
         ],
         "status": "partial",
-        "limitation": "Navngivne PASS-markører i den verificerede main-kontrol af 3.9.110; ikke kandidatens ændringer eller fysisk enhedstest."
+        "limitation": "169 PASS-markører i main-test af 3.9.111. Baseline er ikke evidens for de nye rettelser eller test på fysiske enheder."
       },
       "manualReview": {
-        "state": "not-relevant",
-        "note": "Ingen direkte ændring i denne etape."
+        "state": "pending",
+        "note": "Kandidatens browser- og kildekontrol afventer."
       }
     },
     {
       "id": "VIS-006",
       "applicability": "relevant",
-      "reason": "Berørt af grafik, årsoversigt eller fælles visning.",
+      "reason": "Berørt af ændringer i visning, redigering, vejranalyse, synkronisering eller releasekontrol.",
       "baseline": {
         "markers": [],
         "status": "not-tested",
-        "limitation": "Navngivne PASS-markører i den verificerede main-kontrol af 3.9.110; ikke kandidatens ændringer eller fysisk enhedstest."
+        "limitation": "169 PASS-markører i main-test af 3.9.111. Baseline er ikke evidens for de nye rettelser eller test på fysiske enheder."
       },
       "manualReview": {
-        "state": "verified",
-        "note": "Tilføjet kontroller ved 200 procent rodtekst, flere temaer og sprog; fysisk zoom og iOS afventer. Afgrænset kildegennemgang; kandidatens browserkontrol og fysisk enhedstest er ikke hermed dokumenteret.",
-        "evidenceUrl": "https://github.com/frederiksen-b/grace-logbog/blob/arbejde/3.9.111-grafer-og-aar/tests/grace-browser-tests.cjs"
+        "state": "pending",
+        "note": "Kandidatens browser- og kildekontrol afventer."
       }
     },
     {
       "id": "TXT-001",
       "applicability": "relevant",
-      "reason": "Berørt af grafik, årsoversigt eller fælles visning.",
+      "reason": "Berørt af ændringer i visning, redigering, vejranalyse, synkronisering eller releasekontrol.",
       "baseline": {
         "markers": [
           "app copy audit:",
@@ -341,70 +333,67 @@
           "English route wind help and partial sync status with unchanged data and safety caveats"
         ],
         "status": "partial",
-        "limitation": "Navngivne PASS-markører i den verificerede main-kontrol af 3.9.110; ikke kandidatens ændringer eller fysisk enhedstest."
+        "limitation": "169 PASS-markører i main-test af 3.9.111. Baseline er ikke evidens for de nye rettelser eller test på fysiske enheder."
       },
       "manualReview": {
-        "state": "verified",
-        "note": "DMI-tidseksempler ensrettet med kolon; nyt vindmål og datadækning læst på begge sprog. Afgrænset kildegennemgang; kandidatens browserkontrol og fysisk enhedstest er ikke hermed dokumenteret.",
-        "evidenceUrl": "https://github.com/frederiksen-b/grace-logbog/blob/arbejde/3.9.111-grafer-og-aar/grace-core.js"
+        "state": "pending",
+        "note": "Kandidatens browser- og kildekontrol afventer."
       }
     },
     {
       "id": "TXT-002",
       "applicability": "relevant",
-      "reason": "Berørt af grafik, årsoversigt eller fælles visning.",
+      "reason": "Berørt af ændringer i visning, redigering, vejranalyse, synkronisering eller releasekontrol.",
       "baseline": {
         "markers": [
           "language switching, unchanged import mode",
           "Stage 7: five independently selected sections"
         ],
         "status": "partial",
-        "limitation": "Navngivne PASS-markører i den verificerede main-kontrol af 3.9.110; ikke kandidatens ændringer eller fysisk enhedstest."
+        "limitation": "169 PASS-markører i main-test af 3.9.111. Baseline er ikke evidens for de nye rettelser eller test på fysiske enheder."
       },
       "manualReview": {
-        "state": "verified",
-        "note": "Valg af grafik og tidsperiode ændrer kun visningen, og nye labels har begge sprog. Afgrænset kildegennemgang; kandidatens browserkontrol og fysisk enhedstest er ikke hermed dokumenteret.",
-        "evidenceUrl": "https://github.com/frederiksen-b/grace-logbog/blob/arbejde/3.9.111-grafer-og-aar/grace-annual-view.js"
+        "state": "pending",
+        "note": "Kandidatens browser- og kildekontrol afventer."
       }
     },
     {
       "id": "DATA-001",
-      "applicability": "not-relevant",
-      "reason": "Ingen direkte ændring af dette princips funktion; almindelig regression bevares.",
+      "applicability": "relevant",
+      "reason": "Berørt af ændringer i visning, redigering, vejranalyse, synkronisering eller releasekontrol.",
       "baseline": {
         "markers": [
           "own observations and sea state separated from view-only retrieved weather and source retrieval controls"
         ],
         "status": "verified",
-        "limitation": "Navngivne PASS-markører i den verificerede main-kontrol af 3.9.110; ikke kandidatens ændringer eller fysisk enhedstest."
+        "limitation": "169 PASS-markører i main-test af 3.9.111. Baseline er ikke evidens for de nye rettelser eller test på fysiske enheder."
       },
       "manualReview": {
-        "state": "not-relevant",
-        "note": "Ingen direkte ændring i denne etape."
+        "state": "not-required",
+        "note": "Ingen særskilt manuel kontrol defineret. Fuld regression kræves."
       }
     },
     {
       "id": "DATA-002",
       "applicability": "relevant",
-      "reason": "Berørt af grafik, årsoversigt eller fælles visning.",
+      "reason": "Berørt af ændringer i visning, redigering, vejranalyse, synkronisering eller releasekontrol.",
       "baseline": {
         "markers": [
           "offline resource budget:",
           "app sharing uses only the public link"
         ],
         "status": "partial",
-        "limitation": "Navngivne PASS-markører i den verificerede main-kontrol af 3.9.110; ikke kandidatens ændringer eller fysisk enhedstest."
+        "limitation": "169 PASS-markører i main-test af 3.9.111. Baseline er ikke evidens for de nye rettelser eller test på fysiske enheder."
       },
       "manualReview": {
-        "state": "verified",
-        "note": "Ændrede testdata og versionsdiff gennemgået: kun syntetiske registreringer; ingen private oplysninger. Afgrænset kildegennemgang; kandidatens browserkontrol og fysisk enhedstest er ikke hermed dokumenteret.",
-        "evidenceUrl": "https://github.com/frederiksen-b/grace-logbog/blob/arbejde/3.9.111-grafer-og-aar/tests/grace-browser-tests.cjs"
+        "state": "pending",
+        "note": "Kandidatens browser- og kildekontrol afventer."
       }
     },
     {
       "id": "DATA-003",
-      "applicability": "not-relevant",
-      "reason": "Ingen direkte ændring af dette princips funktion; almindelig regression bevares.",
+      "applicability": "relevant",
+      "reason": "Berørt af ændringer i visning, redigering, vejranalyse, synkronisering eller releasekontrol.",
       "baseline": {
         "markers": [
           "primary migration, compare-and-set, failed transaction",
@@ -412,17 +401,17 @@
           "local draft recovery across an actual offline reload"
         ],
         "status": "partial",
-        "limitation": "Navngivne PASS-markører i den verificerede main-kontrol af 3.9.110; ikke kandidatens ændringer eller fysisk enhedstest."
+        "limitation": "169 PASS-markører i main-test af 3.9.111. Baseline er ikke evidens for de nye rettelser eller test på fysiske enheder."
       },
       "manualReview": {
-        "state": "not-relevant",
-        "note": "Ingen direkte ændring i denne etape."
+        "state": "pending",
+        "note": "Kandidatens browser- og kildekontrol afventer."
       }
     },
     {
       "id": "DATA-004",
-      "applicability": "not-relevant",
-      "reason": "Ingen direkte ændring af dette princips funktion; almindelig regression bevares.",
+      "applicability": "relevant",
+      "reason": "Berørt af ændringer i visning, redigering, vejranalyse, synkronisering eller releasekontrol.",
       "baseline": {
         "markers": [
           "partial-sync checkpoint",
@@ -430,17 +419,17 @@
           "exact place identity deduplication"
         ],
         "status": "partial",
-        "limitation": "Navngivne PASS-markører i den verificerede main-kontrol af 3.9.110; ikke kandidatens ændringer eller fysisk enhedstest."
+        "limitation": "169 PASS-markører i main-test af 3.9.111. Baseline er ikke evidens for de nye rettelser eller test på fysiske enheder."
       },
       "manualReview": {
-        "state": "not-relevant",
-        "note": "Ingen direkte ændring i denne etape."
+        "state": "pending",
+        "note": "Kandidatens browser- og kildekontrol afventer."
       }
     },
     {
       "id": "DATA-005",
       "applicability": "relevant",
-      "reason": "Releasekontrol og verificeret baseline.",
+      "reason": "Obligatorisk release- og databeskyttelseskontrol.",
       "baseline": {
         "markers": [
           "explicit update guard, late edits during worker activation",
@@ -448,35 +437,35 @@
           "16 offline reloads, 192 offline page states"
         ],
         "status": "partial",
-        "limitation": "Navngivne PASS-markører i den verificerede main-kontrol af 3.9.110; ikke kandidatens ændringer eller fysisk enhedstest."
+        "limitation": "169 PASS-markører i main-test af 3.9.111. Baseline er ikke evidens for de nye rettelser eller test på fysiske enheder."
       },
       "manualReview": {
         "state": "preflight-verified",
-        "note": "Forrige release, main-test med 164 PASS, Pages og gendannelsespunkt verificeret. Kandidat, main og Pages afventer særskilt kontrol.",
-        "evidenceUrl": "https://github.com/frederiksen-b/grace-logbog/tree/gendannelse/3.9.110-faelles-ux-logbog"
+        "note": "3.9.111 main-test med 169 PASS, publiceret versionsfil og gendannelsespunkt verificeret. Kandidat, main og Pages kontrolleres særskilt.",
+        "evidenceUrl": "https://github.com/frederiksen-b/grace-logbog/tree/gendannelse/3.9.111-grafer-og-aar"
       }
     },
     {
       "id": "DATA-006",
       "applicability": "relevant",
-      "reason": "Berørt af grafik, visningsvalg eller release.",
+      "reason": "Berørt af ændringer i visning, redigering, vejranalyse, synkronisering eller releasekontrol.",
       "baseline": {
         "markers": [
           "actual positive refuellings, unknown vs zero, standalone fills",
           "pure voyage statistics: actual GraceLog observations"
         ],
         "status": "verified",
-        "limitation": "Navngivne PASS-markører i den verificerede main-kontrol af 3.9.110; ikke kandidatens ændringer eller fysisk enhedstest."
+        "limitation": "169 PASS-markører i main-test af 3.9.111. Baseline er ikke evidens for de nye rettelser eller test på fysiske enheder."
       },
       "manualReview": {
         "state": "not-required",
-        "note": "Ingen særskilt manuel kontrol defineret i kataloget; regression køres."
+        "note": "Ingen særskilt manuel kontrol defineret. Fuld regression kræves."
       }
     },
     {
       "id": "WEA-001",
-      "applicability": "not-relevant",
-      "reason": "Ingen direkte ændring af dette princips funktion; almindelig regression bevares.",
+      "applicability": "relevant",
+      "reason": "Berørt af ændringer i visning, redigering, vejranalyse, synkronisering eller releasekontrol.",
       "baseline": {
         "markers": [
           "48 all-clear weather disclosure layouts",
@@ -484,34 +473,34 @@
           "departure warning distinguishes actual below-limit reading and unavailable mean wind"
         ],
         "status": "partial",
-        "limitation": "Navngivne PASS-markører i den verificerede main-kontrol af 3.9.110; ikke kandidatens ændringer eller fysisk enhedstest."
+        "limitation": "169 PASS-markører i main-test af 3.9.111. Baseline er ikke evidens for de nye rettelser eller test på fysiske enheder."
       },
       "manualReview": {
-        "state": "not-relevant",
-        "note": "Ingen direkte ændring i denne etape."
+        "state": "pending",
+        "note": "Kandidatens browser- og kildekontrol afventer."
       }
     },
     {
       "id": "WEA-002",
       "applicability": "relevant",
-      "reason": "Berørt af grafik, visningsvalg eller release.",
+      "reason": "Berørt af ændringer i visning, redigering, vejranalyse, synkronisering eller releasekontrol.",
       "baseline": {
         "markers": [
           "personal wind-limit comparison above, below, equal, limited coverage, missing data",
           "48 personal wind-limit layouts"
         ],
         "status": "verified",
-        "limitation": "Navngivne PASS-markører i den verificerede main-kontrol af 3.9.110; ikke kandidatens ændringer eller fysisk enhedstest."
+        "limitation": "169 PASS-markører i main-test af 3.9.111. Baseline er ikke evidens for de nye rettelser eller test på fysiske enheder."
       },
       "manualReview": {
         "state": "not-required",
-        "note": "Ingen særskilt manuel kontrol defineret i kataloget; regression køres."
+        "note": "Ingen særskilt manuel kontrol defineret. Fuld regression kræves."
       }
     },
     {
       "id": "WEA-003",
-      "applicability": "not-relevant",
-      "reason": "Ingen direkte ændring af dette princips funktion; almindelig regression bevares.",
+      "applicability": "relevant",
+      "reason": "Berørt af ændringer i visning, redigering, vejranalyse, synkronisering eller releasekontrol.",
       "baseline": {
         "markers": [
           "fill-only historical endpoint and hourly gap requests preserve saved observations",
@@ -519,33 +508,33 @@
           "wind analysis cards and hourly error detail identify measurement source"
         ],
         "status": "partial",
-        "limitation": "Navngivne PASS-markører i den verificerede main-kontrol af 3.9.110; ikke kandidatens ændringer eller fysisk enhedstest."
+        "limitation": "169 PASS-markører i main-test af 3.9.111. Baseline er ikke evidens for de nye rettelser eller test på fysiske enheder."
       },
       "manualReview": {
-        "state": "not-relevant",
-        "note": "Ingen direkte ændring i denne etape."
+        "state": "pending",
+        "note": "Kandidatens browser- og kildekontrol afventer."
       }
     },
     {
       "id": "WEA-004",
       "applicability": "not-relevant",
-      "reason": "Ingen direkte ændring af dette princips funktion; almindelig regression bevares.",
+      "reason": "Denne funktion ændres ikke direkte i etapen. Fuld regression bevares.",
       "baseline": {
         "markers": [
           "30 compact marine-check layouts"
         ],
         "status": "partial",
-        "limitation": "Navngivne PASS-markører i den verificerede main-kontrol af 3.9.110; ikke kandidatens ændringer eller fysisk enhedstest."
+        "limitation": "169 PASS-markører i main-test af 3.9.111. Baseline er ikke evidens for de nye rettelser eller test på fysiske enheder."
       },
       "manualReview": {
         "state": "not-relevant",
-        "note": "Ingen direkte ændring i denne etape."
+        "note": "Ingen direkte funktionsændring."
       }
     },
     {
       "id": "GRA-001",
       "applicability": "relevant",
-      "reason": "Berørt af grafik, årsoversigt eller fælles visning.",
+      "reason": "Berørt af ændringer i visning, redigering, vejranalyse, synkronisering eller releasekontrol.",
       "baseline": {
         "markers": [
           "shared wind series signatures for DMI, forecast, own and endpoints",
@@ -553,18 +542,17 @@
           "96 wind proposal checks"
         ],
         "status": "partial",
-        "limitation": "Navngivne PASS-markører i den verificerede main-kontrol af 3.9.110; ikke kandidatens ændringer eller fysisk enhedstest."
+        "limitation": "169 PASS-markører i main-test af 3.9.111. Baseline er ikke evidens for de nye rettelser eller test på fysiske enheder."
       },
       "manualReview": {
-        "state": "verified",
-        "note": "Middelvind og vindstød skelnes med kildeangivelse og egne signaturer; målt serie tegnes først. Afgrænset kildegennemgang; kandidatens browserkontrol og fysisk enhedstest er ikke hermed dokumenteret.",
-        "evidenceUrl": "https://github.com/frederiksen-b/grace-logbog/blob/arbejde/3.9.111-grafer-og-aar/grace-wind-charts.js"
+        "state": "pending",
+        "note": "Kandidatens browser- og kildekontrol afventer."
       }
     },
     {
       "id": "GRA-002",
       "applicability": "relevant",
-      "reason": "Berørt af grafik, årsoversigt eller fælles visning.",
+      "reason": "Berørt af ændringer i visning, redigering, vejranalyse, synkronisering eller releasekontrol.",
       "baseline": {
         "markers": [
           "annual monthly chart baselines aligned with unequal text",
@@ -572,18 +560,17 @@
           "actual keyboard and touch, modal focus"
         ],
         "status": "partial",
-        "limitation": "Navngivne PASS-markører i den verificerede main-kontrol af 3.9.110; ikke kandidatens ændringer eller fysisk enhedstest."
+        "limitation": "169 PASS-markører i main-test af 3.9.111. Baseline er ikke evidens for de nye rettelser eller test på fysiske enheder."
       },
       "manualReview": {
-        "state": "verified",
-        "note": "Graflegendens placering, aksetrin, højde og afstand gennemgået i ændret kildekode. Afgrænset kildegennemgang; kandidatens browserkontrol og fysisk enhedstest er ikke hermed dokumenteret.",
-        "evidenceUrl": "https://github.com/frederiksen-b/grace-logbog/blob/arbejde/3.9.111-grafer-og-aar/grace-wind-charts.js"
+        "state": "pending",
+        "note": "Kandidatens browser- og kildekontrol afventer."
       }
     },
     {
       "id": "GRA-003",
       "applicability": "relevant",
-      "reason": "Berørt af grafik, visningsvalg eller release.",
+      "reason": "Berørt af ændringer i visning, redigering, vejranalyse, synkronisering eller releasekontrol.",
       "baseline": {
         "markers": [
           "only complete hours contribute to forecast statistics",
@@ -591,34 +578,34 @@
           "all three annual error modes also update both voyage rankings"
         ],
         "status": "verified",
-        "limitation": "Navngivne PASS-markører i den verificerede main-kontrol af 3.9.110; ikke kandidatens ændringer eller fysisk enhedstest."
+        "limitation": "169 PASS-markører i main-test af 3.9.111. Baseline er ikke evidens for de nye rettelser eller test på fysiske enheder."
       },
       "manualReview": {
         "state": "not-required",
-        "note": "Ingen særskilt manuel kontrol defineret i kataloget; regression køres."
+        "note": "Ingen særskilt manuel kontrol defineret. Fuld regression kræves."
       }
     },
     {
       "id": "LOG-001",
-      "applicability": "not-relevant",
-      "reason": "Ingen direkte ændring af dette princips funktion; almindelig regression bevares.",
+      "applicability": "relevant",
+      "reason": "Berørt af ændringer i visning, redigering, vejranalyse, synkronisering eller releasekontrol.",
       "baseline": {
         "markers": [
           "locally derived voyage card titles:",
           "48 shared table/card records"
         ],
         "status": "partial",
-        "limitation": "Navngivne PASS-markører i den verificerede main-kontrol af 3.9.110; ikke kandidatens ændringer eller fysisk enhedstest."
+        "limitation": "169 PASS-markører i main-test af 3.9.111. Baseline er ikke evidens for de nye rettelser eller test på fysiske enheder."
       },
       "manualReview": {
-        "state": "not-relevant",
-        "note": "Ingen direkte ændring i denne etape."
+        "state": "pending",
+        "note": "Kandidatens browser- og kildekontrol afventer."
       }
     },
     {
       "id": "LOG-002",
       "applicability": "not-relevant",
-      "reason": "Ingen direkte ændring af dette princips funktion; almindelig regression bevares.",
+      "reason": "Denne funktion ændres ikke direkte i etapen. Fuld regression bevares.",
       "baseline": {
         "markers": [
           "registered harbour candidates, radius and GPS accuracy",
@@ -626,17 +613,17 @@
           "default GPS dot, stable map"
         ],
         "status": "partial",
-        "limitation": "Navngivne PASS-markører i den verificerede main-kontrol af 3.9.110; ikke kandidatens ændringer eller fysisk enhedstest."
+        "limitation": "169 PASS-markører i main-test af 3.9.111. Baseline er ikke evidens for de nye rettelser eller test på fysiske enheder."
       },
       "manualReview": {
         "state": "not-relevant",
-        "note": "Ingen direkte ændring i denne etape."
+        "note": "Ingen direkte funktionsændring."
       }
     },
     {
       "id": "LOG-003",
       "applicability": "not-relevant",
-      "reason": "Ingen direkte ændring af dette princips funktion; almindelig regression bevares.",
+      "reason": "Denne funktion ændres ikke direkte i etapen. Fuld regression bevares.",
       "baseline": {
         "markers": [
           "seasonal checklist exact round-trip",
@@ -644,101 +631,95 @@
           "seasonal maintenance import, phase filter"
         ],
         "status": "partial",
-        "limitation": "Navngivne PASS-markører i den verificerede main-kontrol af 3.9.110; ikke kandidatens ændringer eller fysisk enhedstest."
+        "limitation": "169 PASS-markører i main-test af 3.9.111. Baseline er ikke evidens for de nye rettelser eller test på fysiske enheder."
       },
       "manualReview": {
         "state": "not-relevant",
-        "note": "Ingen direkte ændring i denne etape."
+        "note": "Ingen direkte funktionsændring."
       }
     },
     {
       "id": "VIS-007",
       "applicability": "relevant",
-      "reason": "Visuel kildeafstemning i denne kandidat.",
+      "reason": "Berørt af ændringer i visning, redigering, vejranalyse, synkronisering eller releasekontrol.",
       "baseline": {
         "markers": [],
         "status": "not-tested",
-        "limitation": "Ingen dokumenteret visuel sammenligning for kandidaten endnu."
+        "limitation": "169 PASS-markører i main-test af 3.9.111. Baseline er ikke evidens for de nye rettelser eller test på fysiske enheder."
       },
       "manualReview": {
-        "state": "verified",
-        "note": "Kandidat 0fa5ebf: originaltekster og private originalbilleder afstemt for P19, P32–34, P36, P41, P49, P60–62, P64 og P75. Ikke en påstand om færdig afstemning af øvrige 77-punktsager.",
-        "evidenceUrl": "https://github.com/frederiksen-b/grace-logbog/actions/runs/53282698802"
+        "state": "pending",
+        "note": "Kandidatens browser- og kildekontrol afventer."
       }
     },
     {
       "id": "VIS-008",
       "applicability": "relevant",
-      "reason": "Visuel kildeafstemning i denne kandidat.",
+      "reason": "Berørt af ændringer i visning, redigering, vejranalyse, synkronisering eller releasekontrol.",
       "baseline": {
         "markers": [],
         "status": "not-tested",
-        "limitation": "Ingen dokumenteret visuel sammenligning for kandidaten endnu."
+        "limitation": "169 PASS-markører i main-test af 3.9.111. Baseline er ikke evidens for de nye rettelser eller test på fysiske enheder."
       },
       "manualReview": {
-        "state": "verified",
-        "note": "Visuelt kontrolleret: Tempo-feltet følger nabokontrollerne (P19), lodrette tre prikker i højre side af selve stedkortet med menu åben (P49), signaturforklaringer under grafer (P33–34), fuldt optrukket orange reference (P36), 1 m/s gitter (P41), datatællelinje under hver serie (P62).",
-        "evidenceUrl": "https://github.com/frederiksen-b/grace-logbog/actions/runs/53282698802"
+        "state": "pending",
+        "note": "Kandidatens browser- og kildekontrol afventer."
       }
     },
     {
       "id": "VIS-009",
       "applicability": "relevant",
-      "reason": "Visuel kildeafstemning i denne kandidat.",
+      "reason": "Berørt af ændringer i visning, redigering, vejranalyse, synkronisering eller releasekontrol.",
       "baseline": {
         "markers": [],
         "status": "not-tested",
-        "limitation": "Ingen dokumenteret visuel sammenligning for kandidaten endnu."
+        "limitation": "169 PASS-markører i main-test af 3.9.111. Baseline er ikke evidens for de nye rettelser eller test på fysiske enheder."
       },
       "manualReview": {
-        "state": "verified",
-        "note": "Ingen ændring af originalkravenes tilsigtede funktion: P32 giver middelvind/vindstød i både Start sejlads og Årsoversigt, P60/P64 vælger måned direkte med nulstilling, P61 vælger seneste dataår. P75 bevarer måletid og vindværdi og gør samtidige serier synlige. Supplerende funktionstests bestået.",
-        "evidenceUrl": "https://github.com/frederiksen-b/grace-logbog/actions/runs/53282698802"
+        "state": "pending",
+        "note": "Kandidatens browser- og kildekontrol afventer."
       }
     },
     {
       "id": "VIS-010",
       "applicability": "relevant",
-      "reason": "Visuel kildeafstemning i denne kandidat.",
+      "reason": "Berørt af ændringer i visning, redigering, vejranalyse, synkronisering eller releasekontrol.",
       "baseline": {
         "markers": [],
         "status": "not-tested",
-        "limitation": "Ingen dokumenteret visuel sammenligning for kandidaten endnu."
+        "limitation": "169 PASS-markører i main-test af 3.9.111. Baseline er ikke evidens for de nye rettelser eller test på fysiske enheder."
       },
       "manualReview": {
-        "state": "verified",
-        "note": "Gennemset faktisk renderede syntetiske skærmbilleder i den samlede kandidatkørsel: stående mobil for Tempo, stedkort, vindstødsvalg, månedvalg, dataår og legend; desktop for fart, afvigelse, prognosemarkør og kurvesammenfald. Grafens brede dataområde kan fortsat rulles. Ingen test på fysisk enhed.",
-        "evidenceUrl": "https://github.com/frederiksen-b/grace-logbog/actions/runs/53282698802"
+        "state": "pending",
+        "note": "Kandidatens browser- og kildekontrol afventer."
       }
     },
     {
       "id": "VIS-011",
       "applicability": "relevant",
-      "reason": "Visuel kildeafstemning i denne kandidat.",
+      "reason": "Berørt af ændringer i visning, redigering, vejranalyse, synkronisering eller releasekontrol.",
       "baseline": {
         "markers": [],
         "status": "not-tested",
-        "limitation": "Ingen dokumenteret visuel sammenligning for kandidaten endnu."
+        "limitation": "169 PASS-markører i main-test af 3.9.111. Baseline er ikke evidens for de nye rettelser eller test på fysiske enheder."
       },
       "manualReview": {
-        "state": "verified",
-        "note": "Originale billeder holdes i privat kildeaudit. Før/efter afstemmes mod faktisk kandidat 0fa5ebf. GitHub-artefakt grace-visual-check indeholder alene syntetiske skærmbilleder, ikke private originalbilleder eller logbogsdata.",
-        "evidenceUrl": "https://github.com/frederiksen-b/grace-logbog/actions/runs/53282698802"
+        "state": "pending",
+        "note": "Kandidatens browser- og kildekontrol afventer."
       }
     },
     {
       "id": "VIS-012",
       "applicability": "relevant",
-      "reason": "Visuel kildeafstemning i denne kandidat.",
+      "reason": "Berørt af ændringer i visning, redigering, vejranalyse, synkronisering eller releasekontrol.",
       "baseline": {
         "markers": [],
         "status": "not-tested",
-        "limitation": "Ingen dokumenteret visuel sammenligning for kandidaten endnu."
+        "limitation": "169 PASS-markører i main-test af 3.9.111. Baseline er ikke evidens for de nye rettelser eller test på fysiske enheder."
       },
       "manualReview": {
-        "state": "verified",
-        "note": "Visuelt dokumenterede kandidatpunkter vurderet efter faktiske skærmbilleder samt bestået samlet regressionstest. Punkter holdes åbne til grøn kontrol af dokumentationscommit, udgivelse og verificeret Pages. Øvrige auditpunkter er ikke afsluttet af denne kandidat.",
-        "evidenceUrl": "https://github.com/frederiksen-b/grace-logbog/actions/runs/53282698802"
+        "state": "pending",
+        "note": "Kandidatens browser- og kildekontrol afventer."
       }
     }
   ]

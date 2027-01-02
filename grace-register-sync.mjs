@@ -264,8 +264,11 @@ export async function planFull({before,cloud,documents,remoteRegisters,tripBasel
    // An owner explicitly enables this register by creating the empty,
    // checksum-validated manifest. Never attempt to create it implicitly.
    const row=remoteRegisters.get(key),here=before.registers[key]??[];
-   if(!row||row.value===null){if(before.sharedReceiptsCheck)result.registerUpdates.set(key,null);continue;}
+   if(!row||row.value===null){result.backupReceipts=null;if(before.sharedReceiptsCheck)result.registerUpdates.set(key,null);continue;}
    const remote=cleanBackupReceipts(row.value),desired=mergeBackupReceipts(remote,cleanBackupReceipts(here));
+   // Recheck coverage after every successful sync, including when a previously
+   // received receipt is unchanged but the local backed-up data has changed.
+   result.backupReceipts=desired;
    if(!valuesEqual(here,desired)||before.sharedReceiptsCheck)result.registerUpdates.set(key,desired);
    const desiredSig=await registerHash(desired);
    if(!valuesEqual(remote,desired)){

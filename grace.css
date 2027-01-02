@@ -1120,7 +1120,7 @@ dialog{border:none;border-radius:var(--dialog-radius);padding:0;width:min(760px,
 .trip-weather-progress[data-state="done"]{background:var(--night-surface-edf6ef,#edf6ef);border-color:#c9e2ce}.trip-weather-progress[data-state="partial"]{background:var(--night-surface-fdf7e9,#fdf7e9);border-color:#ebd9b2}.trip-weather-progress progress{width:100%;height:8px;accent-color:#287d91;border-radius:5px}.trip-weather-progress[data-state="done"] progress{accent-color:#438957}.trip-weather-progress[data-state="partial"] progress{accent-color:#ad7c28}.trip-weather-progress p{margin:0;line-height:1.35}.trip-weather-progress[hidden]{display:none}
 .weather-summary-card,.analysis-kpi{position:relative;padding-right:52px}.metric-explanation{min-width:0;margin:0;color:var(--muted);font-size:.82rem;line-height:1.45}
 .metric-explanation:not([open]){height:0}.metric-explanation summary{position:absolute;top:7px;right:7px;display:grid;place-items:center;width:var(--control-height);height:var(--control-height);border:1px solid transparent;border-radius:5px;color:var(--blueDark);cursor:pointer;list-style:none}
-.metric-explanation summary::-webkit-details-marker{display:none}.metric-explanation summary::after{content:'ⓘ';font-size:1.12rem;line-height:1}
+.metric-explanation summary::-webkit-details-marker{display:none}.metric-explanation summary::after,.endpoint-info-trigger::after,.nav-icon.info-symbol::after{content:'i';box-sizing:border-box;display:grid;place-items:center;width:1em;height:1em;border:1px solid currentColor;border-radius:50%;font:600 .92rem/1 system-ui,sans-serif}
 .metric-explanation summary:hover,.metric-explanation summary:focus-visible{background:var(--night-surface-e5f0f3,#e5f0f3);border-color:#bad2d9;outline-offset:1px}
 .metric-explanation[open]{margin-top:5px;padding-top:7px;border-top:1px solid var(--line)}.metric-explanation p{margin:0}
 .metric-explanation .forecast-metric-copy{display:grid;gap:7px;font-size:inherit;line-height:inherit}
@@ -1550,9 +1550,7 @@ dialog{border:none;border-radius:var(--dialog-radius);padding:0;width:min(760px,
 .analysis-wind-metric-group .analysis-kpi strong{font-size:1.04rem;line-height:1.3;overflow-wrap:anywhere}
 .analysis-wind-metric-group .analysis-kpi .metric-explanation strong{font-size:inherit}
 .analysis-wind-metric-group .analysis-kpi .analysis-kpi-detail{line-height:1.35}
-.analysis-comparison-coverage{color:var(--muted);font-size:.8rem;margin:0 2px 2px;line-height:1.4}
-.analysis-comparison-coverage summary{cursor:pointer;width:fit-content}
-.analysis-comparison-coverage p{margin:5px 0 0}
+.analysis-selected-scope{margin:0 2px 2px;line-height:1.4}
 .analysis-endpoint-summary{display:grid;gap:7px;margin:10px 0 12px;min-width:0}
 .analysis-endpoint-table{width:100%;table-layout:fixed;border-collapse:separate;border-spacing:0;border:1px solid #c9dde4;border-radius:10px;overflow:hidden;background:var(--night-surface-f4f9fa,#f4f9fa);font-size:.88rem;min-width:0}
 .analysis-endpoint-table :is(td,th){padding:7px 10px;text-align:left;vertical-align:middle;border-bottom:1px solid #d5e0e3;overflow-wrap:anywhere;white-space:normal;line-height:1.3}
@@ -3119,7 +3117,7 @@ main summary,dialog summary{align-content:center}
 .temperature-provenance{display:block;color:var(--muted);font-weight:400;margin-top:3px;line-height:1.35;overflow-wrap:anywhere}
 .temperature-comparison-note{margin-top:8px;line-height:1.45}
 
-.analysis-coverage-heading{line-height:1.55}.analysis-coverage-heading strong{color:var(--heading);font-weight:650}
+
 
 /* Integrated maintenance workspace: the selected panel alone is shown. */
 #view-boat .boat-tech-nav{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,125px),1fr));gap:6px;position:sticky;top:0;z-index:8;background:var(--night-surface-f8fbfc,#f8fbfc);padding:7px;border:1px solid var(--line);border-radius:8px;margin:0 0 12px}
@@ -3862,8 +3860,7 @@ dialog [data-reading-dialog-title][tabindex="-1"]:focus{outline:none}
 .cockpit-note-card{display:grid;gap:var(--space-1);padding:var(--space-3);border:1px solid var(--line);border-radius:var(--control-radius);min-width:0}
 .cockpit-note-copy{white-space:pre-wrap;overflow-wrap:break-word}
 .cockpit-note-card>.button{justify-self:start;font-weight:400}
-#finish-first-measurement{margin-block:var(--space-2);font-weight:400}
-.meter-voyage-link{justify-self:start;white-space:normal;font-weight:400;text-decoration:underline}
+.meter-voyage-link{display:inline-flex;align-items:center;min-height:var(--control-height);white-space:normal;text-decoration:underline}
 .graph-series-copy{display:grid;gap:2px;min-width:0;overflow-wrap:break-word;word-break:normal;hyphens:none}
 .graph-series-source{font-size:.875em;color:var(--muted)}
 .graph-series-metric{line-height:1.35;overflow-wrap:break-word}
@@ -3895,6 +3892,18 @@ dialog [data-reading-dialog-title][tabindex="-1"]:focus{outline:none}
 .wind-key-label{font-weight:inherit;grid-column:2}
 .wind-key-count{grid-column:2;color:var(--muted);font-size:var(--font-help)}
 
+.cockpit-wind-chart .cockpit-chart-context:not([open]){width:fit-content;max-width:100%;margin:var(--space-1) 0 var(--space-2);background:transparent;padding:0;border:0}
+.cockpit-wind-chart .cockpit-chart-context:not([open])>summary{min-height:44px;padding:var(--space-2);border:1px solid var(--line);border-radius:var(--control-radius);font-weight:400}
+
+/* Context help on the marked weather row, not another box below the table. */
+.analysis-endpoint-table .endpoint-info-trigger{display:inline-grid;place-items:center;vertical-align:middle;width:44px;height:44px;min-width:44px;padding:0;border:1px solid transparent;border-radius:var(--control-radius);background:transparent;color:var(--blueDark);font-size:1.12rem;font-weight:400;line-height:1;cursor:pointer}
+.analysis-endpoint-table .endpoint-info-trigger:hover,.analysis-endpoint-table .endpoint-info-trigger:focus-visible{border-color:var(--line);background:var(--white)}
+.analysis-endpoint-table .endpoint-info-row[hidden]{display:none}
+.analysis-endpoint-table .endpoint-info-row td{padding:10px;background:var(--white);font-size:var(--font-help);line-height:1.45}
+.endpoint-info-copy{display:grid;gap:6px;min-width:0}
+.endpoint-info-copy p{margin:0}
+.endpoint-pressure-difference{line-height:1.45;overflow-wrap:anywhere}
+.endpoint-refresh{justify-self:start}
 /* P49: selected place card, not a toolbar. Keep the menu in its marked right edge.
    Expanded actions occupy the card's own next row, so the scroll list cannot clip them. */
 #view-ports .port-record-card{display:grid;grid-template-columns:minmax(0,1fr) 44px;align-items:start;gap:0;min-width:0;border:1px solid var(--blueDark);border-radius:var(--control-radius);background:var(--bg);box-shadow:inset 3px 0 var(--blueDark);padding-inline-end:var(--space-2)}
