@@ -89,8 +89,9 @@
         "limitation": "169 PASS-markører i main-test af 3.9.111. Baseline er ikke evidens for de nye rettelser eller test på fysiske enheder."
       },
       "manualReview": {
-        "state": "pending",
-        "note": "Kandidatens browser- og kildekontrol afventer."
+        "state": "verified",
+        "note": "Katalog revision 2 har 43 godkendte principper. Ingen nye eller ændrede principper i kandidaten; eksisterende ejergodkendelse på PR #182 er bevaret.",
+        "evidenceUrl": "https://github.com/frederiksen-b/grace-logbog/pull/182#issuecomment-8294614618"
       }
     },
     {
@@ -106,8 +107,9 @@
         "limitation": "169 PASS-markører i main-test af 3.9.111. Baseline er ikke evidens for de nye rettelser eller test på fysiske enheder."
       },
       "manualReview": {
-        "state": "pending",
-        "note": "Kandidatens browser- og kildekontrol afventer."
+        "state": "verified",
+        "note": "Gennemgået faktiske syntetiske skærmbilleder: P21 motorandel, P24–27 vejrfortolkning, P30 KPI, P37 opdatering, P38 historik, P50 før graf, P53 advarsel og redigering, P54 tilføjelse, P72–74 kildetabel. Primære handlinger og alarmer bevaret.",
+        "evidenceUrl": "https://github.com/frederiksen-b/grace-logbog/actions/runs/53291467113"
       }
     },
     {
@@ -123,8 +125,14 @@
         "limitation": "169 PASS-markører i main-test af 3.9.111. Baseline er ikke evidens for de nye rettelser eller test på fysiske enheder."
       },
       "manualReview": {
-        "state": "pending",
-        "note": "Kandidatens browser- og kildekontrol afventer."
+        "state": "deviation",
+        "note": "Fælles vind-/vindstød- og plusikoner afstemt visuelt. Tastatur, returfokus og tilgængelighedstræ samt navngivne dialoger kontrolleret i Chromium. Faktisk skærmlæser er ikke afprøvet.",
+        "evidenceUrl": "https://github.com/frederiksen-b/grace-logbog/actions/runs/53291467113"
+      },
+      "exception": {
+        "reason": "Faktisk skærmlæser kan ikke udføres i det aktuelle testmiljø. Ejer har godkendt udsættelse, ikke erklæret testen bestået.",
+        "remediation": "Afprøv faktisk skærmlæser efter udgivelsen, uden at ændre private data; registrér eventuelle afvigelser som åbne issues.",
+        "ownerApprovalUrl": "https://github.com/frederiksen-b/grace-logbog/pull/183#issuecomment-8306797355"
       }
     },
     {
@@ -137,8 +145,9 @@
         "limitation": "169 PASS-markører i main-test af 3.9.111. Baseline er ikke evidens for de nye rettelser eller test på fysiske enheder."
       },
       "manualReview": {
-        "state": "pending",
-        "note": "Kandidatens browser- og kildekontrol afventer."
+        "state": "verified",
+        "note": "P37 før, under og efter opdatering kontrolleret på 390 og 1440 px; browserregression dækker stående/liggende mobil, dialog, scrollanker og afbrydelse ved ny brugerbevægelse.",
+        "evidenceUrl": "https://github.com/frederiksen-b/grace-logbog/actions/runs/53291467113"
       }
     },
     {
@@ -154,8 +163,14 @@
         "limitation": "169 PASS-markører i main-test af 3.9.111. Baseline er ikke evidens for de nye rettelser eller test på fysiske enheder."
       },
       "manualReview": {
-        "state": "pending",
-        "note": "Kandidatens browser- og kildekontrol afventer."
+        "state": "deviation",
+        "note": "Faktisk P53 genvej i motortællerens advarsel kontrolleret visuelt; browser åbner tidligere sejlads, gemmer/annullerer og bevarer kladden. Tastatur og emuleret touch er kontrolleret. Fysisk touchbetjening er ikke afprøvet.",
+        "evidenceUrl": "https://github.com/frederiksen-b/grace-logbog/actions/runs/53291467113"
+      },
+      "exception": {
+        "reason": "Fysisk touchbetjening kan ikke udføres i det aktuelle testmiljø. Ejer har godkendt udsættelse, ikke erklæret testen bestået.",
+        "remediation": "Afprøv fysisk touchbetjening efter udgivelsen, uden at ændre private data; registrér eventuelle afvigelser som åbne issues.",
+        "ownerApprovalUrl": "https://github.com/frederiksen-b/grace-logbog/pull/183#issuecomment-8306797355"
       }
     },
     {
@@ -186,8 +201,14 @@
         "limitation": "169 PASS-markører i main-test af 3.9.111. Baseline er ikke evidens for de nye rettelser eller test på fysiske enheder."
       },
       "manualReview": {
-        "state": "pending",
-        "note": "Kandidatens browser- og kildekontrol afventer."
+        "state": "deviation",
+        "note": "Tomt målepanel, første måling, sletning/retur til tom tilstand, filter og tom søgning samt tilgængelighedstræ og fokus kontrolleret i Chromium. Faktisk skærmlæser er ikke afprøvet.",
+        "evidenceUrl": "https://github.com/frederiksen-b/grace-logbog/actions/runs/53291467113"
+      },
+      "exception": {
+        "reason": "Faktisk skærmlæser kan ikke udføres i det aktuelle testmiljø. Ejer har godkendt udsættelse, ikke erklæret testen bestået.",
+        "remediation": "Afprøv faktisk skærmlæser efter udgivelsen, uden at ændre private data; registrér eventuelle afvigelser som åbne issues.",
+        "ownerApprovalUrl": "https://github.com/frederiksen-b/grace-logbog/pull/183#issuecomment-8306797355"
       }
     },
     {
@@ -203,8 +224,9 @@
         "limitation": "169 PASS-markører i main-test af 3.9.111. Baseline er ikke evidens for de nye rettelser eller test på fysiske enheder."
       },
       "manualReview": {
-        "state": "pending",
-        "note": "Kandidatens browser- og kildekontrol afventer."
+        "state": "verified",
+        "note": "P53 faktisk formular med motortidsvalidering og gem/annullér, manglende værdier og P54 tom/målerække kontrolleret i syntetisk browserregression; ingen private data.",
+        "evidenceUrl": "https://github.com/frederiksen-b/grace-logbog/actions/runs/53291467113"
       }
     },
     {
@@ -236,8 +258,14 @@
         "limitation": "169 PASS-markører i main-test af 3.9.111. Baseline er ikke evidens for de nye rettelser eller test på fysiske enheder."
       },
       "manualReview": {
-        "state": "pending",
-        "note": "Kandidatens browser- og kildekontrol afventer."
+        "state": "deviation",
+        "note": "Visuel gennemgang af 390 px og desktop samt særskilt 200 % tekststørrelse og reflow i browser. Fysisk telefon er ikke afprøvet.",
+        "evidenceUrl": "https://github.com/frederiksen-b/grace-logbog/actions/runs/53291467113"
+      },
+      "exception": {
+        "reason": "Fysisk telefon kan ikke udføres i det aktuelle testmiljø. Ejer har godkendt udsættelse, ikke erklæret testen bestået.",
+        "remediation": "Afprøv fysisk telefon efter udgivelsen, uden at ændre private data; registrér eventuelle afvigelser som åbne issues.",
+        "ownerApprovalUrl": "https://github.com/frederiksen-b/grace-logbog/pull/183#issuecomment-8306797355"
       }
     },
     {
@@ -253,8 +281,14 @@
         "limitation": "169 PASS-markører i main-test af 3.9.111. Baseline er ikke evidens for de nye rettelser eller test på fysiske enheder."
       },
       "manualReview": {
-        "state": "pending",
-        "note": "Kandidatens browser- og kildekontrol afventer."
+        "state": "deviation",
+        "note": "44 CSS-pixel berøringsmål og fælles plusknapper, tastaturfokus og 200 % reflow kontrolleret i Chromium. Fysisk touchbetjening er ikke afprøvet.",
+        "evidenceUrl": "https://github.com/frederiksen-b/grace-logbog/actions/runs/53291467113"
+      },
+      "exception": {
+        "reason": "Fysisk touchbetjening kan ikke udføres i det aktuelle testmiljø. Ejer har godkendt udsættelse, ikke erklæret testen bestået.",
+        "remediation": "Afprøv fysisk touchbetjening efter udgivelsen, uden at ændre private data; registrér eventuelle afvigelser som åbne issues.",
+        "ownerApprovalUrl": "https://github.com/frederiksen-b/grace-logbog/pull/183#issuecomment-8306797355"
       }
     },
     {
@@ -270,8 +304,14 @@
         "limitation": "169 PASS-markører i main-test af 3.9.111. Baseline er ikke evidens for de nye rettelser eller test på fysiske enheder."
       },
       "manualReview": {
-        "state": "pending",
-        "note": "Kandidatens browser- og kildekontrol afventer."
+        "state": "deviation",
+        "note": "Achromatopsi-simulering, symbol-/tekstforskel, tilgængelighedstræ og kontrast i normal-, kontrast- og natvisning bestået. Faktisk skærmlæser er ikke afprøvet.",
+        "evidenceUrl": "https://github.com/frederiksen-b/grace-logbog/actions/runs/53291467113"
+      },
+      "exception": {
+        "reason": "Faktisk skærmlæser kan ikke udføres i det aktuelle testmiljø. Ejer har godkendt udsættelse, ikke erklæret testen bestået.",
+        "remediation": "Afprøv faktisk skærmlæser efter udgivelsen, uden at ændre private data; registrér eventuelle afvigelser som åbne issues.",
+        "ownerApprovalUrl": "https://github.com/frederiksen-b/grace-logbog/pull/183#issuecomment-8306797355"
       }
     },
     {
@@ -287,8 +327,14 @@
         "limitation": "169 PASS-markører i main-test af 3.9.111. Baseline er ikke evidens for de nye rettelser eller test på fysiske enheder."
       },
       "manualReview": {
-        "state": "pending",
-        "note": "Kandidatens browser- og kildekontrol afventer."
+        "state": "deviation",
+        "note": "Fokus på overskrift og tilbage til valgt kontrol er kontrolleret i Chromium; tilgængelighedstræ navngiver dialogerne. NVDA/VoiceOver og fysisk returfokus er ikke afprøvet.",
+        "evidenceUrl": "https://github.com/frederiksen-b/grace-logbog/actions/runs/53291467113"
+      },
+      "exception": {
+        "reason": "NVDA/VoiceOver og fysisk returfokus kan ikke udføres i det aktuelle testmiljø. Ejer har godkendt udsættelse, ikke erklæret testen bestået.",
+        "remediation": "Afprøv nvda/voiceover og fysisk returfokus efter udgivelsen, uden at ændre private data; registrér eventuelle afvigelser som åbne issues.",
+        "ownerApprovalUrl": "https://github.com/frederiksen-b/grace-logbog/pull/183#issuecomment-8306797355"
       }
     },
     {
@@ -304,8 +350,14 @@
         "limitation": "169 PASS-markører i main-test af 3.9.111. Baseline er ikke evidens for de nye rettelser eller test på fysiske enheder."
       },
       "manualReview": {
-        "state": "pending",
-        "note": "Kandidatens browser- og kildekontrol afventer."
+        "state": "deviation",
+        "note": "Browserkontrol af vedvarende statusregioner, én akut lageradvarsel, ingen dubletter/fokusskift, dansk/engelsk og fejltilknytning bestået. Faktisk skærmlæser er ikke afprøvet.",
+        "evidenceUrl": "https://github.com/frederiksen-b/grace-logbog/actions/runs/53291467113"
+      },
+      "exception": {
+        "reason": "Faktisk skærmlæser kan ikke udføres i det aktuelle testmiljø. Ejer har godkendt udsættelse, ikke erklæret testen bestået.",
+        "remediation": "Afprøv faktisk skærmlæser efter udgivelsen, uden at ændre private data; registrér eventuelle afvigelser som åbne issues.",
+        "ownerApprovalUrl": "https://github.com/frederiksen-b/grace-logbog/pull/183#issuecomment-8306797355"
       }
     },
     {
@@ -318,8 +370,14 @@
         "limitation": "169 PASS-markører i main-test af 3.9.111. Baseline er ikke evidens for de nye rettelser eller test på fysiske enheder."
       },
       "manualReview": {
-        "state": "pending",
-        "note": "Kandidatens browser- og kildekontrol afventer."
+        "state": "deviation",
+        "note": "Særskilt 200 % tekstforstørrelse og 2x reflow på 640 px CSS-viewport i Chromium; kritiske kontroller og grafvalg bevaret. Fysiske hjælpeværktøjer er ikke afprøvet.",
+        "evidenceUrl": "https://github.com/frederiksen-b/grace-logbog/actions/runs/53291467113"
+      },
+      "exception": {
+        "reason": "Fysiske hjælpeværktøjer kan ikke udføres i det aktuelle testmiljø. Ejer har godkendt udsættelse, ikke erklæret testen bestået.",
+        "remediation": "Afprøv fysiske hjælpeværktøjer efter udgivelsen, uden at ændre private data; registrér eventuelle afvigelser som åbne issues.",
+        "ownerApprovalUrl": "https://github.com/frederiksen-b/grace-logbog/pull/183#issuecomment-8306797355"
       }
     },
     {
@@ -336,8 +394,9 @@
         "limitation": "169 PASS-markører i main-test af 3.9.111. Baseline er ikke evidens for de nye rettelser eller test på fysiske enheder."
       },
       "manualReview": {
-        "state": "pending",
-        "note": "Kandidatens browser- og kildekontrol afventer."
+        "state": "verified",
+        "note": "Læst og sammenholdt ændrede kort og forklaringer som helhed: motorandel, timeafvigelse, kilder, datagrundlag, historik, tidligere sejlads og måletabel. Danske/engelske tekster gennemgået i ændringsdiff og automatiske renderede tilstande; P21 uden dobbelt antal.",
+        "evidenceUrl": "https://github.com/frederiksen-b/grace-logbog/actions/runs/53291467113"
       }
     },
     {
@@ -353,8 +412,9 @@
         "limitation": "169 PASS-markører i main-test af 3.9.111. Baseline er ikke evidens for de nye rettelser eller test på fysiske enheder."
       },
       "manualReview": {
-        "state": "pending",
-        "note": "Kandidatens browser- og kildekontrol afventer."
+        "state": "verified",
+        "note": "P24–27, P30, P38, P50, P53–54 og P72–74 labels gennemgået i kilde/efterbilleder; dansk/engelsk test, vindkilder, enheder, plus og informationsikoner. Lang tryktendens-label får yderligere kompaktering i 3.9.114.",
+        "evidenceUrl": "https://github.com/frederiksen-b/grace-logbog/actions/runs/53291467113"
       }
     },
     {
@@ -386,8 +446,9 @@
         "limitation": "169 PASS-markører i main-test af 3.9.111. Baseline er ikke evidens for de nye rettelser eller test på fysiske enheder."
       },
       "manualReview": {
-        "state": "pending",
-        "note": "Kandidatens browser- og kildekontrol afventer."
+        "state": "verified",
+        "note": "Diff mod 3.9.111 gennemgået: 17 kode-, test-, dokumentations- og metadatafiler, ingen brugerfotos, rå samtaler, private logbogsdata eller nye nøgler. Private originaler og audit ligger uden for repository; tests bruger syntetiske data.",
+        "evidenceUrl": "https://github.com/frederiksen-b/grace-logbog/actions/runs/53291467113"
       }
     },
     {
@@ -404,8 +465,14 @@
         "limitation": "169 PASS-markører i main-test af 3.9.111. Baseline er ikke evidens for de nye rettelser eller test på fysiske enheder."
       },
       "manualReview": {
-        "state": "pending",
-        "note": "Kandidatens browser- og kildekontrol afventer."
+        "state": "deviation",
+        "note": "P66 backupkvittering og konflikt-/lagringstest med syntetiske profiler, ingen import i produktionslogbogen. Privat installation og rigtig backup mellem brugerens enheder er ikke afprøvet.",
+        "evidenceUrl": "https://github.com/frederiksen-b/grace-logbog/actions/runs/53291467113"
+      },
+      "exception": {
+        "reason": "Privat installation og rigtig backup mellem brugerens enheder kan ikke udføres i det aktuelle testmiljø. Ejer har godkendt udsættelse, ikke erklæret testen bestået.",
+        "remediation": "Afprøv privat installation og rigtig backup mellem brugerens enheder efter udgivelsen, uden at ændre private data; registrér eventuelle afvigelser som åbne issues.",
+        "ownerApprovalUrl": "https://github.com/frederiksen-b/grace-logbog/pull/183#issuecomment-8306797355"
       }
     },
     {
@@ -422,8 +489,9 @@
         "limitation": "169 PASS-markører i main-test af 3.9.111. Baseline er ikke evidens for de nye rettelser eller test på fysiske enheder."
       },
       "manualReview": {
-        "state": "pending",
-        "note": "Kandidatens browser- og kildekontrol afventer."
+        "state": "verified",
+        "note": "Ingen ændring af eksterne adgangsregler eller Firebase-konfiguration i kandidatens diff. Eksisterende klientkonfiguration bevaret; ingen adgang til privat installation forsøgt.",
+        "evidenceUrl": "https://github.com/frederiksen-b/grace-logbog/actions/runs/53291467113"
       }
     },
     {
@@ -476,8 +544,14 @@
         "limitation": "169 PASS-markører i main-test af 3.9.111. Baseline er ikke evidens for de nye rettelser eller test på fysiske enheder."
       },
       "manualReview": {
-        "state": "pending",
-        "note": "Kandidatens browser- og kildekontrol afventer."
+        "state": "deviation",
+        "note": "Alarmudløsning og nødprocedurer er uændrede. P37 opdateringsstatus, P50 grafhjælp og alarmer afprøvet i syntetiske browserflow uden at ændre alarmgrænser. Fysisk beredskabsbetjening er ikke afprøvet.",
+        "evidenceUrl": "https://github.com/frederiksen-b/grace-logbog/actions/runs/53291467113"
+      },
+      "exception": {
+        "reason": "Fysisk beredskabsbetjening kan ikke udføres i det aktuelle testmiljø. Ejer har godkendt udsættelse, ikke erklæret testen bestået.",
+        "remediation": "Afprøv fysisk beredskabsbetjening efter udgivelsen, uden at ændre private data; registrér eventuelle afvigelser som åbne issues.",
+        "ownerApprovalUrl": "https://github.com/frederiksen-b/grace-logbog/pull/183#issuecomment-8306797355"
       }
     },
     {
@@ -511,8 +585,9 @@
         "limitation": "169 PASS-markører i main-test af 3.9.111. Baseline er ikke evidens for de nye rettelser eller test på fysiske enheder."
       },
       "manualReview": {
-        "state": "pending",
-        "note": "Kandidatens browser- og kildekontrol afventer."
+        "state": "verified",
+        "note": "02.01.2027: særskilte offentlige kontrolforespørgsler til Open-Meteo forecast (generiske koordinater) og DMI metObs station (limit=1) gav begge HTTP 200. Ingen private data anvendt; dette er tilgængelighed, ikke verifikation af enhver specifik måling.",
+        "evidenceUrl": "https://github.com/frederiksen-b/grace-logbog/actions/runs/53291467113"
       }
     },
     {
@@ -545,8 +620,9 @@
         "limitation": "169 PASS-markører i main-test af 3.9.111. Baseline er ikke evidens for de nye rettelser eller test på fysiske enheder."
       },
       "manualReview": {
-        "state": "pending",
-        "note": "Kandidatens browser- og kildekontrol afventer."
+        "state": "verified",
+        "note": "Faktiske mobil- og desktopbilleder af P24–27, P30, P38, P50 og bevarede vind/historikgrafer gennemgået; grafdata er syntetiske.",
+        "evidenceUrl": "https://github.com/frederiksen-b/grace-logbog/actions/runs/53291467113"
       }
     },
     {
@@ -563,8 +639,14 @@
         "limitation": "169 PASS-markører i main-test af 3.9.111. Baseline er ikke evidens for de nye rettelser eller test på fysiske enheder."
       },
       "manualReview": {
-        "state": "pending",
-        "note": "Kandidatens browser- og kildekontrol afventer."
+        "state": "deviation",
+        "note": "Grafregression på 16 viewportstørrelser i tre visningstilstande og 96 vindvalgskontroller; mobil stående/liggende reflow og faktiske mobile/desktop efterbilleder. Fysiske enheder er ikke afprøvet. Fysisk iPhone og iPad er ikke afprøvet.",
+        "evidenceUrl": "https://github.com/frederiksen-b/grace-logbog/actions/runs/53291467113"
+      },
+      "exception": {
+        "reason": "Fysisk iPhone og iPad kan ikke udføres i det aktuelle testmiljø. Ejer har godkendt udsættelse, ikke erklæret testen bestået.",
+        "remediation": "Afprøv fysisk iphone og ipad efter udgivelsen, uden at ændre private data; registrér eventuelle afvigelser som åbne issues.",
+        "ownerApprovalUrl": "https://github.com/frederiksen-b/grace-logbog/pull/183#issuecomment-8306797355"
       }
     },
     {
@@ -598,8 +680,9 @@
         "limitation": "169 PASS-markører i main-test af 3.9.111. Baseline er ikke evidens for de nye rettelser eller test på fysiske enheder."
       },
       "manualReview": {
-        "state": "pending",
-        "note": "Kandidatens browser- og kildekontrol afventer."
+        "state": "verified",
+        "note": "Visuel gennemgang af P21 motorandel, P53/P54 formular samt bevaret stedkort og trepriksmenu; responsive kort og lange stednavne i regression.",
+        "evidenceUrl": "https://github.com/frederiksen-b/grace-logbog/actions/runs/53291467113"
       }
     },
     {
@@ -648,8 +731,9 @@
         "limitation": "169 PASS-markører i main-test af 3.9.111. Baseline er ikke evidens for de nye rettelser eller test på fysiske enheder."
       },
       "manualReview": {
-        "state": "pending",
-        "note": "Kandidatens browser- og kildekontrol afventer."
+        "state": "verified",
+        "note": "Private originaltekster og skærmbilleder for P21,24–27,30–31,37–38,50,53–54,66,72–74 afstemt mod faktisk kandidat; øvrige punkter forbliver i egne pakker.",
+        "evidenceUrl": "https://github.com/frederiksen-b/grace-logbog/actions/runs/53291467113"
       }
     },
     {
@@ -662,8 +746,9 @@
         "limitation": "169 PASS-markører i main-test af 3.9.111. Baseline er ikke evidens for de nye rettelser eller test på fysiske enheder."
       },
       "manualReview": {
-        "state": "pending",
-        "note": "Kandidatens browser- og kildekontrol afventer."
+        "state": "verified",
+        "note": "Markerede placeringer af P30 KPI-scope, P37 opdateringsknap, P50 hjælp over graf, P53 link i motortælleradvarsel, P54 fælles plus og P72–74 info i måletabel kontrolleret.",
+        "evidenceUrl": "https://github.com/frederiksen-b/grace-logbog/actions/runs/53291467113"
       }
     },
     {
@@ -676,8 +761,9 @@
         "limitation": "169 PASS-markører i main-test af 3.9.111. Baseline er ikke evidens for de nye rettelser eller test på fysiske enheder."
       },
       "manualReview": {
-        "state": "pending",
-        "note": "Kandidatens browser- og kildekontrol afventer."
+        "state": "verified",
+        "note": "Originalerne og aktuelle skærme afstemt. Ingen ændring i aftalt funktion eller placering; fysisk testudsættelse dokumenteres særskilt. P74 kortere tryktendens-label er planlagt i 3.9.114.",
+        "evidenceUrl": "https://github.com/frederiksen-b/grace-logbog/actions/runs/53291467113"
       }
     },
     {
@@ -690,8 +776,9 @@
         "limitation": "169 PASS-markører i main-test af 3.9.111. Baseline er ikke evidens for de nye rettelser eller test på fysiske enheder."
       },
       "manualReview": {
-        "state": "pending",
-        "note": "Kandidatens browser- og kildekontrol afventer."
+        "state": "verified",
+        "note": "Visuel efterkontrol af hierarki, form, tekst og placering; 44 CSS-pixel fælles plusmål verificeret; P53 linkkontrast rettet og genafprøvet i natvisning.",
+        "evidenceUrl": "https://github.com/frederiksen-b/grace-logbog/actions/runs/53291467113"
       }
     },
     {
@@ -704,8 +791,9 @@
         "limitation": "169 PASS-markører i main-test af 3.9.111. Baseline er ikke evidens for de nye rettelser eller test på fysiske enheder."
       },
       "manualReview": {
-        "state": "pending",
-        "note": "Kandidatens browser- og kildekontrol afventer."
+        "state": "verified",
+        "note": "43 filer med CI-artifact inkl. zip og syntetiske skærmbilleder fra version 3.9.112 hentet privat; originalfiler og afstemningsliste holdes uden for offentligt repository.",
+        "evidenceUrl": "https://github.com/frederiksen-b/grace-logbog/actions/runs/53291467113"
       }
     },
     {
@@ -718,8 +806,9 @@
         "limitation": "169 PASS-markører i main-test af 3.9.111. Baseline er ikke evidens for de nye rettelser eller test på fysiske enheder."
       },
       "manualReview": {
-        "state": "pending",
-        "note": "Kandidatens browser- og kildekontrol afventer."
+        "state": "verified",
+        "note": "Faktiske syntetiske efterbilleder og browserhandlinger dokumenteret i PR #183, CI 53291467113 og privat afstemningsliste. Issues lukkes først efter main/Pages og verificeret gendannelsespunkt.",
+        "evidenceUrl": "https://github.com/frederiksen-b/grace-logbog/actions/runs/53291467113"
       }
     }
   ]
